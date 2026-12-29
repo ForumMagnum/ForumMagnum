@@ -115,7 +115,7 @@ export const LocalEventWrapperPopUp = ({localEvent, handleClose}: {
   </Popup>
 
   if (!document) return null
-  const { htmlHighlight = "" } = document.contents || {}
+  const { htmlHighlight = "" } = document.contentsExcerpt || {}
   const htmlBody = {__html: htmlHighlight};
 
   return <StyledMapPopup

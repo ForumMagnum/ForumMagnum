@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { renderTexToPng } from "@/server/emails/mathImages";
+import { renderTexToPng } from "@/server/utils/mathImages";
 
 export async function GET(req: NextRequest) {
   const tex = req.nextUrl.searchParams.get("tex");

@@ -154,7 +154,7 @@ const LWTooltip = ({
         tooltip={tooltip}
         allowOverflow={!flip}
         distance={distance}
-        clickable={delayedClickable}
+        clickable={clickable && (delayedClickable || !!forceOpen)}
         hideOnTouchScreens={hideOnTouchScreens}
         className={popperClassName}
       >

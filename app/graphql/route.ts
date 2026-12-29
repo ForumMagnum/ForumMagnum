@@ -2,7 +2,7 @@ import { getExecutableSchema } from '../../packages/lesswrong/server/vulcan-lib/
 import { startServerAndCreateNextHandler } from '@as-integrations/next';
 import { ApolloServer, ApolloServerPlugin, GraphQLRequestContext, GraphQLRequestListener } from '@apollo/server';
 import { configureSentryScope, getContextFromReqAndRes } from '../../packages/lesswrong/server/vulcan-lib/apollo-server/context';
-import type { NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
 import { asyncLocalStorage, closePerfMetric, closeRequestPerfMetric, openPerfMetric, setAsyncStoreValue } from '@/server/perfMetrics';
 import { captureException, getSentry, withIsolationScope } from '@/lib/sentryWrapper';
 import { getClientIP } from '@/server/utils/getClientIP';
@@ -195,8 +195,25 @@ async function sharedHandler(request: NextRequest) {
   });
 }
 
+/**
+ * Apollo answers GET requests that prefer HTML with its landing page, even if
+ * there's a query in the URL. We run the query instead, but logged out: a link
+ * on another site sends our login cookie, so running it as the user would allow
+ * CSRF and timing attacks.
+ */
+function runQueryInsteadOfLandingPage(request: NextRequest): NextRequest {
+  const acceptsHtml = request.headers.get("accept")?.toLowerCase().includes("text/html");
+  if (!acceptsHtml || !request.nextUrl.searchParams.has("query")) {
+    return request;
+  }
+  const headers = new Headers(request.headers);
+  headers.set("accept", "application/json");
+  headers.delete("cookie");
+  return new NextRequest(request.url, { headers });
+}
+
 export function GET(request: NextRequest) {
-  return withIsolationScope(() => sharedHandler(request));
+  return withIsolationScope(() => sharedHandler(runQueryInsteadOfLandingPage(request)));
 }
 
 export async function POST(request: NextRequest) {

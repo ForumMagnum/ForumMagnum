@@ -1,9 +1,8 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useRef } from 'react';
-import { hasEventsSetting, isEAForum } from '@/lib/instanceSettings';
+import { hasEventsSetting } from '@/lib/instanceSettings';
 import { getCommentViewOptions } from '@/lib/commentViewOptions';
 import { LocationFormComponent } from '@/components/form-components/LocationFormComponent';
-import { userIsAdminOrMod, userIsMemberOf } from '@/lib/vulcan-users/permissions';
 import { HighlightableField } from './HighlightableField';
 import SettingsSection from './SettingsSection';
 import SettingsToggleRow from './SettingsToggleRow';
@@ -192,16 +191,6 @@ const PreferencesSettingsTab = ({
             onChange={(value) => void updateSettings({ hailboxOptIn: value })}
             label="Use Hailbox"
             description="Replace Intercom with Hailbox, our self-hosted support chat (admins only, while we test it)"
-          />
-        )}
-
-        {/* TODO: Consider porting karma visibility controls together with the post-form control. */}
-        {isEAForum() && (userIsAdminOrMod(currentUser) || userIsMemberOf(currentUser, 'trustLevel1')) && (
-          <SettingsToggleRow
-            value={settings.showHideKarmaOption}
-            onChange={(value) => void updateSettings({ showHideKarmaOption: value })}
-            label="Karma visibility controls"
-            description="Enable the option on posts to hide karma visibility"
           />
         )}
       </SettingsSection>

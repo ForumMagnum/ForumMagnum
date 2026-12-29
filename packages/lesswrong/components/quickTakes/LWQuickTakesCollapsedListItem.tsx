@@ -1,5 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { useCallback, useState } from "react";
+import React, { useCallback } from "react";
 import { useHover } from "../common/withHover";
 import { isMobile } from "../../lib/utils/isMobile";
 import { postGetPageUrl } from "../../lib/collections/posts/helpers";
@@ -7,7 +7,8 @@ import classNames from "classnames";
 import { commentBodyStyles } from "../../themes/stylePiping";
 import ForumIcon from "../common/ForumIcon";
 import LWPopper from "../common/LWPopper";
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
+import { truncatedInitialStates } from "../comments/CommentPool/standardInitialStates";
 import CommentsItemMeta from "../comments/CommentsItem/CommentsItemMeta";
 import CommentBottomCaveats from "../comments/CommentsItem/CommentBottomCaveats";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
@@ -102,12 +103,6 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
     setExpanded(true);
   }, [setExpanded]);
 
-  const [showParentState, setShowParentState] = useState(false);
-
-  const toggleShowParent = () => {
-    setShowParentState(!showParentState);
-  }
-
   const commentCount = quickTake.descendentCount ?? 0;
   const commentsAreClickable = commentCount > 0;
   const displayHoverOver = hover && (quickTake.baseScore ?? 0) > -5 && !isMobile();
@@ -172,17 +167,14 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
       clickable={false}
     >
       <div className={classes.hoverOver}>
-        <CommentsNode
-          truncated
-          nestingLevel={1}
-          comment={quickTake}
+        <CommentPool
+          comments={[quickTake]}
           treeOptions={{
             post: quickTake.post || undefined,
             hideActionsMenu: true,
             hideReply: true,
-            forceSingleLine: false,
-            forceNotSingleLine: true,
           }}
+          getInitialStates={truncatedInitialStates}
           hoverPreview />
       </div>
     </LWPopper>
@@ -191,7 +183,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   const body = (
     <div className={classes.bodyWrapper} onClick={expand} {...eventHandlers}>
       <div className={classes.body} style={{WebkitLineClamp: linesToDisplay}}>
-        {quickTake.contents?.plaintextMainText}
+        {quickTake.contents?.multiLinePreview}
       </div>
     </div>
   );
@@ -204,14 +196,11 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
         {...{
           treeOptions: {
             post: quickTake.post ?? undefined,
-            hideParentCommentToggle: true,
             showCollapseButtons: false,
             onToggleCollapsed: () => setExpanded(true),
           },
           comment: quickTake,
           showCommentTitle: false,
-          showParentState,
-          toggleShowParent,
           collapsed: false,
           toggleCollapse: () => setExpanded(true),
           setShowEdit,

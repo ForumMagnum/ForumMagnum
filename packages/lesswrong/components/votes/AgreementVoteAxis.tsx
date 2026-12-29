@@ -6,9 +6,12 @@ import classNames from 'classnames';
 import VoteAgreementIcon from "./VoteAgreementIcon";
 import AxisVoteButton from "./AxisVoteButton";
 import LWTooltip from "../common/LWTooltip";
+import { useMatchSSR } from "../common/DeferRender";
+import { agreementButtonSize } from "./constants";
 
 const styles = defineStyles('AgreementVoteAxis', (theme: ThemeType) => ({
-  root: {
+  pendingButtons: {
+    paddingInline: agreementButtonSize,
   },
   agreementSection: {
     display: "inline-block",
@@ -31,13 +34,13 @@ const styles = defineStyles('AgreementVoteAxis', (theme: ThemeType) => ({
   },
 }));
 
-const AgreementVoteAxis = ({ document, hideKarma=false, voteProps, agreementScoreClassName, }: {
+const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
   document: VoteableTypeClient,
-  hideKarma?: boolean,
   voteProps: VotingProps<VoteableTypeClient>,
   agreementScoreClassName?: string,
 }) => {
   const classes = useStyles(styles);
+  const deferButtons = useMatchSSR() && voteProps.collectionName === "Comments";
   const voteCount = voteProps.document?.extendedScore?.agreementVoteCount || 0;
   const karma = voteProps.document?.extendedScore?.agreement || 0;
   const {fail, reason: whyYouCantVote} = useVoteButtonsDisabled();
@@ -51,10 +54,9 @@ const AgreementVoteAxis = ({ document, hideKarma=false, voteProps, agreementScor
     documentTypeName = "revision";
   }
   
-  const karmaTooltipTitle = React.useMemo(() => hideKarma
-    ? 'This post has disabled karma visibility'
-    : <div>This {documentTypeName} has {karma} <b>agreement</b> karma ({voteCount} {voteCount === 1 ? "Vote" : "Votes"})</div>
-  , [hideKarma, documentTypeName, karma, voteCount])
+  const karmaTooltipTitle = React.useMemo(() =>
+    <div>This {documentTypeName} has {karma} <b>agreement</b> karma ({voteCount} {voteCount === 1 ? "Vote" : "Votes"})</div>
+  , [documentTypeName, karma, voteCount])
 
   const TooltipIfDisabled = React.useMemo(() => canVote
     ? ({children}: {children: React.ReactNode}) => <>{children}</>
@@ -80,8 +82,8 @@ const AgreementVoteAxis = ({ document, hideKarma=false, voteProps, agreementScor
   const tooltipPlacement = "top";
 
   return <TooltipIfDisabled>
-    <span className={classes.agreementSection}>
-      <TooltipIfEnabled
+    <span className={classNames(classes.agreementSection, deferButtons && classes.pendingButtons)}>
+      {!deferButtons && <TooltipIfEnabled
         title={<div><b>Agreement: Downvote</b><br />How much do you <b>disagree</b> with this, separate from whether you think it's a good comment?<br /><em>For strong downvote, click-and-hold.<br />(Click twice on mobile)</em></div>}
         placement={tooltipPlacement}
       >
@@ -94,20 +96,17 @@ const AgreementVoteAxis = ({ document, hideKarma=false, voteProps, agreementScor
           collectionName={voteProps.collectionName}
           document={voteProps.document}
         />
-      </TooltipIfEnabled>
+      </TooltipIfEnabled>}
 
       <span className={classNames(classes.agreementScore, agreementScoreClassName)}>
         <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
-          {hideKarma
-            ? <span>{' '}</span>
-            : <span>
-                {karma}
-              </span>
-          }
+          <span>
+            {karma}
+          </span>
         </TooltipIfEnabled>
       </span>
 
-      <TooltipIfEnabled
+      {!deferButtons && <TooltipIfEnabled
         title={<div><b>Agreement: Upvote</b><br />How much do you <b>agree</b> with this, separate from whether you think it's a good comment?<br /><em>For strong upvote, click-and-hold<br />(Click twice on mobile)</em></div>}
         placement={tooltipPlacement}
       >
@@ -120,7 +119,7 @@ const AgreementVoteAxis = ({ document, hideKarma=false, voteProps, agreementScor
           collectionName={voteProps.collectionName}
           document={voteProps.document}
         />
-      </TooltipIfEnabled>
+      </TooltipIfEnabled>}
     </span>
   </TooltipIfDisabled>
 }

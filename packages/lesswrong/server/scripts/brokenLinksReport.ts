@@ -1,11 +1,11 @@
-import { computeContextFromUser } from "@/server/vulcan-lib/apollo-server/context";
+import { createAnonymousContext } from "@/server/vulcan-lib/createContexts";
+import Posts from "@/server/collections/posts/collection";
+import { getPostHTML } from "@/server/posts/utils";
 import Users from '../../server/collections/users/collection';
 import { urlIsBroken } from './utils'
 import { Parser } from 'htmlparser2';
 import { URL } from 'url';
 import fs from 'fs';
-import { FetchedFragment, fetchFragment } from '../fetchFragment';
-import { PostsPage } from '@/lib/collections/posts/fragments';
 
 const whitelistedImageHosts = [
   "lesswrong.com",
@@ -64,7 +64,7 @@ function imageIsOffsite(imageUrl: string)
   return true;
 }
 
-const describePost = async (post: PostsPage) =>
+const describePost = async (post: DbPost) =>
 {
   const author = await Users.findOne({_id: post.userId});
   if(!author) throw Error(`Can't get author for post: ${post._id}`)
@@ -77,10 +77,10 @@ const describePost = async (post: PostsPage) =>
 // (nothing broken), returns the empty string; otherwise the result (which is
 // meant to be handled by a person) includes the title/author/karma of the
 // post and a list of broken things within it.
-const checkPost = async (post: FetchedFragment<PostsPage, 'Posts'>) => {
-  const { html } = post.contents || {}
-  const images = getImagesInHtml(html ?? "");
-  const links = getLinksInHtml(html ?? "");
+const checkPost = async (post: DbPost, context: ResolverContext) => {
+  const html = await getPostHTML(post, context);
+  const images = getImagesInHtml(html);
+  const links = getLinksInHtml(html);
   
   let brokenImages: Array<string> = [];
   let offsiteImages: Array<string> = [];
@@ -146,20 +146,14 @@ export const findBrokenLinks = async (
       $lte: endDate
     }};
   }
-  const postsToCheck = await fetchFragment({
-    context: computeContextFromUser({ user: null, isSSR: false, forumType: "LessWrong" }),
-    collectionName: "Posts",
-    fragmentDoc: PostsPage,
-    selector: filter,
-    currentUser: null,
-    skipFiltering: true,
-  });
+  const context = createAnonymousContext({ forumType: "LessWrong" });
+  const postsToCheck = await Posts.find(filter).fetch();
 
   write("Checking "+postsToCheck.length+" post for broken links and images.\n");
   for(let i=0; i<postsToCheck.length; i++)
   {
     let post = postsToCheck[i];
-    let result = await checkPost(post);
+    let result = await checkPost(post, context);
     if (result) {
       write(result);
     }

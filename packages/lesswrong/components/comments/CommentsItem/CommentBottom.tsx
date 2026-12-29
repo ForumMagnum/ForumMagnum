@@ -104,7 +104,6 @@ const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBo
         <div className={classes.rightSection}>
           {showVoteBottom && <VoteBottomComponent
             document={comment}
-            hideKarma={treeOptions.post?.hideCommentKarma}
             collectionName="Comments"
             votingSystem={votingSystem}
             commentBodyRef={commentBodyRef}

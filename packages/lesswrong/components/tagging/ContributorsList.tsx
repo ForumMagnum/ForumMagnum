@@ -94,6 +94,7 @@ export function ToCContributorsList({
             </span>
           ))}
           clickable
+          onHide={() => onHoverContributor(null)}
           placement="top"
         >
           <span className={classes.tocContributor}>et al.</span>
@@ -119,6 +120,7 @@ export const HeadingContributorsList = ({topContributors, smallContributors, onH
     {smallContributors.length > 0 && <LWTooltip
       title={<ContributorsList contributors={smallContributors} onHoverContributor={onHoverContributor} endWithComma={false} />}
       clickable
+      onHide={() => onHoverContributor(null)}
       placement="top"
     >
       et al.

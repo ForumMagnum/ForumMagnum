@@ -410,6 +410,14 @@ describe("SelectQuery", () => {
       expectedArgs: [3, 4, 5, 3],
     },
     {
+      name: "preserves a fractional else branch when the then branch is an integer",
+      getQuery: () => new SelectQuery<DbTestObject>(testTable, {}, {}, {
+        addFields: { exponent: { $cond: { if: "$a", then: 1, else: 0.5 } } },
+      }),
+      expectedSql: 'SELECT "TestCollection".* , (CASE WHEN "a" IS NOT NULL THEN $1 ELSE $2 END) ::REAL AS "exponent" FROM "TestCollection"',
+      expectedArgs: [1, 0.5],
+    },
+    {
       name: "can build select with arithmetic synthetic fields",
       getQuery: () => new SelectQuery<DbTestObject>(testTable, {a: 3}, {}, {
         addFields: {

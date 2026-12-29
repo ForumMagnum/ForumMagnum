@@ -16,7 +16,9 @@ import {
   LexicalNode,
   SerializedLexicalNode,
 } from 'lexical';
-import { PageBreakComponent } from './PageBreakComponent';
+import { lazyDecorator } from '../lazyDecorator';
+
+const PageBreakComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./PageBreakComponent'));
 
 export type SerializedPageBreakNode = SerializedLexicalNode;
 

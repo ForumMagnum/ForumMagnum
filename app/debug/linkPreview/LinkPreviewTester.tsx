@@ -53,6 +53,7 @@ const sampleOffsiteUrls: string[] = [
   "https://github.com/ForumMagnum/ForumMagnum/pull/12085",
   "https://news.ycombinator.com",
   "https://news.ycombinator.com/item?id=47556290",
+  "https://manifold.markets/post/in-defense-of-sbf",
 ];
 
 const styles = defineStyles("LinkPreviewTester", (theme: ThemeType) => ({

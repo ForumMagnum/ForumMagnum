@@ -50,11 +50,24 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     alignItems: 'center',
     gap: 12,
     fontSize: 14,
+    marginBottom: 6,
+  },
+  appealMessage: {
     marginBottom: 12,
+    padding: '8px 10px',
+    borderLeft: `3px solid ${theme.palette.primary.main}`,
+    backgroundColor: theme.palette.background.primaryTranslucent,
   },
   explanation: {
     whiteSpace: 'pre-wrap',
-    margin: '12px 0',
+    overflowWrap: 'anywhere',
+    marginTop: 4,
+    fontSize: 15,
+    lineHeight: 1.5,
+    color: theme.palette.grey[900],
+  },
+  rejectionReason: {
+    fontSize: 13,
   },
   conversation: {
     flex: 1,
@@ -143,6 +156,10 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
   );
 
   return <>
+    <div className={classes.appealMessage}>
+      <ModerationSectionTitle>Appeal</ModerationSectionTitle>
+      <div className={classes.explanation}>{appeal.explanation}</div>
+    </div>
     {content && <div className={classes.appealedContent}>
       <Link to={content.url}>{content.label}</Link>
       <LLMScoreBadge
@@ -153,8 +170,7 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
         showWhenEmpty
       />
     </div>}
-    {content?.isRejected && reasonSummary && <div><strong>{reasonSummary}</strong></div>}
-    <div className={classes.explanation}><strong>Appeal:</strong> {appeal.explanation}</div>
+    {content?.isRejected && reasonSummary && <div className={classes.rejectionReason}><strong>{reasonSummary}</strong></div>}
   </>;
 };
 

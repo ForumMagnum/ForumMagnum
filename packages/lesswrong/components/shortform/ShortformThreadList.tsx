@@ -87,11 +87,9 @@ const ShortformThreadList = ({userId, showQuickTakeEntry = true, showPostTitle =
           return null;
         }
         return <div key={comment._id} className={classes.shortformItem}>
-          <CommentOnPostWithReplies comment={comment} post={comment.post} commentNodeProps={{
-            treeOptions: {
-              showPostTitle,
-              refetch
-            }
+          <CommentOnPostWithReplies comment={comment} post={comment.post} treeOptions={{
+            showPostTitle,
+            refetch
           }}/>
         </div>
       })}

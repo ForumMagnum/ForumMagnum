@@ -62,6 +62,13 @@ export const DEFAULT_DISPLAY_SETTINGS_DESKTOP: UltraFeedDisplaySettings = {
   postMaxWords: 300,
 };
 
+/**
+ * The feed gets excerpts of comments that have at least this many words. It's
+ * more than the default limit, so that an excerpt has everything that's shown
+ * by default, and is still cut off when it's truncated to that limit.
+ */
+export const feedCommentExcerptWords = DEFAULT_DISPLAY_SETTINGS_DESKTOP.commentMaxWords + 20;
+
 export const LEVEL_TO_COMMENT_WORDS_DESKTOP: Record<TruncationLevel, number> = {
   'Very Short': 75,
   'Short': 150,

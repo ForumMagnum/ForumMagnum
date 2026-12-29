@@ -3,7 +3,6 @@ import { registerComponent } from '../../lib/vulcan-lib/components';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import moment from '../../lib/moment-timezone';
 import { useTimezone } from '../common/withTimezone';
-import { truncate } from '../../lib/editor/ellipsize';
 import { twoLineEventsSidebarABTest } from '../../lib/abTests';
 import { useABTest } from '../hooks/useAbTests';
 import classNames from 'classnames';
@@ -24,7 +23,7 @@ const PostsListMultiQuery = gql(`
   query multiPostTabNavigationEventsListQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
     posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
       results {
-        ...PostsList
+        ...SidebarEvent
       }
       totalCount
     }
@@ -34,7 +33,6 @@ const PostsListMultiQuery = gql(`
 const YESTERDAY_STRING = "[Yesterday]"
 const TODAY_STRING = "[Today]"
 const TOMORROW_STRING = "[Tomorrow]"
-const HIGHLIGHT_LENGTH = 600
 
 const styles = defineStyles("TabNavigationEventsList", (theme: ThemeType) => ({
   eventWrapper: {
@@ -155,7 +153,7 @@ const TabNavigationEventsList = ({ terms, onClick }: {
 }
 
 const TabNavigationEventSingleLineInner = ({event, onClick}: {
-  event: PostsList,
+  event: SidebarEvent,
   onClick: () => void,
 }) => {
   const classes = useStyles(styles);
@@ -191,11 +189,12 @@ const TabNavigationEventSingleLine = registerComponent("TabNavigationEventSingle
 });
 
 const TabNavigationEventTwoLinesInner = ({event, onClick}: {
-  event: PostsList,
+  event: SidebarEvent,
   onClick: () => void,
 }) => {
   const classes = useStyles(styles);
-  const cityName = event.onlineEvent ? "Online" : getCityName(event)
+  const isOnline = event.onlineEvent || !event.location;
+  const cityName = isOnline ? "Online" : event.cityName;
   
   return <MenuItemLink
     onClick={onClick}
@@ -219,31 +218,11 @@ const TabNavigationEventTwoLines = registerComponent("TabNavigationEventTwoLines
   hocs: [withErrorBoundary]
 });
 
-export function getCityName(event: PostsBase|PostsList): string|null {
-  try {
-    if (event.googleLocation) {
-      const locationTypePreferenceOrdering = ["locality", "political", "country"];
-      for (let locationType of locationTypePreferenceOrdering) {
-        for (let addressComponent of event.googleLocation.address_components) {
-          if (addressComponent.types.indexOf(locationType) >= 0)
-            return addressComponent.long_name;
-        }
-      }
-      return null;
-    } else {
-      return "Online";
-    }
-  } catch {
-    return null;
-  }
-}
-
 const EventSidebarTooltip = ({event}: {
-  event: PostsList,
+  event: SidebarEvent,
 }) => {
   const classes = useStyles(styles);
-  const { htmlHighlight = "" } = event.contents || {}
-  const highlight = truncate(htmlHighlight, HIGHLIGHT_LENGTH)
+  const highlight = event.contentsExcerpt?.htmlExcerpt;
   return <div>
     {event.group && <div className={classes.tooltipGroup}>{event.group.name}</div>}
     <div className={classes.tooltipTitle}>{event.title}</div>

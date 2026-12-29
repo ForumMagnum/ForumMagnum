@@ -110,12 +110,25 @@ async function executeGraphqlOperation({ op, context }: {
   return result;
 }
 
+function isJsonRequest(request: NextRequest): boolean {
+  const mimeType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  return mimeType === "application/json";
+}
+
 async function graphqlStreamingHandler(request: NextRequest, { onComplete }: { onComplete?: (error?: unknown) => void } = {}) {
   const context = await getContextFromReqAndRes({ req: request, isSSR: false });
   const Sentry = getSentry();
   if (Sentry) {
     const isolationScope = Sentry.getIsolationScope();
     configureSentryScope(context, isolationScope);
+  }
+
+  // CSRF protection: browsers let any site send us a POST with a form content
+  // type (including text/plain, which can contain valid JSON), but sending
+  // application/json cross-site requires a CORS preflight.
+  if (context.currentUser && !isJsonRequest(request)) {
+    onComplete?.();
+    return new Response("Logged-in requests must have Content-Type: application/json", { status: 415 });
   }
 
   const encoder = new TextEncoder();

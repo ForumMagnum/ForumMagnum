@@ -306,7 +306,7 @@ const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlaye
   // us as a draft, display a notice and a link to the collaborative editor.
 
   const { isLinkpost, linkpostDomain } = detectLinkpost(post, feedLinkDomain);
-  const shouldShowLinkpostText = isLinkpost && linkpostDomain && (post.contents?.wordCount ?? 0) >= BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD;
+  const shouldShowLinkpostText = isLinkpost && linkpostDomain && (post.contentsExcerpt?.wordCount ?? 0) >= BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD;
   const linkpostLink = <a href={postGetLink(post)} target={postGetLinkTarget(post)}>
     Linkpost for {linkpostDomain}
   </a>;

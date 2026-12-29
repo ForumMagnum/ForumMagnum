@@ -17,13 +17,10 @@ import { useCurrentUser } from '../common/withUser';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import KeystrokeDisplay from './supermod/KeystrokeDisplay';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
-import { focusLexicalEditor } from '../editor/focusLexicalEditor';
+import { focusLexicalEditorWhenReady } from '../editor/focusLexicalEditor';
 import { getDraftMessageHtml } from '@/lib/collections/messages/helpers';
 import { standardRejectionIntroHtml } from '@/lib/collections/moderationTemplates/rejectionIntro';
-import dynamic from 'next/dynamic';
-
-// `loading` adds a Suspense boundary; without one, loading the editor blanks the page
-const LexicalEditor = dynamic(() => import('@/components/editor/LexicalEditor'), { loading: () => null });
+import LazyLexicalEditor from '@/components/editor/LazyLexicalEditor';
 
 const styles = defineStyles('RejectContentDialog', (theme: ThemeType) => ({
   dialogContent: {
@@ -510,7 +507,7 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
     setEditorHtml(composedReason);
     setHasRejectedReason(!!composedReason);
     setLexicalEditorVersion((prev) => prev + 1);
-    focusLexicalEditor(editorContainerRef.current);
+    focusLexicalEditorWhenReady(editorContainerRef.current);
   }, [rejectionReasons, selections]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
@@ -548,7 +545,7 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
         setTimeout(() => {
           editorContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           setTimeout(() => {
-            focusLexicalEditor(editorContainerRef.current);
+            focusLexicalEditorWhenReady(editorContainerRef.current);
           }, 300);
         }, 0);
         break;
@@ -640,7 +637,7 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
       </div>
 
       <ContentStyles contentType='comment'>
-        <LexicalEditor
+        <LazyLexicalEditor
           key={lexicalEditorVersion}
           data={editorHtml}
           placeholder="Enter rejection reason..."

@@ -5,6 +5,7 @@ import { SoftUpArrowIconCap } from '../icons/softUpArrowIconCap';
 import type { BaseVoteArrowIconProps } from './VoteArrowIcon';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getVoteButtonColor, voteButtonSharedStyles } from './VoteButton';
+import { largeVoteArrowSize } from './constants';
 
 const styles = defineStyles("VoteArrowIconSolid", (theme: ThemeType) => ({
   root: {
@@ -91,7 +92,7 @@ const VoteArrowIconSolid = ({
   const { state, eventHandlers } = animation;
   const sharedClasses = useStyles(voteButtonSharedStyles);
 
-  const iconSize = largeArrow ? 14 : 10;
+  const iconSize = largeArrow ? largeVoteArrowSize : 10;
   const voted = state.mode !== "idle" || state.vote !== "neutral";
 
   return (

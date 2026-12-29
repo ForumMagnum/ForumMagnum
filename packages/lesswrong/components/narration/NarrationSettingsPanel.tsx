@@ -8,6 +8,7 @@ import { useCurrentUser } from "@/components/common/withUser";
 import { Link } from "@/lib/reactRouterWrapper";
 import { AUTHOR_NARRATION_VOICE, type NarrationListenerSettings } from "@/lib/narration/narrationTypes";
 import { getNarrationPlayerMediaQueries } from "./narrationPlayerLayout";
+import type { NarrationSkipSettings } from "./narrationSkipping";
 
 const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
   root: {
@@ -115,9 +116,14 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
     gridColumn: "1 / -1",
     display: "flex",
     flexWrap: "wrap",
-    alignItems: "center",
+    alignItems: "flex-end",
     gap: 12,
     marginTop: 4,
+  },
+  checkboxes: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 8,
   },
   checkboxLabel: {
     display: "flex",
@@ -129,7 +135,7 @@ const styles = defineStyles("NarrationSettingsPanel", (theme: ThemeType) => ({
       accentColor: theme.palette.primary.main,
     },
   },
-  // At the right, whether it fits beside the checkbox or wraps onto a line of its own
+  // At the right, whether it fits beside the checkboxes or wraps onto a line of its own
   applyButton: {
     marginLeft: "auto",
     padding: "7px 16px",
@@ -210,12 +216,27 @@ const NarrationVoiceRow = ({ id, label, voiceId, setVoiceId, options, playVoiceP
   </>;
 };
 
-const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScroll, setAutoScroll }: {
+const NarrationCheckbox = ({ label, checked, setChecked }: {
+  label: string
+  checked: boolean
+  setChecked: (checked: boolean) => void
+}) => {
+  const classes = useStyles(styles);
+  return <label className={classes.checkboxLabel}>
+    <input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />
+    <span>{label}</span>
+  </label>;
+};
+
+const NarrationSettingsPanel = ({ options, settings, onApply, onClose, skipSettings, setSkipSettings, autoScroll, setAutoScroll }: {
   options: NarrationOptions
   settings: NarrationListenerSettings
   onApply: (settings: NarrationListenerSettings) => void
   /** Closes the settings, leaving the player open */
   onClose: () => void
+  /** These and autoScroll take effect as soon as they're changed, without being applied */
+  skipSettings: NarrationSkipSettings
+  setSkipSettings: (skipSettings: NarrationSkipSettings) => void
   autoScroll: boolean
   setAutoScroll: (autoScroll: boolean) => void
 }) => {
@@ -275,10 +296,19 @@ const NarrationSettingsPanel = ({ options, settings, onApply, onClose, autoScrol
     </>}
 
     <div className={classes.footer}>
-      <label className={classes.checkboxLabel}>
-        <input type="checkbox" checked={autoScroll} onChange={event => setAutoScroll(event.target.checked)} />
-        <span>Scroll along with the narration</span>
-      </label>
+      <div className={classes.checkboxes}>
+        <NarrationCheckbox
+          label="Skip image descriptions"
+          checked={skipSettings.skipsImages}
+          setChecked={skipsImages => setSkipSettings({ ...skipSettings, skipsImages })}
+        />
+        <NarrationCheckbox
+          label="Skip footnotes"
+          checked={skipSettings.skipsFootnotes}
+          setChecked={skipsFootnotes => setSkipSettings({ ...skipSettings, skipsFootnotes })}
+        />
+        <NarrationCheckbox label="Scroll along with the narration" checked={autoScroll} setChecked={setAutoScroll} />
+      </div>
       <button
         type="button"
         className={classNames(classes.textButton, classes.applyButton)}

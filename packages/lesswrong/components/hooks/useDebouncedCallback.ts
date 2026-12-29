@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 export interface DebouncedCallbackOptions {
   /**
@@ -31,6 +31,12 @@ export interface DebouncedCallbackOptions {
   allowExplicitCallAfterUnmount: boolean,
 }
 
+export interface DebouncedCallback<T> {
+  (args: T): void
+  /** If a call is pending, cancel it. */
+  cancelPending: () => void
+}
+
 interface DebouncedCallbackState<T> {
   callIsPending: boolean
   pendingArgs: T|null
@@ -51,7 +57,7 @@ interface DebouncedCallbackState<T> {
  * `options` does not need to be referentially stable, but the options
  * themselves may not change after  this has rendered for the first time.
  */
-export function useDebouncedCallback<T>(fn: (args: T) => void, options: DebouncedCallbackOptions): (args: T) => void {
+export function useDebouncedCallback<T>(fn: (args: T) => void, options: DebouncedCallbackOptions): DebouncedCallback<T> {
   const { rateLimitMs, callOnLeadingEdge, onUnmount, allowExplicitCallAfterUnmount } = options;
   const refStabilizedFn = useStabilizedCallback(fn);
   const _state = useRef<DebouncedCallbackState<T>>({
@@ -87,7 +93,7 @@ export function useDebouncedCallback<T>(fn: (args: T) => void, options: Debounce
   //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
-  return useCallback((args: T) => {
+  const debouncedFn = useCallback((args: T) => {
     if (!options.allowExplicitCallAfterUnmount && !_state.current.isMounted) {
       return;
     }
@@ -117,6 +123,10 @@ export function useDebouncedCallback<T>(fn: (args: T) => void, options: Debounce
     }
   //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  return useMemo(() => Object.assign(debouncedFn, {
+    cancelPending: () => clearPendingCall(_state.current),
+  }), [debouncedFn]);
 }
 
 function clearPendingCall<T>(state: DebouncedCallbackState<T>) {

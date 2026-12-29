@@ -15,6 +15,12 @@ export type PostCategory = UnionOf<typeof postCategories>;
 export const postDefaultCategory = 'post';
 export const isPostCategory = (tab: string): tab is PostCategory => postCategories.has(tab)
 
+export const removeLineBreaksFromPostTitle = (title: string): string => title
+  .split(/[\r\n\u2028\u2029]/)
+  .map(line => line.trim())
+  .filter(line => line.length > 0)
+  .join(' ');
+
 //////////////////
 // Link Helpers //
 //////////////////
@@ -410,16 +416,6 @@ export const postGetKarma = (post: PostsBase|DbPost, forumType: ForumTypeString)
   return baseScore || 0
 }
 
-// User can add/edit the hideCommentKarma setting if:
-//  1) The user is logged in and has the requisite setting enabled
-//  And
-//  2) The post does not exist yet
-//  Or if the post does exist
-//  3) The post doesn't have any comments yet
-export const postCanEditHideCommentKarma = (user: UsersCurrent|DbUser|null, forumType: ForumTypeString, post?: PostWithCommentCounts|null): boolean => {
-  return !!(user?.showHideKarmaOption && (!post || !postGetCommentCount(post, forumType)))
-}
-
 export type CoauthoredPost = NullablePartial<Pick<DbPost, "coauthorUserIds">>
 
 export const userIsPostCoauthor = (user: UsersMinimumInfo|DbUser|null, post: CoauthoredPost): boolean => {
@@ -632,6 +628,11 @@ export const userPassesCrosspostingKarmaThreshold = (user: DbUser | UsersMinimum
     userOverNKarmaFunc(currentKarmaThreshold - 1)(user);
 };
 
+/**
+ * Whether a post is shared for collaborative editing. This doesn't mean its
+ * editor has a collaboration channel: a shared Markdown or HTML post is still
+ * only saved by submitting the form. See `editorTypeHasCollaboration`.
+ */
 export function isCollaborative(post: Pick<DbPost | PostsBase, '_id' | 'shareWithUsers' | 'sharingSettings' | 'collabEditorDialogue'>, fieldName: string): boolean {
   if (!post) return false;
   if (!post._id) return false;
@@ -641,6 +642,10 @@ export function isCollaborative(post: Pick<DbPost | PostsBase, '_id' | 'shareWit
     return true;
   if (post.collabEditorDialogue) return true;
   return false;
+}
+
+export function editorTypeHasCollaboration(editorType: string): boolean {
+  return editorType === 'ckEditorMarkup' || editorType === 'lexical';
 }
 
 export const defaultVotingSystem = "namesAttachedReactions";

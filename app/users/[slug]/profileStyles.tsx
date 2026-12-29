@@ -69,7 +69,10 @@ export const profileStyles = defineStyles("ProfilePage", (theme: ThemeType) => (
   articleLink: {
     textDecoration: "none",
     color: "inherit",
-    display: "contents",
+    display: "block",
+    "&:hover": {
+      opacity: 1,
+    },
   },
   profileFeedTopMargin: {
     marginTop: 16,

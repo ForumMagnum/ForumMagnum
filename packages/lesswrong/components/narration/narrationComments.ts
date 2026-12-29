@@ -30,9 +30,6 @@ export interface NarrationCommentEntry {
   ancestors: CommentsList[]
 }
 
-/** A comment, or a reply under it, is where narration has got to */
-export type NarrationCommentFocus = "self"|"descendant";
-
 /** The element that has a comment's ID: a CommentsNode, or the top part of an Answer */
 const COMMENT_ELEMENT_SELECTOR = ".comments-node, .Answer-answer";
 const COMMENT_BODY_SELECTOR = ".CommentBody-root";
@@ -40,7 +37,7 @@ const PERMALINK_WIDGET_SELECTOR = ".CommentPermalink-root";
 /**
  * The permalink widget's comments don't have their IDs as element IDs, because
  * the comments section's copies of them do, so they're found by this
- * attribute, which every CommentsNode has.
+ * attribute instead.
  */
 const COMMENT_ID_ATTRIBUTE = "data-comment-id";
 
@@ -207,29 +204,19 @@ function subscribeToNarrationFocus(listener: () => void): () => void {
   };
 }
 
-function getNarrationCommentFocus(place: NarrationCommentPlace, commentId: string): NarrationCommentFocus|null {
-  if (focusedComment?.place !== place) {
-    return null;
-  }
-  if (focusedComment.comment._id === commentId) {
-    return "self";
-  }
-  return focusedComment.ancestors.some(ancestor => ancestor._id === commentId) ? "descendant" : null;
-}
-
-function getServerNarrationCommentFocus(): null {
+function getServerNarratedComment(): null {
   return null;
 }
 
 /**
- * Whether narration is reading this comment or one of the replies under it,
- * in the place that the component calling this is displaying it
+ * The comment that narration is reading, if it's reading it in the place that
+ * the component calling this is in
  */
-export function useNarrationCommentFocus(commentId: string): NarrationCommentFocus|null {
+export function useNarratedComment(): NarrationCommentEntry|null {
   const place = useContext(NarrationCommentPlaceContext);
   return useSyncExternalStore(
     subscribeToNarrationFocus,
-    () => getNarrationCommentFocus(place, commentId),
-    getServerNarrationCommentFocus,
+    () => focusedComment?.place === place ? focusedComment : null,
+    getServerNarratedComment,
   );
 }

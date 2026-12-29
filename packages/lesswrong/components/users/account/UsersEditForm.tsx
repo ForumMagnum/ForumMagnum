@@ -41,7 +41,6 @@ const FIELD_TO_TAB: Record<string, SettingsTabId> = {
   hideFrontpageMap: 'preferences',
   hideFrontpageBook2020Ad: 'preferences',
   noKibitz: 'preferences',
-  showHideKarmaOption: 'preferences',
   beta: 'preferences',
   hideIntercom: 'preferences',
   hailboxOptIn: 'preferences',

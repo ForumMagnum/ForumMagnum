@@ -190,30 +190,6 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
   approvedTermsCount: number,
   unapprovedTermsCount: number,
 }) => {
-  if (!post) {
-    return null;
-  }
-
-  if (approvedTermsCount === 0) {
-    return null;
-  }
-  
-  return <GlossarySidebarInner
-    post={post}
-    showAllTerms={showAllTerms}
-    setShowAllTerms={setShowAllTerms}
-    approvedTermsCount={approvedTermsCount}
-    unapprovedTermsCount={unapprovedTermsCount}
-  />
-}
-
-const GlossarySidebarInner = ({post, showAllTerms, setShowAllTerms, approvedTermsCount, unapprovedTermsCount}: {
-  post: PostsWithNavigationAndRevision | PostsWithNavigation,
-  showAllTerms: boolean,
-  setShowAllTerms: (e: React.MouseEvent, showAllTerms: boolean, source: string) => void,
-  approvedTermsCount: number,
-  unapprovedTermsCount: number,
-}) => {
   const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   const { postGlossariesPinned, togglePin } = useGlossaryPinnedState();
@@ -229,7 +205,7 @@ const GlossarySidebarInner = ({post, showAllTerms, setShowAllTerms, approvedTerm
     }
   });
 
-  const { sortedTerms } = useJargonCounts(post, post.glossary);
+  const { sortedTerms } = useJargonCounts(post.pageContent?.html, post.glossary);
   const { hover: unapprovedTermsHover, eventHandlers: unapprovedHoverHandlers } = useHover();
 
   const approvedTerms = sortedTerms.filter(term => term.approved);

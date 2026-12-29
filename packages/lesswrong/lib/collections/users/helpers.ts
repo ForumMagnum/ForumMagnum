@@ -200,7 +200,7 @@ export const userCanModerateComment = (
   user: UsersProfile|UsersCurrent|DbUser|null,
   post: PostsBase|DbPost|null,
   tag: TagBasicInfo|DbTag|null,
-  comment: CommentsList|DbComment,
+  comment: CommentsListBase|DbComment,
 ): ModerationPermission => {
   if (!user) {
     return { canModerate: false, reason: "You must be logged in to delete comments." };

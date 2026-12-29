@@ -57,6 +57,8 @@ export interface AiDigestThreadCommentRow {
   anchorIneligible: "readerAuthored" | "onReaderPost" | "replyToReader" | null;
 }
 
+export type CommentedPostFilter = { frontpagePostsSince: Date } | { postIds: readonly string[] };
+
 interface CommentInUsersDiscussionRow {
   _id: string;
   userId: string;
@@ -80,6 +82,46 @@ const aiDigestVisibleCommentConditions = (alias: string) => `
 class CommentsRepo extends AbstractRepo<"Comments"> {
   constructor() {
     super(Comments);
+  }
+
+  async getCommentedPostIds(userId: string, filter: CommentedPostFilter): Promise<string[]> {
+    const candidatePostIds = "postIds" in filter ? '$(postIds)::TEXT[]' : `ARRAY(
+      SELECT p._id FROM "Posts" p
+      WHERE p."postedAt" >= $(frontpagePostsSince) AND ${getViewablePostsSelector("p")}
+      INTERSECT
+      SELECT "postId" FROM "Comments" WHERE "userId" = $(userId)
+    )`;
+    const rows = await this.getRawDb().any<{ postId: string }>(`
+      -- CommentsRepo.getCommentedPostIds
+      SELECT DISTINCT c."postId"
+      FROM "Comments" c
+      WHERE c."userId" = $(userId)
+        AND c."postId" = ANY(${candidatePostIds})
+        AND c.deleted IS NOT TRUE
+        AND ${getViewableCommentsSelector("c")}
+    `, { userId, ...filter });
+    return rows.map(row => row.postId);
+  }
+
+  /**
+   * The IDs of the given comments and of every comment above them in their
+   * threads. This doesn't check whether the comments are visible.
+   */
+  async getCommentIdsWithAncestors(commentIds: string[]): Promise<string[]> {
+    const rows = await this.getRawDb().any<{ _id: string }>(`
+      -- CommentsRepo.getCommentIdsWithAncestors
+      WITH RECURSIVE threads AS (
+        SELECT c."_id", c."parentCommentId"
+        FROM "Comments" c
+        WHERE c."_id" = ANY($(commentIds)::TEXT[])
+        UNION
+        SELECT parent."_id", parent."parentCommentId"
+        FROM "Comments" parent
+        INNER JOIN threads ON parent."_id" = threads."parentCommentId"
+      )
+      SELECT "_id" FROM threads
+    `, { commentIds });
+    return rows.map(row => row._id);
   }
 
   async getPromotedCommentsOnPosts(postIds: string[]): Promise<(DbComment|null)[]> {

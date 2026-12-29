@@ -94,7 +94,7 @@ const HighlightBody = ({
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
-  const { htmlHighlight = "", wordCount = 0 } = post.contents || {};
+  const { htmlHighlight = "", wordCount = 0 } = post.contentsExcerpt || {};
 
   const clickExpand = useCallback((ev: MouseEvent) => {
     setExpanded(true);
@@ -136,7 +136,7 @@ const PostsHighlight = ({post, maxLengthWords, forceSeeMore=false, smallerFonts}
   const [expanded, setExpanded] = useState(false);
   const { loading: expandedLoading, data } = useQuery(PostsExpandedHighlightQuery, {
     variables: { documentId: post._id },
-    skip: !expanded && !!post.contents,
+    skip: !expanded && !!post.contentsExcerpt,
     fetchPolicy: "cache-first",
   });
   const expandedDocument = data?.post?.result ?? undefined;

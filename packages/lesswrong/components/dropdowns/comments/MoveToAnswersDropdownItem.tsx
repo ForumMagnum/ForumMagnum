@@ -17,7 +17,7 @@ const CommentsListUpdateMutation = gql(`
 `);
 
 const MoveToAnswersDropdownItem = ({comment, post}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsBase,
 }) => {
   const currentUser = useCurrentUser();

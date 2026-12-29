@@ -1,5 +1,3 @@
-import { answerTocExcerptFromHTML, truncate } from "./editor/ellipsize";
-import { htmlToTextDefault } from "./htmlToText";
 import type { WindowType } from "./domParser";
 import type { ForumTypeString } from './instanceSettings';
 import { PostWithCommentCounts, postGetCommentCountStr } from "./collections/posts/helpers";
@@ -219,42 +217,6 @@ function elementToToCTitle(element: HTMLElement): string {
     return elementClone.textContent ?? "";
   } else {
     return element.textContent ?? "";
-  }
-}
-
-type CommentType = CommentsList | DbComment
-export function getTocAnswers({ post, answers }: { post: { question: boolean }; answers: CommentType[] }) {
-  if (!post.question) return []
-
-  const answerSections: ToCSection[] = answers.map((answer: CommentType): ToCSection => {
-    const { html } = answer.contents || {};
-    const highlight = truncate(html, 900);
-    let shortHighlight = htmlToTextDefault(answerTocExcerptFromHTML(html ?? ""));
-    const author = ("user" in answer ? answer.user?.displayName : answer.author) ?? null;
-
-    return {
-      title: `${answer.baseScore} ${author}`,
-      answer: {
-        baseScore: answer.baseScore ?? 0,
-        voteCount: answer.voteCount,
-        postedAt: answer.postedAt,
-        author: author,
-        highlight,
-        shortHighlight,
-      },
-      anchor: answer._id,
-      level: 2,
-    };
-  });
-
-  if (answerSections.length) {
-    return [
-      { anchor: "answers", level: 1, title: "Answers" },
-      ...answerSections,
-      { divider: true, level: 0, anchor: "postAnswersDivider" },
-    ];
-  } else {
-    return [];
   }
 }
 

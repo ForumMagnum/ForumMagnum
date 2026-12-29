@@ -6,7 +6,7 @@ import ReportForm from "../../sunshineDashboard/ReportForm";
 import DropdownItem from "../DropdownItem";
 
 const ReportCommentDropdownItem = ({comment, post}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   post?: PostsMinimumInfo,
 }) => {
   const currentUser = useCurrentUser();

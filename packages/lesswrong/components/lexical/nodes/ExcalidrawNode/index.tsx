@@ -54,8 +54,9 @@ import {
   $isImageCaptionNode,
   type ImageCaptionNode,
 } from '../ImageNode';
+import { lazyDecorator } from '../lazyDecorator';
 
-const ExcalidrawComponent = React.lazy(() => import('./ExcalidrawComponent'));
+const ExcalidrawComponent = lazyDecorator(typeof window === 'undefined' ? null : () => import('./ExcalidrawComponent'));
 
 export type SerializedExcalidrawNode = Spread<
   {

@@ -17,6 +17,7 @@ import {
   PANGRAM_MAX_CHARS,
   type PangramModel,
 } from "@/lib/collections/automatedContentEvaluations/constants";
+import { getPangramConfidenceBreakdown } from "@/lib/collections/automatedContentEvaluations/pangramConfidence";
 import { sleep } from "@/lib/utils/asyncUtils";
 
 const saplingResponseSchema = z.object({
@@ -31,6 +32,7 @@ const saplingResponseSchema = z.object({
 
 const pangramResponseSchema = z.object({
   text: z.string(),
+  version: z.string().min(1),
   fraction_human: z.number(),
   fraction_ai: z.number(),
   fraction_ai_assisted: z.number(),
@@ -40,8 +42,8 @@ const pangramResponseSchema = z.object({
     ai_assistance_score: z.number(),
     start_index: z.number(),
     end_index: z.number(),
-    label: z.string().optional(),
-    confidence: z.string().optional(),
+    label: z.string().min(1),
+    confidence: z.enum(["High", "Medium", "Low"]),
     word_count: z.number().optional(),
   })).optional(),
 });
@@ -132,7 +134,7 @@ async function fetchPangramJson(
   }
 }
 
-function parsePangramResponse(pangramResponse: unknown, apiVersion: string): PangramEvaluationResult {
+function parsePangramResponse(pangramResponse: unknown, model: PangramModel): PangramEvaluationResult {
   const validatedResponse = pangramResponseSchema.safeParse(pangramResponse);
   if (!validatedResponse.success) {
     const error = new Error(`Invalid Pangram API response: ${validatedResponse.error.message}`);
@@ -147,13 +149,13 @@ function parsePangramResponse(pangramResponse: unknown, apiVersion: string): Pan
     score: w.ai_assistance_score,
     startIndex: w.start_index,
     endIndex: w.end_index,
-    ...(w.label ? { label: w.label } : {}),
-    ...(w.confidence ? { confidence: w.confidence } : {}),
+    label: w.label,
+    confidence: w.confidence,
     ...(w.word_count !== undefined ? { wordCount: w.word_count } : {}),
   })) ?? null;
   return {
     analyzedText: validatedResponse.data.text,
-    pangramApiVersion: apiVersion,
+    pangramApiVersion: model === "pangram4" ? `pangram-${validatedResponse.data.version}` : "v3",
     pangramScore: validatedResponse.data.fraction_ai + validatedResponse.data.fraction_ai_assisted,
     pangramFractionAi: validatedResponse.data.fraction_ai,
     pangramFractionAiAssisted: validatedResponse.data.fraction_ai_assisted,
@@ -230,7 +232,7 @@ export async function getPangramEvaluationForText(
     }
 
     const result = await pollPangramTask(validatedSubmission.data.task_id, key, deadline);
-    return parsePangramResponse(result, "pangram-4");
+    return parsePangramResponse(result, model);
   }
 
   const result = await fetchPangramJson(
@@ -239,7 +241,7 @@ export async function getPangramEvaluationForText(
     null,
     { text: textToCheck },
   );
-  return parsePangramResponse(result, "v3");
+  return parsePangramResponse(result, model);
 }
 
 export async function getPangramEvaluation(revision: DbRevision): Promise<PangramEvaluationResult> {
@@ -389,7 +391,8 @@ export async function createAutomatedContentEvaluation(
     pangramWindowScores: pangramEvaluation.pangramWindowScores,
   });
 
-  if (autoreject && (pangramEvaluation.pangramScore ?? 0) > PANGRAM_AUTOREJECT_THRESHOLD) {
+  const highConfidenceScore = getPangramConfidenceBreakdown(pangramEvaluation.pangramWindowScores)?.high ?? 0;
+  if (autoreject && highConfidenceScore > PANGRAM_AUTOREJECT_THRESHOLD) {
     const collectionName = revision.collectionName;
     if (collectionName === "Posts" || collectionName === "Comments") {
       await rejectContentForLLM(documentId, collectionName, context);

@@ -10,14 +10,15 @@ import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import { useDialog } from '../common/withDialog';
 import { useApolloClient } from '@apollo/client/react';
 import { useQuery } from "@/lib/crud/useQuery";
-import { CommentWithRepliesFragment } from '@/lib/collections/comments/fragments';
-import { gql } from "@/lib/generated/gql-codegen";
+import { getFragmentDocument, gql } from "@/lib/generated/gql-codegen";
 import LWDialog from "../common/LWDialog";
 import { SideItem } from "../contents/SideItems";
 import SideItemLine from "../contents/SideItemLine";
 import LWPopper from "../common/LWPopper";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import CommentWithReplies from "./CommentWithReplies";
+import SeeInContextLink from "./SeeInContextLink";
+import { PrimaryCommentPoolContext, usePrimaryCommentPool } from "./CommentPool/CommentPoolContext";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
@@ -139,15 +140,19 @@ const SideCommentIconMobile = ({commentIds, post}: {
 }) => {
   const classes = useStyles(styles);
   const { openDialog } = useDialog();
+  const primaryCommentPool = usePrimaryCommentPool();
 
   const openModal = () => {
     openDialog({
       name: 'SideCommentDialog',
-      contents: ({onClose}) => <SideCommentDialog
-        onClose={onClose}
-        commentIds={commentIds}
-        post={post}
-      />
+      // Dialogs aren't rendered inside the page that opened them
+      contents: ({onClose}) => <PrimaryCommentPoolContext.Provider value={primaryCommentPool}>
+        <SideCommentDialog
+          onClose={onClose}
+          commentIds={commentIds}
+          post={post}
+        />
+      </PrimaryCommentPoolContext.Provider>
     });
   };
   
@@ -278,9 +283,9 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
   const apolloClient = useApolloClient();
 
   const cachedComment = apolloClient.cache.readFragment({
-    fragment: CommentWithRepliesFragment,
-    fragmentName: "CommentWithRepliesFragment",
-    id: `Comments:`+commentId,
+    fragment: getFragmentDocument("CommentsList"),
+    fragmentName: "CommentsList",
+    id: `Comment:`+commentId,
   });
 
   const { data: fetchedResult } = useQuery(SideCommentSingleQuery, {
@@ -345,18 +350,15 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
     </style>}
     <CommentWithReplies
       comment={optimisticComment} post={post}
-      commentNodeProps={{
-        treeOptions: {
-          showPostTitle: false,
-          showCollapseButtons: false,
-          replaceReplyButtonsWith: (comment) =>
-            <a href={"#"+comment._id} className={classes.seeInContext} onClick={closeDialog}>See in context</a>,
-          hideActionsMenu: true,
-          isSideComment: true,
-
-        },
-        ...(dontTruncateRoot ? {forceUnTruncated: true} : {}),
+      treeOptions={{
+        showPostTitle: false,
+        showCollapseButtons: false,
+        replaceReplyButtonsWith: (comment) =>
+          <SeeInContextLink comment={comment} className={classes.seeInContext} onClick={closeDialog} />,
+        hideActionsMenu: true,
+        isSideComment: true,
       }}
+      forceUnTruncated={dontTruncateRoot}
     />
   </div>
 }

@@ -18,6 +18,7 @@ import FormatDate from "../common/FormatDate";
 import AnalyticsTracker from "../common/AnalyticsTracker";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
+import { getCloudinaryThumbnail } from '../common/cloudinaryHelpers';
 import SpotlightEditorStyles from "./SpotlightEditorStyles";
 import { SpotlightStartOrContinueReading } from "./SpotlightStartOrContinueReading";
 import { Typography } from "../common/Typography";
@@ -31,6 +32,7 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import range from 'lodash/range';
 import { CommentByIdSuspense } from '../comments/CommentById';
+import { singleLineInitialStates } from '../comments/CommentPool/standardInitialStates';
 import { SingleLineCommentPlaceholder } from '../comments/SingleLineComment';
 import { descriptionStyles } from './SpotlightDescriptionStyles';
 import { INKHAVEN_RESIDENCY_3_EARLY_BIRD_DESCRIPTION_HTML, INKHAVEN_RESIDENCY_3_EARLY_BIRD_LINE, INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID } from '../seasonal/Inkhaven2026Banner';
@@ -268,7 +270,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     '& .ck.ck-content.ck-editor__editable': {
       ...descriptionStyles(theme) 
     },
-    '& .EditorFormComponent-ckEditorStyles .ck.ck-content': {
+    '& .CKEditor-ckWrapper .ck.ck-content': {
       marginLeft: 0,
     },
     '& .ck.ck-editor__editable_inline': {
@@ -546,7 +548,7 @@ export const SpotlightItem = ({
               </SuspenseWrapper>}
             </div>
             {spotlight.spotlightSplashImageUrl && <div className={classes.splashImageContainer}>
-              <img src={spotlight.spotlightSplashImageUrl} className={classNames(classes.image, classes.imageFade, classes.splashImage, {
+              <img src={getCloudinaryThumbnail(spotlight.spotlightSplashImageUrl, 800)} className={classNames(classes.image, classes.imageFade, classes.splashImage, {
                 [classes.splashImageFlush]: spotlight._id === INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID,
               })}/>
             </div>}
@@ -647,9 +649,9 @@ const SpotlightReviewComment = ({id}: {
       commentId={id}
       treeOptions={{
         singleLineCollapse: true,
-        forceSingleLine: true,
         hideSingleLineMeta: true,
       }}
+      getInitialStates={singleLineInitialStates}
       nestingLevel={1}
       loadChildren={false}
     />

@@ -1,6 +1,7 @@
 import type { StyleDefinition } from "../server/styleGeneration";
 import sortBy from "lodash/sortBy";
 import { getJss } from "@/lib/jssStyles";
+import { getTailwindPaletteVariables } from "@/themes/tailwindTheme";
 import { SheetsRegistry } from 'jss';
 import keyBy from "lodash/keyBy";
 
@@ -84,11 +85,23 @@ export function replaceLightDarkWithLightModeColor(stylesheet: string): string {
   return replaceCssFunctionCalls(stylesheet, "light-dark", replaceLightDarkWithLightModeColor);
 }
 
+/** Email clients don't support CSS variables, so substitute their values. */
+export function resolveCssVariablesForEmail(value: string, variables: Record<string, string>): string {
+  return replaceCssFunctionCalls(value, "var", (name, fallback) => {
+    const resolved = variables[name] ?? fallback;
+    if (resolved === null || resolved === undefined) {
+      throw new Error(`Can't use CSS variable ${name} in an email`);
+    }
+    return resolveCssVariablesForEmail(resolved, variables);
+  });
+}
+
 export function generateEmailStylesheet({ stylesUsed, theme }: {
   stylesUsed: Set<StyleDefinition>;
   theme: ThemeType;
 }): string {
   const usedStyleDefinitions = [...stylesUsed];
   const usedStylesByName = keyBy(usedStyleDefinitions.filter(s => !!s), s => s.name);
-  return replaceLightDarkWithLightModeColor(stylesToStylesheet(usedStylesByName, theme));
+  const stylesheet = stylesToStylesheet(usedStylesByName, theme);
+  return replaceLightDarkWithLightModeColor(resolveCssVariablesForEmail(stylesheet, getTailwindPaletteVariables(theme)));
 }

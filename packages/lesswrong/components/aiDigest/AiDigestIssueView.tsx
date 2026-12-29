@@ -544,7 +544,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
     const excerpt = preview
       ? preview.text
       : truncateAiDigestText(
-        post.contents?.plaintextDescription ?? "",
+        post.contentsExcerpt?.plaintextDescription ?? "",
         aiDigestPresentation.excerptCharacters.compactPost,
       );
     return (
@@ -604,7 +604,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
   const excerpt = preview
     ? preview.text
     : truncateAiDigestText(
-      post.contents?.plaintextDescription ?? "",
+      post.contentsExcerpt?.plaintextDescription ?? "",
       aiDigestPresentation.excerptCharacters.headlinePost,
     );
   return (

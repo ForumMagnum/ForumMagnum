@@ -62,9 +62,10 @@ function getPaletteTokens(palette: ThemePalette): Record<string, string> {
     ...Object.fromEntries(Object.entries(palette.grey).map(([shade, color]) => [`color-grey-${shade}`, color])),
     "color-grey-alpha": palette.greyAlpha(1),
     "color-inverse-grey-alpha": palette.inverseGreyAlpha(1),
-    "font-sans": palette.fonts.sansSerifStack,
-    "font-serif": palette.fonts.serifStack,
-    "font-header": palette.fonts.headerStack,
+    "font-sans": palette.fontStacks.sans,
+    "font-serif": palette.fontStacks.serif,
+    "font-header": palette.fontStacks.header,
+    "font-mono": palette.fontStacks.mono,
   };
 }
 

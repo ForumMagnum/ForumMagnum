@@ -1,5 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback, useContext, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
 import mapValues from 'lodash/mapValues';
@@ -13,8 +14,8 @@ import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
 import { useTracking } from '@/lib/analyticsEvents';
 import { SideCommentIcon } from "../../comments/SideCommentIcon";
 import InlineReactSelectionWrapper from "../../votes/lwReactions/InlineReactSelectionWrapper";
-import GlossarySidebar from "../../jargon/GlossarySidebar";
 
+const GlossarySidebar = dynamic(() => import("../../jargon/GlossarySidebar"), { loading: () => null });
 
 function useDisplayGlossary(post: PostsWithNavigation | PostsWithNavigationAndRevision| PostsListWithVotes) {
   const { captureEvent } = useTracking();
@@ -54,10 +55,9 @@ function useDisplayGlossary(post: PostsWithNavigation | PostsWithNavigationAndRe
   return { showAllTerms, setShowAllTerms: wrappedSetShowAllTerms, termsToHighlight, unapprovedTermsCount, approvedTermsCount };
 }
 
-const PostBody = ({post, html, isOldVersion, voteProps}: {
+const PostBody = ({post, html, voteProps}: {
   post: PostsWithNavigation | PostsWithNavigationAndRevision | PostsListWithVotes,
   html: string,
-  isOldVersion: boolean
   voteProps: VotingProps<PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes>
 }) => {
   const { forumType } = useForumType();
@@ -65,14 +65,12 @@ const PostBody = ({post, html, isOldVersion, voteProps}: {
   const { showAllTerms, setShowAllTerms, termsToHighlight, unapprovedTermsCount, approvedTermsCount } = useDisplayGlossary(post);
 
   const sideItemVisibilityContext = useContext(SideItemVisibilityContext);
-  const sideCommentMode = isOldVersion ? "hidden" : (sideItemVisibilityContext?.sideCommentMode ?? "hidden")
-  const includeSideComments = sideCommentMode && sideCommentMode !== "hidden";
+  const sideCommentMode = sideItemVisibilityContext?.sideCommentMode ?? "hidden";
   
   const votingSystemName = post.votingSystem || "default";
   const votingSystem = getVotingSystemByName(votingSystemName);
   const nofollow = (post.user?.karma || 0) < nofollowKarmaThreshold.get(forumType);
   const contentRef = useRef<ContentItemBodyImperative|null>(null);
-  let content: React.ReactNode
   
   const highlights = votingSystem.getPostHighlights
     ? votingSystem.getPostHighlights({post, voteProps})
@@ -81,34 +79,14 @@ const PostBody = ({post, html, isOldVersion, voteProps}: {
     ? jargonTermsToTextReplacements(termsToHighlight)
     : [];
   const replacedSubstrings = [...highlights, ...glossaryItems];
-  const glossarySidebar = 'glossary' in post && <GlossarySidebar post={post} showAllTerms={showAllTerms} setShowAllTerms={setShowAllTerms} unapprovedTermsCount={unapprovedTermsCount} approvedTermsCount={approvedTermsCount} />
+  const glossarySidebar = 'glossary' in post && approvedTermsCount > 0 && <GlossarySidebar post={post} showAllTerms={showAllTerms} setShowAllTerms={setShowAllTerms} unapprovedTermsCount={unapprovedTermsCount} approvedTermsCount={approvedTermsCount} />
     
-  if (includeSideComments && ('sideComments' in post) && post.sideComments) {
-    const htmlWithIDs = post.sideComments.html;
-    const sideComments = sideCommentMode==="highKarma"
-      ? post.sideComments.highKarmaCommentsByBlock
-      : post.sideComments.commentsByBlock;
-    const sideCommentsMap = mapValues(sideComments, commentIds => <SideCommentIcon post={post} commentIds={commentIds}/>)
-
-    content = <ContentItemBody
-      dangerouslySetInnerHTML={{__html: htmlWithIDs}}
-      ref={contentRef}
-      key={`${post._id}_${sideCommentMode}`}
-      description={`post ${post._id}`}
-      nofollow={nofollow}
-      replacedSubstrings={replacedSubstrings}
-      justified
-      idInsertions={sideCommentsMap}
-    />
-  } else {
-    content = <ContentItemBody
-      dangerouslySetInnerHTML={{__html: html}}
-      ref={contentRef}
-      description={`post ${post._id}`}
-      nofollow={nofollow}
-      replacedSubstrings={replacedSubstrings}
-      justified
-    />
+  let sideCommentsMap: Record<string, React.ReactNode> | undefined;
+  if (sideCommentMode !== "hidden" && "pageContent" in post && post.pageContent && "commentsByBlock" in post.pageContent) {
+    const sideComments = sideCommentMode === "highKarma"
+      ? post.pageContent.highKarmaCommentsByBlock
+      : post.pageContent.commentsByBlock;
+    sideCommentsMap = mapValues(sideComments, commentIds => <SideCommentIcon post={post} commentIds={commentIds}/>);
   }
   
   return <InlineReactSelectionWrapper
@@ -117,7 +95,16 @@ const PostBody = ({post, html, isOldVersion, voteProps}: {
     styling="post"
   >
     {glossarySidebar}
-    {content}
+    <ContentItemBody
+      dangerouslySetInnerHTML={{__html: html}}
+      ref={contentRef}
+      key={`${post._id}_${sideCommentMode}`}
+      description={`post ${post._id}`}
+      nofollow={nofollow}
+      replacedSubstrings={replacedSubstrings}
+      justified
+      idInsertions={sideCommentsMap}
+    />
   </InlineReactSelectionWrapper>
 }
 

@@ -23,7 +23,7 @@ const styles = defineStyles('DeleteCommentDialog', (theme: ThemeType) => ({
 }))
 
 const DeleteCommentDialog = ({comment, onClose}: {
-  comment: CommentsList,
+  comment: CommentsListBase,
   onClose?: () => void,
 }) => {
   const classes = useStyles(styles);

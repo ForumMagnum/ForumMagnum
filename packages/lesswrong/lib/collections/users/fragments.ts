@@ -18,7 +18,7 @@ export const UsersMinimumInfo = gql(`
     afKarma
     deleted
     isAdmin
-    htmlBio
+    htmlBioExcerpt: htmlBio(maxLength: 1500)
     postCount
     commentCount
     sequenceCount
@@ -35,6 +35,7 @@ export const UsersMinimumInfo = gql(`
 export const UsersProfile = gql(`
   fragment UsersProfile on User {
     ...UsersMinimumInfo
+    htmlBio
     coauthoredPostCount
     fullName
     previousDisplayName
@@ -162,7 +163,6 @@ export const UsersCurrent = gql(`
     bannedPersonalUserIds
     moderationStyle
     noKibitz
-    showHideKarmaOption
     markDownPostEditor
     hideElicitPredictions
     hideAFNonMemberInitialWarning
@@ -493,7 +493,6 @@ export const UsersEdit = gql(`
     bannedUserIds
     bannedPersonalUserIds
     noKibitz
-    showHideKarmaOption
 
     # Ban & Purge
     nullifyVotes

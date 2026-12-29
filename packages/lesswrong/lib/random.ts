@@ -59,20 +59,6 @@ export const randomLowercaseId = (length=ID_LENGTH, randIntCallback?: RandIntCal
   return randomId(length, randIntCallback, lowercaseUnmistakableChars);
 }
 
-/**
- * A 30 digit (15 byte) random hexadecimal string, generated from a CSPRNG.
- * Not available on the client (throws an exception).
- */
-export const randomSecret = () => {
-  if (isServer) {
-    const typedArray = new Uint8Array(15);
-    crypto.getRandomValues(typedArray);
-    return Buffer.from(typedArray).toString("hex");
-  } else {
-    throw new Error("No CSPRNG available on the client");
-  }
-}
-
 export const seededShuffle = <T>(array: T[], seed: string): T[] => {
   const rng = seedrandom(seed);
   // Assign a random key to each element for reproducible shuffling

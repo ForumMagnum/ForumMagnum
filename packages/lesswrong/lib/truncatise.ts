@@ -28,7 +28,7 @@
 
 var selfClosingTags = ["area", "base", "br", "col", "embed", "hr", "img", "input", "keygen", "link", "menuitem", "meta", "param", "source", "track", "wbr"];
 
-interface TruncatiseOptions {
+export interface TruncatiseOptions {
   TruncateBy?: "words"|"characters"|"paragraphs",
   TruncateLength?: number,
   Strict?: boolean,

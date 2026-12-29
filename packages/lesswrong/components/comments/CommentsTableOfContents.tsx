@@ -1,8 +1,9 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useRef, useState } from 'react';
 import { registerComponent } from "../../lib/vulcan-lib/components";
-import { CommentTreeNode } from '../../lib/utils/unflatten';
+import { flattenCommentBranch, type CommentTreeNode } from '../../lib/utils/unflatten';
 import { useScrollHighlight } from '../hooks/useScrollHighlight';
+import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import isEmpty from 'lodash/isEmpty';
 import qs from 'qs'
 import classNames from 'classnames';
@@ -12,6 +13,8 @@ import TableOfContentsDivider from "../posts/TableOfContents/TableOfContentsDivi
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import TableOfContentsRow from "../posts/TableOfContents/TableOfContentsRow";
 import { defineStyles, useStyles } from '../hooks/useStyles';
+import { useCommentPoolComments } from './CommentPool/CommentPoolContext';
+
 const COMMENTS_TITLE_CLASS_NAME = 'CommentsTableOfContentsTitle';
 
 const styles = defineStyles("CommentsTableOfContents", (theme: ThemeType) => ({
@@ -55,17 +58,21 @@ const styles = defineStyles("CommentsTableOfContents", (theme: ThemeType) => ({
   }
 }));
 
-const CommentsTableOfContents = ({commentTree, answersTree, post, highlightDate}: {
-  commentTree?: CommentTreeNode<CommentsList>[],
+interface CommentsTableOfContentsProps {
   answersTree?: CommentTreeNode<CommentsList>[],
   post: PostsWithNavigation | PostsWithNavigationAndRevision,
   highlightDate: Date|undefined,
-}) => {
+}
+
+const CommentsTableOfContents = (props: CommentsTableOfContentsProps) => {
+  const showSidebar = useIsAboveBreakpoint("md", false);
+  return showSidebar ? <CommentsTableOfContentsInner {...props}/> : null;
+}
+
+const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: CommentsTableOfContentsProps) => {
   const classes = useStyles(styles);
-  const flattenedComments = flattenCommentTree([
-    ...(answersTree ?? []),
-    ...(commentTree ?? [])
-  ]);
+  const { comments, commentTree } = useCommentPoolComments();
+  const flattenedComments = [...(answersTree ?? []).flatMap(flattenCommentBranch), ...comments];
   const { landmarkName: highlightedLandmarkName } = useScrollHighlight(
     flattenedComments.map(comment => commentIdToLandmark(comment._id))
   );
@@ -77,16 +84,15 @@ const CommentsTableOfContents = ({commentTree, answersTree, post, highlightDate}
   return <div className={classes.root}>
     <CommentsTableOfContentsTitle post={post}/>
 
-    {answersTree && answersTree.map(answer => <>
+    {answersTree && answersTree.map(answer => <React.Fragment key={answer.item._id}>
       <ToCCommentBlock
-        key={answer.item._id}
         commentTree={answer} indentLevel={1}
         highlightedCommentId={highlightedLandmarkName}
         highlightDate={highlightDate}
       />
       <TableOfContentsDivider/>
-    </>)}
-    {commentTree && commentTree.map(comment => <ToCCommentBlock
+    </React.Fragment>)}
+    {commentTree.map(comment => <ToCCommentBlock
       key={comment.item._id}
       commentTree={comment}
       indentLevel={1}
@@ -142,6 +148,7 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
   const classes = useStyles(styles);
   const navigate = useNavigate();
   const { query, location } = useLocation();
+  const { entriesById, revealComment } = useCommentPoolComments();
   const comment = commentTree.item;
   
   const score = isAF
@@ -163,6 +170,8 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
           // highlights the wrong one.
           const y = commentTop + window.scrollY - getCurrentSectionMark() + 1;
           window.scrollTo({ top: y, behavior: "smooth" });
+        } else if (entriesById.has(comment._id)) {
+          revealComment(comment._id);
         }
 
         delete query.commentId;
@@ -211,24 +220,6 @@ function CommentToCUsername({comment}: {
   } else {
     return <UsersNameDisplay user={comment.user} simple/>
   }
-}
-
-function flattenCommentTree(commentTree: CommentTreeNode<CommentsList>[]): CommentsList[] {
-  let result: CommentsList[] = [];
-  
-  function visitComment(c: CommentTreeNode<CommentsList>) {
-    if (c.item) {
-      result.push(c.item);
-    }
-    for (const child of c.children) {
-      visitComment(child);
-    }
-  }
-  
-  for (let comment of commentTree)
-    visitComment(comment);
-  
-  return result;
 }
 
 export default registerComponent('CommentsTableOfContents', CommentsTableOfContents, {

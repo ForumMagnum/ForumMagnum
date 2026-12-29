@@ -1,14 +1,7 @@
 import transitions from '@/lib/vendor/@material-ui/core/src/styles/transitions';
-import { defaultComponentPalette, headerStack } from './defaultPalette';
+import { defaultComponentPalette } from './defaultPalette';
 import { defaultZIndexes } from "./zIndexes";
 import type { ForumTypeString } from '@/lib/instanceSettings';
-
-const monoStack = [
-  '"Liberation Mono"',
-  'Menlo',
-  'Courier',
-  'monospace'
-].join(',')
 
 export const defaultBorderRadius = () => ({
   default: 0,
@@ -151,7 +144,7 @@ export const defaultTypography = (palette: ThemePalette, forumType: ForumTypeStr
     fontSize: 18,
     fontWeight: 500,
     marginBottom: 3,
-    fontFamily: headerStack,
+    fontFamily: palette.fonts.headerStack,
     ...(forumType === 'AlignmentForum' && {
       fontFamily: palette.fonts.sansSerifStack,
       fontWeight: 500,
@@ -205,7 +198,7 @@ export const defaultTypography = (palette: ThemePalette, forumType: ForumTypeStr
     margin: "1em 0",
   },
   code: {
-    fontFamily: monoStack,
+    fontFamily: palette.fonts.monoStack,
     fontSize: ".7em",
     fontWeight: 400,
     backgroundColor: palette.grey[100],
@@ -230,7 +223,7 @@ export const defaultTypography = (palette: ThemePalette, forumType: ForumTypeStr
     lineHeight: `1.5em`,
   },
   headerStyle: {
-    fontFamily: headerStack,
+    fontFamily: palette.fonts.headerStack,
   },
   subtitle: {
     fontSize: 16,

@@ -3,10 +3,12 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { maxSearchFilterIds, SearchTagMatch } from '@/lib/search/searchFilters';
 import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
-import TagsSearchAutoComplete from './TagsSearchAutoComplete';
 import ErrorBoundary from '../common/ErrorBoundary';
 import LocalOfferOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/LocalOfferOutlined';
 import { SearchFilterPills, SearchWikitagPill, searchPickerFieldStyles } from './SearchFilterPills';
+import dynamic from 'next/dynamic';
+
+const TagsSearchAutoComplete = dynamic(() => import('./TagsSearchAutoComplete'), { ssr: false });
 
 const styles = defineStyles("SearchWikitagsBar", (theme: ThemeType) => ({
   root: {display: "flex", alignItems: "flex-start", gap: 8, minWidth: 0},

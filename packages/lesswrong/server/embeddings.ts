@@ -11,13 +11,11 @@ import { isAnyTest, isE2E } from "../lib/executionEnvironment";
 // Avoid importing all of js-tiktoken and defer until usage, it's very large and increases bundle size noticeably
 // eslint-disable-next-line no-restricted-imports
 import { type TiktokenModel } from "js-tiktoken/lite";
-import { fetchFragment } from "./fetchFragment";
-import { getLatestContentsRevision } from "./collections/revisions/helpers";
+import { getPostHTML } from "./posts/utils";
 import mapValues from "lodash/mapValues";
 import chunk from "lodash/chunk";
 import { EMBEDDINGS_VECTOR_SIZE } from "../lib/collections/postEmbeddings/newSchema";
 import { hashPostText } from "../lib/collections/postEmbeddings/helpers";
-import { PostsPage } from "@/lib/collections/posts/fragments";
 
 export const hasEmbeddingsForRecommendations = () => !isE2E;
 
@@ -181,6 +179,13 @@ export const isEmbeddingsAPIEnabled = () => {
 
 type EmbeddingsWithHash = EmbeddingsResult & { hash: string };
 
+// Read the post's HTML directly rather than through the `contents` resolver,
+// which hides the contents of posts by unreviewed authors from logged-out
+// viewers and so would have us embedding the empty string for them.
+const getPostTextForEmbedding = async (post: DbPost, context: ResolverContext): Promise<string> => {
+  return htmlToTextDefault(await getPostHTML(post, context));
+}
+
 const getEmbeddingsForPost = async (
   postId: string,
   forumType: ForumTypeString,
@@ -190,20 +195,19 @@ const getEmbeddingsForPost = async (
   if (!post) {
     throw new Error(`Can't find post with id ${postId}`);
   }
-  // Read the revision directly rather than through the `contents` resolver,
-  // which hides the contents of posts by unreviewed authors from logged-out
-  // viewers and so would have us embedding the empty string for them.
-  const revision = await getLatestContentsRevision(post, context);
-  const text = htmlToTextDefault(revision?.html ?? "");
+  const text = await getPostTextForEmbedding(post, context);
   const embeddings = await getEmbeddingsFromApi(text);
   const hash = hashPostText(text);
   return {hash, ...embeddings};
 }
 
 const getEmbeddingsForPosts = async (
-  posts: PostsPage[],
+  posts: DbPost[],
+  context: ResolverContext,
 ): Promise<Record<string, EmbeddingsWithHash>> => {
-  const textMappings = Object.fromEntries(posts.map((post) => [post._id, htmlToTextDefault(post.contents?.html ?? "")] as const));
+  const textMappings = Object.fromEntries(await Promise.all(
+    posts.map(async (post) => [post._id, await getPostTextForEmbedding(post, context)] as const)
+  ));
   const hashMappings = mapValues(textMappings, hashPostText);
 
   const embeddingResult = await getBatchEmbeddingsFromApi(textMappings);
@@ -229,15 +233,9 @@ export const updatePostEmbeddings = async (postId: string, forumType: ForumTypeS
 
 const batchUpdatePostEmbeddings = async (postIds: string[], forumType: ForumTypeString) => {
   const repo = new PostEmbeddingsRepo();
-  const posts = await fetchFragment({
-    context: createAnonymousContext({ forumType }),
-    collectionName: "Posts",
-    fragmentDoc: PostsPage,
-    selector: {_id: {$in: postIds}},
-    currentUser: null,
-    skipFiltering: true,
-  });
-  const postEmbeddings = await getEmbeddingsForPosts(posts);
+  const context = createAnonymousContext({ forumType });
+  const posts = await Posts.find({_id: {$in: postIds}}).fetch();
+  const postEmbeddings = await getEmbeddingsForPosts(posts, context);
   const updates = Object.entries(postEmbeddings).map(([postId, { hash, model, embeddings }]) => repo.setPostEmbeddings(postId, hash, model, embeddings));
   await Promise.all(updates);
 }

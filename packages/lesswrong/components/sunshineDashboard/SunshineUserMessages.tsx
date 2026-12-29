@@ -16,7 +16,7 @@ import ForumIcon from '../common/ForumIcon';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from '../common/LWTooltip';
 import { useInitiateConversation } from '../hooks/useInitiateConversation';
-import { useDialog } from '../common/withDialog';
+import { useIsDialogOpen } from '../common/withDialog';
 import { useAppendToEditor, AppendToEditorProvider } from '../editor/AppendToEditorContext';
 import { getHighlightedMessageTemplateIds, getHighlightedRejectionTemplateIds } from './supermod/highlightRules';
 import FormatDate from '../common/FormatDate';
@@ -88,12 +88,14 @@ function createOptimisticConversation({
 
 function getDisplayedConversations({
   conversations,
+  inboxViewConversationId,
   pendingMessageUpdates,
   pendingRejectionConversations,
   user,
   currentUser,
 }: {
   conversations: ConversationsList[];
+  inboxViewConversationId?: string;
   pendingMessageUpdates: PendingConversationUpdates;
   pendingRejectionConversations: ConversationsList[];
   user: SunshineUsersList;
@@ -132,10 +134,9 @@ function getDisplayedConversations({
   }));
 
   return [...optimisticRejections, ...newMessageConversations, ...updatedConversations]
+    .filter(({ conversation }) => conversation._id !== inboxViewConversationId)
     .sort((a, b) => new Date(b.conversation.latestActivity ?? 0).getTime() - new Date(a.conversation.latestActivity ?? 0).getTime());
 }
-
-const COLLAPSED_CONVERSATION_COUNT = 2;
 
 const styles = defineStyles('SunshineUserMessages', (theme: ThemeType) => ({
   // Makes the sections flex children of the parent sidebar
@@ -307,11 +308,12 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
   const results = data?.conversations?.results;
   const displayedConversations = useMemo(() => getDisplayedConversations({
     conversations: results ?? [],
+    inboxViewConversationId,
     pendingMessageUpdates,
     pendingRejectionConversations,
     user,
     currentUser,
-  }), [results, pendingMessageUpdates, pendingRejectionConversations, user, currentUser]);
+  }), [results, inboxViewConversationId, pendingMessageUpdates, pendingRejectionConversations, user, currentUser]);
 
   const canReject = canRejectContent(focusedContent);
   const conversationsLoaded = !conversationsLoading || !!data;
@@ -323,12 +325,12 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
   const dmTabActive = sidebarTab === 'dm';
   // Expanding one of these collapses the others to bare headers
   const actionSectionExpanded = rejectTabActive || dmTabActive || sidebarTab === 'moderatorActions';
-  const visibleConversations = userMessagesActive
-    ? displayedConversations
-    : displayedConversations.slice(0, COLLAPSED_CONVERSATION_COUNT);
-  const hiddenConversationCount = displayedConversations.length - visibleConversations.length;
   const inInboxView = inboxViewConversationId !== undefined;
-  const hasConversationBesidesInbox = displayedConversations.some(({ conversation }) => conversation._id !== inboxViewConversationId);
+  const previewCount = inInboxView ? 0 : 2;
+  const visibleConversations = userMessagesActive ? displayedConversations : displayedConversations.slice(0, previewCount);
+  const hiddenConversationCount = displayedConversations.length - visibleConversations.length;
+  const hasOlderConversations = (data?.conversations?.totalCount ?? 0) > (results?.length ?? 0);
+  const conversationCount = hasOlderConversations ? `${displayedConversations.length}+` : displayedConversations.length;
 
   useEffect(() => {
     if (!userMessagesActive) {
@@ -369,7 +371,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     handleStartConversation();
   }, [dmTabActive, setSidebarTab, handleStartConversation]);
 
-  const { isDialogOpen } = useDialog();
+  const isDialogOpen = useIsDialogOpen();
 
   useGlobalKeydown(useCallback((e: KeyboardEvent) => {
     if (isDialogOpen) return;
@@ -580,11 +582,11 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
 
   return <div className={classes.root}>
     <ModerationSidebarSection
-      hidden={inInboxView && !hasConversationBesidesInbox}
+      hidden={inInboxView && displayedConversations.length === 0}
       header={<CollapsibleSectionHeader
-        title="Conversations"
+        title={inInboxView ? `Other recent conversations (${conversationCount})` : "Conversations"}
         expanded={userMessagesActive}
-        minimal={userMessagesEmpty && !userMessagesActive}
+        minimal={(userMessagesEmpty || inInboxView) && !userMessagesActive}
         onToggle={() => toggleSection('userMessages', userMessagesActive, userMessagesEmpty)}
       />}
     >
@@ -623,7 +625,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
           </LWTooltip>
         );
       })}
-      {hiddenConversationCount > 0 && (
+      {!inInboxView && hiddenConversationCount > 0 && (
         <button
           type="button"
           className={classes.loadMoreMessages}

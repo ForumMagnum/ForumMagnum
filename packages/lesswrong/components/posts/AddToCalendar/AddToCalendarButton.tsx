@@ -7,6 +7,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import LWTooltip from "../../common/LWTooltip";
 import LWPopper from "../../common/LWPopper";
+import Loading from "../../vulcan-core/Loading";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 const PostsPlaintextDescriptionQuery = gql(`
@@ -65,7 +66,7 @@ const AddToCalendarIcon = ({className=''}) => {
 }
 
 interface AddToCalendarButtonProps {
-  post: PostsList|PostsWithNavigation|PostsWithNavigationAndRevision|(PostsEdit & { contents?: PostsWithNavigation['contents']}),
+  post: PostsList|PostsWithNavigation|PostsWithNavigationAndRevision|(PostsEdit & { contentsExcerpt?: PostsWithNavigation['contentsExcerpt']}),
   label?: string,
   hideTooltip?: boolean,
   hideIcon?: boolean,
@@ -107,16 +108,16 @@ const AddToCalendarButtonInner = ({post, label, hideTooltip, hideIcon, iconClass
   let eventDetails = post.facebookLink ?? null;
   // we try to use plaintextDescription instead if possible
   // (only PostsList should be missing the plaintextDescription, so we pull that in)
-  const { data: rawData } = useQuery(PostsPlaintextDescriptionQuery, {
+  const { data: rawData, loading } = useQuery(PostsPlaintextDescriptionQuery, {
     variables: { documentId: post._id },
-    skip: !post.startTime || !post.contents || ('plaintextDescription' in post.contents),
+    skip: !open || !post.contentsExcerpt || ('plaintextDescription' in post.contentsExcerpt),
   });
   const data = rawData?.post?.result;
   
   if (data) {
-    eventDetails = data.contents?.plaintextDescription || eventDetails;
-  } else if (post.contents && 'plaintextDescription' in post.contents) {
-    eventDetails = post.contents.plaintextDescription || eventDetails;
+    eventDetails = data.contentsExcerpt?.plaintextDescription || eventDetails;
+  } else if (post.contentsExcerpt && 'plaintextDescription' in post.contentsExcerpt) {
+    eventDetails = post.contentsExcerpt.plaintextDescription || eventDetails;
   }
   
   const endTime = post.endTime ? moment(post.endTime) : moment(post.startTime).add(1, 'hour')
@@ -142,18 +143,20 @@ const AddToCalendarButtonInner = ({post, label, hideTooltip, hideIcon, iconClass
       </button>
       <LWPopper open={open} anchorEl={buttonRef.current} placement="bottom-start">
         <div className={classes.dropdown}>
-          <a href={urls.google} target="_blank" rel="noopener noreferrer" className={classes.option}>
-            Google
-          </a>
-          <a download="download" href={urls.ics} className={classes.option}>
-            Apple Calendar
-          </a>
-          <a download="download" href={urls.ics} className={classes.option}>
-            Outlook
-          </a>
-          <a href={urls.outlook} target="_blank" rel="noopener noreferrer" className={classes.option}>
-            Outlook Web App
-          </a>
+          {loading ? <Loading /> : <>
+            <a href={urls.google} target="_blank" rel="noopener noreferrer" className={classes.option}>
+              Google
+            </a>
+            <a download="download" href={urls.ics} className={classes.option}>
+              Apple Calendar
+            </a>
+            <a download="download" href={urls.ics} className={classes.option}>
+              Outlook
+            </a>
+            <a href={urls.outlook} target="_blank" rel="noopener noreferrer" className={classes.option}>
+              Outlook Web App
+            </a>
+          </>}
         </div>
       </LWPopper>
     </div>

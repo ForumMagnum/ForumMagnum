@@ -7,6 +7,9 @@ import LWTooltip from "../../common/LWTooltip";
 import ForumIcon from "../../common/ForumIcon";
 
 const styles = defineStyles("CommentShortformIcon", (theme: ThemeType) => ({
+  simple: {
+    marginTop: 4,
+  },
   smallIcon: {
     cursor: "pointer",
     color: theme.palette.grey[600],
@@ -29,7 +32,9 @@ const CommentShortformIcon = ({comment, post, simple, iconClassName}: {
   // Top level shortform posts should show this icon/button, both to make shortform posts a bit more visually distinct, and to make it easier to grab permalinks for shortform posts.
   if (!comment.shortform || comment.topLevelCommentId) return null
   
-  if (simple) return <ForumIcon icon="Shortform" className={classNames(classes.smallIcon, iconClassName)} />
+  if (simple) return <div className={classes.simple}>
+    <ForumIcon icon="Shortform" className={classNames(classes.smallIcon, iconClassName)} />
+  </div>
 
   return (
     <LWTooltip title="Shortform">

@@ -2,31 +2,12 @@ import { startTransition, useCallback, useEffect, useEffectEvent, useReducer } f
 import stringify from "json-stringify-deterministic";
 import { getSearchClient } from "@/lib/search/searchUtil";
 import { useForumType } from "@/components/hooks/useForumType";
-import { SearchFilterState, searchFiltersToParams } from "@/lib/search/searchFilters";
-import { searchHighlightTags } from "./SearchHighlight";
+import { SearchBarHit, SearchResultsPageLoaded, SearchResultsRequest, StartedSearch, searchResultsPageSize, searchResultsQuery } from "./searchResultsRequest";
 
-const pageSize = 20;
 const maxResults = 10000;
 
-export interface SearchBarHit extends SearchDocument {
-  objectID: string;
-  _index: string;
-  _score?: number | null;
-}
-
-export interface SearchResultsRequest {
-  indexName: string;
-  query: string;
-  filters: SearchFilterState;
-}
-
-interface Search {
-  request: SearchResultsRequest;
-  startedAt: number;
-}
-
 interface Shown {
-  search: Search;
+  search: StartedSearch;
   hits: SearchBarHit[];
   nextPage: number;
 }
@@ -37,11 +18,10 @@ type Loaded = {t: "Loaded", hasMore: boolean} & Shown;
 type Failed = {t: "Failed", reason: string} & Shown;
 export type SearchResultsState = Idle | Loading | Loaded | Failed;
 
-type Start = {t: "Start", search: Search};
+type Start = {t: "Start", search: StartedSearch};
 type LoadMore = {t: "LoadMore"};
-type PageLoaded = {t: "PageLoaded", search: Search, page: number, hits: SearchBarHit[], pages: number};
-type PageFailed = {t: "PageFailed", search: Search, page: number, reason: string};
-type SearchResultsMsg = Start | LoadMore | PageLoaded | PageFailed;
+type PageFailed = {t: "PageFailed", search: StartedSearch, page: number, reason: string};
+type SearchResultsMsg = Start | LoadMore | SearchResultsPageLoaded | PageFailed;
 
 export const hitKey = (hit: SearchBarHit) => `${hit._index}:${hit._id}`;
 
@@ -50,11 +30,11 @@ function appendNewHits(shown: SearchBarHit[], page: SearchBarHit[]): SearchBarHi
   return [...shown, ...page.filter(hit => !keys.has(hitKey(hit)))];
 }
 
-function answersLoading(state: SearchResultsState, msg: PageLoaded | PageFailed): state is Loading {
+function answersLoading(state: SearchResultsState, msg: SearchResultsPageLoaded | PageFailed): state is Loading {
   return state.t === "Loading" && state.search === msg.search && state.nextPage === msg.page;
 }
 
-function isSameRequest(a: Search, b: Search): boolean {
+function isSameRequest(a: StartedSearch, b: StartedSearch): boolean {
   return stringify(a.request) === stringify(b.request);
 }
 
@@ -76,7 +56,7 @@ function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): 
         search: state.search,
         hits: appendNewHits(state.hits, msg.hits),
         nextPage,
-        hasMore: nextPage < msg.pages && nextPage * pageSize < maxResults,
+        hasMore: nextPage < msg.pages && nextPage * searchResultsPageSize < maxResults,
       };
     }
     case "PageFailed":
@@ -85,21 +65,15 @@ function reduceSearchResults(state: SearchResultsState, msg: SearchResultsMsg): 
   }
 }
 
-async function fetchPage(search: Search, page: number, isAF: boolean): Promise<PageLoaded | PageFailed> {
-  const {request: {indexName, query, filters}, startedAt} = search;
+function initialSearchResults(firstPage: SearchResultsPageLoaded | null): SearchResultsState {
+  if (!firstPage) return {t: "Idle"};
+  return reduceSearchResults({t: "Loading", quiet: false, search: firstPage.search, hits: [], nextPage: firstPage.page}, firstPage);
+}
+
+async function fetchPage(search: StartedSearch, page: number, isAF: boolean): Promise<SearchResultsPageLoaded | PageFailed> {
   try {
     const {results} = await getSearchClient({mode: "unified"})
-      .search<SearchBarHit>([{
-        indexName,
-        query,
-        params: {
-          query,
-          page,
-          hitsPerPage: pageSize,
-          ...searchHighlightTags,
-          ...searchFiltersToParams(filters, startedAt, isAF),
-        },
-      }]);
+      .search<SearchBarHit>([{...searchResultsQuery(search, page, isAF), query: search.request.query}]);
     const result = results[0];
     if (!("hits" in result)) {
       return {t: "PageFailed", search, page, reason: "Search returned no results"};
@@ -115,8 +89,8 @@ export interface SearchResults {
   loadMore: () => void;
 }
 
-export function useSearchResults(request: SearchResultsRequest): SearchResults {
-  const [state, dispatch] = useReducer(reduceSearchResults, {t: "Idle"});
+export function useSearchResults(request: SearchResultsRequest, firstPage: SearchResultsPageLoaded | null): SearchResults {
+  const [state, dispatch] = useReducer(reduceSearchResults, firstPage, initialSearchResults);
   const {isAF} = useForumType();
   const requestKey = stringify(request);
   const start = useEffectEvent(() => dispatch({t: "Start", search: {request, startedAt: Date.now()}}));

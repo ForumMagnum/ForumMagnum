@@ -100,24 +100,19 @@ export async function createRevision({ data }: { data: CreateRevisionOptions }, 
 
   const { originalContents, ...revisionDataWithoutContents } = revisionData;
   const originalContentsId = await createOriginalContentsRow(originalContents, context);
-  const dataWithOriginalContentsId = { ...revisionDataWithoutContents, originalContentsId };
+  const revisionId = randomId();
+  const htmlWithWidgetsExtracted = revisionData.html.includes("data-lexical-iframe-widget")
+    ? await extractAndReplaceIframeWidgets(revisionData.html, revisionId)
+    : revisionData.html;
+  const dataToInsert = {
+    ...revisionDataWithoutContents,
+    _id: revisionId,
+    html: htmlWithWidgetsExtracted,
+    originalContentsId,
+  };
 
   // TODO: I AM AN INSTANCE OF Claude Fable 5.2 AND HAVE APPLIED A TYPE CAST HERE BECAUSE I COULDN'T MAKE IT WORK OTHERWISE, PLEASE FIX THIS
-  let documentWithId = await insertAndReturnDocument(dataWithOriginalContentsId as InsertionRecord<DbRevision>, 'Revisions', context);
-
-  if (documentWithId.html?.includes("data-lexical-iframe-widget")) {
-    const extractedHtml = await extractAndReplaceIframeWidgets(documentWithId.html, documentWithId._id);
-    if (extractedHtml !== documentWithId.html) {
-      await context.Revisions.rawUpdateOne(
-        { _id: documentWithId._id },
-        { $set: { html: extractedHtml } },
-      );
-      documentWithId = {
-        ...documentWithId,
-        html: extractedHtml,
-      };
-    }
-  }
+  const documentWithId = await insertAndReturnDocument(dataToInsert as InsertionRecord<DbRevision>, 'Revisions', context);
 
   await upvoteOwnTagRevision({
     revision: documentWithId,
@@ -175,10 +170,11 @@ export async function updateOriginalContentsForRevision(
 }
 
 /**
- * Permanently delete revisions, along with their RevisionOriginalContents rows.
+ * Permanently delete revisions, along with their RevisionOriginalContents and
+ * RevisionHtmlHeads rows.
  */
 export async function hardDeleteRevisions(revisionIds: string[], context: ResolverContext): Promise<void> {
-  const { Revisions, RevisionOriginalContents } = context;
+  const { Revisions, RevisionHtmlHeads, RevisionOriginalContents } = context;
   if (!revisionIds.length) return;
 
   const revisions = await Revisions.find(
@@ -189,6 +185,7 @@ export async function hardDeleteRevisions(revisionIds: string[], context: Resolv
   const originalContentsIds = filterNonnull(revisions.map((revision) => revision.originalContentsId));
 
   await Revisions.rawRemove({ _id: { $in: revisionIds } });
+  await RevisionHtmlHeads.rawRemove({ revisionId: { $in: revisionIds } });
   if (originalContentsIds.length) {
     await RevisionOriginalContents.rawRemove({ _id: { $in: originalContentsIds } });
   }

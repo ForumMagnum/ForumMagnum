@@ -14,6 +14,7 @@ import {
   SKIP_DOM_SELECTION_TAG,
   $isRangeSelection,
   COMMAND_PRIORITY_EDITOR,
+  FOCUS_COMMAND,
   createCommand,
   LexicalCommand,
   TextNode,
@@ -164,7 +165,14 @@ export function MathPlugin(): React.ReactElement {
     }
     
     // Pre-load MathJax so it's ready when needed
-    void loadMathJax();
+    return editor.registerCommand(
+      FOCUS_COMMAND,
+      () => {
+        void loadMathJax();
+        return false;
+      },
+      COMMAND_PRIORITY_EDITOR
+    );
   }, [editor]);
 
   const openEditor = useCallback((inline: boolean) => {

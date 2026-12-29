@@ -50,6 +50,7 @@ export const searchPickerFieldStyles = (theme: ThemeType) => ({
   minWidth: 0,
   width: "100%",
   boxSizing: "border-box" as const,
+  minHeight: 40,
   padding: "0 12px",
   borderRadius: 3,
   backgroundColor: theme.palette.greyAlpha(0.05),

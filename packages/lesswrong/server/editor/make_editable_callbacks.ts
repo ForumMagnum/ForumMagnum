@@ -2,8 +2,7 @@ import {extractVersionsFromSemver} from '../../lib/editor/utils'
 import {htmlToPingbacks} from '../pingbacks'
 import { isEditableField } from './isEditableField'
 import {notifyUsersAboutMentions, PingbackDocumentPartial} from './mentions-notify'
-import {getLatestRev, getNextVersion, isBeingUndrafted, MaybeDrafteable} from './utils'
-import { fetchFragmentSingle } from '../fetchFragment'
+import {getLatestRev, getNextVersion, MaybeDrafteable} from './utils'
 import { convertImagesInObject } from '../scripts/convertImagesToCloudinary'
 import type { AfterCreateCallbackProperties, CreateCallbackProperties, UpdateCallbackProperties } from '../mutationCallbacks'
 import type { MakeEditableOptions } from '@/lib/editor/makeEditableOptions'
@@ -11,7 +10,6 @@ import type { RevisionOriginalContentsData } from '@/lib/collections/revisions/r
 import { getStoredOriginalContentsForRevision, originalContentsAreEqual } from '@/lib/collections/revisions/helpers'
 import { buildAndCreateRevision } from '../collections/revisions/mutations'
 import { updateDenormalizedHtmlAttributionsDueToRev, upvoteOwnTagRevision } from '../callbacks/revisionCallbacks'
-import { RevisionMetadata } from '@/lib/collections/revisions/fragments'
 import { backgroundTask } from '../utils/backgroundTask'
 import { randomId } from '@/lib/random'
 
@@ -195,14 +193,7 @@ async function createUpdateRevision<N extends CollectionNameString>(
 
     const oldRevisionId = (document as AnyBecauseHard)?.[`${fieldName}_latest`];
     const oldRevision = oldRevisionId
-      ? await fetchFragmentSingle({
-        context,
-        collectionName: "Revisions",
-        fragmentDoc: RevisionMetadata,
-        selector: {_id: oldRevisionId},
-        currentUser: null,
-        skipFiltering: true,
-      })
+      ? await context.Revisions.findOne({_id: oldRevisionId}, undefined, {version: 1})
       : null;
 
     const originalContents = (newDocument as AnyBecauseHard)[fieldName].originalContents as RevisionOriginalContentsData;
@@ -210,11 +201,13 @@ async function createUpdateRevision<N extends CollectionNameString>(
     const defaultUpdateType = editableField.updateType ||
       (!oldRevision && 'initial') ||
       'minor';
-    // When a document is undrafted for the first time, we ensure that this constitutes a major update
-    const { major } = extractVersionsFromSemver(oldRevision?.version ?? null);
-    const beingUndrafted = isBeingUndrafted(document as MaybeDrafteable, newDocument as MaybeDrafteable)
-    const updateType = (beingUndrafted && (major < 1)) ? 'major' : defaultUpdateType
     const previousRev = await getLatestRev(newDocument._id, fieldName, context);
+    // 0.x revisions are marked as drafts, which readers can't see. Some old
+    // published posts still have a 0.x version, so this can't only check for
+    // documents that are being undrafted right now.
+    const isPublished = !(newDocument as MaybeDrafteable).draft;
+    const previousVersionIsDraft = !!previousRev && versionIsDraft(previousRev.version, collectionName);
+    const updateType = (isPublished && previousVersionIsDraft) ? 'major' : defaultUpdateType;
     const version = getNextVersion(previousRev, updateType, (newDocument as DbPost).draft)
 
     const newRevisionDoc = await buildAndCreateRevision({

@@ -1,5 +1,6 @@
 import React from 'react';
-import CommentsNode from "../comments/CommentsNode";
+import CommentPool from "../comments/CommentPool/CommentPool";
+import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import { RejectedContentControls } from "./RejectedContentControls";
 import ForumIcon from "../common/ForumIcon";
 import { defineStyles, useStyles } from '../hooks/useStyles';
@@ -37,15 +38,14 @@ export const SunshineNewUserCommentItem = ({comment}: {
       <ForumIcon className={classes?.expandCollapseButton} icon={isCollapsed ? "ThickChevronRight" : "ThickChevronDown"} onClick={() => setIsCollapsed(!isCollapsed)} />
       <RejectedContentControls contentWrapper={{collectionName:"Comments", document:comment}}/>
     </div>
-    {!isCollapsed && <CommentsNode 
+    {!isCollapsed && <CommentPool 
       treeOptions={{
         condensed: false,
         post: comment.post || undefined,
         showPostTitle: true,
       }}
-      forceUnTruncated
-      forceUnCollapsed
-      comment={comment}
+      getInitialStates={standardInitialStates({ forceUnCollapsed: true })}
+      comments={[comment]}
     />}
   </div>
 }

@@ -83,18 +83,28 @@ export const justifiedTextStyles = defineStyles(name, () => ({
       whiteSpace: "pre",
     },
   },
-  // The whitespace between two lines is still in the text, but mustn't take
-  // up any room: browsers don't reliably drop it from the end of a line that
-  // ends in a forced break, and a non-breaking space is never dropped. As
-  // an inline block, it also isn't a space for the browser to stretch. Its
-  // whitespace is preserved, since otherwise it would be dropped from
-  // innerText as being all that's in the inline block.
+  // One space of the whitespace between two lines is rendered, so that it's
+  // in innerText, in what's copied, and in what find-in-page searches. It
+  // has no size, and mustn't be stretched with the rest of its line.
+  // Chromium and WebKit don't stretch a preserved space that's the last
+  // thing on its line. (A collapsible one, Chromium 124 stretches, and
+  // WebKit leaves out of innerText if it's beside an inline block.) Firefox
+  // stretches either, unless `text-justify` says not to. None of them
+  // stretches an inline block, which is what this used to be, but Chromium's
+  // find-in-page doesn't match a phrase across one.
   lineBreakSpace: {
     [`${laidOutBlock} &`]: {
-      display: "inline-block",
       fontSize: 0,
       lineHeight: 0,
       whiteSpace: "pre",
+      textJustify: "none",
+    },
+  },
+  // The rest of that whitespace is still in the document, but isn't
+  // rendered, as if it had collapsed
+  lineBreakCollapsed: {
+    [`${laidOutBlock} &`]: {
+      display: "none",
     },
   },
   hyphen: {

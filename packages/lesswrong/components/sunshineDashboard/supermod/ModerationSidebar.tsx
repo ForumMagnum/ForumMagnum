@@ -90,8 +90,9 @@ const ModerationSidebar = ({
   return (
     <div className={classes.root} ref={rootRef}>
       {/* TODO: maybe "expand" should actually open a model with the contents, since expanding a conversation inline is kind of annoying with the "no overflow" thing */}
+      {/* Sibling keys must differ: with duplicates, React leaves the previous user's section behind, unresponsive */}
       <SunshineUserMessages
-        key={user._id}
+        key={`messages-${user._id}`}
         user={user}
         currentUser={currentUser}
         posts={posts}
@@ -105,7 +106,7 @@ const ModerationSidebar = ({
       />
       {selectedInboxThread && (
         <TeamInboxThreadView
-          key={user._id}
+          key={`inbox-${user._id}`}
           threads={inboxThreads}
           thread={selectedInboxThread}
           onSelectThread={setSelectedConversationId}

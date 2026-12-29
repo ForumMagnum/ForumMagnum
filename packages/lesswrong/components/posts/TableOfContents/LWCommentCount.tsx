@@ -63,7 +63,7 @@ export const LWCommentCount = ({answerCount, commentCount, label=true}: {
     <CommentsLink anchor="#comments" className={classNames(classes.comments, classes.wideClickTarget)}>
       <ForumIcon icon="Comment" className={classes.commentsIcon} />
       {commentCount}
-      {typeof answerCount !== 'number' && label && <span className={classNames(classes.commentsLabel, HOVER_CLASSNAME, classes.rowOpacity)}>Comments</span>}
+      {typeof answerCount !== 'number' && label && <span className={classNames(classes.commentsLabel, HOVER_CLASSNAME, classes.rowOpacity)}>{commentCount === 1 ? 'Comment' : 'Comments'}</span>}
     </CommentsLink>
   </div>
 }

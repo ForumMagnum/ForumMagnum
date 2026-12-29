@@ -944,7 +944,7 @@ function HeadlinePost({ post, item, slot, classes }: {
   const excerpt = preview
     ? preview.text
     : truncateText(
-      post.contents?.plaintextDescription ?? "",
+      post.contentsExcerpt?.plaintextDescription ?? "",
       aiDigestPresentation.excerptCharacters.headlinePost,
     );
 
@@ -1027,7 +1027,7 @@ function CompactPost({ post, item, slot, classes }: {
   const excerpt = preview
     ? preview.text
     : truncateText(
-      post.contents?.plaintextDescription ?? "",
+      post.contentsExcerpt?.plaintextDescription ?? "",
       aiDigestPresentation.excerptCharacters.compactPost,
     );
 

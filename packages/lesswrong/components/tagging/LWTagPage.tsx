@@ -985,7 +985,8 @@ const LWTagPage = ({slug}: {slug: string}) => {
         <CloudinaryImage2
           publicId={tag.bannerImageId}
           height={300}
-          fullWidthHeader
+          imgProps={{h: "600"}}
+          responsive={{widths: [450, 900, 1500, 3000], sizes: "100vw"}}
         />
       </div>}
       <div className={tag.bannerImageId ? classes.rootGivenImage : ''}>

@@ -3,7 +3,8 @@ import { jargonBotClaudeKey } from '@/lib/instanceSettings';
 import { getAnthropicClientOrThrow } from '../../languageModels/anthropicClient';
 import JargonTerms from '@/server/collections/jargonTerms/collection';
 import { initialGlossaryPrompt } from './jargonPrompts';
-import { fetchFragmentSingle } from '@/server/fetchFragment';
+import { runQuery } from '@/server/vulcan-lib/query';
+import { gql as graphql } from '@/lib/generated/gql-codegen';
 import { htmlToMarkdown } from '@/server/editor/conversionUtils';
 import { userCanCreateAndEditJargonTerms } from '@/lib/betas';
 import { getAdminTeamAccount } from '@/server/utils/adminTeamAccount';
@@ -19,7 +20,6 @@ import { computeContextFromUser } from '../../vulcan-lib/apollo-server/context';
 import { sanitize } from "@/lib/utils/sanitize";
 import gql from 'graphql-tag';
 import { createJargonTerm } from "../../collections/jargonTerms/mutations";
-import { PostsPage } from '@/lib/collections/posts/fragments';
 import type { MessageParam, Tool } from '@anthropic-ai/sdk/resources/messages.mjs';
 import { getRevisionOriginalContentsByRevisionId } from '@/lib/collections/revisions/helpers';
 
@@ -43,7 +43,7 @@ interface JargonGlossaryQueryParams extends JargonTermGenerationExampleParams {
 }
 
 interface ExplanationsGenerationQueryParams extends JargonTermGenerationExampleParams {
-  post: PostsPage;
+  post: PostsHTML;
   excludeTerms: string[];
 }
 
@@ -300,14 +300,19 @@ const processedTerms = (jargonTerms: DbJargonTerm[]) => {
   return jargonTerms.flatMap(jargonTerm => [jargonTerm.term.toLowerCase(), ...jargonTerm.altTerms.map(altTerm => altTerm.toLowerCase())]);
 }
 
+const JargonPostQuery = graphql(`
+  query JargonPostQuery($postId: String!) {
+    post(selector: { _id: $postId }, allowNull: true) {
+      result {
+        ...PostsHTML
+      }
+    }
+  }
+`);
+
 export const createNewJargonTerms = async ({ postId, currentUser, context, ...exampleParams }: CreateJargonTermsQueryParams) => {
-  const post = await fetchFragmentSingle({
-    context,
-    collectionName: 'Posts',
-    fragmentDoc: PostsPage,
-    currentUser,
-    selector: { _id: postId },
-  });
+  const { data } = await runQuery(JargonPostQuery, { postId }, context);
+  const post = data?.post?.result;
 
   if (!post) {
     throw new Error('Post not found');

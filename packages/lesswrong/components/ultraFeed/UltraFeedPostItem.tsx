@@ -41,7 +41,11 @@ const localPostQuery = gql(`
   query LocalPostQuery($documentId: String!) {
     post(selector: { _id: $documentId }) {
       result {
-        ...UltraFeedPostFragment
+        _id
+        contents {
+          _id
+          html
+        }
       }
     }
   }
@@ -292,7 +296,7 @@ const sourceIconMap: Array<{ source: FeedItemSourceType, icon: any, tooltip: str
 ];
 
 interface UltraFeedPostItemHeaderProps {
-  post: PostsListWithVotes;
+  post: UltraFeedPost;
   sources: FeedItemSourceType[];
   isSeeLessMode: boolean;
   handleSeeLess: () => void;
@@ -396,7 +400,7 @@ const UltraFeedPostItem = ({
   settings = DEFAULT_SETTINGS,
   isHighlightAnimating = false,
 }: {
-  post: PostsListWithVotes,
+  post: UltraFeedPost,
   postMetaInfo: FeedPostMetaInfo,
   index: number,
   showKarma?: boolean,
@@ -523,7 +527,7 @@ const UltraFeedPostItem = ({
     setIsReplying(false);
   }, []);
 
-  const handleCommentEdit = useCallback((editedComment: CommentsList) => {
+  const handleCommentEdit = useCallback((editedComment: CommentsListWithFeedExcerpt) => {
     if (newComment && editedComment._id === newComment._id) {
       setNewComment({
         ...editedComment,
@@ -545,9 +549,9 @@ const UltraFeedPostItem = ({
     ? `This is a special post for quick takes (aka "shortform"). Only the owner can create top-level comments.`
     : undefined
 
-  const displayHtml = fullPost?.contents?.html ?? post.contents?.htmlHighlight ?? shortformHtml;
+  const displayHtml = fullPost?.contents?.html ?? post.contentsExcerpt?.htmlHighlight ?? shortformHtml;
   
-  const displayWordCount = post.shortform ? 0 : post.contents?.wordCount;
+  const displayWordCount = post.shortform ? 0 : post.contentsExcerpt?.wordCount;
 
   const truncationParams = useMemo(() => {
     return {

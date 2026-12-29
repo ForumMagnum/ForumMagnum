@@ -13,7 +13,7 @@ const CommentsListMultiQuery = gql(`
   }
 `);
 
-export const useCommentByLegacyId = ({ legacyId, ssr=true }: { legacyId: string, ssr?: boolean }): {
+export const useCommentByLegacyId = ({ legacyId, ssr=true, skip }: { legacyId: string, ssr?: boolean, skip?: boolean }): {
   comment: CommentsList|null,
   loading: boolean,
   error: any,
@@ -26,7 +26,7 @@ export const useCommentByLegacyId = ({ legacyId, ssr=true }: { legacyId: string,
       limit: 1,
       enableTotal: false,
     },
-    skip: !isValidId,
+    skip: skip || !isValidId,
     notifyOnNetworkStatusChange: true,
     ssr,
   });

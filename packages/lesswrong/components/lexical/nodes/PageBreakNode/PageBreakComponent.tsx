@@ -20,7 +20,7 @@ import {
 import {useEffect} from 'react';
 
 
-export function PageBreakComponent({nodeKey}: {nodeKey: NodeKey}) {
+export default function PageBreakComponent({nodeKey}: {nodeKey: NodeKey}) {
   const [editor] = useLexicalComposerContext();
   const [isSelected, setSelected, clearSelection] =
     useLexicalNodeSelection(nodeKey);
