@@ -22,6 +22,21 @@ export const routeTrie = {
           "hasRoute": true
         },
         "oauth-protected-resource": {
+          "staticChildren": {
+            "api": {
+              "staticChildren": {
+                "mcp": {
+                  "hasRoute": true
+                }
+              },
+              "lowerCase": {
+                "mcp": "mcp"
+              }
+            }
+          },
+          "lowerCase": {
+            "api": "api"
+          },
           "hasRoute": true
         }
       },

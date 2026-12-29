@@ -7,7 +7,7 @@ const schema = {
   hashedSecret: {
     database: {
       type: "TEXT",
-      nullable: false,
+      nullable: true,
     },
   },
   clientName: {

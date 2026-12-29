@@ -1,4 +1,5 @@
-import { validateAuthorizationRequest, createAuthorizationCode, OAuthError } from "@/server/oauth/oauthProvider";
+import { serverCaptureEvent } from "@/server/analytics/serverAnalyticsWriter";
+import { validateAuthorizationRequest, createAuthorizationCode, mcpScope, OAuthError } from "@/server/oauth/oauthProvider";
 import { getUserFromReq } from "@/server/vulcan-lib/apollo-server/getUserFromReq";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
   const clientId = params.get("client_id") ?? "";
   const redirectUri = params.get("redirect_uri") ?? "";
   const responseType = params.get("response_type") ?? "";
-  const scope = params.get("scope") ?? "lesswrong:access";
+  const scope = params.get("scope") ?? mcpScope;
   const state = params.get("state") ?? "";
   const codeChallenge = params.get("code_challenge") ?? undefined;
   const codeChallengeMethod = params.get("code_challenge_method") ?? undefined;
@@ -40,15 +41,14 @@ export async function GET(req: NextRequest) {
       codeChallengeMethod,
     });
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error("oauth/authorize: OAuth error", e);
-    captureException(e);
     if (e instanceof OAuthError) {
+      serverCaptureEvent("mcpStage", {stage: "oauth_authorize", outcome: e.code});
       return new Response(renderErrorPage(e.message), {
         status: 400,
         headers: { "Content-Type": "text/html" },
       });
     }
+    captureException(e);
     return new Response("Internal error", { status: 500 });
   }
 
@@ -69,6 +69,11 @@ export async function GET(req: NextRequest) {
     status: 200,
     headers: { "Content-Type": "text/html" },
   });
+}
+
+// The default 307 would replay the consent form at the client callback. A 303 sends a GET.
+function redirectToClient(url: URL): NextResponse {
+  return NextResponse.redirect(url, 303);
 }
 
 /**
@@ -100,23 +105,23 @@ export async function POST(req: NextRequest) {
       codeChallengeMethod,
     });
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error("oauth/authorize: OAuth error", e);
-    captureException(e);
     if (e instanceof OAuthError) {
+      serverCaptureEvent("mcpStage", {stage: "oauth_authorize", outcome: e.code});
       return new Response(renderErrorPage(e.message), {
         status: 400,
         headers: { "Content-Type": "text/html" },
       });
     }
+    captureException(e);
     return new Response("Internal error", { status: 500 });
   }
 
   if (decision !== "allow") {
+    serverCaptureEvent("mcpStage", {stage: "oauth_authorize", outcome: "denied", clientId, userId: user._id});
     const denyUrl = new URL(redirectUri);
     denyUrl.searchParams.set("error", "access_denied");
     if (state) denyUrl.searchParams.set("state", state);
-    return Response.redirect(denyUrl.toString());
+    return redirectToClient(denyUrl);
   }
 
   try {
@@ -130,21 +135,21 @@ export async function POST(req: NextRequest) {
       resource,
     });
 
+    serverCaptureEvent("mcpStage", {stage: "oauth_authorize", outcome: "ok", clientId, userId: user._id});
     const callbackUrl = new URL(redirectUri);
     callbackUrl.searchParams.set("code", code);
     if (state) callbackUrl.searchParams.set("state", state);
-    return NextResponse.redirect(callbackUrl.toString());
+    return redirectToClient(callbackUrl);
   } catch (e) {
-    // eslint-disable-next-line no-console
-    console.error("oauth/authorize: OAuth error", e);
-    captureException(e);
     if (e instanceof OAuthError) {
+      serverCaptureEvent("mcpStage", {stage: "oauth_authorize", outcome: e.code});
       const errorUrl = new URL(redirectUri);
       errorUrl.searchParams.set("error", e.code);
       errorUrl.searchParams.set("error_description", e.message);
       if (state) errorUrl.searchParams.set("state", state);
-      return NextResponse.redirect(errorUrl.toString());
+      return redirectToClient(errorUrl);
     }
+    captureException(e);
     return new Response("Internal error", { status: 500 });
   }
 }
@@ -162,7 +167,7 @@ interface ConsentPageArgs {
 }
 
 const SCOPE_DESCRIPTIONS: Record<string, string> = {
-  "lesswrong:access": "Read and edit posts you give it links to",
+  [mcpScope]: "Read and edit posts you give it links to",
   "lesswrong:home-design": "Create and update home page designs on your behalf",
 };
 
