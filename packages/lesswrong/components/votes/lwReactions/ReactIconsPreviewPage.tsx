@@ -239,6 +239,10 @@ const previewGroups: PreviewGroup[] = [
           { react: "virtue-curiosity-c", option: "Cat over a ledge", quote: "I took the radio apart just to see where the voices were" },
           { react: "virtue-curiosity-d", option: "Cat in a box", quote: "Nobody told me what was in the crate so I opened it" },
           { react: "virtue-curiosity-e", option: "Cat with a question-mark tail", quote: "I followed the odd noise all the way to the boiler room" },
+          { react: "virtue-curiosity-f", option: "Question-mark cat, slender", quote: "I stopped the car to see what the sheep were all looking at" },
+          { react: "virtue-curiosity-g", option: "Question-mark cat, Egyptian", quote: "There is a date carved under the stairs and I need to know what happened then" },
+          { react: "virtue-curiosity-h", option: "Question-mark cat, brush strokes", quote: "I wrote to the clockmaker to ask why it runs backwards" },
+          { react: "virtue-curiosity-i", option: "Question-mark cat, sleek", quote: "The lift has a button with no label and I have pressed it twice" },
         ],
       },
       {
@@ -306,9 +310,9 @@ const previewGroups: PreviewGroup[] = [
         heading: "The void",
         reacts: [
           { react: "virtue-void-a", option: "Empty frame (from the posters)", quote: "I followed every rule and still got it wrong so the rules must go" },
-          { react: "virtue-void-d", option: "Sword, cut through", quote: "I do not care which school is right so long as the patient lives" },
-          { react: "virtue-void-e", option: "Sword, cut circle", quote: "Each line of the argument is there only to reach the end" },
-          { react: "virtue-void-f", option: "Sword, slash", quote: "Skip the ceremony and tell me whether the bridge will hold" },
+          { react: "virtue-void-g", option: "Sword, impact", quote: "The method failed so I dropped it and measured the thing directly" },
+          { react: "virtue-void-h", option: "Sword, focus lines", quote: "There is one thing to find out here and the rest is decoration" },
+          { react: "virtue-void-i", option: "Sword, slash", quote: "Stop polishing the question and answer it" },
         ],
       },
     ],
