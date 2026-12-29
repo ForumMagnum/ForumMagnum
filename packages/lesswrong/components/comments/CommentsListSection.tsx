@@ -31,7 +31,7 @@ import CommentsListMeta from "./CommentsListMeta";
 import { Typography } from "../common/Typography";
 import { MenuItem } from "../common/Menus";
 import { NEW_COMMENT_MARGIN_BOTTOM } from './constants';
-import CommentsDraftList from './CommentsDraftList';
+import CommentsDraftList, { POST_PAGE_DRAFTS_LIMIT } from './CommentsDraftList';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { CommentTreeOptions } from './commentTree';
 
@@ -187,7 +187,7 @@ const CommentsListSection = ({
       {currentUser && post && !commentingPermission.canComment &&
         <CantCommentExplanation reason={commentingPermission.reason}/>
       }
-      {currentUser && post && <CommentsDraftList userId={currentUser._id} postId={post._id} initialLimit={1} showTotal silentIfEmpty />}
+      {currentUser && post && <CommentsDraftList userId={currentUser._id} postId={post._id} initialLimit={POST_PAGE_DRAFTS_LIMIT} showTotal silentIfEmpty />}
       <CommentsListSectionTitle
         post={post}
         loadAllComments={loadAllComments}

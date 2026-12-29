@@ -43,6 +43,44 @@ const styles = defineStyles('CommentsDraftList', (theme: ThemeType) => ({
   }
 }), { stylePriority: 1 });
 
+function getDraftCommentsVariables({ userId, postId, quickTakesOnly, limit }: {
+  userId: string,
+  postId?: string,
+  quickTakesOnly?: boolean,
+  limit?: number,
+}) {
+  return {
+    selector: {
+      draftComments: {
+        userId,
+        postId,
+        shortform: quickTakesOnly ? true : undefined,
+        drafts: "drafts-only",
+      },
+    },
+    limit,
+    enableTotal: true,
+  };
+}
+
+export const POST_PAGE_DRAFTS_LIMIT = 1;
+
+/**
+ * Load what the list of drafts on a post page starts out showing, to have it in
+ * the cache when that's rendered.
+ */
+export function usePreloadPostPageDrafts({ userId, postId, skip }: {
+  userId: string | null,
+  postId: string,
+  skip: boolean,
+}) {
+  useQuery(DraftCommentsQuery, {
+    variables: getDraftCommentsVariables({ userId: userId ?? "", postId, limit: POST_PAGE_DRAFTS_LIMIT }),
+    skip: skip || !userId,
+    ssr: false,
+  });
+}
+
 const CommentsDraftList = ({userId, postId, initialLimit, itemsPerPage, showTotal, silentIfEmpty, sectionTitleStyle, title, quickTakesOnly}: {
   userId: string,
   postId?: string,
@@ -71,18 +109,7 @@ const CommentsDraftList = ({userId, postId, initialLimit, itemsPerPage, showTota
   const linkedComment = linkedCommentData?.comment?.result;
 
   const { data: draftCommentsData, loading: draftCommentsLoading, loadMoreProps } = useQueryWithLoadMore(DraftCommentsQuery, {
-    variables: {
-      selector: {
-        draftComments: {
-          userId,
-          postId,
-          shortform: quickTakesOnly ? true : undefined,
-          drafts: "drafts-only",  
-        },
-      },
-      limit: initialLimit,
-      enableTotal: true,
-    },
+    variables: getDraftCommentsVariables({ userId, postId, quickTakesOnly, limit: initialLimit }),
     itemsPerPage,
   });
 

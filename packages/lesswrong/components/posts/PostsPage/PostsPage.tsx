@@ -54,6 +54,7 @@ import AnalyticsInViewTracker from "../../common/AnalyticsInViewTracker";
 import PostsPageQuestionContent from "../../questions/PostsPageQuestionContent";
 import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentCount";
 import CommentsListSection, { CommentsListSectionPoolProvider } from "../../comments/CommentsListSection";
+import { usePreloadPostPageDrafts } from "../../comments/CommentsDraftList";
 import { useCommentPoolComments } from "../../comments/CommentPool/CommentPoolContext";
 import { usePublishedNarrationComments } from "../../narration/narrationComments";
 import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
@@ -526,6 +527,15 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     fetchPolicy: 'cache-and-network' as const,
     ssr: !isCommentPermalink,
     skip: preview,
+  });
+
+  // After navigating from another page, the comments section isn't rendered until the full post
+  // has loaded. This puts its drafts in the same request as the post.
+  const [isInitiallyPreload] = useState(!fullPost);
+  usePreloadPostPageDrafts({
+    userId: currentUser?._id ?? null,
+    postId: post._id,
+    skip: preview || !isInitiallyPreload,
   });
 
   const { loading, data: rawData, networkStatus, loadMoreProps: { loadAll, hidden: hasAllComments } } = lazyResults;
