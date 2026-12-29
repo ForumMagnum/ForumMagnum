@@ -116,8 +116,5 @@ steelman.svg: Grok-generated drawing, traced to SVG for LessWrong
 destroyed-by-truth-engulfed.svg: Grok-generated drawing, traced to SVG for LessWrong
 good-work-toolbox.svg: Grok-generated drawing, traced to SVG for LessWrong
 destroyed-by-truth-crown.svg: Original drawing, made for LessWrong, with flames traced from a Grok-generated drawing
-destroyed-by-truth-castle.svg: Original drawing, made for LessWrong, with flames traced from a Grok-generated drawing
 good-work-crossed-tools.svg: Grok-generated drawing, traced to SVG for LessWrong
-destroyed-by-truth-castle-tower.svg: Grok-generated drawing, traced to SVG for LessWrong
-destroyed-by-truth-castle-outline-flames.svg: Grok-generated drawing, traced to SVG for LessWrong
-destroyed-by-truth-castle-solid.svg: Grok-generated drawing, traced to SVG for LessWrong
+destroyed-by-truth-tower.svg: Grok-generated drawing, traced to SVG for LessWrong

@@ -33,7 +33,7 @@ export const listViewSectionB = [
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
  
-  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-engulfed', 'destroyed-by-truth-castle', 'destroyed-by-truth-castle-solid', 'destroyed-by-truth-castle-outline-flames', 'destroyed-by-truth-castle-tower', 'destroyed-by-truth-crown',
+  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-engulfed', 'destroyed-by-truth-tower', 'destroyed-by-truth-crown',
   'honorable',
   'dishonorable',
   'not-responding-open-to-bids',
@@ -94,7 +94,7 @@ export const gridSectionC = [
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
  
-  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-engulfed', 'destroyed-by-truth-castle', 'destroyed-by-truth-castle-solid', 'destroyed-by-truth-castle-outline-flames', 'destroyed-by-truth-castle-tower', 'destroyed-by-truth-crown',
+  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-engulfed', 'destroyed-by-truth-tower', 'destroyed-by-truth-crown',
   'honorable',
   'dishonorable',
   'not-responding-open-to-bids',
