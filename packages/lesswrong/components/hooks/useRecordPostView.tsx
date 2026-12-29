@@ -12,8 +12,6 @@ import { useClientId } from './useClientId';
 export type ItemsReadContextType = {
   postsRead: Record<string,boolean>,
   setPostRead: (postId: string, isRead: boolean) => void,
-  tagsRead: Record<string,boolean>,
-  setTagRead: (tagId: string, isRead: boolean) => void,
 };
 const ItemsReadContext = React.createContext<ItemsReadContextType|null>(null);
 export const useItemsRead = (): ItemsReadContextType => {
@@ -117,54 +115,10 @@ function excludeUserFromRecombee(user: UsersCurrent) {
   return !!user.banned && !!user.deleteContent;
 }
 
-export const useRecordTagView = (tag: TagFragment): {recordTagView: any, isRead: boolean} => {
-  const {recordEvent} = useNewEvents()
-  const getCurrentUser = useGetCurrentUser();
-  const {tagsRead, setTagRead} = useItemsRead();
-  const isRead = tag && !!((tag._id in tagsRead) ? tagsRead[tag._id] : tag.isRead)
-  
-  const recordTagView = useCallback(async ({tag, extraEventProperties}: {
-    tag: TagBasicInfo
-    extraEventProperties: AnyBecauseHard
-  }) => {
-    const currentUser = getCurrentUser();
-    try {
-      if (!tag) throw new Error("Tried to record view of null tag");
-      
-      // Update the client-side read status cache
-      if (!tagsRead[tag._id]) {
-        setTagRead(tag._id, true);
-      }
-
-      // Register page-visit event
-      if(currentUser) {
-        let eventProperties = {
-          important: false,
-          intercom: true,
-          ...extraEventProperties
-        };
-
-        eventProperties = {
-          ...eventProperties,
-          documentId: tag._id,
-          tagName: tag.name,
-        };
-
-        recordEvent('tag-view', eventProperties);
-      }
-    } catch(error) {
-      console.log("recordTagView error:", error); // eslint-disable-line
-    }
-  }, [tagsRead, setTagRead, getCurrentUser, recordEvent]);
-  
-  return { recordTagView, isRead };
-}
-
 export const ItemsReadContextWrapper = ({children}: {children: React.ReactNode}) => {
   const [postsRead,setPostsRead] = useState<Record<string,boolean>>({});
-  const [tagsRead,setTagsRead] = useState<Record<string,boolean>>({});
   const providedContext = useMemo(() => ({
-    postsRead, tagsRead,
+    postsRead,
     
     setPostRead: (postId: string, isRead: boolean): void => {
       setPostsRead(postsRead => {
@@ -172,13 +126,7 @@ export const ItemsReadContextWrapper = ({children}: {children: React.ReactNode})
         else return {...postsRead, [postId]: isRead}
       });
     },
-    setTagRead: (tagId: string, isRead: boolean): void => {
-      setTagsRead(tagsRead => {
-        if (tagsRead[tagId] === isRead) return tagsRead;
-        else return {...tagsRead, [tagId]: isRead}
-      });
-    },
-  }), [postsRead, tagsRead]);
+  }), [postsRead]);
   
   return <ItemsReadContext.Provider value={providedContext}>
     {children}
