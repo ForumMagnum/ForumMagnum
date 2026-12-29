@@ -151,7 +151,7 @@ const previewGroups: PreviewGroup[] = [
     ],
   },
   {
-    title: "Not sold on these",
+    title: "Unsure whether to try these out",
     sections: [
       {
         heading: "Shoggoth",
