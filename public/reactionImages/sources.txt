@@ -115,3 +115,4 @@ steelman-bust.svg: Grok-generated drawing, traced to SVG for LessWrong
 steelman-scarecrow-pose.svg: Grok-generated drawing, traced to SVG for LessWrong
 respect-round-face.svg: Original drawing, made for LessWrong
 galaxy-brained.svg: Grok-generated drawing, traced to SVG for LessWrong
+steelman-scarecrow-big.svg: Original drawing, made for LessWrong

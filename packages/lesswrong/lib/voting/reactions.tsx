@@ -911,6 +911,14 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "This makes a strong case for the opposing side.",
   },
   {
+    name: "steelman-scarecrow-big",
+    label: "Good steelman! (scarecrow pose, bigger)",
+    searchTerms: ["steelman", "steelman"],
+    svg: "/reactionImages/steelman-scarecrow-big.svg",
+    filter: {opacity: 0.6, scale: 1.35},
+    description: "This makes a strong case for the opposing side.",
+  },
+  {
     name: "steelman-bust",
     label: "Good steelman! (bust)",
     searchTerms: ["steelman", "steelman"],
