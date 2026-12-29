@@ -190,7 +190,7 @@ const ModerationGuidelinesBox = ({commentType = "post", documentId}: {
         commentType: commentType,
         targetState: !expanded
       };
-      recordEvent('toggled-user-moderation-guidelines', false, eventProperties);
+      recordEvent('toggled-user-moderation-guidelines', eventProperties);
     }
   }
 

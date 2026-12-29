@@ -1,5 +1,5 @@
 import { useApolloClient } from "@apollo/client/react";
-import type { DocumentNode, OperationVariables } from "@apollo/client";
+import type { DefaultContext, DocumentNode, OperationVariables } from "@apollo/client";
 import type { VariablesOption } from "@apollo/client/utilities/internal";
 import { useCallback } from "react";
 
@@ -12,7 +12,7 @@ export function useMutationNoCache<TVariables extends OperationVariables=any>(
   query: DocumentNode
 ) {
   const client = useApolloClient();
-  const mutate = useCallback((options: VariablesOption<TVariables>) => {
+  const mutate = useCallback((options: VariablesOption<TVariables> & { context?: DefaultContext }) => {
     return client.mutate({
       mutation: query,
       ...options,

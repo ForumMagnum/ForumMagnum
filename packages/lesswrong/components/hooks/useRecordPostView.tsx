@@ -12,8 +12,6 @@ import { useClientId } from './useClientId';
 export type ItemsReadContextType = {
   postsRead: Record<string,boolean>,
   setPostRead: (postId: string, isRead: boolean) => void,
-  tagsRead: Record<string,boolean>,
-  setTagRead: (tagId: string, isRead: boolean) => void,
 };
 const ItemsReadContext = React.createContext<ItemsReadContextType|null>(null);
 export const useItemsRead = (): ItemsReadContextType => {
@@ -41,12 +39,6 @@ interface RecordPostViewArgs {
 
 export const useRecordPostView = (post: ViewablePost) => {
   const { forumType } = useForumType();
-  const [increasePostViewCount] = useMutationNoCache(gql(`
-    mutation increasePostViewCountMutation($postId: String) {
-      increasePostViewCount(postId: $postId)
-    }
-  `));
-
   const [markPostCommentsRead] = useMutationNoCache(gql(`
     mutation markPostCommentsRead($postId: String!) {
       markPostCommentsRead(postId: $postId)
@@ -59,25 +51,13 @@ export const useRecordPostView = (post: ViewablePost) => {
   const {postsRead, setPostRead} = useItemsRead();
   const isRead = post && !!((post._id in postsRead) ? postsRead[post._id] : post.isRead)
   
-  const recordPostView = useCallback(async ({post, extraEventProperties, recommendationOptions}: RecordPostViewArgs) => {
+  const recordPostView = useCallback(({post, extraEventProperties, recommendationOptions}: RecordPostViewArgs) => {
     try {
       if (!post) throw new Error("Tried to record view of null post");
       const currentUser = getCurrentUser();
       
-      // a post id has been found & it's has not been seen yet on this client session
-      if (!postsRead[post._id]) {
-
-        // Trigger the asynchronous mutation with postId as an argument
-        // Deliberately not awaiting, because this should be fire-and-forget
-        await increasePostViewCount({
-          variables: {
-            postId: post._id
-          }
-        });
-
-        // Update the client-side read status cache
-        setPostRead(post._id, true);
-      }
+      // Update the client-side read status cache
+      setPostRead(post._id, true);
 
       // Register page-visit event
       if(currentUser) {
@@ -89,7 +69,7 @@ export const useRecordPostView = (post: ViewablePost) => {
           postTitle: post.title,
         };
 
-        recordEvent('post-view', true, eventProperties);
+        recordEvent('post-view', eventProperties);
       }
 
       const attributedUserId = currentUser?._id ?? clientId;
@@ -105,7 +85,7 @@ export const useRecordPostView = (post: ViewablePost) => {
     } catch(error) {
       console.log("recordPostView error:", error); // eslint-disable-line
     }
-  }, [postsRead, setPostRead, increasePostViewCount, getCurrentUser, clientId, recordEvent, forumType]);
+  }, [setPostRead, getCurrentUser, clientId, recordEvent, forumType]);
 
   const recordPostCommentsView = ({ post }: Pick<RecordPostViewArgs, 'post'>) => {
     const currentUser = getCurrentUser();
@@ -135,54 +115,10 @@ function excludeUserFromRecombee(user: UsersCurrent) {
   return !!user.banned && !!user.deleteContent;
 }
 
-export const useRecordTagView = (tag: TagFragment): {recordTagView: any, isRead: boolean} => {
-  const {recordEvent} = useNewEvents()
-  const getCurrentUser = useGetCurrentUser();
-  const {tagsRead, setTagRead} = useItemsRead();
-  const isRead = tag && !!((tag._id in tagsRead) ? tagsRead[tag._id] : tag.isRead)
-  
-  const recordTagView = useCallback(async ({tag, extraEventProperties}: {
-    tag: TagBasicInfo
-    extraEventProperties: AnyBecauseHard
-  }) => {
-    const currentUser = getCurrentUser();
-    try {
-      if (!tag) throw new Error("Tried to record view of null tag");
-      
-      // Update the client-side read status cache
-      if (!tagsRead[tag._id]) {
-        setTagRead(tag._id, true);
-      }
-
-      // Register page-visit event
-      if(currentUser) {
-        let eventProperties = {
-          important: false,
-          intercom: true,
-          ...extraEventProperties
-        };
-
-        eventProperties = {
-          ...eventProperties,
-          documentId: tag._id,
-          tagName: tag.name,
-        };
-
-        recordEvent('tag-view', true, eventProperties);
-      }
-    } catch(error) {
-      console.log("recordTagView error:", error); // eslint-disable-line
-    }
-  }, [tagsRead, setTagRead, getCurrentUser, recordEvent]);
-  
-  return { recordTagView, isRead };
-}
-
 export const ItemsReadContextWrapper = ({children}: {children: React.ReactNode}) => {
   const [postsRead,setPostsRead] = useState<Record<string,boolean>>({});
-  const [tagsRead,setTagsRead] = useState<Record<string,boolean>>({});
   const providedContext = useMemo(() => ({
-    postsRead, tagsRead,
+    postsRead,
     
     setPostRead: (postId: string, isRead: boolean): void => {
       setPostsRead(postsRead => {
@@ -190,13 +126,7 @@ export const ItemsReadContextWrapper = ({children}: {children: React.ReactNode})
         else return {...postsRead, [postId]: isRead}
       });
     },
-    setTagRead: (tagId: string, isRead: boolean): void => {
-      setTagsRead(tagsRead => {
-        if (tagsRead[tagId] === isRead) return tagsRead;
-        else return {...tagsRead, [tagId]: isRead}
-      });
-    },
-  }), [postsRead, tagsRead]);
+  }), [postsRead]);
   
   return <ItemsReadContext.Provider value={providedContext}>
     {children}

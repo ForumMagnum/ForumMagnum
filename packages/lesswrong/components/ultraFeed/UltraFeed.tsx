@@ -5,7 +5,7 @@ import Transition from 'react-transition-group/Transition';
 import { useCurrentUser } from '../common/withUser';
 import type { ObservableQuery } from '@apollo/client';
 import { randomId } from '../../lib/random';
-import DeferRender from '../common/DeferRender';
+import RenderNearViewport from '../common/RenderNearViewport';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { UltraFeedObserverProvider } from './UltraFeedObserver';
 import { OverflowNavObserverProvider } from './OverflowNavObserverContext';
@@ -13,6 +13,7 @@ import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import UltraFeedHeader from './UltraFeedHeader';
 import SingleColumnSection from "../common/SingleColumnSection";
+import Loading from "../vulcan-core/Loading";
 import SettingsButton from "../icons/SettingsButton";
 import InfoButton from "../icons/InfoButton";
 import UltraFeedSettings from "./UltraFeedSettings";
@@ -506,7 +507,7 @@ const UltraFeed = ({
           updateFeedSettings={updateSettings}
         />
         <ErrorBoundary fallback={<UltraFeedErrorFallback message="The feed couldn't load. Try reloading the page." />}>
-          <DeferRender ssr={false}>
+          <RenderNearViewport fallback={<Loading/>}>
             <UltraFeedContent 
               settings={settings}
               updateSettings={updateSettings}
@@ -518,7 +519,7 @@ const UltraFeed = ({
               useExternalContainer={isControlled}
               activeTab={activeTab}
             />
-          </DeferRender>
+          </RenderNearViewport>
         </ErrorBoundary>
       </SingleColumnSection>
     </>

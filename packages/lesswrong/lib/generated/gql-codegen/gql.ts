@@ -202,7 +202,6 @@ type Documents = {
     "\n    query PostAnalyticsQuery($postId: String!) {\n      PostAnalytics(postId: $postId) {\n        allViews\n        uniqueClientViews\n        uniqueClientViews10Sec\n        medianReadingTime\n        uniqueClientViews5Min\n        uniqueClientViewsSeries {\n          date\n          uniqueClientViews\n        }\n      }\n    }\n  ": types.PostAnalyticsQueryDocument,
     "\n  query PostsPreviewTooltipSingle($documentId: String) {\n    post(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...PostsList\n      }\n    }\n  }\n": types.PostsPreviewTooltipSingleDocument,
     "\n  query multiPostusePublishedPostsQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...SunshinePostsList\n      }\n      totalCount\n    }\n  }\n": types.multiPostusePublishedPostsQueryDocument,
-    "\n    mutation increasePostViewCountMutation($postId: String) {\n      increasePostViewCount(postId: $postId)\n    }\n  ": types.increasePostViewCountMutationDocument,
     "\n    mutation markPostCommentsRead($postId: String!) {\n      markPostCommentsRead(postId: $postId)\n    }\n  ": types.markPostCommentsReadDocument,
     "\n    mutation RefreshDbSettings {\n      RefreshDbSettings\n    }\n  ": types.RefreshDbSettingsDocument,
     "\n  query multiModerationTemplateRejectContentDialogQuery($selector: ModerationTemplateSelector, $limit: Int, $enableTotal: Boolean) {\n    moderationTemplates(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...ModerationTemplateFragment\n      }\n      totalCount\n    }\n  }\n": types.multiModerationTemplateRejectContentDialogQueryDocument,
@@ -591,7 +590,7 @@ type Documents = {
     "\n  query multiTagArbitalExplorePageQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean, $contributorsLimit: Int) {\n    tags(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...ExplorePageTagFragment\n      }\n      totalCount\n    }\n  }\n": types.multiTagArbitalExplorePageQueryDocument,
     "\n  query multiTagCoreTagsSectionQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {\n    tags(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...TagDetailsFragment\n      }\n      totalCount\n    }\n  }\n": types.multiTagCoreTagsSectionQueryDocument,
     "\n  query FilterMode($documentId: String) {\n    tag(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...TagPreviewFragment\n      }\n    }\n  }\n": types.FilterModeDocument,
-    "\n    query multiTagRelFooterTagListQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {\n      tagRels(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n        results {\n          ...TagRelMinimumFragment\n        }\n        totalCount\n      }\n    }\n  ": types.multiTagRelFooterTagListQueryDocument,
+    "\n  query multiTagRelFooterTagListQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {\n    tagRels(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...TagRelMinimumFragment\n      }\n      totalCount\n    }\n  }\n": types.multiTagRelFooterTagListQueryDocument,
     "\n    mutation addOrUpvoteTag($tagId: String, $postId: String) {\n      addOrUpvoteTag(tagId: $tagId, postId: $postId) {\n        ...TagRelMinimumFragment\n      }\n    }\n  ": types.addOrUpvoteTagDocument,
     "\n  query multiTagLWTagPageQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {\n    tags(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...TagWithFlagsFragment\n      }\n      totalCount\n    }\n  }\n": types.multiTagLWTagPageQueryDocument,
     "\n  query LWTagPage($documentId: String) {\n    tag(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...TagEditFragment\n      }\n    }\n  }\n": types.LWTagPageDocument,
@@ -1975,10 +1974,6 @@ export function gql(source: "\n  query PostsPreviewTooltipSingle($documentId: St
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function gql(source: "\n  query multiPostusePublishedPostsQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...SunshinePostsList\n      }\n      totalCount\n    }\n  }\n"): Documents["\n  query multiPostusePublishedPostsQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...SunshinePostsList\n      }\n      totalCount\n    }\n  }\n"];
-/**
- * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function gql(source: "\n    mutation increasePostViewCountMutation($postId: String) {\n      increasePostViewCount(postId: $postId)\n    }\n  "): Documents["\n    mutation increasePostViewCountMutation($postId: String) {\n      increasePostViewCount(postId: $postId)\n    }\n  "];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -3534,7 +3529,7 @@ export function gql(source: "\n  query FilterMode($documentId: String) {\n    ta
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n    query multiTagRelFooterTagListQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {\n      tagRels(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n        results {\n          ...TagRelMinimumFragment\n        }\n        totalCount\n      }\n    }\n  "): Documents["\n    query multiTagRelFooterTagListQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {\n      tagRels(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n        results {\n          ...TagRelMinimumFragment\n        }\n        totalCount\n      }\n    }\n  "];
+export function gql(source: "\n  query multiTagRelFooterTagListQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {\n    tagRels(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...TagRelMinimumFragment\n      }\n      totalCount\n    }\n  }\n"): Documents["\n  query multiTagRelFooterTagListQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {\n    tagRels(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...TagRelMinimumFragment\n      }\n      totalCount\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
