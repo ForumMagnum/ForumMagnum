@@ -149,3 +149,4 @@ virtue-argument-e.svg: Original drawing, made for LessWrong, based on the 12 Vir
 virtue-argument-d.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 forgiven-branch.svg: Grok-generated drawing, traced to SVG for LessWrong
 forgiven-dove-curve.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-f.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
