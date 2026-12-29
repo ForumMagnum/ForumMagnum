@@ -1,10 +1,11 @@
-import { EditablePost, PostSubmitMeta, canUserEditPostMetadata, detectLinkpost } from "@/lib/collections/posts/helpers";
+import { EditablePost, PostSubmitMeta, canUserEditPostMetadata, detectLinkpost, userCanListenToDraftNarration } from "@/lib/collections/posts/helpers";
 import { userGetProfileUrl } from "@/lib/collections/users/helpers";
 import { Link } from "@/lib/reactRouterWrapper";
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { useForm } from "@tanstack/react-form";
 import classNames from "classnames";
-import React, { useMemo, useEffect, useState } from "react";
+import React, { useMemo, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
 import { useCurrentUser } from "../common/withUser";
 import { EditTitle } from "../editor/EditTitle";
@@ -48,6 +49,10 @@ import { breakpoints } from "@/lib/breakpoints";
 import { useMessages } from "../common/withMessages";
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
+import { useForumType } from "../hooks/useForumType";
+import { getDraftEditorContainerId } from "../narration/narrationPosition";
+
+const DraftNarrationPlayer = dynamic(() => import("../narration/DraftNarrationPlayer"), { loading: () => null });
 
 const PostsEditMutationFragmentUpdateMutation = gql(`
   mutation updatePostPostForm($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -458,6 +463,9 @@ const PostForm = ({
   const [editingLinkpostUrl, setEditingLinkpostUrl] = useState(false);
   const [linkpostUrlBeforeEdit, setLinkpostUrlBeforeEdit] = useState("");
   const [isMajorUpdate, setIsMajorUpdate] = useState(false);
+  const { forumType } = useForumType();
+  const [showNarration, setShowNarration] = useState(false);
+  const lastNarratedTextRef = useRef<string|null>(null);
 
   const accessLevel = (initialData.myEditorAccess ?? "edit") as CollaborativeEditingAccessLevel;
   const canEdit = accessLevelCan(accessLevel, "edit") || !!currentUser?.isAdmin;
@@ -596,6 +604,25 @@ const PostForm = ({
   // changes go through the collaborative editing protocol, not the form mutation.
   const { isSaving, awaitPendingSaves } = useAutoSavePostFields(form, canEditMetadata ? initialData?._id : undefined, mutate);
 
+  // Narration reads the post as it's saved, so what's in the editor is saved
+  // first. It isn't if it was already narrated: every save makes a new
+  // revision, which would need all of its audio generated again.
+  const openNarration = async () => {
+    await onSubmitCallback.current?.();
+    const text = form.state.values.contents?.originalContents?.data ?? null;
+    if (text !== null && text === lastNarratedTextRef.current) {
+      setShowNarration(true);
+      return;
+    }
+    await form.handleSubmit({
+      skipRedirect: true,
+      successCallback: () => {
+        lastNarratedTextRef.current = text;
+        setShowNarration(true);
+      },
+    });
+  };
+
   useEffect(() => {
     if (sidebarPanel) {
       setShowComments(false);
@@ -668,6 +695,24 @@ const PostForm = ({
           </button>
           </LWTooltip>
         </>}
+        <form.Subscribe selector={(s) => ({ draft: s.values.draft, canSubmit: s.canSubmit, isSubmitting: s.isSubmitting })}>
+          {({ draft, canSubmit, isSubmitting }) => {
+            const canListen = canEditMetadata && !isDialogue && draft
+              && userCanListenToDraftNarration(currentUser, { ...initialData, userId: initialData.userId ?? null }, forumType);
+            const label = showNarration ? "Close narration" : "Save and listen to this draft";
+            return canListen && <LWTooltip title={label} placement="left">
+              <button
+                type="button"
+                className={classNames(classes.iconButton, showNarration && classes.iconButtonActive)}
+                aria-label={label}
+                disabled={!showNarration && (!canSubmit || isSubmitting || isSaving)}
+                onClick={() => showNarration ? setShowNarration(false) : void openNarration()}
+              >
+                <ForumIcon icon="VolumeUp" className={classes.icon} />
+              </button>
+            </LWTooltip>;
+          }}
+        </form.Subscribe>
         {(commentCount > 0 || showComments) && <LWTooltip
           title={unanchoredCommentCount > 0
             ? `Comments (${unanchoredCommentCount} not attached to any text)`
@@ -946,7 +991,7 @@ const PostForm = ({
         groupStyling={false}
         paddingStyling={false}
       >
-        <div className={classNames('form-input', 'input-contents', 'form-component-EditorFormComponent', classes.fieldWrapper)}>
+        <div id={initialData._id && getDraftEditorContainerId(initialData._id)} className={classNames('form-input', 'input-contents', 'form-component-EditorFormComponent', classes.fieldWrapper)}>
           <form.Field name="contents">
             {(field) => markdownPreview ? (
               <ContentStyles contentType="post">
@@ -1158,6 +1203,8 @@ const PostForm = ({
           </form.Field>
         </div>
       </LegacyFormGroupLayout>}
+
+      {showNarration && initialData._id && <DraftNarrationPlayer postId={initialData._id} onClose={() => setShowNarration(false)} />}
 
       {canEditMetadata && sidebarPortalTarget && sidebarPanel && createPortal(
         <EditorSettingsSidebar

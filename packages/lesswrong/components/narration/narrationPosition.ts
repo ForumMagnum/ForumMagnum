@@ -1,3 +1,8 @@
+/** The ID of the element, on a post's edit page, that the editor for the post's body is in */
+export function getDraftEditorContainerId(postId: string): string {
+  return `narrationDraftEditor-${postId}`;
+}
+
 /**
  * Where on the page narration is currently reading, for the parts of the page
  * outside the player that show it (the mark in the table of contents'

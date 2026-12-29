@@ -30,6 +30,7 @@ import {
   type NarrationHighlighter,
 } from "./narrationHighlighting";
 import { findPauses, type NarrationPause } from "./narrationPauses";
+import { getDraftEditorContainerId } from "./narrationPosition";
 import { playSilence } from "./narrationSilence";
 import {
   findSkippedBlocks,
@@ -97,9 +98,11 @@ const LOOKAHEAD_CHARACTERS = 1500;
  * jump, the audio element can be slightly short of where it was told to go.
  */
 const SKIP_END_TOLERANCE_MS = 50;
-/** After the reader scrolls, how long before the page is scrolled to follow the narration again */
+/** After the reader scrolls or types, how long before the page is scrolled to follow the narration again */
 const USER_SCROLL_GRACE_MS = 5000;
 const POST_CONTENT_ELEMENT_ID = "postContent";
+/** Lexical puts this attribute on the element whose contents are the document */
+const LEXICAL_ROOT_SELECTOR = "[data-lexical-editor]";
 const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 export type NarrationPhase = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
@@ -154,6 +157,13 @@ interface FinishedSegmentAudio {
   durationMs: number
 }
 
+interface NarrationPostItem {
+  type: "post"
+  postId: string
+  /** Whether what's being read is the text in the post's editor, rather than on its own page */
+  isInEditor: boolean
+}
+
 /**
  * Something that's narrated as a unit, with a script and a timeline of its
  * own: the post, or one of its comments, in one of the places that the page
@@ -162,7 +172,7 @@ interface FinishedSegmentAudio {
  * playback goes through them in.
  */
 export type NarrationItem =
-  | { type: "post", postId: string }
+  | NarrationPostItem
   | { type: "comment", commentId: string, place: NarrationCommentPlace };
 
 /** The post that the page is for. It isn't narrated if it has no text of its own; see useNarrationPlayback. */
@@ -355,10 +365,26 @@ function getFinishedSegmentAudio(audio: NarrationSegmentAudioFragment): Finished
   return { audioUrl, timingsUrl, durationMs };
 }
 
+/**
+ * The element that holds the text of a post that's open in the editor.
+ * Highlighting there is safe while the post is being edited, because it
+ * doesn't add or change any nodes (see narrationHighlighting), so the editor
+ * doesn't see it. Null for editors other than Lexical; the post is then read
+ * without being highlighted.
+ */
+function getDraftEditorRoot(postId: string): Element|null {
+  return document.getElementById(getDraftEditorContainerId(postId))?.querySelector(LEXICAL_ROOT_SELECTOR) ?? null;
+}
+
 function getItemRoot(item: NarrationItem): Element|null {
-  return item.type === "post"
-    ? document.getElementById(POST_CONTENT_ELEMENT_ID)
-    : findCommentBodyElement(item.place, item.commentId);
+  if (item.type === "comment") {
+    return findCommentBodyElement(item.place, item.commentId);
+  }
+  return item.isInEditor ? getDraftEditorRoot(item.postId) : document.getElementById(POST_CONTENT_ELEMENT_ID);
+}
+
+function isInEditableText(target: EventTarget|null): boolean {
+  return target instanceof HTMLElement && target.isContentEditable;
 }
 
 const startOfItem: PlaybackPosition = { type: "fraction", segmentIndex: 0, fraction: 0 };
@@ -520,9 +546,12 @@ function getNextItem(item: NarrationItem, post: NarratedPost, unlockedCommentIds
  * post's body, or the comment whose text it's part of, in the place that it
  * was double-clicked. Choosing a comment also unlocks it and the comments
  * it's nested under, so that it's read even if it would have been skipped for
- * having no karma.
+ * having no karma. In the editor, double-clicking only selects a word.
  */
-function findItemForElement(element: Element, postItem: NarrationItem): { item: NarrationItem, unlockedCommentIds: Set<string> }|null {
+function findItemForElement(element: Element, postItem: NarrationPostItem): { item: NarrationItem, unlockedCommentIds: Set<string> }|null {
+  if (postItem.isInEditor) {
+    return null;
+  }
   if (element.closest(`#${POST_CONTENT_ELEMENT_ID}`)) {
     return { item: postItem, unlockedCommentIds: new Set() };
   }
@@ -562,8 +591,10 @@ function findItemForElement(element: Element, postItem: NarrationItem): { item: 
  * post. Narration doesn't start there, but double-clicking a comment in the
  * widget reads it there, and playback goes on from it to the post.
  */
-export function useNarrationPlayback({ postId, postHasBody, settings, recording, skipSettings, autoScroll, playbackRate }: {
+export function useNarrationPlayback({ postId, isInEditor, postHasBody, settings, recording, skipSettings, autoScroll, playbackRate }: {
   postId: string
+  /** Whether the post is open in the editor, rather than on its own page */
+  isInEditor: boolean
   postHasBody: boolean
   /** What to read things in. Null until the settings to use are known; no generated speech can be played before then. */
   settings: NarrationListenerSettings|null
@@ -596,7 +627,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     unlockedCommentIds: new Set(),
   });
 
-  const postItem = useMemo((): NarrationItem => ({ type: "post", postId }), [postId]);
+  const postItem = useMemo((): NarrationPostItem => ({ type: "post", postId, isInEditor }), [postId, isInEditor]);
 
   const [phase, setPhase] = useState<NarrationPhase>("idle");
   const [statusMessage, setStatusMessage] = useState<string|null>(null);
@@ -1252,18 +1283,19 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     const noteUserScroll = () => {
       engine.lastUserScrollAt = Date.now();
     };
-    const noteScrollKey = (event: KeyboardEvent) => {
-      if (scrollKeys.has(event.key)) {
+    const noteKeyPress = (event: KeyboardEvent) => {
+      if (scrollKeys.has(event.key) || isInEditableText(event.target)) {
         noteUserScroll();
       }
     };
     window.addEventListener("wheel", noteUserScroll, { passive: true });
     window.addEventListener("touchmove", noteUserScroll, { passive: true });
-    window.addEventListener("keydown", noteScrollKey);
+    // Captured, because the editor stops some key presses from propagating
+    window.addEventListener("keydown", noteKeyPress, { capture: true });
     return () => {
       window.removeEventListener("wheel", noteUserScroll);
       window.removeEventListener("touchmove", noteUserScroll);
-      window.removeEventListener("keydown", noteScrollKey);
+      window.removeEventListener("keydown", noteKeyPress, { capture: true });
     };
   }, []);
 

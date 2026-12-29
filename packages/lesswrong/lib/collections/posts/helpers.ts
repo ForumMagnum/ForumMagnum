@@ -526,6 +526,23 @@ export const userCanListenToNarration = (
   || (hasRecording && isRecordedPostAllowedNarration(post, forumType))
 );
 
+interface DraftWithAuthors extends HasUserIdType, CoauthoredPost {
+  draft?: boolean | null;
+}
+
+/**
+ * Whether a user can have a post narrated on its edit page, while it's a
+ * draft: only its authors can.
+ */
+export const userCanListenToDraftNarration = (
+  user: UsersCurrent|DbUser|null,
+  post: DraftWithAuthors,
+  forumType: ForumTypeString,
+): boolean => userHasNarration(user)
+  && allowTypeIIIPlayerSetting.get(forumType)
+  && !!post.draft
+  && (userOwns(user, post) || userIsPostCoauthor(user, post));
+
 /**
  * Given a url like https://docs.google.com/document/d/1G4SNqovdoEHaHca20TPJA6D4Ck7Yo8ocvKdwdZdL5qA/edit#heading=h.82kaw9idgbpe
  * return just the id part (1G4SNqovdoEHaHca20TPJA6D4Ck7Yo8ocvKdwdZdL5qA in this case)

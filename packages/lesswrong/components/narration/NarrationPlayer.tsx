@@ -121,17 +121,20 @@ function resolveSettings(storedSettings: NarrationListenerSettings|null, options
   };
 }
 
-const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onClose, peekHandlers }: {
+const NarrationPlayer = ({ postId, isInEditor = false, postHasBody, recording, isPinned, onPin, onClose, peekHandlers }: {
   postId: string
+  /** Whether the post is open in the editor, rather than on its own page */
+  isInEditor?: boolean
   /** Whether the post has any text of its own. A shortform container usually doesn't, and then narration is of its comments only. */
   postHasBody: boolean
   /** The recording of someone reading the post aloud, if there is one. It's what the post is heard from unless the listener chooses generated speech. */
   recording: NarrationRecordingFragment|null
   /** Whether the player stays open. If not, it's only showing while the pointer is on it or on its button (see useNarrationPlayerPeek). */
   isPinned: boolean
-  onPin: () => void
+  /** Only needed if the player can be shown without being pinned, as are peekHandlers */
+  onPin?: () => void
   onClose: () => void
-  peekHandlers: NarrationPlayerPeekPlayerHandlers
+  peekHandlers?: NarrationPlayerPeekPlayerHandlers
 }) => {
   const classes = useStyles(narrationPlayerStyles);
   useStyles(narrationHighlightStyles);
@@ -174,6 +177,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
 
   const playback = useNarrationPlayback({
     postId,
+    isInEditor,
     postHasBody,
     settings,
     recording: hearsRecording ? recording : null,
@@ -189,7 +193,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
   // double-click on the page), the player then stays until it's closed
   useEffect(() => {
     if (isPlayingOrLoading && !isPinned) {
-      onPin();
+      onPin?.();
     }
   }, [isPlayingOrLoading, isPinned, onPin]);
 
