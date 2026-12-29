@@ -935,6 +935,14 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "This makes a strong case for the opposing side.",
   },
   {
+    name: "steelman-sword-shield-big",
+    label: "Good steelman! (sword and shield, bigger)",
+    searchTerms: ["steelman", "steelman"],
+    svg: "/reactionImages/steelman-sword-shield-big.svg",
+    filter: {opacity: 0.6, scale: 1.4},
+    description: "This makes a strong case for the opposing side.",
+  },
+  {
     name: "misquote-solid-strike",
     label: "This is a misquote (solid strike)",
     searchTerms: ["quote", "misquote"],
