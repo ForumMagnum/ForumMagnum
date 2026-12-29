@@ -109,8 +109,9 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "Good steelman!",
     reacts: [
-      { react: "steelman-arms-out", option: "Arms out", quote: "I disagree with the ban but its supporters are right about the noise" },
-      { react: "steelman-flexing", option: "Flexing", quote: "The best argument for closing the bridge is that it saves the ferry" },
+      { react: "steelman-scarecrow-pose", option: "Scarecrow pose", quote: "Those who want the fence removed have thought about it longer than I have" },
+      { react: "steelman-bust", option: "Bust", quote: "I love the old library and the case for moving it is strong" },
+      { react: "steelman-sword-shield", option: "Sword and shield", quote: "Even as a night owl I can see why early trains matter" },
     ],
   },
   {
@@ -125,6 +126,7 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
     reacts: [
       { react: "respect", option: "Half face", quote: "I walked back to pay for the pear I had eaten" },
       { react: "respect-full-face", option: "Full face", quote: "I carried the piano back up because she asked" },
+      { react: "respect-round-face", option: "Rounder face", quote: "I learned the whole song so that he would not sing alone" },
     ],
   },
   {
@@ -182,6 +184,7 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
     reacts: [
       { react: "galaxy-brained-a", option: "Spiral brain", quote: "If we never open the shop then it can never close" },
       { react: "galaxy-brained-b", option: "Galaxy in a head", quote: "The best way to win at chess is to own the board" },
+      { react: "galaxy-brained-medium", option: "Galaxy in a head, medium", quote: "If every seat is a window seat then nobody can complain" },
       { react: "galaxy-brained-bold", option: "Galaxy in a head, bold", quote: "The ship cannot sink if we agree to call it a submarine" },
       { react: "galaxy-brained-c", option: "Brain with a ring", quote: "We can save time by abolishing Thursdays" },
     ],

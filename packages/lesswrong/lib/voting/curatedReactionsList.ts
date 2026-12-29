@@ -27,9 +27,9 @@ export const listViewSectionB = [
  
  
  
-  'strawman-scarecrow', 'steelman-arms-out', 'steelman-flexing',
+  'strawman-scarecrow', 'steelman-scarecrow-pose', 'steelman-bust', 'steelman-sword-shield',
   'misquote-solid-strike', 'misquote-corner-cross',
-  'respect', 'respect-full-face',
+  'respect', 'respect-full-face', 'respect-round-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
  
@@ -39,7 +39,7 @@ export const listViewSectionB = [
   'not-responding-open-to-bids',
   'big-if-true',
   'helpful',
-  'galaxy-brained-a', 'galaxy-brained-b', 'galaxy-brained-bold', 'galaxy-brained-c',
+  'galaxy-brained-a', 'galaxy-brained-b', 'galaxy-brained-medium', 'galaxy-brained-bold', 'galaxy-brained-c',
   'misleading-compass', 'misleading-graph',
 ];
 
@@ -88,9 +88,9 @@ export const gridSectionC = [
  
  
  
-  'strawman-scarecrow', 'steelman-arms-out', 'steelman-flexing',
+  'strawman-scarecrow', 'steelman-scarecrow-pose', 'steelman-bust', 'steelman-sword-shield',
   'misquote-solid-strike', 'misquote-corner-cross',
-  'respect', 'respect-full-face',
+  'respect', 'respect-full-face', 'respect-round-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
  
@@ -100,7 +100,7 @@ export const gridSectionC = [
   'not-responding-open-to-bids',
   'big-if-true',
   'helpful',
-  'galaxy-brained-a', 'galaxy-brained-b', 'galaxy-brained-bold', 'galaxy-brained-c',
+  'galaxy-brained-a', 'galaxy-brained-b', 'galaxy-brained-medium', 'galaxy-brained-bold', 'galaxy-brained-c',
   'misleading-compass', 'misleading-graph',
 ];
 
