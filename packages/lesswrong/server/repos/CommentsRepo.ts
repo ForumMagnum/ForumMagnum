@@ -605,10 +605,15 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
   ): Promise<FeedCommentFromDb[]> {
     const initialCandidateLimit = 500;
 
+    const getAllowedOnFrontpageClause = (alias: string) => `
+      (${alias}.shortform IS NOT TRUE OR ${alias}."shortformFrontpage" IS NOT FALSE)
+    `;
+
     const getUniversalCommentFilterClause = (alias: string) => `
       ${alias}.deleted IS NOT TRUE
       AND ${alias}.retracted IS NOT TRUE
       AND ${alias}."postId" IS NOT NULL
+      AND ${getAllowedOnFrontpageClause(alias)}
       AND ${getViewableCommentsSelector(alias)}
     `;
 
@@ -636,8 +641,10 @@ class CommentsRepo extends AbstractRepo<"Comments"> {
               ${getTagFilterMultiplierSql(tagFilters, 'p')}::FLOAT8 AS "postTagFilterMultiplier"
           FROM "Comments" c
           INNER JOIN "Posts" p ON c."postId" = p._id
+          LEFT JOIN "Comments" "topLevel" ON "topLevel"._id = c."topLevelCommentId"
           WHERE
               ${getUniversalCommentFilterClause('c')}
+              AND ${getAllowedOnFrontpageClause('"topLevel"')}
               AND c."userId" != $(userIdOrClientId)
               AND c."postedAt" > (NOW() - INTERVAL '1 day' * $(initialCandidateLookbackDaysParam))
               AND p.draft IS NOT TRUE
