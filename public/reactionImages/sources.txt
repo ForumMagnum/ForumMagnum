@@ -86,7 +86,6 @@ type-text.svg: https://thenounproject.com/icon/type-text-5709740/
 
 misrepresentation.png: By LW user simon (https://www.lesswrong.com/posts/SzdevMqBusoqbvWgt/open-thread-with-experimental-feature-reactions?commentId=XKRHE6pJYGgpbdQgp)
 write-a-post.svg: Original drawing, made for LessWrong
-write-a-post-bubble.svg: Original drawing, made for LessWrong (based on a Grok-generated concept)
 yes.svg: Original drawing, made for LessWrong
 no.svg: Original drawing, made for LessWrong
 failing-to-parse-tangled-line.svg: Grok-generated drawing, traced to SVG for LessWrong

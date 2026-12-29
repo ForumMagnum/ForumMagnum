@@ -845,15 +845,6 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     filter: {opacity: 0.6},
     description: "I'd be interested in reading a full post from you about this topic.",
   },
-  // TODO: Candidate icons for "write-a-post". Pick one and delete the others before merging.
-  {
-    name: "write-a-post-bubble",
-    label: "Write a post! (bubble)",
-    searchTerms: ["write", "post", "read", "interested", "expand", "speech", "pencil"],
-    svg: "/reactionImages/write-a-post-bubble.svg",
-    filter: {opacity: 0.6},
-    description: "I'd be interested in reading a full post from you about this topic.",
-  },
   {
     name: "what",
     label: "What",

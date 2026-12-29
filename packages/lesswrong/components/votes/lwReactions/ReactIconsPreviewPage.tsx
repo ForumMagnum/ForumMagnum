@@ -55,8 +55,7 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "Write a post!",
     reacts: [
-      { react: "write-a-post", option: "Page and pencil (current)", before: "I only learned last week that ", quote: "the history of the village clock is far stranger than the plaque suggests", after: ". It has stopped four times, and each time someone different claimed the credit." },
-      { react: "write-a-post-bubble", option: "Speech bubble", before: "I keep noticing that ", quote: "the best explanations on this site are buried in comment threads", after: ", where few people will ever find them again." },
+      { react: "write-a-post", before: "I only learned last week that ", quote: "the history of the village clock is far stranger than the plaque suggests", after: ". It has stopped four times, and each time someone different claimed the credit." },
     ],
   },
   {
