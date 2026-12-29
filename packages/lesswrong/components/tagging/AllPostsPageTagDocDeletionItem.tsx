@@ -36,7 +36,7 @@ export interface DocumentDeletion {
 }
 
 const DocumentTitle = ({tag, documentDeletion}: {
-  tag: TagWithLensTitles,
+  tag: TagBasicInfo,
   documentDeletion: DocumentDeletion
 }) => {
   const { netChange, docFields, type } = documentDeletion;
@@ -62,7 +62,7 @@ const DocumentTitle = ({tag, documentDeletion}: {
 }
 
 export const AllPostsPageTagDocDeletionItem = ({tag, documentDeletion}: {
-  tag: TagWithLensTitles,
+  tag: TagBasicInfo,
   documentDeletion: DocumentDeletion,
 }) => {
   const classes = useStyles(styles);

@@ -800,7 +800,7 @@ type Documents = {
     "\n  fragment PostPodcastEpisode on Post {\n    podcastEpisode {\n      _id\n      title\n      podcast {\n        _id\n        title\n        applePodcastLink\n        spotifyPodcastLink\n      }\n      episodeLink\n      externalEpisodeId\n    }\n  }\n": types.PostPodcastEpisodeDoc,
     "\n  fragment PostNarrationRecording on Post {\n    narrationRecording {\n      ...NarrationRecordingFragment\n    }\n  }\n": types.PostNarrationRecordingDoc,
     "\n  fragment PostsListWithVotesWithoutExcerpt on Post {\n    ...PostsListWithoutExcerpt\n    currentUserVote\n    currentUserExtendedVote\n    \n    ...PostPodcastEpisode\n  }\n": types.PostsListWithVotesWithoutExcerptDoc,
-    "\n  fragment PostsListWithVotes on Post {\n    ...PostsListWithVotesWithoutExcerpt\n    ...PostsList\n  }\n": types.PostsListWithVotesDoc,
+    "\n  fragment PostsListWithVotes on Post {\n    ...PostsListWithVotesWithoutExcerpt\n    contentsExcerpt {\n      ...RevisionExcerptHighlight\n    }\n  }\n": types.PostsListWithVotesDoc,
     "\n  fragment UltraFeedPost on Post {\n    ...PostsListWithVotes\n    ...PostWithReactions\n  }\n": types.UltraFeedPostDoc,
     "\n  fragment PostsListWithVotesAndSequence on Post {\n    ...PostsListWithVotes\n    canonicalSequence {\n      ...SequencesPageFragment\n    }\n  }\n": types.PostsListWithVotesAndSequenceDoc,
     "\n  fragment PostsReviewVotingList on Post {\n    ...PostsListWithVotes\n    reviewVoteScoreAllKarma\n    reviewVotesAllKarma\n    reviewVoteScoreHighKarma\n    reviewVotesHighKarma\n    reviewVoteScoreAF\n    reviewVotesAF\n    currentUserReviewVote {\n      _id\n      qualitativeScore\n      quadraticScore\n    }\n  }\n": types.PostsReviewVotingListDoc,
@@ -1077,7 +1077,7 @@ const fragmentSources = {
   "PostsListForLinkPreview": "fragment PostsListForLinkPreview on Post{...PostsListWithoutExcerpt contentsExcerpt{_id version wordCount htmlHighlight:htmlExcerpt(maxLength:1200)}}",
   "PostsListTag": "fragment PostsListTag on Post{...PostsList tagRel(tagId:$tagId){...WithVoteTagRel}}",
   "PostsListTagWithVotes": "fragment PostsListTagWithVotes on Post{...PostsListWithVotes tagRel(tagId:$tagId){...WithVoteTagRel}}",
-  "PostsListWithVotes": "fragment PostsListWithVotes on Post{...PostsListWithVotesWithoutExcerpt ...PostsList}",
+  "PostsListWithVotes": "fragment PostsListWithVotes on Post{...PostsListWithVotesWithoutExcerpt contentsExcerpt{...RevisionExcerptHighlight}}",
   "PostsListWithVotesAndSequence": "fragment PostsListWithVotesAndSequence on Post{...PostsListWithVotes canonicalSequence{...SequencesPageFragment}}",
   "PostsListWithVotesWithoutExcerpt": "fragment PostsListWithVotesWithoutExcerpt on Post{...PostsListWithoutExcerpt currentUserVote currentUserExtendedVote ...PostPodcastEpisode}",
   "PostsListWithoutExcerpt": "fragment PostsListWithoutExcerpt on Post{...PostsListBase deletedDraft isBookmarked fmCrosspost{isCrosspost hostedHere foreignPostId}bannedUserIds}",
@@ -4375,7 +4375,7 @@ export function gql(source: "\n  fragment PostsListWithVotesWithoutExcerpt on Po
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment PostsListWithVotes on Post {\n    ...PostsListWithVotesWithoutExcerpt\n    ...PostsList\n  }\n"): Documents["\n  fragment PostsListWithVotes on Post {\n    ...PostsListWithVotesWithoutExcerpt\n    ...PostsList\n  }\n"];
+export function gql(source: "\n  fragment PostsListWithVotes on Post {\n    ...PostsListWithVotesWithoutExcerpt\n    contentsExcerpt {\n      ...RevisionExcerptHighlight\n    }\n  }\n"): Documents["\n  fragment PostsListWithVotes on Post {\n    ...PostsListWithVotesWithoutExcerpt\n    contentsExcerpt {\n      ...RevisionExcerptHighlight\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

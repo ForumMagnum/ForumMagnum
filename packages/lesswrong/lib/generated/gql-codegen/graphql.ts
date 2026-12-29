@@ -20849,9 +20849,11 @@ export type PostsListWithVotesWithoutExcerpt = (
 );
 
 export type PostsListWithVotes = (
-  { __typename?: 'Post' }
+  { __typename?: 'Post', contentsExcerpt: (
+    { __typename?: 'RevisionExcerpt' }
+    & RevisionExcerptHighlight
+  ) | null }
   & PostsListWithVotesWithoutExcerpt
-  & PostsList
 );
 
 export type UltraFeedPost = (
@@ -22109,7 +22111,6 @@ export type PostsListWithoutExcerptDoc = DocumentNode<PostsListWithoutExcerpt, u
 export type PostPodcastEpisodeDoc = DocumentNode<PostPodcastEpisode, unknown>;
 export type PostsListWithVotesWithoutExcerptDoc = DocumentNode<PostsListWithVotesWithoutExcerpt, unknown>;
 export type RevisionExcerptHighlightDoc = DocumentNode<RevisionExcerptHighlight, unknown>;
-export type PostsListDoc = DocumentNode<PostsList, unknown>;
 export type PostsListWithVotesDoc = DocumentNode<PostsListWithVotes, unknown>;
 export type BookmarksWithDocumentFragmentDoc = DocumentNode<BookmarksWithDocumentFragment, unknown>;
 export type CommentsListWithParentMetadataDoc = DocumentNode<CommentsListWithParentMetadata, unknown>;
@@ -22208,6 +22209,7 @@ export type PostsReviewVotingListDoc = DocumentNode<PostsReviewVotingList, unkno
 export type PostsModerationGuidelinesDoc = DocumentNode<PostsModerationGuidelines, unknown>;
 export type PostsListForLinkPreviewDoc = DocumentNode<PostsListForLinkPreview, unknown>;
 export type MarkdownPostsListDoc = DocumentNode<MarkdownPostsList, unknown>;
+export type PostsListDoc = DocumentNode<PostsList, unknown>;
 export type CurationNoticesFragmentDoc = DocumentNode<CurationNoticesFragment, unknown>;
 export type SunshineCurationPostsListDoc = DocumentNode<SunshineCurationPostsList, unknown>;
 export type SunshineCurationPostsListItemDoc = DocumentNode<SunshineCurationPostsListItem, unknown>;

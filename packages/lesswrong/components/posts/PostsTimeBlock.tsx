@@ -112,22 +112,14 @@ const getPostGroups = (posts: PostsListWithVotesWithoutExcerpt[], groupByPostTyp
   ? postTypes.map(type => ({ type, posts: posts.filter(type.postIsType) }))
   : [{ type: null, posts }];
 
-/**
- * The excerpt is for the hover preview, and for what's shown first when
- * clicking through to the post. It's most of the size of a post in a list, so
- * it's only loaded for posts that get near the screen.
- */
-const PostsTimeBlockItem = ({post, index, showBottomBorder}: {
+const PostsTimeBlockItem = ({post, showBottomBorder}: {
   post: PostsListWithVotesWithoutExcerpt,
-  index: number,
   showBottomBorder: boolean,
 }) => {
   const { ref, shouldPreload } = usePreloadNearViewport<HTMLDivElement>();
   const { data } = useQuery(PostExcerptQuery, {
     variables: { documentId: post._id },
     skip: !shouldPreload,
-    fetchPolicy: "cache-first",
-    ssr: false,
   });
   const contentsExcerpt = data?.post?.result?.contentsExcerpt ?? null;
   const postWithExcerpt = useMemo(() => ({ ...post, contentsExcerpt }), [post, contentsExcerpt]);
@@ -135,7 +127,6 @@ const PostsTimeBlockItem = ({post, index, showBottomBorder}: {
   return <div ref={ref}>
     <PostsItem
       post={postWithExcerpt}
-      index={index}
       dense
       showBottomBorder={showBottomBorder}
       useCuratedDate={false}
@@ -276,7 +267,6 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
                   <PostsTimeBlockItem
                     key={post._id}
                     post={post}
-                    index={i}
                     showBottomBorder={i < groupPosts.length -1}
                   />
                 )}

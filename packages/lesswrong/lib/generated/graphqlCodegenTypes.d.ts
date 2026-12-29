@@ -25811,10 +25811,14 @@ type PostsListWithVotesWithoutExcerpt = (
   & PostPodcastEpisode
 );
 
+type PostsListWithVotes_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptHighlight
+);
+
 type PostsListWithVotes = (
-  { __typename?: 'Post' }
+  { __typename?: 'Post', contentsExcerpt: PostsListWithVotes_Post_contentsExcerpt_RevisionExcerpt | null }
   & PostsListWithVotesWithoutExcerpt
-  & PostsList
 );
 
 type UltraFeedPost = (

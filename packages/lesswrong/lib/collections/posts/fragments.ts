@@ -204,7 +204,9 @@ export const PostsListWithVotesWithoutExcerpt = gql(`
 export const PostsListWithVotes = gql(`
   fragment PostsListWithVotes on Post {
     ...PostsListWithVotesWithoutExcerpt
-    ...PostsList
+    contentsExcerpt {
+      ...RevisionExcerptHighlight
+    }
   }
 `)
 
