@@ -124,7 +124,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
       // this runs _after_ the expansion is already complete
       setTimeout(() => {
         const {_id} = quickTake;
-        const children = document.querySelector(`#${_id} .comments-children`);
+        const children = document.getElementById(_id)?.querySelector('.comments-children');
         children?.scrollIntoView({
           behavior: "smooth",
           block: "center",
