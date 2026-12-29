@@ -3,7 +3,7 @@ import { type SourceLocation } from "graphql";
 import { onError } from '@apollo/client/link/error';
 import { isServer } from '../executionEnvironment';
 import { graphqlBatchMaxSetting } from '../instanceSettings';
-import { ApolloLink, Operation, selectURI } from "@apollo/client/core";
+import { ApolloLink, Operation } from "@apollo/client/core";
 import { HttpLink } from "@apollo/client/link/http";
 import { crosspostUserAgent } from "./constants";
 import { getSiteUrl } from "../vulcan-lib/utils";
@@ -23,23 +23,6 @@ import { StreamingGraphqlHttpLink } from "./StreamingGraphqlHttpLink";
  */
 export const createHttpLink = (baseUrl: string, forumType: ForumTypeString) => {
   const uri = baseUrl + "api/streamGraphql";
-
-  const batchKey = (operation: Operation) => {
-    // This is copied from https://github.com/apollographql/apollo-client/blob/main/src/link/batch-http/batchHttpLink.ts#L192-L206
-    // but without most of the headers, because headerLink's are different for every operation
-    const context = operation.getContext();
-
-    const contextConfig = {
-      http: context.http,
-      options: context.fetchOptions,
-      credentials: context.credentials,
-      // A request has the headers of one of its operations, and the others need the same permissions
-      linkSharingKey: context.headers?.['link-sharing-key'],
-    };
-
-    return selectURI(operation, uri) + JSON.stringify(contextConfig);
-  };
-
   const isSameSiteRequest = baseUrl === '/' || baseUrl === getSiteUrl(forumType);
 
   const fetch: typeof globalThis.fetch = isServer
@@ -60,7 +43,6 @@ export const createHttpLink = (baseUrl: string, forumType: ForumTypeString) => {
       'accept': 'application/json',
     },
     fetch,
-    batchKey,
   });
 }
 

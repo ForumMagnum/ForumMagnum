@@ -10,7 +10,6 @@ import {
 import { ServerError, ServerParseError } from "@apollo/client/errors";
 import { filterOperationVariables } from "@apollo/client/link/utils";
 import { __DEV__ } from "@apollo/client/utilities/environment";
-import { compact } from "@apollo/client/utilities/internal";
 import { maybe } from "@apollo/client/utilities/internal/globals";
 import { Observable } from "rxjs";
 import { backgroundTask } from "@/server/utils/backgroundTask";
@@ -132,16 +131,28 @@ export interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.Con
   useBeaconWhenPageHides?: boolean;
 }
 
-interface StreamingGraphQLHttpLinkOptions extends BaseHttpLink.Shared.Options {
-  uri?: string;
-  batchInterval?: number;
+interface StreamingGraphQLHttpLinkOptions extends Pick<BaseHttpLink.Shared.Options, "credentials" | "headers" | "fetch"> {
+  uri: string;
   batchMax?: number;
-  batchKey?: (operation: Operation) => string;
-  fetch?: typeof fetch;
-  print?: typeof defaultPrinter;
-  includeExtensions?: boolean;
-  preserveHeaderCase?: boolean;
-  includeUnusedVariables?: boolean;
+}
+
+const DEFAULT_BATCH_WAIT_MS = 10;
+
+/**
+ * Operations with the same key can share a request. This is copied from
+ * https://github.com/apollographql/apollo-client/blob/main/src/link/batch-http/batchHttpLink.ts#L192-L206
+ * but without most of the headers, because headerLink's are different for every operation
+ */
+function getBatchKey(operation: Operation, uri: string): string {
+  const context = operation.getContext();
+  const contextConfig = {
+    http: context.http,
+    options: context.fetchOptions,
+    credentials: context.credentials,
+    // A request has the headers of one of its operations, and the others need the same permissions
+    linkSharingKey: context.headers?.['link-sharing-key'],
+  };
+  return selectURI(operation, uri) + JSON.stringify(contextConfig);
 }
 
 /**
@@ -151,36 +162,13 @@ interface StreamingGraphQLHttpLinkOptions extends BaseHttpLink.Shared.Options {
 export class StreamingGraphqlHttpLink extends ApolloLink {
   private readonly uri: string;
   private readonly preferredFetch?: typeof fetch;
-  private readonly print: typeof defaultPrinter;
-  private readonly includeUnusedVariables: boolean;
-  private readonly linkConfig: {
-    http: { includeExtensions?: boolean; preserveHeaderCase?: boolean };
-    options?: RequestInit;
-    credentials?: RequestCredentials;
-    headers?: Record<string, string>;
-  };
-
-  private readonly batchInterval: number;
+  private readonly linkConfig: Pick<StreamingGraphQLHttpLinkOptions, "credentials" | "headers">;
   private readonly batchMax: number;
-  private readonly batchKey: (operation: Operation) => string;
 
   private pendingBatchesByKey = new Map<string, PendingBatch>();
 
-  constructor(options: StreamingGraphQLHttpLinkOptions = {}) {
+  constructor({ uri, fetch: preferredFetch, credentials, headers, batchMax = 10 }: StreamingGraphQLHttpLinkOptions) {
     super();
-
-    const {
-      uri = "/api/streamGraphql",
-      fetch: preferredFetch,
-      print = defaultPrinter,
-      includeExtensions,
-      preserveHeaderCase,
-      batchInterval,
-      batchMax,
-      batchKey,
-      includeUnusedVariables = false,
-      ...requestOptions
-    } = options;
 
     if (__DEV__) {
       checkFetcher(preferredFetch || backupFetch);
@@ -188,31 +176,8 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
 
     this.uri = uri;
     this.preferredFetch = preferredFetch;
-    this.print = print;
-    this.includeUnusedVariables = includeUnusedVariables;
-
-    this.linkConfig = {
-      http: compact({ includeExtensions, preserveHeaderCase }),
-      options: requestOptions.fetchOptions,
-      credentials: requestOptions.credentials,
-      headers: requestOptions.headers as any,
-    };
-
-    this.batchInterval = batchInterval || 10;
-    this.batchMax = batchMax || 10;
-
-    this.batchKey =
-      batchKey ||
-      ((operation) => {
-        const context = operation.getContext();
-        const contextConfig = {
-          http: context.http,
-          options: context.fetchOptions,
-          credentials: context.credentials,
-          headers: context.headers,
-        };
-        return selectURI(operation, uri) + JSON.stringify(contextConfig);
-      });
+    this.linkConfig = { credentials, headers };
+    this.batchMax = batchMax;
 
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", () => {
@@ -226,7 +191,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
   }
 
   request(operation: Operation, _forward?: ApolloLink.ForwardFunction) {
-    const key = this.batchKey(operation);
+    const key = getBatchKey(operation, this.uri);
     const entry: RequestEntry = {
       operation,
       subscribers: new Set(),
@@ -256,7 +221,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
   }
 
   private addToPendingBatch(key: string, entry: RequestEntry) {
-    const batchWait: number | Promise<void> = entry.operation.getContext().batchWait ?? this.batchInterval;
+    const batchWait: number | Promise<void> = entry.operation.getContext().batchWait ?? DEFAULT_BATCH_WAIT_MS;
     const batch = this.pendingBatchesByKey.get(key) ?? { entries: new Set<RequestEntry>(), sendAt: Infinity };
     this.pendingBatchesByKey.set(key, batch);
     batch.entries.add(entry);
@@ -267,7 +232,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       backgroundTask(batchWait.then(() => {
         const isStillPending = this.pendingBatchesByKey.get(key)?.entries.has(entry);
         if (isStillPending) {
-          this.sendBatchWithin(key, batch, this.batchInterval);
+          this.sendBatchWithin(key, batch, DEFAULT_BATCH_WAIT_MS);
         }
       }));
     }
@@ -330,12 +295,12 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
     const optsAndBody = operations.map((op) => {
       const result = selectHttpOptionsAndBodyInternal(
         op,
-        this.print,
+        defaultPrinter,
         fallbackHttpConfig,
         this.linkConfig,
         contextConfig,
       );
-      if (result.body.variables && !this.includeUnusedVariables) {
+      if (result.body.variables) {
         result.body.variables = filterOperationVariables(result.body.variables, op.query);
       }
       return result;
