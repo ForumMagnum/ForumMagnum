@@ -229,9 +229,110 @@ const previewGroups: PreviewGroup[] = [
       },
     ],
   },
+  {
+    title: "The twelve virtues of rationality",
+    sections: [
+      {
+        heading: "Curiosity",
+        reacts: [
+          { react: "virtue-curiosity-a", option: "Question mark (from the posters)", quote: "I stayed up until three to find out why the well hums" },
+          { react: "virtue-curiosity-b", option: "Eye at a keyhole", quote: "There is a locked room on every floor plan and no one can say why" },
+          { react: "virtue-curiosity-c", option: "Cat", quote: "I took the radio apart just to see where the voices were" },
+        ],
+      },
+      {
+        heading: "Relinquishment",
+        reacts: [
+          { react: "virtue-relinquishment-a", option: "Flame (from the posters)", quote: "I burned my old notes once I saw the error on page one" },
+          { react: "virtue-relinquishment-b", option: "Releasing a bird", quote: "I loved that theory and today I let it go" },
+          { react: "virtue-relinquishment-c", option: "Letting go of a balloon", quote: "We held on to the old map for years and it was never right" },
+        ],
+      },
+      {
+        heading: "Lightness",
+        reacts: [
+          { react: "virtue-lightness-a", option: "Feather (from the posters)", quote: "You showed me one good graph and I changed my mind on the spot" },
+          { react: "virtue-lightness-b", option: "Leaf on the wind", quote: "The survey came back the other way so now I think the other thing" },
+          { react: "virtue-lightness-c", option: "Dandelion seed", quote: "I have no stake in this and will go wherever the numbers go" },
+        ],
+      },
+      {
+        heading: "Evenness",
+        reacts: [
+          { react: "virtue-evenness-a", option: "Level line (from the posters)", quote: "I checked the studies I liked just as hard as the ones I hated" },
+          { react: "virtue-evenness-b", option: "Scales", quote: "Both sides sent me letters and I read them in random order" },
+          { react: "virtue-evenness-c", option: "Spirit level", quote: "I wrote down what would change my mind before I looked" },
+        ],
+      },
+      {
+        heading: "Argument",
+        reacts: [
+          { react: "virtue-argument-a", option: "Two circles (from the posters)", quote: "Tell me where I am wrong and please do not be gentle" },
+          { react: "virtue-argument-b", option: "Speech bubbles", quote: "We disagreed for an hour and both left knowing more" },
+          { react: "virtue-argument-c", option: "Face to face", quote: "Let us find a test that would settle this between us" },
+        ],
+      },
+      {
+        heading: "Empiricism",
+        reacts: [
+          { react: "virtue-empiricism-a", option: "Eye (from the posters)", quote: "Rather than guess I went outside and counted the swans" },
+          { react: "virtue-empiricism-b", option: "Flask", quote: "I baked it twice with yeast and twice without" },
+          { react: "virtue-empiricism-c", option: "Tree with roots and fruit", quote: "If I am right then the pond should freeze by Thursday" },
+        ],
+      },
+      {
+        heading: "Simplicity",
+        reacts: [
+          { react: "virtue-simplicity-a", option: "Solid circle (from the posters)", quote: "It is all one rule once you remove the exceptions" },
+          { react: "virtue-simplicity-b", option: "Razor", quote: "The ghost needs six assumptions and the draught needs one" },
+          { react: "virtue-simplicity-c", option: "Paper plane", quote: "I cut the plan to a single page and nothing was lost" },
+        ],
+      },
+      {
+        heading: "Humility",
+        reacts: [
+          { react: "virtue-humility-a", option: "Small figure (from the posters)", quote: "I am probably wrong about this so I left us a way back" },
+          { react: "virtue-humility-b", option: "Foot of a mountain", quote: "The more I read about glaciers the smaller my opinion gets" },
+          { react: "virtue-humility-c", option: "Parachute", quote: "I packed for the forecast and also for the forecast being wrong" },
+        ],
+      },
+      {
+        heading: "Perfectionism",
+        reacts: [
+          { react: "virtue-perfectionism-a", option: "Ring (from the posters)", quote: "The answer was nearly right so I started again" },
+          { react: "virtue-perfectionism-b", option: "Diamond", quote: "This is my ninth draft and I can finally see what was wrong with the eighth" },
+          { react: "virtue-perfectionism-c", option: "Ladder to a star", quote: "I fixed one bad habit and it showed me three others" },
+        ],
+      },
+      {
+        heading: "Precision",
+        reacts: [
+          { react: "virtue-precision-a", option: "Triangles (from the posters)", quote: "I expect between forty and forty four visitors on Sunday" },
+          { react: "virtue-precision-b", option: "Calipers", quote: "The crack has grown by two millimetres since March" },
+          { react: "virtue-precision-c", option: "Threaded needle", quote: "I do not mean most birds and I do mean this wren" },
+        ],
+      },
+      {
+        heading: "Scholarship",
+        reacts: [
+          { react: "virtue-scholarship-a", option: "Aleph (from the posters)", quote: "I learned some chemistry so that I could follow the pottery" },
+          { react: "virtue-scholarship-b", option: "Stack of books", quote: "There is a whole field on this and it is older than the railway" },
+          { react: "virtue-scholarship-c", option: "Owl on a book", quote: "I read the textbook first and then I read the critics" },
+        ],
+      },
+      {
+        heading: "The void",
+        reacts: [
+          { react: "virtue-void-a", option: "Empty frame (from the posters)", quote: "I followed every rule and still got it wrong so the rules must go" },
+          { react: "virtue-void-b", option: "Open doorway", quote: "Never mind what the method says and look at the sky" },
+          { react: "virtue-void-c", option: "Sword cut", quote: "All I want from this proof is the right answer" },
+        ],
+      },
+    ],
+  },
 ];
 
-const introHtml = "<p>New react icons, shown as inline reacts. Hover over an icon in the right-hand margin to see its name and description. Reacts that still have several options are at the bottom, under Work in progress. The text and readers are made up, and voting is disabled on this page.</p>";
+const introHtml = "<p>New react icons, shown as inline reacts. Hover over an icon in the right-hand margin to see its name and description. Reacts that still have several options are further down, under Work in progress and The twelve virtues of rationality. The text and readers are made up, and voting is disabled on this page.</p>";
 
 function getSectionsHtml(sections: PreviewSection[]): string {
   return sections.map(({heading, reacts}) => {
