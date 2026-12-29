@@ -1216,7 +1216,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "line", "scales", "level"],
     svg: "/reactionImages/virtue-evenness-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “You are not a hypothesis; you are the judge.”",
+    description: "I commend you for this virtue. “…you are not a hypothesis; you are the judge.”",
   },
   {
     name: "virtue-evenness-b",
@@ -1224,7 +1224,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "line", "scales", "level"],
     svg: "/reactionImages/virtue-evenness-b.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “You are not a hypothesis; you are the judge.”",
+    description: "I commend you for this virtue. “…you are not a hypothesis; you are the judge.”",
   },
   {
     name: "virtue-argument-a",
@@ -1272,7 +1272,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "circle", "razor", "paper plane"],
     svg: "/reactionImages/virtue-simplicity-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “Perfection is achieved not when there is nothing left to add, but when there is nothing left to take away.”",
+    description: "I commend you for this virtue. “Each specification adds to your burden; if you can lighten your burden you must do so.”",
   },
   {
     name: "virtue-humility-a",
