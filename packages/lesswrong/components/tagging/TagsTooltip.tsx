@@ -71,17 +71,23 @@ type PreviewableTag =
 type TagsTooltipTag = {
   tag: PreviewableTag,
   tagSlug?: never,
+  isLoading?: never,
 } | {
   tag?: never,
   tagSlug: string,
+  isLoading?: never,
+} | {
+  tag?: never,
+  tagSlug?: never,
+  isLoading: true,
 }
 
 const useTagsTooltipTag = (
-  {tag, tagSlug}: TagsTooltipTag,
+  {tag, tagSlug, isLoading}: TagsTooltipTag,
   hash?: string,
   skip?: boolean,
 ) => {
-  const {tag: loadedTag, loading} = useTagPreview(tagSlug ?? "", hash, skip || !!tag);
+  const {tag: loadedTag, loading} = useTagPreview(tagSlug ?? "", hash, skip || !!tag || isLoading);
 
   if (tag) {
     return {
@@ -92,7 +98,7 @@ const useTagsTooltipTag = (
 
   return {
     tag: loadedTag,
-    loading,
+    loading: loading || !!isLoading,
   };
 }
 

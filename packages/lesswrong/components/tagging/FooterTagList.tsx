@@ -26,6 +26,7 @@ import PostsAnnualReviewMarketTag from "../posts/PostsAnnualReviewMarketTag";
 import ForumIcon from '../common/ForumIcon';
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { usePreloadNearViewport } from '../hooks/usePreloadNearViewport';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 
 const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
@@ -127,6 +128,18 @@ const AutoClassifiedIcon = () => {
   return <ForumIcon icon="Robot" className={classes.robotIcon} />;
 }
 
+// The fragment in this query must match the one in addOrUpvoteTag
+const FooterTagListQuery = gql(`
+  query multiTagRelFooterTagListQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {
+    tagRels(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
+      results {
+        ...TagRelMinimumFragment
+      }
+      totalCount
+    }
+  }
+`);
+
 const FooterTagList = ({
   post,
   hideScore,
@@ -169,7 +182,7 @@ const FooterTagList = ({
   const classes = useStyles(styles);
   const autoClassifiedClasses = useStyles(autoClassifiedIconStyles);
   const [isAwaiting, setIsAwaiting] = useState(false);
-  const rootRef = useRef<HTMLSpanElement>(null);
+  const rootRef = useRef<HTMLSpanElement|null>(null);
   const [showAll, setShowAll] = useState(!allowTruncate);
   const [displayShowAllButton, setDisplayShowAllButton] = useState(false);
 
@@ -177,38 +190,45 @@ const FooterTagList = ({
   const { captureEvent } = useTracking()
   const { flash } = useMessages();
 
+  const { ref: preloadRef, shouldPreload: isNearViewport } = usePreloadNearViewport<HTMLSpanElement>();
+  const [hasInteracted, setHasInteracted] = useState(false);
+  const showsTagRelInfo = !hideScore || highlightAutoApplied;
+  const shouldLoadTagRels = hasInteracted || (showsTagRelInfo && isNearViewport);
+
   // We already have the tags as a resolver on the post, this additional query
   // serves two purposes:
   // - It fetches more info that is only required on hover (the tagRel score,
-  // the truncated description). Fetching this in a second round trip allows the
-  // initial render to be faster.
+  // the truncated description), or for lists that show the scores.
   // - (somewhat speculative) It allows the mutation to be handled more seamlessly
   // (incrementing the score and reordering the tags) by updating the result of
   // this query
-  // The fragment in this query must match the mutation below
-  const { data, loading, refetch, networkStatus } = useQuery(gql(`
-    query multiTagRelFooterTagListQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {
-      tagRels(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
-        results {
-          ...TagRelMinimumFragment
-        }
-        totalCount
-      }
-    }
-  `), {
-    variables: {
-      selector: { tagsOnPost: { postId: post._id } },
-      limit: 100,
-      enableTotal: false,
-    },
+  const tagRelsQueryVariables = {
+    selector: { tagsOnPost: { postId: post._id } },
+    limit: 100,
+    enableTotal: false,
+  };
+  const { refetch, networkStatus, error } = useQuery(FooterTagListQuery, {
+    variables: tagRelsQueryVariables,
     fetchPolicy: 'cache-and-network',
-    // Only fetch this as a follow-up query on the client
+    skip: !shouldLoadTagRels,
     ssr: false,
     notifyOnNetworkStatusChange: true,
+  });
+  // A page can have several of these lists for the same post. Reading the results separately from
+  // loading them means that a tag added in one list also shows up in those that haven't loaded.
+  const { data } = useQuery(FooterTagListQuery, {
+    variables: tagRelsQueryVariables,
+    fetchPolicy: 'cache-only',
+    ssr: false,
   });
 
   const results = data?.tagRels?.results;
   const loadingInitial = networkStatus === NetworkStatus.loading;
+
+  const setRootRef = useCallback((element: HTMLSpanElement) => {
+    rootRef.current = element;
+    return preloadRef(element);
+  }, [preloadRef]);
 
   const checkShouldDisplayShowAll = useCallback(() => {
     if (!showAll && rootRef.current) {
@@ -359,7 +379,7 @@ const FooterTagList = ({
               key={tag._id}
               tagRel={tagRel}
               tag={tag}
-              hoverable="ifDescriptionPresent"
+              hoverable={(tagRel || error) ? "ifDescriptionPresent" : "loading"}
               hideScore={hideScore}
               smallText={smallText}
               highlightAsAutoApplied={highlightAutoApplied && tagRel?.autoApplied}
@@ -379,7 +399,9 @@ const FooterTagList = ({
 
   return <>
     <span
-      ref={rootRef}
+      ref={setRootRef}
+      onMouseEnter={() => setHasInteracted(true)}
+      onFocus={() => setHasInteracted(true)}
       className={classNames(classes.root, {[classes.allowTruncate]: !showAll}, {[classes.overrideMargins] : overrideMargins, [classes.alignRight]: align === "right"})}
     >
       {innerContent}
