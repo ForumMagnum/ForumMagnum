@@ -15099,13 +15099,6 @@ export type multiPostusePublishedPostsQueryQuery = { __typename?: 'Query', posts
       & SunshinePostsList
     )> } | null };
 
-export type increasePostViewCountMutationMutationVariables = Exact<{
-  postId?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-export type increasePostViewCountMutationMutation = { __typename?: 'Mutation', increasePostViewCount: number | null };
-
 export type markPostCommentsReadMutationVariables = Exact<{
   postId: Scalars['String']['input'];
 }>;
@@ -22492,7 +22485,6 @@ export type createSubscriptionuseNotifyMeDocument = DocumentNode<createSubscript
 export type PostAnalyticsQueryDocument = DocumentNode<PostAnalyticsQueryQuery, PostAnalyticsQueryQueryVariables>;
 export type PostsPreviewTooltipSingleDocument = DocumentNode<PostsPreviewTooltipSingleQuery, PostsPreviewTooltipSingleQueryVariables>;
 export type multiPostusePublishedPostsQueryDocument = DocumentNode<multiPostusePublishedPostsQueryQuery, multiPostusePublishedPostsQueryQueryVariables>;
-export type increasePostViewCountMutationDocument = DocumentNode<increasePostViewCountMutationMutation, increasePostViewCountMutationMutationVariables>;
 export type markPostCommentsReadDocument = DocumentNode<markPostCommentsReadMutation, markPostCommentsReadMutationVariables>;
 export type RefreshDbSettingsDocument = DocumentNode<RefreshDbSettingsMutation, RefreshDbSettingsMutationVariables>;
 export type multiModerationTemplateRejectContentDialogQueryDocument = DocumentNode<multiModerationTemplateRejectContentDialogQueryQuery, multiModerationTemplateRejectContentDialogQueryQueryVariables>;

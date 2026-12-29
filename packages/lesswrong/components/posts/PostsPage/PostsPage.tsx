@@ -1,5 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
+import React, { startTransition, useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
 import { commentGetDefaultView, sortModeratorRepliesFirst } from '../../../lib/collections/comments/helpers'
@@ -442,7 +442,10 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     const recommId = query[RECOMBEE_RECOMM_ID_QUERY_PARAM];
 
     if (recordView) {
-      void recordPostView({
+      // This updates state that much of the page depends on, while the page is still hydrating
+      // or is about to request the full post. Outside of a transition, that would make React
+      // discard server-rendered HTML that it hasn't hydrated yet, and delay the request.
+      startTransition(() => recordPostView({
         post: post,
         extraEventProperties: {
           sequenceId: getSequenceId(),
@@ -455,7 +458,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
         recommendationOptions: {
           recombeeOptions: { recommId },
         }
-      });
+      }));
     }
 
     if (!recombeeEnabledSetting.get(forumType)) return;

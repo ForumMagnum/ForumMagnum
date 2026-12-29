@@ -41,12 +41,6 @@ interface RecordPostViewArgs {
 
 export const useRecordPostView = (post: ViewablePost) => {
   const { forumType } = useForumType();
-  const [increasePostViewCount] = useMutationNoCache(gql(`
-    mutation increasePostViewCountMutation($postId: String) {
-      increasePostViewCount(postId: $postId)
-    }
-  `));
-
   const [markPostCommentsRead] = useMutationNoCache(gql(`
     mutation markPostCommentsRead($postId: String!) {
       markPostCommentsRead(postId: $postId)
@@ -59,25 +53,13 @@ export const useRecordPostView = (post: ViewablePost) => {
   const {postsRead, setPostRead} = useItemsRead();
   const isRead = post && !!((post._id in postsRead) ? postsRead[post._id] : post.isRead)
   
-  const recordPostView = useCallback(async ({post, extraEventProperties, recommendationOptions}: RecordPostViewArgs) => {
+  const recordPostView = useCallback(({post, extraEventProperties, recommendationOptions}: RecordPostViewArgs) => {
     try {
       if (!post) throw new Error("Tried to record view of null post");
       const currentUser = getCurrentUser();
       
-      // a post id has been found & it's has not been seen yet on this client session
-      if (!postsRead[post._id]) {
-
-        // Trigger the asynchronous mutation with postId as an argument
-        // Deliberately not awaiting, because this should be fire-and-forget
-        await increasePostViewCount({
-          variables: {
-            postId: post._id
-          }
-        });
-
-        // Update the client-side read status cache
-        setPostRead(post._id, true);
-      }
+      // Update the client-side read status cache
+      setPostRead(post._id, true);
 
       // Register page-visit event
       if(currentUser) {
@@ -105,7 +87,7 @@ export const useRecordPostView = (post: ViewablePost) => {
     } catch(error) {
       console.log("recordPostView error:", error); // eslint-disable-line
     }
-  }, [postsRead, setPostRead, increasePostViewCount, getCurrentUser, clientId, recordEvent, forumType]);
+  }, [setPostRead, getCurrentUser, clientId, recordEvent, forumType]);
 
   const recordPostCommentsView = ({ post }: Pick<RecordPostViewArgs, 'post'>) => {
     const currentUser = getCurrentUser();
