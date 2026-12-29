@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { loadByIds } from "@/lib/loaders";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
-import type { NarrationScript, NarrationVoiceSettings } from "@/lib/narration/narrationTypes";
+import type { NarrationScript, NarrationSegmentTimings, NarrationVoiceSettings } from "@/lib/narration/narrationTypes";
 import NarrationRecordingAlignments from "@/server/collections/narrationRecordingAlignments/collection";
 import NarrationScripts from "@/server/collections/narrationScripts/collection";
 import NarrationSegments from "@/server/collections/narrationSegments/collection";
@@ -15,8 +15,10 @@ import {
   getCommentIntroduction,
   getNarrationSegmentText,
   getPostIntroduction,
+  haveSameSpeech,
   NARRATION_PREPROCESSOR_VERSION,
   type NarrationDocumentInfo,
+  type PreviousNarration,
 } from "./narrationScript";
 import { buildRecordingTimings, buildSegmentTimings } from "./narrationTimings";
 import { getDefaultListenerVoiceId, getUserNarrationVoiceId } from "./narrationVoices";
@@ -55,6 +57,7 @@ interface SegmentAudioKey {
   segment: DbNarrationSegment
   narrationScript: FinishedNarrationScript
   settings: NarrationVoiceSettings
+  context: ResolverContext
   /** Whose request this is. Null if they aren't logged in, or it's for a podcast episode. */
   currentUser: DbUser|null
 }
@@ -81,6 +84,12 @@ async function fetchNarrationScript(scriptUrl: string): Promise<NarrationScript>
   const response = await fetchNarrationFile(scriptUrl);
   const script: NarrationScript = await response.json();
   return script;
+}
+
+async function fetchNarrationTimings(timingsUrl: string): Promise<NarrationSegmentTimings> {
+  const response = await fetchNarrationFile(timingsUrl);
+  const timings: NarrationSegmentTimings = await response.json();
+  return timings;
 }
 
 /**
@@ -174,6 +183,23 @@ async function claimScript(key: NarrationScriptKey): Promise<DbNarrationScript> 
   return claimedScript;
 }
 
+/** The last script that was made for the document that a revision is of, if there's one */
+async function getPreviousNarration(revisionId: string, context: ResolverContext): Promise<PreviousNarration|null> {
+  const previousScript = await context.repos.narrationScripts.getLatestFinishedScriptOfDocument(revisionId, NARRATION_PREPROCESSOR_VERSION);
+  if (!previousScript?.scriptUrl) {
+    return null;
+  }
+  const [previousRevision, segments, script] = await Promise.all([
+    context.loaders.Revisions.load(previousScript.revisionId),
+    NarrationSegments.find({ narrationScriptId: previousScript._id }, { sort: { segmentIndex: 1 } }).fetch(),
+    fetchNarrationScript(previousScript.scriptUrl),
+  ]);
+  if (!previousRevision?.html) {
+    throw new Error(`Revision ${previousScript.revisionId} has no html`);
+  }
+  return { html: previousRevision.html, script, segments };
+}
+
 async function buildAndStoreScript(
   claimedScript: DbNarrationScript,
   { revisionId, documentInfo, context }: NarrationScriptKey,
@@ -182,7 +208,11 @@ async function buildAndStoreScript(
   if (!revision?.html) {
     throw new Error(`Revision ${revisionId} has no html`);
   }
-  const { script, segments } = await buildNarrationScript(revision.html, documentInfo);
+  const { script, segments } = await buildNarrationScript(
+    revision.html,
+    documentInfo,
+    await getPreviousNarration(revisionId, context),
+  );
   const scriptUrl = await storeNarrationFile(
     `narration/${revisionId}/script-v${NARRATION_PREPROCESSOR_VERSION}.json`,
     JSON.stringify(script),
@@ -300,11 +330,53 @@ async function claimSegmentAudio(key: SegmentAudioKey): Promise<DbNarrationSegme
   return claimedAudio;
 }
 
-async function synthesizeAndStoreSegmentAudio(
-  claimedAudio: DbNarrationSegmentAudio,
-  { segment, narrationScript, settings }: SegmentAudioKey,
-): Promise<FinishedNarrationSegmentAudio|null> {
-  const { blocks } = await fetchNarrationScript(narrationScript.scriptUrl);
+type SegmentAudioResults = Pick<
+  FinishedNarrationSegmentAudio,
+  "audioUrl"|"timingsUrl"|"durationMs"|"billedCharacters"|"elevenLabsRequestId"
+>;
+
+function storeSegmentTimings({ segment, narrationScript }: SegmentAudioKey, timings: NarrationSegmentTimings): Promise<string> {
+  return storeNarrationFile(
+    `narration/${narrationScript.revisionId}/segment-${segment.segmentIndex}-timings.json`,
+    JSON.stringify(timings),
+    "application/json",
+  );
+}
+
+/**
+ * The audio of a segment that says the same thing in another script of the
+ * same document, if there's one: one that was made before the document was
+ * edited somewhere else. The audio file is shared, but the segment gets
+ * timings of its own, because they refer to blocks by where they are in the
+ * script.
+ */
+async function reuseSegmentAudio(key: SegmentAudioKey, { blocks }: NarrationScript): Promise<SegmentAudioResults|null> {
+  const { segment, narrationScript, settings, context } = key;
+  const segmentBlocks = blocks.slice(segment.startBlockIndex, segment.endBlockIndex);
+  const candidates = await context.repos.narrationScripts.getReusableSegmentAudioCandidates(segment, narrationScript, settings);
+  const candidateScripts = await Promise.all(candidates.map(candidate => fetchNarrationScript(candidate.scriptUrl)));
+  const reused = candidates.find(({ startBlockIndex, endBlockIndex }, i) =>
+    haveSameSpeech(candidateScripts[i].blocks.slice(startBlockIndex, endBlockIndex), segmentBlocks)
+  );
+  if (!reused) {
+    return null;
+  }
+  const timings = await fetchNarrationTimings(reused.timingsUrl);
+  const blockIndexShift = segment.startBlockIndex - reused.startBlockIndex;
+  const timingsUrl = await storeSegmentTimings(key, {
+    blocks: timings.blocks.map(block => ({ ...block, blockIndex: block.blockIndex + blockIndexShift })),
+  });
+  return {
+    audioUrl: reused.audioUrl,
+    timingsUrl,
+    durationMs: reused.durationMs,
+    billedCharacters: 0,
+    elevenLabsRequestId: reused.elevenLabsRequestId,
+  };
+}
+
+async function synthesizeSegmentAudio(key: SegmentAudioKey, { blocks }: NarrationScript): Promise<SegmentAudioResults> {
+  const { segment, narrationScript, settings } = key;
   const segmentBlocks = blocks.slice(segment.startBlockIndex, segment.endBlockIndex);
   const segmentText = getNarrationSegmentText(segmentBlocks);
 
@@ -316,19 +388,30 @@ async function synthesizeAndStoreSegmentAudio(
   });
   const { timings, durationMs } = buildSegmentTimings(segmentBlocks, segment.startBlockIndex, segmentText, speech.alignment);
 
-  const filePrefix = `narration/${narrationScript.revisionId}/segment-${segment.segmentIndex}`;
   const [audioUrl, timingsUrl] = await Promise.all([
-    storeNarrationFile(`${filePrefix}.mp3`, speech.audio, NARRATION_AUDIO_CONTENT_TYPE),
-    storeNarrationFile(`${filePrefix}-timings.json`, JSON.stringify(timings), "application/json"),
+    storeNarrationFile(
+      `narration/${narrationScript.revisionId}/segment-${segment.segmentIndex}.mp3`,
+      speech.audio,
+      NARRATION_AUDIO_CONTENT_TYPE,
+    ),
+    storeSegmentTimings(key, timings),
   ]);
 
-  const results = {
+  return {
     audioUrl,
     timingsUrl,
     durationMs,
     billedCharacters: speech.billedCharacters,
     elevenLabsRequestId: speech.requestId,
   };
+}
+
+async function makeAndStoreSegmentAudio(
+  claimedAudio: DbNarrationSegmentAudio,
+  key: SegmentAudioKey,
+): Promise<FinishedNarrationSegmentAudio|null> {
+  const script = await fetchNarrationScript(key.narrationScript.scriptUrl);
+  const results = await reuseSegmentAudio(key, script) ?? await synthesizeSegmentAudio(key, script);
   const stillClaimed = await NarrationSegmentAudios.rawUpdateOne({ _id: claimedAudio._id, audioUrl: null }, { $set: results });
   return stillClaimed ? { ...claimedAudio, ...results } : null;
 }
@@ -341,22 +424,24 @@ const segmentAudioGeneration: ClaimedGeneration<SegmentAudioKey, DbNarrationSegm
   findEntry: key => NarrationSegmentAudios.findOne(getSegmentAudioSelector(key)),
   isFinished: isFinishedNarrationSegmentAudio,
   claimEntry: claimSegmentAudio,
-  finishEntry: synthesizeAndStoreSegmentAudio,
+  finishEntry: makeAndStoreSegmentAudio,
   abandonEntry: abandonSegmentAudio,
   abandonedAfterMs: SEGMENT_AUDIO_ABANDONED_AFTER_MS,
 };
 
 /**
  * Gets the audio for a segment as spoken with the given settings, generating
- * it if it hasn't been generated with those settings before.
+ * it if it hasn't been generated with those settings before, for this script
+ * or for another of the same document's that has the same segment in it.
  */
 export function getOrCreateNarrationSegmentAudio(
   segment: DbNarrationSegment,
   narrationScript: FinishedNarrationScript,
   settings: NarrationVoiceSettings,
+  context: ResolverContext,
   currentUser: DbUser|null,
 ): Promise<FinishedNarrationSegmentAudio> {
-  return getOrGenerate(segmentAudioGeneration, { segment, narrationScript, settings, currentUser });
+  return getOrGenerate(segmentAudioGeneration, { segment, narrationScript, settings, context, currentUser });
 }
 
 function getRecordingAlignmentSelector({ recording, narrationScript }: RecordingAlignmentKey) {

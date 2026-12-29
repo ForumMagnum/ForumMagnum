@@ -1,5 +1,6 @@
 import clamp from "lodash/clamp";
 import groupBy from "lodash/groupBy";
+import isEqual from "lodash/isEqual";
 import sortBy from "lodash/sortBy";
 import uniq from "lodash/uniq";
 import { getLinkedom } from "@/server/utils/wrapLinkedom";
@@ -100,6 +101,11 @@ export interface BuiltNarrationScript {
   segments: NarrationSegmentPlan[]
 }
 
+/** A script that was made earlier for the same document, before it was edited, with the HTML that it was made from */
+export interface PreviousNarration extends BuiltNarrationScript {
+  html: string
+}
+
 interface SpeechText {
   speech: string
   spans: NarrationSpan[]
@@ -133,6 +139,19 @@ interface GeneratedReadings {
   images: Map<NarrationImageBlock, string>
 }
 
+/**
+ * What was said for the equations and tables of the document before it was
+ * edited. Models write those readings, and don't write the same thing every
+ * time, so they're kept for what hasn't changed: a new reading would need new
+ * audio.
+ */
+interface PreviousReadings {
+  /** The readings of a text block's equations, in order, by the block's fingerprint */
+  equations: Map<string, string[]>
+  /** The readings of a table's rows, by the table's key (see getTableKey) */
+  tables: Map<string, string[]>
+}
+
 interface DocumentBlockDraft {
   documentIndex: number
   fingerprint: string
@@ -150,6 +169,10 @@ const emptySpeechText: SpeechText = { speech: "", spans: [] };
 
 function isMathPiece(piece: NarrationPiece): piece is NarrationMathPiece {
   return piece.type === "math";
+}
+
+function isTextBlock(block: NarrationDomBlock): block is NarrationTextBlock {
+  return block.type === "text";
 }
 
 function isTableRowBlock(block: NarrationDomBlock): block is NarrationTableRowBlock {
@@ -426,17 +449,65 @@ function getEquationContext(block: NarrationTextBlock, piece: NarrationMathPiece
   );
 }
 
-async function getMathReadings(domBlocks: NarrationDomBlock[]): Promise<Map<NarrationMathPiece, string>> {
-  const equations = domBlocks.flatMap(block => block.type === "text"
-    ? block.pieces.filter(isMathPiece).map(piece => ({ block, piece }))
-    : []
+function getRowsByTable(domBlocks: NarrationDomBlock[]): NarrationTableRowBlock[][] {
+  const rowBlocks = domBlocks.filter(isTableRowBlock);
+  return uniq(rowBlocks.map(row => row.table)).map(table => rowBlocks.filter(row => row.table === table));
+}
+
+/** Tables with the same key are the same all the way through. How a row is read can depend on any of the others, especially the headers. */
+function getTableKey(rows: NarrationTableRowBlock[]): string {
+  return JSON.stringify(rows.map(({ isHeader, cells }) => [isHeader, cells]));
+}
+
+/** What a script says for a range of a block's source text that was given a reading. Something with an empty reading isn't in the script. */
+function findReading(scriptBlocks: NarrationScriptBlock[], sourceStart: number, sourceEnd: number): string {
+  const readings = scriptBlocks.flatMap(({ speech, spans }) => spans
+    .filter(span => span.atomic && span.sourceStart === sourceStart && span.sourceEnd === sourceEnd)
+    .map(span => speech.slice(span.speechStart, span.speechEnd))
+  );
+  return readings.at(0) ?? "";
+}
+
+function getPreviousReadings(previous: PreviousNarration|null): PreviousReadings {
+  if (!previous) {
+    return { equations: new Map(), tables: new Map() };
+  }
+  const domBlocks = extractNarrationBlocks(parseNarratedHtml(previous.html));
+  const scriptBlocksByDocumentIndex = groupBy(previous.script.blocks, block => block.documentIndex);
+  const getScriptBlocks = (block: NarrationDomBlock) => scriptBlocksByDocumentIndex[domBlocks.indexOf(block)] ?? [];
+  return {
+    equations: new Map(domBlocks.filter(isTextBlock).map((block): [string, string[]] => [
+      block.fingerprint,
+      block.pieces.filter(isMathPiece).map(piece => findReading(getScriptBlocks(block), piece.sourceStart, piece.sourceEnd)),
+    ])),
+    tables: new Map(getRowsByTable(domBlocks).map((rows): [string, string[]] => [
+      getTableKey(rows),
+      rows.map(row => findReading(getScriptBlocks(row), 0, 1)),
+    ])),
+  };
+}
+
+function getUnchangedMathReadings(domBlocks: NarrationDomBlock[], previousReadings: PreviousReadings): Map<NarrationMathPiece, string> {
+  return new Map(domBlocks.filter(isTextBlock).flatMap(block => {
+    const readings = previousReadings.equations.get(block.fingerprint);
+    return readings ? block.pieces.filter(isMathPiece).map((piece, i): [NarrationMathPiece, string] => [piece, readings[i]]) : [];
+  }));
+}
+
+async function getMathReadings(domBlocks: NarrationDomBlock[], previousReadings: PreviousReadings): Promise<Map<NarrationMathPiece, string>> {
+  const unchangedReadings = getUnchangedMathReadings(domBlocks, previousReadings);
+  const equations = domBlocks.filter(isTextBlock).flatMap(
+    block => block.pieces.filter(isMathPiece).filter(piece => !unchangedReadings.has(piece)).map(piece => ({ block, piece }))
   );
   const readings = await verbalizeEquations(equations.map(({ block, piece }) => ({
     latex: piece.tex,
     display: piece.display,
     context: getEquationContext(block, piece),
   })));
-  return new Map(equations.map(({ piece }, i) => [piece, readings[i]]));
+  return new Map([
+    ...unchangedReadings,
+    ...equations.map(({ piece }, i): [NarrationMathPiece, string] => [piece, readings[i]]),
+  ]);
 }
 
 function getPrecedingText(domBlocks: NarrationDomBlock[], block: NarrationDomBlock): string {
@@ -449,16 +520,21 @@ function getFollowingText(domBlocks: NarrationDomBlock[], block: NarrationDomBlo
   return followingBlock?.type === "text" ? followingBlock.sourceText.slice(0, SURROUNDING_TEXT_CHARACTERS) : "";
 }
 
-async function getTableRowReadings(domBlocks: NarrationDomBlock[]): Promise<Map<NarrationTableRowBlock, string>> {
-  const rowBlocks = domBlocks.filter(isTableRowBlock);
-  const rowsByTable = uniq(rowBlocks.map(row => row.table)).map(table => rowBlocks.filter(row => row.table === table));
-  const readingsByTable = await verbalizeTables(rowsByTable.map(rows => ({
+async function getTableRowReadings(domBlocks: NarrationDomBlock[], previousReadings: PreviousReadings): Promise<Map<NarrationTableRowBlock, string>> {
+  const rowsByTable = getRowsByTable(domBlocks);
+  const newTables = rowsByTable.filter(rows => !previousReadings.tables.has(getTableKey(rows)));
+  const newReadings = await verbalizeTables(newTables.map(rows => ({
     precedingText: getPrecedingText(domBlocks, rows[0]),
     rows: rows.map(({ isHeader, cells }) => ({ isHeader, cells })),
   })));
-  return new Map(rowsByTable.flatMap(
-    (rows, tableIndex) => rows.map((row, rowIndex): [NarrationTableRowBlock, string] => [row, readingsByTable[tableIndex][rowIndex]])
-  ));
+  const readingsByTableKey = new Map([
+    ...previousReadings.tables,
+    ...newTables.map((rows, i): [string, string[]] => [getTableKey(rows), newReadings[i]]),
+  ]);
+  return new Map(rowsByTable.flatMap(rows => {
+    const readings = readingsByTableKey.get(getTableKey(rows)) ?? [];
+    return rows.map((row, i): [NarrationTableRowBlock, string] => [row, readings[i]]);
+  }));
 }
 
 async function getImageReadings(domBlocks: NarrationDomBlock[], postTitle: string): Promise<Map<NarrationImageBlock, string>> {
@@ -722,6 +798,61 @@ function planSegments(playbackBlocks: PlaybackBlock[]): NarrationSegmentPlan[] {
   return segments;
 }
 
+/** Whether two runs of blocks say the same thing, made in the same way from the same text, so that audio for one is audio for the other */
+export function haveSameSpeech(blocks: NarrationScriptBlock[], otherBlocks: NarrationScriptBlock[]): boolean {
+  return blocks.length === otherBlocks.length && blocks.every(({ fingerprint, speech, spans }, i) => {
+    const other = otherBlocks[i];
+    return fingerprint === other.fingerprint && speech === other.speech && isEqual(spans, other.spans);
+  });
+}
+
+/** Finds the segments of the previous script that are in this one too, wherever they've moved to */
+function findUnchangedSegments(blocks: NarrationScriptBlock[], previous: PreviousNarration): NarrationSegmentPlan[] {
+  const unchangedSegments = previous.segments.reduce<NarrationSegmentPlan[]>((found, previousSegment) => {
+    const { startBlockIndex: previousStart, endBlockIndex: previousEnd, characterCount } = previousSegment;
+    const previousBlocks = previous.script.blocks.slice(previousStart, previousEnd);
+    const startBlockIndex = blocks.findIndex((_, start) => {
+      const end = start + previousBlocks.length;
+      const isTaken = found.some(segment => segment.startBlockIndex < end && start < segment.endBlockIndex);
+      return !isTaken && haveSameSpeech(blocks.slice(start, end), previousBlocks);
+    });
+    return startBlockIndex >= 0
+      ? [...found, { startBlockIndex, endBlockIndex: startBlockIndex + previousBlocks.length, characterCount }]
+      : found;
+  }, []);
+  return sortBy(unchangedSegments, segment => segment.startBlockIndex);
+}
+
+function planSegmentsBetween(playbackBlocks: PlaybackBlock[], start: number, end: number): NarrationSegmentPlan[] {
+  return planSegments(playbackBlocks.slice(start, end)).map(segment => ({
+    ...segment,
+    startBlockIndex: segment.startBlockIndex + start,
+    endBlockIndex: segment.endBlockIndex + start,
+  }));
+}
+
+/**
+ * Plans the segments of a document that had a script before it was edited.
+ * The segments that the edit didn't touch stay as they were, so that they can
+ * be heard from the audio they already have, and only what's between them is
+ * divided again. Dividing all of it again would move the boundaries of every
+ * segment after the edit.
+ */
+function planSegmentsAfterEdit(playbackBlocks: PlaybackBlock[], previous: PreviousNarration): NarrationSegmentPlan[] {
+  const unchangedSegments = findUnchangedSegments(playbackBlocks.map(({ block }) => block), previous);
+  const beforeAndDuring = unchangedSegments.flatMap((segment, i) => {
+    const previousEnd = unchangedSegments[i - 1]?.endBlockIndex ?? 0;
+    return [...planSegmentsBetween(playbackBlocks, previousEnd, segment.startBlockIndex), segment];
+  });
+  const lastEnd = unchangedSegments.at(-1)?.endBlockIndex ?? 0;
+  return [...beforeAndDuring, ...planSegmentsBetween(playbackBlocks, lastEnd, playbackBlocks.length)];
+}
+
+function parseNarratedHtml(html: string): Element {
+  const { document } = getLinkedom()(`<!DOCTYPE html><html><body>${html}</body></html>`);
+  return document.body;
+}
+
 export function getNarrationSegmentText(blocks: NarrationScriptBlock[]): string {
   return blocks.map(block => block.speech).join(NARRATION_BLOCK_SEPARATOR);
 }
@@ -729,16 +860,21 @@ export function getNarrationSegmentText(blocks: NarrationScriptBlock[]): string 
 /**
  * Converts the HTML of a post or comment into the script that its narration
  * is generated from: what to say for each of its blocks, in what order, and
- * how that divides into segments.
+ * how that divides into segments. If the document had a script before it was
+ * edited (`previous`), the parts that are unchanged are kept as they were.
  */
-export async function buildNarrationScript(html: string, documentInfo: NarrationDocumentInfo): Promise<BuiltNarrationScript> {
-  const { document } = getLinkedom()(`<!DOCTYPE html><html><body>${html}</body></html>`);
-  const root = document.body;
+export async function buildNarrationScript(
+  html: string,
+  documentInfo: NarrationDocumentInfo,
+  previous: PreviousNarration|null,
+): Promise<BuiltNarrationScript> {
+  const root = parseNarratedHtml(html);
+  const previousReadings = getPreviousReadings(previous);
   const domBlocks = extractNarrationBlocks(root);
   const contexts = getBlockContexts(domBlocks, root);
   const [equations, tableRows, images] = await Promise.all([
-    getMathReadings(domBlocks),
-    getTableRowReadings(domBlocks),
+    getMathReadings(domBlocks, previousReadings),
+    getTableRowReadings(domBlocks, previousReadings),
     getImageReadings(domBlocks, documentInfo.postTitle),
   ]);
   const readings: GeneratedReadings = { equations, tableRows, images };
@@ -754,6 +890,6 @@ export async function buildNarrationScript(html: string, documentInfo: Narration
   const playbackBlocks = [getIntroBlock(documentInfo.introduction), ...orderBlocksForPlayback(drafts)].flatMap(splitOversizeBlock);
   return {
     script: { blocks: playbackBlocks.map(({ block }) => block) },
-    segments: planSegments(playbackBlocks),
+    segments: previous ? planSegmentsAfterEdit(playbackBlocks, previous) : planSegments(playbackBlocks),
   };
 }

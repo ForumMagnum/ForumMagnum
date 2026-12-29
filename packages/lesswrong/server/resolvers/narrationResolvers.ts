@@ -2,7 +2,7 @@ import gql from "graphql-tag";
 import { z } from "zod";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 import { accessFilterMultiple, accessFilterSingle } from "@/lib/utils/schemaUtils";
-import { userCanListenToNarration } from "@/lib/collections/posts/helpers";
+import { userCanListenToDraftNarration, userCanListenToNarration } from "@/lib/collections/posts/helpers";
 import { userCanEditNarrationSettings } from "@/lib/collections/users/helpers";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
 import {
@@ -42,14 +42,19 @@ const voiceChoiceSchema = z.object({
  * The users who have narration (see userHasNarration) can listen to the posts
  * whose pages have the audio button without a podcast episode behind it, to
  * the posts that have a recording of someone reading them, and to the
- * comments on all of those posts. This returns the post if the current user
- * can have it narrated and can read it, and throws otherwise.
+ * comments on all of those posts. Authors can also listen to their drafts.
+ * This returns the post if the current user can have it narrated and can read
+ * it, and throws otherwise.
  */
 async function requireNarratablePost(postId: string|null, context: ResolverContext): Promise<DbPost> {
   const post = postId ? await context.loaders.Posts.load(postId) : null;
   const canReadPost = !!(await accessFilterSingle(context.currentUser, "Posts", post, context));
   const hasRecording = !!post && !!(await getPostNarrationRecording(post._id, context));
-  if (!post || !canReadPost || !userCanListenToNarration(context.currentUser, post, hasRecording, context.forumType)) {
+  const canListen = !!post && (
+    userCanListenToNarration(context.currentUser, post, hasRecording, context.forumType)
+    || userCanListenToDraftNarration(context.currentUser, post, context.forumType)
+  );
+  if (!post || !canReadPost || !canListen) {
     throw new Error(`Post ${postId} isn't one that can be narrated`);
   }
   return post;
@@ -162,7 +167,7 @@ async function generateNarrationSegmentAudioResolver(
   }
   const narrated = await requireNarratableDocument(narrationScript, context);
   const voiceSettings = await getVoiceSettings(narrated, voice, context);
-  const audio = await getOrCreateNarrationSegmentAudio(segment, narrationScript, voiceSettings, context.currentUser);
+  const audio = await getOrCreateNarrationSegmentAudio(segment, narrationScript, voiceSettings, context, context.currentUser);
   return await accessFilterSingle(context.currentUser, "NarrationSegmentAudios", audio, context);
 }
 

@@ -26,7 +26,7 @@ export async function previewNarrationScript(postId: string, outputPath: string)
   const { script, segments } = await buildNarrationScript(revision.html, {
     introduction: getPostIntroduction(post.title, [post.author ?? "the author"]),
     postTitle: post.title,
-  });
+  }, null);
   const segmentTexts = segments.map((segment, segmentIndex) => {
     const text = getNarrationSegmentText(script.blocks.slice(segment.startBlockIndex, segment.endBlockIndex));
     return `===== Segment ${segmentIndex} (${segment.characterCount} characters) =====\n${text}`;

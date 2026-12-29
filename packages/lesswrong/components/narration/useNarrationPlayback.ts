@@ -3,6 +3,7 @@ import { useApolloClient, useMutation } from "@apollo/client/react";
 import sum from "lodash/sum";
 import { gql } from "@/lib/generated/gql-codegen";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
+import { matchNarrationBlockFingerprints } from "@/lib/narration/narrationBlocks";
 import { captureException } from "@/lib/sentryWrapper";
 import type {
   NarrationListenerSettings,
@@ -30,6 +31,7 @@ import {
   type NarrationHighlighter,
 } from "./narrationHighlighting";
 import { findPauses, type NarrationPause } from "./narrationPauses";
+import { getDraftEditorContainerId } from "./narrationPosition";
 import { playSilence } from "./narrationSilence";
 import {
   findSkippedBlocks,
@@ -97,9 +99,11 @@ const LOOKAHEAD_CHARACTERS = 1500;
  * jump, the audio element can be slightly short of where it was told to go.
  */
 const SKIP_END_TOLERANCE_MS = 50;
-/** After the reader scrolls, how long before the page is scrolled to follow the narration again */
+/** After the reader scrolls or types, how long before the page is scrolled to follow the narration again */
 const USER_SCROLL_GRACE_MS = 5000;
 const POST_CONTENT_ELEMENT_ID = "postContent";
+/** Lexical puts this attribute on the element whose contents are the document */
+const LEXICAL_ROOT_SELECTOR = "[data-lexical-editor]";
 const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 export type NarrationPhase = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
@@ -154,6 +158,16 @@ interface FinishedSegmentAudio {
   durationMs: number
 }
 
+interface NarrationPostItem {
+  type: "post"
+  postId: string
+  /**
+   * If the post is a draft that's open in the editor, rather than on its own
+   * page, which version of it is being read. Each version is a separate item.
+   */
+  draftVersion: number|null
+}
+
 /**
  * Something that's narrated as a unit, with a script and a timeline of its
  * own: the post, or one of its comments, in one of the places that the page
@@ -162,7 +176,7 @@ interface FinishedSegmentAudio {
  * playback goes through them in.
  */
 export type NarrationItem =
-  | { type: "post", postId: string }
+  | NarrationPostItem
   | { type: "comment", commentId: string, place: NarrationCommentPlace };
 
 /** The post that the page is for. It isn't narrated if it has no text of its own; see useNarrationPlayback. */
@@ -267,7 +281,7 @@ function getSoundKey({ settings, postRecording }: NarrationSound): string|null {
 }
 
 function getItemKey(item: NarrationItem): string {
-  return item.type === "post" ? `post:${item.postId}` : `comment:${item.place}:${item.commentId}`;
+  return item.type === "post" ? `post:${item.postId}:${item.draftVersion}` : `comment:${item.place}:${item.commentId}`;
 }
 
 /** What the listener's settings say to read an item in */
@@ -355,10 +369,26 @@ function getFinishedSegmentAudio(audio: NarrationSegmentAudioFragment): Finished
   return { audioUrl, timingsUrl, durationMs };
 }
 
+/**
+ * The element that holds the text of a post that's open in the editor.
+ * Highlighting there is safe while the post is being edited, because it
+ * doesn't add or change any nodes (see narrationHighlighting), so the editor
+ * doesn't see it. Null for editors other than Lexical; the post is then read
+ * without being highlighted.
+ */
+function getDraftEditorRoot(postId: string): Element|null {
+  return document.getElementById(getDraftEditorContainerId(postId))?.querySelector(LEXICAL_ROOT_SELECTOR) ?? null;
+}
+
 function getItemRoot(item: NarrationItem): Element|null {
-  return item.type === "post"
-    ? document.getElementById(POST_CONTENT_ELEMENT_ID)
-    : findCommentBodyElement(item.place, item.commentId);
+  if (item.type === "comment") {
+    return findCommentBodyElement(item.place, item.commentId);
+  }
+  return item.draftVersion !== null ? getDraftEditorRoot(item.postId) : document.getElementById(POST_CONTENT_ELEMENT_ID);
+}
+
+function isInEditableText(target: EventTarget|null): boolean {
+  return target instanceof HTMLElement && target.isContentEditable;
 }
 
 const startOfItem: PlaybackPosition = { type: "fraction", segmentIndex: 0, fraction: 0 };
@@ -388,6 +418,18 @@ function locateInScript(prepared: PreparedNarration, { item, position }: Playbac
   }
   const segmentIndex = prepared.segments.findIndex(segment => segment.startBlockIndex <= blockIndex && blockIndex < segment.endBlockIndex);
   return { segmentIndex, blockIndex, fraction: 0 };
+}
+
+/**
+ * Where to go on from in a new version of a script, given the block that was
+ * being read in the old one: the same block, or if that was changed or
+ * removed, what now comes after the last block before it that wasn't.
+ */
+function findBlockIndexInNewVersion(oldScript: NarrationScript, newScript: NarrationScript, oldBlockIndex: number): number {
+  const getFingerprints = ({ blocks }: NarrationScript) => blocks.map(block => block.fingerprint ?? "");
+  const newBlockIndexes = matchNarrationBlockFingerprints(getFingerprints(oldScript), getFingerprints(newScript));
+  const lastUnchangedBlockIndex = newBlockIndexes.slice(0, oldBlockIndex).findLast(blockIndex => blockIndex !== null) ?? -1;
+  return newBlockIndexes[oldBlockIndex] ?? Math.min(lastUnchangedBlockIndex + 1, newScript.blocks.length - 1);
 }
 
 function findBlockIndexForNode(script: NarrationScript, item: NarrationItem, node: Node): number|null {
@@ -520,9 +562,12 @@ function getNextItem(item: NarrationItem, post: NarratedPost, unlockedCommentIds
  * post's body, or the comment whose text it's part of, in the place that it
  * was double-clicked. Choosing a comment also unlocks it and the comments
  * it's nested under, so that it's read even if it would have been skipped for
- * having no karma.
+ * having no karma. In the editor, double-clicking only selects a word.
  */
-function findItemForElement(element: Element, postItem: NarrationItem): { item: NarrationItem, unlockedCommentIds: Set<string> }|null {
+function findItemForElement(element: Element, postItem: NarrationPostItem): { item: NarrationItem, unlockedCommentIds: Set<string> }|null {
+  if (postItem.draftVersion !== null) {
+    return null;
+  }
   if (element.closest(`#${POST_CONTENT_ELEMENT_ID}`)) {
     return { item: postItem, unlockedCommentIds: new Set() };
   }
@@ -562,8 +607,14 @@ function findItemForElement(element: Element, postItem: NarrationItem): { item: 
  * post. Narration doesn't start there, but double-clicking a comment in the
  * widget reads it there, and playback goes on from it to the post.
  */
-export function useNarrationPlayback({ postId, postHasBody, settings, recording, skipSettings, autoScroll, playbackRate }: {
+export function useNarrationPlayback({ postId, draftVersion, postHasBody, settings, recording, skipSettings, autoScroll, playbackRate }: {
   postId: string
+  /**
+   * Null if the post is on its own page, rather than open in the editor. When
+   * this changes, the draft has been saved with changes, and playback goes on
+   * in the new version from where it was in the old one.
+   */
+  draftVersion: number|null
   postHasBody: boolean
   /** What to read things in. Null until the settings to use are known; no generated speech can be played before then. */
   settings: NarrationListenerSettings|null
@@ -596,7 +647,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     unlockedCommentIds: new Set(),
   });
 
-  const postItem = useMemo((): NarrationItem => ({ type: "post", postId }), [postId]);
+  const postItem = useMemo((): NarrationPostItem => ({ type: "post", postId, draftVersion }), [postId, draftVersion]);
 
   const [phase, setPhase] = useState<NarrationPhase>("idle");
   const [statusMessage, setStatusMessage] = useState<string|null>(null);
@@ -634,8 +685,8 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
   const positionMs = segmentDurations ? sum(segmentDurations.slice(0, currentSegmentIndex)) + heardSegmentTimeMs : 0;
   const durationMs = segmentDurations ? sum(segmentDurations) : null;
 
-  const latestRef = useRef({ sound, currentItem, segmentDurations, positionMs, playbackRate, autoScroll, phase });
-  latestRef.current = { sound, currentItem, segmentDurations, positionMs, playbackRate, autoScroll, phase };
+  const latestRef = useRef({ sound, currentItem, prepared, segmentDurations, positionMs, playbackRate, autoScroll, phase });
+  latestRef.current = { sound, currentItem, prepared, segmentDurations, positionMs, playbackRate, autoScroll, phase };
 
   const requestNarrationScript = useCallback(async (item: NarrationItem): Promise<NarrationScriptFragment|null|undefined> => {
     if (item.type === "post") {
@@ -1083,18 +1134,67 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     },
   }), [playWhatFollows, followSkips, updateHighlight]);
 
+  /** The block of the old version of a draft that's being read, or that will be when playback goes on. Null if playback hasn't started, or has finished. */
+  const findCurrentBlockIndex = useCallback((oldPrepared: PreparedNarration): number|null => {
+    const { pendingTarget, loadedSegment } = engineRef.current;
+    if (pendingTarget) {
+      const { segmentIndex, blockIndex } = locateInScript(oldPrepared, pendingTarget);
+      return blockIndex ?? oldPrepared.segments[segmentIndex].startBlockIndex;
+    }
+    if (!loadedSegment || latestRef.current.phase === "ended") {
+      return null;
+    }
+    const timeMs = (audioRef.current?.currentTime ?? 0) * 1000;
+    return findBlockTimingAt(loadedSegment.audio.timings, timeMs)?.blockIndex ?? null;
+  }, []);
+
+  /**
+   * Moves the player from the old version of a draft to one that has just been
+   * prepared. The old version goes on playing until then. If it's paused, it
+   * stays paused, and will go on in the new version.
+   */
+  const moveToNewVersion = useCallback((newPrepared: PreparedNarration) => {
+    const engine = engineRef.current;
+    const { currentItem: oldItem, prepared: oldPrepared, phase: oldPhase } = latestRef.current;
+    if (oldItem.type !== "post" || getItemKey(oldItem) === getItemKey(postItem)) {
+      return;
+    }
+    const oldBlockIndex = oldPrepared ? findCurrentBlockIndex(oldPrepared) : null;
+    const target: PlaybackTarget|null = (oldPrepared && oldBlockIndex !== null)
+      ? { item: postItem, position: { type: "block", blockIndex: findBlockIndexInNewVersion(oldPrepared.script, newPrepared.script, oldBlockIndex) } }
+      : null;
+    setErrorMessage(null);
+    if (isNarrationInProgress(oldPhase)) {
+      void playFrom(target ?? { item: postItem, position: startOfItem });
+      return;
+    }
+    engine.pendingTarget = target;
+    showItem(postItem);
+    setCurrentSegmentIndex(target ? locateInScript(newPrepared, target).segmentIndex : 0);
+    setPhase(currentPhase => target ? "paused" : currentPhase);
+  }, [findCurrentBlockIndex, playFrom, postItem, showItem]);
+
   // The post's script is loaded as soon as the player opens, rather than when
   // play is first pressed, so that the timeline shows the narration's length
-  // and double-clicking a paragraph works straight away.
+  // and double-clicking a paragraph works straight away. So is the script of
+  // each new version of a draft.
   useEffect(() => {
     if (!postHasBody) {
       return;
     }
-    ensurePrepared(postItem, recording).catch((error: unknown) => {
+    let isCurrent = true;
+    ensurePrepared(postItem, recording).then(newPrepared => {
+      if (isCurrent) {
+        moveToNewVersion(newPrepared);
+      }
+    }).catch((error: unknown) => {
       setPhase(currentPhase => currentPhase === "idle" ? "error" : currentPhase);
       setErrorMessage(error instanceof Error ? error.message : String(error));
     });
-  }, [ensurePrepared, postItem, postHasBody, recording]);
+    return () => {
+      isCurrent = false;
+    };
+  }, [ensurePrepared, moveToNewVersion, postItem, postHasBody, recording]);
 
   const narrationInProgress = isNarrationInProgress(phase);
   useEffect(() => {
@@ -1252,18 +1352,19 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     const noteUserScroll = () => {
       engine.lastUserScrollAt = Date.now();
     };
-    const noteScrollKey = (event: KeyboardEvent) => {
-      if (scrollKeys.has(event.key)) {
+    const noteKeyPress = (event: KeyboardEvent) => {
+      if (scrollKeys.has(event.key) || isInEditableText(event.target)) {
         noteUserScroll();
       }
     };
     window.addEventListener("wheel", noteUserScroll, { passive: true });
     window.addEventListener("touchmove", noteUserScroll, { passive: true });
-    window.addEventListener("keydown", noteScrollKey);
+    // Captured, because the editor stops some key presses from propagating
+    window.addEventListener("keydown", noteKeyPress, { capture: true });
     return () => {
       window.removeEventListener("wheel", noteUserScroll);
       window.removeEventListener("touchmove", noteUserScroll);
-      window.removeEventListener("keydown", noteScrollKey);
+      window.removeEventListener("keydown", noteKeyPress, { capture: true });
     };
   }, []);
 
