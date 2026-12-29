@@ -1,27 +1,10 @@
-import { defaultNotificationsView } from "@/lib/collections/notifications/views";
-import Notifications from "@/server/collections/notifications/collection";
-import { getUserFromReq } from "@/server/vulcan-lib/apollo-server/getUserFromReq";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
-export async function GET(req: NextRequest) {
-  const currentUser = await getUserFromReq(req);
-  if (!currentUser) {
-    return new Response('{"error":"Unauthorized"}', { status: 401 });
-  }
-
-  const selector = {
-    ...defaultNotificationsView({view: "default"}).selector,
-    userId: currentUser._id,
-  };
-
-  const lastNotificationsCheck = currentUser.lastNotificationsCheck;
-
-  const unreadNotificationCount = await Notifications.find({
-    ...selector,
-    ...(lastNotificationsCheck && {
-      createdAt: {$gt: lastNotificationsCheck},
-    }),
-  }).count();
-
-  return NextResponse.json({ unreadNotificationCount });
+/**
+ * Replaced by /api/latestNotification. Tabs still running an older version of
+ * the client poll this every five seconds and refetch their notifications if
+ * the count is nonzero, so give them an answer that's cheap and stops that.
+ */
+export function GET() {
+  return NextResponse.json({ unreadNotificationCount: 0 });
 }
