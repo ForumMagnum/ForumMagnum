@@ -116,10 +116,7 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "This is a misquote",
     reacts: [
-      { react: "misquote-a", option: "Original", quote: "The mayor said that rain is optional" },
-      { react: "misquote-no-entry", option: "No entry", quote: "The sign says swimming is compulsory after dark" },
-      { react: "misquote-slash", option: "Slash", quote: "The letter says the tower is owed an apology" },
-      { react: "misquote-strike", option: "Strike", quote: "The guide says that all the owls are employees" },
+      { react: "misquote-solid-strike", option: "Solid strike", quote: "The leaflet says the garden was moved here by barge" },
       { react: "misquote-corner-cross", option: "Corner cross", quote: "The menu says the soup was invented on a dare" },
     ],
   },
