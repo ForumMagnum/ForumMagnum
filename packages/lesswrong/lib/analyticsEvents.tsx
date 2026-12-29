@@ -387,7 +387,11 @@ const throttledStoreEvent = (event: AnyBecauseTodo) => {
 
     limiters.eventCount.consumeResource(1);
     limiters.eventBandwidth.consumeResource(eventSize);
+    if (pendingAnalyticsEventsSize + eventSize > maxPendingAnalyticsEventsSize) {
+      flushClientEvents();
+    }
     pendingAnalyticsEvents.push(event);
+    pendingAnalyticsEventsSize += eventSize;
   } else {
     if (getShowAnalyticsDebug()) {
       browserConsoleLogAnalyticsEvent(event, true);
@@ -412,7 +416,7 @@ function browserConsoleLogAnalyticsEvent(event: any, rateLimitExceeded: boolean)
   }
   // Timestamp recorded on the server will differ. Obviously in part because of
   // the latency of the network, but also because we have a queue that we only
-  // flush max once/second. And something something skew.
+  // flush once per flushInterval. And something something skew.
   c.log('[[time of day]]', moment().format('HH:mm:ss.SSS'));
   c.groupEnd();
 }
@@ -428,7 +432,11 @@ function serverConsoleLogAnalyticsEvent(event: any) {
   });
 }
 
+// sendBeacon silently drops a payload if it, plus any other beacons the page
+// still has in flight, would total more than 64KB.
+const maxPendingAnalyticsEventsSize = 32*1024;
 let pendingAnalyticsEvents: Array<any> = [];
+let pendingAnalyticsEventsSize = 0;
 
 export function flushClientEvents(force: boolean = false) {
   if (!isClient)
@@ -440,6 +448,7 @@ export function flushClientEvents(force: boolean = false) {
 
   const eventsToWrite = pendingAnalyticsEvents;
   pendingAnalyticsEvents = [];
+  pendingAnalyticsEventsSize = 0;
   // eslint-disable-next-line @typescript-eslint/no-floating-promises
   void clientWriteEvents(eventsToWrite.map(event => ({
     ...event,
@@ -454,7 +463,7 @@ export function flushClientEvents(force: boolean = false) {
   })));
 }
 
-const flushInterval: number = 5000;
+const flushInterval: number = 60*1000;
 let lastFlushedAt: Date|null = null;
 export const throttledFlushClientEvents = throttle(flushClientEvents, flushInterval, {
   leading: false,
