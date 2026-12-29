@@ -83,39 +83,16 @@ const previewGroups: PreviewGroup[] = [
           { react: "galaxy-brained", quote: "If every seat is a window seat then nobody can complain" },
         ],
       },
-    ],
-  },
-  {
-    title: "Probably good ideas",
-    sections: [
-      {
-        heading: "Curiosity",
-        reacts: [
-          { react: "curiosity", before: "I would love to know ", quote: "who keeps repainting the old postbox every winter" },
-        ],
-      },
       {
         heading: "Failing to parse",
         reacts: [
           { react: "failing-to-parse", quote: "The committee that the report that the board commissioned criticised resigned" },
         ],
       },
-      {
-        heading: "Honorable",
-        reacts: [
-          { react: "honorable", quote: "She told the judges about the extra point" },
-        ],
-      },
-      {
-        heading: "Dishonorable",
-        reacts: [
-          { react: "dishonorable", quote: "He blamed the flood on the new apprentice" },
-        ],
-      },
     ],
   },
   {
-    title: "Boring but probably useful",
+    title: "Worth trying",
     sections: [
       {
         heading: "Yes",
@@ -157,6 +134,18 @@ const previewGroups: PreviewGroup[] = [
         heading: "Not planning to respond, but feel free to bid",
         reacts: [
           { react: "not-responding-open-to-bids", quote: "Please explain your view of every kind of cheese" },
+        ],
+      },
+      {
+        heading: "Honorable",
+        reacts: [
+          { react: "honorable", quote: "She told the judges about the extra point" },
+        ],
+      },
+      {
+        heading: "Dishonorable",
+        reacts: [
+          { react: "dishonorable", quote: "He blamed the flood on the new apprentice" },
         ],
       },
     ],
@@ -244,6 +233,7 @@ const previewGroups: PreviewGroup[] = [
         heading: "Curiosity",
         reacts: [
           { react: "virtue-curiosity-a", option: "Question mark (from the posters)", quote: "I stayed up until three to find out why the well hums" },
+          { react: "curiosity", option: "Cluster of question marks", before: "I would love to know ", quote: "who keeps repainting the old postbox every winter" },
           { react: "virtue-curiosity-j", option: "Cat sniffing", quote: "I followed the smell of oranges and found a door behind the shelves" },
           { react: "virtue-curiosity-k", option: "Cat setting out", quote: "I had no reason to walk down that lane except that I never had" },
           { react: "virtue-curiosity-l", option: "Cat, nose to a dot", quote: "There was one odd number in the table and I had to know why" },
