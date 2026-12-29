@@ -109,8 +109,7 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "Good steelman!",
     reacts: [
-      { react: "steelman-scarecrow-pose", option: "Scarecrow pose", quote: "Those who want the fence removed have thought about it longer than I have" },
-      { react: "steelman-scarecrow-big", option: "Scarecrow pose, bigger", quote: "I would keep the clock tower but I see why its bells drive people mad" },
+      { react: "steelman-scarecrow-big", option: "Scarecrow pose", quote: "I would keep the clock tower but I see why its bells drive people mad" },
       { react: "steelman-bust", option: "Bust", quote: "I love the old library and the case for moving it is strong" },
       { react: "steelman-sword-shield", option: "Sword and shield", quote: "Even as a night owl I can see why early trains matter" },
       { react: "steelman-sword-shield-big", option: "Sword and shield, bigger", quote: "I never use the bus lane yet the argument for it is better than mine" },

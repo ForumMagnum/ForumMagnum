@@ -27,7 +27,7 @@ export const listViewSectionB = [
  
  
  
-  'strawman-scarecrow', 'steelman-scarecrow-pose', 'steelman-scarecrow-big', 'steelman-bust', 'steelman-sword-shield', 'steelman-sword-shield-big',
+  'strawman-scarecrow', 'steelman-scarecrow-big', 'steelman-bust', 'steelman-sword-shield', 'steelman-sword-shield-big',
   'misquote-solid-strike', 'misquote-corner-cross',
   'respect', 'respect-full-face', 'respect-round-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
@@ -88,7 +88,7 @@ export const gridSectionC = [
  
  
  
-  'strawman-scarecrow', 'steelman-scarecrow-pose', 'steelman-scarecrow-big', 'steelman-bust', 'steelman-sword-shield', 'steelman-sword-shield-big',
+  'strawman-scarecrow', 'steelman-scarecrow-big', 'steelman-bust', 'steelman-sword-shield', 'steelman-sword-shield-big',
   'misquote-solid-strike', 'misquote-corner-cross',
   'respect', 'respect-full-face', 'respect-round-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
