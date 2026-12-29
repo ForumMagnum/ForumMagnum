@@ -85,7 +85,7 @@ export const userCanEditNarrationSettings = (user: UsersCurrent|DbUser|null, tar
 /**
  * Count a user as "new" if they have low karma or joined less than a week ago
  */
-export const isNewUser = (user: UsersMinimumInfo, forumType: ForumTypeString): boolean => {
+export const isNewUser = (user: UsersMinimumInfo|DbUser, forumType: ForumTypeString): boolean => {
   const oneYearInMs = 365*24*60*60*1000;
   const oneWeekInMs = 7*24*60*60*1000;
   const userCreatedAt = new Date(user.createdAt);

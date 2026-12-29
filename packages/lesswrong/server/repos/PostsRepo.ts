@@ -464,6 +464,7 @@ class PostsRepo extends AbstractRepo<"Posts"> {
         COALESCE(p."isEvent", FALSE) AS "isEvent",
         COALESCE(p."shortform", FALSE) AS "shortform",
         p."onlyVisibleToLoggedIn",
+        p."onlyVisibleToEstablishedAccounts",
         p."startTime",
         COALESCE(p."rejected", FALSE) AS "rejected",
         COALESCE(p."authorIsUnreviewed", FALSE) AS "authorIsUnreviewed",

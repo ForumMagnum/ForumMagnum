@@ -72,6 +72,18 @@ async function assertParentThreadNotLocked(user: DbUser, parentCommentId: string
   }
 }
 
+async function assertUserCanCommentOnPost(user: DbUser, postId: string | null, isReply: boolean, context: ResolverContext) {
+  if (userCanDo(user, 'posts.moderate.all')) return;
+  const post = postId ? await context.loaders.Posts.load(postId) : null;
+  const author = post ? await context.loaders.Users.load(post.userId) : null;
+  const commentingPermission = userIsAllowedToComment(user, post, author, isReply);
+  if (!commentingPermission.canComment) {
+    throw new GraphQLError(commentingPermission.reason, {
+      extensions: { code: "FORBIDDEN", noSentryCapture: true },
+    });
+  }
+}
+
 async function newCheck(user: DbUser | null, document: CreateCommentDataInput | null, context: ResolverContext) {
   if (!user || !document) return false;
 
@@ -83,21 +95,10 @@ async function newCheck(user: DbUser | null, document: CreateCommentDataInput | 
     await commentsRateLimit(document.postId ?? null, user, context);
   }
 
-  if (!document.postId) return userCanDo(user, 'comments.new')
-  const post = await context.loaders.Posts.load(document.postId)
-  if (!post) return true
-
-  const author = await context.loaders.Users.load(post.userId);
-  const isReply = !!document.parentCommentId;
-  const commentingPermission = userIsAllowedToComment(user, post, author, isReply);
-  if (!commentingPermission.canComment) {
-    if (userCanDo(user, `posts.moderate.all`)) {
-      return true;
-    }
-    throw new GraphQLError(commentingPermission.reason, {
-      extensions: { code: "FORBIDDEN", noSentryCapture: true },
-    });
-  }
+  // Quick takes can be submitted without a postId, in which case createShortformPost
+  // puts them on the user's shortform post.
+  const shortformPostId = document.shortform ? user.shortformFeedId : null;
+  await assertUserCanCommentOnPost(user, document.postId ?? shortformPostId, !!document.parentCommentId, context);
 
   return userCanDo(user, 'comments.new')
 }
@@ -106,6 +107,7 @@ async function editCheck(user: DbUser | null, document: DbComment | null, contex
   if (!user || !document) return false;
   if (document.draft && !previewDocument.draft) {
     await assertParentThreadNotLocked(user, document.parentCommentId, context);
+    await assertUserCanCommentOnPost(user, document.postId, !!document.parentCommentId, context);
     await commentsRateLimit(document.postId, user, context);
   }
   return userOwns(user, document)

@@ -21,6 +21,9 @@ import {
 } from '../lib/collections/users/helpers';
 import { randomId } from "../lib/random";
 import { Comments } from '../server/collections/comments/collection';
+import { Posts } from '../server/collections/posts/collection';
+import { createAnonymousContext } from '../server/vulcan-lib/createContexts';
+import { getCollectionAccessFilter } from '../server/permissions/accessFilters';
 import moment from 'moment';
 
 describe('userIsBannedFromPost --', () => {
@@ -731,5 +734,61 @@ describe('CommentLock permissions --', ()=> {
     `;
     const response = await runQuery(query, {}, {currentUser:moderator}) as any;
     expect(new Date(response.data.createComment.data.repliesBlockedUntil).getTime()).to.equal(lockedUntil.getTime());
+  });
+  it("Publishing a draft comment should fail if the post was locked after the draft was saved", async () => {
+    const user = await createDummyUser()
+    const post = await createDummyPost()
+    const draft = await createDummyComment(user, {postId: post._id, draft: true})
+    await Posts.rawUpdateOne({_id: post._id}, {$set: {commentsLocked: true}})
+    const query = `
+      mutation PublishDraft {
+        updateComment(selector: {_id:"${draft._id}"}, data: {draft: false}) {
+          data {
+            draft
+          }
+        }
+      }
+    `;
+    await withNoLogs(async () => {
+      const response = runQuery(query, {}, {currentUser:user})
+      await (response as any).should.be.rejectedWith("Comments on this post are disabled.");
+    });
+    graphQLerrors.getErrors();
+  });
+  it("Quick takes without a postId should fail if commenting is disabled for the user", async () => {
+    const user = await createDummyUser()
+    await Users.rawUpdateOne({_id: user._id}, {$set: {allCommentingDisabled: true}})
+    const query = `
+      mutation CommentsNew {
+        createComment(data:{shortform: true, contents: { originalContents: { type: "markdown", data: "test" } } }){
+          data {
+            postId
+          }
+        }
+      }
+    `;
+    await withNoLogs(async () => {
+      const response = runQuery(query, {}, {currentUser: {...user, allCommentingDisabled: true}})
+      await (response as any).should.be.rejectedWith("Commenting has been disabled for your account.");
+    });
+    graphQLerrors.getErrors();
+  });
+})
+
+describe('onlyVisibleToEstablishedAccounts --', () => {
+  it("hides the post from logged-out users and new accounts, but not from others", async () => {
+    const author = await createDummyUser()
+    const post = await createDummyPost(author, {status: 2})
+    const restrictedPost = {...post, onlyVisibleToEstablishedAccounts: true};
+    const newUser = await createDummyUser()
+    const establishedUser = {...newUser, createdAt: moment().subtract(2, 'years').toDate()};
+    const context = createAnonymousContext();
+    const checkAccess = getCollectionAccessFilter('Posts');
+
+    expect(await checkAccess(newUser, post, context)).to.equal(true);
+    expect(await checkAccess(null, restrictedPost, context)).to.equal(false);
+    expect(await checkAccess(newUser, restrictedPost, context)).to.equal(false);
+    expect(await checkAccess(establishedUser, restrictedPost, context)).to.equal(true);
+    expect(await checkAccess(author, restrictedPost, context)).to.equal(true);
   });
 })
