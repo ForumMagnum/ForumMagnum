@@ -1,6 +1,6 @@
 /**
  * Auto-generated from SVG file. Do not edit manually.
- * Original: images/icons/scissors.svg
+ * Original: public/lexical/scissors.svg
  */
 import React from 'react';
 
