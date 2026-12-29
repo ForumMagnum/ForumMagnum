@@ -12,6 +12,8 @@ import { useStyles } from '@/components/hooks/useStyles';
 import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
 import { breakpoints } from '@/lib/breakpoints';
 
+const MAX_HEADER_TAGS = 5;
+
 const styles = defineStyles('LWPostsPageHeaderTopRight', (theme: ThemeType) => ({
   root: {
     display: 'flex',
@@ -77,7 +79,7 @@ export const LWPostsPageHeaderTopRight = ({post, toggleEmbeddedPlayer, showEmbed
   return <div className={classNames(classes.root, post.shortform && classes.rootShortform)}>
       {!post.shortform && <AnalyticsContext pageSectionContext="tagHeader">
         <div className={classNames(classes.tagList, higherContrast && classes.darkerOpacity)}>
-          <FooterTagList post={post} hideScore useAltAddTagButton align="right" noBackground neverCoreStyling tagRight={false} annualReviewMarketInfo={annualReviewMarketInfo}/>
+          <FooterTagList post={post} hideScore useAltAddTagButton align="right" noBackground neverCoreStyling tagRight={false} maxTags={MAX_HEADER_TAGS} annualReviewMarketInfo={annualReviewMarketInfo}/>
         </div>
       </AnalyticsContext>}
       {toggleEmbeddedPlayer && <div className={classNames(classes.audioToggle, higherContrast && classes.darkerOpacity)}>

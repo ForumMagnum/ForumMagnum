@@ -4,11 +4,13 @@ import { useMutation } from '@apollo/client/react';
 import { NetworkStatus } from '@apollo/client';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from '@/lib/generated/gql-codegen';
-import { useCurrentUserId } from '../common/withUser';
+import { useCurrentUser, useCurrentUserId } from '../common/withUser';
 import { useTracking } from "../../lib/analyticsEvents";
 import { getContentTypes } from '../posts/PostsPage/ContentType';
-import FooterTag, { tagStyle, smallTagTextStyle } from './FooterTag';
+import FooterTag, { tagStyle, smallTagTextStyle, userCanSeeFooterTag } from './FooterTag';
 import classNames from 'classnames';
+import orderBy from 'lodash/orderBy';
+import partition from 'lodash/partition';
 import { Card } from "@/components/widgets/Paper";
 import { Link } from '../../lib/reactRouterWrapper';
 import { forumSelect } from '../../lib/forumTypeUtils';
@@ -22,6 +24,7 @@ import ContentStyles from "../common/ContentStyles";
 import Loading from "../vulcan-core/Loading";
 import AddTagButton from "./AddTagButton";
 import CoreTagsChecklist from "./CoreTagsChecklist";
+import MoreTagsHover from "./MoreTagsHover";
 import PostsAnnualReviewMarketTag from "../posts/PostsAnnualReviewMarketTag";
 import ForumIcon from '../common/ForumIcon';
 import { defineStyles } from '../hooks/defineStyles';
@@ -103,6 +106,23 @@ const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
 
 type FooterTagListPost = Pick<PostsList, '_id'|'tags'|'curatedDate'|'frontpageDate'|'reviewedByUserId'|'isEvent'|'postCategory'> & {
   postedAt?: string
+  tagRelevance?: Record<string, number> | null
+}
+
+export interface FooterTagInfo {
+  tag: TagBasicInfo | TagPreviewFragment
+  tagRel: TagRelMinimumFragment | undefined
+}
+
+function splitTagsByRelevance(
+  tagInfo: FooterTagInfo[],
+  tagRelevance: Record<string, number>,
+  maxTags: number,
+): { shownTags: FooterTagInfo[], overflowTags: FooterTagInfo[] } {
+  const byRelevance = orderBy(tagInfo, ({ tag, tagRel }) => tagRel?.baseScore ?? tagRelevance[tag._id] ?? 0, "desc");
+  const shownTagIds = new Set(byRelevance.slice(0, maxTags).map(({ tag }) => tag._id));
+  const [shownTags, overflowTags] = partition(tagInfo, ({ tag }) => shownTagIds.has(tag._id));
+  return { shownTags, overflowTags };
 }
 
 const autoClassifiedIconStyles = defineStyles('AutoClassifiedIcon', (theme: ThemeType) => ({
@@ -146,6 +166,7 @@ const FooterTagList = ({
   noBackground = false,
   neverCoreStyling = false,
   tagRight = true,
+  maxTags,
 }: {
   post: FooterTagListPost,
   hideScore?: boolean,
@@ -164,6 +185,7 @@ const FooterTagList = ({
   noBackground?: boolean,
   neverCoreStyling?: boolean,
   tagRight?: boolean,
+  maxTags?: number,
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
@@ -174,6 +196,7 @@ const FooterTagList = ({
   const [displayShowAllButton, setDisplayShowAllButton] = useState(false);
 
   const currentUserId = useCurrentUserId();
+  const currentUser = useCurrentUser();
   const { captureEvent } = useTracking()
   const { flash } = useMessages();
 
@@ -326,11 +349,13 @@ const FooterTagList = ({
     <PostTypeTag label="Event" tooltipBody={contentTypeInfo.event.tooltipBody} neverCoreStyling={neverCoreStyling}/>
   </MaybeLink> : null
 
-  const sortedTagInfo = results
+  const sortedTagInfo: FooterTagInfo[] = results
     ? stableSortTags(results.filter((tagRel) => !!tagRel?.tag).map((tr) => ({ tag: tr.tag!, tagRel: tr })), {
         coreTags: "last",
       })
     : post.tags.map((tag) => ({ tag, tagRel: undefined }));
+  const visibleTagInfo = sortedTagInfo.filter(({ tag }) => userCanSeeFooterTag(currentUser, tag));
+  const { shownTags, overflowTags } = splitTagsByRelevance(visibleTagInfo, post.tagRelevance ?? {}, maxTags ?? Infinity);
   const menuPlacement = useAltAddTagButton ? "bottom-end" : undefined;
 
   const addTagButton = <AddTagButton onTagSelected={onTagSelected} isVotingContext menuPlacement={menuPlacement}>
@@ -352,23 +377,28 @@ const FooterTagList = ({
       {showCoreTags && (
         <CoreTagsChecklist existingTagIds={tagIds} onTagSelected={onTagSelected} />
       )}
-      {sortedTagInfo.map(
-        ({ tagRel, tag }) =>
-          tag && (
-            <FooterTag
-              key={tag._id}
-              tagRel={tagRel}
-              tag={tag}
-              hoverable="ifDescriptionPresent"
-              hideScore={hideScore}
-              smallText={smallText}
-              highlightAsAutoApplied={highlightAutoApplied && tagRel?.autoApplied}
-              link={link}
-              noBackground={noBackground}
-              neverCoreStyling={neverCoreStyling}
-            />
-          )
-      )}
+      {shownTags.map(({ tagRel, tag }) => (
+        <FooterTag
+          key={tag._id}
+          tagRel={tagRel}
+          tag={tag}
+          hoverable="ifDescriptionPresent"
+          hideScore={hideScore}
+          smallText={smallText}
+          highlightAsAutoApplied={highlightAutoApplied && tagRel?.autoApplied}
+          link={link}
+          noBackground={noBackground}
+          neverCoreStyling={neverCoreStyling}
+        />
+      ))}
+      {overflowTags.length > 0 && <MoreTagsHover
+        tagInfo={overflowTags}
+        hideScore={hideScore}
+        smallText={smallText}
+        link={link}
+        noBackground={noBackground}
+        neverCoreStyling={neverCoreStyling}
+      />}
       {!hidePostTypeTag && postType}
       {eventTag}
       {annualReviewMarketInfo && isRecent && <PostsAnnualReviewMarketTag annualReviewMarketInfo={annualReviewMarketInfo} />}

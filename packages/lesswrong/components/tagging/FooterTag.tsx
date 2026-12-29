@@ -3,6 +3,7 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import classNames from 'classnames';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
+import { userIsAdmin } from '../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
 import CoreTagIcon, { coreTagIconMap } from './CoreTagIcon';
 import { isFriendlyUI } from '../../themes/forumTheme';
@@ -88,6 +89,9 @@ const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
   stylePriority: -1,
 });
 
+export const userCanSeeFooterTag = (user: UsersCurrent|null, tag: TagBasicInfo): boolean =>
+  !tag.adminOnly || userIsAdmin(user);
+
 /**
  * A visible tag name, which may have a preview on hover. The `hoverable` flag
  * is either false (no hover), true (enforce that the tag uses
@@ -131,7 +135,7 @@ const FooterTag = ({
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
-  if (tag.adminOnly && !currentUser?.isAdmin) { return null }
+  if (!userCanSeeFooterTag(currentUser, tag)) { return null }
 
   const showIcon = Boolean(tag.core && !smallText && coreTagIconMap[tag.slug] && !hideIcon);
 
