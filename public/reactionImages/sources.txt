@@ -143,3 +143,6 @@ virtue-void-m.svg: Grok-generated sword, traced to SVG with motion lines drawn f
 virtue-void-l.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
 virtue-void-k.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
 virtue-void-j.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
+forgiven-mended-heart.svg: Original drawing, made for LessWrong
+forgiven-olive-branch.svg: Grok-generated drawing, traced to SVG for LessWrong
+forgiven-dove.svg: Grok-generated drawing, traced to SVG for LessWrong

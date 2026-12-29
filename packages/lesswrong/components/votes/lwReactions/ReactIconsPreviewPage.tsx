@@ -182,6 +182,14 @@ const previewGroups: PreviewGroup[] = [
     title: "Work in progress",
     sections: [
       {
+        heading: "Forgiven",
+        reacts: [
+          { react: "forgiven-dove", option: "Dove", quote: "I am sorry that I missed your concert" },
+          { react: "forgiven-olive-branch", option: "Olive branch", quote: "I blamed you for the flood and it was my tap" },
+          { react: "forgiven-mended-heart", option: "Mended heart", quote: "I read your letters out loud at dinner and I should not have" },
+        ],
+      },
+      {
         heading: "Good work!",
         reacts: [
           { react: "good-work-crossed-tools", option: "Crossed tools", quote: "The heating works in every room for the first time" },

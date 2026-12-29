@@ -1095,6 +1095,31 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     filter: {opacity: 0.6, scale: 1.2},
     description: "This is good work.",
   },
+  // TODO: Candidate icons for "forgiven". Pick one and delete the others before merging.
+  {
+    name: "forgiven-dove",
+    label: "Forgiven (dove)",
+    searchTerms: ["forgive", "forgiveness", "apology accepted", "peace"],
+    svg: "/reactionImages/forgiven-dove.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I forgive you.",
+  },
+  {
+    name: "forgiven-olive-branch",
+    label: "Forgiven (olive branch)",
+    searchTerms: ["forgive", "forgiveness", "apology accepted", "peace"],
+    svg: "/reactionImages/forgiven-olive-branch.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I forgive you.",
+  },
+  {
+    name: "forgiven-mended-heart",
+    label: "Forgiven (mended heart)",
+    searchTerms: ["forgive", "forgiveness", "apology accepted", "peace"],
+    svg: "/reactionImages/forgiven-mended-heart.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I forgive you.",
+  },
   {
     name: "failing-to-parse",
     label: "Failing to parse",
