@@ -108,17 +108,24 @@ function getMissingResultError(operationName: string | undefined, uri: string, r
  */
 interface PendingBatch {
   entries: Set<RequestEntry>;
+  /** Infinity if none of the operations has a deadline */
   sendAt: number;
-  timer: ReturnType<typeof setTimeout>;
+  timer?: ReturnType<typeof setTimeout>;
 }
 
 export interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.ContextOptions {
   /**
    * How long this operation can wait for other operations to share a request
    * with, if that's longer than the default. The whole batch is sent as soon
-   * as any one of its operations has waited for as long as it can.
+   * as any one of its operations has waited for as long as it can. Infinity
+   * means that it's only sent with other operations, or by `sendBatchWhen`.
    */
   maxBatchWaitMs?: number;
+  /**
+   * When this resolves, the operation only waits for the default time from
+   * then on, if it hasn't been sent yet.
+   */
+  sendBatchWhen?: Promise<void>;
   /**
    * For mutations whose result isn't used, that have a long maxBatchWaitMs. If
    * the page is hidden or closed during the wait, this is sent with
@@ -252,21 +259,36 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
   }
 
   private addToPendingBatch(key: string, entry: RequestEntry) {
-    const maxBatchWaitMs: number = entry.operation.getContext().maxBatchWaitMs ?? this.batchInterval;
-    const sendAt = Date.now() + maxBatchWaitMs;
-    const pendingBatch = this.pendingBatchesByKey.get(key);
-    const entries = pendingBatch?.entries ?? new Set<RequestEntry>();
-    entries.add(entry);
+    const context = entry.operation.getContext();
+    const maxBatchWaitMs: number = context.maxBatchWaitMs ?? this.batchInterval;
+    const sendBatchWhen: Promise<void> | undefined = context.sendBatchWhen;
 
-    if (!pendingBatch || sendAt < pendingBatch.sendAt) {
-      clearTimeout(pendingBatch?.timer);
-      const timer = setTimeout(() => this.consumeQueue(key), maxBatchWaitMs);
-      this.pendingBatchesByKey.set(key, { entries, sendAt, timer });
+    const batch = this.pendingBatchesByKey.get(key) ?? { entries: new Set<RequestEntry>(), sendAt: Infinity };
+    this.pendingBatchesByKey.set(key, batch);
+    batch.entries.add(entry);
+    this.sendBatchWithin(key, batch, maxBatchWaitMs);
+
+    if (sendBatchWhen) {
+      // eslint-disable-next-line @typescript-eslint/no-floating-promises
+      void sendBatchWhen.then(() => {
+        const isStillPending = this.pendingBatchesByKey.get(key) === batch && batch.entries.has(entry);
+        if (isStillPending) {
+          this.sendBatchWithin(key, batch, this.batchInterval);
+        }
+      });
     }
 
-    if (entries.size === this.batchMax) {
+    if (batch.entries.size === this.batchMax) {
       this.consumeQueue(key);
     }
+  }
+
+  private sendBatchWithin(key: string, batch: PendingBatch, waitMs: number) {
+    const sendAt = Date.now() + waitMs;
+    if (sendAt >= batch.sendAt) return;
+    clearTimeout(batch.timer);
+    batch.sendAt = sendAt;
+    batch.timer = setTimeout(() => this.consumeQueue(key), waitMs);
   }
 
   private removeFromPendingBatch(key: string, entry: RequestEntry) {

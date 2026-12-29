@@ -27,6 +27,7 @@ import { useLocation } from '@/lib/routeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { usePreloadNearViewport } from '../hooks/usePreloadNearViewport';
+import { useOpportunisticQueryContext } from '../hooks/useOpportunisticQueryContext';
 import CantCommentExplanation from './CantCommentExplanation';
 
 const UsersCurrentCommentRateLimitQuery = gql(`
@@ -133,10 +134,28 @@ export type CommentsNewFormProps = {
   isAnswer?: boolean,
   cancelLabel?: string,
   hideAlignmentForumCheckbox?: boolean,
+  /** Whether usePreloadCommentRateLimit was used for this post */
+  isRateLimitPreloaded?: boolean,
   className?: string,
 }
 
-const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSION", parentComment, successCallback, interactionType, cancelCallback, removeFields, formProps, enableGuidelines=true, padding=true, formStyle="default", overrideHintText, quickTakesSubmitButtonAtBottom, isAnswer, cancelLabel, hideAlignmentForumCheckbox, className}: CommentsNewFormProps) => {
+/**
+ * Load a new comment form's rate limit before the form is rendered.
+ */
+export function usePreloadCommentRateLimit({ userId, postId, skip }: {
+  userId: string | null,
+  postId: string,
+  skip: boolean,
+}) {
+  useQuery(UsersCurrentCommentRateLimitQuery, {
+    variables: { documentId: userId, postId },
+    skip: skip || !userId,
+    fetchPolicy: "cache-and-network",
+    ssr: false,
+  });
+}
+
+const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSION", parentComment, successCallback, interactionType, cancelCallback, removeFields, formProps, enableGuidelines=true, padding=true, formStyle="default", overrideHintText, quickTakesSubmitButtonAtBottom, isAnswer, cancelLabel, hideAlignmentForumCheckbox, isRateLimitPreloaded=false, className}: CommentsNewFormProps) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const currentUser = useCurrentUser();
@@ -145,10 +164,13 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   const commentSubmitStartTimeRef = useRef(now.getTime());
   
   const { ref: preloadRef, shouldPreload } = usePreloadNearViewport<HTMLDivElement>();
+  const opportunisticContext = useOpportunisticQueryContext(shouldPreload);
   const { refetch, data } = useQuery(UsersCurrentCommentRateLimitQuery, {
     variables: { documentId: currentUser?._id, postId: post?._id },
-    skip: !currentUser || !shouldPreload,
-    fetchPolicy: "cache-and-network",
+    skip: !currentUser,
+    ...(isRateLimitPreloaded
+      ? { fetchPolicy: "cache-first" }
+      : { fetchPolicy: "cache-and-network", context: opportunisticContext }),
     ssr: false,
   });
   const document = data?.user?.result;

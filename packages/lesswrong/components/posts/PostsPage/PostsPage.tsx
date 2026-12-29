@@ -55,6 +55,7 @@ import PostsPageQuestionContent from "../../questions/PostsPageQuestionContent";
 import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentCount";
 import CommentsListSection, { CommentsListSectionPoolProvider } from "../../comments/CommentsListSection";
 import { usePreloadPostPageDrafts } from "../../comments/CommentsDraftList";
+import { usePreloadCommentRateLimit } from "../../comments/CommentsNewForm";
 import { useCommentPoolComments } from "../../comments/CommentPool/CommentPoolContext";
 import { usePublishedNarrationComments } from "../../narration/narrationComments";
 import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
@@ -530,13 +531,15 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   });
 
   // After navigating from another page, the comments section isn't rendered until the full post
-  // has loaded. This puts its drafts in the same request as the post.
+  // has loaded. This puts the section's own queries in the same request as the post.
   const [isInitiallyPreload] = useState(!fullPost);
-  usePreloadPostPageDrafts({
+  const commentsSectionPreload = {
     userId: currentUser?._id ?? null,
     postId: post._id,
     skip: preview || !isInitiallyPreload,
-  });
+  };
+  usePreloadPostPageDrafts(commentsSectionPreload);
+  usePreloadCommentRateLimit(commentsSectionPreload);
 
   const { loading, data: rawData, networkStatus, loadMoreProps: { loadAll, hidden: hasAllComments } } = lazyResults;
   const rawComments = rawData?.comments?.results;
@@ -750,6 +753,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
               loadingMoreComments={loadingMore}
               post={fullPost}
               newForm={!post.question && (!post.shortform || post.userId===currentUser?._id)}
+              newFormProps={{ isRateLimitPreloaded: isInitiallyPreload }}
               setHighlightDate={setHighlightDate}
             />}
             {isAF && <AFUnreviewedCommentCount post={post}/>}
