@@ -17,7 +17,30 @@ export const listViewSectionB = [
   'why',        'resolved',  
   'beautiful',  'hat', 
   'offtopic',   'coveredAlready2',
-  'write-a-post',
+  'write-a-post', 'write-a-post-bubble',
+  'what', 'curiosity',
+  'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
+  'failing-to-parse-tangled-line', 'failing-to-parse-tangled-line-long', 'failing-to-parse-broken-brackets',
+  'failing-to-parse-scrambled-lines', 'failing-to-parse-spiral-eyes',
+ 
+ 
+  'failing-to-parse-jammed-gears',
+ 
+ 
+  'strawman-scarecrow',
+  'misquote-a', 'misquote-no-entry', 'misquote-slash', 'misquote-strike', 'misquote-outline-strike', 'misquote-cross', 'misquote-corner-cross',
+  'respect',
+  'positive-sum-trade-hands', 'positive-sum-trade-arrows',
+  'shoggoth',
+  'tldr',
+  'destroyed-by-truth',
+  'honorable',
+  'dishonorable',
+  'not-responding-open-to-bids',
+  'big-if-true',
+  'helpful',
+  'galaxy-brained-a', 'galaxy-brained-b', 'galaxy-brained-c',
+  'misleading-compass', 'misleading-graph',
 ];
 
 export const listViewSectionC = [
@@ -57,7 +80,28 @@ export const gridSectionB = [
 export const gridSectionC = [
   'heart', 'coveredAlready2', 'beautiful','goodpoint', 'strawman',    'addc',   'llm-smell', 'scholarship', 'unnecessarily-combative', 
   'thanks','hat',             'nitpick',  'offtopic',  'facilitation','bowels', 'typo',      'bet',          'sneer', 
-  'write-a-post',
+  'write-a-post', 'write-a-post-bubble', 'what', 'curiosity', 'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
+  'failing-to-parse-tangled-line', 'failing-to-parse-tangled-line-long', 'failing-to-parse-broken-brackets',
+  'failing-to-parse-scrambled-lines', 'failing-to-parse-spiral-eyes',
+ 
+ 
+  'failing-to-parse-jammed-gears',
+ 
+ 
+  'strawman-scarecrow',
+  'misquote-a', 'misquote-no-entry', 'misquote-slash', 'misquote-strike', 'misquote-outline-strike', 'misquote-cross', 'misquote-corner-cross',
+  'respect',
+  'positive-sum-trade-hands', 'positive-sum-trade-arrows',
+  'shoggoth',
+  'tldr',
+  'destroyed-by-truth',
+  'honorable',
+  'dishonorable',
+  'not-responding-open-to-bids',
+  'big-if-true',
+  'helpful',
+  'galaxy-brained-a', 'galaxy-brained-b', 'galaxy-brained-c',
+  'misleading-compass', 'misleading-graph',
 ];
 
 export const likelihoods = [

@@ -1268,6 +1268,9 @@ export const routeTrie = {
       },
       "hasPage": true
     },
+    "reactIconsPreview": {
+      "hasPage": true
+    },
     "recommendations": {
       "hasPage": true
     },
@@ -1586,6 +1589,7 @@ export const routeTrie = {
     "quickreview": "quickReview",
     "quicktakes": "quicktakes",
     "rationality": "rationality",
+    "reacticonspreview": "reactIconsPreview",
     "recommendations": "recommendations",
     "rejection-review": "rejection-review",
     "research": "research",
