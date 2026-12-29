@@ -1,7 +1,7 @@
 import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client";
 import { ServerError, ServerParseError } from "@apollo/client/errors";
 import { parse } from "graphql";
-import { StreamingGraphqlHttpLink } from "@/lib/apollo/StreamingGraphqlHttpLink";
+import { StreamingGraphqlHttpLink, type StreamingGraphQLHttpLinkContextOptions } from "@/lib/apollo/StreamingGraphqlHttpLink";
 
 interface OperationOutcome {
   result?: ApolloLink.Result
@@ -37,9 +37,9 @@ function streamingResponse(chunks: string[], options: { status?: number, errorAt
   return new Response(body, { status: options.status ?? 200 });
 }
 
-function runOperation(link: ApolloLink, query: typeof firstQuery): Promise<OperationOutcome> {
+function runOperation(link: ApolloLink, query: typeof firstQuery, context?: StreamingGraphQLHttpLinkContextOptions): Promise<OperationOutcome> {
   return new Promise((resolve) => {
-    ApolloLink.execute(link, { query }, { client }).subscribe({
+    ApolloLink.execute(link, { query, context }, { client }).subscribe({
       next: (result) => resolve({ result }),
       error: (error) => resolve({ error }),
     });
@@ -103,5 +103,20 @@ describe("StreamingGraphqlHttpLink", () => {
     const [first, second] = await runBatch(streamingResponse(["[\n", resultLine(0, { first: 1 }), "]\n"]));
     expect(first.result).toEqual({ data: { first: 1 } });
     expect(errorMessage(second)).toBe("Response from /api/streamGraphql did not include a result for operation Second");
+  });
+
+  it("doesn't hold up an urgent operation if the clock jumped while a batch was waiting", () => {
+    jest.useFakeTimers();
+    try {
+      const fetchMock = jest.fn(async () => streamingResponse(["[\n", "]\n"]));
+      const link = new StreamingGraphqlHttpLink({ uri: "/api/streamGraphql", fetch: fetchMock });
+      void runOperation(link, firstQuery, { maxBatchWaitMs: 10_000 });
+      jest.setSystemTime(Date.now() + 3_600_000);
+      void runOperation(link, secondQuery);
+      jest.advanceTimersByTime(100);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

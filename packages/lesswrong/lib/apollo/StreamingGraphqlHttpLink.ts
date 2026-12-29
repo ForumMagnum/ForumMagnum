@@ -284,7 +284,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
   }
 
   private sendBatchWithin(key: string, batch: PendingBatch, waitMs: number) {
-    const sendAt = Date.now() + waitMs;
+    const sendAt = performance.now() + waitMs;
     if (sendAt >= batch.sendAt) return;
     clearTimeout(batch.timer);
     batch.sendAt = sendAt;
