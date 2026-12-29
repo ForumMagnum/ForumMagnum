@@ -98,9 +98,6 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
     heading: "Failing to parse",
     reacts: [
       { react: "failing-to-parse-tangled-line", option: "Tangled line", quote: "The committee that the report that the board commissioned criticised resigned" },
-      { react: "failing-to-parse-tangled-line-long", option: "Tangled line, more rope", quote: "The key to the box is in the box that the key is for" },
-      { react: "failing-to-parse-broken-brackets", option: "Broken brackets", quote: "Stop if (not (the first or (the second and not the third) applies" },
-      { react: "failing-to-parse-scrambled-lines", option: "Scrambled lines", quote: "The rule applies except where it does not fail to be excluded by the exception" },
       { react: "failing-to-parse-spiral-eyes", option: "Spiral eyes", quote: "Please ignore the notice about ignoring the other notices" },
       { react: "failing-to-parse-jammed-gears", option: "Jammed gears", quote: "We should pre-commit to un-deciding the decision about deciding later" },
     ],

@@ -89,8 +89,6 @@ write-a-post.svg: Original drawing, made for LessWrong
 yes.svg: Original drawing, made for LessWrong
 no.svg: Original drawing, made for LessWrong
 failing-to-parse-tangled-line.svg: Grok-generated drawing, traced to SVG for LessWrong
-failing-to-parse-broken-brackets.svg: Grok-generated drawing, traced to SVG for LessWrong
-failing-to-parse-scrambled-lines.svg: Grok-generated drawing, traced to SVG for LessWrong
 failing-to-parse-jammed-gears.svg: Grok-generated drawing, traced to SVG for LessWrong
 good-paraphrase.svg: Original drawing, made for LessWrong
 misquote-a.svg: Grok-generated drawing, traced to SVG for LessWrong
@@ -118,7 +116,6 @@ dishonorable.svg: Original drawing, made for LessWrong
 bad-paraphrase.svg: Original drawing, made for LessWrong
 misquote-corner-cross.svg: Original drawing, made for LessWrong
 misquote-cross.svg: Original drawing, made for LessWrong
-failing-to-parse-tangled-line-long.svg: Original drawing, made for LessWrong
 failing-to-parse-spiral-eyes.svg: Original drawing, made for LessWrong
 strawman-scarecrow.svg: Original drawing, made for LessWrong
 honorable.svg: Original drawing, made for LessWrong

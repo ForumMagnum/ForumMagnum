@@ -20,8 +20,8 @@ export const listViewSectionB = [
   'write-a-post',
   'what', 'curiosity',
   'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
-  'failing-to-parse-tangled-line', 'failing-to-parse-tangled-line-long', 'failing-to-parse-broken-brackets',
-  'failing-to-parse-scrambled-lines', 'failing-to-parse-spiral-eyes',
+  'failing-to-parse-tangled-line',
+  'failing-to-parse-spiral-eyes',
  
  
   'failing-to-parse-jammed-gears',
@@ -81,8 +81,8 @@ export const gridSectionC = [
   'heart', 'coveredAlready2', 'beautiful','goodpoint', 'strawman',    'addc',   'llm-smell', 'scholarship', 'unnecessarily-combative', 
   'thanks','hat',             'nitpick',  'offtopic',  'facilitation','bowels', 'typo',      'bet',          'sneer', 
   'write-a-post', 'what', 'curiosity', 'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
-  'failing-to-parse-tangled-line', 'failing-to-parse-tangled-line-long', 'failing-to-parse-broken-brackets',
-  'failing-to-parse-scrambled-lines', 'failing-to-parse-spiral-eyes',
+  'failing-to-parse-tangled-line',
+  'failing-to-parse-spiral-eyes',
  
  
   'failing-to-parse-jammed-gears',
