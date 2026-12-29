@@ -140,7 +140,7 @@ const UltraFeedOrRecentDiscussion = () => {
   
   return ultraFeedEnabled
     ? <UltraFeed />
-    : <DeferRender ssr={false}>
+    : <DeferRender ssr={false} clientTiming="near-viewport">
         <RecentDiscussionFeed
           af={false}
           commentsLimit={4}
