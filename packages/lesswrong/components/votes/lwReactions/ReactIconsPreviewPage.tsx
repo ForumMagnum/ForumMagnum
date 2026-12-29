@@ -97,9 +97,7 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "Failing to parse",
     reacts: [
-      { react: "failing-to-parse-tangled-line", option: "Tangled line", quote: "The committee that the report that the board commissioned criticised resigned" },
-      { react: "failing-to-parse-spiral-eyes", option: "Spiral eyes", quote: "Please ignore the notice about ignoring the other notices" },
-      { react: "failing-to-parse-jammed-gears", option: "Jammed gears", quote: "We should pre-commit to un-deciding the decision about deciding later" },
+      { react: "failing-to-parse", quote: "The committee that the report that the board commissioned criticised resigned" },
     ],
   },
   {
@@ -109,12 +107,20 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
     ],
   },
   {
+    heading: "Good steelman!",
+    reacts: [
+      { react: "steelman-arms-out", option: "Arms out", quote: "I disagree with the ban but its supporters are right about the noise" },
+      { react: "steelman-flexing", option: "Flexing", quote: "The best argument for closing the bridge is that it saves the ferry" },
+    ],
+  },
+  {
     heading: "This is a misquote",
     reacts: [
       { react: "misquote-a", option: "Original", quote: "The mayor said that rain is optional" },
       { react: "misquote-no-entry", option: "No entry", quote: "The sign says swimming is compulsory after dark" },
       { react: "misquote-slash", option: "Slash", quote: "The letter says the tower is owed an apology" },
       { react: "misquote-strike", option: "Strike", quote: "The guide says that all the owls are employees" },
+      { react: "misquote-solid-strike", option: "Solid strike", quote: "The leaflet says the museum is mostly corridor" },
       { react: "misquote-outline-strike", option: "Outlined strike", quote: "The brochure says the hill is taller on weekends" },
       { react: "misquote-cross", option: "Cross", quote: "The poster says the lighthouse is only decorative" },
       { react: "misquote-corner-cross", option: "Corner cross", quote: "The menu says the soup was invented on a dare" },
@@ -137,19 +143,17 @@ const previewSections: Array<{ heading: string, reacts: PreviewReact[] }> = [
   {
     heading: "Shoggoth",
     reacts: [
-      { react: "shoggoth", quote: "It answered politely in a language nobody had taught it" },
-    ],
-  },
-  {
-    heading: "tl;dr",
-    reacts: [
-      { react: "tldr", quote: "Before I reply I should first describe the harbour in full" },
+      { react: "shoggoth", option: "Smiley face", quote: "It answered politely in a language nobody had taught it" },
+      { react: "shoggoth-one-eye", option: "One eye", quote: "It finished my sentence before I had thought of it" },
+      { react: "shoggoth-two-eyes", option: "Two eyes", quote: "It said good morning to someone standing behind me" },
+      { react: "shoggoth-eldritch-eye", option: "Eldritch eye", quote: "It drew a map of the building including the rooms we have not built" },
     ],
   },
   {
     heading: "That which can be destroyed by the truth should be",
     reacts: [
-      { react: "destroyed-by-truth", quote: "The old record turned out to be a typing error" },
+      { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
+      { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
     ],
   },
   {

@@ -20,20 +20,20 @@ export const listViewSectionB = [
   'write-a-post',
   'what', 'curiosity',
   'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
-  'failing-to-parse-tangled-line',
-  'failing-to-parse-spiral-eyes',
+  'failing-to-parse',
  
  
-  'failing-to-parse-jammed-gears',
  
  
-  'strawman-scarecrow',
-  'misquote-a', 'misquote-no-entry', 'misquote-slash', 'misquote-strike', 'misquote-outline-strike', 'misquote-cross', 'misquote-corner-cross',
+ 
+ 
+  'strawman-scarecrow', 'steelman-arms-out', 'steelman-flexing',
+  'misquote-a', 'misquote-no-entry', 'misquote-slash', 'misquote-strike', 'misquote-solid-strike', 'misquote-outline-strike', 'misquote-cross', 'misquote-corner-cross',
   'respect', 'respect-full-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
-  'shoggoth',
-  'tldr',
-  'destroyed-by-truth',
+  'shoggoth', 'shoggoth-one-eye', 'shoggoth-two-eyes', 'shoggoth-eldritch-eye',
+ 
+  'destroyed-by-truth', 'destroyed-by-truth-torch',
   'honorable',
   'dishonorable',
   'not-responding-open-to-bids',
@@ -81,20 +81,20 @@ export const gridSectionC = [
   'heart', 'coveredAlready2', 'beautiful','goodpoint', 'strawman',    'addc',   'llm-smell', 'scholarship', 'unnecessarily-combative', 
   'thanks','hat',             'nitpick',  'offtopic',  'facilitation','bowels', 'typo',      'bet',          'sneer', 
   'write-a-post', 'what', 'curiosity', 'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
-  'failing-to-parse-tangled-line',
-  'failing-to-parse-spiral-eyes',
+  'failing-to-parse',
  
  
-  'failing-to-parse-jammed-gears',
  
  
-  'strawman-scarecrow',
-  'misquote-a', 'misquote-no-entry', 'misquote-slash', 'misquote-strike', 'misquote-outline-strike', 'misquote-cross', 'misquote-corner-cross',
+ 
+ 
+  'strawman-scarecrow', 'steelman-arms-out', 'steelman-flexing',
+  'misquote-a', 'misquote-no-entry', 'misquote-slash', 'misquote-strike', 'misquote-solid-strike', 'misquote-outline-strike', 'misquote-cross', 'misquote-corner-cross',
   'respect', 'respect-full-face',
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
-  'shoggoth',
-  'tldr',
-  'destroyed-by-truth',
+  'shoggoth', 'shoggoth-one-eye', 'shoggoth-two-eyes', 'shoggoth-eldritch-eye',
+ 
+  'destroyed-by-truth', 'destroyed-by-truth-torch',
   'honorable',
   'dishonorable',
   'not-responding-open-to-bids',

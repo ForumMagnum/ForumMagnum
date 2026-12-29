@@ -88,8 +88,7 @@ misrepresentation.png: By LW user simon (https://www.lesswrong.com/posts/SzdevMq
 write-a-post.svg: Original drawing, made for LessWrong
 yes.svg: Original drawing, made for LessWrong
 no.svg: Original drawing, made for LessWrong
-failing-to-parse-tangled-line.svg: Grok-generated drawing, traced to SVG for LessWrong
-failing-to-parse-jammed-gears.svg: Grok-generated drawing, traced to SVG for LessWrong
+failing-to-parse.svg: Grok-generated drawing, traced to SVG for LessWrong
 good-paraphrase.svg: Original drawing, made for LessWrong
 misquote-a.svg: Grok-generated drawing, traced to SVG for LessWrong
 positive-sum-trade-hands.svg: Grok-generated drawing, traced to SVG for LessWrong
@@ -109,15 +108,20 @@ curiosity.svg: Original drawing, made for LessWrong
 misquote-strike.svg: Original drawing, made for LessWrong
 misquote-slash.svg: Original drawing, made for LessWrong
 misquote-no-entry.svg: Original drawing, made for LessWrong
-tldr.svg: Original drawing, made for LessWrong
 misquote-outline-strike.svg: Original drawing, made for LessWrong
 respect.svg: Original drawing, made for LessWrong
 dishonorable.svg: Original drawing, made for LessWrong
 bad-paraphrase.svg: Original drawing, made for LessWrong
 misquote-corner-cross.svg: Original drawing, made for LessWrong
 misquote-cross.svg: Original drawing, made for LessWrong
-failing-to-parse-spiral-eyes.svg: Original drawing, made for LessWrong
 strawman-scarecrow.svg: Original drawing, made for LessWrong
 honorable.svg: Original drawing, made for LessWrong
 respect-full-face.svg: Original drawing, made for LessWrong
 galaxy-brained-bold.svg: Original drawing, made for LessWrong
+shoggoth-eldritch-eye.svg: Original drawing, made for LessWrong
+shoggoth-two-eyes.svg: Original drawing, made for LessWrong
+shoggoth-one-eye.svg: Original drawing, made for LessWrong
+destroyed-by-truth-torch.svg: Original drawing, made for LessWrong
+misquote-solid-strike.svg: Original drawing, made for LessWrong
+steelman-flexing.svg: Original drawing, made for LessWrong
+steelman-arms-out.svg: Original drawing, made for LessWrong
