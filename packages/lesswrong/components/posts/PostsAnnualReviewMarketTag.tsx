@@ -9,29 +9,27 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import HoverPreviewLink from '@/components/linkPreview/HoverPreviewLink';
 import { Link } from '@/lib/reactRouterWrapper';
-
-const sharedStyles = (theme: ThemeType) => ({
-  width: 'fit-content',
-  display: 'inline-block',
-  padding: '5px',
-  boxSizing: 'border-box',
-  paddingLeft: 6,
-  paddingRight: 6,
-  fontWeight: theme.typography.body1.fontWeight,
-  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-  cursor: "pointer"
-})
+import classNames from 'classnames';
 
 const styles = defineStyles('PostsAnnualReviewMarketTag', (theme: ThemeType) => ({
+  tag: {
+    width: 'fit-content',
+    display: 'inline-block',
+    padding: '5px',
+    boxSizing: 'border-box',
+    paddingLeft: 6,
+    paddingRight: 6,
+    fontWeight: theme.typography.body1.fontWeight,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    cursor: "pointer",
+  },
   expectedWinner: {
-    ...sharedStyles(theme),
     color: theme.palette.review.winner,
     border: '1px solid',
     borderColor: theme.palette.review.winner,
     borderRadius: '4px',
   },
   expectedLoser: {
-    ...sharedStyles(theme),
     color: theme.palette.tag.text,
   },
   preview: {
@@ -67,7 +65,7 @@ const PostsAnnualReviewMarketTag = ({annualReviewMarketInfo}: {
 
   const decimalPlaces = 0;
   return <span>
-    <div className={classes[marketOutcomeClass]} {...eventHandlers}>
+    <div className={classNames(classes.tag, classes[marketOutcomeClass])} {...eventHandlers}>
       {<HoverOver
           title={
             <Card className={classes.card}>

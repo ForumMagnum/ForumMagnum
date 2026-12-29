@@ -1,7 +1,6 @@
 "use client";
 
 import React from 'react';
-import { sectionTitleStyle } from '../common/SectionTitle';
 import CommentPool from "./CommentPool/CommentPool";
 import { standardInitialStates } from "./CommentPool/standardInitialStates";
 import Loading from "../vulcan-core/Loading";
@@ -31,10 +30,6 @@ const styles = defineStyles('ModeratorComments', (theme: ThemeType) =>  ({
     [breakpoints.up('sm')]: {
       marginRight: 32,
     }
-  },
-  title: {
-    marginBottom: 8,
-    ...sectionTitleStyle(theme),
   },
 }))
 
@@ -66,7 +61,7 @@ const ModeratorComments = ({terms={view: "moderatorComments"}, truncated=true, n
 
   return (
     <SingleColumnSection>
-      <div className={classes.title}>Moderator Comments</div>
+      <div className="font-header text-[2.3rem]">Moderator Comments</div>
       <div className={classes.root}>
         {results.map(comment =>
           <div key={comment._id}>

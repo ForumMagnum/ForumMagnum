@@ -28,12 +28,11 @@ import {
   type ResearchWorkspaceApi,
 } from './researchWorkspaceContext';
 import {
-  researchResizeHandle,
-  researchResizeHandleActive,
   researchWarmAlpha,
   researchCanvas,
   researchUiSans,
   researchRadius,
+  researchTransition,
 } from './researchStyleUtils';
 
 interface ResearchWorkspaceProps {
@@ -99,10 +98,34 @@ const styles = defineStyles('ResearchWorkspace', (theme: ThemeType) => ({
     gap: 8,
   },
   resizeHandle: {
-    ...researchResizeHandle(theme),
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 9,
+    cursor: 'col-resize',
+    zIndex: 2,
+    '&:after': {
+      content: '""',
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      left: 4,
+      width: 1,
+      background: 'transparent',
+      transition: `background ${researchTransition}`,
+    },
+    '&:hover:after': {
+      background: researchWarmAlpha(0.2),
+    },
+  },
+  sidebarResizeHandle: {
     right: -5,
   },
-  resizeHandleActive: researchResizeHandleActive(theme),
+  resizeHandleActive: {
+    '&:after': {
+      background: `${theme.palette.primary.main} !important`,
+    },
+  },
   iconButton: {
     width: 26,
     height: 26,
@@ -141,7 +164,6 @@ const styles = defineStyles('ResearchWorkspace', (theme: ThemeType) => ({
     borderLeft: `1px solid ${researchWarmAlpha(0.08)}`,
   },
   chatPanelResizeHandle: {
-    ...researchResizeHandle(theme),
     left: -5,
   },
   fullscreenChat: {
@@ -410,7 +432,7 @@ const ResearchWorkspace = ({ projectId }: ResearchWorkspaceProps) => {
                   onCollapse={toggleSidebar}
                 />
                 <div
-                  className={classNames(classes.resizeHandle, resizing && classes.resizeHandleActive)}
+                  className={classNames(classes.resizeHandle, classes.sidebarResizeHandle, resizing && classes.resizeHandleActive)}
                   onPointerDown={handleResizeStart}
                   role="separator"
                   aria-orientation="vertical"
@@ -454,7 +476,7 @@ const ResearchWorkspace = ({ projectId }: ResearchWorkspaceProps) => {
               {!chatSurface.fullscreen && (
                 <div
                   key="resize-handle"
-                  className={classNames(classes.chatPanelResizeHandle, chatPanelResizing && classes.resizeHandleActive)}
+                  className={classNames(classes.resizeHandle, classes.chatPanelResizeHandle, chatPanelResizing && classes.resizeHandleActive)}
                   onPointerDown={handleChatPanelResizeStart}
                   role="separator"
                   aria-orientation="vertical"

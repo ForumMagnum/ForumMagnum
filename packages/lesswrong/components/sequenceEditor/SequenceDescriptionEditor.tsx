@@ -4,8 +4,9 @@ import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFor
 import { type ContentsKey, contentsKey, isSameContents } from "../editor/AutoSavedEditorField";
 import { sanitizeEditableFieldValues } from "../tanstack-form-components/helpers";
 import { defineStyles, useStyles } from "../hooks/useStyles";
-import { primaryEditorButtonStyles, secondaryEditorButtonStyles } from "./editorButtonStyles";
+import { sequenceEditorButtonStyles } from "./editorButtonStyles";
 import { useSequenceEditor } from "./SequenceEditorContext";
+import classNames from 'classnames';
 
 /**
  * The top margin matches the description's in reading mode (SequencesPage);
@@ -25,8 +26,6 @@ const styles = defineStyles("SequenceDescriptionEditor", (theme: ThemeType) => (
     minHeight: 36,
     marginTop: 4,
   },
-  cancelButton: secondaryEditorButtonStyles(theme),
-  saveButton: primaryEditorButtonStyles(theme),
 }));
 
 type DescriptionContents = SequencesEdit["contents"];
@@ -127,6 +126,7 @@ function useDescriptionChangeTracking({ getContentsCallback, savedContentsRef, s
  */
 const SequenceDescriptionEditor = () => {
   const classes = useStyles(styles);
+  const buttonClasses = useStyles(sequenceEditorButtonStyles);
   const { sequence, saveSequenceNow, descriptionDraftRef, descriptionIsDirty, setDescriptionIsDirty } = useSequenceEditor();
   const [editorKey, setEditorKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
@@ -236,10 +236,10 @@ const SequenceDescriptionEditor = () => {
     </div>
     <div className={classes.buttonRow}>
       {(descriptionIsDirty || isSaving) && <>
-        <button className={classes.cancelButton} disabled={isSaving} onClick={cancel}>
+        <button className={classNames(buttonClasses.button, buttonClasses.secondary)} disabled={isSaving} onClick={cancel}>
           Cancel
         </button>
-        <button className={classes.saveButton} disabled={isSaving} onClick={save}>
+        <button className={classNames(buttonClasses.button, buttonClasses.primary)} disabled={isSaving} onClick={save}>
           {isSaving ? "Saving…" : (sequence.draft ? "Save" : "Publish changes")}
         </button>
       </>}

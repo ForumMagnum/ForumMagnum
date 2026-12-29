@@ -51,14 +51,7 @@ const styles = defineStyles("PostsVoteDefault", (theme: ThemeType) => ({
     marginTop: -6
   },
   voteScores: {
-    margin:"15%",
-    
-    ...(theme.isLW && {
-      margin: "25% 15% 15% 15%"
-    }),
-    ...(theme.isAF && {
-      fontVariantNumeric: "lining-nums",
-    }),
+    margin: theme.isLW ? "25% 15% 15% 15%" : "15%",
   },
   voteScoresHorizontal: {
     margin: '0 12px'
@@ -138,7 +131,7 @@ const PostsVoteDefault = ({
         </div>}
       </TooltipRef>
       <div className={classNames({
-        [classes.voteScores]: !useHorizontalLayout,
+        [classNames("type-content-numerals", classes.voteScores)]: !useHorizontalLayout,
         [classes.voteScoresHorizontal]: useHorizontalLayout,
       })}>
         <TooltipSpan

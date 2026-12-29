@@ -7,7 +7,6 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { postsItemBackgroundStyles } from '../posts/LWPostsItem';
 import { getClassName } from '@/lib/jssStyles';
 import type { CommentFrameStyles } from '@/components/comments/CommentFrame';
 import type { SingleLineCommentStyles } from '@/components/comments/SingleLineComment';
@@ -36,7 +35,8 @@ const styles = defineStyles('ShortformTimeBlock', (theme: ThemeType) => ({
   },
   shortformItem: {
     [`&.${getClassName<CommentFrameStyles>("CommentFrame", "isSingleLine")}`]: {
-      ...postsItemBackgroundStyles(theme),
+      background: theme.palette.panelBackground.bannerAdTranslucent,
+      backdropFilter: theme.palette.filters.bannerAdBlur,
       ...(theme.dark && {
         border: "none",
       }),

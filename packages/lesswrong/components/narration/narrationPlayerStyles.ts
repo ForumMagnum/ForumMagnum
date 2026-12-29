@@ -30,7 +30,8 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
   // off, on top of a rail that's drawn separately. Only its thumb is visible.
   // Chrome and Firefox name the parts differently, and a rule that names both
   // is ignored by each, so each part is styled twice.
-  const scrubberThumb = {
+  const scrubberThumb = (marginTop: number) => ({
+    marginTop,
     appearance: "none",
     boxSizing: "border-box",
     width: NARRATION_SCRUBBER_THUMB_SIZE,
@@ -38,7 +39,7 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
     border: "none",
     borderRadius: "50%",
     background: theme.palette.primary.main,
-  };
+  });
 
   return {
     "@global": {
@@ -333,11 +334,8 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
       },
       "&::-webkit-slider-runnable-track": scrubberTrack,
       "&::-moz-range-track": scrubberTrack,
-      "&::-webkit-slider-thumb": {
-        ...scrubberThumb,
-        marginTop: (SCRUBBER_HEIGHT - NARRATION_SCRUBBER_THUMB_SIZE) / 2,
-      },
-      "&::-moz-range-thumb": scrubberThumb,
+      "&::-webkit-slider-thumb": scrubberThumb((SCRUBBER_HEIGHT - NARRATION_SCRUBBER_THUMB_SIZE) / 2),
+      "&::-moz-range-thumb": scrubberThumb(0),
       "&:disabled::-webkit-slider-thumb": {
         opacity: 0,
       },

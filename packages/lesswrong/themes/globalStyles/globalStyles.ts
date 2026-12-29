@@ -243,16 +243,14 @@ type Enumerate<N extends number, Acc extends number[] = []> =
 type IntRange<F extends number, T extends number> =
   Exclude<Enumerate<T>, Enumerate<F>>;
 
-const makeDialogueCommentStyles = (
-  theme: ThemeType,
-  selector: (i: number) => string,
-  style: (color: string) => JssStyles,
-) => {
+const dialogueAuthorColorStyles = (theme: ThemeType) => {
   const count = 6;
   const result: JssStyles = {};
   for (let i = 1 as IntRange<1, 7>; i <= count; i++) {
     const color = theme.palette.text.debateComment[`${i}`];
-    result[selector(i)] = style(color);
+    result[`&[user-order="${i}"] .dialogue-message-header, &[user-order="${i}"] .dialogue-message-input-header`] = {
+      color: `${color} !important`,
+    };
   }
   return result;
 }
@@ -271,13 +269,6 @@ const dialogueStyle = (theme: ThemeType) => ({
     order: 2,
     borderRadius: 3,
     border: '2px solid !important',
-    ...makeDialogueCommentStyles(
-      theme,
-      (i) => `&[user-order="${i}"] .dialogue-message-input-header`,
-      (color) => ({
-        color: `${color} !important`,
-      }),
-    ),
   },
 
   '.dialogue-message-input-header': {
@@ -303,14 +294,9 @@ const dialogueStyle = (theme: ThemeType) => ({
     marginTop: 6,
     position: 'relative',
     padding: '22px 8px 8px 0px',
-    ...makeDialogueCommentStyles(
-      theme,
-      (i) => `&[user-order="${i}"] .dialogue-message-header`,
-      (color) => ({
-        color: `${color} !important`,
-      }),
-    ),
   },
+
+  '.dialogue-message, .dialogue-message-input': dialogueAuthorColorStyles(theme),
 
   '.dialogue-message p, .dialogue-message-input p': {
     marginBottom: '0px !important'

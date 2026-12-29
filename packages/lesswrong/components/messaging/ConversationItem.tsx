@@ -26,7 +26,6 @@ const ConversationsListUpdateMutation = gql(`
 `);
 
 const styles = defineStyles('ConversationItem', (theme: ThemeType) => ({
-  ...postsItemLikeStyles(theme),
   wrap: {
     flexWrap: "wrap",
   },
@@ -55,6 +54,7 @@ const ConversationItem = ({conversation, currentUser, expanded}: {
   expanded?: boolean
 }) => {
   const classes = useStyles(styles);
+  const rowClasses = useStyles(postsItemLikeStyles);
   const [updateConversation] = useMutation(ConversationsListUpdateMutation);
 
   const isArchived = conversation?.archivedByIds?.includes(currentUser._id)
@@ -75,8 +75,8 @@ const ConversationItem = ({conversation, currentUser, expanded}: {
 
   return (
     <div className={expanded ? classes.boxShadow : undefined}>
-      <div className={classNames(classes.root, classes.wrap, {[classes.archivedItem]: isArchived})}>
-        <Link to={`/inbox?conversation=${conversation._id}`} className={classNames(classes.title, classes.titleLineHeight, "type-comment")}>{conversationGetTitle(conversation, currentUser)}</Link>
+      <div className={classNames(rowClasses.root, classes.wrap, {[classes.archivedItem]: isArchived})}>
+        <Link to={`/inbox?conversation=${conversation._id}`} className={classNames(rowClasses.title, classes.titleLineHeight, "type-comment")}>{conversationGetTitle(conversation, currentUser)}</Link>
         { conversation.participants
           ?.filter(user => user._id !== currentUser._id)
           .map(user => <span key={user._id} className={classes.leftMargin}>
@@ -86,7 +86,7 @@ const ConversationItem = ({conversation, currentUser, expanded}: {
         {conversation.latestActivity && <span className={classes.leftMargin}><PostsItem2MetaInfo>
           <FormatDate date={conversation.latestActivity} />
         </PostsItem2MetaInfo></span>}
-        {<div className={classes.actions} onClick={archiveIconClick}>
+        {<div className={rowClasses.actions} onClick={archiveIconClick}>
           <TooltipSpan title={isArchived ? "Restore this conversation" : "Archive this conversation"} className={classes.leftMargin}>
             {isArchived ? <UnarchiveIcon /> : <ArchiveIcon />}
           </TooltipSpan>

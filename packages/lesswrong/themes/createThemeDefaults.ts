@@ -75,11 +75,13 @@ export const defaultTypography = (palette: ThemePalette) => ({
     fontSize: 16.9
   },
   chapterTitle: {
+    fontFamily: palette.fonts.serifStack,
     fontSize: "1.2em",
     textTransform: "uppercase",
     color: "var(--lw-color-grey-600)"
   },
   largeChapterTitle: {
+    fontFamily: palette.fonts.serifStack,
     fontSize: 18.2,
     margin: "1.5em 0 .5em 0",
     color: "var(--lw-color-grey-800)"
@@ -205,6 +207,7 @@ export const defaultTypography = (palette: ThemePalette) => ({
     marginBottom: '6.5px',
   },
   commentHeader: {
+    fontFamily: palette.fonts.sansSerifStack,
     fontSize: 19.5,
     marginTop: '.5em',
     fontWeight:500,

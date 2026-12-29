@@ -6,7 +6,7 @@ import { AnalyticsContext } from '../../lib/analyticsEvents';
 import type { SyntheticQualitativeVote } from './ReviewVotingPage';
 import { postGetCommentCount } from "../../lib/collections/posts/helpers";
 import { eligibleToNominate, getCostData, ReviewPhase, ReviewYear } from '../../lib/reviewUtils';
-import PostsItemReviewVote, { voteTextStyling } from './PostsItemReviewVote';
+import PostsItemReviewVote from './PostsItemReviewVote';
 import { useRecordPostView } from '../hooks/useRecordPostView';
 import { usePostsItem } from '../posts/usePostsItem';
 import PostsTitle from "../posts/PostsTitle";
@@ -140,7 +140,8 @@ const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
     cursor: "pointer"
   },
   disabledVote: {
-    ...voteTextStyling(theme),
+    textAlign: "center",
+    width: 40,
     color: theme.palette.grey[500],
     cursor: "default"
   },
@@ -349,7 +350,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
             <PostsItemReviewVote post={post} marginRight={false}/>
           </div>}
           {currentUserIsAuthor && <LWTooltip title="You can't vote on your own posts">
-            <div className={classes.disabledVote}>Can't Vote</div>
+            <div className={classNames("type-small-text type-content-numerals", classes.disabledVote)}>Can't Vote</div>
           </LWTooltip>}
           
           {/* if you're looking at an old review, just show your vote (without the ability to change it) */}

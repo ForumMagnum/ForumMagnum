@@ -3,14 +3,11 @@ import classNames from 'classnames';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import TableOfContentsDivider from "./TableOfContentsDivider";
 
-const getSectionOffsetStyling = () => ({
-  display: 'flex',
-  flexDirection: 'column-reverse',
-});
-
 const styles = defineStyles("TableOfContentsRow", (theme: ThemeType) => ({
   root: {
     position: "relative",
+    display: 'flex',
+    flexDirection: 'column-reverse',
   },
 
   highlighted: {
@@ -57,34 +54,27 @@ const styles = defineStyles("TableOfContentsRow", (theme: ThemeType) => ({
     '& $link:after': {
       display: "none",
     },
-    ...getSectionOffsetStyling(),
   },
   level1: {
     paddingLeft: 0,
-    ...getSectionOffsetStyling(),
   },
   level2: {
     fontSize:"1.1rem",
     paddingLeft: 12,
-    ...getSectionOffsetStyling(),
   },
   level3: {
     fontSize:"1.1rem",
     color: theme.palette.text.dim700,
     paddingLeft: 24,
-    ...getSectionOffsetStyling(),
   },
   level4: {
     fontSize:"1.1rem",
     color: theme.palette.text.dim700,
     paddingLeft: 36,
-    ...getSectionOffsetStyling(),
   },
   titleContainer: {
     height: '100%',
     maxHeight: 200,
-    display: 'flex',
-    flexDirection: 'column-reverse',
     transition: 'opacity 0.4s ease-in-out, height 0.4s ease-in-out, max-height 0.4s ease-in-out, margin-top 0.4s ease-in-out',
   }
 }));

@@ -33,9 +33,8 @@ const spoilerStyles = (theme: ThemeType) => ({
     padding: 8,
     pointerEvents: 'auto',
     minHeight: 15,
-    '&:not(:hover)': { // using ':not(:hover)' means we don't need to manually reset elements with special colors or backgrounds, instead they just automatically stay the same if we're not hovering
-      ...hideSpoilers(theme),
-    }
+    // using ':not(:hover)' means we don't need to manually reset elements with special colors or backgrounds, instead they just automatically stay the same if we're not hovering
+    '&:not(:hover)': hideSpoilers(theme),
   },
   // Note: ".spoiler" is the old class Oli originally used. ".spoilers" is a new class 
   // that is applied in make_editable_callbacks.js to groups of adjaecent spoiler paragraphs.
@@ -43,9 +42,7 @@ const spoilerStyles = (theme: ThemeType) => ({
   '& div.spoilers': {
     margin: '1em 0',
     overflow: 'auto',
-    '&:not(:hover)': {
-      ...hideSpoilers(theme),
-    },
+    '&:not(:hover)': hideSpoilers(theme),
     '&:hover': {
       background: theme.palette.panelBackground.revealedSpoilerBlock, // This leaves a light grey background over the revealed-spoiler to make it more obvious where it started.
     },
@@ -61,125 +58,103 @@ const spoilerStyles = (theme: ThemeType) => ({
   '& .spoilers:not(:hover)::selection, & .spoilers:not(:hover) ::selection': {
     backgroundColor: 'transparent'
   },
-  '& .spoilers > p:hover ~ p': {
-    ...hideSpoilers(theme),
-  }
+  '& .spoilers > p:hover ~ p': hideSpoilers(theme)
 })
 
 const metaculusPreviewStyles = (theme: ThemeType) => ({
-  '& div.metaculus-preview': {
-    backgroundColor: theme.palette.panelBackground.metaculusBackground,
-    '& iframe': {
-      width: '100%',
-      height: 400,
-      border: 'none'
-    }
+  backgroundColor: theme.palette.panelBackground.metaculusBackground,
+  '& iframe': {
+    width: '100%',
+    height: 400,
+    border: 'none'
   }
 })
 
 const manifoldPreviewStyles = (_theme: ThemeType) => ({
-  "& div.manifold-preview": {
-    "& iframe": {
-      width: "100%",
-      height: 400,
-      border: "none",
-    },
+  "& iframe": {
+    width: "100%",
+    height: 400,
+    border: "none",
   },
-});
+})
 
 const neuronpediaPreviewStyles = (theme: ThemeType) => ({
-  "& div.neuronpedia-preview": {
-    "& iframe": {
-      width: "100%",
-      height: 360,
-      maxWidth: 639,
-      border: "1px solid",
-      borderColor: theme.palette.grey[300],
-      borderRadius: 6,
-    },
+  "& iframe": {
+    width: "100%",
+    height: 360,
+    maxWidth: 639,
+    border: "1px solid",
+    borderColor: theme.palette.grey[300],
+    borderRadius: 6,
   },
-});
+})
 
 export const calendlyPreviewStyles = (theme: ThemeType) => ({
-  "& div.calendly-preview": {
-    "& iframe": {
-      "width": "calc(100% - 10px)",
-      "height": 750,
-      border: "2px solid",
-      borderRadius: 10,
-      borderColor: theme.palette.grey[200],
-      padding: 0,
-      marginRight: 5,
-      marginLeft: 5
-    },
+  "& iframe": {
+    "width": "calc(100% - 10px)",
+    "height": 750,
+    border: "2px solid",
+    borderRadius: 10,
+    borderColor: theme.palette.grey[200],
+    padding: 0,
+    marginRight: 5,
+    marginLeft: 5
   },
-});
+})
 
 const strawpollPreviewStyles = (_theme: ThemeType) => ({
-  "& div.strawpoll-embed": {
-    "& iframe": {
-      width: "100%",
-      height: 400,
-      border: "none",
-    },
+  "& iframe": {
+    width: "100%",
+    height: 400,
+    border: "none",
   },
-});
+})
 
 const metaforecastPreviewStyles = (_theme: ThemeType) => ({
-  "& div.metaforecast-preview": {
-    "& iframe": {
-      width: "100%",
-      height: 400,
-      border: "none",
-    },
+  "& iframe": {
+    width: "100%",
+    height: 400,
+    border: "none",
   },
-});
+})
 
 const owidPreviewStyles = (_theme: ThemeType) => ({
-  '& div.owid-preview': {
-    '& iframe': {
-      width: '100%',
-      height: 400,
-      border: 'none'
-    }
+  '& iframe': {
+    width: '100%',
+    height: 400,
+    border: 'none'
   }
 })
 
 const estimakerPreviewStyles = (_theme: ThemeType) => ({
-  '& div.estimaker-preview': {
-    display: 'flex',
-    '& iframe': {
-      width: '100%',
-      height: 400,
-      border: 'none'
-    }
+  display: 'flex',
+  '& iframe': {
+    width: '100%',
+    height: 400,
+    border: 'none'
   }
 })
 
 const viewpointsPreviewStyles = (_theme: ThemeType) => ({
-  '& div.viewpoints-preview': {
-    display: 'flex',
-    '& iframe': {
-      width: '100%',
-      height: 300,
-      border: 'none'
-    }
+  display: 'flex',
+  '& iframe': {
+    width: '100%',
+    height: 300,
+    border: 'none'
   }
 })
 
 const youtubePreviewStyles = (_theme: ThemeType) => ({
-  '& figure.media div[data-oembed-url*="youtube.com"], & figure.media div[data-oembed-url*="youtu.be"], & div.youtube-preview': {
-    position: 'relative',
-    height: 0,
-    paddingBottom: '56.2493%',
-    '& iframe': {
-      position: 'absolute',
-      width: '100%',
-      height: '100%',
-      top: 0,
-      left: 0,
-      border: 'none'
-    }
+  position: 'relative',
+  height: 0,
+  paddingBottom: '56.2493%',
+  '& iframe': {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    top: 0,
+    left: 0,
+    border: 'none'
   }
 })
 
@@ -431,9 +406,7 @@ const collapsibleSectionStyles = (theme: ThemeType) => ({
     '&::marker': {
       content: '""',
     },
-    '&::before': {
-      ...collapsibleMarkerStyles(theme),
-    },
+    '&::before': collapsibleMarkerStyles(theme),
   },
   '& summary.detailsBlockTitle': {
     cursor: "pointer",
@@ -478,15 +451,13 @@ const collapsibleSectionStyles = (theme: ThemeType) => ({
 });
 
 const conditionallyVisibleBlockStyles = (theme: ThemeType) => ({
-  "& .conditionallyVisibleBlock": {
-    border: theme.palette.border.normal,
-    borderRadius: 4,
-    padding: 8,
-    "&.defaultHidden": {
-      display: "none",
-    },
+  border: theme.palette.border.normal,
+  borderRadius: 4,
+  padding: 8,
+  "&.defaultHidden": {
+    display: "none",
   },
-});
+})
 
 const ctaButtonStyles = (theme: ThemeType) => ({
   '& .ck-cta-button': {
@@ -537,9 +508,7 @@ const excalidrawDiagramStyles = (theme: ThemeType) => ({
     verticalAlign: 'top',
     maxWidth: '100%',
     height: 'auto',
-    ...(theme.dark && {
-      filter: EXCALIDRAW_DARK_MODE_FILTER,
-    }),
+    filter: theme.dark ? EXCALIDRAW_DARK_MODE_FILTER : 'none',
   },
   [`& figure.${EXCALIDRAW_DIAGRAM_RESIZED_CLASS} svg`]: {
     width: '100%',
@@ -547,12 +516,14 @@ const excalidrawDiagramStyles = (theme: ThemeType) => ({
 });
 
 const baseBodyStyles = (theme: ThemeType) => ({
-  ...theme.typography.body1,
-  ...theme.typography.postStyle,
+  fontSize: theme.typography.body1.fontSize,
+  lineHeight: theme.typography.body1.lineHeight,
+  fontWeight: theme.typography.body1.fontWeight,
+  color: theme.typography.body1.color,
+  fontFamily: theme.typography.postStyle.fontFamily,
+  fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
   wordBreak: "break-word",
-  '& pre': {
-    ...theme.typography.codeblock
-  },
+  '& pre': theme.typography.codeblock,
   '& pre.code-block, & pre[data-highlight-language]': {
     backgroundColor: theme.palette.grey[100],
     fontFamily: theme.typography.code.fontFamily,
@@ -589,9 +560,7 @@ const baseBodyStyles = (theme: ThemeType) => ({
   '& span.math-tex': {
     display: "inline-block",
   },
-  '& code': {
-    ...theme.typography.code
-  },
+  '& code': theme.typography.code,
   '& .code-token-comment': {
     color: theme.palette.lexicalEditor.codeHighlight.tokenComment,
   },
@@ -625,19 +594,20 @@ const baseBodyStyles = (theme: ThemeType) => ({
   '& .code-token-function': {
     color: theme.palette.lexicalEditor.codeHighlight.tokenFunction,
   },
-  '& blockquote': {
-    ...theme.typography.blockquote,
-    ...theme.typography.body1,
-    ...theme.typography.postStyle
+  '& blockquote': theme.typography.blockquote,
+  '& li': theme.typography.li,
+  '& blockquote, & li, & h4': {
+    fontSize: theme.typography.body1.fontSize,
+    lineHeight: theme.typography.body1.lineHeight,
+    fontWeight: theme.typography.body1.fontWeight,
+    color: theme.typography.body1.color,
+    fontFamily: theme.typography.postStyle.fontFamily,
   },
-  '& li': {
-    ...theme.typography.body1,
-    ...theme.typography.li,
-    ...theme.typography.postStyle
-  },
-  '& h1': {
-    ...theme.typography.display2,
-    ...theme.typography.headerStyle,
+  '& h1': theme.typography.display2,
+  '& h2': theme.typography.display1,
+  '& h3': theme.typography.display0,
+  '& h1, & h2, & h3': {
+    fontFamily: theme.typography.headerStyle.fontFamily,
   },
   // If a post starts with a header, it should still be flush with the top of
   // the container
@@ -646,25 +616,15 @@ const baseBodyStyles = (theme: ThemeType) => ({
     // Otherwise the line height lowers it noticeably
     marginBlockStart: '-3px',
   },
-  '& h2': {
-    ...theme.typography.display1,
-    ...theme.typography.headerStyle,
-  },
   '& h2:first-child': {
     marginTop: 0,
     marginBlockStart: '-2px',
-  },
-  '& h3': {
-    ...theme.typography.display0,
-    ...theme.typography.headerStyle,
   },
   '& h3:first-child': {
     marginTop: 0,
     marginBlockStart: 0,
   },
   '& h4': {
-    ...theme.typography.body1,
-    ...theme.typography.postStyle,
     fontWeight:600,
   },
   '& h5': {
@@ -702,28 +662,25 @@ const baseBodyStyles = (theme: ThemeType) => ({
     color: theme.palette.link.visited
   },
   '& a:visited:hover, & a.visited:hover, & a:visited:active, & a.visited:active': {},
-  '& table': {
-    ...tableStyles(theme)
-  },
+  '& table': tableStyles(theme),
   // CKEditor wraps tables in a figure element
   '& figure.table': {
     width: 'fit-content',
     height: 'fit-content',
   },
-  '& td, & th': {
-    ...tableCellStyles(theme)
-  },
-  '& th': {
-    ...tableHeadingStyles(theme)
-  },
+  '& td, & th': tableCellStyles(theme),
+  '& th': tableHeadingStyles(theme),
   '& figure': {
     maxWidth: '100%',
     margin: '1em auto',
     textAlign: "center"
   },
   '& figcaption': {
-    ...theme.typography.caption,
-    ...theme.typography.postStyle
+    fontSize: theme.typography.caption.fontSize,
+    fontWeight: theme.typography.caption.fontWeight,
+    lineHeight: theme.typography.caption.lineHeight,
+    color: theme.typography.caption.color,
+    fontFamily: theme.typography.postStyle.fontFamily,
   },
   ...excalidrawDiagramStyles(theme),
   '& ol > li > ol': {
@@ -749,21 +706,21 @@ export const postBodyStyles = (theme: ThemeType) => {
     ...baseBodyStyles(theme),
     '--lw-bold-weight': 'bolder',
     ...spoilerStyles(theme),
-    ...metaculusPreviewStyles(theme),
-    ...manifoldPreviewStyles(theme),
-    ...neuronpediaPreviewStyles(theme),
-    ...calendlyPreviewStyles(theme),
-    ...strawpollPreviewStyles(theme),
-    ...metaforecastPreviewStyles(theme),
-    ...owidPreviewStyles(theme),
-    ...estimakerPreviewStyles(theme),
-    ...viewpointsPreviewStyles(theme),
-    ...youtubePreviewStyles(theme),
+    '& div.metaculus-preview': metaculusPreviewStyles(theme),
+    "& div.manifold-preview": manifoldPreviewStyles(theme),
+    "& div.neuronpedia-preview": neuronpediaPreviewStyles(theme),
+    "& div.calendly-preview": calendlyPreviewStyles(theme),
+    "& div.strawpoll-embed": strawpollPreviewStyles(theme),
+    "& div.metaforecast-preview": metaforecastPreviewStyles(theme),
+    '& div.owid-preview': owidPreviewStyles(theme),
+    '& div.estimaker-preview': estimakerPreviewStyles(theme),
+    '& div.viewpoints-preview': viewpointsPreviewStyles(theme),
+    '& figure.media div[data-oembed-url*="youtube.com"], & figure.media div[data-oembed-url*="youtu.be"], & div.youtube-preview': youtubePreviewStyles(theme),
     ...lwartifactsPreviewStyles(theme),
     ...footnoteStyles(theme),
     ...collapsibleSectionStyles(theme),
     ...llmContentBlockStyles(theme),
-    ...conditionallyVisibleBlockStyles(theme),
+    "& .conditionallyVisibleBlock": conditionallyVisibleBlockStyles(theme),
     ...ctaButtonStyles(theme),
     // Used for R:A-Z imports as well as markdown-it-footnotes
     '& .footnotes': {
@@ -795,9 +752,7 @@ export const postBodyStyles = (theme: ThemeType) => {
     '& .footnotes-sep': {
       display: 'none'
     },
-    '& hr': {
-      ...hrStyles(theme),
-    }
+    '& hr': hrStyles(theme)
   }
 }
 
@@ -819,8 +774,13 @@ export const commentBodyStyles = (theme: ThemeType) => ({
   ...isIfAnyoneBuildsItFrontPage({
     color: theme.palette.text.bannerAdOverlay,
   }),
-  ...theme.typography.body2,
-  ...theme.typography.commentStyle,
+  fontSize: theme.typography.body2.fontSize,
+  lineHeight: theme.typography.body2.lineHeight,
+  fontWeight: theme.typography.body2.fontWeight,
+  color: theme.typography.body2.color,
+  fontFamily: theme.typography.commentStyle.fontFamily,
+  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+  '--lw-bold-weight': theme.typography.commentStyle['--lw-bold-weight'],
   // Needed for bold text in headings, where the global style for headings
   // overrides --lw-bold-weight
   ...(theme.isLW && {
@@ -836,25 +796,18 @@ export const commentBodyStyles = (theme: ThemeType) => ({
     marginBottom: 0
   },
 
-  '& blockquote': {
-    ...theme.typography.commentBlockquote,
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
+  '& blockquote': theme.typography.commentBlockquote,
+  '& blockquote, & li': {
+    fontSize: theme.typography.body2.fontSize,
+    lineHeight: theme.typography.body2.lineHeight,
+    fontWeight: theme.typography.body2.fontWeight,
+    fontFamily: theme.typography.body2.fontFamily,
+    color: theme.typography.body2.color,
     ...isIfAnyoneBuildsItFrontPage({
       color: theme.palette.text.bannerAdOverlay,
     }),
   },
-  '& li': {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdOverlay,
-    }),
-  },
-  '& h1, & h2, & h3': {
-    ...theme.typography.commentHeader,
-    ...theme.typography.commentStyle
-  },
+  '& h1, & h2, & h3': theme.typography.commentHeader,
   // spoiler styles
   '& > *:hover ~ .spoiler, & > *:hover ~ .spoiler *': {
     color: theme.palette.panelBackground.spoilerBlock,
@@ -884,22 +837,28 @@ export const emailBodyStyles = baseBodyStyles
 
 export const smallPostStyles = (theme: ThemeType) => {
   return {
-    ...theme.typography.body2,
     fontSize: 16.64,
     lineHeight: "22.75px",
-    ...theme.typography.postStyle,
+    fontWeight: theme.typography.body2.fontWeight,
+    color: theme.typography.body2.color,
+    fontFamily: theme.typography.postStyle.fontFamily,
+    fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
     '& blockquote': {
-      ...theme.typography.body2,
-      ...theme.typography.postStyle
+      fontSize: theme.typography.body2.fontSize,
+      lineHeight: theme.typography.body2.lineHeight,
+      fontWeight: theme.typography.body2.fontWeight,
+      color: theme.typography.body2.color,
+      fontFamily: theme.typography.postStyle.fontFamily,
     },
     '& ul': {
       paddingInlineStart: 30
     },
     '& li': {
-      ...theme.typography.body2,
-      ...theme.typography.postStyle,
       fontSize: 16.64,
       lineHeight: "23.4px",
+      fontWeight: theme.typography.body2.fontWeight,
+      color: theme.typography.body2.color,
+      fontFamily: theme.typography.postStyle.fontFamily,
     }
   };
 }
@@ -918,144 +877,131 @@ export const pBodyStyle = (_theme: ThemeType) => ({
   }
 });
 
-export const ckEditorStyles = (theme: ThemeType) => {
-  return {
-    '& .ck': {
-      '& blockquote': {
-        fontStyle: "unset",
-        ...theme.typography.blockquote,
-        '& p': {
-          ...pBodyStyle(theme),
-        },
-      },
-      '--ck-spacing-standard': `8px`,
-      '&.ck-content': {
-        // As of v46, ckeditor applies some default styles via these css variables.
-        // We have our own styles and don't want them, so just set them back to initial.
-        '--ck-content-font-family': 'initial',
-        '--ck-content-font-size': 'initial',
-        '--ck-content-font-color': 'initial',
-        '--ck-content-line-height': 'initial',
-        '--ck-content-word-break': 'initial',
-        '--ck-content-overflow-wrap': 'initial',
+export const ckEditorStyles = (theme: ThemeType) => ({
+  '& blockquote': {
+    fontStyle: "unset",
+    fontWeight: theme.typography.blockquote.fontWeight,
+    paddingTop: theme.typography.blockquote.paddingTop,
+    paddingRight: theme.typography.blockquote.paddingRight,
+    paddingBottom: theme.typography.blockquote.paddingBottom,
+    paddingLeft: theme.typography.blockquote.paddingLeft,
+    borderLeft: theme.typography.blockquote.borderLeft,
+    margin: theme.typography.blockquote.margin,
+    '& p': pBodyStyle(theme),
+  },
+  '--ck-spacing-standard': `8px`,
+  '&.ck-content': {
+    // As of v46, ckeditor applies some default styles via these css variables.
+    // We have our own styles and don't want them, so just set them back to initial.
+    '--ck-content-font-family': 'initial',
+    '--ck-content-font-size': 'initial',
+    '--ck-content-font-color': 'initial',
+    '--ck-content-line-height': 'initial',
+    '--ck-content-word-break': 'initial',
+    '--ck-content-overflow-wrap': 'initial',
 
-        // As of v49, the editable's padding comes from this variable, which
-        // defaults to 1em on all sides. The left padding is cancelled out by
-        // the negative marginLeft.
-        '--ck-editor-editable-padding': '0 8px',
-        marginLeft: -8,
-        '--ck-focus-outer-shadow-geometry': "none",
-        '--ck-focus-ring': theme.palette.border.transparent,
-        '--ck-editor-editable-focus-border-color': 'transparent',
-        '--ck-focus-outer-shadow': "none",
-        '--ck-inner-shadow': "none",
-        '& p': {
-          marginTop: "1em",
-          marginBottom: "1em",
-          '&:first-child': {
-            marginTop: 0,
-          }
-        },
-        '& .table table': {
-          ...tableStyles(theme)
-        },
-        '& .table table td, & .table table th': {
-          ...tableCellStyles(theme)
-        },
-        '& .table table th': {
-          ...tableHeadingStyles(theme)
-        },
-        '& .ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected, .ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected': {
-          outline: "none"
-        },
-        '& .image>figcaption': {
-          ...theme.typography.caption,
-          backgroundColor: "unset",
-        },
-        '& hr': {
-          ...hrStyles(theme)
-        },
-        '& .footnote-reference': {
-          scrollMarginTop: '100px',
-        },
-      },
-      '& .ck-placeholder:before': {
-        whiteSpace: 'break-spaces'
-      },
-      '&.ck-sidebar, &.ck-presence-list': {
-        '& li': {
-          // By default ckEditor elements get the styles from postBodyStyles li elements
-          marginBottom: 'unset',
-          fontFamily: 'unset',
-          fontSize: 'unset',
-          fontWeight: 'unset',
-          lineHeight: 'unset'
-        },
-        '& .ck-comment:after': {
-          display:"none"
-        },
-        '& .ck-annotation__info-name, & .ck-annotation__info-time, & .ck-comment__input, & .ck-thread__comment-count, & .ck-annotation__main p, & .ck-annotation__info-name, & .ck-annotation__info-time, & .ck-presence-list__counter, &.ck-presence-list': {
-          ...theme.typography.body2,
-          ...theme.typography.commentStyle,
-    
-          marginTop: 0,
-          alignItems: "flex-start",
-          marginBottom: 12
-        },
-        '&.ck-presence-list': {
-          marginBottom: 32,
-          '--ck-user-avatar-size': '20px',
-          '& .ck-user': {
-            marginTop: 0
-          }
-        },
-        '& .ck-thread__comment-count': {
-          paddingLeft: 16,
-          color: theme.palette.grey[600],
-          margin: 0,
-          paddingBottom: ".5em",
-          '&:before': {
-            content: '"\\25B6"'
-          }
-        },
-        '& .ck-comment__input': {
-          paddingLeft: 16
-        },
-        '& .ck-annotation__main, & .ck-comment__input, & .ck-thread__input': {
-          width : "100%"
-        },
-        '& .ck-comment__wrapper': {
-          borderTop: theme.palette.border.slightlyFaint,
-        },
-        '& .ck-annotation__info-name, & .ck-annotation__info-time': {
-          color: theme.palette.grey[600],
-          fontSize: 13
-        },
-        '& .ck-annotation__user, & .ck-thread__user': {
-          display: "none"
-        },
-        '--ck-color-comment-count': theme.palette.primary.main,
-      },
-      
-      "--ck-color-base-background": theme.palette.editor.commentPanelBackground,
-      "--ck-color-annotation-wrapper-background": theme.palette.editor.commentPanelBackground,
-      "--ck-color-comment-background": theme.palette.editor.sideCommentEditorBackground,
-      "--ck-color-comment-marker": theme.palette.editor.commentMarker,
-      "--ck-color-comment-marker-active": theme.palette.editor.commentMarkerActive,
-      '--ck-color-widget-editable-focus-background': theme.palette.panelBackground.default,
-      "--ck-comment-content-font-color": theme.palette.text.maxIntensity,
-    }
-  }
-}
-
-export const editorStyles = (theme: ThemeType) => ({
-    // Using '*' selectors is a bit dangerous, as is using '!important'
-    // This is necessary to catch spoiler-selectors on 'code' elemenents, as implemented in draft-js, 
-    // which involved nested spans with manually set style attributes, which can't be overwritten except via 'important'
-    //
-    // This selector isn't necessary on rendered posts/comments, just the draft-js editor.
-    // To minimize potential damage from */important it's only applied here.
-    '& .spoiler:not(:hover) *': {
-      backgroundColor: `${theme.palette.panelBackground.spoilerBlock} !important`
+    // As of v49, the editable's padding comes from this variable, which
+    // defaults to 1em on all sides. The left padding is cancelled out by
+    // the negative marginLeft.
+    '--ck-editor-editable-padding': '0 8px',
+    marginLeft: -8,
+    '--ck-focus-outer-shadow-geometry': "none",
+    '--ck-focus-ring': theme.palette.border.transparent,
+    '--ck-editor-editable-focus-border-color': 'transparent',
+    '--ck-focus-outer-shadow': "none",
+    '--ck-inner-shadow': "none",
+    '& p': {
+      marginTop: "1em",
+      marginBottom: "1em",
+      '&:first-child': {
+        marginTop: 0,
+      }
     },
+    '& .table table': tableStyles(theme),
+    '& .table table td, & .table table th': tableCellStyles(theme),
+    '& .table table th': tableHeadingStyles(theme),
+    '& .ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected, .ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected': {
+      outline: "none"
+    },
+    '& .image>figcaption': {
+      fontSize: theme.typography.caption.fontSize,
+      fontFamily: theme.typography.caption.fontFamily,
+      fontWeight: theme.typography.caption.fontWeight,
+      lineHeight: theme.typography.caption.lineHeight,
+      color: theme.typography.caption.color,
+      backgroundColor: "unset",
+    },
+    '& hr': hrStyles(theme),
+    '& .footnote-reference': {
+      scrollMarginTop: '100px',
+    },
+  },
+  '& .ck-placeholder:before': {
+    whiteSpace: 'break-spaces'
+  },
+  '&.ck-sidebar, &.ck-presence-list': {
+    '& li': {
+      // By default ckEditor elements get the styles from postBodyStyles li elements
+      marginBottom: 'unset',
+      fontFamily: 'unset',
+      fontSize: 'unset',
+      fontWeight: 'unset',
+      lineHeight: 'unset'
+    },
+    '& .ck-comment:after': {
+      display:"none"
+    },
+    '& .ck-annotation__info-name, & .ck-annotation__info-time, & .ck-comment__input, & .ck-thread__comment-count, & .ck-annotation__main p, & .ck-annotation__info-name, & .ck-annotation__info-time, & .ck-presence-list__counter, &.ck-presence-list': {
+      fontSize: theme.typography.body2.fontSize,
+      lineHeight: theme.typography.body2.lineHeight,
+      fontWeight: theme.typography.body2.fontWeight,
+      color: theme.typography.body2.color,
+      fontFamily: theme.typography.commentStyle.fontFamily,
+      fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+      marginTop: 0,
+      alignItems: "flex-start",
+      marginBottom: 12
+    },
+    '&.ck-presence-list': {
+      marginBottom: 32,
+      '--ck-user-avatar-size': '20px',
+      '& .ck-user': {
+        marginTop: 0
+      }
+    },
+    '& .ck-thread__comment-count': {
+      paddingLeft: 16,
+      color: theme.palette.grey[600],
+      margin: 0,
+      paddingBottom: ".5em",
+      '&:before': {
+        content: '"\\25B6"'
+      }
+    },
+    '& .ck-comment__input': {
+      paddingLeft: 16
+    },
+    '& .ck-annotation__main, & .ck-comment__input, & .ck-thread__input': {
+      width : "100%"
+    },
+    '& .ck-comment__wrapper': {
+      borderTop: theme.palette.border.slightlyFaint,
+    },
+    '& .ck-annotation__info-name, & .ck-annotation__info-time': {
+      color: theme.palette.grey[600],
+      fontSize: 13
+    },
+    '& .ck-annotation__user, & .ck-thread__user': {
+      display: "none"
+    },
+    '--ck-color-comment-count': theme.palette.primary.main,
+  },
+  
+  "--ck-color-base-background": theme.palette.editor.commentPanelBackground,
+  "--ck-color-annotation-wrapper-background": theme.palette.editor.commentPanelBackground,
+  "--ck-color-comment-background": theme.palette.editor.sideCommentEditorBackground,
+  "--ck-color-comment-marker": theme.palette.editor.commentMarker,
+  "--ck-color-comment-marker-active": theme.palette.editor.commentMarkerActive,
+  '--ck-color-widget-editable-focus-background': theme.palette.panelBackground.default,
+  "--ck-comment-content-font-color": theme.palette.text.maxIntensity,
 })

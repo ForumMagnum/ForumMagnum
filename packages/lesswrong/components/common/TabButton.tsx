@@ -29,14 +29,9 @@ const styles = defineStyles('TabButton', (theme: ThemeType) => ({
     }
   },
   inactiveTab: {
-    ...(theme.dark ? {
-      backgroundColor: theme.palette.tab.inactive.bannerAdBackground,
-      backdropFilter: theme.palette.filters.bannerAdBlurMedium,
-      color: theme.palette.text.bannerAdOverlay,
-    } : {
-      backgroundColor: theme.palette.panelBackground.default,
-      color: theme.palette.tab.inactive.text,
-    }),
+    backgroundColor: theme.dark ? theme.palette.tab.inactive.bannerAdBackground : theme.palette.panelBackground.default,
+    backdropFilter: theme.palette.filters.bannerAdBlurMedium,
+    color: theme.dark ? theme.palette.text.bannerAdOverlay : theme.palette.tab.inactive.text,
     '&:hover': {
       color: theme.palette.tab.inactive.hover.text
     },

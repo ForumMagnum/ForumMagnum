@@ -1,6 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
-import { singleLineStyles } from '../comments/SingleLineComment';
+import { singleLineCommentBoxStyles } from '../comments/SingleLineComment';
 import { CONDENSED_MARGIN_BOTTOM } from '../comments/CommentFrame';
 import Loading from "../vulcan-core/Loading";
 import CommentPool from "../comments/CommentPool/CommentPool";
@@ -37,7 +37,6 @@ const styles = defineStyles('ReviewPostComments', (theme: ThemeType) => ({
     height: 30,
     width: "100%",
     display: "flex",
-    ...singleLineStyles(theme),
     backgroundColor: theme.palette.panelBackground.default,
     border: theme.palette.border.commentBorder,
     marginBottom: CONDENSED_MARGIN_BOTTOM,
@@ -55,6 +54,7 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
   singleLineCollapse?: boolean
 }) => {
   const classes = useStyles(styles);
+  const boxClasses = useStyles(singleLineCommentBoxStyles);
   const { view, limit, ...selectorTerms } = terms;
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(CommentWithRepliesFragmentMultiQuery, {
     variables: {
@@ -83,7 +83,7 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
         {loading && !results && <div>
           {placeholderArray.map((pl,i) =>
             <ContentStyles contentType="comment"
-              className={classNames("italic", classes.singleLinePlaceholder)}
+              className={classNames("italic", boxClasses.box, classes.singleLinePlaceholder)}
               key={`placeholder${post._id}${new Date()}${i}`}
             >
               Loading...

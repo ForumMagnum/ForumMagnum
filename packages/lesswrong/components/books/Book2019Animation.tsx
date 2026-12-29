@@ -29,9 +29,7 @@ const collapsedStyles = () => ({
 
 const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
   success: {
-    '& .parent-container': {
-      ...collapsedStyles()
-    }
+    '& .parent-container': collapsedStyles()
   },
   root: {
     '& .parent-container': {
@@ -63,9 +61,7 @@ const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
       height: '343px',
       transition: 'transform 1s ease'
     },
-    '& .parent-container:hover': {
-      ...collapsedStyles()
-    },
+    '& .parent-container:hover': collapsedStyles(),
     '& .parent-container::after': {
       content: '""',
       height: '344px',

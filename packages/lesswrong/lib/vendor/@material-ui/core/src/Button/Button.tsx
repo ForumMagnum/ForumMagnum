@@ -52,7 +52,10 @@ export type ButtonClassKey =
 export const styles = defineStyles("MuiButton", theme => ({
   /* Styles applied to the root element. */
   root: {
-    ...theme.typography.button,
+    fontSize: theme.typography.button.fontSize,
+    textTransform: 'uppercase',
+    fontWeight: theme.typography.button.fontWeight,
+    fontFamily: theme.typography.button.fontFamily,
     lineHeight: '1.4em', // Improve readability for multiline button.
     boxSizing: 'border-box',
     minWidth: 64,

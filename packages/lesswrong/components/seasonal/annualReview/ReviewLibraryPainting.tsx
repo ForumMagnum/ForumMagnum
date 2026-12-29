@@ -127,7 +127,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
           position: 'relative', left: `${100 - foundationPictureWidth}%`, width: `${foundationPictureWidth}%`,
           mixBlendMode: theme.dark ? 'normal' : 'multiply',
         },
-        ...(!theme.dark && { backgroundColor: 'var(--page-background)' }),
+        backgroundColor: theme.dark ? 'transparent' : 'var(--page-background)',
       },
     },
     floorLayer: { zIndex: -1 },
@@ -146,16 +146,14 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
         filter: 'saturate(.5)', opacity: .75,
       },
       '@media (hover: hover)': {
-        ...Object.fromEntries(paintedFloors.map(({year}) => [
-          `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${highlightedWash(year)}"]`,
-          activeFloorWash,
-        ])),
+        [paintedFloors.map(({year}) =>
+          `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${highlightedWash(year)}"]`
+        ).join(', ')]: activeFloorWash,
         [`[data-court-entry-hover] $panel:not(:has([data-court-floor]:hover)) &[data-floor-wash="${REVIEW_YEAR}"]`]: activeFloorWash,
       },
-      ...Object.fromEntries(paintedFloors.map(({year}) => [
-        `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`,
-        activeFloorWash,
-      ])),
+      [paintedFloors.map(({year}) =>
+        `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`
+      ).join(', ')]: activeFloorWash,
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
     foundationWash: {

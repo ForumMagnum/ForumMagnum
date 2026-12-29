@@ -21,19 +21,21 @@ import { defineStyles, useStyles } from '../hooks/useStyles';
 
 export const SINGLE_LINE_PADDING_TOP = 5
 
-export const singleLineStyles = (theme: ThemeType) => ({
-  borderRadius: 3,
-  backgroundColor: theme.palette.panelBackground.singleLineComment,
-  '&:hover': {
-    backgroundColor: theme.palette.panelBackground.singleLineCommentHovered,
+export const singleLineCommentBoxStyles = defineStyles("SingleLineCommentBox", (theme: ThemeType) => ({
+  box: {
+    borderRadius: 3,
+    backgroundColor: theme.palette.panelBackground.singleLineComment,
+    '&:hover': {
+      backgroundColor: theme.palette.panelBackground.singleLineCommentHovered,
+    },
+    marginTop: 0,
+    marginBottom: 0,
+    paddingLeft: 8,
+    paddingRight: 8,
+    color: theme.palette.text.dim60,
+    whiteSpace: "nowrap",
   },
-  marginTop: 0,
-  marginBottom: 0,
-  paddingLeft: 8,
-  paddingRight: 8,
-  color: theme.palette.text.dim60,
-  whiteSpace: "nowrap"
-})
+}), { stylePriority: -1 });
 
 const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   root: {
@@ -45,7 +47,6 @@ const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
   },
   commentInfo: {
     display: "flex",
-    ...singleLineStyles(theme)
   },
   username: {
     display:"inline-block",
@@ -148,6 +149,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const boxClasses = useStyles(singleLineCommentBoxStyles);
   const {anchorEl, hover, eventHandlers} = useHover();
   
   if (!comment) return null
@@ -168,6 +170,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
       <ContentStyles
         contentType={comment.answer ? "post" : "comment"}
         className={classNames(
+          boxClasses.box,
           classes.commentInfo,
           comment.answer && classes.isAnswer,
           ((effectiveNestingLevel%2) !== 0) && classes.odd,
@@ -238,11 +241,13 @@ export const SingleLineCommentPlaceholder = ({nestingLevel}: {
   nestingLevel: number
 }) => {
   const classes = useStyles(styles);
+  const boxClasses = useStyles(singleLineCommentBoxStyles);
   return <div className={classes.root}>
     <ContentStyles
       contentType={"comment"}
       className={classNames(
         classes.placeholder,
+        boxClasses.box,
         classes.commentInfo,
         ((nestingLevel%2) !== 0) && classes.odd,
       )}

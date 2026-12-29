@@ -5,7 +5,7 @@ import { SECTION_WIDTH } from '../common/SingleColumnSection';
 import { getSpotlightUrl } from '../../lib/collections/spotlights/helpers';
 import { useStyles, defineStyles } from '../hooks/useStyles';
 import { getSpotlightDisplayTitle } from '../spotlights/SpotlightItem';
-import { descriptionStyles } from '../spotlights/SpotlightDescriptionStyles';
+import { spotlightDescriptionStyles } from '../spotlights/SpotlightDescriptionStyles';
 import { useUltraFeedObserver } from './UltraFeedObserver';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import FeedContentBody from "./FeedContentBody";
@@ -26,13 +26,11 @@ const footerBookmarkButtonClass = getClassName<UltraFeedItemFooterStyles>("Ultra
 const SIDE_MARGIN = 150;
 
 const buildFadeMask = (colorStops: string[]) => {
-  const mask = `linear-gradient(to right, ${colorStops.join(",")})`;
-  return {mask};
+  return `linear-gradient(to right, ${colorStops.join(",")})`;
 }
 
 const buildVerticalFadeMask = (colorStops: string[]) => {
-  const mask = `linear-gradient(to bottom, ${colorStops.join(",")})`;
-  return {mask};
+  return `linear-gradient(to bottom, ${colorStops.join(",")})`;
 }
 
 const generateVerticalFade = (theme: ThemeType, stops: Array<[number, number]>) => {
@@ -250,7 +248,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
     },
     imageVerticalFade: {
       [breakpoints.down('sm')]: {
-        ...generateVerticalFade(theme, [
+        mask: generateVerticalFade(theme, [
           [0, 0],
           [0.1, 0.05],
           [0.5, 0.10],
@@ -266,7 +264,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
     },
     imageFade: {
       [breakpoints.up('md')]: {
-        ...buildFadeMask([
+        mask: buildFadeMask([
           "transparent 0",
           `${theme.palette.text.alwaysWhite} 80%`,
           `${theme.palette.text.alwaysWhite} 100%`,
@@ -275,7 +273,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
     },
     imageFadeCustom: {
       [breakpoints.up('md')]: {
-        ...buildFadeMask([
+        mask: buildFadeMask([
           "transparent 0",
           "transparent 30%",
           `${theme.palette.text.alwaysWhite} 90%`,
@@ -300,7 +298,6 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       cursor: 'pointer',
     },
     description: {
-      ...descriptionStyles(theme),
       opacity: 0.9,
       position: "relative",
       [breakpoints.down('sm')]: {
@@ -499,6 +496,7 @@ const UltraFeedSpotlightItem = ({
   spotlightMetaInfo?: FeedSpotlightMetaInfo | null,
 }) => {
   const classes = useStyles(useUltraFeedSpotlightItemStyles);
+  const descriptionClasses = useStyles(spotlightDescriptionStyles);
   const { observe } = useUltraFeedObserver();
   const elementRef = useRef<HTMLDivElement | null>(null);
   const [isReplying, setIsReplying] = useState(false);
@@ -588,7 +586,7 @@ const UltraFeedSpotlightItem = ({
                     initialWordCount={SHOW_ALL_BREAKPOINT_VALUE}
                     maxWordCount={SHOW_ALL_BREAKPOINT_VALUE}
                     hideSuffix
-                    className={classes.description}
+                    className={classNames(descriptionClasses.description, classes.description)}
                   />
                 </SpotlightContentWrapper>
               </div>

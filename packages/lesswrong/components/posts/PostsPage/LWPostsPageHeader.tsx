@@ -6,7 +6,7 @@ import classNames from 'classnames';
 import { postGetLink, postGetLinkTarget, detectLinkpost, parseUnsafeUrl, postGetNarrationRecording, userCanListenToNarration, isPostAllowedGeneratedAudio } from '@/lib/collections/posts/helpers';
 import type { AnnualReviewMarketInfo } from '@/lib/collections/posts/annualReviewMarkets';
 import ReviewPillContainer from './BestOfLessWrong/ReviewPillContainer';
-import PostsTopSequencesNav, { titleStyles } from './PostsTopSequencesNav';
+import PostsTopSequencesNav, { postsTopSequencesNavStyles } from './PostsTopSequencesNav';
 import { Link } from '@/lib/reactRouterWrapper';
 import PostsPageTitle from "./PostsPageTitle";
 import PostsAuthors from "./PostsAuthors";
@@ -194,7 +194,6 @@ const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
     marginRight: 20,
   },
   bestOfLessWrong: {
-    ...titleStyles(theme),
     marginBottom: 12,
     color: theme.palette.greyAlpha(.7),
   },
@@ -283,6 +282,7 @@ const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlaye
   showSplashPageHeader?: boolean
 }) => {
   const classes = useStyles(styles);
+  const sequencesNavClasses = useStyles(postsTopSequencesNavStyles);
   const currentUser = useCurrentUser();
   const { forumType } = useForumType();
   const rssFeedSource = ('feed' in post) ? post.feed : null;
@@ -320,7 +320,7 @@ const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlaye
         <PostsTopSequencesNav post={post} blackText={showSplashPageHeader}/>
       </div>}
     </AnalyticsContext>
-    {showSplashPageHeader && !('sequence' in post && !!post.sequence) && <Link to={`/bestoflesswrong?year=${reviewYear}&category=all`} className={classes.bestOfLessWrong}>
+    {showSplashPageHeader && !('sequence' in post && !!post.sequence) && <Link to={`/bestoflesswrong?year=${reviewYear}&category=all`} className={classNames(sequencesNavClasses.title, classes.bestOfLessWrong)}>
       Best of LessWrong {reviewYear}
     </Link>}
     <div>

@@ -65,71 +65,21 @@ export const HEADER_PINNED_PROPERTY = "--header-pinned";
 const getMobileHeaderHeight = () => 56;
 
 
-const textColorOverrideStyles = ({
-  theme,
-  color,
-  contrastColor,
-}: {
-  theme: ThemeType,
-  color: string,
-  contrastColor?: string,
-}) => ({
-  color,
-  boxShadow: 'none',
-  [`& .${headerTitleLinkClass}`]: {
-    color,
-  },
-  [`& .${getClassName<HeaderSubtitleStyles>("HeaderSubtitle", "subtitle")}`]: {
-    color,
-  },
-  [`& .${getClassName<SearchBarStyles>("SearchBar", "searchIcon")}`]: {
-    color,
-  },
-  "& .ais-SearchBox-input": {
-    color,
-  },
-  "& .ais-SearchBox-input::placeholder": {
-    color,
-  },
-  [`& .${getClassName<KarmaChangeNotifierStyles>("KarmaChangeNotifier", "starIcon")}`]: {
-    color,
-  },
-  [`& .${getClassName<ColoredNumberStyles>("ColoredNumber", "gainedPoints")}`]: {
-    color,
-  },
-  [`& .${getClassName<NotificationsMenuButtonStyles>("NotificationsMenuButton", "badge")}`]: {
-    color,
-  },
-  [`& .${getClassName<NotificationsMenuButtonStyles>("NotificationsMenuButton", "buttonClosed")}`]: {
-    color,
-  },
-  "& .MessagesMenuButton-buttonClosed": {
-    color,
-  },
-  [`& .${getClassName<UsersMenuStyles>("UsersMenu", "arrowIcon")}`]: {
-    color,
-  },
-  [`& .${getClassName<UsersMenuStyles>("UsersMenu", "userButtonContents")}`]: {
-    color,
-  },
-  [`& .${getClassName<UsersAccountMenuStyles>("UsersAccountMenu", "userButton")}`]: {
-    color,
-  },
-  [`& .${getClassName<EAButtonStyles>("EAButton", "variantContained")}`]: {
-    backgroundColor: color,
-    color: contrastColor,
-    "&:hover": {
-      backgroundColor: `color-mix(in oklab, ${color} 90%, ${contrastColor})`,
-    },
-  },
-  [`& .${getClassName<EAButtonStyles>("EAButton", "greyContained")}`]: {
-    backgroundColor: `color-mix(in oklab, ${color} 15%, ${contrastColor})`,
-    color: color,
-    "&:hover": {
-      backgroundColor: `color-mix(in oklab, ${color} 10%, ${theme.palette.background.transparent}) !important`,
-    },
-  },
-});
+const contrastTextSelector = [
+  `.${headerTitleLinkClass}`,
+  `.${getClassName<HeaderSubtitleStyles>("HeaderSubtitle", "subtitle")}`,
+  `.${getClassName<SearchBarStyles>("SearchBar", "searchIcon")}`,
+  ".ais-SearchBox-input",
+  ".ais-SearchBox-input::placeholder",
+  `.${getClassName<KarmaChangeNotifierStyles>("KarmaChangeNotifier", "starIcon")}`,
+  `.${getClassName<ColoredNumberStyles>("ColoredNumber", "gainedPoints")}`,
+  `.${getClassName<NotificationsMenuButtonStyles>("NotificationsMenuButton", "badge")}`,
+  `.${getClassName<NotificationsMenuButtonStyles>("NotificationsMenuButton", "buttonClosed")}`,
+  ".MessagesMenuButton-buttonClosed",
+  `.${getClassName<UsersMenuStyles>("UsersMenu", "arrowIcon")}`,
+  `.${getClassName<UsersMenuStyles>("UsersMenu", "userButtonContents")}`,
+  `.${getClassName<UsersAccountMenuStyles>("UsersAccountMenu", "userButton")}`,
+].map(selector => `& ${selector}`).join(", ");
 
 type HeaderHeightContextValue = {
   showFundraiserBanner: boolean;
@@ -141,23 +91,12 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     boxShadow: theme.palette.boxShadow.appBar,
     color: theme.palette.text.bannerAdOverlay,
 
-    ...(theme.dark
-      ? {
-        background: theme.palette.panelBackground.bannerAdTranslucent,
-        backdropFilter: 'blur(4px) brightness(1.1)',
-        "&$blackBackgroundAppBar": {
-          boxShadow: theme.palette.boxShadow.appBarDarkBackground,
-          background: theme.palette.panelBackground.appBarDarkBackground,
-        },
-      } : {
-        backgroundColor: theme.palette.header.background,
-        backdropFilter: 'blur(4px)',
-        "&$blackBackgroundAppBar": {
-          boxShadow: theme.palette.boxShadow.appBar,
-          background: theme.palette.header.background,
-        },
-      }
-    ),
+    background: theme.dark ? theme.palette.panelBackground.bannerAdTranslucent : theme.palette.header.background,
+    backdropFilter: theme.dark ? 'blur(4px) brightness(1.1)' : 'blur(4px)',
+    "&$blackBackgroundAppBar": {
+      boxShadow: theme.dark ? theme.palette.boxShadow.appBarDarkBackground : theme.palette.boxShadow.appBar,
+      background: theme.dark ? theme.palette.panelBackground.appBarDarkBackground : theme.palette.header.background,
+    },
     position: "static",
     width: "100%",
     display: "flex",
@@ -179,13 +118,27 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     minHeight: "var(--header-height)",
   },
   appBarDarkBackground: {
-    ...textColorOverrideStyles({
-      theme,
-      color: "var(--header-text-color)",
-      contrastColor: "var(--header-contrast-color)",
-    }),
     "--header-text-color": theme.palette.text.alwaysWhite,
     "--header-contrast-color": theme.palette.text.alwaysBlack,
+    color: "var(--header-text-color)",
+    boxShadow: 'none',
+    [contrastTextSelector]: {
+      color: "var(--header-text-color)",
+    },
+    [`& .${getClassName<EAButtonStyles>("EAButton", "variantContained")}`]: {
+      backgroundColor: "var(--header-text-color)",
+      color: "var(--header-contrast-color)",
+      "&:hover": {
+        backgroundColor: "color-mix(in oklab, var(--header-text-color) 90%, var(--header-contrast-color))",
+      },
+    },
+    [`& .${getClassName<EAButtonStyles>("EAButton", "greyContained")}`]: {
+      backgroundColor: "color-mix(in oklab, var(--header-text-color) 15%, var(--header-contrast-color))",
+      color: "var(--header-text-color)",
+      "&:hover": {
+        backgroundColor: `color-mix(in oklab, var(--header-text-color) 10%, ${theme.palette.background.transparent}) !important`,
+      },
+    },
   },
   blackBackgroundAppBar: {},
   root: {
@@ -219,10 +172,6 @@ export const styles = defineStyles("Header", (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     height: '19px',
-    
-    ...(theme.isAF && {
-      top: 0,
-    }),
   },
   menuButton: {
     marginLeft: -8,

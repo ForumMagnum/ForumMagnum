@@ -11,29 +11,25 @@ import { breakpoints } from "@/lib/breakpoints";
 
 export const LW_POST_TITLE_FONT_SIZE = "3.75rem";
 
-export const postPageTitleStyles = (theme: ThemeType) => ({
-  fontWeight: theme.typography.display3.fontWeight,
-  letterSpacing: theme.typography.display3.letterSpacing,
-  fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
-  fontFamily: theme.typography.headerStyle.fontFamily,
-  marginTop: 0,
-  marginLeft: 0,
-  marginBottom: 0,
-  color: theme.palette.text.primary,
-  textWrap: "balance",
-  [breakpoints.down('sm')]: {
-    fontSize: '3.5rem',
-  },
-  fontSize: LW_POST_TITLE_FONT_SIZE,
-  lineHeight: '1.1',
-  [breakpoints.down('xs')]: {
-    fontSize: '2.5rem',
-  },
-})
-
-const styles = defineStyles("PostsPageTitle", (theme: ThemeType) => ({
+export const postsPageTitleStyles = defineStyles("PostsPageTitle", (theme: ThemeType) => ({
   root: {
-    ...postPageTitleStyles(theme),
+    fontWeight: theme.typography.display3.fontWeight,
+    letterSpacing: theme.typography.display3.letterSpacing,
+    fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
+    fontFamily: theme.typography.headerStyle.fontFamily,
+    marginTop: 0,
+    marginLeft: 0,
+    marginBottom: 0,
+    color: theme.palette.text.primary,
+    textWrap: "balance",
+    [breakpoints.down('sm')]: {
+      fontSize: '3.5rem',
+    },
+    fontSize: LW_POST_TITLE_FONT_SIZE,
+    lineHeight: '1.1',
+    [breakpoints.down('xs')]: {
+      fontSize: '2.5rem',
+    },
   },
   draft: {
     color: theme.palette.text.dim4
@@ -67,7 +63,7 @@ const PostsPageTitle = ({post, className}: {
   post: PostsDetails|PostsList,
   className?: string
 }) => {
-  const classes = useStyles(styles);
+  const classes = useStyles(postsPageTitleStyles);
   const sourcePostRelations = ('sourcePostRelations' in post) ? post.sourcePostRelations : null;
   const parentPost = sourcePostRelations?.filter(rel => !!rel.sourcePost)?.[0]?.sourcePost;
   const showLinkIcon = post.url && isFriendlyUI();

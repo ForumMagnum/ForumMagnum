@@ -7,6 +7,7 @@ import ErrorBoundary from '../common/ErrorBoundary';
 import LocalOfferOutlinedIcon from '@/lib/vendor/@material-ui/icons/src/LocalOfferOutlined';
 import { SearchFilterPills, SearchWikitagPill, searchPickerFieldStyles } from './SearchFilterPills';
 import dynamic from 'next/dynamic';
+import classNames from 'classnames';
 
 const TagsSearchAutoComplete = dynamic(() => import('./TagsSearchAutoComplete'), { ssr: false });
 
@@ -14,7 +15,7 @@ const styles = defineStyles("SearchWikitagsBar", (theme: ThemeType) => ({
   root: {display: "flex", alignItems: "flex-start", gap: 8, minWidth: 0},
   picker: {flex: 1, display: "flex", flexDirection: "column", gap: 6, minWidth: 0},
   match: {flexDirection: "column", justifyContent: "space-around", alignSelf: "stretch", flexShrink: 0, "& > button": {flex: "none"}},
-  field: {...searchPickerFieldStyles(theme), display: "flex", alignItems: "flex-start", gap: 8},
+  field: {display: "flex", alignItems: "flex-start", gap: 8},
   fieldIcon: {width: 18, height: 18, marginTop: 11, flexShrink: 0, color: theme.palette.text.dim},
   autoComplete: {flex: 1, minWidth: 0},
 }));
@@ -31,6 +32,7 @@ const SearchWikitagsBar = ({tagIds, onChange, match, onMatchChange}: {
   onChange: (tagIds: string[]) => void,
 }) => {
   const classes = useStyles(styles);
+  const fieldClasses = useStyles(searchPickerFieldStyles);
   const add = (tagId: string) => {
     if (!tagIds.includes(tagId)) onChange([...tagIds, tagId]);
   };
@@ -41,7 +43,7 @@ const SearchWikitagsBar = ({tagIds, onChange, match, onMatchChange}: {
         {tagIds.map(tagId => <SearchWikitagPill key={tagId} tagId={tagId} onRemove={remove} />)}
       </SearchFilterPills>}
       {tagIds.length < maxSearchFilterIds && <ErrorBoundary>
-        <div className={classes.field}>
+        <div className={classNames(fieldClasses.field, classes.field)}>
           <LocalOfferOutlinedIcon aria-hidden="true" className={classes.fieldIcon} />
           <div className={classes.autoComplete}>
             <TagsSearchAutoComplete clickAction={add} placeholder="Filter by wikitags" hidePostCount facetFilters={{wikiOnly: false}} />

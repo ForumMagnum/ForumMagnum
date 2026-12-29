@@ -55,11 +55,9 @@ const styles = defineStyles("SpoilerBlock", (theme: ThemeType) => ({
   // An inline spoiler can wrap across lines, which an absolutely-positioned
   // overlay can't cover reliably, so it's hidden by recoloring instead.
   inlineHidden: {
-    "&&": {
-      ...hideSpoilers(theme),
-      "&::selection, & ::selection": {
-        backgroundColor: "transparent",
-      },
+    "&&": hideSpoilers(theme),
+    "&&::selection, && ::selection": {
+      backgroundColor: "transparent",
     },
   },
 }));

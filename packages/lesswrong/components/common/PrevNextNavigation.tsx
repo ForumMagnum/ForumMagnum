@@ -18,9 +18,7 @@ const styles = defineStyles("PrevNextNavigation", (theme: ThemeType) => ({
   },
   button: {
     color: `light-dark(${theme.palette.lwTertiary.main},${theme.palette.text.bannerAdOverlay})`,
-    ...(theme.isAF && {
-      fontWeight: 500,
-    }),
+    fontWeight: theme.isAF ? 500 : 400,
     background: "none",
     border: "none",
     padding: 0,

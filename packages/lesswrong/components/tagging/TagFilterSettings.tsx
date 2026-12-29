@@ -5,7 +5,7 @@ import { useCurrentUser } from '../common/withUser';
 import { usePersonalBlogpostInfo } from './usePersonalBlogpostInfo';
 import { userHasNewTagSubscriptions } from '../../lib/betas';
 import AddTagButton from "./AddTagButton";
-import FilterMode, { filteringStyles } from './FilterMode';
+import FilterMode from './FilterMode';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { type QueryRef } from '@apollo/client/react';
 import { type ResultOf } from '@graphql-typed-document-node/core';
@@ -22,11 +22,8 @@ const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
     marginBottom: 4,
   },
   addButton: {
-    backgroundColor: theme.palette.panelBackground.default,
-    ...(theme.dark && {
-      backgroundColor: theme.palette.tab.inactive.bannerAdBackground,
-      backdropFilter: theme.palette.filters.bannerAdBlurMedium,
-    }),
+    backgroundColor: theme.dark ? theme.palette.tab.inactive.bannerAdBackground : theme.palette.panelBackground.default,
+    backdropFilter: theme.palette.filters.bannerAdBlurMedium,
     paddingLeft: 10,
     paddingTop: 8,
     paddingBottom: 8,
@@ -39,9 +36,6 @@ const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
   },
   flexWrapEndGrow: {
     flexGrow: 9999999,
-  },
-  personalTooltip: {
-    ...filteringStyles(theme),
   },
   personalAndPlus: {
     gap: "4px",

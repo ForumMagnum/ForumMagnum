@@ -1,7 +1,6 @@
 import React, { useCallback } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { defineStyles, useStyles } from '../hooks/useStyles';
-import { sectionTitleStyle } from '../common/SectionTitle';
 import HideReadToggleIcon from './HideReadToggleIcon';
 import { UltraFeedSettingsType } from './ultraFeedSettingsTypes';
 import { useTracking } from '@/lib/analyticsEvents';
@@ -10,6 +9,7 @@ import TabButton from '../common/TabButton';
 import { useCurrentUser } from '../common/withUser';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { breakpoints } from '@/lib/breakpoints';
+import classNames from 'classnames';
 
 const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
   root: {
@@ -23,7 +23,6 @@ const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
     },
   },
   title: {
-    ...sectionTitleStyle(theme),
     whiteSpace: 'nowrap',
     flex: '1 1 0',
     minWidth: 0,
@@ -123,7 +122,7 @@ const UltraFeedHeader = ({
   return (
     <div className={classes.root}>
       {hideTitle && <div className={classes.leftSpacer} />}
-      {!hideTitle && <div className={classes.title}>
+      {!hideTitle && <div className={classNames("font-header text-[2.3rem]", classes.title)}>
         {titleHref ? <Link to={titleHref}>{title}</Link> : title}
         </div>}
       <div className={classes.tabsAndControls}>

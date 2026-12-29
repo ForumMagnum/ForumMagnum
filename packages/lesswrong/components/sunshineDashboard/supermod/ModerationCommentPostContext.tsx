@@ -10,7 +10,6 @@ import { ContentItemBody } from '@/components/contents/ContentItemBody';
 import PostsUserAndCoauthors from '@/components/posts/PostsUserAndCoauthors';
 import FormatDate from '@/components/common/FormatDate';
 import Loading from '@/components/vulcan-core/Loading';
-import { highlightSimplifiedStyles } from '@/components/posts/PostsPreviewTooltip/LWPostsPreviewTooltip';
 
 const styles = defineStyles('ModerationCommentPostContext', (theme: ThemeType) => ({
   root: {
@@ -52,7 +51,9 @@ const styles = defineStyles('ModerationCommentPostContext', (theme: ThemeType) =
     '&& h1, && h2, && h3': {
       fontSize: 15,
     },
-    ...highlightSimplifiedStyles,
+    '& img, & hr': {
+      display: 'none',
+    },
   },
   continueReading: {
     display: 'block',

@@ -17,7 +17,6 @@ import ContentStyles from '@/components/common/ContentStyles';
 import { ContentItemBody } from '@/components/contents/ContentItemBody';
 import LWTooltip from '@/components/common/LWTooltip';
 import { getPostPreviewWidth } from '@/components/posts/PostsPreviewTooltip/helpers';
-import { highlightSimplifiedStyles } from '@/components/posts/PostsPreviewTooltip/LWPostsPreviewTooltip';
 import ReactionIcon from '@/components/votes/ReactionIcon';
 import { Card } from '@/components/widgets/Paper';
 import UsersName from '../UsersName';
@@ -109,14 +108,18 @@ export const styles = defineStyles("KarmaChangesDisplay", (theme: ThemeType) => 
     '& li': {
       fontSize: "1.1rem",
     },
-    ...highlightSimplifiedStyles,
+    '& img, & hr': {
+      display: 'none',
+    },
   },
   tooltipCommentBody: {
     marginTop: 12,
     marginBottom: 12,
     marginRight: 4,
     wordBreak: 'break-word',
-    ...highlightSimplifiedStyles,
+    '& img, & hr': {
+      display: 'none',
+    },
   },
   tooltipReacts: {
     padding: 12,

@@ -28,9 +28,6 @@ const styles = defineStyles("SpotlightStartOrContinueReading", (theme: ThemeType
       color: theme.palette.primary.main
     }
   },
-  postProgressBox: {
-    ...postProgressBoxStyles(theme)
-  },
   read: {
     backgroundColor: theme.palette.primary.main,
     border: theme.palette.primary.dark,
@@ -112,6 +109,7 @@ const SpotlightStartOrContinueReadingCheckboxes = ({spotlight, posts}: {
   posts: PostsList[]
 }) => {
   const classes = useStyles(styles);
+  const progressBoxClasses = useStyles(postProgressBoxStyles);
   const { postsRead: clientPostsRead } = useItemsRead();
   const firstPostSequenceId = spotlight.documentId;
   
@@ -123,7 +121,7 @@ const SpotlightStartOrContinueReadingCheckboxes = ({spotlight, posts}: {
       inlineBlock
     >
       <Link to={postGetPageUrl(post, firstPostSequenceId)}>
-        <div className={classNames(classes.postProgressBox, {[classes.read]: post.isRead || clientPostsRead[post._id]})} />
+        <div className={classNames(progressBoxClasses.box, {[classes.read]: post.isRead || clientPostsRead[post._id]})} />
       </Link>
     </PostsTooltip>
    )}

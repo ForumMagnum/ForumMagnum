@@ -11,8 +11,8 @@ const styles = defineStyles('FormComponentFriendlyTextInput', (theme: ThemeType)
   label: {
     fontSize: 12,
   },
+  input: friendlyInputStyles(theme),
   textField: {
-    ...friendlyInputStyles(theme),
     [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
       padding: 0,
       fontSize: 14,
@@ -60,7 +60,7 @@ export const FormComponentFriendlyTextInput = ({
         onChange={(event) => updateCurrentValue(event.target.value)}
         multiline={multiline}
         rows={rows}
-        className={classes.textField}
+        className={classNames(classes.input, classes.textField)}
         disabled={disabled}
         InputProps={{
           disableUnderline: true,

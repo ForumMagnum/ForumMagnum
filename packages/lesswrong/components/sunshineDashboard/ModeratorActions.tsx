@@ -99,10 +99,7 @@ const styles = defineStyles('ModeratorActions', (theme: ThemeType) => ({
     paddingBottom: 4,
     marginTop: 8,
     marginBottom: 8,
-    ...hideScrollBars,
-    '& *': {
-      ...hideScrollBars
-    }
+    '&, & *': hideScrollBars,
   },
 }));
 

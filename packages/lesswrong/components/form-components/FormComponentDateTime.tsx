@@ -270,9 +270,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
         fontSize: 20,
         width: 0,
       
-        "&::before": {
-          ...navigationChevron,
-        },
+        "&::before": navigationChevron,
       
         "&--next": {
           left: -2,
@@ -624,12 +622,12 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
           }
         },
       
-        "&--down-arrow": {
-          ...navigationChevron,
+        "&--down-arrow": navigationChevron,
+        "& [class*='read-view--down-arrow']": {
           transform: "rotate(135deg)",
           right: "-16px",
           top: 0,
-        }
+        },
       },
       
       "& .react-datepicker__year-dropdown, & .react-datepicker__month-dropdown, & .react-datepicker__month-year-dropdown": {

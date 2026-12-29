@@ -43,16 +43,7 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
       backgroundColor: 'transparent'
     },
     color: theme.palette.grey[800],
-    ...(theme.forumType === "LessWrong"
-      ? {
-        paddingTop: 7,
-        paddingBottom: 8,
-        paddingLeft: 16,
-        paddingRight: 16,
-      } : {
-        padding: "10px 16px",
-      }
-    ),
+    padding: theme.isLW ? "7px 16px 8px" : "10px 16px",
     display: "flex",
     alignItems: "center",
     justifyContent: "flex-start",
@@ -108,10 +99,7 @@ const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
 },
   },
   navText: {
-    color: "inherit",
-    ...(theme.dark && {
-      color: theme.palette.text.bannerAdOverlay,
-    }),
+    color: theme.dark ? theme.palette.text.bannerAdOverlay : "inherit",
     textTransform: "none !important",
   },
   iconOnlyNavText: {

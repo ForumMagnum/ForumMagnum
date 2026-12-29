@@ -162,10 +162,9 @@ const styles = defineStyles('WatercolorCourtEntrances', theme => ({
     maskSize: '100% 100%, var(--edge-width) 100%, 100% var(--paint-height)',
     maskPosition: 'center, var(--edge-x) center, center var(--paint-position)', maskComposite: 'intersect', maskRepeat: 'no-repeat',
     opacity: .54, filter: 'saturate(1.22)', transition: 'opacity 480ms ease-in-out',
-    ...Object.fromEntries([...towerWashes, ...foundationWashes].flatMap(({run}) => [':hover', ':focus-visible'].map(state => [
-      `[data-court-panel]:has([data-stair-entrance="${run}"] a${state}) &[data-stair-wash="${run}"]`,
-      { opacity: 1 },
-    ]))),
+    [[...towerWashes, ...foundationWashes].flatMap(({run}) => [':hover', ':focus-visible'].map(state =>
+      `[data-court-panel]:has([data-stair-entrance="${run}"] a${state}) &[data-stair-wash="${run}"]`
+    )).join(', ')]: { opacity: 1 },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
   table: {

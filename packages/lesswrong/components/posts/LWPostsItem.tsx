@@ -18,7 +18,7 @@ import PostsItemTagRelevance from "../tagging/PostsItemTagRelevance";
 import EventVicinity from "../localGroups/EventVicinity";
 import PostsItemComments from "./PostsItemComments";
 import KarmaDisplay from "../common/KarmaDisplay";
-import PostsTitle, { undimReadTitleOnHover } from "./PostsTitle";
+import PostsTitle, { undimReadTitleOnHoverClass } from "./PostsTitle";
 import PostsUserAndCoauthors from "./PostsUserAndCoauthors";
 import LWTooltip from "../common/LWTooltip";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
@@ -48,17 +48,6 @@ import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
 
 export const KARMA_WIDTH = 32;
-
-export const postsItemBackgroundStyles = (theme: ThemeType) => ({
-  background: theme.palette.panelBackground.default,
-  ...(theme.dark && {
-    background: theme.palette.panelBackground.bannerAdTranslucent,
-    backdropFilter: theme.palette.filters.bannerAdBlur,
-    ...isIfAnyoneBuildsItFrontPage({
-      background: theme.palette.panelBackground.bannerAdTranslucentDeep,
-    })
-  })
-});
 
 export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   row: {
@@ -96,7 +85,11 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
   },
   background: {
     width: "100%",
-    ...postsItemBackgroundStyles(theme),
+    background: theme.palette.panelBackground.bannerAdTranslucent,
+    backdropFilter: theme.palette.filters.bannerAdBlur,
+    ...isIfAnyoneBuildsItFrontPage({
+      background: theme.palette.panelBackground.bannerAdTranslucentDeep,
+    }),
   },
   checkboxWidth: {
     width: "calc(100% - 24px)"
@@ -121,7 +114,6 @@ export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
     alignItems: "center",
     flexWrap: "nowrap",
     cursor: "pointer",
-    ...undimReadTitleOnHover(theme),
     [breakpoints.down('xs')]: {
       flexWrap: "wrap",
       paddingTop: 8,
@@ -532,6 +524,7 @@ const LWPostsItem = (props: PostsItemConfig) => {
                 post={post}
                 placement={postsItemTooltipPlacements.post}
                 className={classNames(
+                  undimReadTitleOnHoverClass,
                   classes.postsItem,
                   classes.withGrayHover, {
                     [classes.dense]: dense,

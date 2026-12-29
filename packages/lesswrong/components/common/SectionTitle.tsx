@@ -7,12 +7,6 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
-export const sectionTitleStyle = (theme: ThemeType) => ({
-  margin: 0,
-  fontFamily: theme.typography.headerStyle.fontFamily,
-  fontSize: "2.3rem",
-});
-
 const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
   root: {
     display: "flex",
@@ -27,7 +21,11 @@ const styles = defineStyles('SectionTitle', (theme: ThemeType) => ({
   noBottomPadding: {
     paddingBottom: 0
   },
-  title: sectionTitleStyle(theme),
+  title: {
+    margin: 0,
+    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontSize: "2.3rem",
+  },
   children: {
     [breakpoints.down('sm')]: {
       marginRight: 8,

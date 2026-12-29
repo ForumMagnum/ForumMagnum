@@ -14,8 +14,6 @@ import Loading from '@/components/vulcan-core/Loading';
 import ErrorMessage from '../common/ErrorMessage';
 import { breakpoints } from '@/lib/breakpoints';
 
-const gridTemplateColumns = { gridTemplateColumns: '45px minmax(200px, 1fr)' };
-
 const styles = defineStyles('PredictedTopPostsList', (theme: ThemeType) => ({
   root: {
     maxWidth: 765,
@@ -39,7 +37,7 @@ const styles = defineStyles('PredictedTopPostsList', (theme: ThemeType) => ({
       paddingRight: 0,
       paddingLeft: 0,
     },
-    ...gridTemplateColumns,
+    gridTemplateColumns: '45px minmax(200px, 1fr)',
   },
   intro: {
     [breakpoints.up('md')]: {

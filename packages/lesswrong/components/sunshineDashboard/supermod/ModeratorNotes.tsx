@@ -3,7 +3,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
-import { hideScrollBars } from '@/themes/styleUtils';
 import { parseModeratorNotes } from './parseModeratorNotes';
 import { blurEditorOnEscape } from '@/components/editor/focusLexicalEditor';
 import { useCurrentTime } from '@/lib/utils/TimeProvider';
@@ -31,7 +30,11 @@ const styles = defineStyles('ModeratorNotes', (theme: ThemeType) => ({
     backgroundColor: theme.palette.background.paper,
     '& textarea:not([aria-hidden])': {
       maxHeight: 150,
-      ...hideScrollBars,
+      scrollbarWidth: 'none',
+      '-ms-overflow-style': 'none',
+      '&::-webkit-scrollbar': {
+        display: 'none',
+      },
     },
   },
   submitButton: {

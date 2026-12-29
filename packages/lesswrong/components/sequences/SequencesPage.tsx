@@ -6,7 +6,6 @@ import isEmpty from 'lodash/isEmpty';
 import omit from 'lodash/omit';
 import { userCanDo, userOwns } from '../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
-import { sectionFooterLeftStyles } from '../users/UsersProfile'
 import {AnalyticsContext} from "../../lib/analyticsEvents";
 import { defaultSequenceBannerIdSetting, nofollowKarmaThreshold } from '@/lib/instanceSettings';
 import { isFriendlyUI } from '../../themes/forumTheme';
@@ -30,7 +29,7 @@ import SingleColumnSection from "../common/SingleColumnSection";
 import SectionSubtitle from "../common/SectionSubtitle";
 import ChaptersList from "./ChaptersList";
 import FormatDate from "../common/FormatDate";
-import SectionFooter from "../common/SectionFooter";
+import SectionFooter, { separatorBulletStyles } from "../common/SectionFooter";
 import UsersName from "../users/UsersName";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import { Typography } from "../common/Typography";
@@ -60,15 +59,6 @@ const SequencesEditQuery = gql(`
     }
   }
 `);
-
-export const sequencesImageScrim = (theme: ThemeType) => ({
-  position: 'absolute',
-  bottom: 0,
-  height: 150,
-  width: '100%',
-  zIndex: theme.zIndexes.sequencesImageScrim,
-  background: theme.palette.panelBackground.sequenceImageGradient,
-})
 
 const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
   root: {
@@ -132,9 +122,6 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     height: 380,
     backgroundColor: theme.palette.panelBackground.sequencesBanner,
   },
-  meta: {
-    ...sectionFooterLeftStyles
-  },
   metaItem: {
     marginRight: 8
   },
@@ -162,7 +149,12 @@ const styles = defineStyles('SequencesPage', (theme: ThemeType) => ({
     marginTop: 12,
   },
   imageScrim: {
-    ...sequencesImageScrim(theme)
+    position: 'absolute',
+    bottom: 0,
+    height: 150,
+    width: '100%',
+    zIndex: theme.zIndexes.sequencesImageScrim,
+    background: theme.palette.panelBackground.sequenceImageGradient,
   },
   editToggle: {
     cursor: "pointer",
@@ -199,6 +191,7 @@ const SequencesPage = ({documentId}: {
 }) => {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
+  const separatorBulletClasses = useStyles(separatorBulletStyles);
   const currentUser = useCurrentUser();
   const editParam = useSubscribedLocation(({ query }) => query.edit);
   const location = useLocation();
@@ -288,7 +281,7 @@ const SequencesPage = ({documentId}: {
                 </Typography>
               </div>
               <SectionFooter>
-                <div className={classNames("type-body2", classes.meta)}>
+                <div className={classNames("type-body2", separatorBulletClasses.leftContent)}>
                   <span className={classes.metaItem}><FormatDate date={document.createdAt} format="MMM DD, YYYY"/></span>
                   {document.user && <span className={classes.metaItem}> by <UsersName user={document.user} /></span>}
                 </div>

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { defineStyles, useStyles } from "../hooks/useStyles";
-import { primaryEditorButtonStyles, secondaryEditorButtonStyles } from "./editorButtonStyles";
+import { sequenceEditorButtonStyles } from "./editorButtonStyles";
 import ForumIcon from "../common/ForumIcon";
 import { useSequenceEditor } from "./SequenceEditorContext";
 import type { SaveStatus } from "./useSequentialSaveQueue";
@@ -8,6 +8,7 @@ import SequenceSettingsDialog from "./SequenceSettingsDialog";
 import SequenceDeleteDialog from "./SequenceDeleteDialog";
 import { useDoneEditing } from "./SequenceEditHeader";
 import { breakpoints } from "@/lib/breakpoints";
+import classNames from 'classnames';
 
 const styles = defineStyles("SequenceEditBottomBar", (theme: ThemeType) => ({
   root: {
@@ -72,8 +73,6 @@ const styles = defineStyles("SequenceEditBottomBar", (theme: ThemeType) => ({
     width: 18,
     height: 18,
   },
-  secondaryButton: secondaryEditorButtonStyles(theme),
-  primaryButton: primaryEditorButtonStyles(theme),
 }));
 
 const statusLabels: Record<SaveStatus, string> = {
@@ -95,6 +94,7 @@ const statusLabels: Record<SaveStatus, string> = {
  */
 const SequenceEditBottomBar = ({ onDone }: { onDone: () => void }) => {
   const classes = useStyles(styles);
+  const buttonClasses = useStyles(sequenceEditorButtonStyles);
   const { sequence, saveStatus, saveSequenceNow, descriptionDraftRef } = useSequenceEditor();
   const { requestLeave, confirmDialog } = useDoneEditing(onDone);
   const [isChangingStatus, setIsChangingStatus] = useState(false);
@@ -125,7 +125,7 @@ const SequenceEditBottomBar = ({ onDone }: { onDone: () => void }) => {
     {deleteOpen && <SequenceDeleteDialog onClose={() => setDeleteOpen(false)} />}
     {confirmDialog}
     <div className={classes.leftGroup}>
-      <button className={classes.secondaryButton} onClick={() => void requestLeave()}>
+      <button className={classNames(buttonClasses.button, buttonClasses.secondary)} onClick={() => void requestLeave()}>
         Done editing
       </button>
       <span className={classes.status}>
@@ -137,10 +137,10 @@ const SequenceEditBottomBar = ({ onDone }: { onDone: () => void }) => {
         <ForumIcon icon="Settings" className={classes.settingsIcon} />
       </button>
       {sequence.draft
-        ? <button className={classes.primaryButton} disabled={isChangingStatus} onClick={() => setDraft(false)}>
+        ? <button className={classNames(buttonClasses.button, buttonClasses.primary)} disabled={isChangingStatus} onClick={() => setDraft(false)}>
             {isChangingStatus ? "Publishing…" : "Publish"}
           </button>
-        : <button className={classes.secondaryButton} disabled={isChangingStatus} onClick={() => setDraft(true)}>
+        : <button className={classNames(buttonClasses.button, buttonClasses.secondary)} disabled={isChangingStatus} onClick={() => setDraft(true)}>
             {isChangingStatus ? "Saving…" : "Move to Drafts"}
           </button>
       }

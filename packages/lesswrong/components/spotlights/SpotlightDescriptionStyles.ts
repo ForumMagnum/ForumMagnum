@@ -1,5 +1,7 @@
+import { defineStyles } from '@/components/hooks/defineStyles';
+
 // Differences from the content styles that the description is otherwise shown with
-export const descriptionStyles = (theme: ThemeType) => ({
+export const spotlightDescriptionRules = (theme: ThemeType) => ({
   fontWeight: theme.typography.body2.fontWeight,
   fontSize: theme.typography.body2.fontSize,
   fontFamily: theme.typography.body2.fontFamily,
@@ -19,3 +21,7 @@ export const descriptionStyles = (theme: ThemeType) => ({
     },
   },
 });
+
+export const spotlightDescriptionStyles = defineStyles("SpotlightDescription", (theme: ThemeType) => ({
+  description: spotlightDescriptionRules(theme),
+}), { stylePriority: -1 });

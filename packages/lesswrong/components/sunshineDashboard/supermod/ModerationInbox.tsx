@@ -161,13 +161,8 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     position: 'fixed',
     // Portaled template previews can extend past the viewport. Keep the page
     // scrollable without showing an extra scrollbar alongside the sidebar.
-    'html:has(&)': {
-      ...hideScrollBars,
-    },
     // Includes portaled popovers, which render outside the inbox root
-    'html:has(&) *': {
-      ...hideScrollBars,
-    },
+    'html:has(&), html:has(&) *': hideScrollBars,
   },
   fullscreen: {
     left: 0,

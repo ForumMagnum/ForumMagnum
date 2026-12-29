@@ -15,7 +15,7 @@ import { useCurrentUser } from '../common/withUser';
 import { EditTagForm } from './EditTagPage';
 import { getTagStructuredData } from "./TagPageRouter";
 import DeferRender from "../common/DeferRender";
-import { tagPageHeaderStyles, tagPostTerms } from "./TagPageUtils";
+import { tagPostTerms } from "./TagPageUtils";
 import { useStyles, defineStyles } from "../hooks/useStyles";
 import { MAX_COLUMN_WIDTH } from '../posts/PostsPage/constants';
 import { TagLens, useTagLenses } from "@/lib/arbital/useTagLenses";
@@ -270,7 +270,6 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
     display: 'none',
   },
   contributorRatio: {},
-  ...tagPageHeaderStyles(theme),
   revisionNotice: {
     display: 'flex',
     alignItems: 'center',

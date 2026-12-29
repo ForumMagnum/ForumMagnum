@@ -34,25 +34,14 @@ const ReviewPostForAlignmentMutation = gql(`
   }
 `);
 
-export const afSubmissionHeader = (theme: ThemeType) => ({
-  marginBottom: 24,
-  display: "flex",
-  flex: "flex-start",
-  alignContent: "center",
-  justifyContent: "space-between"
-})
-
-export const afSubmissionHeaderText = (theme: ThemeType) => ({
-  fontStyle: 'italic',
-})
-
 const styles = defineStyles('AFSuggestPostsItem', (theme: ThemeType) => ({
   afSubmissionHeader: {
-    ...afSubmissionHeader(theme)
+    marginBottom: 24,
+    display: "flex",
+    flex: "flex-start",
+    alignContent: "center",
+    justifyContent: "space-between",
   },
-  afSubmissionHeaderText: {
-    ...afSubmissionHeaderText(theme)
-  }
 }))
 
 
@@ -88,7 +77,7 @@ const AFSuggestPostsItem = ({post}: {
       <SunshineListItem hover={hover}>
         <SidebarHoverOver hover={hover} anchorEl={anchorEl} >
           { userHasSelfSuggested && <ContentStyles contentType="comment" className={classes.afSubmissionHeader}>
-            <ContentStyles contentType="comment" className={classes.afSubmissionHeaderText}>
+            <ContentStyles contentType="comment" className="italic">
               AF Submission
             </ContentStyles>
             <SunshineSendMessageWithDefaults user={post.user}/>

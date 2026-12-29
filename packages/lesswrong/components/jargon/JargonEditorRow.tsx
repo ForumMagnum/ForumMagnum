@@ -23,26 +23,28 @@ const JargonTermsUpdateMutation = gql(`
   }
 `);
 
-export const formStyles = {
-  '& .form-section-default > div': {
-    display: "flex",
-    flexWrap: "wrap",
+export const jargonFormStyles = defineStyles("JargonForm", () => ({
+  form: {
+    '& .form-section-default > div': {
+      display: "flex",
+      flexWrap: "wrap",
+    },
+    [`& .${getClassName<CommentContentStylesDefinition>("ContentStylesComment", "commentBody")}`]: {
+      fontSize: '1.1rem',
+    },
+    '& .form-component-EditorFormComponent': {
+      marginBottom: 0,
+      marginTop: 0,
+      width: '100%',
+    },
+    [`& .form-component-default, & .${getClassName<MuiTextFieldStyles>("MuiTextField", "textField")}`]: {
+      marginBottom: 0,
+      marginTop: 0,
+      width: 150,
+      marginRight: 20
+    },
   },
-  [`& .${getClassName<CommentContentStylesDefinition>("ContentStylesComment", "commentBody")}`]: {
-    fontSize: '1.1rem',
-  },
-  '& .form-component-EditorFormComponent': {
-    marginBottom: 0,
-    marginTop: 0,
-    width: '100%',
-  },
-  [`& .form-component-default, & .${getClassName<MuiTextFieldStyles>("MuiTextField", "textField")}`]: {
-    marginBottom: 0,
-    marginTop: 0,
-    width: 150,
-    marginRight: 20
-  },
-}
+}), { stylePriority: -1 });
 
 const styles = defineStyles("JargonEditorRow", (theme: ThemeType) => ({
   root: {
@@ -129,7 +131,6 @@ const styles = defineStyles("JargonEditorRow", (theme: ThemeType) => ({
     }
   },
   formStyles: { 
-    ...formStyles,
     marginBottom: 12,
     marginTop: 12,
     width: '100%',
@@ -176,6 +177,7 @@ export const JargonEditorRow = ({jargonTerm, instancesOfJargonCount, setShowMore
 }) => {
   const classes = useStyles(styles);
   const commentClasses = useStyles(commentContentStyles);
+  const jargonFormClasses = useStyles(jargonFormStyles);
   const [edit, setEdit] = useState(false);
 
   const [updateJargonTerm] = useMutation(JargonTermsUpdateMutation);
@@ -235,7 +237,7 @@ export const JargonEditorRow = ({jargonTerm, instancesOfJargonCount, setShowMore
       <div onClick={handleActiveChange}>
         <Checkbox checked={jargonTerm.approved} className={classes.checkbox} />
       </div>
-      {edit ? <div className={classes.formStyles}>
+      {edit ? <div className={classNames(jargonFormClasses.form, classes.formStyles)}>
           <JargonTermForm
             initialData={jargonTerm}
             postId={jargonTerm.postId}

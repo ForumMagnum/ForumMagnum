@@ -3,7 +3,6 @@ import classNames from 'classnames';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useStyles, defineStyles } from '@/components/hooks/useStyles';
 import { HashLink } from '@/components/common/HashLink';
-import { hideScrollBars } from '@/themes/styleUtils';
 import UsersName from "../../../users/UsersName";
 import CommentBody from "../../../comments/CommentsItem/CommentBody";
 import SmallSideVote from "../../../votes/SmallSideVote";
@@ -50,7 +49,11 @@ const styles = defineStyles("ReviewPillContainer", (theme: ThemeType) => ({
     marginLeft: 'auto',
     marginRight: 'auto',
     overflowY: 'scroll',
-    ...hideScrollBars,
+    scrollbarWidth: 'none',
+    '-ms-overflow-style': 'none',
+    '&::-webkit-scrollbar': {
+      display: 'none',
+    },
     maxHeight: '100%'
   },
   reviewMeta: {

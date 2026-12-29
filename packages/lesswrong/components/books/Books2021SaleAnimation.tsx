@@ -7,7 +7,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 import ContentStyles from '../common/ContentStyles';
 
-const collapsedStyles = (theme: ThemeType) => ({
+const collapsedStyles = () => ({
   '& .book-container': {
     left: 'calc(var(--book-animation-left-offset, -100px) + var(--collapsed-position) - 90px)',
   },
@@ -57,9 +57,7 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
   
   },
   success: {
-    '& .parent-container': {
-      ...collapsedStyles(theme)
-    }
+    '& .parent-container': collapsedStyles()
   },
   root: {
     [breakpoints.down('md')]: {
@@ -132,9 +130,7 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
     '& .book:hover': {
       opacity: 1
     },
-    '& .parent-container:not(:hover)': {
-      ...collapsedStyles(theme)
-    },
+    '& .parent-container:not(:hover)': collapsedStyles(),
     '& .book > .cover': {
       position: 'absolute',
       background: 'white',

@@ -17,21 +17,20 @@ const GET_BOOK_WORD_COUNT = gql(`
   }
 `);
 
-export const postProgressBoxStyles = (theme: ThemeType) => ({
-  border: theme.palette.border.normal,
-  borderRadius: 2,
-  width: 12,
-  height: 12,
-  marginRight: 1,
-  marginTop: 2,
-})
+export const postProgressBoxStyles = defineStyles('PostProgressBox', (theme: ThemeType) => ({
+  box: {
+    border: theme.palette.border.normal,
+    borderRadius: 2,
+    width: 12,
+    height: 12,
+    marginRight: 1,
+    marginTop: 2,
+  },
+}), { stylePriority: -3 });
 
 const styles = defineStyles('BooksProgressBar', (theme: ThemeType) => ({
   root: {
     marginBottom: 16
-  },
-  postProgressBox: {
-    ...postProgressBoxStyles(theme)
   },
   read: {
     backgroundColor: theme.palette.primary.light,
@@ -62,6 +61,7 @@ const BooksProgressBar = ({book}: {
   book: BookPageFragment,
 }) => {
   const classes = useStyles(styles);
+  const progressBoxClasses = useStyles(postProgressBoxStyles);
   const { postsRead: clientPostsRead } = useItemsRead();
 
   const preloadedBookPosts = book.sequences.flatMap(sequence => sequence.chapters.flatMap(chapter => chapter.posts));
@@ -98,7 +98,7 @@ const BooksProgressBar = ({book}: {
           key={post._id}
         >
           <Link to={postGetPageUrl(post)}>
-            <div className={classNames(classes.postProgressBox, {[classes.read]: post.isRead || clientPostsRead[post._id]})} />
+            <div className={classNames(progressBoxClasses.box, {[classes.read]: post.isRead || clientPostsRead[post._id]})} />
           </Link>
         </PostsTooltip>
       ))}

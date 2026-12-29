@@ -3,7 +3,6 @@ import React from 'react';
 import { forumTitleSetting } from '../../lib/instanceSettings';
 import { getReviewNameInSitu, REVIEW_YEAR } from '../../lib/reviewUtils';
 import { getPostPreviewWidth } from '../posts/PostsPreviewTooltip/helpers';
-import { notificationLoadingStyles } from '../posts/PostsPreviewTooltip/PostsPreviewLoading';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
@@ -30,7 +29,9 @@ const styles = defineStyles("PostNominatedNotification", (theme: ThemeType) => (
     width: getPostPreviewWidth(),
   },
   loading: {
-    ...notificationLoadingStyles(theme)
+    width: getPostPreviewWidth(),
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   reviewButton: {
     padding: 8,

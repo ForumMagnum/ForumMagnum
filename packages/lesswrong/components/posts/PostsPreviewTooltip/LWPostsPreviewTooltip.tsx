@@ -45,46 +45,6 @@ const HighlightWithHashQuery = gql(`
   }
 `);
 
-export const highlightSimplifiedStyles = {
-  '& img': {
-    display:"none"
-  },
-  '& hr': {
-    display: "none"
-  }
-}
-
-const highlightStyles = (theme: ThemeType) => ({
-  marginTop: 20,
-  marginBottom: 12,
-  marginRight: 4,
-  wordBreak: 'break-word',
-  fontSize: "1.1rem",
-  '& h1': {
-    fontSize: "1.2rem"
-  },
-  '& h2': {
-    fontSize: "1.2rem"
-  },
-  '& h3': {
-    fontSize: "1.1rem"
-  },
-  '& li': {
-    fontSize: "1.1rem"
-  },
-  '& .dialogue-message-header': {
-    position: 'relative !important',
-  },
-  ...highlightSimplifiedStyles
-})
-
-const tooltipInfoStyles = (theme: ThemeType) => ({
-  marginLeft: 2,
-  fontStyle: "italic",
-  fontSize: "1.1rem",
-  color: theme.palette.grey[600],
-})
-
 const indicatorHighlightColor = "light-dark(rgba(0,0,0,.1),rgba(255,255,255,.2))";
 
 const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
@@ -126,8 +86,13 @@ const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
   title: {
     marginBottom: -6,
   },
+  infoText: {
+    marginLeft: 2,
+    fontStyle: "italic",
+    fontSize: "1.1rem",
+    color: theme.palette.grey[600],
+  },
   tooltipInfo: {
-    ...tooltipInfoStyles(theme),
     display: "flex",
     alignItems: "center",
     // Allow the username child to shrink below its intrinsic width so the
@@ -145,11 +110,32 @@ const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
     whiteSpace: "nowrap",
   },
   eventInfo: {
-    ...tooltipInfoStyles(theme),
     marginTop: 4,
   },
   highlight: {
-    ...highlightStyles(theme)
+    marginTop: 20,
+    marginBottom: 12,
+    marginRight: 4,
+    wordBreak: 'break-word',
+    fontSize: "1.1rem",
+    '& h1': {
+      fontSize: "1.2rem"
+    },
+    '& h2': {
+      fontSize: "1.2rem"
+    },
+    '& h3': {
+      fontSize: "1.1rem"
+    },
+    '& li': {
+      fontSize: "1.1rem"
+    },
+    '& .dialogue-message-header': {
+      position: 'relative !important',
+    },
+    '& img, & hr': {
+      display: 'none',
+    },
   },
   comment: {
     marginTop: 8,
@@ -266,7 +252,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
             <div className={classes.title}>
               <PostsTitle post={post} wrap showIcons={false} />
             </div>
-            <ContentStyles contentType="comment" className={classes.tooltipInfo}>
+            <ContentStyles contentType="comment" className={classNames(classes.infoText, classes.tooltipInfo)}>
               { postsList && <span>
                 {eventInfo}
                 <PostIndicatorLabels post={post} trailingSeparator={!!postTags?.length} />
@@ -284,7 +270,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
                 </div>
               </>}
             </ContentStyles>
-            {!postsList && eventInfo && <ContentStyles contentType="comment" className={classes.eventInfo}>
+            {!postsList && eventInfo && <ContentStyles contentType="comment" className={classNames(classes.infoText, classes.eventInfo)}>
               {eventInfo}
             </ContentStyles>}
           </div>

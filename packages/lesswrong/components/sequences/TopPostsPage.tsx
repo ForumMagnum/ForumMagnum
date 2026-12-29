@@ -75,8 +75,6 @@ interface GetSplashArtUrlArgs {
   dpr: Dpr;
 }
 
-const MAX_GRID_SIZE = 6;
-
 const DEFAULT_SPLASH_ART_COORDINATES: CoordinateInfo = {
   leftHeightPct: .2, leftWidthPct: .2, leftXPct: .2, leftYPct: .2, leftFlipped: false,
   middleHeightPct: .2, middleWidthPct: .2, middleXPct: .2, middleYPct: .2, middleFlipped: false,
@@ -92,22 +90,6 @@ const BOOK_OFFSETS_TO_COORDINATE_POSITIONS: Partial<Record<number, CoordinatePos
 export const COORDINATE_POSITIONS_TO_BOOK_OFFSETS: Record<CoordinatePosition, number> = Object.fromEntries(
   Object.entries(BOOK_OFFSETS_TO_COORDINATE_POSITIONS).map(([offset, position]) => [position, offset])
 );
-
-function gridPositionToClassName(gridPosition: number) {
-  return `gridPosition${gridPosition}` as const;
-}
-
-function gridPositionToClassesEntry(gridPosition: number) {
-  return [gridPositionToClassName(gridPosition), {
-    left: `calc(-${(gridPosition % 3) * 3} * 120px)`,
-    [breakpoints.down(1200)]: {
-      left: `calc(-${(gridPosition % 2) * 3} * 120px)`,
-    },
-    [breakpoints.down(800)]: {
-      left: 0
-    }
-  }] as const;
-};
 
 const IMAGE_GRID_HEADER_WIDTH = 40;
 
@@ -262,6 +244,13 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     display: "grid",
     position: "absolute",
     top: 0,
+    left: 'calc(var(--book-offset-in-row-of-3) * -360px)',
+    [breakpoints.down(1200)]: {
+      left: 'calc(var(--book-offset-in-row-of-2) * -360px)',
+    },
+    [breakpoints.down(800)]: {
+      left: 0,
+    },
     overflow: "hidden",
     gridAutoFlow: 'row',
     transition: 'left 0.5s ease-in-out',
@@ -274,8 +263,6 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     //   opacity: 0,
     // },
   },
-  // If we want to display a grid with more than 6 items, increase this number
-  ...Object.fromEntries(Array.from({ length: MAX_GRID_SIZE }, (_, i) => gridPositionToClassesEntry(i))),
   imageGridBackgroundContainer: {
     position: "absolute",
     top: 0,
@@ -1181,7 +1168,10 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
 
   const postGridHeight = getCurrentPostGridHeight(isShowingAll, isExpanded, postGridRows, viewportHeight, horizontalBookGridCount);
   const gridContainerHeight = horizontalBookGridCount === 1 ? postGridHeight - 40 : postGridHeight;
-  const gridPositionClass = gridPositionToClassName(gridPosition) as ClassNameIn<typeof styles>;
+  const gridOffsetVariables = {
+    "--book-offset-in-row-of-3": getLeftOffset(gridPosition, 3),
+    "--book-offset-in-row-of-2": getLeftOffset(gridPosition, 2),
+  };
 
   const postGridContents = <PostGridContents
     postsInGrid={postsInGrid}
@@ -1206,7 +1196,6 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
     [classes.gridMobileCollapsed]: !isExpanded || isCollapsed,
   });
 
-  const gridClassName = classNames(classes.imageGrid, classes[gridPositionClass]);
   const croppedUrl = getCroppedUrl(img, coords ?? DEFAULT_SPLASH_ART_COORDINATES, leftBookOffset, dpr);
 
   // We have this useEffect checking the `complete` property, along with an `onLoad` on the `img` itself
@@ -1231,7 +1220,7 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
       <h2 className={classNames("font-header", classes.imageGridHeaderTitle)}>{header}</h2>
     </div>
     <div className={classes.imageGridContainer} style={{ height: gridContainerHeight }}>
-      <div className={gridClassName} style={gridTemplateDimensions}>
+      <div className={classes.imageGrid} style={{ ...gridTemplateDimensions, ...gridOffsetVariables }}>
         <div className={classNames(classes.imageGridBackgroundContainer, classes.imageGridBackgroundContainerCategory)}>
           <img src={croppedUrl} ref={coverImgRef} onLoad={() => setCoverImgLoaded(true)} className={classes.imageGridBackground} />
           <img src={croppedUrl} className={classNames([classes.imageGridBackground, classes.imageGridBackgroundReflected])} />

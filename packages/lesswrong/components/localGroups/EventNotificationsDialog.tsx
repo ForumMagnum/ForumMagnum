@@ -13,13 +13,13 @@ import InputAdornment from '@/lib/vendor/@material-ui/core/src/InputAdornment';
 import FormLabel from '@/lib/vendor/@material-ui/core/src/FormLabel';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import { geoSuggestStyles, useGoogleMaps } from '../form-components/LocationFormComponent'
-import deepmerge from 'deepmerge';
 import InputLabel from '@/lib/vendor/@material-ui/core/src/InputLabel';
 import Loading from "../vulcan-core/Loading";
 import { Typography } from "../common/Typography";
 import LWDialog from "../common/LWDialog";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import classNames from 'classnames';
 
 const MAX_NOTIFICATION_RADIUS = 300;
 
@@ -27,7 +27,7 @@ const suggestionToGoogleMapsLocation = (suggestion: Suggest) => {
   return suggestion ? suggestion.gmaps : null
 }
 
-export const sharedStyles = (theme: ThemeType) => ({
+export const locationDialogStyles = defineStyles("LocationDialog", (theme: ThemeType) => ({
   removeButton: {
     color: theme.palette.error.main,
     marginRight: 'auto',
@@ -45,18 +45,14 @@ export const sharedStyles = (theme: ThemeType) => ({
     marginBottom: 16,
     width: 400,
     maxWidth: '100%',
-    ...deepmerge(geoSuggestStyles(theme), {
-      "& .geosuggest__input": {
-        padding: ".5em 1em 0.5em 0em !important",
-        width: '100%',
-        fontSize: 13,
-      },
-    }),
+    "& .geosuggest__input": {
+      padding: ".5em 1em 0.5em 0em !important",
+      width: '100%',
+    },
   },
-})
+}));
 
 const styles = defineStyles("EventNotificationsDialog", (theme: ThemeType) => ({
-  ...sharedStyles(theme),
   distanceSection: {
     marginTop: 30,
     display: 'flex'
@@ -98,6 +94,8 @@ const EventNotificationsDialog = ({ onClose }: {
   onClose: () => void,
 }) => {
   const classes = useStyles(styles);
+  const geoSuggestClasses = useStyles(geoSuggestStyles);
+  const locationDialogClasses = useStyles(locationDialogStyles);
   const currentUser = useCurrentUser();
   const { nearbyEventsNotificationsLocation, mapLocation, googleLocation, nearbyEventsNotificationsRadius, nearbyPeopleNotificationThreshold } = currentUser || {}
 
@@ -131,7 +129,7 @@ const EventNotificationsDialog = ({ onClose }: {
             Notify me of events and new groups in this location
           </p>
         </Typography>
-        <div className={classes.geoSuggest}>
+        <div className={classNames(geoSuggestClasses.dropdown, geoSuggestClasses.input, locationDialogClasses.geoSuggest)}>
           {mapsLoaded ? <Geosuggest
             placeholder="Location"
             onSuggestSelect={(suggestion) => { 
@@ -179,8 +177,8 @@ const EventNotificationsDialog = ({ onClose }: {
             Notify me when there are {peopleThresholdInput} or more people in my area
           </InputLabel>
         </div>
-        <DialogActions className={classes.actions}>
-          {currentUser?.nearbyEventsNotifications && <a className={classes.removeButton} onClick={()=>{
+        <DialogActions className={locationDialogClasses.actions}>
+          {currentUser?.nearbyEventsNotifications && <a className={locationDialogClasses.removeButton} onClick={()=>{
             void updateCurrentUser({
               nearbyEventsNotifications: false,
               nearbyEventsNotificationsLocation: null, 
@@ -191,7 +189,7 @@ const EventNotificationsDialog = ({ onClose }: {
           }}>
             Stop notifying me
           </a>}
-          <a className={classes.submitButton} onClick={()=>{
+          <a className={locationDialogClasses.submitButton} onClick={()=>{
             void updateCurrentUser({
               nearbyEventsNotifications: true,
               nearbyEventsNotificationsLocation: location, 

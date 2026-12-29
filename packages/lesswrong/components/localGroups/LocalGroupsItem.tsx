@@ -6,7 +6,7 @@ import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
-export const postsItemLikeStyles = (theme: ThemeType) => ({
+export const postsItemLikeStyles = defineStyles("PostsItemLike", (theme: ThemeType) => ({
   root: {
     fontFamily: theme.typography.postStyle.fontFamily,
     fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
@@ -65,10 +65,9 @@ export const postsItemLikeStyles = (theme: ThemeType) => ({
       display: "none"
     }
   },
-})
+}), { stylePriority: -1 });
 
 const styles = defineStyles("LocalGroupsItem", (theme: ThemeType) => ({
-  ...postsItemLikeStyles(theme),
   location: {
     color: theme.palette.text.dim40,
     marginRight: 8,
@@ -82,11 +81,12 @@ const LocalGroupsItem = ({group}: {
   group: localGroupsHomeFragment,
 }) => {
   const classes = useStyles(styles);
+  const rowClasses = useStyles(postsItemLikeStyles);
   if (!group) { return null }
 
   return (
-    <div className={classes.root}>
-      <Link to={`/groups/${group._id}`}  className={classes.title}>{group.name}</Link>
+    <div className={rowClasses.root}>
+      <Link to={`/groups/${group._id}`}  className={rowClasses.title}>{group.name}</Link>
       <div  className={classes.location}>
         <PostsItemMetaInfo>{ group.location }</PostsItemMetaInfo>
       </div>

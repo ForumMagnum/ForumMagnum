@@ -36,28 +36,13 @@ const TagPreviewFragmentQuery = gql(`
 const getLatestPostsName = () => isFriendlyUI() ? 'Frontpage Posts' : 'Recent Posts';
 const INPUT_PAUSE_MILLISECONDS = 1500;
 
-export const filteringStyles = (theme: ThemeType) => ({
-  paddingLeft: 16,
-  paddingTop: 12,
-  paddingRight: 16,
-  width: 500,
-  marginBottom: 0,
-  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-  [breakpoints.down('xs')]: {
-    width: "calc(100% - 32px)",
-  }
-})
-
 const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
   tag: {
     padding: 8,
     paddingLeft: 10,
     paddingRight: 10,
-    backgroundColor: theme.palette.panelBackground.default,
-    ...(theme.dark && {
-      backgroundColor: theme.palette.tab.inactive.bannerAdBackground,
-      backdropFilter: theme.palette.filters.bannerAdBlurMedium,
-    }),
+    backgroundColor: theme.dark ? theme.palette.tab.inactive.bannerAdBackground : theme.palette.panelBackground.default,
+    backdropFilter: theme.palette.filters.bannerAdBlurMedium,
     border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
     borderRadius: 3,
     display: "inline-block",
@@ -93,8 +78,15 @@ const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
     }
   },
   filtering: {
-    ...filteringStyles(theme),
+    paddingLeft: 16,
+    paddingTop: 12,
+    paddingRight: 16,
+    width: 500,
     marginBottom: 4,
+    fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
+    [breakpoints.down('xs')]: {
+      width: "calc(100% - 32px)",
+    },
   },
   filterRow: {
     display: "flex",

@@ -8,22 +8,6 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
-const rightFadeStyle = (theme: ThemeType) => ({
-  '&:after': {
-    position: 'absolute',
-    top: 0,
-    right: -1,
-    height: '100%',
-    width: 50,
-    content: '\'\'',
-    background: `linear-gradient(to left, ${theme.palette.background.default}, ${theme.palette.background.transparent})`,
-    ...isIfAnyoneBuildsItFrontPage({
-      background: 'none',
-    }),
-    pointerEvents: 'none',
-  },
-});
-
 const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
   tabsSection: {
     margin: 0,
@@ -45,6 +29,20 @@ const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
   },
   tabsWindowContainer: {
     position: 'relative',
+    // Shown by setting --tab-picker-right-fade to an empty string
+    '&:after': {
+      position: 'absolute',
+      top: 0,
+      right: -1,
+      height: '100%',
+      width: 50,
+      content: 'var(--tab-picker-right-fade, none)',
+      background: `linear-gradient(to left, ${theme.palette.background.default}, ${theme.palette.background.transparent})`,
+      ...isIfAnyoneBuildsItFrontPage({
+        background: 'none',
+      }),
+      pointerEvents: 'none',
+    },
   },
   tabsWindow: {
     position: 'relative',
@@ -74,12 +72,7 @@ const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
     },
   },
   rightFade: {
-    ...rightFadeStyle(theme),
-  },
-  rightFadeMobile: {
-    [breakpoints.down('xs')]: {
-      ...rightFadeStyle(theme),
-    },
+    '--tab-picker-right-fade': '""',
   },
   /**
    * These two breakpoints were determined by trial-and-error after adding the following:
@@ -94,12 +87,12 @@ const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
    */
   rightFadeThreeTabs: {
     '@media(max-width: 378px)': {
-      ...rightFadeStyle(theme),
+      '--tab-picker-right-fade': '""',
     },
   },
   rightFadeFourTabs: {
     '@media(max-width: 486px)': {
-      ...rightFadeStyle(theme),
+      '--tab-picker-right-fade': '""',
     },
   },
   arrow: {

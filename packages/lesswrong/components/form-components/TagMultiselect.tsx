@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from 'react';
-import { rootStyles as inputStyles } from "../ea-forum/onboarding/EAOnboardingInput";
 import FormLabel from '@/lib/vendor/@material-ui/core/src/FormLabel';
 import classNames from 'classnames';
 import SingleTagItem from "./SingleTagItem";
@@ -22,8 +21,12 @@ const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
     fontSize: 12,
   },
   greyContainer: {
-    ...inputStyles(theme),
-    "&:hover, &:focus": {}, // Overwrite styles from above
+    width: "100%",
+    borderRadius: theme.borderRadius.default,
+    background: theme.palette.panelBackground.loginInput,
+    color: `${theme.palette.grey[1000]} !important`,
+    fontSize: 14,
+    fontWeight: 500,
     padding: 8,
     display: "flex",
     flexWrap: "wrap",

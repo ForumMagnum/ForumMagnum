@@ -1,6 +1,6 @@
 import React, { Component, MutableRefObject } from 'react';
 import { userUseMarkdownPostEditor } from '../../lib/collections/users/helpers';
-import { editorStyles, COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
+import { COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
 import classNames from 'classnames';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
@@ -36,6 +36,15 @@ export const styles = (theme: ThemeType) => ({
   },
   editor: {
     position: 'relative',
+    // Using '*' selectors is a bit dangerous, as is using '!important'
+    // This is necessary to catch spoiler-selectors on 'code' elemenents, as implemented in draft-js, 
+    // which involved nested spans with manually set style attributes, which can't be overwritten except via 'important'
+    //
+    // This selector isn't necessary on rendered posts/comments, just the draft-js editor.
+    // To minimize potential damage from */important it's only applied here.
+    '& .spoiler:not(:hover) *': {
+      backgroundColor: `${theme.palette.panelBackground.spoilerBlock} !important`
+    },
   },
   label: {
     display: 'block',
@@ -50,19 +59,16 @@ export const styles = (theme: ThemeType) => ({
     fontFamily: "inherit",
   },
   postBodyStyles: {
-    ...editorStyles(theme),
     cursor: "text",
     padding: 0,
   },
 
   answerStyles: {
-    ...editorStyles(theme),
     cursor: "text",
     maxWidth:620,
   },
 
   commentBodyStyles: {
-    ...editorStyles(theme),
     cursor: "text",
     marginTop: 0,
     marginBottom: 0,
@@ -70,7 +76,6 @@ export const styles = (theme: ThemeType) => ({
     pointerEvents: 'auto'
   },
   commentBodyStylesMinimalist: {
-    ...editorStyles(theme),
     cursor: "text",
     marginTop: 0,
     marginBottom: 0,

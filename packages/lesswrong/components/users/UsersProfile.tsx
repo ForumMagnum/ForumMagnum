@@ -72,14 +72,6 @@ const UsersProfileMultiQuery = gql(`
   }
 `);
 
-export const sectionFooterLeftStyles = {
-  flexGrow: 1,
-  display: "flex",
-  '&&:after': {
-    content: '""'
-  }
-}
-
 const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
   profilePage: {
     marginLeft: "auto",
@@ -99,15 +91,11 @@ const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
     flexWrap: "wrap",
     color: theme.palette.lwTertiary.main,
     marginTop: 8,
-    [breakpoints.up('sm')]: {
-      ...separatorBulletStyles(theme),
-    },
     [breakpoints.down('sm')]: {
-      ...separatorBulletStyles(theme, 0.375),
+      '--separator-bullet-spacing': '6px',
     },
   },
   meta: {
-    ...sectionFooterLeftStyles,
     [breakpoints.down('sm')]: {
       width: "100%",
       marginBottom: 8,
@@ -164,6 +152,7 @@ const UsersProfileFn = ({terms, slug}: {
 }) => {
   const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);
+  const separatorBulletClasses = useStyles(separatorBulletStyles);
   const [showSettings, setShowSettings] = useState(false);
 
   const currentUser = useCurrentUser();
@@ -211,7 +200,7 @@ const UsersProfileFn = ({terms, slug}: {
     const userPostCount = !isAF ? postCount || 0 : afPostCount || 0
     const userCommentCount = !isAF ? commentCount || 0 : afCommentCount || 0
 
-      return <div className={classes.meta}>
+      return <div className={classNames(separatorBulletClasses.leftContent, classes.meta)}>
 
         { !isAF && <TooltipSpan title={`${userKarma} karma`} className={classes.userMetaInfo}>
           <StarIcon className={classNames(classes.icon, classes.specificalz)}/>
@@ -327,7 +316,7 @@ const UsersProfileFn = ({terms, slug}: {
               {username}
             </div>
             {user.deleted && "(account deleted)"}
-            <Typography variant="body2" className={classes.userInfo}>
+            <Typography variant="body2" className={classNames(separatorBulletClasses.root, classes.userInfo)}>
               { renderMeta() }
               { currentUser?.isAdmin &&
                 <div>

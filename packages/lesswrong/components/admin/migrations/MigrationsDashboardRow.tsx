@@ -1,7 +1,7 @@
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import React from 'react';
 
-export const rowStyles = {
+export const migrationsRowStyles = defineStyles("MigrationsDashboardRow", () => ({
   root: {
     fontSize: 16,
     lineHeight: 1.3,
@@ -21,13 +21,12 @@ export const rowStyles = {
   lastRun: {
     minWidth: 140,
   },
-};
-const styles = defineStyles("MigrationsDashboardRow", (_theme: ThemeType) => rowStyles);
+}));
 
 const MigrationsDashboardRow = ({migration: {name, dateWritten, runs, lastRun}}: {
   migration: any,
 }) => {
-  const classes = useStyles(styles);
+  const classes = useStyles(migrationsRowStyles);
   const [expanded, setExpanded] = React.useState(false);
   
   let status;

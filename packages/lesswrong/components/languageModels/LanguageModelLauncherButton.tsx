@@ -31,12 +31,8 @@ const styles = defineStyles("LanguageModelLauncherButton", (theme: ThemeType) =>
     [breakpoints.down('sm')]: {
       display: "none"
     },
-    ...(theme.palette.intercom ? {
-      color: theme.palette.text.alwaysBlack,
-      backgroundColor: theme.palette?.intercom?.buttonBackground ?? theme.palette.grey[100],
-    } : {
-      backgroundColor: theme.palette.grey[100],
-    })
+    color: theme.palette.text.alwaysBlack,
+    backgroundColor: theme.palette.intercom.buttonBackground,
   },
   icon: {
     witdh: 24,

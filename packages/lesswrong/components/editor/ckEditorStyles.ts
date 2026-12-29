@@ -5,7 +5,7 @@ import { ckEditorStyles } from "@/themes/stylePiping"
 // Shared between post- and comment editors
 export const ckEditorPluginStyles = defineStyles("CKEditor", (theme: ThemeType) => ({
   ckWrapper: {
-    ...ckEditorStyles(theme),
+    '& .ck': ckEditorStyles(theme),
 
     // Theme values exported for use in CkEditor-specific stylesheets
     "--palette-panelBackground-default": theme.palette.panelBackground.default,

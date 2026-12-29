@@ -132,8 +132,8 @@
 @utility type-title { font-size: 18px; font-weight: 500; margin-bottom: 3px; font-family: var(--lw-font-header); line-height: 1.16667em; color: var(--lw-text-color-primary); }
 @utility type-subheading { font-size: 15px; color: var(--lw-color-grey-600); font-weight: 400; font-family: var(--lw-font-serif); line-height: 1.5em; }
 @utility type-subtitle { font-size: 16px; font-weight: 600; margin-bottom: 6.5px; }
-@utility type-chapter-title { font-size: 1.2em; text-transform: uppercase; color: var(--lw-color-grey-600); }
-@utility type-large-chapter-title { font-size: 18.2px; margin: 1.5em 0 .5em 0; color: var(--lw-color-grey-800); }
+@utility type-chapter-title { font-family: var(--lw-font-serif); font-size: 1.2em; text-transform: uppercase; color: var(--lw-color-grey-600); }
+@utility type-large-chapter-title { font-family: var(--lw-font-serif); font-size: 18.2px; margin: 1.5em 0 .5em 0; color: var(--lw-color-grey-800); }
 @utility type-code { font-family: var(--lw-font-mono); font-size: .7em; font-weight: 400; background-color: var(--lw-color-grey-100); border-radius: 2px; padding-top: 3px; padding-bottom: 3px; line-height: 1.42; }
 @utility type-small-caps { font-variant-caps: small-caps; }
 @custom-variant hover (&:hover);

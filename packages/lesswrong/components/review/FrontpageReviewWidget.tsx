@@ -20,21 +20,6 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
 
-const commonActionButtonStyle = (theme: ThemeType) => ({
-  paddingTop: 7,
-  paddingBottom: 7,
-  paddingLeft: 10,
-  paddingRight: 10,
-  borderRadius: 3,
-  display: "inline-block",
-  marginLeft: 10,
-  [breakpoints.down('xs')]: {
-    marginLeft: 6,
-    paddingLeft: 7,
-    paddingRight: 7,
-  }
-})
-
 const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
   sectionTitle: {
     alignItems: 'flex-end',
@@ -113,18 +98,29 @@ const styles = defineStyles('FrontpageReviewWidget', (theme: ThemeType) => ({
     justifyContent: "flex-end",
     alignItems: "center",
   },
+  actionButtonShape: {
+    paddingTop: 7,
+    paddingBottom: 7,
+    paddingLeft: 10,
+    paddingRight: 10,
+    borderRadius: 3,
+    display: "inline-block",
+    marginLeft: 10,
+    [breakpoints.down('xs')]: {
+      marginLeft: 6,
+      paddingLeft: 7,
+      paddingRight: 7,
+    },
+    textAlign: 'center',
+  },
   actionButtonCTA: {
     backgroundColor: theme.palette.primary.main,
     border: `solid 1px ${theme.palette.primary.main}`,
     color: theme.palette.text.invertedBackgroundText,
-    ...commonActionButtonStyle(theme),  
-    textAlign: 'center',
   },
   actionButton: {
     border: `solid 1px ${theme.palette.grey[400]}`,
     color: theme.palette.grey[600],
-    ...commonActionButtonStyle(theme),
-    textAlign: 'center',
   },
   actionButtonSecondaryCTA: {
     backgroundColor: theme.palette.background.pageActiveAreaBackground,
@@ -296,7 +292,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       <div>(posts need two votes to proceed)</div>
     </span>}
     <LWTooltip className={classes.buttonWrapper} title={`Look over your favorite posts from ${reviewYear}, and nominate the ones that stand the tests of time.`}>
-      <Link to={nominatePostsLink} className={classes.actionButton}>
+      <Link to={nominatePostsLink} className={classNames(classes.actionButtonShape, classes.actionButton)}>
         Nominate Posts
       </Link>
     </LWTooltip>
@@ -309,7 +305,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
         <li>Start writing reviews.</li>
       </ul>
       </div>}>
-      <Link to={"/reviewVoting"} className={classes.actionButtonCTA}>
+      <Link to={"/reviewVoting"} className={classNames(classes.actionButtonShape, classes.actionButtonCTA)}>
         Vote on <span className={classes.hideOnMobile}>nominated</span> posts
       </Link>
     </LWTooltip>}
@@ -320,12 +316,12 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       <ReviewProgressReviews reviewYear={reviewYear}/>
     </span>}
     <LWTooltip title="A detailed view of all nominated posts (sorted by Nomination Vote results)">
-      <Link to={"/reviewVoting"} className={classes.actionButton}>
+      <Link to={"/reviewVoting"} className={classNames(classes.actionButtonShape, classes.actionButton)}>
         Advanced Review
       </Link>
     </LWTooltip>
     <LWTooltip title="Find a top unreviewed post, and review it">
-      <Link to={`/quickReview/${reviewYear}`} className={classes.actionButtonCTA}>
+      <Link to={`/quickReview/${reviewYear}`} className={classNames(classes.actionButtonShape, classes.actionButtonCTA)}>
         Quick Review
       </Link>
     </LWTooltip>
@@ -340,11 +336,11 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
       <ReviewProgressVoting reviewYear={REVIEW_YEAR}/>
     </span>}
     <LWTooltip title="A list of all reviews, with the top review-commenters ranked by total karma">
-      <Link to={"/reviews"} className={classes.actionButton}>
+      <Link to={"/reviews"} className={classNames(classes.actionButtonShape, classes.actionButton)}>
         Review Leaderboard
       </Link>
     </LWTooltip>
-    <Link to={"/reviewVoting"} className={classes.actionButtonCTA}>
+    <Link to={"/reviewVoting"} className={classNames(classes.actionButtonShape, classes.actionButtonCTA)}>
       Cast Final Votes
     </Link>
     {/* If there's less than 24 hours remaining, show the remaining time */}

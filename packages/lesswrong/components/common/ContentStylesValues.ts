@@ -124,13 +124,12 @@ const researchDocumentBodyStyles = (theme: ThemeType) => ({
 });
 
 export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
-  base: {
-    ...postBodyStyles(theme)
-  },
+  base: postBodyStyles(theme),
   postBody: {
   },
+  // Used by both postHighlight and answer
+  smallPost: smallPostStyles(theme),
   postHighlight: {
-    ...smallPostStyles(theme),
     '& h1, & h2, & h3': {
       fontSize: "1.6rem",
       // Cancel out a negative margin which would cause clipping
@@ -146,12 +145,10 @@ export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
     '& .dialogue-message-header + p': {
       marginTop: 0,
     },
-    '& blockquote, & li': {
+    // Not the same key as in commentBodyStyles, which this would replace
+    '& li, & blockquote': {
       fontSize: '1.35rem'
     }
-  },
-  answerBody: {
-    ...smallPostStyles(theme)
   },
   ultraFeedPost: {
     marginTop: 0,
@@ -287,8 +284,8 @@ export function contentStylesClassnames(
   return classNames(
     classes.base, "content",
     contentType==="post" && classes.postBody,
+    (contentType==="postHighlight" || contentType==="answer") && classes.smallPost,
     contentType==="postHighlight" && classes.postHighlight,
-    contentType==="answer" && classes.answerBody,
     contentType==="debateResponse" && classes.debateResponseBody,
     contentType==="ultraFeedPost" && classes.ultraFeedPost,
     commentBodyContentTypes.includes(contentType) && commentClasses.commentBody,

@@ -16,9 +16,7 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('PostsItemMeta', (theme: ThemeType) => ({
   onGrayBackground: {
-    ...(theme.dark && {
-      color: theme.palette.greyAlpha(1),
-    }),
+    color: theme.dark ? theme.palette.greyAlpha(1) : "inherit",
   },
   read: {
     opacity: ".8"

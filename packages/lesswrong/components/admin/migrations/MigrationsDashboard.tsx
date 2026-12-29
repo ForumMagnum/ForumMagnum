@@ -4,7 +4,7 @@ import React from 'react';
 import { userIsAdmin } from '../../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../../common/withUser';
 import { useQuery } from "@/lib/crud/useQuery";
-import MigrationsDashboardRow, { rowStyles } from './MigrationsDashboardRow';
+import MigrationsDashboardRow, { migrationsRowStyles } from './MigrationsDashboardRow';
 import SingleColumnSection from "../../common/SingleColumnSection";
 import Loading from "../../vulcan-core/Loading";
 import SectionTitle from "../../common/SectionTitle";
@@ -14,7 +14,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 import { greyBorder } from '@/themes/colorUtil';
 
 const styles = defineStyles("MigrationsDashboard", (theme: ThemeType) => ({
-  ...rowStyles,
   row: {
     display: 'flex',
     fontWeight: 'bold',
@@ -26,6 +25,7 @@ const styles = defineStyles("MigrationsDashboard", (theme: ThemeType) => ({
 
 const MigrationsDashboard = () => {
   const classes = useStyles(styles);
+  const rowClasses = useStyles(migrationsRowStyles);
   const currentUser = useCurrentUser();
   const { data, loading } = useQuery(gql(`
     query MigrationsDashboardQuery {
@@ -48,10 +48,10 @@ const MigrationsDashboard = () => {
     <SectionTitle title="Migrations" />
     {loading && <Loading/>}
     <div className={classes.row}>
-      <span className={classes.name}>Name</span>
-      <span className={classes.middleColumn}>Date Written</span>
-      <span className={classes.middleColumn}>Status</span>
-      <span className={classes.lastRun}>Last Run (Started)</span>
+      <span className={rowClasses.name}>Name</span>
+      <span className={rowClasses.middleColumn}>Date Written</span>
+      <span className={rowClasses.middleColumn}>Status</span>
+      <span className={rowClasses.lastRun}>Last Run (Started)</span>
     </div>
     {data?.MigrationsDashboard?.migrations && data.MigrationsDashboard.migrations.map((migration: AnyBecauseTodo) =>
       <MigrationsDashboardRow key={migration.name} migration={migration}/>)}

@@ -34,7 +34,7 @@ import range from 'lodash/range';
 import { CommentByIdSuspense } from '../comments/CommentById';
 import { singleLineInitialStates } from '../comments/CommentPool/standardInitialStates';
 import { SingleLineCommentPlaceholder, type SingleLineCommentStyles } from '../comments/SingleLineComment';
-import { descriptionStyles } from './SpotlightDescriptionStyles';
+import { spotlightDescriptionRules, spotlightDescriptionStyles } from './SpotlightDescriptionStyles';
 import { INKHAVEN_RESIDENCY_3_EARLY_BIRD_DESCRIPTION_HTML, INKHAVEN_RESIDENCY_3_EARLY_BIRD_LINE, INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID } from '../seasonal/Inkhaven2026Banner';
 
 import dynamic from 'next/dynamic';
@@ -164,7 +164,6 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
   description: {
     marginTop: 7,
     marginBottom: 10,
-    ...descriptionStyles(theme),
     position: "relative",
     [breakpoints.down('xs')]: {
       display: "none"
@@ -269,9 +268,7 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
     '& .form-input': {
       margin: 0
     },
-    '& .ck.ck-content.ck-editor__editable': {
-      ...descriptionStyles(theme) 
-    },
+    '& .ck.ck-content.ck-editor__editable': spotlightDescriptionRules(theme),
     [`& .${getClassName<typeof ckEditorPluginStyles>("CKEditor", "ckWrapper")} .ck.ck-content`]: {
       marginLeft: 0,
     },
@@ -413,6 +410,7 @@ export const SpotlightItem = ({
   inert?: boolean,
 }) => {
   const classes = useStyles(styles);
+  const descriptionClasses = useStyles(spotlightDescriptionStyles);
   const currentUser = useCurrentUser()
 
   const [edit, setEdit] = useState<boolean>(false)
@@ -528,7 +526,7 @@ export const SpotlightItem = ({
               {displaySubtitle && showSubtitle && <div className={classNames("type-post italic", classes.subtitle)}>
                 {subtitleComponent}
               </div>}
-              <ContentStyles contentType="post" className={classes.description}>
+              <ContentStyles contentType="post" className={classNames(descriptionClasses.description, classes.description)}>
                 {(editDescription && editableSpotlight) ? 
                   <div className={classes.editDescription}>
                     <SpotlightForm

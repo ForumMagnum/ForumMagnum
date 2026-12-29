@@ -42,8 +42,6 @@ const styles = defineStyles('RecentDiscussionMeetupsPoke', (theme: ThemeType) =>
     marginTop: 40,
     marginBottom: 40,
     position: "relative",
-    
-    ...geoSuggestStyles(theme),
   },
   
   geolocateButton: {
@@ -65,6 +63,7 @@ const styles = defineStyles('RecentDiscussionMeetupsPoke', (theme: ThemeType) =>
 
 const RecentDiscussionMeetupsPoke = () => {
   const classes = useStyles(styles);
+  const geoSuggestClasses = useStyles(geoSuggestStyles);
   const [mapsLoaded, googleMaps] = useGoogleMaps()
   const [geolocationLoading, setGeolocationLoading] = useState(false);
   const [label, setLabel] = useState<any>(null)
@@ -173,7 +172,7 @@ const RecentDiscussionMeetupsPoke = () => {
       {mapsLoaded ? <Geosuggest
         ref={geosuggestElement}
         placeholder="My Location"
-        className={classes.locationInput}
+        className={classNames(geoSuggestClasses.dropdown, geoSuggestClasses.input, classes.locationInput)}
         onSuggestSelect={(suggestion) => {
           onSetLocation(suggestion?.gmaps)
           setLabel(suggestion?.label)

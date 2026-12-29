@@ -76,9 +76,7 @@ const styles = defineStyles('LexicalExcalidrawComponent', (theme: ThemeType) => 
       display: 'block',
       maxWidth: '100%',
       height: 'auto',
-      ...(theme.dark && {
-        filter: EXCALIDRAW_DARK_MODE_FILTER,
-      }),
+      filter: theme.dark ? EXCALIDRAW_DARK_MODE_FILTER : 'none',
     },
   },
   resizedImage: {

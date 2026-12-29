@@ -67,6 +67,11 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   read: {
     color: theme.palette.text.dim55,
   },
+  undimReadOnHover: {
+    '&:hover $read': {
+      color: theme.palette.text.normal,
+    },
+  },
   eaTitleDesktopEllipsis: {},
   hideXsDown: {
     [breakpoints.down('xs')]: {
@@ -95,11 +100,8 @@ const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
   },
 }));
 
-export const undimReadTitleOnHover = (theme: ThemeType) => ({
-  [`&:hover .${getClassName<typeof styles>("PostsTitle", "read")}`]: {
-    color: theme.palette.text.normal,
-  },
-});
+// For a container that shouldn't have a dimmed title inside while it's hovered
+export const undimReadTitleOnHoverClass = getClassName<typeof styles>("PostsTitle", "undimReadOnHover");
 
 const tagSettingIcons = new Map([
   [amaTagIdSetting, QuestionAnswerIcon], 

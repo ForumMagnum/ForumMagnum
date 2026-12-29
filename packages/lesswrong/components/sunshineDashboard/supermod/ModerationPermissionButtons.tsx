@@ -31,12 +31,8 @@ const styles = defineStyles('ModerationPermissionButtons', (theme: ThemeType) =>
       backgroundColor: theme.palette.grey[50],
       borderColor: theme.palette.grey[400],
     },
-    '&.active': {
-      ...activeCommandButtonStyles(theme),
-      borderColor: theme.palette.error.main,
-    },
+    '&.active': activeCommandButtonStyles(theme),
   },
-  ...moderatorActionHighlightStyles(theme),
   barePermissionButton: {
     padding: '2px 0',
     border: 0,
@@ -68,6 +64,7 @@ const ModerationPermissionButtons = ({
   collapsed?: boolean;
 }) => {
   const classes = useStyles(styles);
+  const highlightClasses = useStyles(moderatorActionHighlightStyles);
 
   const {
     toggleDisablePosting,
@@ -98,7 +95,7 @@ const ModerationPermissionButtons = ({
         className={classNames(
           classes.permissionButton,
           permissionDisabled && 'active',
-          highlightStyle && classes[highlightStyle],
+          highlightStyle && highlightClasses[highlightStyle],
           collapsed && classes.barePermissionButton,
         )}
         onClick={onClick}

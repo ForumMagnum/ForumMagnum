@@ -14,20 +14,11 @@ import Loading from '../vulcan-core/Loading';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-export const voteTextStyling = (theme: ThemeType) => ({
-  fontFamily: theme.typography.smallText.fontFamily,
-  fontWeight: theme.typography.smallText.fontWeight,
-  fontSize: theme.typography.smallText.fontSize,
-  lineHeight: theme.typography.smallText.lineHeight,
-  fontVariantNumeric: theme.typography.commentStyle.fontVariantNumeric,
-  textAlign: "center",
-  width: 40,
-})
-
 const styles = defineStyles('PostsItemReviewVote', (theme: ThemeType) => ({
   buttonWrapper: {
     cursor: "pointer",
-    ...voteTextStyling(theme)
+    textAlign: "center",
+    width: 40,
   },
   7: {
     color: theme.palette.text.invertedBackgroundText,
@@ -107,7 +98,7 @@ const PostsItemReviewVote = ({post, marginRight=true}: {
   return <div onMouseLeave={() => setAnchorEl(null)}>
 
     <LWTooltip title={`${nominationsPhase ? "Nominate this post by casting a nomination vote" : "Update your vote"}`} placement="right">
-      <div className={classNames(classes.buttonWrapper, {[classes.marginRight]:marginRight})} onClick={(e) => setAnchorEl(e.target)}>
+      <div className={classNames("type-small-text type-content-numerals", classes.buttonWrapper, {[classes.marginRight]:marginRight})} onClick={(e) => setAnchorEl(e.target)}>
         {(voteIndex !== 0)
           ? (
             <span className={classNames(

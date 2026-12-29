@@ -9,7 +9,6 @@ import LoadMore from "../common/LoadMore";
 import { withDateFields } from '@/lib/utils/dateUtils';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { postsItemBackgroundStyles } from '../posts/LWPostsItem';
 
 const INITIAL_LIMIT = 5
 
@@ -20,10 +19,9 @@ const styles = defineStyles('TagEditsTimeBlock', (theme: ThemeType) => ({
   },
   collapsedTagUpdates: {
     "&&": {
-      ...postsItemBackgroundStyles(theme),
-      ...(theme.dark && {
-        borderColor: "transparent",
-      }),
+      background: theme.palette.panelBackground.bannerAdTranslucent,
+      backdropFilter: theme.palette.filters.bannerAdBlur,
+      border: theme.dark ? "1px solid transparent" : theme.palette.border.commentBorder,
     },
   },
 }));

@@ -6,7 +6,6 @@ import { commandButtonStyles } from './ModerationActionButton';
 
 const styles = defineStyles('ComposerSubmitButton', (theme: ThemeType) => ({
   root: {
-    ...commandButtonStyles(theme),
     display: 'inline-flex',
     border: `1px solid ${theme.palette.grey[300]}`,
     color: 'inherit',
@@ -39,11 +38,12 @@ const ComposerSubmitButton = ({ label, disabled, onClick, type = 'button', keyst
   danger?: boolean,
 }) => {
   const classes = useStyles(styles);
+  const commandButtonClasses = useStyles(commandButtonStyles);
   return <button
     type={type}
     onClick={onClick}
     disabled={disabled}
-    className={classNames(classes.root, { [classes.danger]: danger, [classes.disabled]: disabled })}
+    className={classNames(commandButtonClasses.button, classes.root, { [classes.danger]: danger, [classes.disabled]: disabled })}
   >
     <KeystrokeDisplay keystroke={keystroke} />
     {label}

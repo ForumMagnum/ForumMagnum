@@ -12,12 +12,9 @@ export const styles = defineStyles("DialogContent", (theme) => ({
     '&:first-child': {
       paddingTop: 24,
     },
-    
-    ...(theme.forumType === "LessWrong" && {
-      fontFamily: theme.palette.fonts.sansSerifStack,
-      fontSize: 15.08,
-      lineHeight: "1.5em"
-    }),
+    fontFamily: theme.palette.fonts.sansSerifStack,
+    fontSize: theme.isLW ? 15.08 : "inherit",
+    lineHeight: theme.isLW ? "1.5em" : "inherit",
   },
 }), {stylePriority: -1});
 

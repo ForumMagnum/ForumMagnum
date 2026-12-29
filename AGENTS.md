@@ -496,7 +496,12 @@ Don't spread groups of properties into a component's styles (`...theme.typograph
 - For things styled like a post or comment, use `ContentStyles`, or the hooks in the same file if the element is rendered by something else.
 - For anything else that several components share, export a sheet from `defineStyles` with `stylePriority: -1`, so that each component's own styles override it, and call `useStyles` on it in each component. `tagChipStyles` and `formButtonStyles` are examples. If a component that uses it also has a negative `stylePriority`, the shared sheet's has to be lower.
 
-Spreading is still the way to share styles between selectors that match HTML we don't put classes on, as in `stylePiping.ts`.
+When a class can't go on the element, because the styles are in a nested selector:
+- To use the same properties under several selectors, list the selectors together (`'& img, & hr': {...}`), or assign a shared object directly (`'& hr': hrStyles(theme)`).
+- To vary something inside a component from outside of it, have the component read a CSS variable with a default (`--separator-bullet-spacing`, `--icon-size`).
+- For a property that depends on the theme, use `property: theme.dark ? a : b` instead of spreading a conditional object. Styles can't contain null or undefined (there's a test for this), so if there's no value that's right for one of the cases, spread `...(theme.dark && {...})`.
+
+The remaining spreads are in `stylePiping.ts`, `globalStyles.ts` and `ContentStylesValues.ts`, which put together the styles for HTML we don't put classes on. If you add to those, check that a selector isn't already a key in what you're spreading into: the later one replaces the whole rule, rather than being merged with it.
 
 ### Tailwind
 

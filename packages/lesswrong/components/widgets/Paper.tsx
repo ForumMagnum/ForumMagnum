@@ -7,11 +7,7 @@ const styles = defineStyles("MuiPaper", (theme: ThemeType) => {
   const elevations: Record<`elevation${number}`, CSSProperties> = {};
   theme.shadows.forEach((shadow, index) => {
     elevations[`elevation${index}`] = {
-      boxShadow: shadow,
-      
-      ...(theme.dark && {
-        boxShadow: "none",
-      }),
+      boxShadow: theme.dark ? "none" : shadow,
     };
   });
 

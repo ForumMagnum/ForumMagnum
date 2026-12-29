@@ -15,37 +15,33 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 export const darkGreyAlpha = .7
 
-export const titleStyles = (theme: ThemeType) => ({
-  display: 'inline-block',
-  fontSize: 22,
-  verticalAlign: '-webkit-baseline-middle',
-  fontFamily: theme.typography.uiSecondary.fontFamily,
-  lineHeight: '24px',
-  color: theme.palette.text.dim,
-  fontVariantCaps: "small-caps",
-})
-
-const styles = defineStyles('PostsTopSequencesNav', (theme: ThemeType) => ({
+export const postsTopSequencesNavStyles = defineStyles('PostsTopSequencesNav', (theme: ThemeType) => ({
   root: {
     marginLeft:-20,
     display: "flex",
     alignItems: "center"
   },
   title: {
-    ...titleStyles(theme)
+    display: 'inline-block',
+    fontSize: 22,
+    verticalAlign: '-webkit-baseline-middle',
+    fontFamily: theme.typography.uiSecondary.fontFamily,
+    lineHeight: '24px',
+    color: theme.palette.text.dim,
+    fontVariantCaps: "small-caps",
   },
   blackText: {
     '&&': {
       color: theme.palette.greyAlpha(darkGreyAlpha),
     }
   }
-}))
+}), { stylePriority: -1 })
 
 const PostsTopSequencesNav = ({post, blackText}: {
   post: PostSequenceNavigation,
   blackText?: boolean
 }) => {
-  const classes = useStyles(styles);
+  const classes = useStyles(postsTopSequencesNavStyles);
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
 

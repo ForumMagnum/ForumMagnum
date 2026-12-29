@@ -4,9 +4,7 @@ import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('CalendlyIFrame', (theme: ThemeType) => ({
-  calendlyEmbed: {
-    ...calendlyPreviewStyles(theme)["& div.calendly-preview"]
-  }
+  calendlyEmbed: calendlyPreviewStyles(theme)
 }))
 
 export const validatedCalendlyUrl = (url: string) => {

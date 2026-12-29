@@ -8,15 +8,15 @@ import { DialogContent } from "@/components/widgets/DialogContent";
 import { DialogActions } from '../widgets/DialogActions';
 import { DialogTitle } from "@/components/widgets/DialogTitle";
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
-import { sharedStyles } from './EventNotificationsDialog'
-import { useGoogleMaps } from '../form-components/LocationFormComponent'
+import { locationDialogStyles } from './EventNotificationsDialog'
+import { geoSuggestStyles, useGoogleMaps } from '../form-components/LocationFormComponent'
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
 import { Typography } from "../common/Typography";
 import LWDialog from "../common/LWDialog";
-import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import classNames from 'classnames';
 
 const UsersEditQuery = gql(`
   query SetPersonalMapLocationDialog($documentId: String) {
@@ -32,14 +32,11 @@ const suggestionToGoogleMapsLocation = (suggestion: Suggest) => {
   return suggestion ? suggestion.gmaps : null
 }
 
-const styles = defineStyles('SetPersonalMapLocationDialog', (theme: ThemeType) => ({
-  ...sharedStyles(theme),
-}));
-
 const SetPersonalMapLocationDialog = ({onClose}: {
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
+  const classes = useStyles(locationDialogStyles);
+  const geoSuggestClasses = useStyles(geoSuggestStyles);
   const currentUser = useCurrentUser();
   const { loading, data } = useQuery(UsersEditQuery, {
     variables: { documentId: currentUser?._id },
@@ -77,7 +74,7 @@ const SetPersonalMapLocationDialog = ({onClose}: {
         <Typography variant="body2">
             This information will be publicly visible
         </Typography>
-        <div className={classes.geoSuggest}>
+        <div className={classNames(geoSuggestClasses.dropdown, geoSuggestClasses.input, classes.geoSuggest)}>
           {mapsLoaded ? <Geosuggest
             placeholder="Location"
             onSuggestSelect={(suggestion) => { 

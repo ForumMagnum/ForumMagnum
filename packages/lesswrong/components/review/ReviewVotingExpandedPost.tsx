@@ -2,7 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { getReviewPhase, REVIEW_YEAR } from '../../lib/reviewUtils';
-import { postPageTitleStyles } from '../posts/PostsPage/PostsPageTitle';
+import { postsPageTitleStyles } from '../posts/PostsPage/PostsPageTitle';
 import { Link } from '../../lib/reactRouterWrapper';
 import KeyboardBackspaceIcon from '@/lib/vendor/@material-ui/icons/src/KeyboardBackspace';
 import { useQuery } from "@/lib/crud/useQuery";
@@ -31,7 +31,6 @@ const styles = defineStyles('ReviewVotingExpandedPost', (theme: ThemeType) => ({
     margin: "0 auto",
   },
   postTitle: {
-    ...postPageTitleStyles(theme),
     display: "block",
     marginBottom: 36
   },
@@ -83,6 +82,7 @@ const ReviewVotingExpandedPost = ({post, setExpandedPost}: {
   setExpandedPost: (post: PostsReviewVotingList|null) => void
 }) => {
   const classes = useStyles(styles);
+  const postsPageTitleClasses = useStyles(postsPageTitleStyles);
   const { loading, data } = useQuery(PostsListQuery, {
     variables: { documentId: post?._id },
     fetchPolicy: "cache-first",
@@ -97,7 +97,7 @@ const ReviewVotingExpandedPost = ({post, setExpandedPost}: {
     <div className={classNames("type-body2", classes.backButton)} onClick={() => setExpandedPost(null)}>
       Back <KeyboardBackspaceIcon className={classes.backIcon}/> 
     </div>
-    <Link to={postGetPageUrl(newPost)}  className={classes.postTitle}>
+    <Link to={postGetPageUrl(newPost)}  className={classNames(postsPageTitleClasses.root, classes.postTitle)}>
       {newPost.title}
     </Link>
     {postWithContents && <PostsHighlight post={postWithContents} maxLengthWords={200} forceSeeMore />}

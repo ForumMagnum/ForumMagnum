@@ -10,7 +10,6 @@ const UsersSearchAutoComplete = dynamic(() => import('./UsersSearchAutoComplete'
 
 const styles = defineStyles("SearchAuthorsBar", (theme: ThemeType) => ({
   root: {display: "flex", flexDirection: "column", gap: 6, minWidth: 0},
-  field: searchPickerFieldStyles(theme),
 }));
 
 const SearchAuthorsBar = ({authorIds, onChange}: {
@@ -18,6 +17,7 @@ const SearchAuthorsBar = ({authorIds, onChange}: {
   onChange: (authorIds: string[]) => void,
 }) => {
   const classes = useStyles(styles);
+  const fieldClasses = useStyles(searchPickerFieldStyles);
   const add = (userId: string) => {
     if (!authorIds.includes(userId)) onChange([...authorIds, userId]);
   };
@@ -27,7 +27,7 @@ const SearchAuthorsBar = ({authorIds, onChange}: {
       {authorIds.map(userId => <SearchAuthorPill key={userId} userId={userId} onRemove={remove} />)}
     </SearchFilterPills>}
     {authorIds.length < maxSearchFilterIds && <ErrorBoundary>
-      <div className={classes.field}>
+      <div className={fieldClasses.field}>
         <UsersSearchAutoComplete clickAction={add} label="Filter by author" disableUnderline />
       </div>
     </ErrorBoundary>}

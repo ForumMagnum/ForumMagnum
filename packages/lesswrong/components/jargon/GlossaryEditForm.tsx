@@ -3,11 +3,10 @@ import { useMutation } from "@apollo/client/react";
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import classNames from 'classnames';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
-import JargonEditorRow, { formStyles } from './JargonEditorRow';
+import JargonEditorRow, { jargonFormStyles } from './JargonEditorRow';
 import { useJargonCounts } from '@/components/hooks/useJargonCounts';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import { useLocalStorageState } from '../hooks/useLocalStorageState';
-import { removeJargonDot } from './GlossarySidebar';
 import { JargonTermForm } from './JargonTermForm';
 import { EditablePost } from '@/lib/collections/posts/helpers';
 import LoadMore from "../common/LoadMore";
@@ -87,7 +86,7 @@ const styles = defineStyles("GlossaryEditForm", (theme: ThemeType) => ({
     overflowY: 'scroll',
     display: 'flex',
     justifyContent: 'space-between',
-    ...removeJargonDot,
+    '--jargon-dot-display': 'none',
   },
   expanded: {
     maxHeight: 'unset',
@@ -199,7 +198,6 @@ const styles = defineStyles("GlossaryEditForm", (theme: ThemeType) => ({
     marginBottom: 12,
   },
   formStyles: {
-    ...formStyles,
     border: theme.palette.border.faint,
     borderRadius: 4,
     paddingBottom: 10,
@@ -294,6 +292,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
   showTitle?: boolean,
 }) => {
   const classes = useStyles(styles);
+  const jargonFormClasses = useStyles(jargonFormStyles);
   const [updatePost] = useMutation(PostsEditUpdateMutation);
 
   const updatePostAutoGenerate = (autoGenerate: boolean) => {
@@ -589,7 +588,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
       </div>
       <LoadMore {...loadMoreProps} />
     </div>
-    {showNewJargonTermForm && <div className={classes.formStyles}>
+    {showNewJargonTermForm && <div className={classNames(jargonFormClasses.form, classes.formStyles)}>
       <JargonTermForm
         postId={document._id}
         onSuccess={() => setShowNewJargonTermForm(false)}

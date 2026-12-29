@@ -17,18 +17,14 @@ export const POSTED_AT_WIDTH = 38
 export const START_TIME_WIDTH = 72
 const HOUR_IN_MS = 60*60*1000;
 
-const customStyles = (theme: ThemeType) => ({
-  fontWeight: 300,
-  color: theme.palette.text.slightlyIntense2,
-});
-
 const styles = defineStyles("PostsItemDate", (theme: ThemeType) => ({
   postedAt: {
     '&&': {
       cursor: "pointer",
       width: POSTED_AT_WIDTH,
       fontSize: "1rem",
-      ...customStyles(theme),
+      fontWeight: 300,
+      color: theme.palette.text.slightlyIntense2,
       [breakpoints.down('xs')]: {
         width: "auto",
       }
@@ -44,7 +40,8 @@ const styles = defineStyles("PostsItemDate", (theme: ThemeType) => ({
       cursor: "pointer",
       width: START_TIME_WIDTH,
       fontSize: "1rem",
-      ...customStyles(theme),
+      fontWeight: 300,
+      color: theme.palette.text.slightlyIntense2,
       [breakpoints.down('xs')]: {
         width: "auto",
       }

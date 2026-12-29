@@ -14,32 +14,24 @@ import SeparatorBullet from "../common/SeparatorBullet";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-export const progressBarRoot = (theme: ThemeType) => ({
-  background: theme.palette.panelBackground.default,
-  padding: 10,
-  paddingLeft: 12,
-  paddingRight: 12,
-  fontSize: "1.3rem",
-  boxShadow: theme.palette.boxShadow.default,
-  fontFamily: theme.typography.postStyle.fontFamily,
-  fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
-})
-
-export const secondaryInfo = (theme: ThemeType) => ({
-  display: 'flex',
-  fontFamily: theme.typography.commentStyle.fontFamily,
-  justifyContent: 'space-between',
-  fontSize: '1rem',
-  color: theme.palette.text.dim55,
-  marginTop: 8
-})
-
 const styles = defineStyles("TagProgressBar", (theme: ThemeType) => ({
   root: {
-    ...progressBarRoot(theme)
+    background: theme.palette.panelBackground.default,
+    padding: 10,
+    paddingLeft: 12,
+    paddingRight: 12,
+    fontSize: "1.3rem",
+    boxShadow: theme.palette.boxShadow.default,
+    fontFamily: theme.typography.postStyle.fontFamily,
+    fontVariantNumeric: theme.typography.postStyle.fontVariantNumeric,
   },
   secondaryInfo: {
-    ...secondaryInfo(theme)
+    display: 'flex',
+    fontFamily: theme.typography.commentStyle.fontFamily,
+    justifyContent: 'space-between',
+    fontSize: '1rem',
+    color: theme.palette.text.dim55,
+    marginTop: 8,
   },
   helpText: {
   },

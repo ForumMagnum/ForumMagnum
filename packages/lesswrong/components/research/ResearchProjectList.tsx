@@ -15,7 +15,7 @@ import ErrorAccessDenied from '../common/ErrorAccessDenied';
 import Loading from '../vulcan-core/Loading';
 import { useMessages } from '../common/withMessages';
 import {
-  researchMono, researchCard, researchWarmAlpha, researchCanvas, researchUiSans, researchRadius,
+  researchMono, researchWarmAlpha, researchCanvas, researchUiSans, researchRadius,
 } from './researchStyleUtils';
 import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
@@ -224,7 +224,11 @@ const claudeCodeTokenStyles = defineStyles('ClaudeCodeToken', (theme: ThemeType)
     color: theme.palette.primary.main,
   },
   setupCard: {
-    ...researchCard(theme),
+    background: researchCanvas(theme),
+    border: `1px solid ${researchWarmAlpha(0.08)}`,
+    borderRadius: researchRadius.lg,
+    cornerShape: 'squircle',
+    boxShadow: `0 1px 2px ${researchWarmAlpha(0.04)}`,
     padding: 18,
     display: 'flex',
     flexDirection: 'column',

@@ -39,7 +39,7 @@ const styles = defineStyles('JargonTooltip', (theme: ThemeType) => ({
     cursor: 'default',
     '&:after': {
       content: '"°"',
-      display: 'inline-block',
+      display: 'var(--jargon-dot-display, inline-block)',
       width: 4,
       height: 4,
     },

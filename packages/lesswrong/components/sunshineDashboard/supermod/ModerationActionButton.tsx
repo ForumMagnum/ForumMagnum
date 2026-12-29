@@ -5,19 +5,22 @@ import KeystrokeDisplay from './KeystrokeDisplay';
 import type { ModeratorActionHighlightStyle } from './highlightRules';
 import classNames from 'classnames';
 
-export const commandButtonStyles = (theme: ThemeType) => ({
-  alignItems: 'center',
-  gap: 8,
-  padding: '4px 6px 4px 4px',
-  borderRadius: 4,
-  backgroundColor: theme.palette.background.paper,
-  cursor: 'pointer',
-  fontSize: 12,
-  transition: 'all 0.15s ease',
-});
+export const commandButtonStyles = defineStyles('ModerationCommandButton', (theme: ThemeType) => ({
+  button: {
+    alignItems: 'center',
+    gap: 8,
+    padding: '4px 6px 4px 4px',
+    borderRadius: 4,
+    backgroundColor: theme.palette.background.paper,
+    cursor: 'pointer',
+    fontSize: 12,
+    transition: 'all 0.15s ease',
+  },
+}), { stylePriority: -1 });
 
 export const activeCommandButtonStyles = (theme: ThemeType) => ({
   backgroundColor: theme.palette.error.light,
+  borderColor: theme.palette.error.main,
   color: theme.palette.error.contrastText,
   '&:hover': {
     backgroundColor: theme.palette.error.main,
@@ -32,7 +35,7 @@ const outlineStyle = (color: string) => ({
   },
 });
 
-export const moderatorActionHighlightStyles = (theme: ThemeType) => ({
+export const moderatorActionHighlightStyles = defineStyles('ModeratorActionHighlight', (theme: ThemeType) => ({
   subtleOutline: {
     boxShadow: `0 0 0 1px ${theme.palette.grey[600]}`,
     '&:hover': {
@@ -43,11 +46,10 @@ export const moderatorActionHighlightStyles = (theme: ThemeType) => ({
   gold: outlineStyle(theme.palette.bookPromotion.starGold),
   black: outlineStyle(theme.palette.grey[900]),
   red: outlineStyle(theme.palette.error.main),
-});
+}), { stylePriority: 1 });
 
 const styles = defineStyles('ModerationActionButton', (theme: ThemeType) => ({
   actionButton: {
-    ...commandButtonStyles(theme),
     display: 'flex',
     justifyContent: 'flex-start',
     border: 0,
@@ -56,7 +58,6 @@ const styles = defineStyles('ModerationActionButton', (theme: ThemeType) => ({
     },
     '&.active': activeCommandButtonStyles(theme),
   },
-  ...moderatorActionHighlightStyles(theme),
 }));
 
 const ModerationActionButton = ({label, keystroke, tooltip, onClick, active=false, highlightStyle=null}: {
@@ -68,13 +69,16 @@ const ModerationActionButton = ({label, keystroke, tooltip, onClick, active=fals
   highlightStyle?: ModeratorActionHighlightStyle | null;
 }) => {
   const classes = useStyles(styles);
+  const highlightClasses = useStyles(moderatorActionHighlightStyles);
+  const commandButtonClasses = useStyles(commandButtonStyles);
   return (
     <LWTooltip title={tooltip} placement="left">
       <div
         className={classNames(
+          commandButtonClasses.button,
           classes.actionButton,
           active && 'active',
-          highlightStyle && classes[highlightStyle],
+          highlightStyle && highlightClasses[highlightStyle],
         )}
         onClick={onClick}
       >
