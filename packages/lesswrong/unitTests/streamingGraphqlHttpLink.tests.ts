@@ -110,7 +110,7 @@ describe("StreamingGraphqlHttpLink", () => {
     try {
       const fetchMock = jest.fn(async () => streamingResponse(["[\n", "]\n"]));
       const link = new StreamingGraphqlHttpLink({ uri: "/api/streamGraphql", fetch: fetchMock });
-      void runOperation(link, firstQuery, { maxBatchWaitMs: 10_000 });
+      void runOperation(link, firstQuery, { batchWait: 10_000 });
       jest.setSystemTime(Date.now() + 3_600_000);
       void runOperation(link, secondQuery);
       jest.advanceTimersByTime(100);

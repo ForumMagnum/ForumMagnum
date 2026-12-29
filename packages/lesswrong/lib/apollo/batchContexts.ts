@@ -5,7 +5,7 @@ import type { StreamingGraphQLHttpLinkContextOptions } from "./StreamingGraphqlH
  * started shortly before others. It waits a little so that it can share a
  * request with them.
  */
-export const lowPriorityContext: StreamingGraphQLHttpLinkContextOptions = { maxBatchWaitMs: 250 };
+export const lowPriorityContext: StreamingGraphQLHttpLinkContextOptions = { batchWait: 250 };
 
 /**
  * For mutations that only record what the user did, and that they do often
@@ -13,6 +13,6 @@ export const lowPriorityContext: StreamingGraphQLHttpLinkContextOptions = { maxB
  * apollo makes an identical query, which might be urgent, wait for this one.
  */
 export const eventRecordingContext: StreamingGraphQLHttpLinkContextOptions = {
-  maxBatchWaitMs: 10_000,
+  batchWait: 10_000,
   useBeaconWhenPageHides: true,
 };

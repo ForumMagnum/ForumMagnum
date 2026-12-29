@@ -9,14 +9,13 @@ interface OpportunisticQuery {
 
 function createOpportunisticQuery(): OpportunisticQuery {
   let sendNow = () => {};
-  const sendBatchWhen = new Promise<void>((resolve) => {
+  const batchWait = new Promise<void>((resolve) => {
     sendNow = resolve;
   });
   return {
     sendNow,
     context: {
-      maxBatchWaitMs: Infinity,
-      sendBatchWhen,
+      batchWait,
       // Apollo would make an identical query that's needed right away wait for this one
       queryDeduplication: false,
     },

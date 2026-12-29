@@ -13,6 +13,7 @@ import { __DEV__ } from "@apollo/client/utilities/environment";
 import { compact } from "@apollo/client/utilities/internal";
 import { maybe } from "@apollo/client/utilities/internal/globals";
 import { Observable } from "rxjs";
+import { backgroundTask } from "@/server/utils/backgroundTask";
 
 import { substituteFromObjectStore, type JsonObject, type JsonValue } from "./graphqlDeduplicatedObjectStore";
 
@@ -116,19 +117,15 @@ interface PendingBatch {
 export interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.ContextOptions {
   /**
    * How long this operation can wait for other operations to share a request
-   * with, if that's longer than the default. The whole batch is sent as soon
-   * as any one of its operations has waited for as long as it can. Infinity
-   * means that it's only sent with other operations, or by `sendBatchWhen`.
+   * with, in milliseconds, if that's longer than the default. The whole batch
+   * is sent as soon as any one of its operations has waited for as long as it
+   * can. An operation with a promise has no deadline until that resolves, and
+   * waits for the default time from then on.
    */
-  maxBatchWaitMs?: number;
+  batchWait?: number | Promise<void>;
   /**
-   * When this resolves, the operation only waits for the default time from
-   * then on, if it hasn't been sent yet.
-   */
-  sendBatchWhen?: Promise<void>;
-  /**
-   * For mutations whose result isn't used, that have a long maxBatchWaitMs. If
-   * the page is hidden or closed during the wait, this is sent with
+   * For mutations whose result isn't used, that have a long batchWait. If the
+   * page is hidden or closed during the wait, this is sent with
    * `navigator.sendBeacon`, which gets no response, and has a result of
    * `{ data: null }`.
    */
@@ -259,23 +256,20 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
   }
 
   private addToPendingBatch(key: string, entry: RequestEntry) {
-    const context = entry.operation.getContext();
-    const maxBatchWaitMs: number = context.maxBatchWaitMs ?? this.batchInterval;
-    const sendBatchWhen: Promise<void> | undefined = context.sendBatchWhen;
-
+    const batchWait: number | Promise<void> = entry.operation.getContext().batchWait ?? this.batchInterval;
     const batch = this.pendingBatchesByKey.get(key) ?? { entries: new Set<RequestEntry>(), sendAt: Infinity };
     this.pendingBatchesByKey.set(key, batch);
     batch.entries.add(entry);
-    this.sendBatchWithin(key, batch, maxBatchWaitMs);
 
-    if (sendBatchWhen) {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      void sendBatchWhen.then(() => {
-        const isStillPending = this.pendingBatchesByKey.get(key) === batch && batch.entries.has(entry);
+    if (typeof batchWait === "number") {
+      this.sendBatchWithin(key, batch, batchWait);
+    } else {
+      backgroundTask(batchWait.then(() => {
+        const isStillPending = this.pendingBatchesByKey.get(key)?.entries.has(entry);
         if (isStillPending) {
           this.sendBatchWithin(key, batch, this.batchInterval);
         }
-      });
+      }));
     }
 
     if (batch.entries.size === this.batchMax) {
