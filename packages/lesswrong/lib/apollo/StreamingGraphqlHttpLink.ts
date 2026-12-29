@@ -15,6 +15,7 @@ import { maybe } from "@apollo/client/utilities/internal/globals";
 import { Observable } from "rxjs";
 
 import { substituteFromObjectStore, type JsonObject, type JsonValue } from "./graphqlDeduplicatedObjectStore";
+import { omitRepeatedQueries } from "./repeatedQueries";
 
 const backupFetch = maybe(() => fetch);
 
@@ -298,7 +299,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       return;
     }
 
-    httpOptions.body = JSON.stringify(optsAndBody.flatMap(({ body }) => body));
+    httpOptions.body = JSON.stringify(omitRepeatedQueries(optsAndBody.flatMap(({ body }) => body)));
 
     let controller: AbortController | undefined;
     if (!httpOptions.signal && typeof AbortController !== "undefined") {

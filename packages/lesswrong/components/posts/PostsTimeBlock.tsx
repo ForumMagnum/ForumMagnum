@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import moment from '@/lib/moment-timezone';
 import { timeframeToTimeBlock, TimeframeType } from './timeframeUtils'
 import { QueryLink } from '../../lib/reactRouterWrapper';
@@ -15,6 +15,8 @@ import { Typography } from "../common/Typography";
 import PostsTagsList from "../tagging/PostsTagsList";
 import PostsLoading from "./PostsLoading";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
+import { usePreloadNearViewport } from "@/components/hooks/usePreloadNearViewport";
+import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
@@ -24,9 +26,22 @@ const PostsListWithVotesMultiQuery = gql(`
   query multiPostPostsTimeBlockQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
     posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {
       results {
-        ...PostsListWithVotes
+        ...PostsListWithVotesWithoutExcerpt
       }
       totalCount
+    }
+  }
+`);
+
+const PostExcerptQuery = gql(`
+  query PostsTimeBlockItemExcerpt($documentId: String) {
+    post(input: { selector: { documentId: $documentId } }) {
+      result {
+        _id
+        contentsExcerpt {
+          ...RevisionExcerptHighlight
+        }
+      }
     }
   }
 `);
@@ -90,12 +105,43 @@ const postTypes: PostTypeOptions[] = [
 
 interface PostGroup {
   type: PostTypeOptions | null
-  posts: PostsListWithVotes[]
+  posts: PostsListWithVotesWithoutExcerpt[]
 }
 
-const getPostGroups = (posts: PostsListWithVotes[], groupByPostType: boolean): PostGroup[] => groupByPostType
+const getPostGroups = (posts: PostsListWithVotesWithoutExcerpt[], groupByPostType: boolean): PostGroup[] => groupByPostType
   ? postTypes.map(type => ({ type, posts: posts.filter(type.postIsType) }))
   : [{ type: null, posts }];
+
+/**
+ * The excerpt is for the hover preview, and for what's shown first when
+ * clicking through to the post. It's most of the size of a post in a list, so
+ * it's only loaded for posts that get near the screen.
+ */
+const PostsTimeBlockItem = ({post, index, showBottomBorder}: {
+  post: PostsListWithVotesWithoutExcerpt,
+  index: number,
+  showBottomBorder: boolean,
+}) => {
+  const { ref, shouldPreload } = usePreloadNearViewport<HTMLDivElement>();
+  const { data } = useQuery(PostExcerptQuery, {
+    variables: { documentId: post._id },
+    skip: !shouldPreload,
+    fetchPolicy: "cache-first",
+    ssr: false,
+  });
+  const contentsExcerpt = data?.post?.result?.contentsExcerpt ?? null;
+  const postWithExcerpt = useMemo(() => ({ ...post, contentsExcerpt }), [post, contentsExcerpt]);
+
+  return <div ref={ref}>
+    <PostsItem
+      post={postWithExcerpt}
+      index={index}
+      dense
+      showBottomBorder={showBottomBorder}
+      useCuratedDate={false}
+    />
+  </div>
+}
 
 export type PostsTimeBlockShortformOption = "all" | "none" | "frontpage";
 
@@ -227,12 +273,11 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
               <div className={classes.posts}>
                 {!groupPosts.length && isFriendlyUI() && <PostsLoading placeholderCount={10} />}
                 {groupPosts.map((post, i) =>
-                  <PostsItem
+                  <PostsTimeBlockItem
                     key={post._id}
                     post={post}
-                    index={i} dense
+                    index={i}
                     showBottomBorder={i < groupPosts.length -1}
-                    useCuratedDate={false}
                   />
                 )}
               </div>

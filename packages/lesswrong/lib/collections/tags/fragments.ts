@@ -96,6 +96,18 @@ export const TagHistoryFragment = gql(`
   }
 `)
 
+export const TagWithLensTitles = gql(`
+  fragment TagWithLensTitles on Tag {
+    ...TagBasicInfo
+    lensesIncludingDeleted {
+      _id
+      slug
+      tabTitle
+      tabSubtitle
+    }
+  }
+`)
+
 export const TagCreationHistoryFragment = gql(`
   fragment TagCreationHistoryFragment on Tag {
     ...TagFragment

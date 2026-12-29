@@ -191,13 +191,20 @@ export const PostNarrationRecording = gql(`
   }
 `);
 
-export const PostsListWithVotes = gql(`
-  fragment PostsListWithVotes on Post {
-    ...PostsList
+export const PostsListWithVotesWithoutExcerpt = gql(`
+  fragment PostsListWithVotesWithoutExcerpt on Post {
+    ...PostsListWithoutExcerpt
     currentUserVote
     currentUserExtendedVote
     
     ...PostPodcastEpisode
+  }
+`)
+
+export const PostsListWithVotes = gql(`
+  fragment PostsListWithVotes on Post {
+    ...PostsListWithVotesWithoutExcerpt
+    ...PostsList
   }
 `)
 

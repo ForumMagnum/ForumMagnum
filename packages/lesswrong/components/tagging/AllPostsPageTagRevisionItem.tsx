@@ -30,7 +30,7 @@ const styles = defineStyles("AllPostsPageTagRevisionItem", (theme: ThemeType) =>
 }));
 
 const AllPostsPageTagRevisionItem = ({tag, revisionId, documentId}: {
-  tag: TagHistoryFragment,
+  tag: TagWithLensTitles,
   revisionId: string,
   documentId: string,
 }) => {

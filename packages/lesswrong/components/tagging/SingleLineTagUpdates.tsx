@@ -102,7 +102,7 @@ const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
 }));
 
 const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users, changeMetrics, documentDeletions, lastRevisedAt, collapsedClassName}: {
-  tag: TagHistoryFragment,
+  tag: TagWithLensTitles,
   revisionIds: string[],
   commentCount?: number,
   commentIds?: string[],
