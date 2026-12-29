@@ -119,7 +119,6 @@ destroyed-by-truth-crown.svg: Original drawing, made for LessWrong, with flames 
 good-work-crossed-tools.svg: Grok-generated drawing, traced to SVG for LessWrong
 destroyed-by-truth-tower.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-curiosity-b.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-relinquishment-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-relinquishment-b.svg: Grok-generated drawing, traced to SVG for LessWrong
@@ -154,3 +153,5 @@ virtue-scholarship-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-void-b.svg: Original drawing, made for LessWrong
 virtue-void-c.svg: Original drawing, made for LessWrong
+virtue-curiosity-e.svg: Grok-generated drawing, traced to SVG and edited for LessWrong
+virtue-curiosity-d.svg: Grok-generated drawing, traced to SVG for LessWrong

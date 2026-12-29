@@ -236,8 +236,9 @@ const previewGroups: PreviewGroup[] = [
         heading: "Curiosity",
         reacts: [
           { react: "virtue-curiosity-a", option: "Question mark (from the posters)", quote: "I stayed up until three to find out why the well hums" },
-          { react: "virtue-curiosity-b", option: "Eye at a keyhole", quote: "There is a locked room on every floor plan and no one can say why" },
-          { react: "virtue-curiosity-c", option: "Cat", quote: "I took the radio apart just to see where the voices were" },
+          { react: "virtue-curiosity-c", option: "Cat over a ledge", quote: "I took the radio apart just to see where the voices were" },
+          { react: "virtue-curiosity-d", option: "Cat in a box", quote: "Nobody told me what was in the crate so I opened it" },
+          { react: "virtue-curiosity-e", option: "Cat with a question-mark tail", quote: "I followed the odd noise all the way to the boiler room" },
         ],
       },
       {
