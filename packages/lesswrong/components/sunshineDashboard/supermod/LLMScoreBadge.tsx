@@ -29,6 +29,23 @@ const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
       backgroundColor: theme.palette.grey[300],
     },
   },
+  zeroScore: {
+    backgroundColor: theme.palette.background.primaryTranslucent,
+    '&:hover': {
+      backgroundColor: theme.palette.background.primaryTranslucentHeavy,
+    },
+  },
+  nonzeroScore: {
+    backgroundColor: theme.palette.error.main,
+    color: theme.palette.text.alwaysWhite,
+    '&:hover': {
+      backgroundColor: theme.palette.error.dark,
+    },
+    '& $confidence': {
+      color: 'inherit',
+      borderLeftColor: 'currentColor',
+    },
+  },
 }));
 
 const LLMScoreBadge = ({
@@ -79,6 +96,8 @@ const LLMScoreBadge = ({
 
   if (!hasScore && !showWhenEmpty) return null;
   const formattedScore = hasScore ? score.toFixed(2) : '—';
+  const displaysAsZero = hasScore && Number(formattedScore) === 0;
+  const displaysAsNonzero = hasScore && !displaysAsZero;
   const leadingZero = formattedScore.startsWith('0.');
 
   return (
@@ -100,7 +119,13 @@ const LLMScoreBadge = ({
           : <div>Average: {score.toFixed(2)}, Max: {maxScore?.toFixed(2) ?? 'N/A'}</div>
         : <div>No LLM evaluation — click to run check</div>}
     >
-      <span className={classNames(classes.badge, className)} onClick={handleClick}>
+      <span
+        className={classNames(classes.badge, className, {
+          [classes.zeroScore]: displaysAsZero,
+          [classes.nonzeroScore]: displaysAsNonzero,
+        })}
+        onClick={handleClick}
+      >
         <span className={classes.prefix}>LLM: {leadingZero ? '0' : ''}</span>
         {leadingZero ? formattedScore.slice(1) : formattedScore}
         {hasScore && score > 0 && confidenceBreakdown && <span className={classes.confidence}>
