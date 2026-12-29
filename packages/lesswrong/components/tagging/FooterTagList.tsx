@@ -1,7 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation } from '@apollo/client/react';
-import { NetworkStatus } from '@apollo/client';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from '@/lib/generated/gql-codegen';
 import { useCurrentUserId } from '../common/withUser';
@@ -223,15 +222,13 @@ const FooterTagList = ({
 
   // This is loaded by FooterTagListLoader. Until it is, the list shows the tags
   // from the resolver on the post.
-  const { data, refetch, networkStatus } = useQuery(FooterTagListQuery, {
+  const { data, refetch } = useQuery(FooterTagListQuery, {
     variables: getFooterTagListVariables(post._id),
     fetchPolicy: 'cache-only',
     ssr: false,
-    notifyOnNetworkStatusChange: true,
   });
 
   const results = data?.tagRels?.results;
-  const loadingInitial = networkStatus === NetworkStatus.loading;
 
   const checkShouldDisplayShowAll = useCallback(() => {
     if (!showAll && rootRef.current) {
@@ -247,10 +244,10 @@ const FooterTagList = ({
   }, [showAll, rootRef, setDisplayShowAllButton]);
 
   // Check whether we should display the "Show all topics" button when:
-  // - Results or loading state change
+  // - Results change
   // - The component window is resized
   const resultsSignature = stringify(results);
-  useEffect(checkShouldDisplayShowAll, [showAll, loadingInitial, resultsSignature, checkShouldDisplayShowAll]);
+  useEffect(checkShouldDisplayShowAll, [showAll, resultsSignature, checkShouldDisplayShowAll]);
   useEffect(() => {
     window.addEventListener("resize", checkShouldDisplayShowAll);
     return () => window.removeEventListener("resize", checkShouldDisplayShowAll);
