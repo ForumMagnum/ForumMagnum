@@ -224,11 +224,6 @@ const claudeCodeTokenStyles = defineStyles('ClaudeCodeToken', (theme: ThemeType)
     color: theme.palette.primary.main,
   },
   setupCard: {
-    background: researchCanvas(theme),
-    border: `1px solid ${researchWarmAlpha(0.08)}`,
-    borderRadius: researchRadius.lg,
-    cornerShape: 'squircle',
-    boxShadow: `0 1px 2px ${researchWarmAlpha(0.04)}`,
     padding: 18,
     display: 'flex',
     flexDirection: 'column',
@@ -482,7 +477,7 @@ function ClaudeCodeTokenSetup({
   };
 
   return (
-    <div className={classes.setupCard}>
+    <div className={classNames(researchClasses.card, classes.setupCard)}>
       <div className={classes.setupCardLabel}>
         {tokenIsSet ? 'Replace Claude Code token' : 'Set up your Claude Code token'}
       </div>

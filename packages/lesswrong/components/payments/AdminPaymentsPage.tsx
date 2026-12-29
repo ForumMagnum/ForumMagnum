@@ -37,11 +37,6 @@ const styles = defineStyles('AdminPaymentsPage', (theme: ThemeType) => ({
     display: "flex"
   },
   search: {
-    fontSize: theme.typography.body1.fontSize,
-    lineHeight: theme.typography.body1.lineHeight,
-    fontWeight: 400,
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.text.primary,
     border: theme.palette.border.faint,
     borderRadius: 3,
     paddingLeft: 16,
@@ -106,7 +101,7 @@ export const AdminPaymentsPage = () => {
       <SectionTitle title="Payment Admin"/>
       <div>
         <Input 
-          className={classes.search}
+          className={classNames("type-body1!", classes.search)}
           onChange={e => setSearch(e.target.value)} 
           placeholder="Search..."
           disableUnderline

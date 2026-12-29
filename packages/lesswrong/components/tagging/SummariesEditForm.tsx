@@ -70,12 +70,8 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
     [`& .${getClassName<typeof muiInputLabelStyles>("MuiInputLabel", "formControl")}`]: {
       marginTop: -16,
     },
-    [`& label + .${getClassName<typeof muiInputStyles>("MuiInput", "formControl")}`]: {
-      fontWeight: 400,
-      fontSize: theme.typography.body2.fontSize,
-      lineHeight: theme.typography.body2.lineHeight,
-      fontFamily: "var(--lw-font-sans)",
-      color: theme.palette.text.primary,
+    [`& label + .${getClassName<typeof muiInputStyles>("MuiInput", "formControl")}`]: theme.typography.body2,
+    [`& .${getClassName<typeof muiInputStyles>("MuiInput", "formControl")}`]: {
       marginTop: 0,
     },
     [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {

@@ -125,9 +125,6 @@ const styles = defineStyles('EmailPreview', (theme: ThemeType) => ({
     fontSize: 13,
   },
   htmlUnavailable: {
-    fontFamily: "var(--lw-font-sans)",
-    fontVariantNumeric: "var(--lw-content-numerals)",
-    '--lw-bold-weight': "var(--lw-comment-bold-weight)",
     whiteSpace: "normal",
     fontSize: 14,
   },
@@ -233,7 +230,7 @@ export const EmailPreviewBody = ({
     </div>;
   }
   if (!email.html) {
-    return <div className={classNames(classes.emailTextVersion, classes.htmlUnavailable, surfaceClasses)}>
+    return <div className={classNames("type-comment!", classes.emailTextVersion, classes.htmlUnavailable, surfaceClasses)}>
       The HTML version of this email isn't available. Older sent emails were
       logged without their HTML, so only the text version was kept.
     </div>;

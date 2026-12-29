@@ -38,11 +38,6 @@ const styles = defineStyles('NewDialogueDialog', (theme: ThemeType) => ({
     marginBottom: 12,
   },
   titleInput: {
-    fontSize: theme.typography.body1.fontSize,
-    lineHeight: theme.typography.body1.lineHeight,
-    fontWeight: 400,
-    fontFamily: "var(--lw-font-header)",
-    color: theme.palette.text.primary,
     marginTop: 12,
     width: 400,
   },
@@ -130,7 +125,7 @@ const NewDialogueDialog = ({initialParticipantIds, onClose}: {
         type="text"
         placeholder={"Dialogue Title"}
         value={title}
-        className={classes.titleInput}
+        className={classNames("type-body1! font-header!", classes.titleInput)}
         onChange={ev => setTitle(ev.currentTarget.value)}
       />
       <div className={classes.userMultiselect}>

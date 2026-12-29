@@ -97,7 +97,7 @@ const ReviewVotingExpandedPost = ({post, setExpandedPost}: {
     <div className={classNames("type-body2", classes.backButton)} onClick={() => setExpandedPost(null)}>
       Back <KeyboardBackspaceIcon className={classes.backIcon}/> 
     </div>
-    <Link to={postGetPageUrl(newPost)}  className={classNames(postsPageTitleClasses.root, classes.postTitle)}>
+    <Link to={postGetPageUrl(newPost)}  className={classNames("type-display3 font-header", postsPageTitleClasses.root, classes.postTitle)}>
       {newPost.title}
     </Link>
     {postWithContents && <PostsHighlight post={postWithContents} maxLengthWords={200} forceSeeMore />}

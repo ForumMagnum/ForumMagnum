@@ -583,17 +583,8 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     fontSize: 13,
     color: theme.palette.greyAlpha(0.68),
   },
-  permissionSelect: {
-    fontFamily: "var(--lw-font-sans)",
-    fontVariantNumeric: "var(--lw-content-numerals)",
-    '--lw-bold-weight': "var(--lw-comment-bold-weight)",
+  compactSelect: {
     fontSize: 13,
-    minWidth: 90,
-    [`& .${muiSelectClass}`]: {
-      fontFamily: "var(--lw-font-sans)",
-      fontSize: 13,
-      padding: "2px 24px 2px 6px",
-    },
     [`& .${muiSelectIconClass}`]: {
       fontSize: 18,
       color: theme.palette.greyAlpha(0.4),
@@ -603,6 +594,14 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     [`& .${muiInputUnderlineClass}:after`]: {
       borderBottomColor: theme.palette.primary.main,
+    },
+  },
+  permissionSelect: {
+    minWidth: 90,
+    [`& .${muiSelectClass}`]: {
+      fontFamily: "var(--lw-font-sans)",
+      fontSize: 13,
+      padding: "2px 24px 2px 6px",
     },
   },
   disabledMessage: {
@@ -629,10 +628,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     flexShrink: 0,
   },
   moderationStyleSelect: {
-    fontFamily: "var(--lw-font-sans)",
-    fontVariantNumeric: "var(--lw-content-numerals)",
-    '--lw-bold-weight': "var(--lw-comment-bold-weight)",
-    fontSize: 13,
     flex: 1,
     minWidth: 0,
     [`& .${muiSelectClass}`]: {
@@ -642,16 +637,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       whiteSpace: "nowrap",
       overflow: "hidden",
       textOverflow: "ellipsis",
-    },
-    [`& .${muiSelectIconClass}`]: {
-      fontSize: 18,
-      color: theme.palette.greyAlpha(0.4),
-    },
-    [`& .${muiInputUnderlineClass}:before`]: {
-      borderBottomColor: theme.palette.greyAlpha(0.12),
-    },
-    [`& .${muiInputUnderlineClass}:after`]: {
-      borderBottomColor: theme.palette.primary.main,
     },
   },
   socialPreviewCard: {
@@ -863,7 +848,7 @@ function SharingPermissionSelect({ field, settingsKey, label, disabled }: {
     <div className={classes.permissionRow}>
       {label && <div className={classes.permissionLabel}>{label}</div>}
       <Select
-        className={classes.permissionSelect}
+        className={classNames("type-comment!", classes.compactSelect, classes.permissionSelect)}
         value={settings[settingsKey]}
         disabled={disabled}
         onChange={(e) => field.handleChange({
@@ -1531,7 +1516,7 @@ const EditorSettingsSidebar = ({
                 <div className={classes.moderationStyleRow}>
                   <div className={classes.moderationStyleLabel}>Style</div>
                   <Select
-                    className={classes.moderationStyleSelect}
+                    className={classNames("type-comment!", classes.compactSelect, classes.moderationStyleSelect)}
                     value={field.state.value ?? ""}
                     onChange={(e) => field.handleChange(e.target.value as string)}
                     displayEmpty

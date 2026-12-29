@@ -6,16 +6,9 @@ import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAp
 
 const styles = defineStyles('EditCommentTitle', (theme: ThemeType) => ({
   root: {
-    color: theme.typography.display3.color,
-    fontWeight: theme.typography.display3.fontWeight,
-    fontFamily: "var(--lw-font-header)",
-    letterSpacing: theme.typography.display3.letterSpacing,
-    lineHeight: theme.typography.display3.lineHeight,
-    marginLeft: theme.typography.display3.marginLeft,
     width: "100%",
     resize: "none",
     textAlign: "left",
-    marginTop: 0,
     borderBottom: theme.palette.border.normal,
     '&:focused': {
       borderBottom: theme.palette.border.normal
@@ -23,7 +16,6 @@ const styles = defineStyles('EditCommentTitle', (theme: ThemeType) => ({
     "& textarea": {
       overflowY: "hidden",
     },
-    fontSize: "2rem",
   },
 }));
 
@@ -34,7 +26,7 @@ export const EditCommentTitle = ({ field, placeholder }: {
   const classes = useStyles(styles);
   
   return <Input
-    className={classNames(classes.root)}
+    className={classNames("type-display3! font-header! mt-0! text-[2rem]!", classes.root)}
     placeholder={placeholder}
     value={field.state.value ?? undefined}
     onChange={(event) => field.handleChange(event.target.value)}

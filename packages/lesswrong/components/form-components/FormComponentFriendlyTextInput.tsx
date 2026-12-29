@@ -1,5 +1,5 @@
 import React, { ReactNode } from "react";
-import { rootStyles as friendlyInputStyles } from "../ea-forum/onboarding/EAOnboardingInput";
+import { greyInputStyles } from "./greyInputStyles";
 import TextField from "@/lib/vendor/@material-ui/core/src/TextField";
 import classNames from "classnames";
 import { defineStyles, useStyles } from "../hooks/useStyles";
@@ -11,7 +11,6 @@ const styles = defineStyles('FormComponentFriendlyTextInput', (theme: ThemeType)
   label: {
     fontSize: 12,
   },
-  input: friendlyInputStyles(theme),
   textField: {
     [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
       padding: 0,
@@ -47,6 +46,7 @@ export const FormComponentFriendlyTextInput = ({
   className?: string,
 }) => {
   const classes = useStyles(styles);
+  const greyInputClasses = useStyles(greyInputStyles);
   return (
     <div className={classNames(
       className,
@@ -60,7 +60,7 @@ export const FormComponentFriendlyTextInput = ({
         onChange={(event) => updateCurrentValue(event.target.value)}
         multiline={multiline}
         rows={rows}
-        className={classNames(classes.input, classes.textField)}
+        className={classNames(greyInputClasses.root, greyInputClasses.highlightOnHover, classes.textField)}
         disabled={disabled}
         InputProps={{
           disableUnderline: true,

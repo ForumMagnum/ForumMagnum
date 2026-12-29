@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import Info from '@/lib/vendor/@material-ui/icons/src/Info';
 import InputLabel from '@/lib/vendor/@material-ui/core/src/InputLabel';
@@ -8,11 +9,6 @@ import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles('SignupSubscribeToCurated', (theme: ThemeType) => ({
   checkboxLabel: {
-    fontWeight: 400,
-    fontSize: theme.typography.body2.fontSize,
-    lineHeight: theme.typography.body2.lineHeight,
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.text.primary,
     marginBottom: 10,
     whiteSpace: 'nowrap',
     display: 'flex',
@@ -45,7 +41,7 @@ const SignupSubscribeToCurated = ({defaultValue, onChange}: {
   const emailType = 'Curated posts';
 
   return <div>
-    <InputLabel className={classes.checkboxLabel}>
+    <InputLabel className={classNames("type-body2!", classes.checkboxLabel)}>
       <Checkbox
         checked={checked}
         className={classes.checkbox}

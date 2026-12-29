@@ -109,11 +109,8 @@ const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
       backgroundColor: "transparent",
       "-webkit-appearance": "none",
       cursor: "text",
-      fontWeight: 400,
-      fontSize: theme.typography.body2.fontSize,
-      lineHeight: theme.typography.body2.lineHeight,
-      fontFamily: "var(--lw-font-sans)",
-      color: theme.palette.text.primary,
+      font: "inherit",
+      color: "inherit",
     },
   },
   searchHelp: {
@@ -237,6 +234,7 @@ const NewConversationDialog = ({isModInbox = false, onClose}: {
                       />
                     ))}
                     <SearchBox
+                      className="type-body2"
                       defaultRefinement={query}
                       // Ignored because SearchBox is incorrectly annotated as not taking null for its reset prop,
                       // when null is the only option that actually suppresses the extra X button.

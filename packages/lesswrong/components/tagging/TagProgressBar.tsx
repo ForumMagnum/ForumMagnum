@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import withErrorBoundary from '../common/withErrorBoundary';
 import LinearProgress from '@/lib/vendor/@material-ui/core/src/LinearProgress';
@@ -22,12 +23,9 @@ const styles = defineStyles("TagProgressBar", (theme: ThemeType) => ({
     paddingRight: 12,
     fontSize: "1.3rem",
     boxShadow: theme.palette.boxShadow.default,
-    fontFamily: "var(--lw-font-serif)",
-    fontVariantNumeric: "var(--lw-content-numerals)",
   },
   secondaryInfo: {
     display: 'flex',
-    fontFamily: "var(--lw-font-sans)",
     justifyContent: 'space-between',
     fontSize: '1rem',
     color: theme.palette.text.dim55,
@@ -101,7 +99,7 @@ const TagProgressBar = () => {
 
   const allPostsTooltip = `All tags and wiki pages from the LW Wiki import have been processed!`
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-post", classes.root)}>
     <div className={classes.inner}>
       <div className={classes.text}>
         <Link className={classes.title} to={"/posts/ELN6FpRLoeLJPgx8z/importing-the-old-lw-wiki-help-wanted"}>
@@ -131,7 +129,7 @@ const TagProgressBar = () => {
           />
         </LWTooltip>
       }
-      <div className={classes.secondaryInfo}>
+      <div className={classNames("font-sans", classes.secondaryInfo)}>
         <div className={classes.helpText}>
           <span className={classes.allTagsBarColor}> All pages from the LW 1.0 Wiki have been processed!{" "} </span>
         </div>

@@ -21,11 +21,6 @@ const styles = defineStyles('RejectionNotice', (theme: ThemeType) => ({
   },
   summaryContent: {
     '& li': {
-      fontFamily: "var(--lw-font-sans)",
-      fontWeight: 400,
-      fontSize: theme.typography.body2.fontSize,
-      lineHeight: theme.typography.body2.lineHeight,
-      color: theme.palette.text.primary,
       marginBottom: 0,
     },
   },
@@ -60,7 +55,7 @@ const RejectionNotice = ({rejectedReason}: {rejectedReason?: string | null}) => 
       {!expanded && (
         summarySentences.length > 1 ? (
           <ul className={classNames("type-body2 type-content-numerals", classes.summaryContent)}>
-            {summarySentences.map((sentence, i) => <li key={i}><strong>{sentence}</strong></li>)}
+            {summarySentences.map((sentence, i) => <li key={i} className="type-body2!"><strong>{sentence}</strong></li>)}
           </ul>
         ) : (
           <div className={classNames("type-body2", classes.summaryContent, classes.singleSummary)}><strong>{summarySentences[0]}</strong></div>

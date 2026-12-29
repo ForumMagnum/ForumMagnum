@@ -450,16 +450,6 @@ const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    '& h1': {
-      color: theme.typography.display3.color,
-      fontSize: theme.typography.display3.fontSize,
-      fontWeight: theme.typography.display3.fontWeight,
-      letterSpacing: theme.typography.display3.letterSpacing,
-      lineHeight: theme.typography.display3.lineHeight,
-      marginLeft: theme.typography.display3.marginLeft,
-      marginTop: 0,
-      fontFamily: "var(--lw-font-header)",
-    }
   },
   categoryTitle: {
     textTransform: 'capitalize',

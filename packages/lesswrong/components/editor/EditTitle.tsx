@@ -1,4 +1,5 @@
 import React, {useCallback, useState} from 'react';
+import classNames from 'classnames';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import {useMessages} from "../common/withMessages";
 import type { EditablePost, PostCategory } from '../../lib/collections/posts/helpers';
@@ -21,11 +22,7 @@ const PostsMinimumInfoUpdateMutation = gql(`
 
 const styles = defineStyles('EditTitle', (theme: ThemeType) => ({
   root: {
-    color: theme.typography.display3.color,
-    fontWeight: theme.typography.display3.fontWeight,
-    fontFamily: "var(--lw-font-header)",
-    letterSpacing: theme.typography.display3.letterSpacing,
-    marginLeft: theme.typography.display3.marginLeft,
+    color: theme.palette.grey[800],
     fontSize: LW_POST_TITLE_FONT_SIZE,
     lineHeight: '1.1',
     textWrap: 'balance' as const,
@@ -81,7 +78,7 @@ export const EditTitle = ({ field, document }: EditTitleProps) => {
   }, [document, updatePost, lastSavedTitle, flash])
 
   return <Input
-    className={classes.root}
+    className={classNames("type-display3 font-header!", classes.root)}
     placeholder={displayPlaceholder}
     value={value}
     onChange={(event) => field.handleChange(event.target.value)}

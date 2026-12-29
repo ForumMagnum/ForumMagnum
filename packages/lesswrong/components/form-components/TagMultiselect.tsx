@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import FormLabel from '@/lib/vendor/@material-ui/core/src/FormLabel';
 import classNames from 'classnames';
 import SingleTagItem from "./SingleTagItem";
+import { greyInputStyles } from "./greyInputStyles";
 import TagsSearchAutoComplete from "../search/TagsSearchAutoComplete";
 import ErrorBoundary from "../common/ErrorBoundary";
 import SectionTitle from "../common/SectionTitle";
@@ -21,11 +22,6 @@ const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
     fontSize: 12,
   },
   greyContainer: {
-    width: "100%",
-    background: theme.palette.panelBackground.loginInput,
-    color: `${theme.palette.grey[1000]} !important`,
-    fontSize: 14,
-    fontWeight: 500,
     padding: 8,
     display: "flex",
     flexWrap: "wrap",
@@ -86,6 +82,7 @@ const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWi
   variant?: "default" | "grey",
 }) => {
   const classes = useStyles(styles);
+  const greyInputClasses = useStyles(greyInputStyles);
   const [focused, setFocused] = useState(startWithBorder)
 
   const onFocus = useCallback(() => setFocused(true), []);
@@ -111,7 +108,7 @@ const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWi
   return (
     <div>
       {label && labelNode}
-      <div className={classNames(isGrey && classes.greyContainer)}>
+      <div className={classNames(isGrey && greyInputClasses.root, isGrey && classes.greyContainer)}>
         <div className={classNames(isGrey && classes.greyInnerContainer)}>
           <div className={classNames(isGrey && classes.greyTagContainer)}>
             {value.map(tagId => {

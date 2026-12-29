@@ -5,7 +5,7 @@ import Geosuggest from 'react-geosuggest'
 import type { GeosuggestProps, Suggest, QueryType } from 'react-geosuggest';
 import { isClient } from '../../lib/executionEnvironment';
 import { mapsAPIKey } from '@/lib/instanceSettings';
-import { rootStyles as greyInputStyles } from "../ea-forum/onboarding/EAOnboardingInput";
+import { greyInputStyles } from "./greyInputStyles";
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField/TextField';
 import type { InputBaseComponentProps } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
 import classNames from 'classnames';
@@ -92,21 +92,12 @@ export const geoSuggestStyles = defineStyles('GeoSuggest', (theme: ThemeType) =>
   },
 }), { stylePriority: -1 });
 
-const styles = defineStyles('LocationFormComponent', (theme: ThemeType) => ({
+const styles = defineStyles('LocationFormComponent', () => ({
   textFieldInput: {
     width: "100%",
   },
   sectionTitle: {
     fontSize: 12,
-  },
-  greyRoot: {
-    "& .geosuggest__input": greyInputStyles(theme),
-    "&& .geosuggest__input": {
-      padding: "16px !important",
-      "&:focus": {
-        border: "none",
-      },
-    },
   },
 }));
 
@@ -187,6 +178,7 @@ export const LocationFormComponent = ({
   const classes = useStyles(styles);
   const textFieldClasses = useStyles(muiTextFieldStyles);
   const geoSuggestClasses = useStyles(geoSuggestStyles);
+  const greyInputClasses = useStyles(greyInputStyles);
   const [mapsLoaded] = useGoogleMaps();
   const geosuggestEl = useRef<Geosuggest>(null);
 
@@ -239,9 +231,14 @@ export const LocationFormComponent = ({
 
   if (variant === 'grey') {
     return (
-      <div className={classNames(geoSuggestClasses.dropdown, geoSuggestClasses.input, classes.greyRoot)}>
+      <div className={geoSuggestClasses.dropdown}>
         {label && <SectionTitle title={label} noTopMargin titleClassName={classes.sectionTitle} />}
-        <Geosuggest ref={geosuggestEl} placeholder={label} {...geosuggestProps} />
+        <Geosuggest
+          ref={geosuggestEl}
+          inputClassName={classNames(greyInputClasses.root, greyInputClasses.highlightOnHover)}
+          placeholder={label}
+          {...geosuggestProps}
+        />
       </div>
     );
   }

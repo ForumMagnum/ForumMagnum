@@ -164,11 +164,6 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
   userFeedbackPromptInput: {
     borderRadius: 4,
     width: "100%",
-    fontWeight: 400,
-    fontSize: theme.typography.body2.fontSize,
-    lineHeight: theme.typography.body2.lineHeight,
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.text.primary,
   },
   postSuggestionsButton: {
     border: theme.palette.border.commentBorder,
@@ -214,11 +209,6 @@ const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
   customPromptInput: {
     borderRadius: 4,
     width: "100%",
-    fontWeight: 400,
-    fontSize: theme.typography.body2.fontSize,
-    lineHeight: theme.typography.body2.lineHeight,
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.text.primary,
     marginTop: 8,
   },
   customPromptHeader: {
@@ -463,7 +453,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
     <div style={{display: edit ? "block" : "none"}}>
       <Input
         id="user-feedback-prompt-input"
-        className={classes.userFeedbackPromptInput}
+        className={classNames("type-body2!", classes.userFeedbackPromptInput)}
         type="text"
         placeholder="Prompt"
         value={userFeedbackPrompt}
@@ -532,7 +522,7 @@ const CustomPromptInput = () => {
       <div>
         <Input
           id="custom-feedback-prompt-input"
-          className={classes.customPromptInput}
+          className={classNames("type-body2!", classes.customPromptInput)}
           type="text"
           placeholder="Enter your custom prompt here..."
           value={customPrompt}

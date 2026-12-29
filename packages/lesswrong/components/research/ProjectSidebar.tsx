@@ -33,7 +33,6 @@ import { ProjectSidebarQuery } from './projectSidebarQuery';
 import { ResearchEnvironmentsByProjectQuery } from './researchEnvironmentsQuery';
 import {
   researchInputBackground, researchWarmAlpha, researchRadius, researchTransition,
-  researchUiSans,
 } from './researchStyleUtils';
 import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
@@ -258,36 +257,8 @@ const styles = defineStyles('ProjectSidebar', (theme: ThemeType) => ({
     gap: 1,
   },
   item: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 7,
-    width: '100%',
-    boxSizing: 'border-box',
-    minHeight: 26,
-    padding: '3px 8px',
-    border: 'none',
-    borderRadius: researchRadius.sm,
-    background: 'transparent',
-    fontFamily: researchUiSans,
-    fontSize: 13,
-    lineHeight: 1.3,
-    textAlign: 'left',
-    color: theme.palette.text.primary,
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    transition: `background ${researchTransition}, color ${researchTransition}`,
-    '&:hover': {
-      background: researchWarmAlpha(0.05),
-    },
     '&:hover $itemEditButton': {
       display: 'flex',
-    },
-  },
-  itemActive: {
-    background: researchWarmAlpha(0.07),
-    '&:hover': {
-      background: researchWarmAlpha(0.09),
     },
   },
   itemStatic: {
@@ -773,7 +744,7 @@ const ProjectSidebar = ({
               return (
               <li key={conv._id}>
                 <div
-                  className={classNames(classes.item, status?.unread && classes.itemUnread)}
+                  className={classNames(researchClasses.compactRow, classes.item, status?.unread && classes.itemUnread)}
                   onClick={() => onSelectConversation(conv._id)}
                   role="button"
                   tabIndex={0}
@@ -831,7 +802,7 @@ const ProjectSidebar = ({
             <ul className={classes.list}>
               {snapshots.map((snapshot) => (
                 <li key={snapshot._id}>
-                  <div className={classNames(classes.item, classes.itemStatic)}>
+                  <div className={classNames(researchClasses.compactRow, classes.item, classes.itemStatic)}>
                     <ForumIcon icon="Tag" className={classes.itemIcon} />
                     <EditableTitle
                       classes={classes}
@@ -1007,25 +978,28 @@ interface ArchivedRowProps {
 
 /** A read-only archived-item row: leading glyph, dimmed title, and a restore
  * button on hover. Not navigable — the drawer is for review + restore. */
-const ArchivedRow = ({ classes, icon, defaultIcon, title, placeholder, onRestore }: ArchivedRowProps) => (
-  <li>
-    <div className={classNames(classes.item, classes.itemStatic)}>
-      {icon ? (
-        <span className={classes.rowIconStatic}>
-          <ResearchItemIcon icon={icon} emojiClassName={classes.iconEmoji} svgClassName={classes.iconSvg} />
+const ArchivedRow = ({ classes, icon, defaultIcon, title, placeholder, onRestore }: ArchivedRowProps) => {
+  const researchClasses = useStyles(researchSharedStyles);
+  return (
+    <li>
+      <div className={classNames(researchClasses.compactRow, classes.item, classes.itemStatic)}>
+        {icon ? (
+          <span className={classes.rowIconStatic}>
+            <ResearchItemIcon icon={icon} emojiClassName={classes.iconEmoji} svgClassName={classes.iconSvg} />
+          </span>
+        ) : (
+          <span className={classes.rowIconStatic}>
+            <ForumIcon icon={defaultIcon} className={classes.itemIcon} />
+          </span>
+        )}
+        <span className={classNames(classes.itemLabel, !title && classes.itemLabelUntitled)}>
+          {title ?? placeholder}
         </span>
-      ) : (
-        <span className={classes.rowIconStatic}>
-          <ForumIcon icon={defaultIcon} className={classes.itemIcon} />
-        </span>
-      )}
-      <span className={classNames(classes.itemLabel, !title && classes.itemLabelUntitled)}>
-        {title ?? placeholder}
-      </span>
-      <RowArchiveButton classes={classes} archived onToggle={onRestore} />
-    </div>
-  </li>
-);
+        <RowArchiveButton classes={classes} archived onToggle={onRestore} />
+      </div>
+    </li>
+  );
+};
 
 interface SortableDocumentRowProps {
   classes: Record<string, string>;
@@ -1038,6 +1012,7 @@ interface SortableDocumentRowProps {
 }
 
 const SortableDocumentRow = ({ classes, doc, active, onSelect, onRename, onEditIcon, onArchive }: SortableDocumentRowProps) => {
+  const researchClasses = useStyles(researchSharedStyles);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: doc._id });
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
@@ -1046,8 +1021,8 @@ const SortableDocumentRow = ({ classes, doc, active, onSelect, onRename, onEditI
   return (
     <li ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <div
-        className={classNames(classes.item, {
-          [classes.itemActive]: active,
+        className={classNames(researchClasses.compactRow, classes.item, {
+          [researchClasses.compactRowActive]: active,
           [classes.dragging]: isDragging,
         })}
         onClick={onSelect}

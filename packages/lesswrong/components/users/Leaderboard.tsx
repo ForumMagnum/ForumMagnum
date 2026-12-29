@@ -100,11 +100,6 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
       borderBottom: `1px solid ${theme.palette.grey[300]}`,
     },
     "& td": {
-      fontWeight: 400,
-      fontSize: theme.typography.body2.fontSize,
-      lineHeight: theme.typography.body2.lineHeight,
-      fontFamily: "var(--lw-font-sans)",
-      color: theme.palette.text.primary,
       padding: 12,
       borderBottom: `1px solid ${theme.palette.grey[300]}`,
     },
@@ -150,7 +145,7 @@ const LeaderboardTable = ({ headers, children }: { headers: string[], children: 
           ))}
         </tr>
       </thead>
-      {children}
+      <tbody className="type-body2">{children}</tbody>
     </table>
   );
 };
@@ -252,22 +247,20 @@ const Leaderboard = () => {
             </div>
 
             <LeaderboardTable headers={["#", "User", "Karma"]}>
-              <tbody>
-                {(timeframe === "allTime" ? topKarmaUsers : last30DaysResults)?.map((entry, i) => (
-                  <tr key={isAllTimeEntry(entry) ? entry._id : entry.userId}>
-                    <td>{i + 1}</td>
-                    <td>
-                      {isAllTimeEntry(entry) 
-                        ? <UsersNameDisplay user={entry} />
-                        : <UsersName documentId={entry.userId} />
-                      }
-                    </td>
-                    <td>
-                      {(isAllTimeEntry(entry) ? entry.karma : entry.netKarma).toLocaleString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
+              {(timeframe === "allTime" ? topKarmaUsers : last30DaysResults)?.map((entry, i) => (
+                <tr key={isAllTimeEntry(entry) ? entry._id : entry.userId}>
+                  <td>{i + 1}</td>
+                  <td>
+                    {isAllTimeEntry(entry) 
+                      ? <UsersNameDisplay user={entry} />
+                      : <UsersName documentId={entry.userId} />
+                    }
+                  </td>
+                  <td>
+                    {(isAllTimeEntry(entry) ? entry.karma : entry.netKarma).toLocaleString()}
+                  </td>
+                </tr>
+              ))}
             </LeaderboardTable>
             
             <LoadMore {...(timeframe === "allTime" ? loadMoreProps : {
@@ -294,27 +287,23 @@ const Leaderboard = () => {
               <>
                 {donorsWithAmounts.length > 0 && (
                   <LeaderboardTable headers={["#", "Name", "Amount"]}>
-                    <tbody>
-                      {donorsWithAmounts.map((entry, i) => (
-                        <tr key={`${entry.name}-${i}`}>
-                          <td>{i + 1}</td>
-                          <td>{entry.name}</td>
-                          <td>{entry.leaderboardAmount?.toLocaleString()}</td>
-                        </tr>
-                      ))}
-                    </tbody>
+                    {donorsWithAmounts.map((entry, i) => (
+                      <tr key={`${entry.name}-${i}`}>
+                        <td>{i + 1}</td>
+                        <td>{entry.name}</td>
+                        <td>{entry.leaderboardAmount?.toLocaleString()}</td>
+                      </tr>
+                    ))}
                   </LeaderboardTable>
                 )}
 
                 {donorsOver5kUnknown.length > 0 && (
                   <LeaderboardTable headers={["Others who have given at least $5k"]}>
-                    <tbody>
-                        {donorsOver5kUnknown.map((entry, i) => (
-                          <tr key={`${entry.name}-over5k-${i}`}>
-                            <td>{entry.name}</td>
-                          </tr>
-                        ))}
-                    </tbody>
+                      {donorsOver5kUnknown.map((entry, i) => (
+                        <tr key={`${entry.name}-over5k-${i}`}>
+                          <td>{entry.name}</td>
+                        </tr>
+                      ))}
                   </LeaderboardTable>
                 )}
               </>

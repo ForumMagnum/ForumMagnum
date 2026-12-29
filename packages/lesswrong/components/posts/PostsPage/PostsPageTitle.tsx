@@ -13,10 +13,7 @@ export const LW_POST_TITLE_FONT_SIZE = "3.75rem";
 
 export const postsPageTitleStyles = defineStyles("PostsPageTitle", (theme: ThemeType) => ({
   root: {
-    fontWeight: theme.typography.display3.fontWeight,
-    letterSpacing: theme.typography.display3.letterSpacing,
     fontVariantNumeric: "var(--lw-content-numerals)",
-    fontFamily: "var(--lw-font-header)",
     marginTop: 0,
     marginLeft: 0,
     marginBottom: 0,
@@ -85,7 +82,7 @@ const PostsPageTitle = ({post, className}: {
           [ Parent Question — {parentPost.title} ]
         </Link>
       </Typography>}
-      <Typography variant="display3" className={classNames(classes.root, className)}>
+      <Typography variant="display3" className={classNames("font-header", classes.root, className)}>
         <Link to={postGetPageUrl(post)} className={classes.link}>
           {post.draft && <span className={classes.draft}>[Draft] </span>}
           {mostOfTitle}{mostOfTitle && " "}
