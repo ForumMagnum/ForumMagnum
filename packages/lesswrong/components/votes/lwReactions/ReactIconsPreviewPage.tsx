@@ -154,8 +154,9 @@ const previewGroups: PreviewGroup[] = [
         heading: "Forgiven",
         reacts: [
           { react: "forgiven-dove", option: "Dove", quote: "I am sorry that I missed your concert" },
-          { react: "forgiven-olive-branch", option: "Olive branch", quote: "I blamed you for the flood and it was my tap" },
-          { react: "forgiven-mended-heart", option: "Mended heart", quote: "I read your letters out loud at dinner and I should not have" },
+          { react: "forgiven-dove-curve", option: "Dove, single curve", quote: "I was short with you on the phone and you deserved better" },
+          { react: "forgiven-olive-branch", option: "Hand with olive branch", quote: "I blamed you for the flood and it was my tap" },
+          { react: "forgiven-branch", option: "Olive branch", quote: "I told everyone your surprise and I feel awful" },
         ],
       },
       {
@@ -306,7 +307,7 @@ const introHtml = "<p>New react icons, shown as inline reacts. Hover over an ico
 function getSectionsHtml(sections: PreviewSection[]): string {
   return sections.map(({heading, reacts}) => {
     const paragraphs = reacts.map(({option, before="", quote, after="."}) =>
-      `<p>${option ? `<strong>${option}:</strong> ` : ""}${before}${quote}${after}</p>`
+      `<p>${option ? `<strong>${option}${option.endsWith("!") ? "" : ":"}</strong> ` : ""}${before}${quote}${after}</p>`
     );
     return `<h2>${heading}</h2>${paragraphs.join("")}`;
   }).join("");
