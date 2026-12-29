@@ -5383,6 +5383,7 @@ export type NarrationScript = {
   revisionId: Scalars['String']['output'];
   scriptUrl: Maybe<Scalars['String']['output']>;
   segments: Array<NarrationSegment>;
+  skippableBlocks: Array<NarrationSkippableBlock>;
 };
 
 export type NarrationSegment = {
@@ -5413,6 +5414,13 @@ export type NarrationSegmentAudio = {
   timingsUrl: Maybe<Scalars['String']['output']>;
   userId: Maybe<Scalars['String']['output']>;
   voiceId: Scalars['String']['output'];
+};
+
+export type NarrationSkippableBlock = {
+  __typename?: 'NarrationSkippableBlock';
+  documentIndex: Scalars['Int']['output'];
+  isImage: Scalars['Boolean']['output'];
+  isInFootnote: Scalars['Boolean']['output'];
 };
 
 export type NarrationVoice = {
@@ -20778,7 +20786,7 @@ export type NarrationRecordingAlignmentFragment = { __typename?: 'NarrationRecor
 
 export type NarrationRecordingFragment = { __typename?: 'NarrationRecording', _id: string, audioUrl: string, durationMs: number };
 
-export type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<{ __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number }> };
+export type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<{ __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number }>, skippableBlocks: Array<{ __typename?: 'NarrationSkippableBlock', documentIndex: number, isImage: boolean, isInFootnote: boolean }> };
 
 export type NarrationSegmentAudioFragment = { __typename?: 'NarrationSegmentAudio', _id: string, narrationSegmentId: string, audioUrl: string | null, timingsUrl: string | null, durationMs: number | null };
 
@@ -21113,14 +21121,6 @@ export type PostsBestOfList = (
 export type SmallPostLink = { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null, af: boolean, baseScore: number, afBaseScore: number | null, voteCount: number };
 
 export type SidebarEvent = { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null, startTime: string | null, endTime: string | null, onlineEvent: boolean, location: string | null, cityName: string | null, group: { __typename?: 'Localgroup', _id: string, name: string } | null, contentsExcerpt: { __typename?: 'RevisionExcerpt', _id: string, htmlExcerpt: string } | null };
-
-export type PostsRSSFeed = (
-  { __typename?: 'Post', scoreExceeded2Date: string | null, scoreExceeded30Date: string | null, scoreExceeded45Date: string | null, scoreExceeded75Date: string | null, scoreExceeded125Date: string | null, scoreExceeded200Date: string | null, metaDate: string | null, contents: (
-    { __typename?: 'Revision' }
-    & RevisionDisplay
-  ) | null }
-  & PostsDetails
-);
 
 export type PostsHTML = { __typename?: 'Post', _id: string, contents: (
     { __typename?: 'Revision' }
@@ -21821,6 +21821,16 @@ export type multiCommentsForAutocompleteWithParentsQueryQuery = { __typename?: '
       & CommentsForAutocompleteWithParents
     )> } | null };
 
+export type WelcomePostQueryQueryVariables = Exact<{
+  postId: Scalars['String']['input'];
+}>;
+
+
+export type WelcomePostQueryQuery = { __typename?: 'Query', post: { __typename?: 'SinglePostOutput', result: (
+      { __typename?: 'Post', title: string }
+      & PostsHTML
+    ) | null } | null };
+
 export type AiDigestEmailPostsQueryVariables = Exact<{
   postIds?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
 }>;
@@ -22014,13 +22024,22 @@ export type multiPostsForLLMQueryQuery = { __typename?: 'Query', posts: { __type
       & PostsPage
     )> } | null };
 
-export type GetReviewWinnersQueryVariables = Exact<{ [key: string]: never; }>;
+export type JargonPostQueryQueryVariables = Exact<{
+  postId: Scalars['String']['input'];
+}>;
 
 
-export type GetReviewWinnersQuery = { __typename?: 'Query', GetAllReviewWinners: Array<(
-    { __typename?: 'Post' }
-    & PostsTopItemInfo
-  )> };
+export type JargonPostQueryQuery = { __typename?: 'Query', post: { __typename?: 'SinglePostOutput', result: (
+      { __typename?: 'Post' }
+      & PostsHTML
+    ) | null } | null };
+
+export type SpotlightPromptPostsQueryQueryVariables = Exact<{
+  postIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+export type SpotlightPromptPostsQueryQuery = { __typename?: 'Query', posts: { __typename?: 'MultiPostOutput', results: Array<{ __typename?: 'Post', _id: string, title: string, slug: string, postedAt: string, user: { __typename?: 'User', _id: string, displayName: string } | null, contents: { __typename?: 'Revision', _id: string, html: string | null } | null, reviewWinner: { __typename?: 'ReviewWinner', _id: string, category: string, reviewWinnerArt: { __typename?: 'ReviewWinnerArt', _id: string, splashArtImageUrl: string } | null } | null }> } | null };
 
 export type postWithMarkdownForCoverImageQueryVariables = Exact<{
   input?: InputMaybe<SinglePostInput>;
@@ -22203,7 +22222,6 @@ export type PostWithDialogueMessageDoc = DocumentNode<PostWithDialogueMessage, u
 export type PostsBestOfListDoc = DocumentNode<PostsBestOfList, unknown>;
 export type SmallPostLinkDoc = DocumentNode<SmallPostLink, unknown>;
 export type SidebarEventDoc = DocumentNode<SidebarEvent, unknown>;
-export type PostsRSSFeedDoc = DocumentNode<PostsRSSFeed, unknown>;
 export type RevisionHTMLDoc = DocumentNode<RevisionHTML, unknown>;
 export type PostsHTMLDoc = DocumentNode<PostsHTML, unknown>;
 export type SuggestAlignmentPostDoc = DocumentNode<SuggestAlignmentPost, unknown>;
@@ -22985,6 +23003,7 @@ export type Lightcone2025FundraiserAirtableAmountsDocument = DocumentNode<Lightc
 export type multiPostsForAutocompleteQueryDocument = DocumentNode<multiPostsForAutocompleteQueryQuery, multiPostsForAutocompleteQueryQueryVariables>;
 export type multiCommentsForAutocompleteQueryDocument = DocumentNode<multiCommentsForAutocompleteQueryQuery, multiCommentsForAutocompleteQueryQueryVariables>;
 export type multiCommentsForAutocompleteWithParentsQueryDocument = DocumentNode<multiCommentsForAutocompleteWithParentsQueryQuery, multiCommentsForAutocompleteWithParentsQueryQueryVariables>;
+export type WelcomePostQueryDocument = DocumentNode<WelcomePostQueryQuery, WelcomePostQueryQueryVariables>;
 export type AiDigestEmailPostsDocument = DocumentNode<AiDigestEmailPostsQuery, AiDigestEmailPostsQueryVariables>;
 export type AiDigestEmailCommentsDocument = DocumentNode<AiDigestEmailCommentsQuery, AiDigestEmailCommentsQueryVariables>;
 export type EmailComment2Document = DocumentNode<EmailComment2Query, EmailComment2QueryVariables>;
@@ -23005,7 +23024,8 @@ export type UserMetadataDocument = DocumentNode<UserMetadataQuery, UserMetadataQ
 export type singleDraftPostForLLMQueryDocument = DocumentNode<singleDraftPostForLLMQueryQuery, singleDraftPostForLLMQueryQueryVariables>;
 export type singlePublishedPostForLLMQueryDocument = DocumentNode<singlePublishedPostForLLMQueryQuery, singlePublishedPostForLLMQueryQueryVariables>;
 export type multiPostsForLLMQueryDocument = DocumentNode<multiPostsForLLMQueryQuery, multiPostsForLLMQueryQueryVariables>;
-export type GetReviewWinnersDocument = DocumentNode<GetReviewWinnersQuery, GetReviewWinnersQueryVariables>;
+export type JargonPostQueryDocument = DocumentNode<JargonPostQueryQuery, JargonPostQueryQueryVariables>;
+export type SpotlightPromptPostsQueryDocument = DocumentNode<SpotlightPromptPostsQueryQuery, SpotlightPromptPostsQueryQueryVariables>;
 export type postWithMarkdownForCoverImageDocument = DocumentNode<postWithMarkdownForCoverImageQuery, postWithMarkdownForCoverImageQueryVariables>;
 export type postsWithMarkdownForCoverImageDocument = DocumentNode<postsWithMarkdownForCoverImageQuery, postsWithMarkdownForCoverImageQueryVariables>;
 export type DisplaySpotlightQueryDocument = DocumentNode<DisplaySpotlightQueryQuery, DisplaySpotlightQueryQueryVariables>;

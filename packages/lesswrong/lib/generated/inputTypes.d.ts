@@ -915,6 +915,12 @@ interface NarrationOptions {
   adminOptions: NarrationAdminOptions | null;
 }
 
+interface NarrationSkippableBlock {
+  documentIndex: number;
+  isImage: boolean;
+  isInFootnote: boolean;
+}
+
 interface NarrationVoiceChoiceInput {
   voiceId: string;
   modelId: string;
@@ -3158,6 +3164,7 @@ interface NarrationScript {
   preprocessorVersion: number;
   scriptUrl: string | null;
   segments: Array<NarrationSegment>;
+  skippableBlocks: Array<NarrationSkippableBlock>;
 }
 
 interface NarrationSegmentAudio {
@@ -9765,6 +9772,7 @@ interface GraphQLTypeMap {
   NarrationModel: NarrationModel;
   NarrationAdminOptions: NarrationAdminOptions;
   NarrationOptions: NarrationOptions;
+  NarrationSkippableBlock: NarrationSkippableBlock;
   NarrationVoiceChoiceInput: NarrationVoiceChoiceInput;
   FrontpageScoreTerm: FrontpageScoreTerm;
   FrontpagePostScoreBreakdown: FrontpagePostScoreBreakdown;

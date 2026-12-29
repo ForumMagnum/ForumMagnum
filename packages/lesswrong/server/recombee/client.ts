@@ -14,11 +14,10 @@ import uniq from 'lodash/uniq';
 import { getParentTraceId, openPerfMetric, wrapWithPerfMetric } from '../perfMetrics';
 import { captureException } from '@/lib/sentryWrapper';
 import { randomId } from '../../lib/random';
-import { fetchFragmentSingle } from '../fetchFragment';
+import { getLatestContentsRevision } from '../collections/revisions/helpers';
 import { createAdminContext } from '../vulcan-lib/createContexts';
 import { classifyTagFilters, FilterSettings, filterModeToMultiplicativeKarmaModifier, getDefaultFilterSettings } from '@/lib/filterSettings';
 import { PostsViews } from '@/lib/collections/posts/views';
-import { RevisionHTML } from '@/lib/collections/revisions/fragments';
 import type { RecommendedPost, RecombeeRecommendedPost, NativeRecommendedPost } from '@/lib/recombee/types';
 import { backgroundTask } from '../utils/backgroundTask';
 import { isRecombeeRecommendablePost } from '@/lib/collections/posts/helpers';
@@ -784,14 +783,7 @@ const recombeeApi = {
     if (!isRecombeeRecommendablePost(post, context.forumType)) return;
     const client = getRecombeeClientOrThrow(context.forumType);
 
-    const contents = await fetchFragmentSingle({
-      collectionName: "Revisions",
-      fragmentDoc: RevisionHTML,
-      selector: {_id: post.contents_latest},
-      currentUser: context.currentUser,
-      context,
-      skipFiltering: true,
-    });
+    const contents = await getLatestContentsRevision(post, context);
 
     const tagIds = Object.entries(post.tagRelevance ?? {}).filter(([_, relevance]: [string, number]) => relevance > 0).map(([tagId]) => tagId);
     const tags = filterNonnull(await loadByIds(context, 'Tags', tagIds));

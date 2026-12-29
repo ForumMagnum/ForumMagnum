@@ -4,9 +4,10 @@ import { defineStyles } from "@/components/hooks/useStyles";
 import { setHighlightRanges } from "@/lib/codeHighlighting";
 import {
   extractNarrationBlocks,
-  footnoteItemSelector,
+  getBlockElement,
   getPieceNode,
   getPieceSourceEnd,
+  isFootnoteBlock,
   isRenderedPiece,
   matchNarrationBlockFingerprints,
   type NarrationDomBlock,
@@ -163,14 +164,6 @@ function getWordTargets(pageBlock: NarrationDomBlock|null, blockTiming: Narratio
   const range = document.createRange();
   range.selectNode(pageBlock.element);
   return { ranges: [range], elements: pageBlock.type === "image" ? [pageBlock.element] : [] };
-}
-
-function getBlockElement(pageBlock: NarrationDomBlock): Element {
-  return pageBlock.type === "text" ? pageBlock.container : pageBlock.element;
-}
-
-function isFootnoteBlock(pageBlock: NarrationDomBlock): boolean {
-  return !!getBlockElement(pageBlock).closest(footnoteItemSelector);
 }
 
 function setMarkedElements(highlighter: NarrationHighlighter, elements: Element[]) {

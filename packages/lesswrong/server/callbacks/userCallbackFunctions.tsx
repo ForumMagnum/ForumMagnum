@@ -9,7 +9,6 @@ import { userFindOneByEmail } from "../commonQueries";
 import { changesAllowedSetting, forumTeamUserId, sinceDaysAgoSetting, welcomeEmailPostId } from "../databaseSettings";
 import { EventDebouncer } from "../debouncer";
 import { wrapAndSendEmail } from "../emails/renderEmail";
-import { fetchFragmentSingle } from "../fetchFragment";
 import { UpdateCallbackProperties } from "../mutationCallbacks";
 import { bellNotifyEmailVerificationRequired } from "../notificationCallbacks";
 import { recombeeApi } from "../recombee/client";
@@ -32,7 +31,8 @@ import { updatePost } from "../collections/posts/mutations";
 import { updateComment } from "../collections/comments/mutations";
 import { createUser, updateUser } from "../collections/users/mutations";
 import { EmailContentItemBody } from "../emailComponents/EmailContentItemBody";
-import { PostsHTML } from "@/lib/collections/posts/fragments";
+import { gql } from "@/lib/generated/gql-codegen";
+import { runQuery } from "@/server/vulcan-lib/query";
 import { emailTokenTypesByName } from "../emails/emailTokens";
 import { backgroundTask } from "../utils/backgroundTask";
 import { persistentDisplayedModeratorActions, reviewTriggerModeratorActions } from "@/lib/collections/moderatorActions/constants";
@@ -40,6 +40,17 @@ import { updateModeratorAction } from "../collections/moderatorActions/mutations
 import { invalidateLoginTokensFor } from "../vulcan-lib/apollo-server/authentication";
 import { isUserSelectableVoice } from "../narration/narrationVoices";
 import { validateNamePronunciation } from "../narration/namePronunciation";
+
+const WelcomePostQuery = gql(`
+  query WelcomePostQuery($postId: String!) {
+    post(selector: { _id: $postId }, allowNull: true) {
+      result {
+        ...PostsHTML
+        title
+      }
+    }
+  }
+`);
 
 async function sendWelcomeMessageTo(userId: string, forumType: ForumTypeString) {
   const context = createAnonymousContext({ forumType });
@@ -49,13 +60,8 @@ async function sendWelcomeMessageTo(userId: string, forumType: ForumTypeString) 
     console.log("Not sending welcome email, welcomeEmailPostId setting is not configured");
     return;
   }
-  const welcomePost = await fetchFragmentSingle({
-    context,
-    collectionName: "Posts",
-    fragmentDoc: PostsHTML,
-    selector: {_id: postId},
-    currentUser: null,
-  });
+  const { data } = await runQuery(WelcomePostQuery, { postId }, context);
+  const welcomePost = data?.post?.result;
   if (!welcomePost) {
     // eslint-disable-next-line no-console
     console.error(`Not sending welcome email, welcomeEmailPostId of ${postId} does not match any post`);

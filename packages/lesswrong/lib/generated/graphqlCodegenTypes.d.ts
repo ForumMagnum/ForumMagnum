@@ -5380,6 +5380,7 @@ type NarrationScript = {
   revisionId: Scalars['String']['output'];
   scriptUrl?: Maybe<Scalars['String']['output']>;
   segments: Array<NarrationSegment>;
+  skippableBlocks: Array<NarrationSkippableBlock>;
 };
 
 type NarrationSegment = {
@@ -5410,6 +5411,13 @@ type NarrationSegmentAudio = {
   timingsUrl?: Maybe<Scalars['String']['output']>;
   userId?: Maybe<Scalars['String']['output']>;
   voiceId: Scalars['String']['output'];
+};
+
+type NarrationSkippableBlock = {
+  __typename?: 'NarrationSkippableBlock';
+  documentIndex: Scalars['Int']['output'];
+  isImage: Scalars['Boolean']['output'];
+  isInFootnote: Scalars['Boolean']['output'];
 };
 
 type NarrationVoice = {
@@ -25718,7 +25726,9 @@ type NarrationRecordingFragment = { __typename?: 'NarrationRecording', _id: stri
 
 type NarrationScriptFragment_NarrationScript_segments_NarrationSegment = { __typename?: 'NarrationSegment', _id: string, segmentIndex: number, startBlockIndex: number, endBlockIndex: number, characterCount: number };
 
-type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<NarrationScriptFragment_NarrationScript_segments_NarrationSegment> };
+type NarrationScriptFragment_NarrationScript_skippableBlocks_NarrationSkippableBlock = { __typename?: 'NarrationSkippableBlock', documentIndex: number, isImage: boolean, isInFootnote: boolean };
+
+type NarrationScriptFragment = { __typename?: 'NarrationScript', _id: string, scriptUrl: string | null, segments: Array<NarrationScriptFragment_NarrationScript_segments_NarrationSegment>, skippableBlocks: Array<NarrationScriptFragment_NarrationScript_skippableBlocks_NarrationSkippableBlock> };
 
 type NarrationSegmentAudioFragment = { __typename?: 'NarrationSegmentAudio', _id: string, narrationSegmentId: string, audioUrl: string | null, timingsUrl: string | null, durationMs: number | null };
 
@@ -26233,16 +26243,6 @@ type SidebarEvent_Post_group_Localgroup = { __typename?: 'Localgroup', _id: stri
 type SidebarEvent_Post_contentsExcerpt_RevisionExcerpt = { __typename?: 'RevisionExcerpt', _id: string, htmlExcerpt: string };
 
 type SidebarEvent = { __typename?: 'Post', _id: string, slug: string, title: string, isEvent: boolean, groupId: string | null, startTime: string | null, endTime: string | null, onlineEvent: boolean, location: string | null, cityName: string | null, group: SidebarEvent_Post_group_Localgroup | null, contentsExcerpt: SidebarEvent_Post_contentsExcerpt_RevisionExcerpt | null };
-
-type PostsRSSFeed_Post_contents_Revision = (
-  { __typename?: 'Revision' }
-  & RevisionDisplay
-);
-
-type PostsRSSFeed = (
-  { __typename?: 'Post', scoreExceeded2Date: string | null, scoreExceeded30Date: string | null, scoreExceeded45Date: string | null, scoreExceeded75Date: string | null, scoreExceeded125Date: string | null, scoreExceeded200Date: string | null, metaDate: string | null, contents: PostsRSSFeed_Post_contents_Revision | null }
-  & PostsDetails
-);
 
 type PostsHTML_Post_contents_Revision = (
   { __typename?: 'Revision' }
@@ -27294,6 +27294,23 @@ type multiCommentsForAutocompleteWithParentsQueryQueryVariables = Exact<{
 
 type multiCommentsForAutocompleteWithParentsQueryQuery = multiCommentsForAutocompleteWithParentsQueryQuery_Query;
 
+type WelcomePostQueryQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post', title: string }
+  & PostsHTML
+);
+
+type WelcomePostQueryQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: WelcomePostQueryQuery_post_SinglePostOutput_result_Post | null };
+
+type WelcomePostQueryQuery_Query = { __typename?: 'Query', post: WelcomePostQueryQuery_post_SinglePostOutput | null };
+
+
+type WelcomePostQueryQueryVariables = Exact<{
+  postId: Scalars['String']['input'];
+}>;
+
+
+type WelcomePostQueryQuery = WelcomePostQueryQuery_Query;
+
 type AiDigestEmailPostsQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
   & AiDigestEmailPost
@@ -27643,18 +27660,44 @@ type multiPostsForLLMQueryQueryVariables = Exact<{
 
 type multiPostsForLLMQueryQuery = multiPostsForLLMQueryQuery_Query;
 
-type GetReviewWinnersQuery_GetAllReviewWinners_Post = (
+type JargonPostQueryQuery_post_SinglePostOutput_result_Post = (
   { __typename?: 'Post' }
-  & PostsTopItemInfo
+  & PostsHTML
 );
 
-type GetReviewWinnersQuery_Query = { __typename?: 'Query', GetAllReviewWinners: Array<GetReviewWinnersQuery_GetAllReviewWinners_Post> };
+type JargonPostQueryQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: JargonPostQueryQuery_post_SinglePostOutput_result_Post | null };
+
+type JargonPostQueryQuery_Query = { __typename?: 'Query', post: JargonPostQueryQuery_post_SinglePostOutput | null };
 
 
-type GetReviewWinnersQueryVariables = Exact<{ [key: string]: never; }>;
+type JargonPostQueryQueryVariables = Exact<{
+  postId: Scalars['String']['input'];
+}>;
 
 
-type GetReviewWinnersQuery = GetReviewWinnersQuery_Query;
+type JargonPostQueryQuery = JargonPostQueryQuery_Query;
+
+type SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post_user_User = { __typename?: 'User', _id: string, displayName: string };
+
+type SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post_contents_Revision = { __typename?: 'Revision', _id: string, html: string | null };
+
+type SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post_reviewWinner_ReviewWinner_reviewWinnerArt_ReviewWinnerArt = { __typename?: 'ReviewWinnerArt', _id: string, splashArtImageUrl: string };
+
+type SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post_reviewWinner_ReviewWinner = { __typename?: 'ReviewWinner', _id: string, category: string, reviewWinnerArt: SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post_reviewWinner_ReviewWinner_reviewWinnerArt_ReviewWinnerArt | null };
+
+type SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post = { __typename?: 'Post', _id: string, title: string, slug: string, postedAt: string, user: SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post_user_User | null, contents: SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post_contents_Revision | null, reviewWinner: SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post_reviewWinner_ReviewWinner | null };
+
+type SpotlightPromptPostsQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', results: Array<SpotlightPromptPostsQueryQuery_posts_MultiPostOutput_results_Post> };
+
+type SpotlightPromptPostsQueryQuery_Query = { __typename?: 'Query', posts: SpotlightPromptPostsQueryQuery_posts_MultiPostOutput | null };
+
+
+type SpotlightPromptPostsQueryQueryVariables = Exact<{
+  postIds: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+
+type SpotlightPromptPostsQueryQuery = SpotlightPromptPostsQueryQuery_Query;
 
 type postWithMarkdownForCoverImageQuery_post_SinglePostOutput_result_Post_contents_Revision = { __typename?: 'Revision', markdown: string | null };
 

@@ -3,10 +3,12 @@ import { useApolloClient, useMutation } from "@apollo/client/react";
 import sum from "lodash/sum";
 import { gql } from "@/lib/generated/gql-codegen";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
+import { captureException } from "@/lib/sentryWrapper";
 import type {
   NarrationListenerSettings,
   NarrationScript,
   NarrationSegmentTimings,
+  NarrationSkippableBlock,
   NarrationVoiceChoice,
 } from "@/lib/narration/narrationTypes";
 import {
@@ -27,7 +29,18 @@ import {
   updateNarrationHighlight,
   type NarrationHighlighter,
 } from "./narrationHighlighting";
+import { findPauses, type NarrationPause } from "./narrationPauses";
 import { playSilence } from "./narrationSilence";
+import {
+  findSkippedBlocks,
+  getHeardFraction,
+  getHeardMs,
+  getHeardSegmentAudio,
+  getTimeAfterHearing,
+  type HeardSegmentAudio,
+  type NarrationSkippedBlocks,
+  type NarrationSkipSettings,
+} from "./narrationSkipping";
 
 const PrepareNarrationMutation = gql(`
   mutation PrepareNarrationMutation($postId: String!) {
@@ -79,6 +92,11 @@ const DEFAULT_MS_PER_CHARACTER = 65;
  * enough to play for the one after it to be generated meanwhile.
  */
 const LOOKAHEAD_CHARACTERS = 1500;
+/**
+ * Playback that's this close to the end of a skip has finished it. After a
+ * jump, the audio element can be slightly short of where it was told to go.
+ */
+const SKIP_END_TOLERANCE_MS = 50;
 /** After the reader scrolls, how long before the page is scrolled to follow the narration again */
 const USER_SCROLL_GRACE_MS = 5000;
 const POST_CONTENT_ELEMENT_ID = "postContent";
@@ -105,6 +123,9 @@ interface PreparedNarration {
   narrationScriptId: string
   segments: NarrationSegmentInfo[]
   script: NarrationScript
+  skippableBlocks: NarrationSkippableBlock[]
+  /** Whether it's heard from a recording, rather than in generated speech */
+  isRecording: boolean
 }
 
 /** One of the segments of an item whose script has been loaded */
@@ -115,9 +136,16 @@ interface PreparedSegment {
 }
 
 interface LoadedSegmentAudio {
+  /** What it's heard in; see getVoiceKey */
+  voiceKey: string
   audioUrl: string
   durationMs: number
   timings: NarrationSegmentTimings
+}
+
+interface SegmentDuration {
+  durationMs: number
+  isEstimated: boolean
 }
 
 interface FinishedSegmentAudio {
@@ -162,11 +190,13 @@ interface PlaybackTarget {
  * What things are heard in: the voices that the listener has chosen for
  * generated speech (null until the settings to use are known), and the
  * recording that the post is heard from in place of generated speech, if
- * there is one and the listener hasn't chosen otherwise.
+ * there is one and the listener hasn't chosen otherwise. Also, what the
+ * listener has chosen not to hear.
  */
 interface NarrationSound {
   settings: NarrationListenerSettings|null
   postRecording: NarrationRecordingFragment|null
+  skipSettings: NarrationSkipSettings
 }
 
 interface EngineState {
@@ -174,15 +204,15 @@ interface EngineState {
   prepared: Map<string, Promise<PreparedNarration>>
   /** Keyed by voice and segment; see getSegmentAudioKey */
   segmentAudios: Map<string, Promise<LoadedSegmentAudio>>
+  /** The pauses in the audio files that have been searched for them. Keyed by URL. */
+  pauses: Map<string, Promise<NarrationPause[]>>
   /** What the audio element currently holds */
-  loadedSegment: {
-    item: NarrationItem
-    segmentIndex: number
-    /** How many segments the item has */
-    segmentCount: number
-    voiceKey: string
+  loadedSegment: PreparedSegment & {
     audio: LoadedSegmentAudio
+    heardAudio: HeardSegmentAudio
   }|null
+  /** Goes off when playback gets to the next thing that's skipped; see followSkips */
+  skipTimer: number|undefined
   /** Incremented whenever playback is redirected, so that work started for an earlier request can tell it's been superseded */
   commandToken: number
   /** Incremented whenever what follows a segment starts being requested, so that requesting what followed an earlier one stops */
@@ -209,13 +239,14 @@ export interface NarrationPlayback {
     onPause: () => void
     onEnded: () => void
     onTimeUpdate: () => void
+    onRateChange: () => void
     onSeeked: () => void
     onError: () => void
   }
   phase: NarrationPhase
   statusMessage: string|null
   errorMessage: string|null
-  /** What's being narrated. The position and duration are within this. */
+  /** What's being narrated. The position and duration are within this, and don't count anything that's skipped. */
   currentItem: NarrationItem
   positionMs: number
   /** Null until the item's script has been loaded */
@@ -227,7 +258,7 @@ export interface NarrationPlayback {
   skip: (deltaMs: number) => void
 }
 
-/** Changes when what anything is heard in does. Null until the settings are known. */
+/** Changes when what anything is heard in does, but not when what's skipped does. Null until the settings are known. */
 function getSoundKey({ settings, postRecording }: NarrationSound): string|null {
   if (!settings) {
     return null;
@@ -296,6 +327,21 @@ function getSegmentAudioKey(voiceKey: string, segmentId: string): string {
   return `${voiceKey}:${segmentId}`;
 }
 
+/** What's heard of a segment's audio depends on what's being skipped, as well as on the audio */
+function getHeardAudioKey(audioKey: string, { skipsImages, skipsFootnotes }: NarrationSkipSettings): string {
+  return JSON.stringify([audioKey, skipsImages, skipsFootnotes]);
+}
+
+function getSkippedBlocks({ script, skippableBlocks, isRecording }: PreparedNarration, skipSettings: NarrationSkipSettings): NarrationSkippedBlocks {
+  return findSkippedBlocks(script, skippableBlocks, skipSettings, isRecording);
+}
+
+/** See getHeardFraction */
+function getSegmentHeardFraction({ preparedNarration, segmentIndex }: PreparedSegment, skipSettings: NarrationSkipSettings): number {
+  const { script, segments } = preparedNarration;
+  return getHeardFraction(script, segments[segmentIndex], getSkippedBlocks(preparedNarration, skipSettings));
+}
+
 /**
  * A segment's audio has no file, timings or duration while it's being
  * generated. The server only sends audio that's finished (it waits for audio
@@ -361,6 +407,19 @@ function getBlockStartMs(timings: NarrationSegmentTimings, blockIndex: number): 
   return blockTiming?.startMs ?? 0;
 }
 
+/** How far into a segment's audio to start playing it: at a block, or if that's null, a fraction of the way through what's heard of it. Never in something that's skipped. */
+function getOffsetMs(
+  { timings, durationMs }: LoadedSegmentAudio,
+  { skips }: HeardSegmentAudio,
+  blockIndex: number|null,
+  fraction: number,
+): number {
+  const heardMs = blockIndex !== null
+    ? getHeardMs(skips, getBlockStartMs(timings, blockIndex))
+    : fraction * getHeardMs(skips, durationMs);
+  return getTimeAfterHearing(skips, heardMs);
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
   if (!response.ok) {
@@ -371,22 +430,41 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 /**
- * How long each segment is. Segments whose audio hasn't been generated are
- * estimated from their length, at the speaking rate of the ones that have.
+ * How long each segment is, not counting what's skipped. Segments whose audio
+ * hasn't been generated are estimated from their length, at the speaking rate
+ * of the ones that have. So is how much is skipped of a segment whose audio
+ * hasn't been loaded.
  */
-function getSegmentDurations(segments: NarrationSegmentInfo[], voiceKey: string, knownDurations: Record<string, number>): number[] {
+function getSegmentDurations(
+  prepared: PreparedNarration,
+  voiceKey: string,
+  knownDurations: Record<string, number>,
+  heardAudios: Partial<Record<string, HeardSegmentAudio>>,
+  skipSettings: NarrationSkipSettings,
+): SegmentDuration[] {
+  const { script, segments } = prepared;
+  const skippedBlocks = getSkippedBlocks(prepared, skipSettings);
   const measuredSegments = segments.filter(segment => getSegmentAudioKey(voiceKey, segment._id) in knownDurations);
   const measuredMs = sum(measuredSegments.map(segment => knownDurations[getSegmentAudioKey(voiceKey, segment._id)]));
   const measuredCharacters = sum(measuredSegments.map(segment => segment.characterCount));
   const msPerCharacter = measuredCharacters > 0 ? measuredMs / measuredCharacters : DEFAULT_MS_PER_CHARACTER;
-  return segments.map(segment =>
-    knownDurations[getSegmentAudioKey(voiceKey, segment._id)] ?? (segment.characterCount * msPerCharacter)
-  );
+  return segments.map(segment => {
+    const audioKey = getSegmentAudioKey(voiceKey, segment._id);
+    const heardAudio = heardAudios[getHeardAudioKey(audioKey, skipSettings)];
+    const isMeasured = audioKey in knownDurations;
+    const durationMs = isMeasured ? knownDurations[audioKey] : segment.characterCount * msPerCharacter;
+    if (heardAudio) {
+      return { durationMs: getHeardMs(heardAudio.skips, durationMs), isEstimated: false };
+    }
+    const heardFraction = getHeardFraction(script, segment, skippedBlocks);
+    const isPartlySkipped = heardFraction > 0 && heardFraction < 1;
+    return { durationMs: durationMs * heardFraction, isEstimated: heardFraction > 0 && (!isMeasured || isPartlySkipped) };
+  });
 }
 
 function locateOnTimeline(segmentDurations: number[], timelineMs: number): { segmentIndex: number, fraction: number } {
   const segmentStarts = segmentDurations.map((_, i) => sum(segmentDurations.slice(0, i)));
-  const segmentIndex = Math.max(0, segmentStarts.findLastIndex(start => start <= timelineMs));
+  const segmentIndex = Math.max(0, segmentStarts.findLastIndex((start, i) => start <= timelineMs && segmentDurations[i] > 0));
   const fraction = (timelineMs - segmentStarts[segmentIndex]) / segmentDurations[segmentIndex];
   return { segmentIndex, fraction: Math.min(Math.max(fraction, 0), 1) };
 }
@@ -476,17 +554,22 @@ function findItemForElement(element: Element, postItem: NarrationItem): { item: 
  * containers) has no script, and the server won't make one. It's never an
  * item: narration starts with the first comment.
  *
+ * The listener can choose to skip some of what's in the audio
+ * (`skipSettings`). It's generated regardless, unless a whole segment is
+ * skipped, and playback jumps over it.
+ *
  * At a link to a comment, the page shows that comment in a widget above the
  * post. Narration doesn't start there, but double-clicking a comment in the
  * widget reads it there, and playback goes on from it to the post.
  */
-export function useNarrationPlayback({ postId, postHasBody, settings, recording, autoScroll, playbackRate }: {
+export function useNarrationPlayback({ postId, postHasBody, settings, recording, skipSettings, autoScroll, playbackRate }: {
   postId: string
   postHasBody: boolean
   /** What to read things in. Null until the settings to use are known; no generated speech can be played before then. */
   settings: NarrationListenerSettings|null
   /** The recording to play the post from. Null to hear the post in generated speech, which is all there is for a post that nobody has been recorded reading. */
   recording: NarrationRecordingFragment|null
+  skipSettings: NarrationSkipSettings
   autoScroll: boolean
   playbackRate: number
 }): NarrationPlayback {
@@ -500,7 +583,9 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
   const engineRef = useRef<EngineState>({
     prepared: new Map(),
     segmentAudios: new Map(),
+    pauses: new Map(),
     loadedSegment: null,
+    skipTimer: undefined,
     commandToken: 0,
     lookaheadToken: 0,
     pendingTarget: null,
@@ -521,25 +606,32 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
   const [preparedByKey, setPreparedByKey] = useState<Partial<Record<string, PreparedNarration>>>({});
   /** How long each segment's audio is, for those that have been generated. Keyed like EngineState.segmentAudios. */
   const [knownDurations, setKnownDurations] = useState<Record<string, number>>({});
+  /** What's heard of the audio that's been loaded. Keyed by getHeardAudioKey. */
+  const [heardAudios, setHeardAudios] = useState<Partial<Record<string, HeardSegmentAudio>>>({});
   const [currentSegmentIndex, setCurrentSegmentIndex] = useState(0);
+  /** How far into the segment's audio playback is, counting what was skipped */
   const [segmentTimeMs, setSegmentTimeMs] = useState(0);
 
-  const sound = useMemo((): NarrationSound => ({ settings, postRecording: recording }), [settings, recording]);
+  const sound = useMemo((): NarrationSound => ({ settings, postRecording: recording, skipSettings }), [settings, recording, skipSettings]);
   const soundKey = getSoundKey(sound);
   const prepared = preparedByKey[getPreparedKey(currentItem, getItemRecording(currentItem, sound))] ?? null;
   const postPrepared = preparedByKey[getPreparedKey(postItem, recording)] ?? null;
   const voiceKey = getVoiceKey(currentItem, sound);
   const postVoiceKey = getVoiceKey(postItem, sound);
 
-  const segmentDurations = useMemo(
-    () => (prepared && voiceKey) ? getSegmentDurations(prepared.segments, voiceKey, knownDurations) : null,
-    [prepared, voiceKey, knownDurations],
+  const estimatedSegmentDurations = useMemo(
+    () => (prepared && voiceKey) ? getSegmentDurations(prepared, voiceKey, knownDurations, heardAudios, skipSettings) : null,
+    [prepared, voiceKey, knownDurations, heardAudios, skipSettings],
   );
-  const durationIsEstimated = !!prepared && !!voiceKey && prepared.segments.some(
-    segment => !(getSegmentAudioKey(voiceKey, segment._id) in knownDurations)
-  );
+  const segmentDurations = useMemo(() => estimatedSegmentDurations?.map(segment => segment.durationMs) ?? null, [estimatedSegmentDurations]);
+  const durationIsEstimated = !!estimatedSegmentDurations?.some(segment => segment.isEstimated);
 
-  const positionMs = segmentDurations ? sum(segmentDurations.slice(0, currentSegmentIndex)) + segmentTimeMs : 0;
+  const currentSegment = prepared?.segments.at(currentSegmentIndex);
+  const currentHeardAudio = (currentSegment && voiceKey)
+    ? heardAudios[getHeardAudioKey(getSegmentAudioKey(voiceKey, currentSegment._id), skipSettings)]
+    : undefined;
+  const heardSegmentTimeMs = getHeardMs(currentHeardAudio?.skips ?? [], segmentTimeMs);
+  const positionMs = segmentDurations ? sum(segmentDurations.slice(0, currentSegmentIndex)) + heardSegmentTimeMs : 0;
   const durationMs = segmentDurations ? sum(segmentDurations) : null;
 
   const latestRef = useRef({ sound, currentItem, segmentDurations, positionMs, playbackRate, autoScroll, phase });
@@ -569,7 +661,13 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       }
       const script = await fetchJson<NarrationScript>(narrationScript.scriptUrl);
       const segments = itemRecording ? [getWholeScriptSegment(narrationScript, script)] : narrationScript.segments;
-      const result = { narrationScriptId: narrationScript._id, segments, script };
+      const result: PreparedNarration = {
+        narrationScriptId: narrationScript._id,
+        segments,
+        script,
+        skippableBlocks: narrationScript.skippableBlocks,
+        isRecording: !!itemRecording,
+      };
       if (itemRecording) {
         const recordingAudioKey = getSegmentAudioKey(getRecordingVoiceKey(itemRecording), segments[0]._id);
         setKnownDurations(durations => ({ ...durations, [recordingAudioKey]: itemRecording.durationMs }));
@@ -635,7 +733,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       const { audioUrl, timingsUrl, durationMs } = await requestSegmentAudio(preparedSegment, playedSound);
       const timings = await fetchJson<NarrationSegmentTimings>(timingsUrl);
       setKnownDurations(durations => ({ ...durations, [audioKey]: durationMs }));
-      return { audioUrl, durationMs, timings };
+      return { voiceKey: itemVoiceKey, audioUrl, durationMs, timings };
     })();
     engine.segmentAudios.set(audioKey, loading);
     loading.catch(() => {
@@ -646,13 +744,55 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     return loading;
   }, [requestSegmentAudio]);
 
-  /** What's played after a segment: the next segment of its item, or the first segment of the next item. Null at the end of the narration. */
+  /** The pauses in a segment's audio. If they can't be found, that's reported, and there are none: the timings are then all there is to go by. */
+  const loadPauses = useCallback((audioUrl: string): Promise<NarrationPause[]> => {
+    const { pauses } = engineRef.current;
+    const alreadyLoading = pauses.get(audioUrl);
+    if (alreadyLoading) {
+      return alreadyLoading;
+    }
+    const loading = findPauses(audioUrl).catch((error: unknown) => {
+      captureException(error);
+      return [];
+    });
+    pauses.set(audioUrl, loading);
+    return loading;
+  }, []);
+
+  /**
+   * Works out what's heard of a segment, once its audio has been loaded. The
+   * pauses in a recording aren't looked for: it can be hours long, which is
+   * too much to decode, and its timings are closer than generated speech's.
+   */
+  const loadHeardAudio = useCallback(async (
+    preparedSegment: PreparedSegment,
+    { voiceKey: audioVoiceKey, audioUrl, durationMs, timings }: LoadedSegmentAudio,
+    playedSkipSettings: NarrationSkipSettings,
+  ): Promise<HeardSegmentAudio> => {
+    const { preparedNarration, segmentIndex } = preparedSegment;
+    const audioKey = getSegmentAudioKey(audioVoiceKey, preparedNarration.segments[segmentIndex]._id);
+    const hasSkips = getSegmentHeardFraction(preparedSegment, playedSkipSettings) < 1;
+    const pauses = (hasSkips && !preparedNarration.isRecording) ? await loadPauses(audioUrl) : [];
+    const heardAudio = getHeardSegmentAudio(timings, durationMs, getSkippedBlocks(preparedNarration, playedSkipSettings), pauses);
+    setHeardAudios(audios => ({ ...audios, [getHeardAudioKey(audioKey, playedSkipSettings)]: heardAudio }));
+    return heardAudio;
+  }, [loadPauses]);
+
+  /**
+   * What's played after a segment: the next segment of its item that has
+   * anything in it to hear, or the first segment of the next item (which
+   * always does, because it starts by introducing the item). Null at the end
+   * of the narration.
+   */
   const findFollowingSegment = useCallback(async (
     { item, preparedNarration, segmentIndex }: PreparedSegment,
     playedSound: NarrationSound,
   ): Promise<PreparedSegment|null> => {
-    if (segmentIndex + 1 < preparedNarration.segments.length) {
-      return { item, preparedNarration, segmentIndex: segmentIndex + 1 };
+    const nextSegmentIndex = preparedNarration.segments.findIndex((_, i) =>
+      i > segmentIndex && getSegmentHeardFraction({ item, preparedNarration, segmentIndex: i }, playedSound.skipSettings) > 0
+    );
+    if (nextSegmentIndex >= 0) {
+      return { item, preparedNarration, segmentIndex: nextSegmentIndex };
     }
     const nextItem = getNextItem(item, { postItem, postHasBody }, engineRef.current.unlockedCommentIds);
     const nextPreparedNarration = nextItem ? await ensurePrepared(nextItem, getItemRecording(nextItem, playedSound)) : null;
@@ -678,11 +818,13 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       if (!following || lookaheadToken !== engine.lookaheadToken) {
         return;
       }
-      await loadSegmentAudio(following, playedSound);
-      charactersAhead += following.preparedNarration.segments[following.segmentIndex].characterCount;
+      const followingAudio = await loadSegmentAudio(following, playedSound);
+      void loadHeardAudio(following, followingAudio, playedSound.skipSettings);
+      const { characterCount } = following.preparedNarration.segments[following.segmentIndex];
+      charactersAhead += characterCount * getSegmentHeardFraction(following, playedSound.skipSettings);
       lastRequested = following;
     }
-  }, [findFollowingSegment, loadSegmentAudio]);
+  }, [findFollowingSegment, loadSegmentAudio, loadHeardAudio]);
 
   /** Makes an item the one that the player shows the timeline of. A comment is also expanded, if it wasn't. */
   const showItem = useCallback((item: NarrationItem) => {
@@ -699,8 +841,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     const audioElement = audioRef.current;
     const playedSound = latestRef.current.sound;
     const targetRecording = getItemRecording(target.item, playedSound);
-    const targetVoiceKey = getVoiceKey(target.item, playedSound);
-    if (!audioElement || !targetVoiceKey) {
+    if (!audioElement || !getVoiceKey(target.item, playedSound)) {
       return;
     }
     const commandToken = ++engine.commandToken;
@@ -720,7 +861,19 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       if (segmentIndex < 0 || segmentIndex >= preparedNarration.segments.length) {
         throw new Error("That part of the page isn't in the narration");
       }
-      const playedSegment = { item: target.item, preparedNarration, segmentIndex };
+      const targetSegment = { item: target.item, preparedNarration, segmentIndex };
+      const targetIsHeard = getSegmentHeardFraction(targetSegment, playedSound.skipSettings) > 0;
+      const playedSegment = targetIsHeard ? targetSegment : await findFollowingSegment(targetSegment, playedSound);
+      if (commandToken !== engine.commandToken) {
+        return;
+      }
+      if (!playedSegment) {
+        engine.pendingTarget = null;
+        setStatusMessage(null);
+        setPhase("ended");
+        return;
+      }
+      showItem(playedSegment.item);
 
       setStatusMessage(targetRecording ? "Loading recording…" : "Generating audio…");
       const loadingSegmentAudio = loadSegmentAudio(playedSegment, playedSound);
@@ -730,28 +883,27 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       // A failure here will come up again, and be reported, when playback gets there.
       void loadWhatFollows(playedSegment, playedSound).catch(() => {});
       const segmentAudio = await loadingSegmentAudio;
+      const heardAudio = await loadHeardAudio(playedSegment, segmentAudio, playedSound.skipSettings);
       if (commandToken !== engine.commandToken) {
         return;
       }
-      const offsetMs = blockIndex !== null
-        ? getBlockStartMs(segmentAudio.timings, blockIndex)
-        : fraction * segmentAudio.durationMs;
+      const offsetMs = targetIsHeard
+        ? getOffsetMs(segmentAudio, heardAudio, blockIndex, fraction)
+        : getTimeAfterHearing(heardAudio.skips, 0);
 
       if (engine.loadedSegment?.audio.audioUrl !== segmentAudio.audioUrl) {
         audioElement.src = segmentAudio.audioUrl;
       }
       engine.loadedSegment = {
-        item: target.item,
-        segmentIndex,
-        segmentCount: preparedNarration.segments.length,
-        voiceKey: targetVoiceKey,
+        ...playedSegment,
         audio: segmentAudio,
+        heardAudio,
       };
       engine.pendingTarget = null;
       audioElement.currentTime = offsetMs / 1000;
       audioElement.defaultPlaybackRate = latestRef.current.playbackRate;
       audioElement.playbackRate = latestRef.current.playbackRate;
-      setCurrentSegmentIndex(segmentIndex);
+      setCurrentSegmentIndex(playedSegment.segmentIndex);
       setSegmentTimeMs(offsetMs);
       setStatusMessage(null);
 
@@ -770,7 +922,55 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       setPhase("error");
       setErrorMessage(error instanceof Error ? error.message : String(error));
     }
-  }, [ensurePrepared, loadSegmentAudio, loadWhatFollows, showItem]);
+  }, [ensurePrepared, findFollowingSegment, loadSegmentAudio, loadHeardAudio, loadWhatFollows, showItem]);
+
+  /** Goes on from the end of a segment to what's played after it, if there's anything left */
+  const playWhatFollows = useCallback(() => {
+    const { loadedSegment, unlockedCommentIds } = engineRef.current;
+    if (!loadedSegment) {
+      return;
+    }
+    const nextSegmentIndex = loadedSegment.segmentIndex + 1;
+    const nextItem = getNextItem(loadedSegment.item, { postItem, postHasBody }, unlockedCommentIds);
+    if (nextSegmentIndex < loadedSegment.preparedNarration.segments.length) {
+      void playFrom({ item: loadedSegment.item, position: { type: "fraction", segmentIndex: nextSegmentIndex, fraction: 0 } });
+    } else if (nextItem) {
+      void playFrom({ item: nextItem, position: startOfItem });
+    } else {
+      // The rest of the audio is still to come, if this is because it's skipped
+      audioRef.current?.pause();
+      setPhase("ended");
+    }
+  }, [playFrom, postItem, postHasBody]);
+
+  /**
+   * If playback has got to something that's skipped, jumps past it, and
+   * otherwise sets a timer for when it will. The audio element's own events
+   * aren't enough for this: it only says that time has passed about four
+   * times a second, by when the start of what's skipped could be heard. They
+   * do correct the timer, because this is called for each of them.
+   */
+  const followSkips = useCallback(() => {
+    const engine = engineRef.current;
+    const { loadedSegment } = engine;
+    const audioElement = audioRef.current;
+    window.clearTimeout(engine.skipTimer);
+    if (!loadedSegment || !audioElement || audioElement.paused) {
+      return;
+    }
+    const timeMs = audioElement.currentTime * 1000;
+    const skip = loadedSegment.heardAudio.skips.find(({ endMs }) => timeMs < endMs - SKIP_END_TOLERANCE_MS);
+    if (!skip) {
+      return;
+    }
+    if (timeMs < skip.startMs) {
+      engine.skipTimer = window.setTimeout(followSkips, (skip.startMs - timeMs) / audioElement.playbackRate);
+    } else if (skip.endMs < loadedSegment.audio.durationMs) {
+      audioElement.currentTime = skip.endMs / 1000;
+    } else {
+      playWhatFollows();
+    }
+  }, [playWhatFollows]);
 
   const updateHighlight = useCallback(() => {
     const engine = engineRef.current;
@@ -781,7 +981,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     }
     const newPositionRect = updateNarrationHighlight(
       engine.highlighter,
-      loadedSegment.audio.timings,
+      loadedSegment.heardAudio.timings,
       audioElement.currentTime * 1000,
     );
     const readerScrolledRecently = Date.now() - engine.lastUserScrollAt < USER_SCROLL_GRACE_MS;
@@ -797,7 +997,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       return;
     }
     const loadedSegment = engine.loadedSegment;
-    const loadedAudioIsCurrent = !!loadedSegment && loadedSegment.voiceKey === getVoiceKey(loadedSegment.item, latestRef.current.sound);
+    const loadedAudioIsCurrent = !!loadedSegment && loadedSegment.audio.voiceKey === getVoiceKey(loadedSegment.item, latestRef.current.sound);
     if (engine.pendingTarget) {
       void playFrom(engine.pendingTarget);
     } else if (loadedAudioIsCurrent && latestRef.current.phase !== "ended") {
@@ -839,9 +1039,9 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     const soughtSegmentIsLoaded = !!loadedSegment
       && getItemKey(loadedSegment.item) === getItemKey(shownItem)
       && loadedSegment.segmentIndex === segmentIndex
-      && loadedSegment.voiceKey === getVoiceKey(shownItem, playedSound);
+      && loadedSegment.audio.voiceKey === getVoiceKey(shownItem, playedSound);
     if (loadedSegment && soughtSegmentIsLoaded) {
-      audioElement.currentTime = fraction * loadedSegment.audio.durationMs / 1000;
+      audioElement.currentTime = getOffsetMs(loadedSegment.audio, loadedSegment.heardAudio, null, fraction) / 1000;
     } else {
       void playFrom({ item: shownItem, position: { type: "fraction", segmentIndex, fraction } });
     }
@@ -852,28 +1052,21 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
   }, [seekTo]);
 
   const audioEventHandlers = useMemo(() => ({
-    onPlaying: () => setPhase("playing"),
+    onPlaying: () => {
+      setPhase("playing");
+      followSkips();
+    },
     onPause: () => {
       if (!audioRef.current?.ended) {
         setPhase(currentPhase => currentPhase === "playing" ? "paused" : currentPhase);
       }
     },
-    onEnded: () => {
-      const { loadedSegment, unlockedCommentIds } = engineRef.current;
-      if (!loadedSegment) {
-        return;
-      }
-      const nextSegmentIndex = loadedSegment.segmentIndex + 1;
-      const nextItem = getNextItem(loadedSegment.item, { postItem, postHasBody }, unlockedCommentIds);
-      if (nextSegmentIndex < loadedSegment.segmentCount) {
-        void playFrom({ item: loadedSegment.item, position: { type: "fraction", segmentIndex: nextSegmentIndex, fraction: 0 } });
-      } else if (nextItem) {
-        void playFrom({ item: nextItem, position: startOfItem });
-      } else {
-        setPhase("ended");
-      }
+    onEnded: playWhatFollows,
+    onTimeUpdate: () => {
+      setSegmentTimeMs((audioRef.current?.currentTime ?? 0) * 1000);
+      followSkips();
     },
-    onTimeUpdate: () => setSegmentTimeMs((audioRef.current?.currentTime ?? 0) * 1000),
+    onRateChange: followSkips,
     onSeeked: () => {
       // Seeking back after the narration has finished means there's something
       // left to play, so the next press of play should resume from here
@@ -881,13 +1074,14 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       if (!audioRef.current?.ended) {
         setPhase(currentPhase => currentPhase === "ended" ? "paused" : currentPhase);
       }
+      followSkips();
       updateHighlight();
     },
     onError: () => {
       setPhase("error");
       setErrorMessage("The audio couldn't be loaded");
     },
-  }), [playFrom, updateHighlight, postItem, postHasBody]);
+  }), [playWhatFollows, followSkips, updateHighlight]);
 
   // The post's script is loaded as soon as the player opens, rather than when
   // play is first pressed, so that the timeline shows the narration's length
@@ -964,7 +1158,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       }
       return;
     }
-    if (!loadedSegment || loadedSegment.voiceKey === getVoiceKey(loadedSegment.item, latestRef.current.sound)) {
+    if (!loadedSegment || loadedSegment.audio.voiceKey === getVoiceKey(loadedSegment.item, latestRef.current.sound)) {
       return;
     }
     const currentBlock = findBlockTimingAt(loadedSegment.audio.timings, audioElement.currentTime * 1000);
@@ -972,6 +1166,29 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       void playFrom({ item: loadedSegment.item, position: { type: "block", blockIndex: currentBlock.blockIndex } });
     }
   }, [soundKey, playFrom]);
+
+  // When the listener changes what's skipped, the change is made to the
+  // segment that's loaded. The ones after it are loaded with it made.
+  useEffect(() => {
+    const engine = engineRef.current;
+    const { loadedSegment, pendingTarget } = engine;
+    if (pendingTarget && latestRef.current.phase === "loading") {
+      void playFrom(pendingTarget);
+    }
+    if (!loadedSegment || pendingTarget) {
+      return;
+    }
+    let isCurrent = true;
+    void loadHeardAudio(loadedSegment, loadedSegment.audio, skipSettings).then(heardAudio => {
+      if (isCurrent) {
+        loadedSegment.heardAudio = heardAudio;
+        followSkips();
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [skipSettings, playFrom, loadHeardAudio, followSkips]);
 
   useEffect(() => {
     if (!prepared) {

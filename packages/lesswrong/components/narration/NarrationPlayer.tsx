@@ -19,6 +19,7 @@ import { NARRATION_PLAYER_FLOATING_MARGIN, NARRATION_SCRUBBER_THUMB_SIZE, narrat
 import type { NarrationPlayerPeekPlayerHandlers } from "./useNarrationPlayerPeek";
 import { isNarrationInProgress, useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
+import { useNarrationSkipSettings } from "./useNarrationSkipSettings";
 import NarrationSettingsPanel, { type NarrationOptions } from "./NarrationSettingsPanel";
 import NarrationSkipIcon from "./NarrationSkipIcon";
 
@@ -144,6 +145,8 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
     [narrationVoiceSettings, options],
   );
 
+  const { skipSettings, setSkipSettings } = useNarrationSkipSettings();
+
   const rootRef = useRef<HTMLDivElement|null>(null);
   const placement = useNarrationPlayerPlacement();
   useEffect(() => {
@@ -174,6 +177,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
     postHasBody,
     settings,
     recording: hearsRecording ? recording : null,
+    skipSettings,
     autoScroll,
     playbackRate,
   });
@@ -219,6 +223,8 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
       settings={settings}
       onApply={newSettings => setNarrationVoiceSettings(JSON.stringify(newSettings))}
       onClose={() => setShowSettings(false)}
+      skipSettings={skipSettings}
+      setSkipSettings={setSkipSettings}
       autoScroll={autoScroll}
       setAutoScroll={setAutoScroll}
     />}

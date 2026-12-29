@@ -100,17 +100,8 @@ const AllPostsList = ({
     );
   }
 
-  const after = query.after || getAfterDefault({
-    numTimeBlocks,
-    timeBlock,
-    timezone,
-    before: query.before,
-  });
-  const before = query.before  || getBeforeDefault({
-    timeBlock,
-    timezone,
-    after: query.after,
-  });
+  const after = query.after || getAfterDefault({ numTimeBlocks, timeBlock, timezone });
+  const before = query.before || getBeforeDefault({ timeBlock, timezone });
 
   const hideTags = currentFilter !== "all";
 

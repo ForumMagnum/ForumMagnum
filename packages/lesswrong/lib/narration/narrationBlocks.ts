@@ -1,4 +1,5 @@
 import { cyrb53 } from "@/lib/utils/cyrb53";
+import type { NarrationSkippableBlock } from "./narrationTypes";
 
 /**
  * Splits post content into the blocks that narration is generated from and
@@ -153,6 +154,15 @@ export function isElementNode(node: Node): node is Element {
 
 export function isRenderedPiece(piece: NarrationPiece): piece is NarrationRenderedPiece {
   return piece.type !== "footnoteRef";
+}
+
+/** The element that a block of a post is: what holds its text, for a block of text */
+export function getBlockElement(block: NarrationDomBlock): Element {
+  return block.type === "text" ? block.container : block.element;
+}
+
+export function isFootnoteBlock(block: NarrationDomBlock): boolean {
+  return !!getBlockElement(block).closest(footnoteItemSelector);
 }
 
 export function getPieceSourceEnd(piece: NarrationRenderedPiece): number {
@@ -466,6 +476,15 @@ export function extractNarrationBlocks(root: Element): NarrationDomBlock[] {
   walkChildren(state, root, root, null);
   closeRun(state);
   return state.blocks;
+}
+
+/** The blocks that a listener can choose not to hear: images, which are heard as descriptions of them, and footnotes */
+export function findSkippableBlocks(root: Element): NarrationSkippableBlock[] {
+  return extractNarrationBlocks(root).flatMap((block, documentIndex) => {
+    const isImage = block.type === "image";
+    const isInFootnote = isFootnoteBlock(block);
+    return (isImage || isInFootnote) ? [{ documentIndex, isImage, isInFootnote }] : [];
+  });
 }
 
 /**
