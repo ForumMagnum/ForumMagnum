@@ -146,3 +146,5 @@ virtue-void-j.svg: Grok-generated sword, traced to SVG with motion lines drawn f
 forgiven-mended-heart.svg: Original drawing, made for LessWrong
 forgiven-olive-branch.svg: Grok-generated drawing, traced to SVG for LessWrong
 forgiven-dove.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-e.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
+virtue-argument-d.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)

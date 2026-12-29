@@ -264,7 +264,9 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Argument",
         reacts: [
-          { react: "virtue-argument-a", quote: "Tell me where I am wrong and please do not be gentle" },
+          { react: "virtue-argument-a", option: "Two circles (from the posters)", quote: "Tell me where I am wrong and please do not be gentle" },
+          { react: "virtue-argument-d", option: "Smaller circles, bold curves", quote: "You have convinced me on the second point but not the first" },
+          { react: "virtue-argument-e", option: "Smaller circles, tapered curves", quote: "I think the opposite and here is the test that would settle it" },
         ],
       },
       {

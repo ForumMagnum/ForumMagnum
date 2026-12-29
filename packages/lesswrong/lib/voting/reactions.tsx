@@ -1129,7 +1129,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I am failing to parse this.",
   },
   // TODO: Candidate icons for the twelve virtues of rationality
-  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, evenness, void) and delete the others before merging.
+  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, evenness, argument, void) and delete the others before merging.
   {
     name: "virtue-curiosity-a",
     label: "Curiosity (question mark)",
@@ -1220,9 +1220,25 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
   },
   {
     name: "virtue-argument-a",
-    label: "Argument",
+    label: "Argument (two circles)",
     searchTerms: ["virtue", "twelve virtues", "debate", "speech bubbles", "faces"],
     svg: "/reactionImages/virtue-argument-a.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "In argument strive for exact honesty, for the sake of others and also yourself.",
+  },
+  {
+    name: "virtue-argument-d",
+    label: "Argument (bold curves)",
+    searchTerms: ["virtue", "twelve virtues", "debate", "disagreement"],
+    svg: "/reactionImages/virtue-argument-d.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "In argument strive for exact honesty, for the sake of others and also yourself.",
+  },
+  {
+    name: "virtue-argument-e",
+    label: "Argument (tapered curves)",
+    searchTerms: ["virtue", "twelve virtues", "debate", "disagreement"],
+    svg: "/reactionImages/virtue-argument-e.svg",
     filter: {opacity: 0.6, scale: 1.2},
     description: "In argument strive for exact honesty, for the sake of others and also yourself.",
   },
