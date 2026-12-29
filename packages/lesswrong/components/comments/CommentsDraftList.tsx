@@ -8,7 +8,8 @@ import { COMMENT_DRAFT_TREE_OPTIONS } from './commentTree';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useCommentLinkState } from './CommentsItem/useCommentLink';
 import { gql } from '@/lib/generated/gql-codegen';
-import { useQuery } from "@/lib/crud/useQuery";
+import { lowPriorityContext } from '@/lib/apollo/batchContexts';
+import { useBackgroundQuery, useQuery } from "@/lib/crud/useQuery";
 import { useQueryWithLoadMore } from '../hooks/useQueryWithLoadMore';
 import SectionTitle from '../common/SectionTitle';
 import { DraftCommentsQuery } from './queries';
@@ -44,7 +45,7 @@ const styles = defineStyles('CommentsDraftList', (theme: ThemeType) => ({
 }), { stylePriority: 1 });
 
 function getDraftCommentsVariables({ userId, postId, quickTakesOnly, limit }: {
-  userId: string,
+  userId: string | null,
   postId?: string,
   quickTakesOnly?: boolean,
   limit?: number,
@@ -74,10 +75,10 @@ export function usePreloadPostPageDrafts({ userId, postId, skip }: {
   postId: string,
   skip: boolean,
 }) {
-  useQuery(DraftCommentsQuery, {
-    variables: getDraftCommentsVariables({ userId: userId ?? "", postId, limit: POST_PAGE_DRAFTS_LIMIT }),
+  useBackgroundQuery(DraftCommentsQuery, {
+    variables: getDraftCommentsVariables({ userId, postId, limit: POST_PAGE_DRAFTS_LIMIT }),
     skip: skip || !userId,
-    ssr: false,
+    context: lowPriorityContext,
   });
 }
 
