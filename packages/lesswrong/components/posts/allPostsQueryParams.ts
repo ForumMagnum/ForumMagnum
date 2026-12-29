@@ -5,7 +5,7 @@ import sortBy from 'lodash/sortBy';
 import { filters } from '@/lib/collections/posts/constants';
 import { DEFAULT_LOW_KARMA_THRESHOLD, MAX_LOW_KARMA_THRESHOLD, POST_SORTING_MODES } from '@/lib/collections/posts/views';
 import { TupleSet } from '@/lib/utils/typeGuardUtils';
-import { timeframes, timeframeSettings, timeframeToTimeBlock } from './timeframeUtils';
+import { timeframes, timeframeSettings, timeframeToTimeBlock, TimeframeType } from './timeframeUtils';
 
 interface AllPostsSavedSettings {
   allPostsTimeframe: string|null
@@ -98,8 +98,6 @@ const paramNormalizers: Record<string, ParamNormalizer> = {
   unnominated: booleanParam,
 };
 
-const paramNamesInCanonicalOrder = Object.keys(paramNormalizers).sort();
-
 // Repeated parameters (which arrive as arrays) have no single value
 function getSingleValue(value: unknown): string|undefined {
   if (typeof value === "string") {
@@ -113,18 +111,61 @@ function getSingleValue(value: unknown): string|undefined {
 
 const siteDefaultParams: Record<string, string> = mapValues(siteDefaults, String);
 
+interface CalendarPeriod {
+  after: string
+  before: string
+  timeframe: TimeframeType
+}
+
+/**
+ * The calendar period that a query's dates select, with an inclusive after and
+ * an exclusive before. Null if it has no usable dates, or if it explicitly asks
+ * for a timeframe that isn't divided into calendar periods. (Merely having
+ * saved such a timeframe doesn't override the dates in a URL.)
+ */
+function getCalendarPeriod(query: Record<string, unknown>, requestedTimeframe: string|undefined, savedTimeframe: string): CalendarPeriod|null {
+  const defaultTimeframe = calendarTimeframes.has(savedTimeframe) ? savedTimeframe : siteDefaults.timeframe;
+  const timeframe = requestedTimeframe ?? defaultTimeframe;
+  if (!calendarTimeframes.has(timeframe)) {
+    return null;
+  }
+
+  const after = dateParam(query.after);
+  const before = dateParam(query.before);
+  if (after && before && after.isAfter(before)) {
+    return null;
+  }
+  const anchor = after ?? before?.subtract(1, "day");
+  if (!anchor) {
+    return null;
+  }
+
+  const timeBlock = timeframeToTimeBlock[timeframe];
+  const start = anchor.startOf(timeBlock);
+  const end = start.clone().add(1, timeBlock);
+  if (start.year() < 0 || end.year() > 9999) {
+    return null;
+  }
+  return {
+    after: start.format(canonicalDateFormat),
+    before: end.format(canonicalDateFormat),
+    timeframe,
+  };
+}
+
 /**
  * Converts the query parameters of /allPosts to their canonical form, so that
  * each view of the page has one URL. Drops unused parameters, unrecognized
- * values and redundant defaults. Dates select one calendar period, with
- * an inclusive after and an exclusive before. Returns keys in alphabetical
- * order for both parsed query strings and values passed to QueryLink.
+ * values and redundant defaults. Dates are expanded to one calendar period, and
+ * always come with the timeframe that they're a period of. Returns keys in
+ * alphabetical order for both parsed query strings and values passed to
+ * QueryLink.
  */
 export function normalizeAllPostsQuery(query: Record<string, unknown>, savedSettings: AllPostsSavedSettings|null): Record<string, string> {
   const viewerDefaultParams: Record<string, string> = mapValues(getAllPostsDefaults(savedSettings), String);
-  const normalizedEntries = paramNamesInCanonicalOrder.flatMap((name) => {
+  const normalizedEntries = Object.entries(paramNormalizers).flatMap(([name, normalizeParam]) => {
     const value = getSingleValue(query[name]);
-    const normalizedValue = value === undefined ? undefined : paramNormalizers[name](value);
+    const normalizedValue = value === undefined ? undefined : normalizeParam(value);
     // A setting is only left out of the URL when leaving it out can't change
     // what anyone sees: it has to match the site default (so that the URL
     // shows the same thing to whoever it's shared with) and the viewer's own
@@ -134,32 +175,9 @@ export function normalizeAllPostsQuery(query: Record<string, unknown>, savedSett
   });
   const normalizedQuery: Record<string, string> = Object.fromEntries(normalizedEntries);
 
-  const timeframe = normalizedQuery.timeframe ?? viewerDefaultParams.timeframe;
-  if (!calendarTimeframes.has(timeframe)) {
-    return normalizedQuery;
-  }
-
-  const after = dateParam(query.after);
-  const before = dateParam(query.before);
-  if (after && before && after.isAfter(before)) {
-    return normalizedQuery;
-  }
-  const anchor = after ?? before?.subtract(1, "day");
-  if (!anchor) {
-    return normalizedQuery;
-  }
-
-  const timeBlock = timeframeToTimeBlock[timeframe];
-  const start = anchor.startOf(timeBlock);
-  const end = start.clone().add(1, timeBlock);
-  if (start.year() < 0 || end.year() > 9999) {
-    return normalizedQuery;
-  }
-  return {
-    after: start.format(canonicalDateFormat),
-    before: end.format(canonicalDateFormat),
-    ...normalizedQuery,
-  };
+  const calendarPeriod = getCalendarPeriod(query, normalizedQuery.timeframe, viewerDefaultParams.timeframe);
+  const canonicalEntries = Object.entries({ ...normalizedQuery, ...calendarPeriod });
+  return Object.fromEntries(sortBy(canonicalEntries, ([name]) => name));
 }
 
 /**

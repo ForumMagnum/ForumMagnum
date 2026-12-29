@@ -87,6 +87,7 @@ function yearDestination(year: number) {
   }
   const allPostsQuery = {
     after: `${year}-01-01`, before: `${year + 1}-01-01`, timeframe: 'yearly', filter: 'all', sortedBy: 'topAdjusted',
+    includeShortform: false, limit: 50,
   };
   return { href: `/allPosts?${qs.stringify(allPostsQuery)}`, label: `Top posts of ${year} by adjusted karma` };
 }
