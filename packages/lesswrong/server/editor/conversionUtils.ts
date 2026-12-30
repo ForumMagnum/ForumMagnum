@@ -156,6 +156,12 @@ function tableCellToMarkdown(content: string, node: TurndownService.Node): strin
   return `${start}${text} |${'   |'.repeat(Math.max(0, columnCount - 1))}`;
 }
 
+/**
+ * Title of the links that embeds (YouTube, Manifold, etc.) are written as. An
+ * embed has no text in the document, so agent quotes have to leave these out.
+ */
+export const EMBED_LINK_TITLE = 'Embed';
+
 function iframeWidgetElementToMarkdown(element: Element): string {
   const getAttribute = (name: string) => element.getAttribute(name);
   const fenceInfo = formatWidgetFenceInfo({
@@ -423,10 +429,13 @@ function getTurndown(): TurndownService {
       filter: ['iframe'],
       replacement: (_content, node) => {
         const element = node as Element;
-        if (element.getAttribute('data-lexical-iframe-widget') === null) {
-          return element.outerHTML;
+        if (element.getAttribute('data-lexical-iframe-widget') !== null) {
+          return iframeWidgetElementToMarkdown(element);
         }
-        return iframeWidgetElementToMarkdown(element);
+        const src = element.getAttribute('src');
+        if (!src) return '';
+        const label = turndownService.escape((element.getAttribute('title') || src).replace(/\s+/g, ' '));
+        return `${LABEL_BRACKET_OPEN}${label}${LABEL_BRACKET_CLOSE}(${markdownLinkDestination(src)} "${EMBED_LINK_TITLE}")`;
       }
     })
     turndownService.addRule('llm-content-block', {

@@ -190,7 +190,7 @@ function projectNode(
   }
   // Other decorator/leaf nodes (embeds, widgets, …) and, without the
   // `imageTokens` option, images project to zero width: Turndown either
-  // drops them or emits non-text forms (fences, iframes) on the markdown
+  // drops them or emits non-text forms (fences, embed links) on the markdown
   // side, so any text content they carry — embed URLs, widget srcdoc —
   // exists only on the tree side and must not enter the matchable projection.
 

@@ -84,6 +84,16 @@ describe("commentOnDraft quote matching", () => {
     expect(getMarkedTextContent(editor, markId)).toContain("Second paragraph starts");
   });
 
+  it("attaches a mark to a quote spanning an embed", async () => {
+    const html = '<p>First paragraph.</p><iframe src="https://www.youtube.com/embed/abc" title="YouTube video"></iframe><p>Second paragraph.</p>';
+    const editor = await setupEditorWithHtml(html);
+    const markId = randomId();
+    const { quoteFoundInDocument } = await attachCommentMark(editor, htmlToMarkdown(html), markId);
+
+    expect(quoteFoundInDocument).toBe(true);
+    expect(getMarkedTextContent(editor, markId)).toBe("First paragraph. | Second paragraph.");
+  });
+
   it("attaches a mark when quote is within a single text node", async () => {
     const editor = await setupEditorWithContent(
       "Hello world. This is a test post."

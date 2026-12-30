@@ -75,9 +75,11 @@ describe("htmlToMarkdown text fidelity", () => {
     ].join("\n"));
   });
 
-  it("keeps embedded iframes", () => {
-    const iframe = '<iframe src="https://www.youtube.com/embed/x"></iframe>';
-    expect(htmlToMarkdown(`<p>before</p>${iframe}<p>after</p>`)).toBe(`before\n\n${iframe}\n\nafter`);
+  it("writes embedded iframes as links", () => {
+    expect(htmlToMarkdown('<p>before</p><div class="youtube-preview"><iframe src="https://www.youtube.com/embed/_x_" title="YouTube video"></iframe></div><p>after</p>'))
+      .toBe('before\n\n[YouTube video](https://www.youtube.com/embed/_x_ "Embed")\n\nafter');
+    expect(htmlToMarkdown('<iframe src="https://www.youtube.com/embed/_x_"></iframe>'))
+      .toBe('[https://www.youtube.com/embed/\\_x\\_](https://www.youtube.com/embed/_x_ "Embed")');
   });
 
   it("keeps lists nested under items numbered 10 and up", () => {
