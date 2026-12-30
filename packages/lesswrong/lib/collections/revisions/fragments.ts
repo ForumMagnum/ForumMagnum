@@ -45,7 +45,6 @@ export const RevisionEdit = gql(`
       type
       data
     }
-    markdown
     ckEditorMarkup
   }
 `)

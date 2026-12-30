@@ -17306,8 +17306,10 @@ type multiLocalgroupLocalGroupsListQueryQueryVariables = Exact<{
 
 type multiLocalgroupLocalGroupsListQueryQuery = multiLocalgroupLocalGroupsListQueryQuery_Query;
 
+type SetPersonalMapLocationDialogQuery_user_SingleUserOutput_result_User_biography_Revision = { __typename?: 'Revision', _id: string, markdown: string | null };
+
 type SetPersonalMapLocationDialogQuery_user_SingleUserOutput_result_User = (
-  { __typename?: 'User' }
+  { __typename?: 'User', biography: SetPersonalMapLocationDialogQuery_user_SingleUserOutput_result_User_biography_Revision | null }
   & UsersEdit
 );
 
@@ -26372,7 +26374,7 @@ type RevisionHTML = { __typename?: 'Revision', _id: string, html: string | null 
 type RevisionEdit_Revision_originalContents_ContentType = { __typename?: 'ContentType', type: string, data: any };
 
 type RevisionEdit = (
-  { __typename?: 'Revision', updateType: string | null, editedAt: string, userId: string | null, commitMessage: string | null, markdown: string | null, ckEditorMarkup: string | null, originalContents: RevisionEdit_Revision_originalContents_ContentType }
+  { __typename?: 'Revision', updateType: string | null, editedAt: string, userId: string | null, commitMessage: string | null, ckEditorMarkup: string | null, originalContents: RevisionEdit_Revision_originalContents_ContentType }
   & RevisionDisplay
 );
 

@@ -250,7 +250,7 @@ type Documents = {
     "\n  query LocalGroupPage($documentId: String) {\n    localgroup(input: { selector: { documentId: $documentId } }, allowNull: true) {\n      result {\n        ...localGroupsHomeFragment\n      }\n    }\n  }\n": types.LocalGroupPageDocument,
     "\n  query multiSubscriptionLocalGroupSubscribersQuery($selector: SubscriptionSelector, $limit: Int, $enableTotal: Boolean) {\n    subscriptions(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...MembersOfGroupFragment\n      }\n      totalCount\n    }\n  }\n": types.multiSubscriptionLocalGroupSubscribersQueryDocument,
     "\n  query multiLocalgroupLocalGroupsListQuery($selector: LocalgroupSelector, $limit: Int, $enableTotal: Boolean) {\n    localgroups(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...localGroupsHomeFragment\n      }\n      totalCount\n    }\n  }\n": types.multiLocalgroupLocalGroupsListQueryDocument,
-    "\n  query SetPersonalMapLocationDialog($documentId: String) {\n    user(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...UsersEdit\n      }\n    }\n  }\n": types.SetPersonalMapLocationDialogDocument,
+    "\n  query SetPersonalMapLocationDialog($documentId: String) {\n    user(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...UsersEdit\n        biography {\n          _id\n          markdown\n        }\n      }\n    }\n  }\n": types.SetPersonalMapLocationDialogDocument,
     "\n  query multiPostTabNavigationEventsListQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {\n    posts(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...SidebarEvent\n      }\n      totalCount\n    }\n  }\n": types.multiPostTabNavigationEventsListQueryDocument,
     "\n  query multiMessageConversationContentsQuery($selector: MessageSelector, $limit: Int, $enableTotal: Boolean) {\n    messages(selector: $selector, limit: $limit, enableTotal: $enableTotal) {\n      results {\n        ...messageListFragment\n      }\n      totalCount\n    }\n  }\n": types.multiMessageConversationContentsQueryDocument,
     "\n  mutation updateConversationInboxNavigation($selector: SelectorInput!, $data: UpdateConversationDataInput!) {\n    updateConversation(selector: $selector, data: $data) {\n      data {\n        ...ConversationsList\n      }\n    }\n  }\n": types.updateConversationInboxNavigationDocument,
@@ -853,7 +853,7 @@ type Documents = {
     "\n  fragment RevisionExcerptDisplay on RevisionExcerpt {\n    ...RevisionExcerptHighlight\n    plaintextDescription\n  }\n": types.RevisionExcerptDisplayDoc,
     "\n  fragment RevisionDisplay on Revision {\n    _id\n    version\n    html\n    wordCount\n    htmlHighlight\n    plaintextDescription\n  }\n": types.RevisionDisplayDoc,
     "\n  fragment RevisionHTML on Revision {\n    _id\n    html\n  }\n": types.RevisionHTMLDoc,
-    "\n  fragment RevisionEdit on Revision {\n    ...RevisionDisplay\n    updateType\n    editedAt\n    userId\n    commitMessage\n    originalContents {\n      type\n      data\n    }\n    markdown\n    ckEditorMarkup\n  }\n": types.RevisionEditDoc,
+    "\n  fragment RevisionEdit on Revision {\n    ...RevisionDisplay\n    updateType\n    editedAt\n    userId\n    commitMessage\n    originalContents {\n      type\n      data\n    }\n    ckEditorMarkup\n  }\n": types.RevisionEditDoc,
     "\n  fragment RevisionMetadata on Revision {\n    _id\n    version\n    editedAt\n    commitMessage\n    userId\n    \n    score\n    baseScore\n    extendedScore\n    voteCount\n    currentUserVote\n    currentUserExtendedVote\n  }\n": types.RevisionMetadataDoc,
     "\n  fragment RevisionMetadataWithChangeMetrics on Revision {\n    ...RevisionMetadata\n    changeMetrics\n    user {\n      ...UsersMinimumInfo\n    }\n  }\n": types.RevisionMetadataWithChangeMetricsDoc,
     "\n  fragment RevisionHistoryEntry on Revision {\n    ...RevisionMetadata\n    documentId\n    collectionName\n    changeMetrics\n    legacyData\n    skipAttributions\n    user {\n      ...UsersMinimumInfo\n    }\n  }\n": types.RevisionHistoryEntryDoc,
@@ -1099,7 +1099,7 @@ const fragmentSources = {
   "ReviewWinnerArtImages": "fragment ReviewWinnerArtImages on ReviewWinnerArt{_id createdAt postId splashArtImagePrompt splashArtImageUrl midjourneyJobId midjourneyImageIndex upscaledImageUrl activeSplashArtCoordinates{...SplashArtCoordinatesEdit}}",
   "ReviewWinnerTopPostsPage": "fragment ReviewWinnerTopPostsPage on ReviewWinner{_id category curatedOrder reviewYear reviewRanking reviewWinnerArt{splashArtImageUrl activeSplashArtCoordinates{...SplashArtCoordinatesEdit}}}",
   "RevisionDisplay": "fragment RevisionDisplay on Revision{_id version html wordCount htmlHighlight plaintextDescription}",
-  "RevisionEdit": "fragment RevisionEdit on Revision{...RevisionDisplay updateType editedAt userId commitMessage originalContents{type data}markdown ckEditorMarkup}",
+  "RevisionEdit": "fragment RevisionEdit on Revision{...RevisionDisplay updateType editedAt userId commitMessage originalContents{type data}ckEditorMarkup}",
   "RevisionExcerptDisplay": "fragment RevisionExcerptDisplay on RevisionExcerpt{...RevisionExcerptHighlight plaintextDescription}",
   "RevisionExcerptHighlight": "fragment RevisionExcerptHighlight on RevisionExcerpt{_id version wordCount htmlHighlight}",
   "RevisionHTML": "fragment RevisionHTML on Revision{_id html}",
@@ -2169,7 +2169,7 @@ export function gql(source: "\n  query multiLocalgroupLocalGroupsListQuery($sele
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  query SetPersonalMapLocationDialog($documentId: String) {\n    user(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...UsersEdit\n      }\n    }\n  }\n"): Documents["\n  query SetPersonalMapLocationDialog($documentId: String) {\n    user(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...UsersEdit\n      }\n    }\n  }\n"];
+export function gql(source: "\n  query SetPersonalMapLocationDialog($documentId: String) {\n    user(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...UsersEdit\n        biography {\n          _id\n          markdown\n        }\n      }\n    }\n  }\n"): Documents["\n  query SetPersonalMapLocationDialog($documentId: String) {\n    user(input: { selector: { documentId: $documentId } }) {\n      result {\n        ...UsersEdit\n        biography {\n          _id\n          markdown\n        }\n      }\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -4581,7 +4581,7 @@ export function gql(source: "\n  fragment RevisionHTML on Revision {\n    _id\n 
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  fragment RevisionEdit on Revision {\n    ...RevisionDisplay\n    updateType\n    editedAt\n    userId\n    commitMessage\n    originalContents {\n      type\n      data\n    }\n    markdown\n    ckEditorMarkup\n  }\n"): Documents["\n  fragment RevisionEdit on Revision {\n    ...RevisionDisplay\n    updateType\n    editedAt\n    userId\n    commitMessage\n    originalContents {\n      type\n      data\n    }\n    markdown\n    ckEditorMarkup\n  }\n"];
+export function gql(source: "\n  fragment RevisionEdit on Revision {\n    ...RevisionDisplay\n    updateType\n    editedAt\n    userId\n    commitMessage\n    originalContents {\n      type\n      data\n    }\n    ckEditorMarkup\n  }\n"): Documents["\n  fragment RevisionEdit on Revision {\n    ...RevisionDisplay\n    updateType\n    editedAt\n    userId\n    commitMessage\n    originalContents {\n      type\n      data\n    }\n    ckEditorMarkup\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

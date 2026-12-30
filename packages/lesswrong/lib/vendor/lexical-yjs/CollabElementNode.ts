@@ -468,6 +468,89 @@ export class CollabElementNode {
     return true;
   }
 
+  _canReconcileChildrenByKey(): boolean {
+    let size = 0;
+    for (const child of this._children) {
+      if (child instanceof CollabTextNode) {
+        return false;
+      }
+      size += child.getSize();
+    }
+    return size === this._xmlText.length;
+  }
+
+  _contentMatchesPrevLexicalNode(prevNodeMap: null | NodeMap): boolean {
+    const prevLexicalNode = this.getPrevNode(prevNodeMap);
+    if (prevLexicalNode === null) {
+      return false;
+    }
+    const prevChildren = $createChildrenArray(prevLexicalNode, prevNodeMap);
+    return (
+      this._childrenMatchPrevLexicalChildren(prevChildren) &&
+      this._children.every((child) => {
+        if (child instanceof CollabTextNode) {
+          return child.getPrevNode(prevNodeMap)?.__text === child._text;
+        }
+        return (
+          !(child instanceof CollabElementNode) ||
+          child._contentMatchesPrevLexicalNode(prevNodeMap)
+        );
+      })
+    );
+  }
+
+  // Unlike _rebuildChildrenFromLexical, leaves the shared types of children
+  // that are still in the document in place. If two clients each delete and
+  // reinsert the same children before seeing each other's changes, Yjs keeps
+  // both sets of insertions, which for the root duplicates the whole document.
+  // A child is only recreated if it moved or its own content drifted.
+  _reconcileChildrenFromLexical(
+    binding: Binding,
+    nextChildren: Array<NodeKey>,
+    prevNodeMap: null | NodeMap,
+    dirtyElements: null | Map<NodeKey, IntentionallyMarkedAsDirtyElement>,
+    dirtyLeaves: null | Set<NodeKey>,
+  ): void {
+    const nextChildrenSet = new Set(nextChildren);
+    for (let i = this._children.length - 1; i >= 0; i--) {
+      if (!nextChildrenSet.has(this._children[i]._key)) {
+        this.splice(binding, i, 1);
+      }
+    }
+
+    const keptKeys = new Set(this._children.map((child) => child._key));
+    for (let i = 0; i < nextChildren.length; i++) {
+      const key = nextChildren[i];
+      const child = this._children[i];
+      const hasDriftedContent =
+        child instanceof CollabElementNode &&
+        !child._contentMatchesPrevLexicalNode(prevNodeMap);
+      if (child?._key === key && !hasDriftedContent) {
+        this._syncChildFromLexical(
+          binding,
+          i,
+          key,
+          prevNodeMap,
+          dirtyElements,
+          dirtyLeaves,
+        );
+        continue;
+      }
+
+      if (keptKeys.has(key)) {
+        const oldIndex = this._children.findIndex((child) => child._key === key);
+        this.splice(binding, oldIndex, 1);
+      }
+      const collabNode = $createCollabNodeFromLexicalNode(
+        binding,
+        $getNodeByKeyOrThrow(key),
+        this,
+      );
+      this.splice(binding, i, 0, collabNode);
+      binding.collabNodeMap.set(key, collabNode);
+    }
+  }
+
   _rebuildChildrenFromLexical(
     binding: Binding,
     nextChildren: Array<NodeKey>,
@@ -521,7 +604,17 @@ export class CollabElementNode {
       // previous Lexical child list. Text-node normalization can make those
       // representations drift before the next Lexical -> Yjs sync runs; if we
       // then splice by position, updates can be applied to the wrong Yjs child.
-      this._rebuildChildrenFromLexical(binding, nextChildren);
+      if (this._canReconcileChildrenByKey()) {
+        this._reconcileChildrenFromLexical(
+          binding,
+          nextChildren,
+          prevNodeMap,
+          dirtyElements,
+          dirtyLeaves,
+        );
+      } else {
+        this._rebuildChildrenFromLexical(binding, nextChildren);
+      }
       return;
     }
 
