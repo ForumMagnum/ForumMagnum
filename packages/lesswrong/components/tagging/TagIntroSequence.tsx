@@ -6,8 +6,6 @@ import PostsItemIntroSequence from "../posts/PostsItemIntroSequence";
 import LoadMore from "../common/LoadMore";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ChaptersFragmentMultiQuery = gql(`
   query multiChapterTagIntroSequenceQuery($selector: ChapterSelector, $limit: Int, $enableTotal: Boolean) {
@@ -22,16 +20,9 @@ const ChaptersFragmentMultiQuery = gql(`
 
 const PREVIEW_N = 3
 
-const styles = defineStyles("TagIntroSequence", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 16,
-  },
-}))
-
 const TagIntroSequence = ({tag}: {
   tag: TagPageFragment,
 }) => {
-  const classes = useStyles(styles);
   const { data, loading } = useQuery(ChaptersFragmentMultiQuery, {
     variables: {
       selector: { SequenceChapters: { sequenceId: tag.sequence?._id } },
@@ -55,7 +46,7 @@ const TagIntroSequence = ({tag}: {
     posts = posts.slice(0, PREVIEW_N)
   }
 
-  return <div className={classes.root}>
+  return <div className="mb-4">
     <SectionTitle title={`Introduction to ${tag.name}`} />
     <AnalyticsContext listContext={'tagIntroSequnce'}>
       {loading && <Loading />}

@@ -11,17 +11,7 @@ import {
 import HoverOver from "../../common/HoverOver";
 import { usePostForTooltip } from "@/components/hooks/usePostForTooltip";
 import { usePreloadNearViewport } from "@/components/hooks/usePreloadNearViewport";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { PostIndicatorHighlightProvider } from "../postIndicators";
-
-const styles = defineStyles("PostsTooltip", (_theme: ThemeType) => ({
-  sentinel: {
-    height: 0,
-    width: 0,
-    visibility: "hidden",
-    overflow: "hidden",
-  },
-}));
 
 interface PostsTooltipPropsBase {
   comment?: CommentsList,
@@ -82,7 +72,6 @@ const PostsTooltip = ({
   preload,
   className,
 }: PostsTooltipProps) => {
-  const classes = useStyles(styles);
   const { ref: preloadSentinelRef, shouldPreload } = usePreloadNearViewport<HTMLSpanElement>();
 
   // If we're getting a post id instead of a post and the relevant preload option is set,
@@ -156,7 +145,7 @@ const PostsTooltip = ({
           className={className}
         >
           {children}
-          {preload === 'on-screen' && <span ref={preloadSentinelRef} className={classes.sentinel} />}
+          {preload === 'on-screen' && <span ref={preloadSentinelRef} className="invisible size-0 overflow-hidden" />}
         </HoverOver>
       </PostIndicatorHighlightProvider>
     </PostsTooltipIsClickableContext.Provider>

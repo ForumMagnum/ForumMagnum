@@ -4,59 +4,9 @@ import { EditorContents, getEditorsForUser } from './Editor';
 import { useCurrentUser } from '../common/withUser';
 import { isEmptyEditorMarkup } from '@/lib/editor/utils';
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useEffectOnce } from '../hooks/useEffectOnce';
 
 const LocalStorageCheckPreview = dynamic(() => import('./LocalStorageCheckPreview'), { ssr: false });
-
-const styles = defineStyles("LocalStorageCheck", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    columnGap: 10,
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.text.primaryAlert,
-    fontSize: 14,
-    lineHeight: '18px',
-    fontWeight: '500',
-    padding: '10px 8px',
-    borderRadius: 4,
-    backgroundColor: theme.palette.background.primaryTranslucent,
-    marginBottom: 8,
-    
-    "& a": {
-      '&:hover': {
-        color: theme.palette.primary.dark,
-        opacity: 1
-      }
-    }
-  },
-  restoreLink: {
-    color: theme.palette.text.primaryAlert,
-    whiteSpace: 'nowrap',
-    paddingLeft: 6,
-    paddingRight: 2
-  },
-  restoreBody: {
-    maxHeight: '1.5em',
-    lineHeight: '1.5em',
-    fontSize: '1.1rem',
-    overflow: 'hidden',
-    color: theme.palette.grey[500],
-    padding: '0 4px',
-  },
-  closeIcon: {
-    fontSize: 16,
-    cursor: 'pointer',
-    marginLeft: 'auto',
-    '&:hover': {
-      color: theme.palette.primary.dark,
-    }
-  }
-}));
-
-export type LocalStorageCheckStyles = typeof styles;
 
 type RestorableState = {
   savedDocument: EditorContents,
@@ -146,11 +96,10 @@ const LocalStorageCheckVisible = (props: LocalStorageCheckProps & {
   clearRestorableState: () => void
 }) => {
   const {onRestore, onRestoreNewPostLegacy, restorableDocument, newPostRestorableDocument, clearRestorableState} = props;
-  const classes = useStyles(styles);
 
-  return <div className={classes.root}>
+  return <div className="LocalStorageCheck-root mb-2 flex items-center justify-between gap-x-2.5 rounded-[4px] bg-primary-translucent px-2 py-2.5 font-sans text-[14px] leading-[18px] font-medium text-primary-alert [&_a]:hover:text-primary-dark [&_a]:hover:opacity-100">
     <div>
-      <a className={classes.restoreLink} onClick={() => {
+      <a className="pr-0.5 pl-1.5 whitespace-nowrap text-primary-alert" onClick={() => {
         clearRestorableState();
         if (restorableDocument) {
           onRestore(restorableDocument);
@@ -162,11 +111,11 @@ const LocalStorageCheckVisible = (props: LocalStorageCheckProps & {
         }
       }}>Restore Autosave</a>
     </div>
-    <div className={classes.restoreBody}>
+    <div className="max-h-[1.5em] overflow-hidden px-1 py-0 text-[1.1rem] leading-[1.5em] text-grey-500">
       <LocalStorageCheckPreview contents={restorableDocument ?? newPostRestorableDocument}/>
     </div>
 
-    <ForumIcon icon="Close" className={classes.closeIcon} onClick={() => clearRestorableState()}/>
+    <ForumIcon icon="Close" className="ml-auto cursor-pointer [--icon-size:16px] hover:text-primary-dark" onClick={() => clearRestorableState()}/>
   </div>
 }
 

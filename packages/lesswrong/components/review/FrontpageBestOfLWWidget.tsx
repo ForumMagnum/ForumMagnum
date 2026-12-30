@@ -2,7 +2,7 @@ import React from 'react';
 import { RecommendationsAlgorithm } from '../../lib/collections/users/recommendationSettings';
 import { Link } from '../../lib/reactRouterWrapper';
 import { ReviewYear, REVIEW_YEAR } from '../../lib/reviewUtils';
-import SingleColumnSection, { SECTION_WIDTH } from '../common/SingleColumnSection';
+import SingleColumnSection from '../common/SingleColumnSection';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import SectionTitle from "../common/SectionTitle";
@@ -10,7 +10,6 @@ import RecommendationsList from "../recommendations/RecommendationsList";
 import PostsItem from "../posts/PostsItem";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListWithVotesQuery = gql(`
   query FrontpageBestOfLWWidget($documentId: String) {
@@ -22,46 +21,11 @@ const PostsListWithVotesQuery = gql(`
   }
 `);
 
-const styles = defineStyles('FrontpageBestOfLWWidget', (theme: ThemeType) => ({
-  root: {
-    position: "relative",
-    zIndex: theme.zIndexes.frontpageSplashImage,
-    maxWidth: SECTION_WIDTH,
-    margin: "auto",
-    marginTop: 200,
-    marginBottom:20
-  },
-  image: {
-    position: "absolute",
-    zIndex: theme.zIndexes.frontpageSplashImage,
-    left: "50%",
-    top: -245,
-    maxWidth: "115%",
-    transform: "translate(-50%, 0)",
-    [breakpoints.down('sm')]: {
-      top: -145,
-      width: "100%"
-    },
-  },
-  imageWrapper: {
-    '&:hover': {
-      opacity: "1 !important"
-    }
-  },
+const styles = defineStyles('FrontpageBestOfLWWidget', () => ({
   title: {
     // This is how much text-shadow you need in order to have the black text reliably show up against complex dark backgrounds
     textShadow: Array.from({ length: 16 }, (_, i) => "0 0 35px rgb(250 255 250)").join(", ")
   },
-  viewResultsCTA: {
-    background: theme.palette.panelBackground.default,
-    padding: 8,
-    paddingLeft: 16,
-    paddingRight: 16,
-    color: theme.palette.primary.main,
-    textTransform: "uppercase",
-    border: `solid 1px ${theme.palette.primary.main}`,
-    borderRadius: 3
-  }
 }), { allowNonThemeColors: true });
 
 export const recommendationsAlgorithm: RecommendationsAlgorithm = {
@@ -88,8 +52,8 @@ export const FrontpageBestOfLWWidget = ({reviewYear}: {
   });
   const postVoting = data?.post?.result;
   
-  return <div className={classes.root}>
-    <Link className={classes.imageWrapper} to="/posts/zajNa9fdr8JYJpxrG/voting-results-for-the-2021-review"><img className={classes.image} src={"https://res.cloudinary.com/lesswrong-2-0/image/upload/v1644368355/enlarge_books-8_bk0yj6_eoige0_gpqvvr.webp"}/></Link>
+  return <div className="relative z-frontpage-splash-image mx-auto mt-[200px] mb-5 max-w-section">
+    <Link className="hover:opacity-100!" to="/posts/zajNa9fdr8JYJpxrG/voting-results-for-the-2021-review"><img className="absolute -top-[245px] left-1/2 z-frontpage-splash-image max-w-[115%] -translate-x-1/2 translate-y-0 max-md:-top-[145px] max-md:w-full" src={"https://res.cloudinary.com/lesswrong-2-0/image/upload/v1644368355/enlarge_books-8_bk0yj6_eoige0_gpqvvr.webp"}/></Link>
     <SingleColumnSection>
       <div className={classes.title}><SectionTitle title={`Best of LessWrong ${reviewYear}`}>
       </SectionTitle></div>
@@ -100,6 +64,5 @@ export const FrontpageBestOfLWWidget = ({reviewYear}: {
 }
 
 export default FrontpageBestOfLWWidget;
-
 
 

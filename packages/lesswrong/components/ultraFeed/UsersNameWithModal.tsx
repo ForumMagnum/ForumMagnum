@@ -9,29 +9,11 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import type { TooltipPlacement } from "@/components/common/TooltipGroup";
 import UserNameDeleted from '../users/UserNameDeleted';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import SubscriptionsIcon from '@/lib/vendor/@material-ui/icons/src/NotificationsNone';
 import { useHover } from '../common/withHover';
 import { useNoKibitz } from '../hooks/useNoKibitz';
 
-const styles = defineStyles("UsersNameWithModal", (theme: ThemeType) => ({
-  subscribeIcon: {
-    width: 15,
-    height: 15,
-    color: theme.palette.grey[600],
-    position: 'relative',
-    top: 3,
-    marginLeft: 3,
-  },
-  cardWrapper: {
-    padding: 0,
-    background: "unset",
-    maxWidth: "none",
-  },
-  noKibitz: {
-    minWidth: 55,
-  },
-}));
+const SUBSCRIBE_ICON_CLASSES = "relative top-[3px] ml-[3px] size-[15px] text-grey-600";
 
 /**
  * A username component introduced for the UltraFeed, originally so that a modal was opened upon click.
@@ -59,7 +41,6 @@ const UsersNameWithModal = ({
   pageSectionContext?: string;
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const {eventHandlers, hover} = useHover({
     eventProps: {
       pageSubElementContext: "ultraFeedUserName",
@@ -86,9 +67,9 @@ const UsersNameWithModal = ({
 
   if (simple) {
     return (
-      <span {...eventHandlers} className={classNames(className, noKibitz && classes.noKibitz)} >
+      <span {...eventHandlers} className={classNames(className, noKibitz && "min-w-[55px]")} >
         {displayName}
-        {showSubscribedIcon && <SubscriptionsIcon className={classes.subscribeIcon} />}
+        {showSubscribedIcon && <SubscriptionsIcon className={SUBSCRIBE_ICON_CLASSES} />}
       </span>
     );
   }
@@ -102,15 +83,15 @@ const UsersNameWithModal = ({
           clickable
           disabledOnMobile
           flip
-          popperClassName={classes.cardWrapper}
+          popperClassName="max-w-none bg-transparent p-0!"
         >
           <Link
             to={profileUrl}
-            className={classNames(className, noKibitz && classes.noKibitz)}
+            className={classNames(className, noKibitz && "min-w-[55px]")}
             {...(nofollow ? { rel: "nofollow" } : {})}
           >
             {displayName}
-            {showSubscribedIcon && <SubscriptionsIcon className={classes.subscribeIcon} />}
+            {showSubscribedIcon && <SubscriptionsIcon className={SUBSCRIBE_ICON_CLASSES} />}
           </Link>
         </HoverOver>
       </span>

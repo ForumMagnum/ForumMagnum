@@ -12,66 +12,10 @@ import React, { type JSX } from 'react';
 import {calculateZoomLevel} from '@lexical/utils';
 
 import {useRef} from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { SET_IMAGE_SIZE_COMMAND } from '../plugins/ImagesPlugin/commands';
 
-const styles = defineStyles('LexicalImageResizer', (theme: ThemeType) => ({
-  controlWrapper: {
-    position: 'absolute',
-    inset: 0,
-    pointerEvents: 'none',
-  },
-  resizer: {
-    display: 'block',
-    width: 7,
-    height: 7,
-    position: 'absolute',
-    backgroundColor: theme.palette.lexicalEditor.focusRing,
-    border: `1px solid ${theme.palette.grey[0]}`,
-    pointerEvents: 'auto',
-  },
-  resizerN: {
-    top: -6,
-    left: '48%',
-    cursor: 'n-resize',
-  },
-  resizerNE: {
-    top: -6,
-    right: -6,
-    cursor: 'ne-resize',
-  },
-  resizerE: {
-    bottom: '48%',
-    right: -6,
-    cursor: 'e-resize',
-  },
-  resizerSE: {
-    bottom: -6,
-    right: -6,
-    cursor: 'nwse-resize',
-  },
-  resizerS: {
-    bottom: -2,
-    left: '48%',
-    cursor: 's-resize',
-  },
-  resizerSW: {
-    bottom: -6,
-    left: -6,
-    cursor: 'sw-resize',
-  },
-  resizerW: {
-    bottom: '48%',
-    left: -6,
-    cursor: 'w-resize',
-  },
-  resizerNW: {
-    top: -6,
-    left: -6,
-    cursor: 'nw-resize',
-  },
-}));
+const RESIZER_CLASSES = "pointer-events-auto absolute block size-[7px] border border-grey-0 bg-editor-focus-ring";
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -337,30 +281,29 @@ export default function ImageResizer({
       document.removeEventListener('pointerup', handlePointerUp);
     }
   };
-  const classes = useStyles(styles);
 
   return (
-    <div ref={controlWrapperRef} className={classes.controlWrapper}>
+    <div ref={controlWrapperRef} className="pointer-events-none absolute inset-0">
       <div
-        className={classNames(classes.resizer, classes.resizerNE)}
+        className={classNames(RESIZER_CLASSES, "-top-1.5 -right-1.5 cursor-ne-resize")}
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.north | Direction.east);
         }}
       />
       <div
-        className={classNames(classes.resizer, classes.resizerSE)}
+        className={classNames(RESIZER_CLASSES, "-right-1.5 -bottom-1.5 cursor-nwse-resize")}
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.south | Direction.east);
         }}
       />
       <div
-        className={classNames(classes.resizer, classes.resizerSW)}
+        className={classNames(RESIZER_CLASSES, "-bottom-1.5 -left-1.5 cursor-sw-resize")}
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.south | Direction.west);
         }}
       />
       <div
-        className={classNames(classes.resizer, classes.resizerNW)}
+        className={classNames(RESIZER_CLASSES, "-top-1.5 -left-1.5 cursor-nw-resize")}
         onPointerDown={(event) => {
           handlePointerDown(event, Direction.north | Direction.west);
         }}

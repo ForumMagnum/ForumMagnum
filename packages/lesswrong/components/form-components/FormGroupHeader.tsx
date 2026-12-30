@@ -1,37 +1,16 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("FormGroupHeader", (theme: ThemeType) => ({
-  formSectionHeading: {
-    cursor: "pointer",
-    display:"flex",
-    justifyContent: "space-between",
-    paddingTop: 16,
-    paddingRight: 16,
-    paddingBottom: 8,
-    paddingLeft: 16,
-  },
-  formSectionHeadingExpanded: {
-    borderBottom: theme.palette.border.grey300,
-  },
-  formSectionHeadingTitle: {
-    marginBottom: 5,
-    fontSize: "1.25rem"
-  },
-}));
 
 const FormGroupHeaderInner = ({ toggle, collapsed, label }: {
   toggle: () => void
   collapsed: boolean
   label?: string
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classNames(classes.formSectionHeading, {
-    [classes.formSectionHeadingExpanded]: !collapsed
-  })} onClick={toggle}>
-    <h3 className={classes.formSectionHeadingTitle}>{label}</h3>
+  return <div className={classNames(
+    "flex cursor-pointer justify-between px-4 pt-4 pb-2",
+    !collapsed && "border-b border-grey-300",
+  )} onClick={toggle}>
+    <h3 className="mb-[5px] text-[1.25rem]">{label}</h3>
     <span className="form-section-heading-toggle">
       {collapsed ? (
         <IconRight height={16} width={16} />

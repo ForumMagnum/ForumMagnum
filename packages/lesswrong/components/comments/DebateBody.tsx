@@ -5,22 +5,15 @@ import moment from 'moment';
 import DebateResponseBlock, { DebateResponseWithReplies } from './DebateResponseBlock';
 import DeferRender from '../common/DeferRender';
 import { filterNonnull } from '@/lib/utils/typeGuardUtils';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("DebateBody", (theme: ThemeType) => ({
-  root: {
-  },
-}));
 
 export const DebateBody = ({ debateResponses, post }: {
   debateResponses: DebateResponseWithReplies[],
   post: PostsWithNavigation | PostsWithNavigationAndRevision,
 }) => {
-  const classes = useStyles(styles);
   const orderedParticipantList = filterNonnull(uniq(debateResponses.map(({ comment }) => comment.userId)));
 
   return (<DeferRender ssr={false}>
-    <div className={classes.root}>
+    <div>
       {
         // First group all responses by day, for the client's timezone (which is why this is in a NoSSR block)
         Object.entries(groupBy(debateResponses, ({ comment }) => moment(comment.postedAt).format('MMM DD, YYYY')))

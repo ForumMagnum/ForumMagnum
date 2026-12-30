@@ -33,33 +33,7 @@ import {useEffect, useRef, useState} from 'react';
 import {DayPicker} from 'react-day-picker';
 
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import {$isDateTimeNode, type DateTimeNode} from './DateTimeNode';
-
-const styles = defineStyles('LexicalDateTimeComponent', (theme: ThemeType) => ({
-  dateTimePill: {
-    background: theme.palette.grey[300],
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 8,
-    padding: '0px 4px',
-    '&:hover': {
-      background: theme.palette.grey[120],
-    },
-  },
-  selected: {
-    outline: `2px solid ${theme.palette.primary.main}`,
-  },
-  dateTimePicker: {
-    background: theme.palette.grey[0],
-    border: `1px solid ${theme.palette.grey[300]}`,
-    boxShadow: `0px 5px 10px ${theme.palette.greyAlpha(0.3)}`,
-    borderRadius: 8,
-    padding: '0px 6px 0px 10px',
-    // Day picker CSS variables
-    '--rdp-accent-color': theme.palette.primary.light,
-    '--rdp-accent-background-color': theme.palette.grey[120],
-  },
-}));
 
 // eslint-disable-next-line babel/new-cap
 const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -71,7 +45,6 @@ export default function DateTimeComponent({
   dateTime: Date | undefined;
   nodeKey: NodeKey;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef(null);
@@ -212,7 +185,10 @@ export default function DateTimeComponent({
 
   return (
     <div
-      className={classNames(classes.dateTimePill, isNodeSelected && classes.selected)}
+      className={classNames(
+        "rounded-[8px] border border-grey-300 bg-grey-300 px-1 py-0 hover:bg-grey-120",
+        isNodeSelected && "outline-2 outline-primary-main",
+      )}
       ref={ref}
       style={{cursor: 'pointer', width: 'fit-content'}}>
       {dateTime?.toDateString() + (includeTime ? ' ' + timeValue : '') ||
@@ -222,7 +198,11 @@ export default function DateTimeComponent({
           <FloatingOverlay lockScroll={true}>
             <FloatingFocusManager context={context} initialFocus={-1}>
               <div
-                className={classes.dateTimePicker}
+                className={classNames(
+                  "rounded-[8px] border border-grey-300 bg-grey-0 py-0 pr-1.5 pl-2.5 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] [--rdp-accent-background-color:var(--lw-color-grey-120)]",
+                  // Day picker CSS variables
+                  "[--rdp-accent-color:var(--lw-color-primary-light)]",
+                )}
                 ref={refs.setFloating}
                 style={floatingStyles}
                 {...getFloatingProps()}>

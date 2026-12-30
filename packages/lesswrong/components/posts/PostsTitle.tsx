@@ -15,93 +15,9 @@ import QuestionAnswerIcon from '@/lib/vendor/@material-ui/icons/src/QuestionAnsw
 import ArrowForwardIcon from '@/lib/vendor/@material-ui/icons/src/ArrowForward';
 import AllInclusiveIcon from '@/lib/vendor/@material-ui/icons/src/AllInclusive';
 import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
-
-const styles = defineStyles('PostsTitle', (theme: ThemeType) => ({
-  root: {
-    color: theme.palette.text.normal,
-    position: "relative",
-    lineHeight: "1.7rem",
-    fontFamily: "var(--lw-font-serif)",
-    zIndex: 3,
-    [breakpoints.down('xs')]: {
-      paddingLeft: 2,
-    },
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    alignItems: "center",
-    fontSize: theme.typography.postsItemTitle.fontSize,
-    [breakpoints.down('xs')]: {
-      whiteSpace: "unset",
-      lineHeight: "1.8rem",
-    },
-    marginRight: 8,
-  },
-  onGrayBackground: {
-    color: `light-dark(${theme.palette.text.normal},${theme.palette.greyAlpha(1)})`,
-  },
-  wrap: {
-    whiteSpace: "normal",
-  },
-  sticky: {
-    paddingRight: 10,
-    position: "relative",
-    top: 2,
-    color: theme.palette.grey[500],
-  },
-  stickyIcon: {
-    "--icon-size": "1.2rem",
-  },
-  primaryIcon: {
-    color: theme.palette.greyAlpha(0.55),
-    paddingRight: 8,
-    top: -2,
-    width: "auto",
-    position: "relative",
-    verticalAlign: "middle",
-  },
-  read: {
-    color: theme.palette.text.dim55,
-  },
-  undimReadOnHover: {
-    '&:hover $read': {
-      color: theme.palette.text.normal,
-    },
-  },
-  eaTitleDesktopEllipsis: {},
-  hideXsDown: {
-    [breakpoints.down('xs')]: {
-      display: "none",
-    }
-  },
-  tag: {
-    marginRight: 8
-  },
-  popper: {
-    opacity: 1, // this is because Tooltip has a default opacity less than 1
-  },
-  leftCurated: {
-    position: "relative",
-    top: -1,
-    marginRight: 4,
-  },
-  interactionWrapper: {
-    display: "inline-block",
-  },
-  strikethroughTitle: {
-    textDecoration: "line-through"
-  },
-  highlightedTagTooltip: {
-    marginTop: -2,
-  },
-}));
 
 // For a container that shouldn't have a dimmed title inside while it's hovered
-export const undimReadTitleOnHoverClass = getClassName<typeof styles>("PostsTitle", "undimReadOnHover");
+export const undimReadTitleOnHoverClass = "PostsTitle-undimReadOnHover";
 
 const tagSettingIcons = new Map([
   [amaTagIdSetting, QuestionAnswerIcon], 
@@ -146,7 +62,6 @@ const PostsTitle = ({post, postLink, sticky, read, showDraftTag=true, wrap=false
   className?: string,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
   const { pathname } = useLocation();
   const shared = post.draft && (post.userId !== currentUserId) && post.shareWithUsers
@@ -160,40 +75,40 @@ const PostsTitle = ({post, postLink, sticky, read, showDraftTag=true, wrap=false
   const Icon = postIcon(post, forumType);
 
   const title = <span>
-    {sticky && <span className={classes.sticky}>
-      <ForumIcon icon="Pin" className={classes.stickyIcon} />
+    {sticky && <span className="relative top-0.5 pr-2.5 text-grey-500">
+      <ForumIcon icon="Pin" className="[--icon-size:1.2rem]" />
     </span>}
-    {Icon && <Icon className={classes.primaryIcon}/>}
+    {Icon && <Icon className="relative -top-0.5 w-auto pr-2 align-middle text-grey-alpha/55"/>}
 
-    {post.draft && showDraftTag && <span className={classes.tag}>[Draft]</span>}
-    {post.isFuture && <span className={classes.tag}>[Pending]</span>}
-    {post.rejected && <span className={classes.tag}>[Rejected]</span>}
-    {post.unlisted && <span className={classes.tag}>[Unlisted]</span>}
-    {shared && <span className={classes.tag}>[Shared]</span>}
-    {post.isEvent && shouldRenderEventsTag && <span className={classes.tag}>[Event]</span>}
+    {post.draft && showDraftTag && <span className="mr-2">[Draft]</span>}
+    {post.isFuture && <span className="mr-2">[Pending]</span>}
+    {post.rejected && <span className="mr-2">[Rejected]</span>}
+    {post.unlisted && <span className="mr-2">[Unlisted]</span>}
+    {shared && <span className="mr-2">[Shared]</span>}
+    {post.isEvent && shouldRenderEventsTag && <span className="mr-2">[Event]</span>}
 
     <Wrapper>{post.title}</Wrapper>
   </span>
 
   return (
     <span className={classNames(
-      classes.root,
-      read && classes.read,
-      wrap && classes.wrap,
-      isOnGrayBackground && classes.onGrayBackground,
-      strikethroughTitle && classes.strikethroughTitle,
+      "relative z-3 mr-2 items-center truncate font-serif text-[16.9px] leading-[1.7rem] max-sm:leading-[1.8rem]",
+      read ? "text-dim55" : "text-normal",
+      wrap ? "whitespace-normal" : "max-sm:[white-space:unset]",
+      isOnGrayBackground && !read && "dark:text-grey-alpha",
+      strikethroughTitle && "line-through",
       className,
     )}>
-      {showIcons && curatedIconLeft && post.curatedDate && <span className={classes.leftCurated}>
-        <InteractionWrapper className={classes.interactionWrapper}>
+      {showIcons && curatedIconLeft && post.curatedDate && <span className="relative -top-px mr-1">
+        <InteractionWrapper className="inline-block">
           <CuratedIcon hasColor />
         </InteractionWrapper>
       </span>}
-      <span className={!wrap ? classes.eaTitleDesktopEllipsis : undefined}>
+      <span>
         {isLink ? <Link to={url} doOnDown={true} eventProps={linkEventProps}>{title}</Link> : title }
       </span>
-      {showIcons && <span className={classes.hideXsDown}>
-        <InteractionWrapper className={classes.interactionWrapper}>
+      {showIcons && <span className="max-sm:hidden">
+        <InteractionWrapper className="inline-block">
           <PostsItemIcons 
             post={post} 
             hideCuratedIcon={curatedIconLeft} 

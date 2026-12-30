@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from "react";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";;
 import { useFloating, autoUpdate, offset, flip, shift } from '@floating-ui/react-dom';
 import FormatDate from "@/components/common/FormatDate";
@@ -9,46 +8,13 @@ import { useTheme } from "@/components/themes/useTheme";
 import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 import classNames from 'classnames';
 
-
-const styles = defineStyles("GlobePopup", (theme: ThemeType) => ({
-  popupContainer: {
-    background: theme.palette.grey[200],
-    borderRadius: '5px !important',
-    boxShadow: theme.shadows[10],
-    padding: 10,
-    maxWidth: 250,
-    position: 'relative',
-  },
-  triangle: {
-    position: 'absolute',
-    width: 0,
-    height: 0,
-    borderStyle: 'solid',
-  },
-  link: {
-    display: 'flex',
-    flexDirection: 'column',
-    textDecoration: 'none',
-    gap: 4,
-    textWrap: "balance",
-    '&:hover': {
-      opacity: 1
-    },
-  },
-  meta: {
-    fontWeight: 400,
-    fontSize: '1rem',
-    opacity: 0.8,
-    lineHeight: 1.2,
-  }
-}));
+const META_CLASSES = "text-[1rem] leading-[1.2] font-normal opacity-80";
 
 export const GlobePopup = ({document, screenCoords, onClose}: {
   document: PostsList;
   screenCoords: { x: number; y: number };
   onClose: () => void;
 }) => {
-  const classes = useStyles(styles);
   const commentBodyClassName = useCommentBodyClassName();
   const popupRef = useRef<HTMLDivElement>(null);
   const [triangleStyle, setTriangleStyle] = useState<React.CSSProperties>({});
@@ -121,27 +87,30 @@ export const GlobePopup = ({document, screenCoords, onClose}: {
         popupRef.current = node;
       }}
       style={floatingStyles}
-      className={classNames(commentBodyClassName, classes.popupContainer)}
+      className={classNames(
+        "relative max-w-[250px] rounded-[5px]! bg-grey-200 p-2.5 shadow-[0_6px_6px_-3px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_10px_14px_1px_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_4px_18px_3px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))]",
+        commentBodyClassName,
+      )}
     >
-      <div className={classes.triangle} style={triangleStyle} />
-      <Link href={postGetPageUrl(document)} className={classes.link} target="_blank" rel="noopener noreferrer">
+      <div className="absolute size-0 border-solid" style={triangleStyle} />
+      <Link href={postGetPageUrl(document)} className="flex flex-col gap-1 text-balance no-underline hover:opacity-100" target="_blank" rel="noopener noreferrer">
         <div>{document.title}</div>
         {(document.startTime || document.endTime) && (
           <Row justifyContent="flex-start" gap={4}>
             {document.startTime && (
-              <div className={classes.meta}>
+              <div className={META_CLASSES}>
                 <em><FormatDate tooltip={false} date={document.startTime} format="MMM D h:mm a" /></em>
               </div>
             )}
             {document.startTime && document.endTime && ' - '}
             {document.endTime && (
-              <div className={classes.meta}>
+              <div className={META_CLASSES}>
                 <em><FormatDate tooltip={false} date={document.endTime} format={endTimeFormat} /></em>
               </div>
             )}
           </Row>
         )}
-        {document.location && <div className={classes.meta}>{document.location}</div>}
+        {document.location && <div className={META_CLASSES}>{document.location}</div>}
       </Link>
     </div>
   );

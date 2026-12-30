@@ -3,7 +3,6 @@ import classNames from 'classnames';
 import { mergeRegister } from '@lexical/utils';
 import { $getNearestNodeFromDOMNode, type LexicalEditor } from 'lexical';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { useStyles } from '@/components/hooks/useStyles';
 import type { ContentStyleType } from '@/components/common/ContentStylesValues';
 import ContentStyles from '@/components/common/ContentStyles';
 import { ContentItemBody } from '@/components/contents/ContentItemBody';
@@ -14,7 +13,11 @@ import {
 } from './constants';
 import {
   FootnoteAncestorsContext,
-  footnotePreviewStyles,
+  FOOTNOTE_PREVIEW_SIDENOTE_CLASSES,
+  FOOTNOTE_PREVIEW_SIDENOTE_HOVER_CLASSES,
+  FOOTNOTE_PREVIEW_SIDENOTE_INDEX_CLASSES,
+  FOOTNOTE_PREVIEW_SIDENOTE_CONTENT_CLASSES,
+  FOOTNOTE_PREVIEW_OVERFLOW_FADE_CLASSES,
 } from '@/components/linkPreview/FootnotePreview';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 import { $isLLMContentBlockNode } from '../llmContentOutput/LLMContentBlockNode';
@@ -133,7 +136,6 @@ const LexicalFootnoteSidenoteItem = memo(({
   sidenote: LexicalFootnoteSidenote,
   contentStyleType: ContentStyleType,
 }) => {
-  const classes = useStyles(footnotePreviewStyles);
   const [hovered, setHovered] = useState(false);
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (isInteractiveClickTarget(event.target)) {
@@ -145,23 +147,20 @@ const LexicalFootnoteSidenoteItem = memo(({
   return (
     <SideItem anchorEl={sidenote.anchorEl} options={{offsetTop: -6}}>
       <div
-        className={classNames(
-          classes.sidenote,
-          hovered && classes.sidenoteHover,
-        )}
+        className={classNames(FOOTNOTE_PREVIEW_SIDENOTE_CLASSES, hovered && FOOTNOTE_PREVIEW_SIDENOTE_HOVER_CLASSES)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onClick={handleClick}
       >
         <FootnoteAncestorsContext.Provider value={[sidenote.footnoteHref]}>
           <ContentStyles contentType={contentStyleType}>
-            <span className={classes.sidenoteWithIndex}>
-              {sidenote.footnoteIndex && <span className={classes.sidenoteIndex}>
+            <span className="flex">
+              {sidenote.footnoteIndex && <span className={FOOTNOTE_PREVIEW_SIDENOTE_INDEX_CLASSES}>
                 {sidenote.footnoteIndex}.
               </span>}
-              <div className={classes.sidenoteContent}>
+              <div className={FOOTNOTE_PREVIEW_SIDENOTE_CONTENT_CLASSES}>
                 <ContentItemBody dangerouslySetInnerHTML={{__html: sidenote.footnoteHTML}} />
-                <div className={classes.overflowFade} />
+                <div className={FOOTNOTE_PREVIEW_OVERFLOW_FADE_CLASSES} />
               </div>
             </span>
           </ContentStyles>

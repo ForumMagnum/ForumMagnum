@@ -4,11 +4,6 @@ import type { VotingProps } from '../votingProps';
 import { Card } from "@/components/widgets/Paper";
 import ReactionHoverTopRow from "./ReactionHoverTopRow";
 import ReactionQuotesHoverInfo from "./ReactionQuotesHoverInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('InlineReactHoverInfo', (theme: ThemeType) => ({
-}))
 
 /**
  * The hover that's shown when you hover over a passage which has an inline
@@ -22,7 +17,6 @@ const InlineReactHoverInfo = ({quote, reactions, voteProps}: {
   reactions: NamesAttachedReactionsList,
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
   const reactionNames = Object.keys(reactions);
 
   return <Card>

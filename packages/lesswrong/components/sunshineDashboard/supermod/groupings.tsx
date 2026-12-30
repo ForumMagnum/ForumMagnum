@@ -2,8 +2,6 @@ import React from 'react';
 import { AUTO_BLOCKED_FROM_SENDING_DMS, FLAGGED_FOR_N_DMS, MANUAL_FLAG_ALERT, MANUAL_NEEDS_REVIEW, MANUAL_RATE_LIMIT_EXPIRED, POTENTIAL_TARGETED_DOWNVOTING, RECEIVED_VOTING_PATTERN_WARNING, reviewTriggerModeratorActions, SNOOZE_EXPIRED, STRICTER_COMMENT_AUTOMOD_RATE_LIMIT, STRICTER_POST_AUTOMOD_RATE_LIMIT, UNREVIEWED_BIO_UPDATE, UNREVIEWED_COMMENT, UNREVIEWED_FIRST_COMMENT, UNREVIEWED_FIRST_POST, UNREVIEWED_MAP_LOCATION_UPDATE, UNREVIEWED_POST, UNREVIEWED_PROFILE_IMAGE_UPDATE } from "@/lib/collections/moderatorActions/constants";
 import partition from 'lodash/partition';
 import ForumIcon, { ForumIconName } from '@/components/common/ForumIcon'
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { getFreshReviewTriggerActions, getModeratorActionGroup, typeAssertModeratorActionTypeIsNotReviewTrigger } from '@/lib/collections/users/reviewGroups';
 
 function getActiveModeratorActions(moderatorActions: ModeratorActionDisplay[]): ModeratorActionDisplay[] {
@@ -48,21 +46,8 @@ export function getDisplayedReasonForGroupAssignment(user: SunshineUsersList): R
   return getPrimaryDisplayedModeratorAction(actionType);
 }
 
-const styles = defineStyles('BadgeIcon', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-  },
-  icon: {
-    height: 12,
-    width: 12,
-  },
-}));
-
 const BadgeIcon = ({ icon, prefix, suffix }: { icon: ForumIconName, prefix?: string, suffix?: string }) => {
-  const classes = useStyles(styles);
-  return <span className={classes.root}>{prefix && `${prefix} `}<ForumIcon icon={icon} className={classes.icon} />{suffix && `${suffix} `}</span>;
+  return <span className="flex items-center gap-1">{prefix && `${prefix} `}<ForumIcon icon={icon} className="[--icon-size:12px]" />{suffix && `${suffix} `}</span>;
 };
 
 export function getPrimaryDisplayedModeratorAction(moderatorActionType: ModeratorActionType): React.ReactNode {

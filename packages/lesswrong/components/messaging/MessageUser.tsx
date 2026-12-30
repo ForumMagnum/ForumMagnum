@@ -8,8 +8,6 @@ import SingleColumnSection from "../common/SingleColumnSection";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
-import { defineStyles } from "@/components/hooks/defineStyles";
-import { useStyles } from "@/components/hooks/useStyles";
 
 const GetUserBySlugQuery = gql(`
   query MessageUserGetUserBySlug($slug: String!) {
@@ -19,20 +17,11 @@ const GetUserBySlugQuery = gql(`
   }
 `);
 
-const styles = defineStyles("MessageUser", () => ({
-  error: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 16,
-    fontWeight: 450,
-    marginTop: 16,
-    padding: 16
-  },
-}));
+const ERROR_CLASSES = "mt-4 p-4 font-sans text-[16px] font-[450]";
 
 const MessageUserInnerInner = ({ user }: {
   user: UsersMinimumInfo
 }) => {
-  const classes = useStyles(styles);
   const { conversation, conversationLoading, initiateConversation } = useInitiateConversation();
 
   useEffect(() => {
@@ -43,7 +32,7 @@ const MessageUserInnerInner = ({ user }: {
   if (!conversation) {
     return conversationLoading ? <Loading /> : <>
       <StatusCodeSetter status={500}/>
-      <SingleColumnSection className={classes.error}>Failed to create conversation: Unknown error.</SingleColumnSection>
+      <SingleColumnSection className={ERROR_CLASSES}>Failed to create conversation: Unknown error.</SingleColumnSection>
     </>;
   }
 
@@ -52,7 +41,6 @@ const MessageUserInnerInner = ({ user }: {
 };
 
 const MessageUser = ({ slug }: { slug: string }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { data, loading } = useQuery(GetUserBySlugQuery, {
     variables: { slug: slug },
@@ -64,7 +52,7 @@ const MessageUser = ({ slug }: { slug: string }) => {
   if (!currentUser) {
     return <>
       <StatusCodeSetter status={401}/>
-      <SingleColumnSection className={classes.error}>Log in to access private messages.</SingleColumnSection>
+      <SingleColumnSection className={ERROR_CLASSES}>Log in to access private messages.</SingleColumnSection>
     </>;
   }
 
@@ -73,7 +61,7 @@ const MessageUser = ({ slug }: { slug: string }) => {
       <Loading />
     ) : (<>
       <StatusCodeSetter status={400}/>
-      <SingleColumnSection className={classes.error}>
+      <SingleColumnSection className={ERROR_CLASSES}>
         Failed to create conversation: User could not be found.
       </SingleColumnSection>
     </>);
@@ -82,7 +70,7 @@ const MessageUser = ({ slug }: { slug: string }) => {
   if (user._id === currentUser._id) {
     return <>
       <StatusCodeSetter status={400}/>
-      <SingleColumnSection className={classes.error}>
+      <SingleColumnSection className={ERROR_CLASSES}>
         Failed to create conversation: You cannot create a conversation with yourself.
       </SingleColumnSection>
     </>;

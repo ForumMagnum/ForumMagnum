@@ -1,43 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { Paper } from './Paper';
 import { Typography } from "../common/Typography";
-import { breakpoints } from "@/lib/breakpoints";
-
-export const styles = defineStyles("MuiSnackbarContent", theme => {
-  return {
-    /* Styles applied to the root element. */
-    root: {
-      backgroundColor: theme.palette.panelBackground.default,
-      display: 'flex',
-      alignItems: 'center',
-      flexWrap: 'wrap',
-      padding: '6px 24px',
-      [breakpoints.up('md')]: {
-        minWidth: 288,
-        maxWidth: 568,
-        borderRadius: 4,
-      },
-      [breakpoints.down('sm')]: {
-        flexGrow: 1,
-      },
-    },
-    /* Styles applied to the message wrapper element. */
-    message: {
-      padding: '8px 0',
-      color: theme.palette.text.maxIntensity
-    },
-    /* Styles applied to the action wrapper element if `action` is provided. */
-    action: {
-      display: 'flex',
-      alignItems: 'center',
-      marginLeft: 'auto',
-      paddingLeft: 24,
-      marginRight: -8,
-    },
-  };
-});
 
 // Derived from material-UI SnackbarContent
 
@@ -46,16 +10,18 @@ export function SnackbarContent({action, className, message}: {
   className?: string
   message: React.ReactNode
 }) {
-  const classes = useStyles(styles);
   return (
     <Paper
       square
       elevation={6}
-      className={classNames(classes.root, className)}
+      className={classNames(
+        "flex flex-wrap items-center bg-panel-default px-6 py-1.5 max-md:grow md:max-w-[568px] md:min-w-72 md:rounded-[4px]",
+        className,
+      )}
     >
       <Typography variant="body1">
-        <div className={classes.message}>{message}</div>
-        {action ? <div className={classes.action}>{action}</div> : null}
+        <div className="px-0 py-2 text-max-intensity">{message}</div>
+        {action ? <div className="-mr-2 ml-auto flex items-center pl-6">{action}</div> : null}
       </Typography>
     </Paper>
   );

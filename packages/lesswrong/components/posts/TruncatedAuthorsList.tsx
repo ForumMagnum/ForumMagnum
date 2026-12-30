@@ -1,37 +1,11 @@
 import React, { useRef, useEffect, RefObject, useCallback } from "react";
 import { usePostsUserAndCoauthors } from "./usePostsUserAndCoauthors";
-import { recalculateTruncation } from "../../lib/truncateUtils";
+import { recalculateTruncation, TRUNCATION_CLASSES } from "../../lib/truncateUtils";
 import classNames from "classnames";
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import UsersNameWithModal from "../ultraFeed/UsersNameWithModal";
 import UserNameDeleted from "../users/UserNameDeleted";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TruncatedAuthorsList", (_: ThemeType) => ({
-  root: {
-    position: "relative",
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    maxWidth: "100%",
-    fontSize: 13,
-  },
-  item: {},
-  placeholder: {},
-  tooltip: {
-    display: "flex",
-    flexDirection: "column",
-  },
-  more: {
-    paddingLeft: 4,
-  },
-  scratch: {
-    position: "absolute",
-    opacity: 0,
-    pointerEvents: "none",
-  },
-}), { stylePriority: -2 });
 
 const reformatAuthorPlaceholder = (
   moreCount: number,
@@ -65,7 +39,6 @@ const TruncatedAuthorsList = ({post, expandContainer, className, useMoreSuffix =
   useUltraFeedModal?: boolean,
   showSubscribedIcon?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const {isAnon, authors, topCommentAuthor} = usePostsUserAndCoauthors(post);
   const UserNameComponent = useUltraFeedModal ? UsersNameWithModal : UsersNameDisplay;
   const ref = useRef<HTMLDivElement>(null);
@@ -83,23 +56,22 @@ const TruncatedAuthorsList = ({post, expandContainer, className, useMoreSuffix =
     const handler = () => recalculateTruncation(
       ref,
       expandContainer,
-      classes,
       reformatAuthorPlaceholderCurried,
     );
     handler();
     window.addEventListener("resize", handler);
     return () => window.removeEventListener("resize", handler);
-  }, [isAnon, authors, topCommentAuthor, ref, classes, expandContainer, useMoreSuffix, reformatAuthorPlaceholderCurried]);
+  }, [isAnon, authors, topCommentAuthor, ref, expandContainer, useMoreSuffix, reformatAuthorPlaceholderCurried]);
   return isAnon || authors.length === 0
     ? <UserNameDeleted />
     : (
-      <div className={classNames(classes.root, className)} ref={ref}>
-        <span className={classNames(classes.item, classes.placeholder)}>
+      <div className={classNames("relative max-w-full overflow-hidden whitespace-nowrap", className)} ref={ref}>
+        <span className={classNames(TRUNCATION_CLASSES.item, TRUNCATION_CLASSES.placeholder)}>
           <UserNameComponent user={authors[0]} {...(useUltraFeedModal && { tooltipPlacement: "bottom-start", showSubscribedIcon })} />
         </span>
-        <div className={classes.scratch} aria-hidden="true">
+        <div className={classNames(TRUNCATION_CLASSES.scratch, "pointer-events-none absolute opacity-0")} aria-hidden="true">
           {authors.map((author, i) =>
-            <span key={author._id} className={classes.item}>
+            <span key={author._id} className={TRUNCATION_CLASSES.item}>
               {i > 0 ? ", " : ""}
               <UserNameComponent user={author} {...(useUltraFeedModal && { tooltipPlacement: "bottom-start", showSubscribedIcon })} />
             </span>
@@ -107,7 +79,7 @@ const TruncatedAuthorsList = ({post, expandContainer, className, useMoreSuffix =
           {authors.length > 1 && (
             <LWTooltip
               title={
-                <div className={classes.tooltip}>
+                <div className="flex flex-col">
                   {authors.slice(1).map((author: UsersMinimumInfo) => (
                     <UserNameComponent 
                       key={author._id} 
@@ -117,7 +89,7 @@ const TruncatedAuthorsList = ({post, expandContainer, className, useMoreSuffix =
                   ))}
                 </div>
               }
-              className={classes.more}
+              className={classNames(TRUNCATION_CLASSES.more, "pl-1")}
             >
               + 0 more
             </LWTooltip>

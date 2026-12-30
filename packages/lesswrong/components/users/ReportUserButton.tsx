@@ -1,32 +1,13 @@
 import React from 'react';
-import classNames from 'classnames';
 import { useDialog } from '../common/withDialog';
 import { useCurrentUser } from '../common/withUser';
 import { useMessages } from '../common/withMessages';
 import ReportForm from "../sunshineDashboard/ReportForm";
 import SingleColumnSection from "../common/SingleColumnSection";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("ReportUserButton", (theme: ThemeType) => ({
-  reportUserSection: {
-    marginTop: 80,
-    textAlign: "right",
-  },
-  reportUserBtn: {
-    background: 'none',
-    color: theme.palette.primary.main,
-    padding: 0,
-    '&:hover': {
-      color: theme.palette.primary.dark,
-    }
-  },
-}));
 
 const ReportUserButton = ({user}: {
   user: UsersProfile,
 }) => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   const currentUser = useCurrentUser();
   const { flash } = useMessages()
@@ -48,8 +29,8 @@ const ReportUserButton = ({user}: {
     })
   }
   if (currentUser && (currentUser._id !== user._id)) {
-    return <SingleColumnSection className={classes.reportUserSection}>
-      <button className={classNames("type-comment type-body2", classes.reportUserBtn)} onClick={reportUser}>Report user</button>
+    return <SingleColumnSection className="mt-20 text-right">
+      <button className="bg-transparent p-0 type-body2 type-comment text-primary-main hover:text-primary-dark" onClick={reportUser}>Report user</button>
     </SingleColumnSection>
   } else {
     return null;

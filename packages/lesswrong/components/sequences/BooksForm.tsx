@@ -2,10 +2,9 @@ import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlacehold
 import { useForm } from "@tanstack/react-form";
 import classNames from "classnames";
 import React from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/TanStackSubmit";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { PostsListEditor } from "@/components/form-components/PostsListEditor";
 import { SequencesListEditor } from "@/components/form-components/SequencesListEditor";
@@ -36,13 +35,6 @@ const BookPageFragmentMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('BooksForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 export const BooksForm = ({
   initialData,
   collectionId,
@@ -54,9 +46,6 @@ export const BooksForm = ({
   onSuccess: (doc: BookPageFragment) => void;
   onCancel: () => void;
 }) => {
-  const classes = useStyles(formStyles);
-  const formButtonClasses = useStyles(formButtonStyles);
-
   const formType = initialData ? 'edit' : 'new';
 
   const {
@@ -123,7 +112,7 @@ export const BooksForm = ({
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+      <div className="form-component-EditorFormComponent my-4">
         <form.Field name="contents">
           {(field) => (
             <EditorFormComponent
@@ -156,7 +145,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="title">
           {(field) => (
             <MuiTextField
@@ -167,7 +156,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="subtitle">
           {(field) => (
             <MuiTextField
@@ -178,7 +167,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="tocTitle">
           {(field) => (
             <MuiTextField
@@ -189,7 +178,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="collectionId">
           {(field) => (
             <MuiTextField
@@ -200,7 +189,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="number">
           {(field) => (
             <MuiTextField
@@ -212,7 +201,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="postIds">
           {(field) => (
             <PostsListEditor
@@ -222,7 +211,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="sequenceIds">
           {(field) => (
             <SequencesListEditor
@@ -232,7 +221,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="displaySequencesAsGrid">
           {(field) => (
             <FormComponentCheckbox
@@ -243,7 +232,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="hideProgressBar">
           {(field) => (
             <FormComponentCheckbox
@@ -254,7 +243,7 @@ export const BooksForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="showChapters">
           {(field) => (
             <FormComponentCheckbox
@@ -267,7 +256,7 @@ export const BooksForm = ({
 
       <div className="form-submit">
         <Button
-          className={classNames("form-cancel", formButtonClasses.cancelButton)}
+          className={classNames(FORM_BUTTONS_CANCEL_BUTTON_CLASSES, "form-cancel")}
           onClick={(e) => {
             e.preventDefault();
             onCancel?.();
@@ -281,7 +270,7 @@ export const BooksForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+              className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
             >
               Submit
             </Button>

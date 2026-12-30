@@ -7,58 +7,34 @@ import FormatDate from "../common/FormatDate";
 import UsersName from "../users/UsersName";
 import ChangeMetricsDisplay from "./ChangeMetricsDisplay";
 import SmallSideVote from "../votes/SmallSideVote";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TagRevisionItemFullMetadata", (theme: ThemeType) => ({
-  root: {
-},
-  tagName: {
-    // same as RecentDiscussionThread-title
-    marginTop: 0,
-    marginBottom: 8,
-    display: "block",
-    fontSize: "1.75rem",
-  },
-  metadata: {
-    color: theme.palette.grey[800],
-    marginRight: 8,
-    fontSize: "1.1rem",
-  },
-  metadataText: {
-  },
-  username: {
-    color: theme.palette.text.normal,
-  },
-  changeMetrics: {
-  },
-}));
 
 const TagRevisionItemFullMetadata = ({tag, revision}: {
   tag: TagBasicInfo,
   revision: RevisionMetadataWithChangeMetrics,
 }) => {
-  const classes = useStyles(styles);
   const tagUrl = tagGetUrl(tag);
 
-  return <div className={classes.root}>
-    <div className={classNames("type-display2 type-post", classes.tagName)}>
+  return <div>
+    <div className={classNames(
+      "type-display2 mb-2 block type-post text-[1.75rem]",
+      // same as RecentDiscussionThread-title
+      "mt-0",
+    )}>
       <Link to={tagUrl}>
         {tag.name}
       </Link>
     </div>
-    <div className={classNames("type-content-numerals", classes.metadata)}>
-      <span className={classes.metadataText}>
+    <div className="mr-2 text-[1.1rem] text-grey-800 type-content-numerals">
+      <span>
         Edited by
         {" "}
-        <span className={classNames("type-content-numerals", classes.username)}>
+        <span className="text-normal type-content-numerals">
           <UsersName documentId={revision.userId ?? undefined}/>
         </span>
         {" "}
         <ChangeMetricsDisplay
           changeMetrics={revision.changeMetrics}
           showCharacters={isFriendlyUI()}
-          className={classes.changeMetrics}
         />
         {!isFriendlyUI() &&
           <>

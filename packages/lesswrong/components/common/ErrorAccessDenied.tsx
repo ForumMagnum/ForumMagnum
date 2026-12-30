@@ -4,12 +4,6 @@ import CenteredLoginForm from "../users/CenteredLoginForm";
 import SingleColumnSection from "./SingleColumnSection";
 import { Typography } from "./Typography";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("ErrorAccessDenied", (theme: ThemeType) => ({
-  root: {},
-}));
 
 /**
  * Show a simple "you don't have access" message if the user is logged in,
@@ -26,14 +20,13 @@ const ErrorAccessDenied = ({explanation, skipLoginPrompt}: {
   skipLoginPrompt?: boolean,
 }) => {
   const currentUser = useCurrentUser();
-  const classes = useStyles(styles);
 
   if (currentUser || skipLoginPrompt) {
     const message = `Sorry, you don't have access to this page.${(explanation ? ` ${explanation}` : "")}`
     return <>
       <StatusCodeSetter status={401}/>
       <SingleColumnSection>
-        <Typography variant='body1' className={classes.root}>
+        <Typography variant='body1'>
           {message}
         </Typography>
       </SingleColumnSection>
@@ -42,7 +35,7 @@ const ErrorAccessDenied = ({explanation, skipLoginPrompt}: {
     return <>
       <StatusCodeSetter status={401}/>
       <CenteredLoginForm message={
-        <Typography variant='body1' className={classes.root}>
+        <Typography variant='body1'>
           Please log in to access this page.
         </Typography>
       }/>

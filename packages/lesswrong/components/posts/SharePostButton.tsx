@@ -10,27 +10,11 @@ import ForumIcon from "../common/ForumIcon";
 import PopperCard from "../common/PopperCard";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import SharePostActions from "../dropdowns/posts/SharePostActions";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('SharePostButton', (theme: ThemeType) => ({
-  root: {
-    display: "inline-block",
-  },
-  icon: {
-    fontSize: 22,
-    cursor: "pointer",
-    '&:hover': {
-      opacity: '0.5'
-    }
-  },
-}))
 
 const SharePostButton = ({post, className}: {
   post: PostsBase,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const anchorEl = useRef<HTMLDivElement | null>(null)
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const { captureEvent } = useTracking()
@@ -52,12 +36,12 @@ const SharePostButton = ({post, className}: {
     }
     setIsOpen(!isOpen)
   }
-  return <div className={classes.root}>
+  return <div className="inline-block">
     <div ref={anchorEl}>
       <LWTooltip title="Share post" placement="bottom-start" disabled={isOpen}>
         <ForumIcon
           icon="Share"
-          className={classNames(classes.icon, className)}
+          className={classNames("cursor-pointer [--icon-size:22px] hover:opacity-50", className)}
           onClick={shareClicked}
         />
       </LWTooltip>

@@ -1,5 +1,4 @@
 import React from 'react';
-import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import withErrorBoundary from '../common/withErrorBoundary';
 import LinearProgress from '@/lib/vendor/@material-ui/core/src/LinearProgress';
@@ -12,66 +11,8 @@ import LoginPopup from "../users/LoginPopup";
 import LWTooltip from "../common/LWTooltip";
 import PostsItem2MetaInfo from "../posts/PostsItem2MetaInfo";
 import SeparatorBullet from "../common/SeparatorBullet";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TagProgressBar", (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.default,
-    padding: 10,
-    paddingLeft: 12,
-    paddingRight: 12,
-    fontSize: "1.3rem",
-    boxShadow: theme.palette.boxShadow.default,
-  },
-  secondaryInfo: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    fontSize: '1rem',
-    color: theme.palette.text.dim55,
-    marginTop: 8,
-  },
-  helpText: {
-  },
-  hideButton: {
-  },
-  inner: {
-    width: "100%",
-  },
-  tooltip: {
-    display: "block"
-  },
-  title: {
-    flexGrow: 1,
-    flexBasis: 1,
-    marginRight: "auto"
-  },
-  allTagsBarColor: {
-    color: theme.palette.primary.main
-  },
-  personalLink: {
-    color: theme.palette.grey[600],
-  },
-  text: {
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: 4,
-    alignItems: "center"
-  },
-  barRoot: {
-    marginBottom: 5,
-  },
-  bar2: {
-    backgroundColor: theme.palette.grey[600],
-  },
-  bar2Background: {
-    backgroundColor: theme.palette.greyAlpha(.1),
-  }
-
-}));
 
 const TagProgressBar = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   const { openDialog } = useDialog();
@@ -99,18 +40,18 @@ const TagProgressBar = () => {
 
   const allPostsTooltip = `All tags and wiki pages from the LW Wiki import have been processed!`
 
-  return <div className={classNames("type-post", classes.root)}>
-    <div className={classes.inner}>
-      <div className={classes.text}>
-        <Link className={classes.title} to={"/posts/ELN6FpRLoeLJPgx8z/importing-the-old-lw-wiki-help-wanted"}>
+  return <div className="bg-panel-default px-3 py-2.5 type-post text-[1.3rem] shadow-default">
+    <div className="w-full">
+      <div className="mb-1 flex items-center justify-between">
+        <Link className="mr-auto grow basis-px" to={"/posts/ELN6FpRLoeLJPgx8z/importing-the-old-lw-wiki-help-wanted"}>
           LW 1.0 Wiki Import Progress
           </Link>
         <PostsItem2MetaInfo>
-          <Link className={classes.allTagsBarColor} to={"/posts/ELN6FpRLoeLJPgx8z/importing-the-old-lw-wiki-help-wanted"}>
+          <Link className="text-primary-main" to={"/posts/ELN6FpRLoeLJPgx8z/importing-the-old-lw-wiki-help-wanted"}>
             What's the Import?
             </Link>
           <SeparatorBullet />
-          <Link className={classes.allTagsBarColor} to={`/w/dashboard`}>
+          <Link className="text-primary-main" to={`/w/dashboard`}>
             Help Process Pages
           </Link>
         </PostsItem2MetaInfo>
@@ -121,21 +62,20 @@ const TagProgressBar = () => {
         </LWTooltip>
       </div>
       {
-        <LWTooltip className={classes.tooltip} title={allPostsTooltip}>
+        <LWTooltip className="block!" title={allPostsTooltip}>
           <LinearProgress
-            classes={{ root: classes.barRoot }}
+            classes={{ root: "mb-[5px]" }}
             variant="determinate"
             value={100}
           />
         </LWTooltip>
       }
-      <div className={classNames("font-sans", classes.secondaryInfo)}>
-        <div className={classes.helpText}>
-          <span className={classes.allTagsBarColor}> All pages from the LW 1.0 Wiki have been processed!{" "} </span>
+      <div className="mt-2 flex justify-between font-sans text-[1rem] text-dim55">
+        <div>
+          <span className="text-primary-main"> All pages from the LW 1.0 Wiki have been processed!{" "} </span>
         </div>
         <LWTooltip title={"Hide this progress bar from the frontpage"}>
           <a
-            className={classes.hideButton}
             onClick={hideClickHandler}
           >
             Hide
@@ -147,6 +87,5 @@ const TagProgressBar = () => {
 }
 
 export default registerComponent("TagProgressBar", TagProgressBar, { hocs: [withErrorBoundary] });
-
 
 

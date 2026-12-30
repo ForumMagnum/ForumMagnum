@@ -14,25 +14,11 @@ import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
 import DropdownDivider from "../dropdowns/DropdownDivider";
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ThemePickerMenu', (theme: ThemeType) => ({
-  check: {
-    width: 20,
-    marginRight: 8,
-  },
-  notChecked: {
-    width: 20,
-    marginRight: 8,
-  },
-}))
 
 const ThemePickerMenu = ({children}: {
   children: React.ReactNode,
 }) => {
   const { isLW } = useForumType();
-  const classes = useStyles(styles);
   const themeContext = React.useContext(ThemeContext)!;
   const designChat = React.useContext(HomeDesignChatContext);
   const currentThemeOptions = themeContext!.abstractThemeOptions;
@@ -91,8 +77,8 @@ const ThemePickerMenu = ({children}: {
                 title={themeMetadata.label}
                 onClick={(event) => setThemeName(event, themeMetadata.name)}
                 icon={() => currentThemeOptions?.name === themeMetadata.name
-                  ? <ForumIcon icon="Check" className={classes.check} />
-                  : <div className={classes.notChecked} />
+                  ? <ForumIcon icon="Check" className="mr-2 w-5" />
+                  : <div className="mr-2 w-5" />
                 }
               />
             )}

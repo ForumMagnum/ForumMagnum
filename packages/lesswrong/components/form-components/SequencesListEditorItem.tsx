@@ -1,12 +1,9 @@
 import React from 'react';
-import classNames from 'classnames';
 import DragIcon from '@/lib/vendor/@material-ui/icons/src/DragHandle';
 import RemoveIcon from '@/lib/vendor/@material-ui/icons/src/Close';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SequencesPageFragmentQuery = gql(`
   query SequencesListEditorItem($documentId: String) {
@@ -18,54 +15,10 @@ const SequencesPageFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SequencesListEditorItem', (theme: ThemeType) => ({
-  box: {
-    display: "block",
-    marginLeft: 30,
-    "&:hover $remove": {
-      opacity: 1,
-    }
-  },
-  title: {
-    display: "inline",
-    marginRight: 10,
-    fontSize: 20,
-    lineHeight: 1.25,
-  },
-  meta: {
-    display: "inline-block",
-    color: theme.palette.text.dim,
-    "& div": {
-      display: "inline-block",
-      marginRight: 5,
-    }
-  },
-  remove: {
-    opacity: 0,
-    position: "absolute",
-    right: 0,
-    cursor: "pointer",
-  },
-  removeIcon: {
-    color: `${theme.palette.greyAlpha(0.3)} !important`
-  },
-  dragHandle: {
-    pointerEvents: "none",
-    position: "absolute",
-    display: "block !important",
-    color: theme.palette.greyAlpha(0.5),
-    margin: "auto",
-    top: "0px",
-    bottom: "0px",
-    cursor: "pointer"
-  },
-}));
-
 const SequencesListEditorItem = ({documentId, removeItem}: {
   documentId: string;
   removeItem: (itemId: string) => void;
 }) => {
-  const classes = useStyles(styles);
   const { loading, data } = useQuery(SequencesPageFragmentQuery, {
     variables: { documentId: documentId },
   });
@@ -73,17 +26,17 @@ const SequencesListEditorItem = ({documentId, removeItem}: {
   
   if (document && !loading) {
     return <div>
-      <DragIcon className={classes.dragHandle}/>
-      <div className={classes.box}>
-        <div className={classNames("type-small-caps", classes.title)}>
+      <DragIcon className="pointer-events-none absolute inset-y-0 m-auto block! cursor-pointer text-grey-alpha/50"/>
+      <div className="group/box ml-[30px] block">
+        <div className="mr-2.5 inline text-[20px] leading-[1.25] type-small-caps">
           {document.title || "Undefined Title"}
         </div>
-        <div className={classes.meta}>
+        <div className="inline-block text-dim [&_div]:mr-[5px] [&_div]:inline-block">
           <div className="sequences-list-edit-item-author">
             {(document.user && document.user.displayName) || "Undefined Author"}
           </div>
-          <div className={classes.remove}>
-            <RemoveIcon className={classes.removeIcon} onClick={() => removeItem(documentId)} />
+          <div className="absolute right-0 cursor-pointer opacity-0 group-hover/box:opacity-100">
+            <RemoveIcon className="text-grey-alpha/30!" onClick={() => removeItem(documentId)} />
           </div>
         </div>
       </div>

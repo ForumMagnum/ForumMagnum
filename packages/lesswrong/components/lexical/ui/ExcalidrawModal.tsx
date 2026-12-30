@@ -6,6 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  *
  */
+import classNames from 'classnames';
 
 // LessWrong modifications from upstream:
 //  * Styles converted from ExcalidrawModal.css to JSS, and the modal is
@@ -73,21 +74,6 @@ if (typeof window !== 'undefined') {
 const smallScreenMediaQuery = `${breakpoints.down('xs')}, (max-height: 499.95px)`;
 
 const styles = defineStyles('LexicalExcalidrawModal', (theme: ThemeType) => ({
-  overlay: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'fixed',
-    flexDirection: 'column',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexGrow: 0,
-    flexShrink: 1,
-    zIndex: theme.zIndexes.modal,
-    backgroundColor: theme.palette.lexicalEditor.modalOverlay,
-  },
   '@global': {
     // Excalidraw renders its own dialogs (eg help, and the Mermaid
     // text-to-diagram dialog) and tooltips in containers appended to <body>,
@@ -137,21 +123,6 @@ const styles = defineStyles('LexicalExcalidrawModal', (theme: ThemeType) => ({
       },
     },
   },
-  excalidrawWrapper: {
-    height: '100%',
-    // Excalidraw's internal layers have z-indexes (up to ~130) but don't form
-    // their own stacking context, so without this they'd compete with (and
-    // could cover) the action buttons and discard confirmation below.
-    isolation: 'isolate',
-  },
-  actions: {
-    display: 'flex',
-    gap: 6,
-    position: 'absolute',
-    right: 5,
-    top: 6,
-    zIndex: 1,
-  },
   discardOverlay: {
     position: 'absolute',
     top: 0,
@@ -167,18 +138,6 @@ const styles = defineStyles('LexicalExcalidrawModal', (theme: ThemeType) => ({
     [smallScreenMediaQuery]: {
       borderRadius: 0,
     },
-  },
-  discardDialog: {
-    padding: 20,
-    borderRadius: 10,
-    backgroundColor: theme.palette.panelBackground.default,
-    boxShadow: `0 0 20px 0 ${theme.palette.greyAlpha(0.2)}`,
-  },
-  discardActions: {
-    display: 'flex',
-    justifyContent: 'center',
-    gap: 6,
-    marginTop: 20,
   },
 }));
 
@@ -375,9 +334,9 @@ export default function ExcalidrawModal({
   function renderDiscardDialog(): JSX.Element {
     return (
       <div className={classes.discardOverlay}>
-        <div className={classes.discardDialog} role="alertdialog">
+        <div className="rounded-[10px] bg-panel-default p-5 shadow-[0_0_20px_0_--alpha(var(--lw-color-grey-alpha)/20%)]" role="alertdialog">
           Are you sure you want to discard the changes?
-          <div className={classes.discardActions}>
+          <div className="mt-5 flex justify-center gap-1.5">
             <Button
               onClick={() => {
                 setDiscardModalOpen(false);
@@ -411,14 +370,20 @@ export default function ExcalidrawModal({
   };
 
   return createPortal(
-    <div className={classes.overlay} role="dialog">
+    <div className="fixed inset-0 z-modal flex shrink grow-0 flex-col items-center justify-center bg-editor-modal-overlay" role="dialog">
       <div
         className={classes.modal}
         ref={excaliDrawModelRef}
         tabIndex={-1}>
         <div className={classes.row}>
           {discardModalOpen && renderDiscardDialog()}
-          <div className={classes.excalidrawWrapper}>
+          <div className={classNames(
+            "h-full",
+            // Excalidraw's internal layers have z-indexes (up to ~130) but don't form
+            // their own stacking context, so without this they'd compete with (and
+            // could cover) the action buttons and discard confirmation below.
+            "isolate",
+          )}>
             <Excalidraw
               onChange={onChange}
               onExcalidrawAPI={setExcalidrawAPI}
@@ -447,7 +412,7 @@ export default function ExcalidrawModal({
               autoFocus
             />
           </div>
-          <div className={classes.actions}>
+          <div className="absolute top-1.5 right-[5px] z-1 flex gap-1.5">
             <Button small onClick={discard} disabled={isSaving}>
               Discard
             </Button>

@@ -1,134 +1,48 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
-
-const styles = defineStyles('CurationPostItem', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '8px 20px',
-    borderBottom: theme.palette.border.faint,
-    cursor: 'pointer',
-    transition: 'background-color 0.1s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[50],
-    },
-    overflow: 'hidden',
-    minWidth: 0,
-  },
-  focused: {
-    borderLeft: `3px solid ${theme.palette.primary.main}`,
-    paddingLeft: 17,
-    backgroundColor: theme.palette.grey[100],
-  },
-  karma: {
-    fontSize: 13,
-    marginRight: 16,
-    minWidth: 30,
-    textAlign: 'center',
-    flexShrink: 0,
-  },
-  karmaPositive: {
-    color: theme.palette.primary.main,
-  },
-  karmaNegative: {
-    color: theme.palette.error.main,
-  },
-  karmaLow: {
-    color: theme.palette.grey[600],
-  },
-  postTitle: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    marginRight: 16,
-    minWidth: 0,
-  },
-  displayName: {
-    fontSize: 13,
-    color: theme.palette.grey[500],
-    maxWidth: 120,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    textAlign: 'right',
-    marginLeft: "auto",
-    flex: 1,
-  },
-  postedAt: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    width: 24,
-    textAlign: 'center',
-    flexShrink: 0,
-  },
-  tags: {
-    display: 'flex',
-    gap: 4,
-    flexShrink: 0,
-    flexWrap: 'wrap',
-    marginLeft: 8,
-    marginRight: 8,
-  },
-  curatorTag: {
-    fontSize: 11,
-    padding: '1px 6px',
-    backgroundColor: theme.palette.background.primaryTranslucent,
-    color: theme.palette.primary.main,
-    whiteSpace: 'nowrap',
-  },
-  suggesterTag: {
-    fontSize: 11,
-    padding: '1px 6px',
-    backgroundColor: theme.palette.greyAlpha(0.08),
-    color: theme.palette.greyAlpha(0.6),
-    whiteSpace: 'nowrap',
-  },
-}));
 
 const CurationPostItem = ({post, isFocused, onFocus}: {
   post: SunshineCurationPostsListItem;
   isFocused: boolean;
   onFocus: () => void;
 }) => {
-  const classes = useStyles(styles);
   const karma = post.baseScore;
-  const karmaClass = karma < 0 ? classes.karmaNegative : karma < 10 ? classes.karmaLow : classes.karmaPositive;
+  const karmaClass = karma < 0 ? "text-error-main" : karma < 10 ? "text-grey-600" : "text-primary-main";
 
   const curationNotices = post.curationNotices ?? [];
   const suggesterNames = post.suggestForCuratedUsernames?.split(',').map(s => s.trim()).filter(Boolean) ?? [];
 
   return (
     <div
-      className={classNames(classes.root, { [classes.focused]: isFocused })}
+      className={classNames(
+        "flex min-w-0 cursor-pointer items-center overflow-hidden border-b border-b-grey-alpha/10 px-5 py-2 transition-[background-color] duration-100 hover:bg-grey-50",
+        isFocused && "border-l-[3px] border-l-primary-main bg-grey-100 pl-[17px]",
+      )}
       onClick={onFocus}
     >
-      <div className={classNames(classes.karma, karmaClass)}>
+      <div className={classNames("mr-4 min-w-[30px] shrink-0 text-center text-[13px]", karmaClass)}>
         {karma}
       </div>
-      <div className={classes.postTitle}>
+      <div className="mr-4 min-w-0 truncate text-[14px] font-medium text-grey-900">
         {post.title}
       </div>
-      <div className={classes.displayName}>
+      <div className="ml-auto max-w-[120px] flex-1 truncate text-right text-[13px] text-grey-500">
         {post.user?.displayName ?? 'Unknown'}
       </div>
-      <div className={classes.tags}>
+      <div className="mx-2 flex shrink-0 flex-wrap gap-1">
         {curationNotices.map(notice => (
-          <span key={notice._id} className={classes.curatorTag}>
+          <span key={notice._id} className="bg-primary-translucent px-1.5 py-px text-[11px] whitespace-nowrap text-primary-main">
             {notice.user?.displayName ?? 'Curator'}
           </span>
         ))}
         {suggesterNames.map(name => (
-          <span key={name} className={classes.suggesterTag}>
+          <span key={name} className="bg-grey-alpha/8 px-1.5 py-px text-[11px] whitespace-nowrap text-grey-alpha/60">
             {name}
           </span>
         ))}
       </div>
-      <div className={classes.postedAt}>
+      <div className="w-6 shrink-0 text-center text-[13px] text-grey-600">
         <FormatDate date={post.postedAt} />
       </div>
     </div>

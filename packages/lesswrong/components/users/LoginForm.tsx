@@ -12,85 +12,10 @@ import ReCaptcha from "../common/ReCaptcha";
 import SignupSubscribeToCurated from "./SignupSubscribeToCurated";
 import DeferRender from '../common/DeferRender';
 import { ErrorLike } from '@apollo/client';
-import { defineStyles, useStyles } from '../hooks/useStyles.tsx';
 import { sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
 
-const styles = defineStyles('LoginForm', (theme: ThemeType) => ({
-  root: {
-    wordBreak: "normal",
-    padding: 16,
-    marginTop: 0,
-    marginBottom: 0,
-    width: 252
-  }, 
-  input: {
-    font: 'inherit',
-    color: 'inherit',
-    display: 'block',
-    fontSize: '1.2rem',
-    marginBottom: 8,
-    padding: 8,
-    backgroundColor: theme.palette.panelBackground.darken03,
-    width: '100%'
-  },
-  submit: {
-    font: 'inherit',
-    color: 'inherit',
-    background: theme.palette.grey[200],
-    display: 'block',
-    textTransform: 'uppercase',
-    width: '100%',
-    height: 32,
-    marginTop: 16,
-    cursor: 'pointer',
-    fontSize: '1rem'
-  }, 
-  error: {
-    padding: 8,
-    color: theme.palette.error.main 
-  },
-  options: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    fontSize: '1rem',
-    marginTop: 4,
-    padding: 4
-  },
-  oAuthBlock: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    '&.ea-forum': {
-      maxWidth: 400,
-      justifyContent: 'space-around',
-      padding: '8px 20px',
-    }
-  },
-  oAuthComment: {
-    textAlign: 'center',
-    fontSize: '0.8em',
-    margin: 10
-  },
-  oAuthLink: {
-    color: `${theme.palette.text.slightlyDim2} !important`,
-    fontSize: '0.9em',
-    padding: 6,
-    textTransform: 'uppercase'
-  },
-  primaryBtn: {
-    background: theme.palette.primary.main,
-    color: `${theme.palette.text.alwaysWhite} !important`,
-    fontSize: '0.9em',
-    padding: '6px 12px',
-    textTransform: 'uppercase',
-    borderRadius: 4
-  },
-  toggle: {
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.text.dim,
-    }
-  }
-}))
+const INPUT_CLASSES = "mb-2 block w-full bg-panel-darken03 p-2 text-[1.2rem]! text-inherit [font:inherit]";
+const OAUTH_LINK_CLASSES = "p-1.5 text-[0.9em] text-slightly-dim2! uppercase";
 
 type possibleActions = "login" | "signup" | "pwReset"
 
@@ -107,7 +32,6 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
   autoFocus?: boolean,
 }) => {
   const { isAF } = useForumType();
-  const classes = useStyles(styles);
   const hasSubscribeToCuratedCheckbox = !isAF;
 
   const { pathname } = useLocation()
@@ -212,43 +136,43 @@ const LoginForm = ({ startingState = "login", returnTo, autoFocus = false }: {
     {reCaptchaSiteKey && <DeferRender ssr={false}>
       <ReCaptcha verifyCallback={(token) => reCaptchaToken.current = token} action="login/signup"/>
     </DeferRender>}
-    <form className={classes.root} onSubmit={submitFunction}>
-      {["signup", "pwReset"].includes(currentAction) && <input value={email} type="text" name="email" placeholder="email" className={classes.input} onChange={event => setEmail(event.target.value)} />}
+    <form className="my-0 w-[252px] p-4 [word-break:normal]" onSubmit={submitFunction}>
+      {["signup", "pwReset"].includes(currentAction) && <input value={email} type="text" name="email" placeholder="email" className={INPUT_CLASSES} onChange={event => setEmail(event.target.value)} />}
       {["signup", "login"].includes(currentAction) && <>
         <input
           value={username} type="text" name="username"
           autoComplete="username"
           autoFocus={autoFocus}
           placeholder={currentAction === "signup" ? "username" : "username or email"}
-          className={classes.input}
+          className={INPUT_CLASSES}
           onChange={event => setUsername(event.target.value)}
         />
         <input
           value={password} type="password" name="password"
           autoComplete={currentAction==="signup" ? "new-password" : "current-password"}
           placeholder={(currentAction==="signup") ? "create password" : "password"}
-          className={classes.input}
+          className={INPUT_CLASSES}
           onChange={event => setPassword(event.target.value)}
         />
       </>}
-      <input type="submit" className={classes.submit} value={currentActionToButtonText[currentAction]} />
+      <input type="submit" className="mt-4 block h-8 w-full cursor-pointer bg-grey-200 text-[1rem]! text-inherit uppercase [font:inherit]" value={currentActionToButtonText[currentAction]} />
       
       {currentAction === "signup" && hasSubscribeToCuratedCheckbox &&
         <SignupSubscribeToCurated defaultValue={subscribeToCurated} onChange={(checked: boolean) => setSubscribeToCurated(checked)} />
       }
-      <div className={classes.options}>
-        {currentAction !== "login" && <span className={classes.toggle} onClick={() => setCurrentAction("login")}> Log In </span>}
-        {currentAction !== "signup" && <span className={classes.toggle} onClick={() => setCurrentAction("signup")}> Sign Up </span>}
-        {currentAction !== "pwReset" && <span className={classes.toggle} onClick={() => setCurrentAction("pwReset")}> Reset Password </span>}
+      <div className="mt-1 flex justify-between p-1 text-[1rem]">
+        {currentAction !== "login" && <span className="cursor-pointer hover:text-dim" onClick={() => setCurrentAction("login")}> Log In </span>}
+        {currentAction !== "signup" && <span className="cursor-pointer hover:text-dim" onClick={() => setCurrentAction("signup")}> Sign Up </span>}
+        {currentAction !== "pwReset" && <span className="cursor-pointer hover:text-dim" onClick={() => setCurrentAction("pwReset")}> Reset Password </span>}
       </div>
       <>
-        <div className={classes.oAuthComment}>...or continue with</div>
-        <div className={classes.oAuthBlock}>
-          <a className={classes.oAuthLink} href={`/auth/google?returnTo=${oauthReturnTo}`}>GOOGLE</a>
-          <a className={classes.oAuthLink} href={`/auth/github?returnTo=${oauthReturnTo}`}>GITHUB</a>
+        <div className="m-2.5 text-center text-[0.8em]">...or continue with</div>
+        <div className="flex justify-between [&.ea-forum]:max-w-[400px] [&.ea-forum]:justify-around [&.ea-forum]:px-5 [&.ea-forum]:py-2">
+          <a className={OAUTH_LINK_CLASSES} href={`/auth/google?returnTo=${oauthReturnTo}`}>GOOGLE</a>
+          <a className={OAUTH_LINK_CLASSES} href={`/auth/github?returnTo=${oauthReturnTo}`}>GITHUB</a>
         </div>
       </>
-      {displayedError && <div className={classes.error}>{displayedError}</div>}
+      {displayedError && <div className="p-2 text-error-main">{displayedError}</div>}
     </form>
   </ContentStyles>;
 }

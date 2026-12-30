@@ -9,14 +9,6 @@ import { useSetIsHiddenMutation } from './useSetIsHidden';
 import { registerComponent } from "../../../lib/vulcan-lib/components";
 import LoginPopup from "../../users/LoginPopup";
 import DropdownItem from "../DropdownItem";
-import { defineStyles } from '@/components/hooks/defineStyles';
-
-const styles = defineStyles('HideFrontpagePostDropdownItem', (theme: ThemeType) => ({
-  icon: {
-    cursor: "pointer",
-    color: theme.palette.grey[400],
-  },
-}));
 
 const HideFrontpagePostDropdownItem = ({post}: {post: PostsBase}) => {
   const allowHidingPosts = useContext(AllowHidingFrontPagePostsContext)

@@ -1,10 +1,8 @@
 import { userCanDeleteMultiDocument } from "@/lib/collections/multiDocuments/helpers";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useForm } from "@tanstack/react-form";
-import classNames from "classnames";
 import React from "react";
 import { useCurrentUser } from "../common/withUser";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { EditorFormComponent, useEditorFormCallbacks } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
@@ -34,28 +32,6 @@ const MultiDocumentContentDisplayMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('SummaryForm', (theme: ThemeType) => ({
-  defaultFormSection: {
-    display: 'flex',
-    flexWrap: 'wrap',
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  submitButtons: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    marginTop: 4,
-    marginBottom: -6,
-    justifyContent: 'end',
-    height: 36,
-  },
-  submitButton: {
-    color: theme.palette.secondary.main,
-  },
-}));
-
 type SummaryFormProps = ({
   initialData: UpdateMultiDocumentDataInput & { _id: string; userId: string; createdAt: Date; collectionName: MultiDocumentCollectionName; fieldName: CreateMultiDocumentDataInput['fieldName']; parentDocumentId: CreateMultiDocumentDataInput['parentDocumentId'] };
   prefilledProps?: undefined;
@@ -76,7 +52,6 @@ export const SummaryForm = ({
   onSuccess,
   onCancel,
 }: SummaryFormProps) => {
-  const classes = useStyles(formStyles);
   const currentUser = useCurrentUser();
 
   const formType = initialData ? 'edit' : 'new';
@@ -157,7 +132,7 @@ export const SummaryForm = ({
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      <div className={classes.defaultFormSection}>
+      <div className="flex flex-wrap">
         <div className='input-tabTitle'>
           <form.Field name="tabTitle">
             {(field) => (
@@ -169,7 +144,7 @@ export const SummaryForm = ({
           </form.Field>
         </div>
 
-        <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+        <div className="form-component-EditorFormComponent my-4">
           <form.Field name="contents">
             {(field) => (
               <EditorFormComponent
@@ -198,7 +173,7 @@ export const SummaryForm = ({
           </form.Field>
         </div>
 
-        {initialData && userCanDeleteMultiDocument(currentUser, initialData) && <div className={classes.fieldWrapper}>
+        {initialData && userCanDeleteMultiDocument(currentUser, initialData) && <div className="my-4">
           <form.Field name="deleted">
             {(field) => (
               <FormComponentCheckbox
@@ -210,9 +185,9 @@ export const SummaryForm = ({
         </div>}
       </div>
 
-      <div className={classNames("form-submit", classes.submitButtons)}>
+      <div className="form-submit mt-1 -mb-1.5 flex! h-9 flex-wrap justify-end">
         <Button
-          className={classNames("form-cancel")}
+          className="form-cancel"
           onClick={(e) => {
             e.preventDefault();
             onCancel();
@@ -225,7 +200,7 @@ export const SummaryForm = ({
           {([canSubmit, isSubmitting]) => (
             <Button
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className="primary-form-submit-button text-secondary-main"
               // This is explicitly not a submit button, because this form is nested inside another form
               // and we don't want to trigger the parent form's submit handler
               onClick={() => form.handleSubmit()}

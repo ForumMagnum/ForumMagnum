@@ -9,14 +9,10 @@ import { ImageType, useImageUpload } from '../hooks/useImageUpload';
 import { isFriendlyUI } from '../../themes/forumTheme';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
 import UsersProfileImage from "../users/UsersProfileImage";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
 import ImageUploadDefaultsDialog from "./ImageUploadDefaultsDialog";
-import { getClassName } from '@/lib/jssStyles';
-import type { styles as muiButtonStyles } from '@/lib/vendor/@material-ui/core/src/Button/Button';
-
 
 const UsersMinimumInfoQuery = gql(`
   query ImageUpload($documentId: String) {
@@ -27,74 +23,6 @@ const UsersMinimumInfoQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('ImageUpload', (theme: ThemeType) => ({
-  root: {
-    paddingTop: 4,
-    marginLeft: 8,
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: "10px",
-  },
-  imgVertical: {
-    flexBasis: "100%",
-  },
-  buttons: {
-    display: "flex",
-  },
-  buttonsHorizontal: {
-    gap: "10px",
-    height: 56,
-  },
-  buttonsVertical: {
-    flexDirection: "column",
-    marginLeft: 10,
-  },
-  button: {
-    background: theme.palette.buttons.imageUpload.background,
-    "&:hover": {
-      background: theme.palette.buttons.imageUpload.hoverBackground,
-    },
-    color: theme.palette.text.invertedBackgroundText,
-  },
-  profileImageButton: {
-    margin: "10px 0",
-    fontSize: 14,
-    fontWeight: 500,
-    textTransform: "none",
-    background: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite, // Dark mode independent
-    "&:hover": {
-      background: theme.palette.primary.light,
-    },
-  },
-  profileImageButtonVertical: {
-    marginBottom: 4,
-  },
-  imageIcon: {
-    fontSize: 18,
-    marginRight: 8,
-  },
-  removeButton: {
-    color: theme.palette.greyAlpha(0.5),
-  },
-  removeProfileImageButton: {
-    textTransform: "none",
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.primary.main,
-    justifyContent: "flex-start",
-    padding: 0,
-    "&:hover": {
-      color: theme.palette.primary.dark,
-      background: "transparent",
-    },
-    [`& .${getClassName<typeof muiButtonStyles>("MuiButton", "label")}`]: {
-      alignItems: "flex-start",
-    },
-  },
-}));
 
 export const formPreviewSizeByImageType: Record<
   ImageType,
@@ -136,19 +64,14 @@ const TriggerButton: FC<{
   label?: string,
   horizontal?: boolean,
 }> = ({imageType, imageId, uploadImage, label, horizontal}) => {
-  const classes = useStyles(styles);
-  let mainClass = classes.button;
+  let mainClass = "bg-image-upload text-inverted-background-text hover:bg-image-upload-hover";
   let showIcon = true;
   return (
     <Button
       onClick={uploadImage}
-      className={classNames(
-        "image-upload-button",
-        mainClass,
-        horizontal && classes.profileImageButtonVertical,
-      )}
+      className={classNames("image-upload-button", mainClass, horizontal && "mb-1")}
     >
-      {showIcon && <ImageIcon className={classes.imageIcon} />}
+      {showIcon && <ImageIcon className="mr-2 text-[18px]" />}
       {imageId ? `Replace ${label}` : `Upload ${label}`}
     </Button>
   );
@@ -159,14 +82,13 @@ const RemoveButton: FC<{
   imageId?: string,
   removeImage: () => void,
 }> = ({imageType, imageId, removeImage}) => {
-  const classes = useStyles(styles);
   if (!imageId) {
     return null;
   }
 
   const mainClass = isFriendlyUI() && imageType === "profileImageId"
-    ? classes.removeProfileImageButton
-    : classes.removeButton;
+    ? "justify-start p-0 text-[14px] font-medium text-primary-main normal-case hover:bg-transparent hover:text-primary-dark [&_.MuiButton-label]:items-start"
+    : "text-grey-alpha/50";
   return (
     <Button
       title="Remove"
@@ -194,7 +116,6 @@ export const ImageUpload = ({
   croppingAspectRatio,
   horizontal = false,
 }: ImageUploadProps) => {
-  const classes = useStyles(styles);
   const imageType = field.name as ImageType;
   const currentUser = useCurrentUser();
   const {uploadImage} = useImageUpload({
@@ -222,8 +143,8 @@ export const ImageUpload = ({
   const showUserProfileImage = isFriendlyUI() && imageType === "profileImageId";
 
   return (
-    <div className={classes.root}>
-      <div className={classNames(!horizontal && classes.imgVertical)}>
+    <div className="ml-2 flex flex-wrap items-center gap-2.5 pt-1">
+      <div className={classNames(!horizontal && "basis-full")}>
         {showUserProfileImage &&
           <FormProfileImage
             document={document}
@@ -238,11 +159,7 @@ export const ImageUpload = ({
           />
         }
       </div>
-      <div className={classNames(
-        classes.buttons,
-        !horizontal && classes.buttonsHorizontal,
-        horizontal && classes.buttonsVertical,
-      )}>
+      <div className={classNames("flex", horizontal ? "ml-2.5 flex-col" : "h-14 gap-2.5")}>
         <TriggerButton
           imageType={imageType}
           imageId={imageId}

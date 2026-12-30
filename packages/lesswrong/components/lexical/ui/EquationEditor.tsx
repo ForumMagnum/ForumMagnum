@@ -11,37 +11,6 @@ import React, { type JSX, type Ref, type RefObject } from 'react';
 import {isHTMLElement} from 'lexical';
 import {ChangeEvent, forwardRef} from 'react';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LexicalEquationEditor', (theme: ThemeType) => ({
-  inlineEditor: {
-    padding: 0,
-    margin: 0,
-    border: 0,
-    outline: 0,
-    color: "light-dark(#8421a2,#c77dff)",
-    backgroundColor: 'inherit',
-    resize: 'none',
-  },
-  blockEditor: {
-    padding: 0,
-    margin: 0,
-    border: 0,
-    outline: 0,
-    color: "light-dark(#8421a2,#c77dff)",
-    backgroundColor: 'inherit',
-    resize: 'none',
-    width: '100%',
-  },
-  inputBackground: {
-    backgroundColor: theme.palette.grey[200],
-  },
-  dollarSign: {
-    textAlign: 'left',
-    color: theme.palette.grey[410],
-  },
-}));
-
 type BaseEquationEditorProps = {
   equation: string;
   inline: boolean;
@@ -52,33 +21,32 @@ function EquationEditor(
   {equation, setEquation, inline}: BaseEquationEditorProps,
   forwardedRef: Ref<HTMLInputElement | HTMLTextAreaElement>,
 ): JSX.Element {
-  const classes = useStyles(styles);
   const onChange = (event: ChangeEvent) => {
     setEquation((event.target as HTMLInputElement).value);
   };
 
   return inline && isHTMLElement(forwardedRef) ? (
-    <span className={classes.inputBackground}>
-      <span className={classes.dollarSign}>$</span>
+    <span className="bg-grey-200">
+      <span className="text-left text-grey-410">$</span>
       <input
-        className={classes.inlineEditor}
+        className="m-0 resize-none border-none bg-inherit p-0 text-[light-dark(#8421a2,#c77dff)] outline-none"
         value={equation}
         onChange={onChange}
         autoFocus={true}
         ref={forwardedRef as RefObject<HTMLInputElement>}
       />
-      <span className={classes.dollarSign}>$</span>
+      <span className="text-left text-grey-410">$</span>
     </span>
   ) : (
-    <div className={classes.inputBackground}>
-      <span className={classes.dollarSign}>{'$$\n'}</span>
+    <div className="bg-grey-200">
+      <span className="text-left text-grey-410">{'$$\n'}</span>
       <textarea
-        className={classes.blockEditor}
+        className="m-0 w-full resize-none border-none bg-inherit p-0 text-[light-dark(#8421a2,#c77dff)] outline-none"
         value={equation}
         onChange={onChange}
         ref={forwardedRef as RefObject<HTMLTextAreaElement>}
       />
-      <span className={classes.dollarSign}>{'\n$$'}</span>
+      <span className="text-left text-grey-410">{'\n$$'}</span>
     </div>
   );
 }

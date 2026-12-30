@@ -1,168 +1,9 @@
-import { defineStyles } from '@/components/hooks/defineStyles';
-import {
-  researchAccentTint, researchCanvas, researchInputBackground, researchMono, researchRadius, researchTransition, researchUiSans, researchWarmAlpha,
-} from './researchStyleUtils';
+import classNames from 'classnames';
+import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
 
 // Shared by the components of the research UI. The name has to sort after
 // "ContentStyles", because chatProse overrides those styles.
-export const researchSharedStyles = defineStyles("ResearchShared", (theme: ThemeType) => ({
-  scrollbars: {
-    scrollbarWidth: 'thin',
-    scrollbarColor: `${researchWarmAlpha(0.18)} transparent`,
-    '&::-webkit-scrollbar': {
-      width: 9,
-      height: 9,
-    },
-    '&::-webkit-scrollbar-thumb': {
-      background: researchWarmAlpha(0.16),
-      borderRadius: researchRadius.pill,
-      border: '2px solid transparent',
-      backgroundClip: 'padding-box',
-    },
-    '&:hover::-webkit-scrollbar-thumb': {
-      background: researchWarmAlpha(0.26),
-      backgroundClip: 'padding-box',
-    },
-    '&::-webkit-scrollbar-track': {
-      background: 'transparent',
-    },
-  },
-  eyebrow: {
-    fontFamily: researchMono,
-    fontSize: 11,
-    fontWeight: 600,
-    letterSpacing: '0.08em',
-    textTransform: 'uppercase',
-    color: theme.palette.text.dim,
-  },
-  textInput: {
-    width: '100%',
-    boxSizing: 'border-box',
-    border: `1px solid ${researchWarmAlpha(0.1)}`,
-    borderRadius: researchRadius.md,
-    cornerShape: 'squircle',
-    padding: '10px 13px',
-    fontSize: 14,
-    lineHeight: 1.4,
-    color: theme.palette.text.primary,
-    background: researchInputBackground(theme),
-    fontFamily: researchUiSans,
-    outline: 'none',
-    transition: `border-color ${researchTransition}, box-shadow ${researchTransition}, background ${researchTransition}`,
-    '&:hover': {
-      borderColor: researchWarmAlpha(0.2),
-    },
-    '&:focus': {
-      // Global styles zero out input borders on focus; restate the full border
-      // (plus a soft sage focus ring) or the edge disappears.
-      borderColor: theme.palette.primary.main,
-      boxShadow: `0 0 0 3px ${researchAccentTint(0.16)}`,
-    },
-    '&::placeholder': { color: researchWarmAlpha(0.32) },
-    '&:disabled': {
-      background: researchWarmAlpha(0.04),
-      color: theme.palette.text.dim,
-      cursor: 'not-allowed',
-    },
-  },
-  primaryButton: {
-    appearance: 'none',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    border: 'none',
-    borderRadius: researchRadius.md,
-    cornerShape: 'squircle',
-    padding: '8px 16px',
-    fontSize: 13,
-    fontWeight: 600,
-    fontFamily: researchUiSans,
-    lineHeight: 1.2,
-    background: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    transition: `background ${researchTransition}, box-shadow ${researchTransition}, transform ${researchTransition}`,
-    boxShadow: `0 1px 2px ${researchWarmAlpha(0.12)}`,
-    '&:hover': {
-      background: theme.palette.primary.dark,
-    },
-    '&:active': {
-      transform: 'translateY(0.5px)',
-    },
-    '&:disabled': {
-      background: researchWarmAlpha(0.1),
-      color: theme.palette.text.dim,
-      boxShadow: 'none',
-      cursor: 'not-allowed',
-    },
-  },
-  ghostButton: {
-    appearance: 'none',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    border: `1px solid ${researchWarmAlpha(0.14)}`,
-    borderRadius: researchRadius.md,
-    cornerShape: 'squircle',
-    padding: '7px 14px',
-    fontSize: 13,
-    fontWeight: 500,
-    fontFamily: researchUiSans,
-    lineHeight: 1.2,
-    background: researchCanvas(theme),
-    color: theme.palette.text.primary,
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    transition: `border-color ${researchTransition}, background ${researchTransition}`,
-    '&:hover': {
-      borderColor: researchWarmAlpha(0.24),
-      background: researchWarmAlpha(0.03),
-    },
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'not-allowed',
-    },
-  },
-  card: {
-    background: researchCanvas(theme),
-    border: `1px solid ${researchWarmAlpha(0.08)}`,
-    borderRadius: researchRadius.lg,
-    cornerShape: 'squircle',
-    boxShadow: `0 1px 2px ${researchWarmAlpha(0.04)}`,
-  },
-  compactRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 7,
-    width: '100%',
-    boxSizing: 'border-box',
-    minHeight: 26,
-    padding: '3px 8px',
-    border: 'none',
-    borderRadius: researchRadius.sm,
-    background: 'transparent',
-    fontFamily: researchUiSans,
-    fontSize: 13,
-    lineHeight: 1.3,
-    textAlign: 'left',
-    color: theme.palette.text.primary,
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    transition: `background ${researchTransition}, color ${researchTransition}`,
-    '&:hover': {
-      background: researchWarmAlpha(0.05),
-    },
-  },
-  compactRowActive: {
-    background: researchWarmAlpha(0.07),
-    '&:hover': {
-      background: researchWarmAlpha(0.09),
-    },
-  },
+export const researchSharedStyles = defineStyles("ResearchShared", () => ({
   chatProse: {
     marginTop: 0,
     marginBottom: 0,
@@ -192,3 +33,17 @@ export const researchSharedStyles = defineStyles("ResearchShared", (theme: Theme
     },
   },
 }), { stylePriority: -1 });
+
+export const RESEARCH_SCROLLBARS_CLASSES = "scrollbar-thin [scrollbar-color:light-dark(rgba(68,52,36,0.18),rgba(246,238,226,0.18))_transparent] [&::-webkit-scrollbar]:size-[9px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-research-warm/16 [&::-webkit-scrollbar-thumb]:bg-clip-padding hover:[&::-webkit-scrollbar-thumb]:bg-research-warm/26 [&::-webkit-scrollbar-track]:bg-transparent";
+export const RESEARCH_EYEBROW_CLASSES = "font-research-mono text-[11px] font-semibold tracking-[0.08em] text-dim uppercase";
+
+export const RESEARCH_TEXT_INPUT_CLASSES = classNames(
+  "box-border w-full rounded-[10px] border border-research-warm/10 bg-research-input-background px-[13px] py-2.5 font-research-sans text-[14px] leading-[1.4] text-primary transition-[border-color,box-shadow,background-color] duration-120 ease-standard outline-none [corner-shape:squircle] placeholder:text-research-warm/32 hover:border-research-warm/20 disabled:cursor-not-allowed disabled:bg-research-warm/4 disabled:text-dim",
+  // Global styles zero out input borders on focus; restate the full border
+  // (plus a soft sage focus ring) or the edge disappears.
+  "focus:border-primary-main",
+  safeForDarkMode("focus:shadow-[0_0_0_3px_rgba(95,155,101,0.16)]"),
+);
+
+export const RESEARCH_PRIMARY_BUTTON_CLASSES = "inline-flex cursor-pointer appearance-none items-center justify-center gap-1.5 rounded-[10px] border-none bg-primary-main px-4 py-2 font-research-sans text-[13px] leading-[1.2] font-semibold whitespace-nowrap text-primary-contrast-text shadow-[0_1px_2px_light-dark(rgba(68,52,36,0.12),rgba(246,238,226,0.12))] transition-[background-color,box-shadow,transform,translate,rotate,scale] duration-120 ease-standard [corner-shape:squircle] hover:bg-primary-dark active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:bg-research-warm/10 disabled:text-dim disabled:shadow-none";
+export const RESEARCH_COMPACT_ROW_CLASSES = "box-border flex min-h-[26px] w-full items-center gap-[7px] overflow-hidden rounded-[8px] border-none bg-transparent px-2 py-[3px] text-left font-research-sans text-[13px] leading-[1.3] whitespace-nowrap text-primary transition-[background-color,color] duration-120 ease-standard";

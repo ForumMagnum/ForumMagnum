@@ -1,6 +1,5 @@
 "use client";
 import React, { useState } from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 // import { arbitalPageData } from './ArbitalMockupData';
 import type { ArbitalPage, ArbitalPageNode } from './arbitalTypes';
 import Loading from "../vulcan-core/Loading";
@@ -29,29 +28,7 @@ function buildTree(items: ArbitalPage[], parentId: string | null = null): Arbita
   }));
 }
 
-const styles = defineStyles("ArbitalExplorePage", (theme: ThemeType) => ({
-  root: {
-    marginLeft: 64,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  selectorContainer: {
-    color: theme.palette.primary.main,
-    fontFamily: "var(--lw-font-sans)",
-    display: 'flex',
-    justifyContent: 'flex-end',
-    marginBottom: 8,
-  },
-  centralColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-  },
-}));
-
 const ArbitalExplorePage = () => {
-  const classes = useStyles(styles);
   const [defaultCollapseAfterLevel, setDefaultCollapseAfterLevel] = useState<number>(0);
 
   // Fetch all Arbital pages

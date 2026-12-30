@@ -4,123 +4,8 @@ import SingleColumnSection from "./SingleColumnSection";
 import ForumIcon from "./ForumIcon";
 import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
 import TabButton from "./TabButton";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("TabPicker", (theme: ThemeType) => ({
-  tabsSection: {
-    margin: 0,
-    width: 'inherit',
-  },
-  tabsRow: {
-    position: 'relative',
-  },
-  topicsBar: {
-    display: 'flex',
-    columnGap: 8,
-    whiteSpace: 'nowrap',
-    overflowX: 'scroll',
-    scrollbarWidth: 'none',
-    '&::-webkit-scrollbar': {
-      height: 0,
-    },
-    transition: 'transform 0.2s ease',
-  },
-  tabsWindowContainer: {
-    position: 'relative',
-    // Shown by setting --tab-picker-right-fade to an empty string
-    '&:after': {
-      position: 'absolute',
-      top: 0,
-      right: -1,
-      height: '100%',
-      width: 50,
-      content: 'var(--tab-picker-right-fade, none)',
-      background: `linear-gradient(to left, ${theme.palette.background.default}, ${theme.palette.background.transparent})`,
-      ...isIfAnyoneBuildsItFrontPage({
-        background: 'none',
-      }),
-      pointerEvents: 'none',
-    },
-  },
-  tabsWindow: {
-    position: 'relative',
-  },
-  leftFade: {
-    '&:before': {
-      position: 'absolute',
-      top: 0,
-      left: -1,
-      height: '100%',
-      width: 50,
-      content: '\'\'',
-      // FIXME: This will look broken if it appears on top of an image. It is
-      // currently the case that it will never appear on top of an image in
-      // production, because the tab bar doesn't have enough tabs in it to
-      // overflow unless you're on a phone where there is no background image
-      // anyways, but that could change if mobile screen widths ever get a
-      // background image or if we add more tabs.
-      // This is load-bearing UX because otherwise the fact that the tabs have
-      // horizontal scroll might not be detectable.
-      background: `linear-gradient(to right, ${theme.palette.background.default}, ${theme.palette.background.transparent})`,
-      ...isIfAnyoneBuildsItFrontPage({
-        background: 'none',
-      }),
-      pointerEvents: 'none',
-      zIndex: 1,
-    },
-  },
-  rightFade: {
-    '--tab-picker-right-fade': '""',
-  },
-  /**
-   * These two breakpoints were determined by trial-and-error after adding the following:
-   * - n tabs * 100px (their minWidth on mobile, assuming none of them have names that would cause them to be longer than that)
-   * - (n - 1) tabs * 8px columnGap
-   * - 29px for the settings gear icon
-   * - 10px marginRight on the tabPicker (in LWHomePosts)
-   * - 16px for 8x left & right padding on the sides of the screen from Layout
-   * - 7 px for labs icon on Recommendations tab
-   * 
-   * This gives breakpoints of 378px for 3 tabs and 486px for 4 tabs
-   */
-  rightFadeThreeTabs: {
-    '@media(max-width: 378px)': {
-      '--tab-picker-right-fade': '""',
-    },
-  },
-  rightFadeFourTabs: {
-    '@media(max-width: 486px)': {
-      '--tab-picker-right-fade': '""',
-    },
-  },
-  arrow: {
-    position: 'absolute',
-    top: 0,
-    height: 30,
-    width: 28,
-    color: theme.palette.grey[500],
-    paddingTop: 7,
-    paddingLeft: 6,
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.grey[700],
-    },
-    [breakpoints.down('xs')]: {
-      display: 'none',
-    },
-  },
-  arrowIcon: {
-    fontSize: 18,
-  },
-  leftArrow: {
-    left: -30,
-  },
-  rightArrow: {
-    right: -30,
-  },
-}))
+const ARROW_CLASSES = "absolute top-0 h-[30px] w-7 cursor-pointer pt-[7px] pl-1.5 text-grey-500 hover:text-grey-700 max-sm:hidden";
 
 export interface TabRecord {
   name: string,
@@ -151,7 +36,6 @@ const TabPicker = <T extends TabRecord[]>(
     showDescriptionOnHover?: boolean,
   },
 ) => {
-  const classes = useStyles(styles);
   const [activeTab, setActiveTab] = useState<T[number]['name']>(defaultTab ?? sortedTabs[0].name);
 
   // Sync activeTab with defaultTab when the prop changes (e.g., from parent state updates)
@@ -172,9 +56,9 @@ const TabPicker = <T extends TabRecord[]>(
   // We have the unfortunate situation where we want the right arrow + fade to be visible on mobile by default,
   // since the tabs will be too wide to display in full, while not being visible on wider screens, during SSR.
   // We also want the arrows to behave correctly after the user does any scrolling.  So we do the following:
-  // 1. Default `rightArrowVisible` to false, which controls the `rightFade` class.
-  // 2. Record whether the user has ever manually scrolled on the tab bar, which informs the `rightFade${Three|Four}Tabs` classes.
-  //    Those classes ensure that users on mobile have a rightFade + arrow by default until they scroll if they have enough tabs to justify it.
+  // 1. Default `rightArrowVisible` to false, which controls the fade on the right.
+  // 2. Record whether the user has ever manually scrolled on the tab bar, which informs the classes for three and four tabs.
+  //    Those classes ensure that users on mobile have a fade + arrow by default until they scroll if they have enough tabs to justify it.
   // NOTE: If we implement enough tabs that we'll have scrolling on desktops as well, we can get rid of all of this and just switch the `rightArrowVisible` default back to true
   const [everScrolled, setEverScrolled] = useState(false);
 
@@ -256,18 +140,43 @@ const TabPicker = <T extends TabRecord[]>(
   };
 
   return (
-    <SingleColumnSection className={classes.tabsSection}>
-      <div className={classes.tabsRow}>
-        {leftArrowVisible && <div onClick={scrollLeft} className={classNames(classes.arrow, classes.leftArrow)}>
-          <ForumIcon icon="ThickChevronLeft" className={classes.arrowIcon}/>
+    <SingleColumnSection className="m-0! w-[inherit]!">
+      <div className="relative">
+        {leftArrowVisible && <div onClick={scrollLeft} className={classNames(ARROW_CLASSES, "-left-[30px]")}>
+          <ForumIcon icon="ThickChevronLeft" className="[--icon-size:18px]"/>
         </div>}
-        <div className={classNames(classes.tabsWindowContainer, {
-          [classes.leftFade]: leftArrowVisible,
-          [classes.rightFade]: rightArrowVisible,
-          [classes.rightFadeThreeTabs]: sortedTabs.length === 3 && !everScrolled,
-          [classes.rightFadeFourTabs]: sortedTabs.length === 4 && !everScrolled,
-        })}>
-          <div ref={tabsListRef} className={classes.topicsBar} onScroll={() => updateArrows()}>
+        <div className={classNames(
+          "relative",
+          // Shown by setting --tab-picker-right-fade to an empty string
+          "after:pointer-events-none after:absolute after:top-0 after:-right-px after:h-full after:w-[50px] after:bg-[linear-gradient(to_left,var(--lw-background-color-default),transparent)] after:content-[var(--tab-picker-right-fade,none)]",
+          isIfAnyoneBuildsItFrontPage("after:bg-none"),
+          leftArrowVisible && "before:pointer-events-none before:absolute before:top-0 before:-left-px before:z-1 before:h-full before:w-[50px]",
+          // FIXME: This will look broken if it appears on top of an image. It is
+          // currently the case that it will never appear on top of an image in
+          // production, because the tab bar doesn't have enough tabs in it to
+          // overflow unless you're on a phone where there is no background image
+          // anyways, but that could change if mobile screen widths ever get a
+          // background image or if we add more tabs.
+          // This is load-bearing UX because otherwise the fact that the tabs have
+          // horizontal scroll might not be detectable.
+          leftArrowVisible && "before:bg-[linear-gradient(to_right,var(--lw-background-color-default),transparent)]",
+          leftArrowVisible && isIfAnyoneBuildsItFrontPage("before:bg-none"),
+          rightArrowVisible && "[--tab-picker-right-fade:'']",
+          /**
+           * These two breakpoints were determined by trial-and-error after adding the following:
+           * - n tabs * 100px (their minWidth on mobile, assuming none of them have names that would cause them to be longer than that)
+           * - (n - 1) tabs * 8px columnGap
+           * - 29px for the settings gear icon
+           * - 10px marginRight on the tabPicker (in LWHomePosts)
+           * - 16px for 8x left & right padding on the sides of the screen from Layout
+           * - 7 px for labs icon on Recommendations tab
+           *
+           * This gives breakpoints of 378px for 3 tabs and 486px for 4 tabs
+           */
+          sortedTabs.length === 3 && !everScrolled && "max-[379px]:[--tab-picker-right-fade:'']",
+          sortedTabs.length === 4 && !everScrolled && "max-[487px]:[--tab-picker-right-fade:'']",
+        )}>
+          <div ref={tabsListRef} className="flex scrollbar-none gap-x-2 overflow-x-scroll whitespace-nowrap transition-transform duration-200 [&::-webkit-scrollbar]:h-0" onScroll={() => updateArrows()}>
             {sortedTabs.map(tab => {
               const isActive = tab.name === activeTab;
               return <TabButton
@@ -284,8 +193,8 @@ const TabPicker = <T extends TabRecord[]>(
             })}
           </div>
         </div>
-        {rightArrowVisible && <div onClick={scrollRight} className={classNames(classes.arrow, classes.rightArrow)}>
-          <ForumIcon icon="ThickChevronRight" className={classes.arrowIcon}/>
+        {rightArrowVisible && <div onClick={scrollRight} className={classNames(ARROW_CLASSES, "-right-[30px]")}>
+          <ForumIcon icon="ThickChevronRight" className="[--icon-size:18px]"/>
         </div>}
       </div>
     </SingleColumnSection>

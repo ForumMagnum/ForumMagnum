@@ -6,15 +6,12 @@ import sortBy from 'lodash/sortBy';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import DoneIcon from '@/lib/vendor/@material-ui/icons/src/Done'
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear'
-import classNames from 'classnames';
 import MetaInfo from "../../common/MetaInfo";
 import LWTooltip from "../../common/LWTooltip";
 import { withDateFields } from '@/lib/utils/dateUtils';
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import FormatDate from '@/components/common/FormatDate';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ModeratorActionDisplayUpdateMutation = gql(`
   mutation updateModeratorActionModeratorActionItem($selector: SelectorInput!, $data: UpdateModeratorActionDataInput!) {
@@ -26,55 +23,12 @@ const ModeratorActionDisplayUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('ModeratorActionItem', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    '&:hover': {
-      '& $clearIcon': {
-        opacity: .5
-      }
-    }
-  },
-  icon: {
-    width: 12,
-    height: 12,
-    cursor: "pointer",
-    opacity: .5,
-    marginRight: 10,
-    '&:hover': {
-      opacity: 1
-    }
-  },
-  date: {
-    marginLeft: 10,
-    display: "flex",
-    alignItems: "center",
-    '& input': {
-      width: 40,
-      textAlign: "center"
-    }
-  },
-  clickToEdit: {
-    cursor: "pointer"
-  },
-  margin: {
-    marginRight: 10
-  },
-  clearIcon: {
-    opacity: .1,
-    marginBottom: -2,
-  }
-}));
-
 export const ModeratorActionItem = ({user, moderatorAction, comments, posts}: {
   user: SunshineUsersList,
   moderatorAction: ModeratorActionDisplay,
   comments: Array<CommentsListWithParentMetadata>|undefined,
   posts: Array<SunshinePostsList>|undefined
 }) => {
-  const classes = useStyles(styles);
   const endedAtDate = moment(moderatorAction.endedAt)
   const today = moment(new Date())
   const existingEndedAtDays = endedAtDate.diff(today, "days")
@@ -138,37 +92,35 @@ export const ModeratorActionItem = ({user, moderatorAction, comments, posts}: {
   const suffix = typeof averageContentKarma === 'number' ? ` (${averageContentKarma})` : '';
 
   const endedAtEditForm = <>
-    <span className={classes.margin}>
+    <span className="mr-2.5">
       <Input type="number" value={endsAfterDays} onChange={changeEndAfterDays}/> days 
     </span>
     <LWTooltip title="Edit end date">
-      <DoneIcon className={classes.icon} onClick={handleUpdateEndAfterDays}/>
+      <DoneIcon className="mr-2.5 size-3 cursor-pointer opacity-50 hover:opacity-100" onClick={handleUpdateEndAfterDays}/>
     </LWTooltip>
   </>
 
   const endedAt = <LWTooltip title="Edit duration">
-    <span className={classes.clickToEdit} onClick={() => setEditing(true)}>
+    <span className="cursor-pointer" onClick={() => setEditing(true)}>
       {moderatorAction.endedAt && <MetaInfo>{endsAfterDays} days</MetaInfo>}
     </span>
   </LWTooltip>
 
-
-  return <div key={`${user._id}_${moderatorAction.type}`} className={classes.root}>
+  return <div key={`${user._id}_${moderatorAction.type}`} className="group/moderator-action-item flex items-center gap-1.5">
     <FormatDate date={moderatorAction.createdAt} />{" "}
     {`${MODERATOR_ACTION_TYPES[moderatorAction.type]}${suffix}`}{" "}
-    <MetaInfo className={classes.date}>
+    <MetaInfo className="ml-2.5 flex! items-center [&_input]:w-10 [&_input]:text-center">
       {editing 
         ? endedAtEditForm
         : endedAt
       }
     </MetaInfo>
     <LWTooltip title="Remove this mod-action">
-      <ClearIcon className={classNames(classes.icon, classes.clearIcon)} onClick={handleEndModerationAction}/>
+      <ClearIcon className="mr-2.5 -mb-0.5 size-3 cursor-pointer opacity-10 group-hover/moderator-action-item:opacity-50" onClick={handleEndModerationAction}/>
     </LWTooltip>
   </div>;
 }
 
 export default ModeratorActionItem
-
 
 

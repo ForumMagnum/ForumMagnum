@@ -5,8 +5,6 @@ import { DialogContentText } from "@/components/widgets/DialogContentText";
 import { DialogTitle } from "@/components/widgets/DialogTitle";
 import { LensForm } from './LensForm';
 import LWDialog from "../../common/LWDialog";
-import { getClassName } from '@/lib/jssStyles';
-import type { MuiTextFieldStyles } from '@/components/form-components/MuiTextField';
 
 const styles = defineStyles("NewLensDialog", (theme: ThemeType) => ({
   dialog: {
@@ -26,7 +24,7 @@ const styles = defineStyles("NewLensDialog", (theme: ThemeType) => ({
       display: 'inline-block',
       width: 120,
       marginRight: 20,
-      [`& .${getClassName<MuiTextFieldStyles>("MuiTextField", "textField")}`]: {
+      '& .MuiTextField-textField': {
         width: '100%',
       },
     },
@@ -35,12 +33,6 @@ const styles = defineStyles("NewLensDialog", (theme: ThemeType) => ({
       display: 'flex',
       justifyContent: 'end',
     },
-  },
-  dialogContent: {
-    padding: '0px 16px 16px',
-  },
-  dialogTitle: {
-    padding: '16px 16px 10px',
   },
 }));
 
@@ -59,8 +51,8 @@ export const NewLensDialog = ({ tag, refetchTag, updateSelectedLens, onClose }: 
   };
   
   return <LWDialog open={true} onClose={onClose} paperClassName={classes.dialog}>
-    <DialogTitle className={classes.dialogTitle}>New Lens</DialogTitle>
-    <DialogContent className={classes.dialogContent}>
+    <DialogTitle className="px-4! pt-4! pb-2.5!">New Lens</DialogTitle>
+    <DialogContent className="px-4! pt-0! pb-4!">
       <DialogContentText>
         Creating a new lens is appropriate when you want to present an alternative view on the content, such as a more or less technical explanation.
         <p /><p />

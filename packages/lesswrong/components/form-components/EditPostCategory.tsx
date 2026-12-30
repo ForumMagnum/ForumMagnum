@@ -2,34 +2,12 @@ import Tab from "@/lib/vendor/@material-ui/core/src/Tab";
 import Tabs from "@/lib/vendor/@material-ui/core/src/Tabs";
 import React, { useCallback, useRef } from "react";
 import { EditablePost, isPostCategory } from "../../lib/collections/posts/helpers";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { TypedFieldApi } from "@/components/tanstack-form-components/BaseAppForm";
-import { getClassName } from '@/lib/jssStyles';
-import type { MuiTabStyles } from '@/lib/vendor/@material-ui/core/src/Tab/Tab';
-import type { styles as muiTabsStyles } from '@/lib/vendor/@material-ui/core/src/Tabs/Tabs';
-
-const styles = defineStyles('EditPostCategory', (theme: ThemeType) => ({
-  tabs: {
-    width: "100%",
-    [`& .${getClassName<MuiTabStyles>("MuiTab", "root")}`]: {
-      fontSize: 14,
-      fontWeight: 600,
-      minWidth: "unset",
-    },
-    [`& .${getClassName<MuiTabStyles>("MuiTab", "labelContainer")}`]: {
-      padding: "6px 0px",
-    },
-    [`& .${getClassName<typeof muiTabsStyles>("MuiTabs", "flexContainer")}`]: {
-      gap: "24px",
-    },
-  },
-}));
 
 export const EditPostCategory = ({ field, post }: {
   field: TypedFieldApi<DbPost['postCategory']>;
   post: EditablePost;
 }) => {
-  const classes = useStyles(styles);
   const { postCategory, url } = post;
   const lastUrlRef = useRef(url);
 
@@ -65,7 +43,7 @@ export const EditPostCategory = ({ field, post }: {
       indicatorColor="primary"
       textColor="primary"
       onChange={handleChangeTab}
-      className={classes.tabs}
+      className="w-full [&_.MuiTab-labelContainer]:px-0 [&_.MuiTab-labelContainer]:py-1.5 [&_.MuiTab-root]:min-w-auto [&_.MuiTab-root]:text-[14px] [&_.MuiTab-root]:font-semibold [&_.MuiTabs-flexContainer]:gap-6"
     >
       <Tab label="Post" key="post" value="post" />
       <Tab label="Linkpost" key="linkpost" value="linkpost" />

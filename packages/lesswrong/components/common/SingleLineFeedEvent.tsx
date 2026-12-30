@@ -1,61 +1,7 @@
 import React from 'react'
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 import { Paper }from '@/components/widgets/Paper';
 import LWTooltip from "./LWTooltip";
-
-const styles = defineStyles("SingleLineFeedEvent", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    marginTop: 8,
-    marginBottom: 8,
-    width: "100%",
-  },
-  tooltipWrapper: {
-    width: "100%",
-  },
-  frame: {
-    borderRadius: 3,
-    marginTop: 0,
-    marginBottom: 0,
-    padding: 12,
-    paddingTop: 6,
-    color: theme.palette.text.dim60,
-    backgroundColor: theme.palette.panelBackground.default,
-    border: theme.palette.border.faint,
-  },
-  expandable: {
-    cursor: "pointer",
-  },
-  itemDot: {
-    display: "inline-block",
-    marginRight: 8,
-    width: 20,
-    textAlign: "center",
-    color: theme.palette.grey[680],
-  },
-  icon: {
-    flexShrink: 0,
-    flexGrow: 0,
-    marginTop: 4,
-    marginRight: 12,
-  },
-  iconNextToFrame: {
-    marginTop: 12,
-  },
-  contents: {
-    display: "inline-block",
-    position: "relative",
-    flexShrink: 1,
-    flexGrow: 1,
-    minWidth: 0,
-  },
-  preview: {
-    padding: 16,
-    maxWidth: 400,
-  },
-}));
-
 
 const SingleLineFeedEvent = ({expands=false, expanded=false, setExpanded, frame, icon, tooltip=null, children}: {
   expands?: boolean,
@@ -66,25 +12,26 @@ const SingleLineFeedEvent = ({expands=false, expanded=false, setExpanded, frame,
   tooltip?: React.ReactNode,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
-
   function handleClick() {
     if (expands) {
       setExpanded?.(true);
     }
   }
 
-  const contents = <div className={classNames("type-body2", classes.root, expands && !expanded && classes.expandable)} onClick={handleClick}>
-    {icon && <div className={classNames(classes.icon, frame && classes.iconNextToFrame)}>{icon}</div>}
-    <div className={classNames(classes.contents, frame && classes.frame)}>
+  const contents = <div className={classNames("my-2 flex w-full type-body2", expands && !expanded && "cursor-pointer")} onClick={handleClick}>
+    {icon && <div className={classNames("mr-3 shrink-0 grow-0", frame ? "mt-3" : "mt-1")}>{icon}</div>}
+    <div className={classNames(
+      "relative inline-block min-w-0 shrink grow",
+      frame && "my-0 rounded-sm border border-grey-alpha/10 bg-panel-default px-3 pt-1.5 pb-3 text-dim60",
+    )}>
       {children}
     </div>
   </div>
   
   if (tooltip) {
     return <LWTooltip
-      className={classes.tooltipWrapper}
-      title={<Paper className={classes.preview}>
+      className="w-full"
+      title={<Paper className="max-w-[400px] p-4">
         {tooltip}
       </Paper>}
       tooltip={false} placement="bottom-end"

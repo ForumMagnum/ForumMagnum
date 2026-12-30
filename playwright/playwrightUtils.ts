@@ -3,14 +3,8 @@ import { createPasswordHash } from "@/server/vulcan-lib/apollo-server/passwordHe
 import { expect, Locator, type Browser, type BrowserContext, type Cookie, type Page } from "@playwright/test";
 import pgp, { IDatabase } from "pg-promise";
 import getSlug from "speakingurl";
-import { getClassName } from "@/lib/jssStyles";
-import type { PostActionsButtonStyles } from "@/components/dropdowns/posts/PostActionsButton";
-import type { EditorFormComponentStyles } from "@/components/editor/EditorFormComponent";
-import type { MobileEditorBottomBarStyles } from "@/components/posts/MobileEditorBottomBar";
-import type { PostFormStyles } from "@/components/posts/PostForm";
-import type { PostSubmitStyles } from "@/components/posts/PostSubmit";
 
-export const postActionsButtonSelector = `.${getClassName<PostActionsButtonStyles>("PostActionsButton", "root")}`;
+export const postActionsButtonSelector = ".PostActionsButton-root";
 
 type PlaywrightUser = {
   _id: string,
@@ -446,7 +440,7 @@ export const setPostContent = async (page: Page, {
     const postContentEditor = page.locator('#postContent [contenteditable="true"]').first();
     const bodyEditor = await postContentEditor.count()
       ? postContentEditor
-      : page.locator(`.${getClassName<EditorFormComponentStyles>("EditorFormComponent", "root")} [contenteditable="true"]`).first();
+      : page.locator('.EditorFormComponent-root [contenteditable="true"]').first();
     await expect(bodyEditor).toBeVisible();
     await bodyEditor.click();
     await page.keyboard.press(process.platform === "darwin" ? "Meta+A" : "Control+A");
@@ -462,7 +456,7 @@ export const setPostContent = async (page: Page, {
 
 export async function publishPostFromPostEditPage({page, context}: {page: Page, context: BrowserContext}) {
   await page.waitForTimeout(100);
-  const mobilePublishButton = page.locator(`.${getClassName<MobileEditorBottomBarStyles>("MobileEditorBottomBar", "publishButton")}`);
+  const mobilePublishButton = page.locator(".MobileEditorBottomBar-publishButton");
   if (await mobilePublishButton.isVisible()) {
     // Mobile screen width
     await expect(mobilePublishButton).toBeVisible();
@@ -470,13 +464,13 @@ export async function publishPostFromPostEditPage({page, context}: {page: Page, 
   } else {
     // Desktop screen width
     // Open the publishing panel
-    const publishIconButton = page.locator(`.${getClassName<PostFormStyles>("PostForm", "publishIconButton")}`);
+    const publishIconButton = page.locator(".PostForm-publishIconButton");
     await expect(publishIconButton).toBeVisible();
     await publishIconButton.click();
 
     // Click the publish button on the panel that this opened. Disambiguate using visibility
     // against another, hidden button with the same class name (the mobile version).
-    const visiblePublishButton = page.locator(`.${getClassName<PostSubmitStyles>("PostSubmit", "submitButton")}`)
+    const visiblePublishButton = page.locator(".PostSubmit-submitButton")
       .filter({ has: page.locator(":visible") }).first();
     await expect(visiblePublishButton).toBeVisible();
     await visiblePublishButton.click();

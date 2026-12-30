@@ -1,21 +1,13 @@
 import React from 'react';
 import { postGetAbsolutePageUrl } from '../../lib/collections/posts/helpers';
 import { RecommendationsAlgorithm } from '../../lib/collections/users/recommendationSettings';
-import { defineStyles } from "@/components/hooks/defineStyles";
-import { EmailContextType, emailUseStyles } from "./emailContext";
+import { EmailContextType } from "./emailContext";
 import { emailUseQuery } from '../vulcan-lib/query';
 import { gql } from '@/lib/generated/gql-codegen';
-
-const styles = defineStyles("EmailFooterRecommendations", (theme: ThemeType) => ({
-  recommendedPostsHeader: {
-    fontSize: '1rem'
-  }
-}));
 
 export const EmailFooterRecommendations = async ({emailContext}: {
   emailContext: EmailContextType
 }) => {
-  const classes = emailUseStyles(styles, emailContext);
   const algorithm: RecommendationsAlgorithm = {
     method: "sample",
     count: 5,
@@ -46,7 +38,7 @@ export const EmailFooterRecommendations = async ({emailContext}: {
   emailContext.footerRecommendationPostIds = recommendations?.map(post => post._id) ?? [];
 
   return <>
-    <h2 className={classes.recommendedPostsHeader}>Other Recommended Posts</h2>
+    <h2 className="text-[1rem]">Other Recommended Posts</h2>
     <ul>
       {/* TODO: Watch for this referrer */}
       {recommendations?.map(post => <li key={post._id}><a href={`${postGetAbsolutePageUrl(post, emailContext.resolverContext.forumType)}?referrer=emailfooter`}>{post.title}</a></li>)}

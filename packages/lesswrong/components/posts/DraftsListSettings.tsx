@@ -9,37 +9,8 @@ import { sortings as defaultSortings } from './DraftsList'
 import { TooltipSpan } from '../common/FMTooltip';
 import MetaInfo from "../common/MetaInfo";
 import SettingsColumn from "../common/SettingsColumn";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('DraftsListSettings', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    marginBottom: 8,
-    flexWrap: "wrap",
-    background: theme.palette.panelBackground.default,
-    padding: "12px 24px 8px 12px"
-  },
-  hidden: {
-    display: "none", // Uses CSS to show/hide
-    overflow: "hidden",
-  },
-  checkbox: {
-    padding: "1px 12px 0 0"
-  },
-  checkboxGroup: {
-    display: "flex",
-    alignItems: "center",
-    [breakpoints.down('xs')]: {
-      marginBottom: 16,
-      flex: `1 0 100%`,
-      order: 0
-    }
-  },
-}))
+const CHECKBOX_GROUP_CLASSES = "flex items-center max-sm:order-0 max-sm:mb-4 max-sm:flex-[1_0_100%]";
 
 const USER_SETTING_NAMES = {
   sortDraftsBy: 'draftsListSorting',
@@ -55,7 +26,6 @@ const DraftsListSettings = ({persistentSettings, hidden, currentSorting, current
   currentIncludeShared: boolean,
   sortings?: any,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   
@@ -68,7 +38,10 @@ const DraftsListSettings = ({persistentSettings, hidden, currentSorting, current
   }
   
   return (
-    <div className={classNames(classes.root, {[classes.hidden]: hidden})}>
+    <div className={classNames(
+      "mb-2 flex-wrap items-start justify-between bg-panel-default pt-3 pr-6 pb-2 pl-3",
+      hidden ? "hidden overflow-hidden" : "flex",
+    )}>
       <SettingsColumn
         type={'sortDraftsBy'}
         title={'Sorted by:'}
@@ -81,13 +54,13 @@ const DraftsListSettings = ({persistentSettings, hidden, currentSorting, current
         
         <TooltipSpan title={<div><div>By default, archived posts are hidden.</div><div>Toggle to show them.</div></div>} placement="left-start">
           <QueryLink
-            className={classes.checkboxGroup}
+            className={CHECKBOX_GROUP_CLASSES}
             onClick={() => setSetting('showArchived', !currentIncludeArchived)}
             query={{includeArchived: !currentIncludeArchived}}
             merge
             rel="nofollow"
           >
-            <Checkbox classes={{root: classes.checkbox}} checked={currentIncludeArchived}/>
+            <Checkbox classes={{root: "pt-px pr-3 pb-0 pl-0"}} checked={currentIncludeArchived}/>
       
             <MetaInfo>
               Show Archived
@@ -96,13 +69,13 @@ const DraftsListSettings = ({persistentSettings, hidden, currentSorting, current
         </TooltipSpan>
         <TooltipSpan title={<div><div>By default, posts shared with you are shown.</div><div>Toggle to hide them.</div></div>} placement="left-start">
           <QueryLink
-            className={classes.checkboxGroup}
+            className={CHECKBOX_GROUP_CLASSES}
             onClick={() => setSetting('showShared', !currentIncludeShared)}
             query={{includeShared: !currentIncludeShared}}
             merge
             rel="nofollow"
           >
-            <Checkbox classes={{root: classes.checkbox}} checked={currentIncludeShared}/>
+            <Checkbox classes={{root: "pt-px pr-3 pb-0 pl-0"}} checked={currentIncludeShared}/>
       
             <MetaInfo>
               Show Shared with You

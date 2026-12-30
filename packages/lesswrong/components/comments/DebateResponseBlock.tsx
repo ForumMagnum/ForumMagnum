@@ -1,26 +1,5 @@
 import React from 'react';
-import classNames from 'classnames';
 import DebateResponse from "./DebateResponse";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('DebateResponseBlock', (theme: ThemeType) => ({
-  divider: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderTop: theme.palette.border.normal,
-    height: 0,
-    position: 'relative',
-    marginBottom: '16px'
-  },
-  dividerLabel: {
-    width: 'fit-content',
-    paddingLeft: 6,
-    paddingRight: 6,
-    background: theme.palette.background.pageActiveAreaBackground,
-  },
-}), { stylePriority: 200 });
 
 export interface DebateResponseWithReplies {
   comment: CommentsList;
@@ -33,11 +12,9 @@ export const DebateResponseBlock = ({responses, post, orderedParticipantList, da
   orderedParticipantList: string[],
   daySeparator?: string,
 }) => {
-  const classes = useStyles(styles);
-
   return <div>
-    {daySeparator && <div className={classes.divider}>
-      <span className={classNames("type-subheading", classes.dividerLabel)}>{daySeparator}</span>
+    {daySeparator && <div className="relative mb-4 flex h-0 items-center justify-center border-t border-grey-alpha/20">
+      <span className="w-fit bg-page-active-area-background px-1.5 type-subheading">{daySeparator}</span>
     </div>}
     {responses.map(({ comment, replies }, idx) => <DebateResponse 
       key={`debateBlock${comment._id}`}

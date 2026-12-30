@@ -3,39 +3,11 @@ import React from 'react';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useItemsRead } from '../hooks/useRecordPostView';
-import { postProgressBoxStyles } from '../sequences/BooksProgressBar';
+import { POST_PROGRESS_BOX_CLASSES } from '../sequences/BooksProgressBar';
 import PostsTooltip from "../posts/PostsPreviewTooltip/PostsTooltip";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useSuspenseQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
-
-const styles = defineStyles("SpotlightStartOrContinueReading", (theme: ThemeType) => ({
-  root: {
-    marginTop: 4,
-    minHeight: 20,
-  },
-  placeholder: {
-  },
-  boxesRoot: {
-  },
-  firstPost: {
-    fontSize: "1.1rem",
-    position: "relative",
-    zIndex: theme.zIndexes.spotlightItemCloseButton,
-    color: theme.palette.grey[500],
-    '& a': {
-      color: theme.palette.primary.main
-    }
-  },
-  read: {
-    backgroundColor: theme.palette.primary.main,
-    border: theme.palette.primary.dark,
-    opacity: .4
-  },
-}), {
-  stylePriority: -2
-});
 
 export const SpotlightStartOrContinueReadingQuery = gql(`
   query SpotlightStartOrContinueReadingQuery($spotlightId: String) {
@@ -94,10 +66,9 @@ const SpotlightStartOrContinueReadingFirstPost = ({spotlight, firstPost}: {
   spotlight: SpotlightDisplay
   firstPost: PostsList
 }) => {
-  const classes = useStyles(styles);
   const firstPostSequenceId = spotlight.documentId;
 
-  return <div className={classNames("type-body2 type-comment", classes.firstPost, classes.root)}>
+  return <div className="relative z-spotlight-item-close-button mt-1 min-h-5 type-body2 type-comment text-[1.1rem] text-grey-500 [&_a]:text-primary-main">
     First Post: <PostsTooltip post={firstPost}>
       <Link to={postGetPageUrl(firstPost, firstPostSequenceId)}>{firstPost.title}</Link>
     </PostsTooltip>
@@ -108,12 +79,10 @@ const SpotlightStartOrContinueReadingCheckboxes = ({spotlight, posts}: {
   spotlight: SpotlightDisplay,
   posts: PostsList[]
 }) => {
-  const classes = useStyles(styles);
-  const progressBoxClasses = useStyles(postProgressBoxStyles);
   const { postsRead: clientPostsRead } = useItemsRead();
   const firstPostSequenceId = spotlight.documentId;
   
-  return <div className={classNames(classes.boxesRoot, classes.root)}>
+  return <div className="mt-1 min-h-5">
     {posts.map(post => <PostsTooltip
       key={`${spotlight._id}-${post._id}`}
       post={post}
@@ -121,7 +90,10 @@ const SpotlightStartOrContinueReadingCheckboxes = ({spotlight, posts}: {
       inlineBlock
     >
       <Link to={postGetPageUrl(post, firstPostSequenceId)}>
-        <div className={classNames(progressBoxClasses.box, {[classes.read]: post.isRead || clientPostsRead[post._id]})} />
+        <div className={classNames(
+          POST_PROGRESS_BOX_CLASSES,
+          (post.isRead || clientPostsRead[post._id]) ? "border-none bg-primary-main opacity-40" : "border",
+        )} />
       </Link>
     </PostsTooltip>
    )}
@@ -131,8 +103,7 @@ const SpotlightStartOrContinueReadingCheckboxes = ({spotlight, posts}: {
 const SpotlightStartOrContinueReadingFallback = ({spotlight}: {
   spotlight: SpotlightDisplay
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classNames(classes.root, classes.placeholder)}/>
+  return <div className="mt-1 min-h-5"/>
 }
 
 export const SpotlightStartOrContinueReading = ({spotlight}: {

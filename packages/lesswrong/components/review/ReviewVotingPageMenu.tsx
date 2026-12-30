@@ -7,85 +7,16 @@ import { AnalyticsContext } from '../../lib/analyticsEvents'
 import { eligibleToNominate, ReviewPhase } from '../../lib/reviewUtils';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import qs from 'qs';
-import { SECTION_WIDTH } from '../common/SingleColumnSection';
 import { Link } from "../../lib/reactRouterWrapper";
 import { useLocation, useNavigate } from "@/lib/routeUtil";
 import ContentStyles from "../common/ContentStyles";
 import LWTooltip from "../common/LWTooltip";
 import Loading from "../vulcan-core/Loading";
 import { MenuItem } from "../common/Menus";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('ReviewVotingPageMenu', (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-    maxWidth: SECTION_WIDTH,
-  },
-  menu: {
-    position: "sticky",
-    top:0,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: theme.palette.panelBackground.default,
-    zIndex: theme.zIndexes.reviewVotingMenu,
-    padding: 8,
-    background: theme.palette.grey[310],
-    borderBottom: theme.palette.border.slightlyFaint,
-    flexWrap: "wrap"
-  },
-  costTotal: {
-    marginLeft: 10,
-    color: theme.palette.grey[600],
-    marginRight: "auto",
-    whiteSpace: "pre"
-  },
-  excessVotes: {
-    color: theme.palette.error.main,
-  },
-  warning: {
-    color: theme.palette.error.main
-  },
-  singleLineWarning: {
-    padding: 16,
-  },
-  postCount: {
-    marginLeft: 10,
-    color: theme.palette.grey[600],
-    marginRight: "auto",
-    whiteSpace: "pre"
-  },
-  highlightedPostCount: {
-    color: theme.palette.primary.main,
-    cursor: "pointer",
-    marginRight: 8
-  },
-  sortingOptions: {
-    whiteSpace: "pre",
-    display: "flex",
-    [breakpoints.down('xs')]: {
-      paddingTop: 12,
-      paddingLeft: 4
-    }
-  },
-  sortBy: {
-    color: theme.palette.grey[600],
-    marginRight: 3
-  },
-  sortArrow: {
-    cursor: "pointer",
-    padding: 4,
-    borderRadius: 3,
-    marginRight: 6,
-    position: 'relative',
-    top: 2,
-    "&:hover": {
-      background: theme.palette.panelBackground.darken20,
-    }
-  },
-}));
+const POST_COUNT_CLASSES = "mr-auto ml-2.5 whitespace-pre text-grey-600";
+const HIGHLIGHTED_POST_COUNT_CLASSES = "mr-2 cursor-pointer text-primary-main";
+const SORT_ARROW_CLASSES = "relative top-0.5 mr-1.5 cursor-pointer rounded-sm p-1 hover:bg-panel-darken20";
 
 export const sortingInfo: Record<string, {title: string, description: string}> = {  
   needsPreliminaryVote: {
@@ -146,7 +77,6 @@ export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTot
   postsLoading: boolean,
   postsResults: PostsList[]|null,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const accountSettings = "Account Settings";
 
@@ -176,34 +106,37 @@ export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTot
   const nominatedPostCount = reviewPhase !== "VOTING" && <LWTooltip title={<div><div>{sortedPosts?.length ?? 0} have received at least one Nomination Vote</div><div><em>Posts need at least 2 Nomination Votes to proceed to the Review Phase</em></div></div>}>{sortedPosts?.length ?? 0} Nominated</LWTooltip>
 
   return <AnalyticsContext pageElementContext='reviewVotingPageMenu'> 
-    <div className={classes.root}>
-        {reviewPhase === "VOTING" && currentUser?.noSingleLineComments && <ContentStyles contentType="comment" className={classes.singleLineWarning}>
-          <span className={classes.warning}>You have "Do not collapse comments to single line" enabled, </span>which is going to make this page pretty bloated. The intended experience is for each post to have a few truncated reviews, which you can expand. You may want to disable the option in your <Link to={'/account'}>{accountSettings}</Link>
+    <div className="w-full max-w-section">
+        {reviewPhase === "VOTING" && currentUser?.noSingleLineComments && <ContentStyles contentType="comment" className="p-4">
+          <span className="text-error-main">You have "Do not collapse comments to single line" enabled, </span>which is going to make this page pretty bloated. The intended experience is for each post to have a few truncated reviews, which you can expand. You may want to disable the option in your <Link to={'/account'}>{accountSettings}</Link>
           </ContentStyles>}
-        <div className={classes.menu}>
+        <div className="sticky top-0 z-review-voting-menu flex flex-wrap items-center justify-between border-b border-grey-alpha/15 bg-panel-default p-2">
 
           {/* TODO: Remove this if we haven't seen the error in awhile. I think I've fixed it but... model uncertainty */}
-          {!postsResults && !postsLoading && <div className={classNames("type-content-numerals", classes.postCount)}>ERROR: Please Refresh</div>} 
+          {!postsResults && !postsLoading && <div className={classNames(POST_COUNT_CLASSES, "type-content-numerals")}>ERROR: Please Refresh</div>}
 
           {sortedPosts && 
-            <div className={classNames("type-content-numerals", classes.postCount)}>
-              {reviewPhase === "NOMINATIONS" && <><span className={classes.highlightedPostCount}>{nominatedPostCount}</span> ({reviewedPostCount})</>}
-              {reviewPhase !== "NOMINATIONS" && <><span className={classes.highlightedPostCount}>{reviewedPostCount}</span> ({nominatedPostCount})</>}
+            <div className={classNames(POST_COUNT_CLASSES, "type-content-numerals")}>
+              {reviewPhase === "NOMINATIONS" && <><span className={HIGHLIGHTED_POST_COUNT_CLASSES}>{nominatedPostCount}</span> ({reviewedPostCount})</>}
+              {reviewPhase !== "NOMINATIONS" && <><span className={HIGHLIGHTED_POST_COUNT_CLASSES}>{reviewedPostCount}</span> ({nominatedPostCount})</>}
             </div>
           }
           {(postsLoading || loading) && <Loading/>}
 
-          {eligibleToNominate(currentUser) && (costTotal !== null) && <div className={classNames("type-content-numerals", classes.costTotal, {[classes.excessVotes]: costTotal > 500})}>
+          {eligibleToNominate(currentUser) && (costTotal !== null) && <div className={classNames(
+            "mr-auto ml-2.5 whitespace-pre type-content-numerals",
+            costTotal > 500 ? "text-error-main" : "text-grey-600",
+          )}>
             <LWTooltip title={costTotalTooltip}>
               {costTotal}/500
             </LWTooltip>
           </div>}
           
-          <div className={classes.sortingOptions}>
+          <div className="flex whitespace-pre max-sm:pt-3 max-sm:pl-1">
             <LWTooltip title={`Sorted by ${sortReversed ? "Ascending" : "Descending"}`}>
               <div onClick={toggleSortReversed}>
-                {sortReversed ? <ArrowUpwardIcon className={classes.sortArrow} />
-                  : <ArrowDownwardIcon className={classes.sortArrow}  />
+                {sortReversed ? <ArrowUpwardIcon className={SORT_ARROW_CLASSES} />
+                  : <ArrowDownwardIcon className={SORT_ARROW_CLASSES}  />
                 }
               </div>
             </LWTooltip>
@@ -214,58 +147,58 @@ export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTot
               >
               {reviewPhase === "NOMINATIONS" && <MenuItem value={'needsPreliminaryVote'}>
                 <LWTooltip placement="left" title={sortingInfo['needsPreliminaryVote'].description}>
-                  <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['needsPreliminaryVote'].title}</span>
+                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['needsPreliminaryVote'].title}</span>
                 </LWTooltip>
               </MenuItem>}
               {reviewPhase === "REVIEWS" && 
                 <MenuItem value={'needsReview'}>
                   <LWTooltip title={sortingInfo['needsReview'].description} placement="left">
-                    <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['needsReview'].title}</span>
+                    <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['needsReview'].title}</span>
                   </LWTooltip>
                 </MenuItem>
               }
               {reviewPhase === "REVIEWS" && <MenuItem value={'reviewVoteScoreHighKarma'}>
                 <LWTooltip title={sortingInfo['reviewVoteScoreHighKarma'].description} placement="left">
-                  <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['reviewVoteScoreHighKarma'].title}</span>
+                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['reviewVoteScoreHighKarma'].title}</span>
                 </LWTooltip>
               </MenuItem>}
               <MenuItem value={'yourVote'}>
                 <LWTooltip title={sortingInfo['yourVote'].description} placement="left">
-                  <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['yourVote'].title}</span>
+                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['yourVote'].title}</span>
                 </LWTooltip>
               </MenuItem>
               <MenuItem value={'yourKarmaVote'}>
                 <LWTooltip title={sortingInfo['yourKarmaVote'].description} placement="left">
-                  <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['yourKarmaVote'].title}</span>
+                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['yourKarmaVote'].title}</span>
                 </LWTooltip>
               </MenuItem>
               <MenuItem value={'reviewCount'}>
                 <LWTooltip title={sortingInfo['reviewCount'].description} placement="left">
-                  <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['reviewCount'].title}</span>
+                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['reviewCount'].title}</span>
                 </LWTooltip>
               </MenuItem>
               {reviewPhase === "NOMINATIONS" && 
                 <MenuItem value={'positiveReviewVoteCount'}>
                   <LWTooltip title={sortingInfo['positiveReviewVoteCount'].description} placement="left">
-                    <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['positiveReviewVoteCount'].title}</span>
+                    <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['positiveReviewVoteCount'].title}</span>
                   </LWTooltip>
                 </MenuItem>
               }
               <MenuItem value={'lastCommentedAt'}>
                 <LWTooltip title={sortingInfo['lastCommentedAt'].description} placement="left">
-                  <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['lastCommentedAt'].title}</span>
+                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['lastCommentedAt'].title}</span>
                 </LWTooltip>
               </MenuItem>
               {reviewPhase === "VOTING" && 
                 <MenuItem value={'needsFinalVote'}>
                   <LWTooltip title={sortingInfo['needsFinalVote'].description} placement="left">
-                    <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['needsFinalVote'].title}</span>
+                    <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['needsFinalVote'].title}</span>
                   </LWTooltip>
                 </MenuItem>
               }
               {reviewPhase === "COMPLETE" && <MenuItem value={'finalReviewVoteScoreHighKarma'}>
                 <LWTooltip title={sortingInfo['finalReviewVoteScoreHighKarma'].description} placement="left">
-                  <span><span className={classes.sortBy}>Sort by</span> {sortingInfo['finalReviewVoteScoreHighKarma'].title}</span>
+                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['finalReviewVoteScoreHighKarma'].title}</span>
                 </LWTooltip>
               </MenuItem>}
             </Select>

@@ -7,76 +7,6 @@ import classNames from "classnames";
 import SingleColumnSection from "./SingleColumnSection";
 import LWTooltip from "./LWTooltip";
 import ForumIcon from "./ForumIcon";
-import { defineStyles } from "../hooks/defineStyles";
-import { useStyles } from "../hooks/useStyles";
-
-const styles = defineStyles("ExpandableSection", (theme: ThemeType) => ({
-  title: {
-    display: "flex",
-    columnGap: 10,
-    color: theme.palette.grey[1000],
-  },
-  afterContainer: {
-    display: "flex",
-    alignItems: "center",
-    gap: "14px",
-    fontSize: 14,
-    color: theme.palette.grey[600],
-    fontWeight: 600,
-    "& a:hover": {
-      color: theme.palette.grey[1000],
-      opacity: 1,
-    },
-    "@media (max-width: 350px)": {
-      display: "none",
-    },
-  },
-  // The tooltip wrapper is as tall as the title's line, which is what lets the
-  // button align with the text. Only the button should respond to the mouse.
-  expandTooltip: {
-    pointerEvents: "none",
-  },
-  expandButton: {
-    display: "inline-flex",
-    verticalAlign: "middle",
-    padding: 6,
-    margin: -6,
-    border: "none",
-    background: "none",
-    color: "inherit",
-    cursor: "pointer",
-    pointerEvents: "auto",
-    "&:hover": {
-      color: theme.palette.grey[800],
-    }
-  },
-  expandIcon: {
-    transform: "translateY(-1px)",
-    fontSize: 16,
-    transition: "transform 0.2s ease-in-out",
-    "@media (prefers-reduced-motion: reduce)": {
-      transition: "none",
-    },
-  },
-  chevronExpanded: {
-    transform: "rotate(90deg)",
-  },
-  content: {
-    display: "grid",
-    gridTemplateRows: "0fr",
-    transition: "grid-template-rows 200ms ease-in-out",
-    "@media (prefers-reduced-motion: reduce)": {
-      transition: "none",
-    },
-  },
-  contentExpanded: {
-    gridTemplateRows: "1fr",
-  },
-  contentInner: {
-    minHeight: 0,
-    overflow: "hidden",
-  },
-}));
 
 type ExpandableSectionProps = Exclude<SectionTitleProps, "children"> & {
   pageSectionContext: string,
@@ -99,7 +29,6 @@ const ExpandableSection = ({
   children,
   ...sectionTitleProps
 }: ExpandableSectionProps) => {
-  const classes = useStyles(styles);
   const contentRef = useRef<HTMLDivElement>(null);
   const expandLabel = expanded ? "Collapse" : "Expand";
 
@@ -109,25 +38,28 @@ const ExpandableSection = ({
         <SectionTitle
           {...sectionTitleProps}
           title={
-            <div className={classes.title}>
+            <div className="flex gap-x-2.5 text-grey-1000">
               {title}
               <LWTooltip
                 title={expandLabel}
                 hideOnTouchScreens
-                className={classes.expandTooltip}
+                // The tooltip wrapper is as tall as the title's line, which is what lets the
+                // button align with the text. Only the button should respond to the mouse.
+                className="pointer-events-none"
               >
                 <button
                   type="button"
                   aria-label={expandLabel}
                   aria-expanded={expanded}
                   onClick={toggleExpanded}
-                  className={classes.expandButton}
+                  className="pointer-events-auto -m-1.5 inline-flex cursor-pointer border-none bg-transparent p-1.5 align-middle text-inherit hover:text-grey-800"
                 >
                   <ForumIcon
                     icon="ThickChevronRight"
-                    className={classNames(classes.expandIcon, {
-                      [classes.chevronExpanded]: expanded,
-                    })}
+                    className={classNames(
+                      "transition-transform duration-200 ease-in-out [--icon-size:16px] motion-reduce:transition-none",
+                      expanded ? "rotate-90" : "-translate-y-px",
+                    )}
                   />
                 </button>
               </LWTooltip>
@@ -135,7 +67,7 @@ const ExpandableSection = ({
           }
         >
           {expanded && (afterTitle || afterTitleTo) &&
-            <div className={classes.afterContainer}>
+            <div className="flex items-center gap-3.5 text-[14px] font-semibold text-grey-600 max-[351px]:hidden [&_a]:hover:text-grey-1000 [&_a]:hover:opacity-100">
               {afterTitle}
               {afterTitleTo &&
                 <Link to={afterTitleTo}>
@@ -158,12 +90,13 @@ const ExpandableSection = ({
         >
           {state => <div
             ref={contentRef}
-            className={classNames(classes.content, {
-              [classes.contentExpanded]: state === 'entering' || state === 'entered',
-            })}
+            className={classNames(
+              "grid transition-[grid-template-rows] duration-200 ease-in-out motion-reduce:transition-none",
+              (state === 'entering' || state === 'entered') ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+            )}
             inert={!expanded}
           >
-            <div className={classes.contentInner}>{children}</div>
+            <div className="min-h-0 overflow-hidden">{children}</div>
           </div>}
         </Transition>
       </SingleColumnSection>

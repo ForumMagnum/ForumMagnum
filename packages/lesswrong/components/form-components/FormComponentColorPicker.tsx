@@ -1,17 +1,5 @@
 import React from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import type { TypedFieldApi } from "@/components/tanstack-form-components/BaseAppForm";
-
-const styles = defineStyles('FormComponentColorPicker', (theme: ThemeType) => ({
-  root: {
-    fontFamily: "var(--lw-font-sans)",
-  },
-  label: {
-    color: theme.palette.greyAlpha(0.54),
-    marginBottom: 4,
-    fontSize: 10,
-  },
-}));
 
 export const ColorPicker = ({ value, onChange, disabled, label }: {
   value: string | null;
@@ -19,10 +7,9 @@ export const ColorPicker = ({ value, onChange, disabled, label }: {
   disabled?: boolean;
   label?: string;
 }) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.root}>
-      {label && <div className={classes.label}>{label}</div>}
+    <div className="font-sans">
+      {label && <div className="mb-1 text-[10px] text-grey-alpha/54">{label}</div>}
       <input
         type="color"
         value={value || "#ffffff"}

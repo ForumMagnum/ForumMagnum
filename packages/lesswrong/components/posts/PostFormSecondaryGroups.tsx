@@ -13,7 +13,6 @@ import { FMCrosspostControl } from "../form-components/FMCrosspostControl";
 import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
 import { PodcastEpisodeInput } from "../form-components/PodcastEpisodeInput";
 import { SocialPreviewUpload } from "../form-components/SocialPreviewUpload";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { AddOnSubmitCallback, AddOnSuccessCallback, EditorFormComponent } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
@@ -22,69 +21,9 @@ import FormComponentCheckbox from "../form-components/FormComponentCheckbox";
 import LWTooltip from "../common/LWTooltip";
 import { userCanCommentLock } from "@/lib/collections/users/helpers";
 import { TypedReactFormApi } from "../tanstack-form-components/BaseAppForm";
-import { breakpoints } from "@/lib/breakpoints";
 import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
-const styles = defineStyles('PostFormSecondaryGroups', (theme: ThemeType) => ({
-  root: {
-    marginTop: 24,
-    marginBottom: 24,
-  },
-  secondaryOptions: {
-    display: "flex",
-    flexWrap: "wrap",
-    width: "100%",
-    gap: 4,
-    [breakpoints.down('xs')]: {
-      gap: 4,
-    },
-  },
-  secondaryOptionLabel: {
-    cursor: "pointer",
-    padding: 8,
-    paddingRight: 8,
-    paddingLeft: 8,
-    flexGrow: 1,
-    textAlign: "center",
-    border: theme.palette.border.grey300,
-    [breakpoints.down('xs')]: {
-      padding: 6,
-    },
-    borderRadius: 2,
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  secondaryOptionLabelActive: {
-    borderBottom: `none`,
-    marginBottom: -5,
-    fontSize: 15,
-    paddingBottom: 0,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    color: theme.palette.text.normal,
-  },
-  formGroup: {
-    border: theme.palette.border.grey300,
-    borderRadius: 2,
-    padding: 24,
-    paddingTop: 12,
-    width: "100%",
-    marginTop: 4,
-    [breakpoints.down('xs')]: {
-      marginTop: 4,
-    },
-  },
-  formGroupTitle: {
-    marginTop: 0,
-    marginBottom: 24
-  },
-  highlightGroup: {
-    padding: 4,
-    paddingTop: 24,
-    // TODO: figure out how to reduce the weirdly-tall height of this element
-  }
-}));
+const FORM_GROUP_CLASSES = "mt-1 w-full rounded-[2px] border border-grey-300 px-6 pt-3 pb-6";
 
 function getFooterTagListPostInfo(post: EditablePost) {
   const {
@@ -149,7 +88,6 @@ const PostFormSecondaryGroups = ({
   addOnSuccessCallbackModerationGuidelines: AddOnSuccessCallback<PostsEditMutationFragment>;
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const commentBodyClassName = useCommentBodyClassName();
 
   const isEvent = !!initialData.isEvent;
@@ -208,17 +146,20 @@ const PostFormSecondaryGroups = ({
     : undefined;
 
   return (
-    <div className={classes.root}>
-      <div className={classes.secondaryOptions}>
+    <div className="my-6">
+      <div className="flex w-full flex-wrap gap-1">
         {secondaryFormGroups.map((group) => (
-          <div key={group.label} className={classNames("type-comment", classes.secondaryOptionLabel, { [classes.secondaryOptionLabelActive]: expandedFormGroup === group.label })} onClick={() => setExpandedFormGroup(group.label)}>
+          <div key={group.label} className={classNames(
+            "grow cursor-pointer rounded-[2px] border border-grey-300 p-2 text-center type-comment max-sm:px-1.5 max-sm:pt-1.5",
+            expandedFormGroup === group.label ? "-mb-[5px] border-b-0 bg-page-active-area-background pb-0 text-[15px] text-normal" : "max-sm:pb-1.5",
+          )} onClick={() => setExpandedFormGroup(group.label)}>
             {group.label}
           </div>
         ))}
       </div>
       <div>
-        {expandedFormGroup === 'Tags' &&  <div className={classNames(commentBodyClassName, classes.formGroup)}>  
-          <h3 className={classes.formGroupTitle}>Apply Wikitags</h3>
+        {expandedFormGroup === 'Tags' &&  <div className={classNames(FORM_GROUP_CLASSES, commentBodyClassName)}>
+          <h3 className="mt-0 mb-6">Apply Wikitags</h3>
           <form.Field name="tagRelevance">
             {() => (<FooterTagList
               post={getFooterTagListPostInfo(initialData)}
@@ -230,8 +171,8 @@ const PostFormSecondaryGroups = ({
           </form.Field>
       </div>}
 
-        {expandedFormGroup === 'Coauthors' && <div className={classNames(commentBodyClassName, classes.formGroup)}>
-          <h3 className={classes.formGroupTitle}>Co-Authors</h3>
+        {expandedFormGroup === 'Coauthors' && <div className={classNames(FORM_GROUP_CLASSES, commentBodyClassName)}>
+          <h3 className="mt-0 mb-6">Co-Authors</h3>
             <form.Field name="coauthorUserIds">
               {(field) => (
                 <CoauthorsListEditor
@@ -243,9 +184,12 @@ const PostFormSecondaryGroups = ({
             </form.Field>
         </div>}
 
-        {expandedFormGroup === 'Link Preview' && !hideSocialPreviewGroup && <div className={classNames(commentBodyClassName, classes.formGroup)}>
-          <h3 className={classes.formGroupTitle}>Link Preview</h3>
-          <div className={classes.fieldWrapper}>
+        {expandedFormGroup === 'Link Preview' && !hideSocialPreviewGroup && <div className={classNames(
+          FORM_GROUP_CLASSES,
+          commentBodyClassName,
+        )}>
+          <h3 className="mt-0 mb-6">Link Preview</h3>
+          <div className="my-4">
             <form.Field name="socialPreview">
               {(field) => (
                 <form.Subscribe selector={(state) => state.values}>
@@ -259,8 +203,11 @@ const PostFormSecondaryGroups = ({
               )}
             </form.Field>
           </div>
-          {canSeeHighlight && <div className={classes.highlightGroup}>
-            <h3 className={classes.formGroupTitle}>Custom Highlight</h3>
+          {canSeeHighlight && <div
+            // TODO: figure out how to reduce the weirdly-tall height of this element
+            className="px-1 pt-6 pb-1"
+          >
+            <h3 className="mt-0 mb-6">Custom Highlight</h3>
             <p><em>Admin Only. Changes the post hover text on LessWrong. (Doesn't appear in post previews yet)</em></p>
             <form.Field name="customHighlight">
               {(field) => (
@@ -283,9 +230,12 @@ const PostFormSecondaryGroups = ({
           </div>}
         </div>}
 
-        {expandedFormGroup === 'Admin' && userIsAdminOrMod(currentUser) && <div className={classNames(commentBodyClassName, classes.formGroup)}>
-          <h3 className={classes.formGroupTitle}>Admin</h3>
-          <div className={classes.fieldWrapper}>
+        {expandedFormGroup === 'Admin' && userIsAdminOrMod(currentUser) && <div className={classNames(
+          FORM_GROUP_CLASSES,
+          commentBodyClassName,
+        )}>
+          <h3 className="mt-0 mb-6">Admin</h3>
+          <div className="my-4">
             <form.Field name="sticky">
               {(field) => (
                 <FormComponentCheckbox
@@ -296,7 +246,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="metaSticky">
               {(field) => (
                 <FormComponentCheckbox
@@ -307,7 +257,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {(userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'alignmentForumAdmins')) && <div className={classes.fieldWrapper}>
+          {(userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'alignmentForumAdmins')) && <div className="my-4">
             <form.Field name="afSticky">
               {(field) => (
                 <FormComponentCheckbox
@@ -318,7 +268,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="stickyPriority">
               {(field) => (
                 <FormComponentSelect
@@ -333,7 +283,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="unlisted">
               {(field) => (
                 <FormComponentCheckbox
@@ -344,7 +294,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="legacy">
               {(field) => (
                 <FormComponentCheckbox
@@ -355,7 +305,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="disableRecommendation">
               {(field) => (
                 <FormComponentCheckbox
@@ -366,7 +316,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="forceAllowType3Audio">
               {(field) => (
                 <FormComponentCheckbox
@@ -377,7 +327,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="defaultRecommendation">
               {(field) => (
                 <FormComponentCheckbox
@@ -388,7 +338,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="slug">
               {(field) => (
                 <MuiTextField
@@ -399,7 +349,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="postedAt">
               {(field) => (
                 <FormComponentDatePicker
@@ -410,7 +360,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="status">
               {(field) => (
                 <FormComponentSelect
@@ -422,7 +372,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="userId">
               {(field) => (
                 <LWTooltip title="The user id of the author" placement="left-start" inlineBlock={false}>
@@ -435,7 +385,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="authorIsUnreviewed">
               {(field) => (
                 <FormComponentCheckbox
@@ -446,7 +396,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="readTimeMinutesOverride">
               {(field) => (
                 <LWTooltip title="By default, this is calculated from the word count. Enter a value to override." placement="left-start" inlineBlock={false}>
@@ -459,7 +409,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="canonicalSource">
               {(field) => (
                 <MuiTextField
@@ -470,7 +420,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="manifoldReviewMarketId">
               {(field) => (
                 <MuiTextField
@@ -481,7 +431,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="noIndex">
               {(field) => (
                 <FormComponentCheckbox
@@ -492,7 +442,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="onlyVisibleToLoggedIn">
               {(field) => (
                 <FormComponentCheckbox
@@ -503,7 +453,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="onlyVisibleToEstablishedAccounts">
               {(field) => (
                 <FormComponentCheckbox
@@ -514,7 +464,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="hideFromRecentDiscussions">
               {(field) => (
                 <FormComponentCheckbox
@@ -525,7 +475,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="votingSystem">
               {(field) => (
                 <FormComponentSelect
@@ -537,7 +487,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="feedId">
               {(field) => (
                 <MuiTextField
@@ -548,7 +498,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="feedLink">
               {(field) => (
                 <MuiTextField
@@ -559,7 +509,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="curatedDate">
               {(field) => (
                 <FormComponentDatePicker
@@ -570,7 +520,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="metaDate">
               {(field) => (
                 <FormComponentDatePicker
@@ -581,7 +531,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="reviewForCuratedUserId">
               {(field) => (
                 <MuiTextField
@@ -592,7 +542,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="commentSortOrder">
               {(field) => (
                 <MuiTextField
@@ -603,7 +553,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="hideAuthor">
               {(field) => (
                 <FormComponentCheckbox
@@ -615,9 +565,9 @@ const PostFormSecondaryGroups = ({
           </div>}
         </div>}
 
-        {expandedFormGroup === 'Options' && <div className={classNames(commentBodyClassName, classes.formGroup)}>
-          <h3 className={classes.formGroupTitle}>Options</h3>
-            {!hideCrosspostControl && form.state.values.userId && userCanEditCrosspostSettings(currentUser, { userId: form.state.values.userId }, forumType) && <div className={classes.fieldWrapper}>
+        {expandedFormGroup === 'Options' && <div className={classNames(FORM_GROUP_CLASSES, commentBodyClassName)}>
+          <h3 className="mt-0 mb-6">Options</h3>
+            {!hideCrosspostControl && form.state.values.userId && userCanEditCrosspostSettings(currentUser, { userId: form.state.values.userId }, forumType) && <div className="my-4">
               <form.Field name="fmCrosspost">
                 {(field) => (
                   <LWTooltip title={crosspostControlTooltip}>
@@ -629,7 +579,7 @@ const PostFormSecondaryGroups = ({
               </form.Field>
             </div>}
 
-            {(userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'alignmentForum')) && <div className={classes.fieldWrapper}>
+            {(userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'alignmentForum')) && <div className="my-4">
               <form.Field name="af">
                 {(field) => (
                   <FormComponentCheckbox
@@ -640,7 +590,7 @@ const PostFormSecondaryGroups = ({
               </form.Field>
             </div>}
 
-            <div className={classes.fieldWrapper}>
+            <div className="my-4">
               <form.Field name="disableSidenotes">
                 {(field) => (
                   <FormComponentCheckbox
@@ -652,9 +602,12 @@ const PostFormSecondaryGroups = ({
             </div>
         </div>}
 
-        {expandedFormGroup === 'Audio' && (userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'podcasters')) && <div className={classNames(commentBodyClassName, classes.formGroup)}>
-            <h3 className={classes.formGroupTitle}>Audio</h3>
-            <div className={classes.fieldWrapper}>
+        {expandedFormGroup === 'Audio' && (userIsAdmin(currentUser) || userIsMemberOf(currentUser, 'podcasters')) && <div className={classNames(
+          FORM_GROUP_CLASSES,
+          commentBodyClassName,
+        )}>
+            <h3 className="mt-0 mb-6">Audio</h3>
+            <div className="my-4">
               <form.Field name="podcastEpisodeId">
                 {(field) => (
                   <PodcastEpisodeInput
@@ -667,9 +620,9 @@ const PostFormSecondaryGroups = ({
           </div>
         }
 
-        {expandedFormGroup === 'Moderation' && <div className={classNames(commentBodyClassName, classes.formGroup)}>
-          <h3 className={classes.formGroupTitle}>Moderation</h3>
-          <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+        {expandedFormGroup === 'Moderation' && <div className={classNames(FORM_GROUP_CLASSES, commentBodyClassName)}>
+          <h3 className="mt-0 mb-6">Moderation</h3>
+          <div className="form-component-EditorFormComponent my-4">
             <form.Field name="moderationGuidelines">
               {(field) => (
                 <EditorFormComponent
@@ -690,7 +643,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>
 
-          {!isDialogue && <div className={classes.fieldWrapper}>
+          {!isDialogue && <div className="my-4">
             <form.Field name="moderationStyle">
               {(field) => (
                 <FormComponentSelect
@@ -702,7 +655,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {!isDialogue && <div className={classes.fieldWrapper}>
+          {!isDialogue && <div className="my-4">
             <form.Field name="ignoreRateLimits">
               {(field) => (
                 <LWTooltip title="Allow rate-limited users to comment freely on this post" placement="left-start" inlineBlock={false}>
@@ -715,7 +668,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="hideFrontpageComments">
               {(field) => (
                 <FormComponentCheckbox
@@ -726,7 +679,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {userCanCommentLock(currentUser, { ...form.state.values, userId: form.state.values.userId ?? null }) && <div className={classes.fieldWrapper}>
+          {userCanCommentLock(currentUser, { ...form.state.values, userId: form.state.values.userId ?? null }) && <div className="my-4">
             <form.Field name="commentsLocked">
               {(field) => (
                 <FormComponentCheckbox
@@ -737,7 +690,7 @@ const PostFormSecondaryGroups = ({
             </form.Field>
           </div>}
 
-          {userCanCommentLock(currentUser, { ...form.state.values, userId: form.state.values.userId ?? null }) && <div className={classes.fieldWrapper}>
+          {userCanCommentLock(currentUser, { ...form.state.values, userId: form.state.values.userId ?? null }) && <div className="my-4">
             <form.Field name="commentsLockedToAccountsCreatedAfter">
               {(field) => (
                 <FormComponentDatePicker

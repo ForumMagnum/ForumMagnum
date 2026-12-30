@@ -1,16 +1,5 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
-
-const styles = defineStyles("SimpleDivider", (theme: ThemeType) => ({
-  root: {
-    height: 1,
-    margin: 0,
-    border: 'none',
-    flexShrink: 0,
-    backgroundColor: theme.palette.greyAlpha(0.12),
-  },
-}))
 
 /**
  * Derived from the material-UI 'divider' component. This creates a simple
@@ -20,8 +9,7 @@ const styles = defineStyles("SimpleDivider", (theme: ThemeType) => ({
 export const SimpleDivider = ({className}: {
   className?: string
 }) => {
-  const classes = useStyles(styles);
-  return <hr className={classNames(classes.root, className)} />;
+  return <hr className={classNames("m-0 h-px shrink-0 border-none bg-grey-alpha/12", className)} />;
 }
 
 export default SimpleDivider;

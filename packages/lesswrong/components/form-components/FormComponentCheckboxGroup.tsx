@@ -1,84 +1,13 @@
 import React, { useCallback, useMemo } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import without from 'lodash/without';
 import type { FieldValueBinding } from '@/components/tanstack-form-components/BaseAppForm';
-
-const styles = defineStyles("FormComponentCheckboxGroup", (theme: ThemeType) => ({
-  root: {
-    padding: '8px 0',
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[800],
-    lineHeight: 1.4,
-    marginBottom: 8,
-  },
-  options: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  option: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    padding: '5px 10px',
-    borderRadius: 6,
-    border: `1px solid ${theme.palette.greyAlpha(0.12)}`,
-    cursor: 'pointer',
-    transition: 'border-color 0.15s ease, background 0.15s ease',
-    userSelect: 'none',
-    '&:hover': {
-      borderColor: theme.palette.greyAlpha(0.25),
-      background: theme.palette.greyAlpha(0.03),
-    },
-  },
-  optionChecked: {
-    borderColor: theme.palette.primary.main,
-    background: `${theme.palette.primary.main}0a`,
-    '&:hover': {
-      borderColor: theme.palette.primary.main,
-      background: `${theme.palette.primary.main}12`,
-    },
-  },
-  checkbox: {
-    position: 'relative',
-    width: 16,
-    height: 16,
-    borderRadius: 3,
-    border: `1.5px solid ${theme.palette.greyAlpha(0.25)}`,
-    flexShrink: 0,
-    transition: 'border-color 0.15s ease, background 0.15s ease',
-  },
-  checkboxChecked: {
-    background: theme.palette.primary.main,
-    borderColor: theme.palette.primary.main,
-    '&::after': {
-      content: '""',
-      position: 'absolute',
-      left: 4,
-      top: 1,
-      width: 5,
-      height: 9,
-      border: `solid ${theme.palette.text.alwaysWhite}`,
-      borderWidth: '0 2px 2px 0',
-      transform: 'rotate(45deg)',
-    },
-  },
-  optionLabel: {
-    fontSize: 13,
-    color: theme.palette.grey[700],
-  },
-}))
 
 export const FormComponentCheckboxGroup = ({ field, label, options }: {
   field: FieldValueBinding<string[] | null | undefined, string[]>
   label: string
   options: Array<{value: string, label: string}>
 }) => {
-  const classes = useStyles(styles);
   const value = useMemo(() => field.state.value ?? [], [field.state.value]);
 
   const toggleOption = useCallback((optionValue: string) => {
@@ -89,19 +18,25 @@ export const FormComponentCheckboxGroup = ({ field, label, options }: {
   }, [value, field]);
 
   return (
-    <div className={classes.root}>
-      <div className={classes.label}>{label}</div>
-      <div className={classes.options}>
+    <div className="px-0 py-2">
+      <div className="mb-2 text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
+      <div className="flex flex-wrap gap-1.5">
         {options.map(option => {
           const checked = value.includes(option.value);
           return (
             <div
               key={option.value}
-              className={classNames(classes.option, checked && classes.optionChecked)}
+              className={classNames(
+                "flex cursor-pointer items-center gap-1.5 rounded-[6px] border px-2.5 py-[5px] transition-[border-color,background-color] duration-150 select-none",
+                checked ? "border-primary-main bg-primary-main/4 hover:bg-primary-main/7" : "border-grey-alpha/12 hover:border-grey-alpha/25 hover:bg-grey-alpha/3",
+              )}
               onClick={() => toggleOption(option.value)}
             >
-              <div className={classNames(classes.checkbox, checked && classes.checkboxChecked)} />
-              <span className={classes.optionLabel}>{option.label}</span>
+              <div className={classNames(
+                "relative size-4 shrink-0 rounded-sm border-[1.5px] transition-[border-color,background-color] duration-150",
+                checked ? "border-primary-main bg-primary-main after:absolute after:top-px after:left-1 after:h-[9px] after:w-[5px] after:rotate-45 after:border-t-0 after:border-r-2 after:border-b-2 after:border-l-0 after:border-always-white" : "border-grey-alpha/25",
+              )} />
+              <span className="text-[13px] text-grey-700">{option.label}</span>
             </div>
           );
         })}

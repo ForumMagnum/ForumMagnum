@@ -3,9 +3,8 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
 import { htmlToTextDefault } from '@/lib/htmlToText';
-import LLMScoreBadge, { type LLMScoreBadgeStyles } from './LLMScoreBadge';
+import LLMScoreBadge from './LLMScoreBadge';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
-import { getClassName } from '@/lib/jssStyles';
 
 const styles = defineStyles('ModerationPostItem', (theme: ThemeType) => ({
   root: {
@@ -23,75 +22,17 @@ const styles = defineStyles('ModerationPostItem', (theme: ThemeType) => ({
     '@container classifiedQueue (width > 0px)': {
       padding: '8px 12px',
       '&$focused': { paddingLeft: 9 },
-      '& $displayName': { width: '19cqw', minWidth: 0, maxWidth: 90, marginRight: 6 },
-      '& $karma': { minWidth: 24, marginRight: 6 },
-      '& $postedAt': { width: 28, marginRight: 6, whiteSpace: 'nowrap' },
-      '& $contentInfo': { marginRight: 6 },
-      [`& .${getClassName<LLMScoreBadgeStyles>("LLMScoreBadge", "badge")}`]: { fontVariantNumeric: 'tabular-nums' },
+      '& .ModerationPostItem-displayName': { width: '19cqw', minWidth: 0, maxWidth: 90, marginRight: 6 },
+      '& .ModerationPostItem-karma': { minWidth: 24, marginRight: 6 },
+      '& .ModerationPostItem-postedAt': { width: 28, marginRight: 6, whiteSpace: 'nowrap' },
+      '& .ModerationPostItem-contentInfo': { marginRight: 6 },
+      '& .LLMScoreBadge-badge': { fontVariantNumeric: 'tabular-nums' },
     },
   },
   focused: {
     borderLeft: `3px solid ${theme.palette.primary.main}`,
     paddingLeft: 17, // 20 - 3 to account for border
     backgroundColor: theme.palette.grey[100],
-  },
-  displayName: {
-    fontSize: 15,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    marginRight: 12,
-    width: 120,
-    minWidth: 100,
-    maxWidth: 120,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    flexShrink: 0,
-  },
-  karma: {
-    fontSize: 13,
-    marginRight: 8,
-    minWidth: 28,
-    textAlign: 'right',
-    flexShrink: 0,
-  },
-  karmaPositive: {
-    color: theme.palette.primary.main,
-  },
-  karmaNegative: {
-    color: theme.palette.error.main,
-  },
-  karmaLow: {
-    color: theme.palette.grey[600],
-  },
-  postedAt: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginRight: 12,
-    width: 24,
-    flexShrink: 0,
-  },
-  contentInfo: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    marginRight: 12,
-  },
-  postTitle: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    marginBottom: 4,
-  },
-  postContents: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
   },
 }));
 
@@ -107,7 +48,7 @@ const ModerationPostItem = ({
   const classes = useStyles(styles);
 
   const karma = post.baseScore;
-  const karmaClass = karma < 0 ? classes.karmaNegative : karma < 10 ? classes.karmaLow : classes.karmaPositive;
+  const karmaClass = karma < 0 ? "text-error-main" : karma < 10 ? "text-grey-600" : "text-primary-main";
 
   const contentPreview = htmlToTextDefault(post.contents?.html ?? '');
 
@@ -118,21 +59,21 @@ const ModerationPostItem = ({
       })}
       onClick={onFocus}
     >
-      <div className={classes.displayName}>
+      <div className="ModerationPostItem-displayName mr-3 w-[120px] max-w-[120px] min-w-[100px] shrink-0 truncate text-[15px] font-medium text-grey-900">
         {post.user?.displayName ?? 'Unknown'}
       </div>
-      <div className={classNames(classes.karma, karmaClass)}>
+      <div className={classNames("ModerationPostItem-karma mr-2 min-w-7 shrink-0 text-right text-[13px]", karmaClass)}>
         {karma}
       </div>
-      <div className={classes.postedAt}>
+      <div className="ModerationPostItem-postedAt mr-3 w-6 shrink-0 text-[13px] text-grey-600">
         <FormatDate date={post.postedAt} />
       </div>
-      <div className={classes.contentInfo}>
-        <div className={classes.postTitle}>
+      <div className="ModerationPostItem-contentInfo mr-3 min-w-0 flex-1 overflow-hidden">
+        <div className="mb-1 truncate text-[14px] font-medium text-grey-900">
           {post.draft ? `[Draft] ${post.title}` : post.title}
         </div>
         {contentPreview && (
-          <div className={classes.postContents}>
+          <div className="truncate text-[13px] text-grey-600">
             {contentPreview}
           </div>
         )}

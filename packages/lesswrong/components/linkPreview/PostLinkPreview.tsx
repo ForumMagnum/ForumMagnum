@@ -11,14 +11,13 @@ import { isClient } from '../../lib/executionEnvironment';
 import classNames from 'classnames';
 import { ArbitalLogo } from '../icons/ArbitalLogo';
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import AnalyticsTracker from "../common/AnalyticsTracker";
 import PostsTooltip from "../posts/PostsPreviewTooltip/PostsTooltip";
 import SequencesTooltip from "../sequences/SequencesTooltip";
 import LWPopper from "../common/LWPopper";
 import ContentStyles from "../common/ContentStyles";
 import type { RouterLocation } from '@/lib/routeChecks/parseRoute';
-import { linkStyles } from './linkStyles';
+import { PREVIEW_LINK_CLASSES } from './linkStyles';
 import LWTooltip from '../common/LWTooltip';
 import ConversationPreview from '../messaging/ConversationPreview';
 import type { LinkPreviewComponent, RoutePreviewParams } from '@/lib/routeChecks/hoverPreviewRoutes';
@@ -328,10 +327,8 @@ const PostLinkPreviewWithPost = ({href, post, id, className, children}: {
   error: any,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
-
   if (!post) {
-    return <Link to={href} className={classNames(classes.link, className)}>
+    return <Link to={href} className={classNames(PREVIEW_LINK_CLASSES, className)}>
       {children}
     </Link>
   }
@@ -346,7 +343,7 @@ const PostLinkPreviewWithPost = ({href, post, id, className, children}: {
       clickable={true}
       As="span"
     >
-      <Link className={classNames(classes.link, visited && "visited", className)} to={href} id={id} smooth>
+      <Link className={classNames(PREVIEW_LINK_CLASSES, visited && "visited", className)} to={href} id={id} smooth>
         {children}
       </Link>
     </PostsTooltip>
@@ -362,10 +359,8 @@ const CommentLinkPreviewWithComment = ({href, comment, post, id, className, chil
   error: any,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
-
   if (!comment) {
-    return <Link to={href} className={classNames(classes.link, className)}>
+    return <Link to={href} className={classNames(PREVIEW_LINK_CLASSES, className)}>
       {children}
     </Link>
   }
@@ -377,7 +372,7 @@ const CommentLinkPreviewWithComment = ({href, comment, post, id, className, chil
       As="span"
       clickable={true}
     >
-      <Link className={classNames(classes.link, className)} to={href} id={id}>
+      <Link className={classNames(PREVIEW_LINK_CLASSES, className)} to={href} id={id}>
         {children}
       </Link>
     </PostsTooltip>
@@ -391,8 +386,6 @@ export const SequencePreview: LinkPreviewComponent<'/sequences/[_id]' | '/s/[_id
   noPrefetch?: boolean,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
-  
   const sequenceId = params._id;
 
   const { loading, data, error  } = useQuery(SequencePreviewQuery, {
@@ -413,7 +406,7 @@ export const SequencePreview: LinkPreviewComponent<'/sequences/[_id]' | '/s/[_id
       placement="bottom-start"
       allowOverflow
     >
-      <Link className={classNames(classes.link, className)} to={href} id={sequenceId}>
+      <Link className={classNames(PREVIEW_LINK_CLASSES, className)} to={href} id={sequenceId}>
         {children}
       </Link>
     </SequencesTooltip>
@@ -428,7 +421,6 @@ export const MessagePreview: LinkPreviewComponent<'/inbox' | '/inbox/[conversati
   className?: string,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
   const conversationId = 'conversationId' in params ? params.conversationId : targetLocation?.query?.conversation;
 
   if (conversationId) {
@@ -438,7 +430,7 @@ export const MessagePreview: LinkPreviewComponent<'/inbox' | '/inbox/[conversati
         <ConversationPreview conversationId={conversationId} />
       </Card>}
     >
-        <Link className={classNames(classes.link, className)} to={href}>
+        <Link className={classNames(PREVIEW_LINK_CLASSES, className)} to={href}>
           {children}
         </Link>
     </LWTooltip>
@@ -446,20 +438,6 @@ export const MessagePreview: LinkPreviewComponent<'/inbox' | '/inbox/[conversati
     return <DefaultPreview href={href} id={id} className={className}>{children}</DefaultPreview>
   }
 }
-
-const defaultPreviewStyles = defineStyles('DefaultPreview', (theme: ThemeType) => ({
-  hovercard: {
-    padding: 8,
-    paddingLeft: 12,
-    paddingRight: 12,
-    fontSize: "1.1rem",
-    color: theme.palette.grey[600],
-    maxWidth: 500,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap'
-  },
-}));
 
 export const DefaultPreview = ({href, onsite=false, id, rel, className, children}: {
   href: string,
@@ -469,8 +447,6 @@ export const DefaultPreview = ({href, onsite=false, id, rel, className, children
   className?: string,
   children: ReactNode,
 }) => {
-  const classes = useStyles(defaultPreviewStyles);
-
   const { eventHandlers, hover, anchorEl } = useHover({
     eventProps: {
       pageElementContext: "linkPreview",
@@ -483,7 +459,7 @@ export const DefaultPreview = ({href, onsite=false, id, rel, className, children
     <span {...eventHandlers}>
       <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start" clickable={false}>
         <Card>
-          <div className={classNames("type-body2 type-content-numerals", classes.hovercard)}>
+          <div className="max-w-[500px] truncate px-3 py-2 type-body2 text-[1.1rem] text-grey-600 type-content-numerals">
             {href}
           </div>
         </Card>
@@ -506,7 +482,6 @@ export const OWIDPreview = ({href, id, className, children}: {
   className?: string,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
   const { anchorEl, hover, eventHandlers } = useHover();
   const [match] = href.match(/^http(?:s?):\/\/ourworldindata\.org\/grapher\/.*/) || []
 
@@ -518,13 +493,13 @@ export const OWIDPreview = ({href, id, className, children}: {
 
   return <AnalyticsTracker eventType="link" eventProps={{to: href}}>
     <span {...eventHandlers}>
-      <a className={classNames(classes.link, className)} href={href} id={id}>
+      <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
         {children}
       </a>
       
       <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-        <div className={classes.owidBackground}>
-          <iframe className={classes.owidIframe} src={match} />
+        <div>
+          <iframe className="h-[375px] w-[600px] max-w-screen border-none" src={match} />
         </div>
       </LWPopper>
     </span>
@@ -537,8 +512,6 @@ export const MetaculusPreview = ({href, id, className, children}: {
   className?: string,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
-
   const { anchorEl, hover, eventHandlers } = useHover();
   const [match, www, questionNumber] = href.match(/^http(?:s?):\/\/(www\.)?metaculus\.com\/questions\/(\d+)/) || []
 
@@ -550,13 +523,13 @@ export const MetaculusPreview = ({href, id, className, children}: {
 
   return <AnalyticsTracker eventType="link" eventProps={{to: href}}>
     <span {...eventHandlers}>
-      <a className={classNames(classes.link, className)} href={href} id={id}>
+      <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
         {children}
       </a>
       
       <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-        <div className={classes.metaculusBackground}>
-          <iframe className={classes.metaculusIframe} src={`https://www.metaculus.com/questions/embed/${questionNumber}`} />
+        <div className="bg-panel-metaculus-background">
+          <iframe className="h-[360px] w-[550px] max-w-screen border-none" src={`https://www.metaculus.com/questions/embed/${questionNumber}`} />
         </div>
       </LWPopper>
     </span>
@@ -569,8 +542,6 @@ export const FatebookPreview = ({href, id, className, children}: {
   className?: string,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
-  
   const { anchorEl, hover, eventHandlers } = useHover();
 
   const isEmbed = /^https?:\/\/fatebook\.io\/embed\/q\/[\w-]+$/.test(href);
@@ -590,12 +561,12 @@ export const FatebookPreview = ({href, id, className, children}: {
   return (
     <AnalyticsTracker eventType="link" eventProps={{ to: href }}>
       <span {...eventHandlers}>
-        <a className={classNames(classes.link, className)} href={href} id={id}>
+        <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
           {children}
         </a>
 
         <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-          <iframe className={classes.fatebookIframe} src={url} />
+          <iframe className="h-[200px] w-[560px] max-w-screen rounded-sm border-none bg-panel-default shadow-ea-card" src={url} />
         </LWPopper>
       </span>
     </AnalyticsTracker>
@@ -609,18 +580,17 @@ export const ManifoldPreview = ({href, embedUrl, id, className, children}: {
   className?: string;
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
   const { anchorEl, hover, eventHandlers } = useHover();
 
   return (
     <AnalyticsTracker eventType="link" eventProps={{ to: href }}>
       <span {...eventHandlers}>
-        <a className={classNames(classes.link, className)} href={href} id={id}>
+        <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
           {children}
         </a>
 
         <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-          <iframe className={classes.manifoldIframe} src={embedUrl} />
+          <iframe className="h-[405px] w-[560px] max-w-screen border-none" src={embedUrl} />
         </LWPopper>
       </span>
     </AnalyticsTracker>
@@ -638,7 +608,6 @@ export const NeuronpediaPreview = ({href, id, className, children}: {
   className?: string;
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
   const { anchorEl, hover, eventHandlers } = useHover();
 
   let url: URL | null;
@@ -663,13 +632,19 @@ export const NeuronpediaPreview = ({href, id, className, children}: {
   return (
     <AnalyticsTracker eventType="link" eventProps={{ to: href }}>
       <span {...eventHandlers}>
-        <a className={classNames(classes.link, className)} href={href} id={id}>
+        <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
           {children}
         </a>
 
         <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
           <iframe
-            className={classNames(classes.neuronpediaIframe, isInteractive && classes.neuronpediaInteractiveIframe)}
+            className={classNames(
+              "rounded-[6px] border border-grey-300",
+              // Under 640px wide, so Neuronpedia shows its mobile layout.
+              isInteractive
+                ? "h-[640px] max-h-[calc(100vh_-_96px)] w-[480px] max-w-[calc(100vw_-_32px)] bg-panel-default"
+                : "h-[360px] w-full max-w-[639px]",
+            )}
             src={url.toString()}
           />
         </LWPopper>
@@ -684,7 +659,6 @@ export const MetaforecastPreview = ({href, id, className, children}: {
   className?: string;
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
   const { anchorEl, hover, eventHandlers } = useHover();
 
   // test if fits https://metaforecast.org/questions/embed/[...]
@@ -706,44 +680,17 @@ export const MetaforecastPreview = ({href, id, className, children}: {
   return (
     <AnalyticsTracker eventType="link" eventProps={{ to: href }}>
       <span {...eventHandlers}>
-        <a className={classNames(classes.link, className)} href={href} id={id}>
+        <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
           {children}
         </a>
 
         <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-          <iframe className={classes.metaforecastIframe} src={url} />
+          <iframe className="h-[405px] w-[560px] max-w-screen border-none" src={url} />
         </LWPopper>
       </span>
     </AnalyticsTracker>
   );
 };
-
-
-const arbitalStyles = defineStyles('ArbitalPreview', (theme: ThemeType) => ({
-  hovercard: {
-    padding: 8,
-    paddingLeft: 12,
-    paddingRight: 12,
-    maxWidth: 500,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    '& h2': {
-      marginTop: 4
-    },
-    "& a[href='https://arbital.com/edit/']": {
-      color: theme.palette.error.main
-    }
-  },
-  headerRow: {
-    display: 'flex',
-    justifyContent: 'space-between'
-  },
-  logo: {
-    height: 24,
-    fill: theme.palette.greyAlpha(0.4),
-    marginTop: -5
-  },
-}));
 
 export const ArbitalPreview = ({href, id, className, noPrefetch, children}: {
   href: string,
@@ -752,9 +699,6 @@ export const ArbitalPreview = ({href, id, className, noPrefetch, children}: {
   noPrefetch?: boolean,
   children: ReactNode,
 }) => {
-  const classes = useStyles(arbitalStyles);
-  const linkClasses = useStyles(linkStyles);
-
   const { anchorEl, hover, eventHandlers } = useHover();
   const [match, www, arbitalSlug] = href.match(/^http(?:s?):\/\/(www\.)?arbital\.com\/p\/([a-zA-Z0-9_]+)+/) || []
 
@@ -781,16 +725,16 @@ export const ArbitalPreview = ({href, id, className, noPrefetch, children}: {
 
   return <AnalyticsTracker eventType="link" eventProps={{to: href}}>
     <span {...eventHandlers}>
-      <a className={classNames(linkClasses.link, className)} href={href} id={id}>
+      <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
         {children}
       </a>
       
       <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
         <Card>
-          <ContentStyles contentType="comment" className={classes.hovercard}>
-            <div className={classes.headerRow}>
+          <ContentStyles contentType="comment" className="max-w-[500px] overflow-hidden px-3 py-2 text-ellipsis [&_a[href='https://arbital.com/edit/']]:text-error-main [&_h2]:mt-1">
+            <div className="flex justify-between">
               <a href={href}><h2>{rawData?.ArbitalPageData?.title}</h2></a>
-              <a href="https://arbital.com" title="This article is hosted on Arbital.com"><div className={classes.logo}><ArbitalLogo/></div></a>
+              <a href="https://arbital.com" title="This article is hosted on Arbital.com"><div className="-mt-[5px] h-6 fill-grey-alpha/40"><ArbitalLogo/></div></a>
             </div>
             <div dangerouslySetInnerHTML={{__html: rawData?.ArbitalPageData?.html ?? ""}} id={id} />
           </ContentStyles>
@@ -806,7 +750,6 @@ export const EstimakerPreview = ({href, id, className, children}: {
   className?: string,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
   const { anchorEl, hover, eventHandlers } = useHover();
 
   // test if fits https://estimaker.app/_/$user/$slug
@@ -823,11 +766,11 @@ export const EstimakerPreview = ({href, id, className, children}: {
   return (
     <AnalyticsTracker eventType="link" eventProps={{ to: href }}>
       <span {...eventHandlers}>
-        <a className={classNames(classes.link, className)} href={href} id={id}>
+        <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
           {children}
         </a>
         <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-          <iframe className={classes.estimakerIframe} src={href} />
+          <iframe className="h-[405px] w-[560px] max-w-screen border-none" src={href} />
         </LWPopper>
       </span>
     </AnalyticsTracker>
@@ -840,7 +783,6 @@ export const ViewpointsPreview = ({href, id, className, children}: {
   className?: string,
   children: ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
   const { anchorEl, hover, eventHandlers } = useHover();
 
   // test if fits https://viewpoints.xyz/embed/polls/$slug
@@ -862,11 +804,11 @@ export const ViewpointsPreview = ({href, id, className, children}: {
   return (
     <AnalyticsTracker eventType="link" eventProps={{ to: url }}>
       <span {...eventHandlers}>
-        <a className={classNames(classes.link, className)} href={href} id={id}>
+        <a className={classNames(PREVIEW_LINK_CLASSES, className)} href={href} id={id}>
           {children}
         </a>
         <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start">
-          <iframe className={classes.viewpointsIframe} src={url} />
+          <iframe className="h-[300px] w-[560px] max-w-screen border-none" src={url} />
         </LWPopper>
       </span>
     </AnalyticsTracker>

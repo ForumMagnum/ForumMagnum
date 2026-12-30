@@ -6,18 +6,9 @@ import { getHashLinkOnClick } from '../common/HashLink';
 import { useNavigate } from '../../lib/routeUtil';
 import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import type { TagForPreview } from './useTag';
 
-const styles = defineStyles("TagPreviewDescription", (theme: ThemeType) => ({
-  root: {
-    "& a.read-more-button": {
-      fontSize: ".85em",
-      color: theme.palette.grey[600]
-    },
-  }
-}));
+const ROOT_CLASSES = "[&_a.read-more-button]:text-[0.85em] [&_a.read-more-button]:text-grey-600";
 
 const CoreTagCustomDescriptions: Record<string, string> = {
   'Rationality': "The <strong>Rationality</strong> tag is for posts about how to think in ways that more reliably result in you having true beliefs and making decisions that result in attainment of your goals.",
@@ -52,7 +43,6 @@ const TagPreviewDescription = ({tag, hash, activeTab}: {
   activeTab?: number,
 }) => {
   const { isLW } = useForumType();
-  const classes = useStyles(styles);
   const navigate = useNavigate();
 
   if (!tag) {
@@ -99,7 +89,7 @@ const TagPreviewDescription = ({tag, hash, activeTab}: {
     >
       <ContentStyles contentType="comment">
         <ContentItemBody
-          className={classes.root}
+          className={ROOT_CLASSES}
           dangerouslySetInnerHTML={{__html: html}}
           description={`tag ${tag.name}`}
         />
@@ -108,7 +98,7 @@ const TagPreviewDescription = ({tag, hash, activeTab}: {
   }
 
   // TODO: This hacky code path that we never hit is Times New Roman
-  return <div className={classes.root}><b>{tag.name}</b></div>
+  return <div className={ROOT_CLASSES}><b>{tag.name}</b></div>
 }
 
 export default TagPreviewDescription;

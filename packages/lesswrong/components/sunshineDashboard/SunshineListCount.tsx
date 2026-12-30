@@ -1,27 +1,18 @@
 import React from 'react';
+import classNames from 'classnames';
 import MetaInfo from "../common/MetaInfo";
-import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('SunshineListCount', () => ({
-  overflow: {
-    color: safeForDarkMode("#ff0000"),
-  }
-}))
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const SunshineListCount = ({count}: {
   count: number|undefined,
 }) => {
-  const classes = useStyles(styles);
-
   if (count && count > 10) {
-    return <MetaInfo className={count > 20 ? classes.overflow : undefined}>({count})</MetaInfo>
+    return <MetaInfo className={classNames(count > 20 && safeForDarkMode("text-[#f00]!"))}>({count})</MetaInfo>
   } else {
     return null
   }
 }
 
 export default SunshineListCount;
-
 
 

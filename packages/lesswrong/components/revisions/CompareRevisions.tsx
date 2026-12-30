@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from '@/lib/crud/useQuery';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { Menu } from '@/components/widgets/Menu';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions.ts';
 import { useCurrentUser } from '../common/withUser';
@@ -22,34 +21,6 @@ const RevisionEditUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles("CompareRevisions", (theme: ThemeType) => ({
-  differences: {
-    "& ins": {
-      background: theme.palette.background.diffInserted,
-      textDecoration: "none",
-    },
-    "& del": {
-      background: theme.palette.background.diffDeleted,
-      textDecoration: "none",
-    },
-  },
-  expand: {
-    cursor: "pointer",
-    color: theme.palette.primary.main,
-    marginTop: 12
-  },
-  menuButton: {
-    position: "absolute",
-    top: 12,
-    right: 12,
-    cursor: "pointer"
-  },
-  menuIcon: {
-    "--icon-size": "15.6px",
-    color: theme.palette.greyAlpha(0.5),
-  },
-}));
-
 const CompareRevisions = ({
   collectionName,
   fieldName,
@@ -67,7 +38,6 @@ const CompareRevisions = ({
   revisionAfter: RevisionHistoryEntry,
   trim?: boolean
 }) => {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
   const currentUser = useCurrentUser();
   // Use the RevisionsDiff resolver to get a comparison between revisions (see
@@ -100,14 +70,14 @@ const CompareRevisions = ({
   const wordCount = diffResultHtml.split(" ").length
 
   return (
-    <div className={classes.differences}>
+    <div className="[&_del]:bg-diff-deleted [&_del]:no-underline [&_ins]:bg-diff-inserted [&_ins]:no-underline">
       <ContentItemTruncated
         maxLengthWords={600}
         rawWordCount={wordCount}
         graceWords={20}
         expanded={expanded}
         getTruncatedSuffix={({wordsLeft}: {wordsLeft: number|null}) =>
-          <div className={classes.expand} onClick={() => setExpanded(true)}>
+          <div className="mt-3 cursor-pointer text-primary-main" onClick={() => setExpanded(true)}>
             {wordsLeft && <>Read More ({wordsLeft} more words)</>}
             {!wordsLeft && <>Read More</>}
           </div>
@@ -123,19 +93,18 @@ const CompareRevisions = ({
 const CompareRevisionsMenu = ({revision}: {
   revision: RevisionHistoryEntry
 }) => {
-  const classes = useStyles(styles);
   const [anchorEl, setAnchorEl] = useState<any>(null);
   const [everOpened, setEverOpened] = useState(false);
   
   return <>
     <span
-      className={classes.menuButton}
+      className="absolute top-3 right-3 cursor-pointer"
       onClick={ev => {
         setAnchorEl(ev.currentTarget);
         setEverOpened(true)
       }}
     >
-      <ForumIcon className={classes.menuIcon} icon="EllipsisVertical"/>
+      <ForumIcon className="text-grey-alpha/50 [--icon-size:15.6px]" icon="EllipsisVertical"/>
     </span>
     <Menu
       onClick={() => {

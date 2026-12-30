@@ -3,8 +3,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { $getNodeByKey } from 'lexical';
 import { $isLLMContentBlockNode, } from './LLMContentBlockNode';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useStopLexicalEventPropagation } from '../useStopLexicalEventPropagation';
 import { isEditorInSuggestionMode } from './LLMContentBlockPlugin';
 import { useQuery } from '@/lib/crud/useQuery';
@@ -15,14 +13,6 @@ const LlmModelOptionsQuery = gql(`
     LlmModelOptions
   }
 `);
-
-const headerStyles = defineStyles('LLMContentBlockHeader', () => ({
-  measureSpan: {
-    position: 'absolute',
-    visibility: 'hidden',
-    whiteSpace: 'pre',
-  },
-}));
 
 const PLACEHOLDER = 'Unknown Model';
 
@@ -43,7 +33,6 @@ export default function LLMContentBlockHeaderComponent({ modelName, containerNod
   containerNodeKey: string;
 }) {
   const [editor] = useLexicalComposerContext();
-  const classes = useStyles(headerStyles);
   const inputRef = useRef<HTMLInputElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const isSuggestionMode = isEditorInSuggestionMode(editor);
@@ -91,7 +80,7 @@ export default function LLMContentBlockHeaderComponent({ modelName, containerNod
     <>
       <span
         ref={measureRef}
-        className={classNames('llm-content-block-model-input', classes.measureSpan)}
+        className="llm-content-block-model-input invisible absolute whitespace-pre"
       >
         {localValue || PLACEHOLDER}
       </span>

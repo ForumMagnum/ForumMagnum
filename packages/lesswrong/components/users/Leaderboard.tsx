@@ -12,7 +12,6 @@ import UsersName from "@/components/users/UsersName";
 import UsersNameDisplay from "@/components/users/UsersNameDisplay";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQueryWithLoadMore } from "../hooks/useQueryWithLoadMore";
-import { breakpoints } from "@/lib/breakpoints";
 
 const TopKarmaUsersQuery = gql(`
   query TopKarmaUsers($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -26,64 +25,6 @@ const TopKarmaUsersQuery = gql(`
 `);
 
 const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
-  pageContainer: {
-    maxWidth: 1200,
-    margin: "0 auto",
-    padding: `${theme.spacing.mainLayoutPaddingTop}px 8px`,
-    display: "flex",
-    flexDirection: "column",
-    [breakpoints.down("xs")]: {
-      padding: 16,
-    },
-    "& a": {
-      color: theme.palette.primary.main,
-    }
-  },
-  // Combined typography styles for headers
-  header: {
-    textAlign: "left",
-  },
-  subTitle: {
-    color: theme.palette.grey[600],
-    marginBottom: 16,
-    marginTop: -16,
-  },
-  headerRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 24,
-    marginBottom: 16,
-  },
-  toggleGroup: {
-    display: "flex",
-    marginRight: 16,
-  },
-  toggleButton: {
-    padding: "8px 16px",
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    "&:hover": {
-      backgroundColor: theme.palette.grey[100],
-    },
-  },
-  activeToggle: {
-    fontWeight: "bold",
-  },
-  columnsContainer: {
-    display: "flex",
-    gap: '4px',
-    justifyContent: "space-between",
-    [breakpoints.down("md")]: {
-      flexDirection: "column",
-    },
-  },
-  column: {
-    flex: 1,
-  },
   // Simplified table styles
   table: {
     width: "100%",
@@ -114,6 +55,8 @@ const styles = defineStyles("Leaderboard", (theme: ThemeType) => ({
     },
   },
 }));
+
+const HEADER_ROW_CLASSES = "mt-6 mb-4 flex items-center justify-between";
 
 type NetKarmaChangesResult = {
   NetKarmaChangesForAuthorsOverPeriod: { userId: string; netKarma: number }[];
@@ -156,7 +99,6 @@ type KarmaEntry = {
 };
 
 const Leaderboard = () => {
-  const classes = useStyles(styles);
   const [timeframe, setTimeframe] = useState<"allTime" | "30days">("allTime");
 
   // Query #1: Top Karma Users
@@ -218,26 +160,27 @@ const Leaderboard = () => {
 
   return (
     <ErrorBoundary>
-      <div className={classes.pageContainer}>
-        <h1 className={classes.header}>Leaderboard</h1>
-        <p className={classNames("type-body1", classes.subTitle)}>
+      <div className="mx-auto my-0 flex max-w-[1200px] flex-col px-2 py-[50px] max-sm:p-4 [&_a]:text-primary-main">
+        <h1 className="text-left">Leaderboard</h1>
+        <p className="-mt-4 mb-4 type-body1 text-grey-600">
           Here are our top users and donors to <a href="https://lightconeinfrastructure.com">Lightcone Infrastructure</a>, the organization maintaining LessWrong. Contribute to the site, or <a href="https://lightconeinfrastructure.com/donate">donate</a> to show up here! 
         </p>
 
-        <div className={classes.columnsContainer}>
+        <div className="flex justify-between gap-1 max-lg:flex-col">
           {/* Karma Leaderboard Column */}
-          <div className={classes.column}>
-            <div className={classes.headerRow}>
-              <h2 className={classes.header}>
+          <div className="flex-1">
+            <div className={HEADER_ROW_CLASSES}>
+              <h2 className="text-left">
                 {timeframe === "allTime" ? "Top Karma Users (All Time)" : "Top Karma Gains (30 Days)"}
               </h2>
-              <div className={classes.toggleGroup}>
+              <div className="mr-4 flex">
                 {["allTime", "30days"].map((period) => (
                   <div
                     key={period}
-                    className={classNames(classes.toggleButton, {
-                      [classes.activeToggle]: timeframe === period,
-                    })}
+                    className={classNames(
+                      "flex cursor-pointer items-center rounded-[4px] border border-grey-300 px-4 py-2 hover:bg-grey-100",
+                      timeframe === period && "font-bold",
+                    )}
                     onClick={() => setTimeframe(period as "allTime" | "30days")}
                   >
                     {period === "allTime" ? "All Time" : "30 Days"}
@@ -275,9 +218,9 @@ const Leaderboard = () => {
           </div>
 
           {/* Donor Leaderboard Column */}
-          <div className={classes.column}>
-            <div className={classes.headerRow}>
-              <h2 className={classes.header}>Donor Leaderboard</h2>
+          <div className="flex-1">
+            <div className={HEADER_ROW_CLASSES}>
+              <h2 className="text-left">Donor Leaderboard</h2>
             </div>
             {donorLoading ? (
               <Loading />

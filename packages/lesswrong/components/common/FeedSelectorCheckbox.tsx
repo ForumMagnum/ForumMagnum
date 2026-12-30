@@ -1,35 +1,10 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useCurrentUser } from './withUser';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { ULTRA_FEED_ENABLED_COOKIE, ULTRA_FEED_PAGE_VISITED_COOKIE } from '../../lib/cookies/cookies';
 import { ultraFeedEnabledSetting } from '../../lib/instanceSettings';
-import SectionFooterCheckbox, { type SectionFooterCheckboxStyles } from "../form-components/SectionFooterCheckbox";
-import { getClassName } from '@/lib/jssStyles';
-
-const styles = defineStyles("FeedSelectorCheckbox", (theme: ThemeType) => ({
-  container: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    marginLeft: 8,
-    marginRight: 16,
-  },
-  checkboxWrapper: {
-    marginLeft: 'auto',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    // Override the SectionFooterCheckbox's mobile flex behavior to maintain inline layout
-    [`& .${getClassName<SectionFooterCheckboxStyles>("SectionFooterCheckbox", "root")}`]: {
-      flex: 'none',
-    }
-  },
-  checkboxLabel: {
-    whiteSpace: 'nowrap',
-  },
-}));
+import SectionFooterCheckbox from "../form-components/SectionFooterCheckbox";
 
 interface FeedSelectorCheckboxProps {
   currentFeedType: 'new' | 'classic';
@@ -37,7 +12,6 @@ interface FeedSelectorCheckboxProps {
 
 const FeedSelectorCheckbox = ({ currentFeedType }: FeedSelectorCheckboxProps) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [cookies, setCookie] = useCookiesWithConsent([ULTRA_FEED_ENABLED_COOKIE, ULTRA_FEED_PAGE_VISITED_COOKIE]);
   
@@ -53,13 +27,16 @@ const FeedSelectorCheckbox = ({ currentFeedType }: FeedSelectorCheckboxProps) =>
   };
 
   return (
-    <div className={classes.container}>
-      <div className={classes.checkboxWrapper}>
+    <div className="mr-4 ml-2 flex items-center gap-1">
+      <div
+        // Override the SectionFooterCheckbox's mobile flex behavior to maintain inline layout
+        className="ml-auto flex flex-col items-center [&_.SectionFooterCheckbox-root]:flex-none"
+      >
         <SectionFooterCheckbox 
           value={checkboxChecked} 
           onClick={handleToggle} 
           label="Use New Feed"
-          labelClassName={classes.checkboxLabel}
+          labelClassName="whitespace-nowrap"
         />
       </div>
     </div>

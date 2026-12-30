@@ -7,7 +7,7 @@ import classNames from "classnames";
 import qs from "qs";
 import isEmpty from "lodash/isEmpty";
 import range from "lodash/range";
-import AnalyticsGraph, { GRAPH_LEFT_MARGIN } from "./AnalyticsGraph";
+import AnalyticsGraph from "./AnalyticsGraph";
 import { capitalize } from "../../lib/vulcan-lib/utils";
 import { useLocation, useNavigate } from "../../lib/routeUtil";
 import SingleColumnSection from "../common/SingleColumnSection";
@@ -19,9 +19,6 @@ import AnalyticsPostItem from "./AnalyticsPostItem";
 import AnalyticsPostItemSkeleton from "./AnalyticsPostItemSkeleton";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const UsersMinimumInfoMultiQuery = gql(`
   query multiUserAuthorAnalyticsPageQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -34,147 +31,19 @@ const UsersMinimumInfoMultiQuery = gql(`
   }
 `);
 
-export const mdTitleWidth = 60;
-export const smTitleWidth = 50;
-export const xsTitleWidth = 45;
-const valueWidth = (titleWidth: number) => (100 - titleWidth) / 4;
-export const gridColumns = (titleWidth: number) =>
-  `${titleWidth}% ${valueWidth(titleWidth)}% ${valueWidth(titleWidth)}% ${valueWidth(titleWidth)}% ${valueWidth(
-    titleWidth
-  )}%`;
+const ROOT_CLASSES = classNames(
+  "w-[800px]! max-w-full! font-sans",
+  // Add the top padding back in for mobile
+  "max-md:pt-[50px]",
+);
 
-const styles = defineStyles("AuthorAnalyticsPage", (theme: ThemeType) => ({
-  root: {
-    width: 800,
-    maxWidth: "100%",
-    fontFamily: "var(--lw-font-sans)",
-    [breakpoints.down("sm")]: {
-      // Add the top padding back in for mobile
-      paddingTop: theme.spacing.mainLayoutPaddingTop,
-    }
-  },
-  section: {
-    background: theme.palette.grey[0],
-    padding: 24,
-    marginBottom: 24,
-    fontFamily: "var(--lw-font-sans)",
-    [breakpoints.down("xs")]: {
-      padding: "16px 8px",
-    },
-  },
-  postsSection: {
-    [breakpoints.down("xs")]: {
-      marginRight: GRAPH_LEFT_MARGIN,
-    },
-  },
-  pageHeader: {
-    margin: "24px 36px",
-    [breakpoints.down("xs")]: {
-      marginLeft: GRAPH_LEFT_MARGIN,
-    },
-  },
-  pageHeaderText: {
-    fontSize: 32,
-    fontWeight: "700",
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.grey[1000],
-  },
-  postsListHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    flexDirection: "row",
-  },
-  fetchingLatest: {
-    fontSize: 14,
-    color: theme.palette.grey[600],
-    fontWeight: 500,
-    // stick to bottom
-    alignSelf: "flex-end",
-    marginBottom: 4,
-  },
-  allYourPosts: {
-    fontSize: 18,
-    fontWeight: 600,
-    color: theme.palette.grey[1000],
-    marginLeft: GRAPH_LEFT_MARGIN,
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: gridColumns(mdTitleWidth),
-    alignItems: "center",
-    [breakpoints.down("sm")]: {
-      gridTemplateColumns: gridColumns(smTitleWidth),
-    },
-    [breakpoints.down("xs")]: {
-      gridTemplateColumns: gridColumns(xsTitleWidth),
-    },
-  },
-  gridHeader: {
-    color: theme.palette.grey[600],
-    fontSize: 13,
-    padding: "12px 4px 12px 0",
-    fontWeight: 500,
-    marginLeft: GRAPH_LEFT_MARGIN,
-    [breakpoints.down("xs")]: {
-      fontSize: 11,
-    },
-  },
-  postItem: {
-    marginLeft: GRAPH_LEFT_MARGIN,
-  },
-  dateHeader: {
-    justifyContent: "flex-start",
-    display: "flex",
-  },
-  dateHeaderLabel: {
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-  },
-  valueHeader: {
-    justifyContent: "center",
-    display: "flex",
-  },
-  valueHeaderLabel: {
-    cursor: "pointer",
-    marginLeft: GRAPH_LEFT_MARGIN,
-    display: "flex",
-    alignItems: "center",
-    [breakpoints.down("xs")]: {
-      marginLeft: 0,
-    },
-  },
-  loadMore: {
-    marginTop: 10,
-    marginLeft: 28,
-  },
-  sortArrow: {
-    color: theme.palette.grey[600],
-    fontSize: 14,
-    marginLeft: 2,
-    // flip vertically
-    transform: "scaleY(-1)",
-    [breakpoints.down("xs")]: {
-      marginLeft: 0,
-    },
-  },
-  desc: {
-    transform: "scaleY(1)",
-  },
-  hide: {
-    // Set opacity: 0 rather than display: none to avoid layout shift
-    opacity: 0,
-    [breakpoints.down("xs")]: {
-      // On mobile: accept some layout shift in return for having more space
-      display: "none",
-    },
-  },
-}));
+const SECTION_CLASSES = "mb-6 bg-grey-0 p-6 font-sans max-sm:px-2 max-sm:py-4";
+
+const SORT_ARROW_CLASSES = "ml-0.5 text-grey-600 [--icon-size:14px] max-sm:ml-0";
 
 const AuthorAnalyticsPage = ({slug}: {
   slug: string
 }) => {
-  const classes = useStyles(styles);
   const { query, location } = useLocation();
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
@@ -275,7 +144,7 @@ const AuthorAnalyticsPage = ({slug}: {
   const isCurrentUser = currentUser?.slug === slug
   if (!currentUser || (!isCurrentUser && !userIsAdminOrMod(currentUser))) {
     return (
-      <SingleColumnSection className={classes.root}>
+      <SingleColumnSection className={ROOT_CLASSES}>
         You don't have permission to view this page.
       </SingleColumnSection>
     );
@@ -290,14 +159,17 @@ const AuthorAnalyticsPage = ({slug}: {
   }
 
   const renderHeaderCell = (headerField: string, label: string) => (
-    <div onClick={() => onClickHeader(headerField)} className={classes.valueHeader}>
-      <div className={classes.valueHeaderLabel}>
+    <div onClick={() => onClickHeader(headerField)} className="flex justify-center">
+      <div className="ml-3.5 flex cursor-pointer items-center max-sm:ml-0">
         {label}
         <ForumIcon
-          className={classNames(classes.sortArrow, {
-            [classes.desc]: sortDesc,
-            [classes.hide]: sortBy !== headerField,
-          })}
+          className={classNames(
+            SORT_ARROW_CLASSES,
+            sortDesc ? "scale-y-100" : "-scale-y-100",
+            // Set opacity: 0 rather than display: none to avoid layout shift. On mobile,
+            // accept some layout shift in return for having more space
+            sortBy !== headerField && "opacity-0 max-sm:hidden",
+          )}
           icon="NarrowArrowDown"
         />
       </div>
@@ -315,26 +187,27 @@ const AuthorAnalyticsPage = ({slug}: {
   */
   return (
     <>
-      <SingleColumnSection className={classes.root}>
-        <div className={classes.pageHeader}>
-          <Typography variant="headline" className={classes.pageHeaderText}>
+      <SingleColumnSection className={ROOT_CLASSES}>
+        <div className="mx-9 my-6 max-sm:ml-3.5">
+          <Typography variant="headline" className="font-sans text-[32px] font-bold text-grey-1000">
             {getUserHeading(true)} post stats
           </Typography>
         </div>
-        <div className={classes.section}>
+        <div className={SECTION_CLASSES}>
           <AnalyticsGraph userId={user?._id} />
         </div>
-        <div className={classNames(classes.section, classes.postsSection)}>
-          <div className={classes.allYourPosts}>All {getUserHeading(false)} posts</div>
-          <div className={classNames(classes.grid, classes.gridHeader)}>
-            <div onClick={() => onClickHeader("postedAt")} className={classes.dateHeader}>
-              <div className={classes.dateHeaderLabel}>
+        <div className={classNames(SECTION_CLASSES, "max-sm:mr-3.5")}>
+          <div className="ml-3.5 text-[18px] font-semibold text-grey-1000">All {getUserHeading(false)} posts</div>
+          <div className="ml-3.5 grid grid-cols-[60%_10%_10%_10%_10%] items-center py-3 pr-1 pl-0 text-[13px] font-medium text-grey-600 max-md:grid-cols-[50%_12.5%_12.5%_12.5%_12.5%] max-sm:grid-cols-[45%_13.75%_13.75%_13.75%_13.75%] max-sm:text-[11px]">
+            <div onClick={() => onClickHeader("postedAt")} className="flex justify-start">
+              <div className="flex cursor-pointer items-center">
                 Date
                 <ForumIcon
-                  className={classNames(classes.sortArrow, {
-                    [classes.desc]: sortDesc,
-                    [classes.hide]: sortBy !== "postedAt",
-                  })}
+                  className={classNames(
+                    SORT_ARROW_CLASSES,
+                    sortDesc ? "scale-y-100" : "-scale-y-100",
+                    sortBy !== "postedAt" && "opacity-0 max-sm:hidden",
+                  )}
                   icon="NarrowArrowDown"
                 />
               </div>
@@ -348,15 +221,15 @@ const AuthorAnalyticsPage = ({slug}: {
             <AnalyticsPostItem
               key={post._id}
               post={post}
-              className={classes.postItem}
+              className="ml-3.5"
             />
           ))}
           {analyticsLoading &&
             range(0, placeholderCount).map((i) => (
-              <AnalyticsPostItemSkeleton key={i} className={classes.postItem} />
+              <AnalyticsPostItemSkeleton key={i} className="ml-3.5" />
             ))
           }
-          <LoadMore className={classes.loadMore} {...loadMoreProps} hideLoading />
+          <LoadMore className="mt-2.5 ml-7" {...loadMoreProps} hideLoading />
         </div>
       </SingleColumnSection>
     </>
@@ -364,5 +237,3 @@ const AuthorAnalyticsPage = ({slug}: {
 };
 
 export default AuthorAnalyticsPage;
-
-

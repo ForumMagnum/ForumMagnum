@@ -1,35 +1,7 @@
 import React from 'react'
 import Button from '@/lib/vendor/@material-ui/core/src/Button'
 import { TooltipSpan } from "@/components/common/FMTooltip";
-import classNames from 'classnames'
-import { defineStyles, useStyles } from '../hooks/useStyles'
 import type { AnyFormApi } from '@tanstack/react-form'
-
-const styles = defineStyles('GroupFormSubmit', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    marginTop: 20,
-  },
-  inactiveButton: {
-    '&&': {
-      color: theme.palette.error.main,
-    },
-  },
-  formButton: {
-    paddingBottom: "2px",
-    fontSize: "16px",
-    marginLeft: "5px",
-    "&:hover": {
-      background: theme.palette.panelBackground.darken05,
-    },
-    color: theme.palette.lwTertiary.main,
-  },
-  submit: {
-    '&&': {
-      marginLeft: 'auto',
-    },
-  },
-}))
 
 interface GroupFormSubmitProps {
   submitLabel?: string;
@@ -46,14 +18,12 @@ export const GroupFormSubmit = ({
   formApi,
   disabled,
 }: GroupFormSubmitProps) => {
-  const classes = useStyles(styles);
-
   const handleToggleInactive = () => {
     formApi.setFieldValue('inactive', !document.inactive)
   };
 
   return (
-    <div className={classes.root}>
+    <div className="mt-5 flex">
       {formType === 'edit' &&
         <TooltipSpan title={document.inactive
           ? "Display the group on maps and lists again"
@@ -62,7 +32,7 @@ export const GroupFormSubmit = ({
           <Button
             type="submit"
             onClick={handleToggleInactive}
-            className={classNames(classes.formButton, classes.inactiveButton)}
+            className="ml-[5px] pb-0.5 text-[16px] text-error-main! hover:bg-panel-darken05"
             disabled={disabled}
           >
            {document.inactive ? "Reactivate group" : "Mark group as inactive"} 
@@ -71,7 +41,7 @@ export const GroupFormSubmit = ({
       }
       <Button
         type="submit"
-        className={classNames(classes.formButton, classes.submit)}
+        className="ml-auto pb-0.5 text-[16px] text-lw-tertiary-main hover:bg-panel-darken05"
         disabled={disabled}
       >
         {submitLabel}

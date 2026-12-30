@@ -1,23 +1,13 @@
 "use client";
 import React from "react";
 import classNames from "classnames";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import CommentPool from "@/components/comments/CommentPool/CommentPool";
 import { truncatedInitialStates } from "@/components/comments/CommentPool/standardInitialStates";
 import LoadMore from "@/components/common/LoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { profileStyles, TabPanel } from "./profileStyles";
+import { PROFILE_PAGE_SORT_PANEL_HEADER_CLASSES, PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES, PROFILE_PAGE_EMPTY_STATE_CONTAINER_CLASSES, PROFILE_PAGE_EMPTY_STATE_DESCRIPTION_CLASSES, TabPanel } from "./profileStyles";
 import { z } from "zod";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
-
-const profilePageCommentsTabUnsharedStyles = defineStyles("ProfilePageCommentsTabUnshared", () => ({
-  commentsList: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 12,
-    paddingTop: 12,
-  },
-}));
 
 const ProfilePageCommentsQuery = gql(`
   query ProfilePageCommentsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -49,19 +39,23 @@ export function ProfilePageCommentsTabSettingsForm({
   settings: ProfilePageCommentsTabSettings,
   onChange: (settings: ProfilePageCommentsTabSettings) => void,
 }) {
-  const sharedClasses = useStyles(profileStyles);
-
-  return <div className={sharedClasses.sortPanelSection}>
-    <div className={sharedClasses.sortPanelHeader}>Sorted by:</div>
+  return <div className="flex flex-col gap-0.5">
+    <div className={PROFILE_PAGE_SORT_PANEL_HEADER_CLASSES}>Sorted by:</div>
     <button
-      className={classNames(sharedClasses.sortPanelOption, settings.sortBy === "new" && sharedClasses.sortPanelOptionSelected)}
+      className={classNames(
+        PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES,
+        settings.sortBy === "new" ? "text-normal" : "text-dim40",
+      )}
       onClick={() => onChange({ sortBy: "new" })}
       type="button"
     >
       New
     </button>
     <button
-      className={classNames(sharedClasses.sortPanelOption, settings.sortBy === "top" && sharedClasses.sortPanelOptionSelected)}
+      className={classNames(
+        PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES,
+        settings.sortBy === "top" ? "text-normal" : "text-dim40",
+      )}
       onClick={() => onChange({ sortBy: "top" })}
       type="button"
     >
@@ -74,8 +68,6 @@ export function ProfilePageCommentsTabContents({user, settings}: {
   user: UsersProfile,
   settings: ProfilePageCommentsTabSettings,
 }) {
-  const sharedClasses = useStyles(profileStyles);
-  const classes = useStyles(profilePageCommentsTabUnsharedStyles);
   const userId = user._id;
 
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(ProfilePageCommentsQuery, {
@@ -92,10 +84,10 @@ export function ProfilePageCommentsTabContents({user, settings}: {
   const comments = data?.comments?.results ?? [];
   const hasComments = user.commentCount > 0;
 
-  return <TabPanel className={classes.commentsList}>
+  return <TabPanel className="flex flex-col pt-3">
     {!hasComments && !loading && (
-      <div className={sharedClasses.emptyStateContainer}>
-        <p className={sharedClasses.emptyStateDescription}>{user.displayName} has not written any comments yet.</p>
+      <div className={PROFILE_PAGE_EMPTY_STATE_CONTAINER_CLASSES}>
+        <p className={PROFILE_PAGE_EMPTY_STATE_DESCRIPTION_CLASSES}>{user.displayName} has not written any comments yet.</p>
       </div>
     )}
     {comments.map((comment) => (

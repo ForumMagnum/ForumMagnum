@@ -6,7 +6,6 @@ import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
 import { useCurrentUser } from "@/components/common/withUser";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import SectionTitle from "@/components/common/SectionTitle";
 import Loading from "@/components/vulcan-core/Loading";
@@ -20,7 +19,6 @@ import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { conversationGetPageUrl } from "@/lib/collections/conversations/helpers";
 import uniqBy from "lodash/uniqBy";
 import { APPEAL_REASONS, type AppealReason, type CommonMisunderstanding } from "@/lib/collections/rejectionAppeals/appealReasons";
-import { breakpoints } from "@/lib/breakpoints";
 
 const RejectionReviewQuery = gql(`
   query RejectionAppealPageQuery($postId: String, $commentId: String) {
@@ -59,236 +57,10 @@ const CreateRejectionAppealMutation = gql(`
   }
 `);
 
-const styles = defineStyles("RejectionAppealPage", (theme: ThemeType) => ({
-  card: {
-    maxWidth: 680,
-    background: theme.palette.panelBackground.default,
-    border: theme.palette.border.faint,
-    borderRadius: 6,
-    padding: "24px 32px 28px",
-    [breakpoints.down("xs")]: {
-      padding: "20px 16px 24px",
-    },
-  },
-  step: {
-    marginTop: 28,
-    paddingTop: 28,
-    borderTop: theme.palette.border.faint,
-  },
-  stepHeader: {
-    display: "flex",
-    alignItems: "center",
-    gap: 14,
-    marginBottom: 14,
-  },
-  stepNumber: {
-    flex: "0 0 32px",
-    height: 32,
-    borderRadius: 16,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontWeight: 600,
-    color: theme.palette.primary.dark,
-    background: theme.palette.background.primaryTranslucent,
-  },
-  stepTitle: {
-    margin: 0,
-    fontSize: 19,
-    fontWeight: 600,
-    lineHeight: 1.3,
-  },
-  stepBody: {
-    marginLeft: 46,
-    [breakpoints.down("xs")]: {
-      marginLeft: 0,
-    },
-  },
-  misunderstandings: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 10,
-    marginBottom: 16,
-  },
-  misunderstanding: {
-    padding: "14px 16px",
-    borderRadius: 6,
-    border: theme.palette.border.faint,
-    lineHeight: 1.6,
-  },
-  clarificationNote: {
-    marginTop: 20,
-    marginBottom: 0,
-    fontSize: 13,
-    lineHeight: 1.6,
-    color: theme.palette.text.dim,
-  },
-  submitRow: {
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: "12px 24px",
-    marginTop: 20,
-  },
-  submitNote: {
-    flex: "1 1 240px",
-    fontSize: 14,
-    lineHeight: 1.5,
-    color: theme.palette.text.dim,
-  },
-  contentTitleBlock: {
-    marginBottom: 14,
-  },
-  contentKind: {
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    marginBottom: 2,
-  },
-  contentTitle: {
-    fontFamily: "var(--lw-font-serif)",
-    fontSize: 22,
-    lineHeight: 1.3,
-    color: theme.palette.text.normal,
-    "&:hover": {
-      color: theme.palette.primary.main,
-    },
-  },
-  contentHeader: {
-    padding: "14px 16px",
-    borderRadius: 4,
-    background: theme.palette.greyAlpha(0.04),
-    border: theme.palette.border.faint,
-  },
-  rejectionHeading: {
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    marginBottom: 4,
-  },
-  fullReason: {
-    "& ul, & ol": { paddingLeft: 20 },
-    "& p:last-child": { marginBottom: 0 },
-  },
-  paragraph: {
-    marginTop: 0,
-    marginBottom: 16,
-    lineHeight: 1.6,
-  },
-  leadParagraph: {
-    fontSize: 17,
-    lineHeight: 1.55,
-  },
-  inlineLink: {
-    color: theme.palette.link.color ?? theme.palette.primary.dark,
-  },
-  prompt: {
-    display: "block",
-    marginTop: 0,
-    marginBottom: 12,
-  },
-  optionLabel: {
-    display: "flex",
-    alignItems: "flex-start",
-    gap: 6,
-    cursor: "pointer",
-    lineHeight: 1.5,
-    fontWeight: 600,
-  },
-  checkbox: {
-    padding: 0,
-    marginTop: 1,
-    marginLeft: 4,
-    marginRight: 4,
-  },
-  textarea: {
-    display: "block",
-    width: "100%",
-    boxSizing: "border-box",
-    minHeight: 200,
-    padding: "10px 12px",
-    borderRadius: 4,
-    border: theme.palette.border.normal,
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.text.normal,
-    lineHeight: 1.5,
-    resize: "vertical",
-    outline: "none",
-    "&:focus": {
-      borderColor: theme.palette.primary.main,
-      boxShadow: `0 0 0 2px ${theme.palette.background.primaryTranslucent}`,
-    },
-  },
-  button: {
-    display: "inline-block",
-    fontSize: 14,
-    fontWeight: 500,
-    padding: "9px 20px",
-    borderRadius: 4,
-    cursor: "pointer",
-    border: "none",
-    transition: "opacity 0.1s ease, background-color 0.1s ease",
-  },
-  primaryButton: {
-    background: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-    marginLeft: "auto",
-    "&:hover": {
-      opacity: 0.9,
-      color: theme.palette.text.alwaysWhite,
-    },
-    "&:disabled": {
-      cursor: "default",
-      opacity: 0.5,
-    },
-  },
-  error: {
-    color: theme.palette.error.main,
-    marginTop: 12,
-  },
-  endState: {
-    textAlign: "center",
-    padding: "16px 0 4px",
-  },
-  endStateMessage: {
-    marginTop: 0,
-    marginBottom: 20,
-    lineHeight: 1.6,
-  },
-  endStateHeading: {
-    fontSize: 18,
-    fontWeight: 600,
-    marginTop: 0,
-    marginBottom: 10,
-  },
-  mutedParagraph: {
-    marginTop: 0,
-    marginBottom: 0,
-    lineHeight: 1.6,
-    color: theme.palette.text.dim,
-  },
-  submittedSummary: {
-    textAlign: "left",
-    marginTop: 28,
-    padding: "14px 16px",
-    borderRadius: 4,
-    border: theme.palette.border.faint,
-    background: theme.palette.greyAlpha(0.04),
-  },
-  summaryHeading: {
-    fontWeight: 600,
-    marginBottom: 10,
-  },
-  summaryLabel: {
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    marginTop: 10,
-    marginBottom: 2,
-  },
-  summaryExplanation: {
-    whiteSpace: "pre-wrap",
-    lineHeight: 1.5,
-  },
-}));
+const BUTTON_CLASSES = "inline-block cursor-pointer rounded-[4px] border-none px-5 py-[9px] text-[14px] font-medium transition-[opacity,background-color] duration-100";
+const PRIMARY_BUTTON_CLASSES = "ml-auto bg-primary-main text-always-white hover:opacity-90 disabled:cursor-default disabled:opacity-50";
+const END_STATE_HEADING_CLASSES = "mt-0 mb-2.5 text-[18px] font-semibold";
+const SUMMARY_LABEL_CLASSES = "mt-2.5 mb-0.5 text-[13px] text-dim";
 
 type ContentType = "post" | "comment";
 type AppealStatus = "open" | "approved" | "denied";
@@ -307,15 +79,14 @@ interface AppealedItem {
 }
 
 const AppealedContentHeader = ({ item }: { item: AppealedItem }) => {
-  const classes = useStyles(styles);
   return <>
-    <div className={classes.contentTitleBlock}>
-      <div className={classes.contentKind}>Your content:</div>
-      {item.contentTitle && <Link className={classes.contentTitle} to={item.contentUrl}>{item.contentTitle}</Link>}
+    <div className="mb-3.5">
+      <div className="mb-0.5 text-[13px] text-dim">Your content:</div>
+      {item.contentTitle && <Link className="font-serif text-[22px] leading-[1.3] text-normal hover:text-primary-main" to={item.contentUrl}>{item.contentTitle}</Link>}
     </div>
-    {item.rejectedReason && <div className={classes.contentHeader}>
-      <div className={classes.rejectionHeading}>Our message to you:</div>
-      <ContentStyles contentType="comment" className={classes.fullReason}>
+    {item.rejectedReason && <div className="rounded-[4px] border border-grey-alpha/10 bg-grey-alpha/4 px-4 py-3.5">
+      <div className="mb-1 text-[13px] text-dim">Our message to you:</div>
+      <ContentStyles contentType="comment" className="[&_ol]:pl-5 [&_p]:last:mb-0 [&_ul]:pl-5">
         <ContentItemBody dangerouslySetInnerHTML={{ __html: item.rejectedReason }} />
       </ContentStyles>
     </div>}
@@ -323,29 +94,28 @@ const AppealedContentHeader = ({ item }: { item: AppealedItem }) => {
 };
 
 const IntroSection = ({ contentType }: { contentType: ContentType }) => {
-  const classes = useStyles(styles);
   return <div>
-    <p className={classNames(classes.paragraph, classes.leadParagraph)}>
+    <p className="mt-0 mb-4 text-[17px] leading-[1.55]">
       Thank you for attempting to contribute to LessWrong. We're sorry your {contentType} was rejected. We know
       that's frustrating, especially when you've put real work into something.
     </p>
-    <p className={classes.paragraph}>
+    <p className="mt-0 mb-4 leading-[1.6]">
       As moderators of LessWrong, we face difficult tradeoffs in encouraging new submissions, maintaining quality
       standards, and preserving LessWrong's unique and special norms for research and discussion. We very much want
       to approve good new content!
     </p>
-    <p className={classes.paragraph}>
+    <p className="mt-0 mb-4 leading-[1.6]">
       A rejection of your content is not necessarily a harsh criticism of your work. LessWrong is a very particular
       place with specific communication norms. Also a number of our rules for first submissions are about reducing
       the time required for moderators to vet content so we can process new submissions quickly rather than about
       the content necessarily being bad.
     </p>
-    <p className={classes.paragraph}>
+    <p className="mt-0 mb-4 leading-[1.6]">
       Overall, users who have been regular readers on the site for a while are much more likely to have their content
       approved compared to those only discovering LessWrong recently and seeking to post immediately. It takes time to
       understand LessWrong and often the best response to a rejection is to spend more time reading on the site.
     </p>
-    <p className={classes.mutedParagraph}>
+    <p className="my-0 leading-[1.6] text-dim">
       A rejection isn't a ban, and we usually allow for several attempts to submit content before disallowing
       additional tries. If you'd rather not request a review, you're welcome to take the feedback on board and submit something
       new later.
@@ -354,13 +124,12 @@ const IntroSection = ({ contentType }: { contentType: ContentType }) => {
 };
 
 const Step = ({ number, title, children }: { number: number, title: string, children: React.ReactNode }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.step}>
-    <div className={classes.stepHeader}>
-      <span className={classes.stepNumber} aria-hidden="true">{number}</span>
-      <h2 className={classes.stepTitle}>{title}</h2>
+  return <div className="mt-7 border-t border-grey-alpha/10 pt-7">
+    <div className="mb-3.5 flex items-center gap-3.5">
+      <span className="flex h-8 flex-[0_0_32px] items-center justify-center rounded-[16px] bg-primary-translucent font-semibold text-primary-dark" aria-hidden="true">{number}</span>
+      <h2 className="m-0 text-[19px] leading-[1.3] font-semibold">{title}</h2>
     </div>
-    <div className={classes.stepBody}>{children}</div>
+    <div className="ml-[46px] max-sm:ml-0">{children}</div>
   </div>;
 };
 
@@ -371,18 +140,17 @@ function getReadingLinkSeparator(index: number, count: number): string {
 }
 
 const RereadMessageStep = ({ number, item, reasons }: { number: number, item: AppealedItem, reasons: AppealReason[] }) => {
-  const classes = useStyles(styles);
   const readingLinks = [
     { title: "New User's Guide", url: "/posts/LbbrnRvc9QwjJeics/new-user-s-guide-to-lesswrong" },
     ...uniqBy(reasons.flatMap(reason => reason.policyLink ? [reason.policyLink] : []), policyLink => policyLink.url),
   ];
   return <Step number={number} title="Reread our message">
-    <p className={classes.paragraph}>
+    <p className="mt-0 mb-4 leading-[1.6]">
       Our rejections are often nuanced. Please confirm your understanding of the rejection reason before requesting a
       review. Before requesting a review, please read the{" "}
       {readingLinks.map((readingLink, index) => <React.Fragment key={readingLink.url}>
         {getReadingLinkSeparator(index, readingLinks.length)}
-        <Link className={classes.inlineLink} to={readingLink.url}>{readingLink.title}</Link>
+        <Link className="text-link-color" to={readingLink.url}>{readingLink.title}</Link>
       </React.Fragment>)}.
     </p>
     <AppealedContentHeader item={item} />
@@ -395,27 +163,25 @@ const MisunderstandingsStep = ({ number, misunderstandings, acknowledged, onTogg
   acknowledged: boolean,
   onToggle: () => void,
 }) => {
-  const classes = useStyles(styles);
   return <Step number={number} title="Check the common misunderstandings">
-    <p className={classes.paragraph}>
+    <p className="mt-0 mb-4 leading-[1.6]">
       The following are common misunderstandings that cause users to request reviews of valid rejections. Please
       read these over carefully and confirm that these are <em>not</em> the basis of your request.
     </p>
-    <div className={classes.misunderstandings}>
-      {misunderstandings.map(misunderstanding => <div key={misunderstanding.summary} className={classes.misunderstanding}>
+    <div className="mb-4 flex flex-col gap-2.5">
+      {misunderstandings.map(misunderstanding => <div key={misunderstanding.summary} className="rounded-[6px] border border-grey-alpha/10 px-4 py-3.5 leading-[1.6]">
         <strong>{misunderstanding.summary}</strong> {misunderstanding.detail}
       </div>)}
     </div>
-    <label className={classes.optionLabel}>
-      <Checkbox className={classes.checkbox} checked={acknowledged} onChange={onToggle} disableRipple />
+    <label className="flex cursor-pointer items-start gap-1.5 leading-[1.5] font-semibold">
+      <Checkbox className="mx-1 mt-px p-0" checked={acknowledged} onChange={onToggle} disableRipple />
       <span>I've read these, and they aren't the basis of my request.</span>
     </label>
   </Step>;
 };
 
 const ClarificationNote = () => {
-  const classes = useStyles(styles);
-  return <p className={classes.clarificationNote}>
+  return <p className="mt-5 mb-0 text-[13px] leading-[1.6] text-dim">
     We apologize that we generally cannot reply to requests for further clarification about why a rejection was made
     due to the volume of submissions and review requests. We attempt to make the rejection reasons comprehensive. Feel
     free to leave a specific question or two and we <em>might</em> get back to you. As above, reading more of LessWrong
@@ -424,9 +190,8 @@ const ClarificationNote = () => {
 };
 
 const ViewConversationButton = ({ conversationId }: { conversationId: string }) => {
-  const classes = useStyles(styles);
   return <Link
-    className={classNames("type-comment", classes.button, classes.primaryButton)}
+    className={classNames(BUTTON_CLASSES, PRIMARY_BUTTON_CLASSES, "type-comment")}
     to={conversationGetPageUrl({ _id: conversationId })}
   >
     View conversation
@@ -439,32 +204,30 @@ const SubmittedState = ({ item, reasons, explanation, conversationId }: {
   explanation: string,
   conversationId: string | null,
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.endState}>
-    <h2 className={classes.endStateHeading}>Your review request has been submitted</h2>
-    <p className={classes.endStateMessage}>
+  return <div className="px-0 pt-4 pb-1 text-center">
+    <h2 className={END_STATE_HEADING_CLASSES}>Your review request has been submitted</h2>
+    <p className="mt-0 mb-5 leading-[1.6]">
       Your request has been filed. Moderators make a best effort attempt to review messages quickly. If the decision
       is reconsidered, we will notify you.
     </p>
     {conversationId && <ViewConversationButton conversationId={conversationId} />}
-    <div className={classes.submittedSummary}>
-      <div className={classes.summaryHeading}>What you sent</div>
+    <div className="mt-7 rounded-[4px] border border-grey-alpha/10 bg-grey-alpha/4 px-4 py-3.5 text-left">
+      <div className="mb-2.5 font-semibold">What you sent</div>
       <div>{item.contentType === "post" ? `Post: ${item.contentTitle}` : item.contentTitle}</div>
       {reasons.length > 0 && <>
-        <div className={classes.summaryLabel}>Reason</div>
+        <div className={SUMMARY_LABEL_CLASSES}>Reason</div>
         <div>{reasons.map(reason => reason.label).join(", ")}</div>
       </>}
-      <div className={classes.summaryLabel}>Your explanation</div>
-      <div className={classes.summaryExplanation}>{explanation}</div>
+      <div className={SUMMARY_LABEL_CLASSES}>Your explanation</div>
+      <div className="leading-[1.5] whitespace-pre-wrap">{explanation}</div>
     </div>
   </div>;
 };
 
 const AlreadyAppealedState = ({ appeal }: { appeal: RejectionAppealsUserInfo }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.endState}>
-    <h2 className={classes.endStateHeading}>You've already requested a review of this rejection</h2>
-    <p className={classes.endStateMessage}>
+  return <div className="px-0 pt-4 pb-1 text-center">
+    <h2 className={END_STATE_HEADING_CLASSES}>You've already requested a review of this rejection</h2>
+    <p className="mt-0 mb-5 leading-[1.6]">
       {appeal.status && <>Status: {APPEAL_STATUS_LABELS[appeal.status]}</>}
       {appeal.status === "open" && <>
         <br />
@@ -477,16 +240,14 @@ const AlreadyAppealedState = ({ appeal }: { appeal: RejectionAppealsUserInfo }) 
 };
 
 const NotAppealableState = ({ reason }: { reason?: string | null }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.endState}>
-    <p className={classes.endStateMessage}>
+  return <div className="px-0 pt-4 pb-1 text-center">
+    <p className="mt-0 mb-5 leading-[1.6]">
       {reason ?? "We couldn't find a rejected post or comment to review from this link. Please reply in your conversation with us."}
     </p>
   </div>;
 };
 
 const RejectionAppealPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { query } = useLocation();
   const [acknowledgedMisunderstandings, setAcknowledgedMisunderstandings] = useState(false);
@@ -572,23 +333,23 @@ const RejectionAppealPage = () => {
         onToggle={() => setAcknowledgedMisunderstandings(!acknowledgedMisunderstandings)}
       />}
       <Step number={hasMisunderstandings ? 3 : 2} title="Explain why you think it was a mistake">
-        <label htmlFor="rejection-review-explanation" className={classes.prompt}>
+        <label htmlFor="rejection-review-explanation" className="mt-0 mb-3 block">
           In your own words, tell us why you think the rejection was a mistake.
         </label>
         <textarea
           id="rejection-review-explanation"
-          className={classNames("type-body2", classes.textarea)}
+          className="box-border block min-h-[200px] w-full resize-y rounded-[4px] border border-grey-alpha/20 bg-panel-default px-3 py-2.5 type-body2 leading-[1.5] text-normal outline-none focus:border-primary-main focus:shadow-[0_0_0_2px_var(--lw-background-color-primary-translucent)]"
           value={explanation}
           onChange={e => setExplanation(e.target.value)}
         />
-        {error && <div className={classes.error}>{error}</div>}
-        <div className={classes.submitRow}>
-          <span className={classes.submitNote}>
+        {error && <div className="mt-3 text-error-main">{error}</div>}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <span className="flex-[1_1_240px] text-[14px] leading-[1.5] text-dim">
             Moderators make a best effort attempt to review messages quickly. If the decision is reconsidered, we will
             notify you.
           </span>
           <button
-            className={classNames("type-comment", classes.button, classes.primaryButton)}
+            className={classNames(BUTTON_CLASSES, PRIMARY_BUTTON_CLASSES, "type-comment")}
             onClick={() => void submit()}
             disabled={!canSubmit}
           >
@@ -602,7 +363,7 @@ const RejectionAppealPage = () => {
 
   return <SingleColumnSection>
     <SectionTitle title="Request a review" />
-    <div className={classNames("type-body2", classes.card)}>
+    <div className="max-w-[680px] rounded-[6px] border border-grey-alpha/10 bg-panel-default px-8 pt-6 pb-7 type-body2 max-sm:px-4 max-sm:pt-5 max-sm:pb-6">
       {renderCardContents()}
     </div>
   </SingleColumnSection>;

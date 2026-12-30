@@ -6,13 +6,12 @@ import { userIsAdmin, userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
 import { useForm } from "@tanstack/react-form";
 import classNames from "classnames";
 import React from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { LegacyFormGroupLayout } from "@/components/tanstack-form-components/LegacyFormGroupLayout";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { EditorFormComponent, useEditorFormCallbacks } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
-import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/TanStackSubmit";
 import { TagSelect } from "@/components/form-components/TagSelect";
 import { FormUserMultiselect } from "@/components/form-components/UserMultiselect";
 import SummariesEditForm from "./SummariesEditForm";
@@ -44,13 +43,6 @@ const TagWithFlagsFragmentMutation = gql(`
     }
   }
 `);
-
-const formStyles = defineStyles('TagForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
 
 function showWikiOnlyField(currentUser: UsersCurrent | null, formType: 'new' | 'edit', isLW: boolean) {
   // On AF, only moderators can set this field when creating a tag.
@@ -92,8 +84,6 @@ export const TagForm = ({
   onChange?: () => void;
 }) => {
   const { isLW } = useForumType();
-  const classes = useStyles(formStyles);
-  const formButtonClasses = useStyles(formButtonStyles);
   const currentUser = useCurrentUser();
   
   const formType = initialData ? 'edit' : 'new';
@@ -175,7 +165,7 @@ export const TagForm = ({
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      {showNameField && <div className={classes.fieldWrapper}>
+      {showNameField && <div className="my-4">
         <form.Field name="name">
           {(field) => (
             <MuiTextField
@@ -186,7 +176,7 @@ export const TagForm = ({
         </form.Field>
       </div>}
 
-      <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+      <div className="form-component-EditorFormComponent my-4">
         <form.Field name="description" listeners={{ onChange }}>
           {(field) => <ContentStyles contentType="tag">
             <EditorFormComponent
@@ -221,7 +211,7 @@ export const TagForm = ({
       </div>
 
       {userIsAdminOrMod(currentUser) && <LegacyFormGroupLayout label="Advanced Options" startCollapsed={true}>
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="slug">
               {(field) => (
                 <MuiTextField
@@ -232,7 +222,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="shortName">
               {(field) => (
                 <MuiTextField
@@ -243,7 +233,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="subtitle">
               {(field) => (
                 <MuiTextField
@@ -254,7 +244,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="core">
               {(field) => (
                 <FormComponentCheckbox
@@ -265,7 +255,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="suggestedAsFilter">
               {(field) => (
                 <FormComponentCheckbox
@@ -276,7 +266,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="defaultOrder">
               {(field) => (
                 <LWTooltip title="Rank this wikitag higher in lists of wikitags?" placement="left-start" inlineBlock={false}>
@@ -290,7 +280,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="descriptionTruncationCount">
               {(field) => (
                 <MuiTextField
@@ -302,7 +292,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="adminOnly">
               {(field) => (
                 <FormComponentCheckbox
@@ -313,7 +303,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="removalResistant">
               {(field) => (
                 <LWTooltip title="If a moderator or high-karma user upvotes this tag on a post, it can only be removed by a moderator downvote." placement="left-start" inlineBlock={false}>
@@ -326,7 +316,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="authorOnly">
               {(field) => (
                 <LWTooltip title="Only post authors and moderators can apply, remove, or vote on this tag when used on posts." placement="left-start" inlineBlock={false}>
@@ -339,7 +329,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="canEditUserIds">
               {(field) => (
                 <LWTooltip title="Only these authors will be able to edit the topic" placement="left-start" inlineBlock={false}>
@@ -352,7 +342,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          {formType === 'edit' && <div className={classes.fieldWrapper}>
+          {formType === 'edit' && <div className="my-4">
             <form.Field name="deleted">
               {(field) => (
                 <FormComponentCheckbox
@@ -363,7 +353,7 @@ export const TagForm = ({
             </form.Field>
           </div>}
 
-          {formType === 'edit' && <div className={classes.fieldWrapper}>
+          {formType === 'edit' && <div className="my-4">
             <form.Field name="needsReview">
               {(field) => (
                 <FormComponentCheckbox
@@ -374,7 +364,7 @@ export const TagForm = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="wikiGrade">
               {(field) => (
                 <FormComponentSelect
@@ -386,7 +376,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          {showWikiOnlyField(currentUser, formType, isLW) && <div className={classes.fieldWrapper}>
+          {showWikiOnlyField(currentUser, formType, isLW) && <div className="my-4">
             <form.Field name="wikiOnly">
               {(field) => (
                 <FormComponentCheckbox
@@ -397,7 +387,7 @@ export const TagForm = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="introSequenceId">
               {(field) => (
                 <MuiTextField
@@ -408,7 +398,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="postsDefaultSortOrder">
               {(field) => (
                 <FormComponentSelect
@@ -423,7 +413,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="canVoteOnRels">
               {(field) => (
                 <MuiTextField
@@ -434,7 +424,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="isSubforum">
               {(field) => (
                 <FormComponentCheckbox
@@ -445,7 +435,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="subforumModeratorIds">
               {(field) => (
                 <FormUserMultiselect
@@ -456,7 +446,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="subforumIntroPostId">
               {(field) => (
                 <LWTooltip title="Dismissable intro post that will appear at the top of the subforum feed" placement="left-start" inlineBlock={false}>
@@ -469,7 +459,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="parentTagId">
               {(field) => (
                 <LWTooltip title="Parent tag which will also be applied whenever this tag is applied to a post for the first time" placement="left-start" inlineBlock={false}>
@@ -482,7 +472,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          {formType === 'edit' && <div className={classes.fieldWrapper}>
+          {formType === 'edit' && <div className="my-4">
             <form.Field name="noindex">
               {(field) => (
                 <LWTooltip title="Hide this wikitag from search engines" placement="left-start" inlineBlock={false}>
@@ -495,7 +485,7 @@ export const TagForm = ({
             </form.Field>
           </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="coreTagId">
               {(field) => (
                 <MuiTextField
@@ -506,7 +496,7 @@ export const TagForm = ({
             </form.Field>
           </div>
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-4">
             <form.Field name="forceAllowType3Audio">
               {(field) => (
                 <FormComponentCheckbox
@@ -519,7 +509,7 @@ export const TagForm = ({
         </LegacyFormGroupLayout>}
 
       {initialData && <LegacyFormGroupLayout label="Summaries" startCollapsed={true}>
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           {/* <form.Field name="summaries">
             {() => ( */}
               <SummariesEditForm
@@ -533,7 +523,7 @@ export const TagForm = ({
 
       <div className="form-submit">
         {formType === 'edit' && <Button
-          className={classNames("form-cancel", formButtonClasses.cancelButton)}
+          className={classNames(FORM_BUTTONS_CANCEL_BUTTON_CLASSES, "form-cancel")}
           onClick={(e) => {
             e.preventDefault();
             onCancel?.();
@@ -547,7 +537,7 @@ export const TagForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+              className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
             >
               Submit
             </Button>

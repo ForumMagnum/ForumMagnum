@@ -9,35 +9,12 @@ import RejectContentDialog from "./RejectContentDialog";
 import LWTooltip from "../common/LWTooltip";
 import MetaInfo from "../common/MetaInfo";
 import { useDialog } from '../common/withDialog';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('RejectContentButton', (theme: ThemeType) => ({
-  root: {
-    padding: 4
-  },
-  button: {
-    color: theme.palette.grey[500],
-    cursor: "pointer",
-    '&:hover': {
-      opacity: .5
-    },
-    display: "flex",
-    alignItems: "center"
-  },
-  icon: {
-    height: 18,
-    width: 18,
-    marginRight: 6
-  }
-}));
 
 export const RejectContentButton = ({contentWrapper, onReject}: {
   contentWrapper: RejectContentParams,
   /** Overrides the rejection dialog, for callers with their own rejection UI. */
   onReject?: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { eventHandlers, anchorEl } = useHover();
   const { rejectContent, unrejectContent, rejectionTemplates } = useRejectContent();
   const { openDialog } = useDialog();
@@ -67,11 +44,11 @@ export const RejectContentButton = ({contentWrapper, onReject}: {
   return <span {...eventHandlers}>
     {document.rejected && <span>
       <LWTooltip title="Undo rejection">
-        <ReplayIcon className={classes.icon} onClick={() => unrejectContent({ ...contentWrapper })}/>
+        <ReplayIcon className="mr-1.5 size-[18px]" onClick={() => unrejectContent({ ...contentWrapper })}/>
       </LWTooltip>
     </span>}
-    {!document.rejected && document.authorIsUnreviewed && <span className={classes.button} onClick={onReject ?? openRejectionDialog}>
-      <RejectedIcon className={classes.icon}/> <MetaInfo>Reject</MetaInfo>
+    {!document.rejected && document.authorIsUnreviewed && <span className="flex cursor-pointer items-center text-grey-500 hover:opacity-50" onClick={onReject ?? openRejectionDialog}>
+      <RejectedIcon className="mr-1.5 size-[18px]"/> <MetaInfo>Reject</MetaInfo>
     </span>}
     <LWPopper
       open={showRejectionDialog}

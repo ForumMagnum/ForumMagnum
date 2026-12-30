@@ -11,8 +11,6 @@ import ContentStyles from "../common/ContentStyles";
 import LinkPostMessage from "./LinkPostMessage";
 import ContentItemTruncated from "../common/ContentItemTruncated";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PostsExpandedHighlightQuery = gql(`
   query PostsHighlight($documentId: String) {
@@ -23,25 +21,6 @@ const PostsExpandedHighlightQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('PostsHighlight', (theme: ThemeType) => ({
-  highlightContinue: {
-    marginTop:16,
-    '&& a, && a:hover': {
-      color: theme.palette.primary.main,
-    },
-  },
-  smallerFonts: {
-    fontSize: '1.1rem',
-    lineHeight: '1.7em',
-    '& h1, & h2, & h3': {
-      fontSize: "1.4rem",
-    },
-    '& li': {
-      fontSize: '1.1rem'
-    }
-  }
-}))
 
 const TruncatedSuffix: FC<{
   post: PostsList,
@@ -93,7 +72,6 @@ const HighlightBody = ({
   smallerFonts?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { htmlHighlight = "", wordCount = 0 } = post.contentsExcerpt || {};
 
   const clickExpand = useCallback((ev: MouseEvent) => {
@@ -101,7 +79,9 @@ const HighlightBody = ({
     ev.preventDefault();
   }, [setExpanded]);
 
-  return <ContentStyles contentType="postHighlight" className={classNames({[classes.smallerFonts]: smallerFonts})}>
+  return <ContentStyles contentType="postHighlight" className={classNames(
+    smallerFonts && "text-[1.1rem] leading-[1.7em] [&_h1]:text-[1.4rem] [&_h2]:text-[1.4rem] [&_h3]:text-[1.4rem] [&_li]:text-[1.1rem]",
+  )}>
     <LinkPostMessage post={post} />
     <ContentItemTruncated
       maxLengthWords={maxLengthWords}
@@ -109,7 +89,7 @@ const HighlightBody = ({
       rawWordCount={wordCount ?? 0}
       expanded={expanded}
       getTruncatedSuffix={({wordsLeft}: {wordsLeft: number}) =>
-        <div className={classes.highlightContinue}>
+        <div className="mt-4 [&_a]:text-primary-main!">
           <TruncatedSuffix
             post={post}
             forceSeeMore={forceSeeMore}

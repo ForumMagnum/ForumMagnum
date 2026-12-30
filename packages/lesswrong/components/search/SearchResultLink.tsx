@@ -3,73 +3,9 @@ import classNames from 'classnames';
 import { Link } from '@/lib/reactRouterWrapper';
 import LinkIcon from '@/lib/vendor/@material-ui/icons/src/Link';
 import CheckIcon from '@/lib/vendor/@material-ui/icons/src/Check';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('SearchResultLink', (theme: ThemeType) => ({
-  link: {
-    position: 'absolute',
-    inset: 0,
-    zIndex: 1,
-    '&:focus-visible': {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: 2},
-  },
-  button: {
-    position: 'absolute',
-    right: 4,
-    top: 'min(4px, calc(50% - 20px))',
-    zIndex: 2,
-    width: 40,
-    height: 40,
-    display: 'grid',
-    '@media (hover: none)': {display: 'none'},
-    [breakpoints.down('sm')]: {display: 'none'},
-    placeItems: 'center',
-    padding: 0,
-    border: 0,
-    borderRadius: 3,
-    background: 'transparent',
-    color: theme.palette.grey[600],
-    cursor: 'pointer',
-    opacity: 0,
-    '[data-selected] &, &:focus-visible': {opacity: 1},
-    transition: 'color 150ms ease',
-    '&:hover, &:focus-visible': {color: theme.palette.grey[700]},
-    '&::before': {
-      content: '""',
-      position: 'absolute',
-      inset: 6,
-      borderRadius: 3,
-      backgroundColor: theme.palette.background.paper,
-      transition: 'background-color 150ms ease',
-    },
-    '&:hover::before, &:focus-visible::before': {
-      backgroundColor: theme.palette.grey[300],
-    },
-  },
-  icon: {
-    position: 'absolute',
-    fontSize: 18,
-    opacity: 0,
-    transform: 'scale(0.25)',
-    filter: 'blur(4px)',
-    transition: 'opacity 300ms cubic-bezier(0.2, 0, 0, 1), transform 300ms cubic-bezier(0.2, 0, 0, 1), filter 300ms cubic-bezier(0.2, 0, 0, 1)',
-    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
-  },
-  visible: {opacity: 1, transform: 'scale(1)', filter: 'blur(0px)'},
-  status: {
-    position: 'absolute',
-    width: 1,
-    height: 1,
-    overflow: 'hidden',
-    clipPath: 'inset(50%)',
-  },
-  error: {
-    position: 'relative',
-    color: theme.palette.grey[700],
-    fontSize: 12,
-  },
-}));
+const ICON_CLASSES = "absolute text-[18px] transition-[opacity,transform,translate,rotate,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+const STATUS_CLASSES = "absolute size-px overflow-hidden [clip-path:inset(50%)]";
 
 type CopyStatus = 'idle' | 'copied' | 'error';
 
@@ -85,7 +21,6 @@ interface SearchResultLinkProps {
 }
 
 export default function SearchResultLink({href, label}: SearchResultLinkProps) {
-  const classes = useStyles(styles);
   const [status, setStatus] = useState<CopyStatus>('idle');
   useEffect(() => {
     if (status !== 'copied') return;
@@ -103,14 +38,20 @@ export default function SearchResultLink({href, label}: SearchResultLinkProps) {
   };
 
   return <>
-    <Link to={href} className={classes.link}><span className={classes.status}>{label}</span></Link>
-    <button type="button" className={classes.button} onClick={copyLink}
+    <Link to={href} className="absolute inset-0 z-1 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-grey-500"><span className={STATUS_CLASSES}>{label}</span></Link>
+    <button type="button" className="absolute top-[min(4px,calc(50%_-_20px))] right-1 z-2 grid size-10 cursor-pointer place-items-center rounded-sm border-none bg-transparent p-0 text-grey-600 opacity-0 transition-[color] duration-150 before:absolute before:inset-1.5 before:rounded-sm before:bg-paper before:transition-[background-color] before:duration-150 hover:text-grey-700 hover:before:bg-grey-300 focus-visible:text-grey-700 focus-visible:opacity-100 focus-visible:before:bg-grey-300 max-md:hidden [@media_(hover:none)]:hidden [[data-selected]_&]:opacity-100" onClick={copyLink}
       aria-label={status === 'copied' ? 'Link copied' : 'Copy link'}
       title={status === 'copied' ? 'Link copied' : 'Copy link'}>
-      <LinkIcon className={classNames(classes.icon, {[classes.visible]: status !== 'copied'})} />
-      <CheckIcon className={classNames(classes.icon, {[classes.visible]: status === 'copied'})} />
+      <LinkIcon className={classNames(
+        ICON_CLASSES,
+        status === 'copied' ? "scale-25 opacity-0 blur-[4px]" : "scale-100 opacity-100 blur-[0px]",
+      )} />
+      <CheckIcon className={classNames(
+        ICON_CLASSES,
+        status === 'copied' ? "scale-100 opacity-100 blur-[0px]" : "scale-25 opacity-0 blur-[4px]",
+      )} />
     </button>
-    <span role="status" className={status === 'error' ? classes.error : classes.status}>
+    <span role="status" className={status === 'error' ? "relative text-[12px] text-grey-700" : STATUS_CLASSES}>
       {copyStatusMessages[status]}
     </span>
   </>;

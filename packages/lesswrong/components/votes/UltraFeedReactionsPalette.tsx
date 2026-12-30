@@ -3,122 +3,18 @@ import { EmojiReactName, QuoteLocator, VoteOnReactionType } from '../../lib/voti
 import { NamesAttachedReactionType } from '../../lib/voting/reactions';
 import classNames from 'classnames';
 import type { Placement as PopperPlacementType } from "popper.js"
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import ReactionIcon from "./ReactionIcon";
 import LWTooltip from "../common/LWTooltip";
 import ReactionDescription from "./lwReactions/ReactionDescription";
 import { getCuratedActiveReactions } from '../../lib/voting/curatedReactionsList';
 
-const styles = defineStyles('UltraFeedReactionsPalette', (theme: ThemeType) => ({
-  moreReactions: {
-  },
-  searchBox: {
-    border: theme.palette.border.faint,
-    borderRadius: 3,
-    width: "100%",
-    padding: 4,
-    background: theme.palette.panelBackground.default,
-    marginBottom: 8,
-
-    "&:focus": {
-      border: theme.palette.border.normal,
-    },
-  },
-  hoverBallotLabel: {
-    marginLeft: 10,
-    marginRight: 10,
-    verticalAlign: "middle",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexGrow: 1,
-    fontSize: 13,
-    whiteSpace: 'pre-wrap'
-  },
-  paletteEntry: {
-    cursor: "pointer",
-    width: 140,
-    marginBottom: 1,
-    display: "flex",
-    alignItems: "center",
-    "&:hover": {
-      background: theme.palette.panelBackground.darken04,
-    },
-  },
-  paletteIcon: {
-    padding: 3,
-    margin: 1
-  },
-  selected: {
-    background: theme.palette.panelBackground.darken10,
-    borderRadius: 6
-  },
-  selectedAnti: {
-    background: theme.palette.namesAttachedReactions.selectedAnti,
-    borderRadius: 6
-  },
-  reactionPaletteScrollRegion: {
-    width: '100%',
-    maxHeight: 260,
-    overflowY: "scroll",
-    marginTop: 8,
-    display: 'flex',
-    flexWrap: 'wrap',
-    justifyContent: 'space-around',
-    rowGap: 2,
-  },
-  tooltipIcon: {
-    marginRight: 12,
-    padding: 8,
-    '& img': {
-      '--reaction-opacity': '1 !important',
-    }
-  },
-  tooltipLabel: {
-    fontSize: 15
-  },
-  primarySection: {
-    marginBottom: 8,
-    display: 'flex',
-    flexWrap: 'wrap',
-  },
-  iconSection: {
-    borderBottom: theme.palette.border.faint,
-    paddingBottom: 6,
-    marginBottom: 6,
-    marginRight: 7,
-    display: "flex",
-    flexWrap: "wrap",
-  },
-  bottomSection: {
-    marginTop: 8,
-    display: 'flex',
-    flexWrap: 'wrap',
-  },
-  tooltipRoot: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingRight: 8
-  },
-  gridIconButton: {
-    cursor: "pointer",
-    padding: 4,
-    margin: 2,
-    "&:hover": {
-      background: theme.palette.panelBackground.darken04,
-    },
-  },
-}));
-
 const ReactTooltip = ({ reaction }: { reaction: NamesAttachedReactionType }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.tooltipRoot}>
-   <div className={classes.tooltipIcon}>
+  return <div className="flex items-center justify-between pr-2">
+   <div className="mr-3 p-2 [&_img]:[--reaction-opacity:1]!">
       <ReactionIcon inverted={true} react={reaction.name} size={40}/>
     </div>
     <div>
-      <span className={classes.tooltipLabel}>{reaction.label}</span>
+      <span className="text-[15px]">{reaction.label}</span>
       <ReactionDescription reaction={reaction} />
     </div>
   </div>
@@ -142,22 +38,22 @@ const ListReactButton: React.FC<ListReactButtonProps> = ({
   quote
 }) => {
     const currentUserVote = getCurrentUserReactionVote(reaction.name, quote);
-    const classes = useStyles(styles);
     return <LWTooltip
       key={reaction.name} placement={placement}
       title={<ReactTooltip reaction={reaction} />}
     >
-      <div className={classes.paletteEntry}
+      <div className="mb-px flex w-[140px] cursor-pointer items-center hover:bg-panel-darken04"
         onClick={_ev => toggleReaction(reaction.name, quote)}
         key={reaction.name}
       >
-        <span className={classNames(classes.paletteIcon, {
-          [classes.selected]: (currentUserVote==="created" || currentUserVote==="seconded"),
-          [classes.selectedAnti]: currentUserVote==="disagreed"})
-        }>
+        <span className={classNames(
+          "m-px p-[3px]",
+          (currentUserVote==="created" || currentUserVote==="seconded") && "rounded-[6px] bg-panel-darken10",
+          currentUserVote==="disagreed" && "rounded-[6px] bg-selected-anti-reaction",
+        )}>
           <ReactionIcon react={reaction.name} size={size}/>
         </span>
-        <span className={classes.hoverBallotLabel}>
+        <span className="mx-2.5 flex grow items-center justify-between align-middle text-[13px] whitespace-pre-wrap">
           {reaction.label}
         </span>
       </div>
@@ -171,21 +67,20 @@ const UltraFeedReactionsPalette = ({
   getCurrentUserReactionVote: (name: EmojiReactName, quote: QuoteLocator | null) => VoteOnReactionType | null;
   toggleReaction: (reactionName: string, quote: QuoteLocator | null) => void;
 }) => {
-  const classes = useStyles(styles);
   const [searchText,setSearchText] = useState("");
   
   const reactionsToShow = getCuratedActiveReactions(searchText);
 
-  return <div className={classes.moreReactions}>
+  return <div>
     <input
-      type="text" className={classes.searchBox}
+      type="text" className="mb-2 w-full rounded-sm border border-grey-alpha/10 bg-panel-default p-1 focus:border focus:border-grey-alpha/20"
       value={searchText}
       placeholder="Search reactions"
       onChange={(ev) => {
         setSearchText(ev.currentTarget.value)
       }}
     />
-    <div className={classes.reactionPaletteScrollRegion}>
+    <div className="mt-2 flex max-h-[260px] w-full flex-wrap justify-around gap-y-0.5 overflow-y-scroll">
       {reactionsToShow.map((reaction, idx) => {
         // Slightly alternate tooltip placement to avoid obscuring UI
         const placement: PopperPlacementType = (idx % 2 === 0) ? "left" : "right";

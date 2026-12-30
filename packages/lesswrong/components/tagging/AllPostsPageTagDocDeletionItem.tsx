@@ -1,30 +1,10 @@
 import React from 'react';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { tagGetUrl } from '@/lib/collections/tags/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
 import TagsTooltip from "./TagsTooltip";
 import UsersName from "../users/UsersName";
 import MetaInfo from "../common/MetaInfo";
 import FormatDate from "../common/FormatDate";
-
-const styles = defineStyles('AllPostsPageTagDocDeletionItem', (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.commentNodeEven,
-    border: theme.palette.border.commentBorder,
-    borderRight: "none",
-    borderRadius: "2px 0 0 2px",
-    padding: 12,
-    marginLeft: 8,
-    marginBottom: 16,
-  },
-  username: {
-    fontWeight: 600,
-    fontSize: "1.16rem",
-    color: theme.palette.text.normal,
-    marginRight: 12
-  }
-}));
 
 export interface DocumentDeletion {
   userId: string | null,
@@ -65,11 +45,10 @@ export const AllPostsPageTagDocDeletionItem = ({tag, documentDeletion}: {
   tag: TagHistoryFragment,
   documentDeletion: DocumentDeletion,
 }) => {
-  const classes = useStyles(styles);
   const actionText = documentDeletion.netChange;
 
-  return <div className={classes.root}>
-    <span className={classNames("type-content-numerals", classes.username)}>
+  return <div className="mb-4 ml-2 rounded-l-[2px] rounded-r-none border-t border-r-0 border-b border-l border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-comment-node-even p-3">
+    <span className="mr-3 text-[1.16rem] font-semibold text-normal type-content-numerals">
       <UsersName documentId={documentDeletion.userId ?? undefined} />
     </span>
     {" "}

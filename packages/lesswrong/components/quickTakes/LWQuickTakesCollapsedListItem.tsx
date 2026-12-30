@@ -8,81 +8,10 @@ import ForumIcon from "../common/ForumIcon";
 import LWPopper from "../common/LWPopper";
 import CommentPool from "../comments/CommentPool/CommentPool";
 import { truncatedInitialStates } from "../comments/CommentPool/standardInitialStates";
-import CommentsItemMeta, { type CommentsItemMetaStyles } from "../comments/CommentsItem/CommentsItemMeta";
+import CommentsItemMeta from "../comments/CommentsItem/CommentsItemMeta";
 import CommentBottomCaveats from "../comments/CommentsItem/CommentBottomCaveats";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
 import { useCommentBodyClassName } from '@/components/common/ContentStyles';
-
-const styles = defineStyles("LWQuickTakesCollapsedListItem", (theme: ThemeType) => ({
-  root: {
-    color: theme.palette.grey[1000],
-    background: theme.palette.panelBackground.bannerAdTranslucentMedium,
-    backdropFilter: theme.palette.filters.bannerAdBlurHeavy,
-    borderRadius: 3,
-    border: "none",
-    paddingLeft: 12,
-    paddingRight: 12,
-    paddingBottom: 10,
-    [`&:hover .${getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "menu")}`]: {
-      opacity: 1
-    },
-  },
-  commentCount: {
-    color: theme.palette.grey[600],
-    display: "flex",
-    alignItems: "center",
-    gap: 2,
-    "& svg": {
-      height: 16,
-    },
-    [breakpoints.down('xs')]: {
-      display: 'none',
-    },
-  },
-  commentCountClickable: {
-    cursor: "pointer",
-    "&:hover": {
-      color: theme.palette.grey[1000],
-    },
-  },
-  bodyWrapper: {
-    cursor: "pointer",
-  },
-  body: {
-    color: theme.palette.grey[1000],
-    position: "relative",
-    overflow: "hidden",
-    display: "-webkit-box",
-    "-webkit-box-orient": "vertical",
-  },
-  hoverOver: {
-    width: 400,
-    background: theme.palette.panelBackground.bannerAdTranslucentDeep,
-    boxShadow: theme.palette.boxShadow.lwCard,
-  },
-  commentCountText: {
-    fontSize: 13,
-    marginTop: -2,
-    marginRight: 4
-  },
-  commenterInfo: {
-    display: "flex",
-    alignItems: "center",
-    fontSize: 13,
-    gap: 8,
-  },
-  commenters: {
-    color: theme.palette.grey[500],
-    marginBottom: 2,
-    [breakpoints.down('sm')]: {
-      display: "none",
-    }
-  },
-}));
 
 const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2}: {
   quickTake: FrontpageShortformComments,
@@ -90,7 +19,6 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   linesToDisplay?: number,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const commentBodyClassName = useCommentBodyClassName();
   const {eventHandlers, hover, anchorEl} = useHover({
     eventProps: {
@@ -137,12 +65,13 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   const commentCountIcon = (
     <div
       onClick={onClickComments}
-      className={classNames(classes.commentCount, {
-        [classes.commentCountClickable]: commentsAreClickable,
-      })}
+      className={classNames(
+        "flex items-center gap-0.5 text-grey-600 max-sm:hidden [&_svg]:h-4",
+        commentsAreClickable && "cursor-pointer hover:text-grey-1000",
+      )}
     >
       <ForumIcon icon="Comment" />
-      <span className={classes.commentCountText}>
+      <span className="-mt-0.5 mr-1 text-[13px]">
         {commentCount}
       </span>
     </div>
@@ -153,7 +82,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   ));
 
   const commentersElement = commenterNames.length > 0 && (
-    <span className={classes.commenters}>
+    <span className="mb-0.5 text-grey-500 max-md:hidden">
       {commenterNames.slice(0, 2).join(', ')}
       {commenterNames.length > 2 && `, and ${commenterNames.length - 2} more`}
     </span>
@@ -166,7 +95,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
       placement="bottom-end"
       clickable={false}
     >
-      <div className={classes.hoverOver}>
+      <div className="w-[400px] bg-panel-banner-ad-translucent-deep shadow-lw-card">
         <CommentPool
           comments={[quickTake]}
           treeOptions={{
@@ -181,8 +110,11 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   );
 
   const body = (
-    <div className={classes.bodyWrapper} onClick={expand} {...eventHandlers}>
-      <div className={classNames(commentBodyClassName, classes.body)} style={{WebkitLineClamp: linesToDisplay}}>
+    <div className="cursor-pointer" onClick={expand} {...eventHandlers}>
+      <div className={classNames(
+        "relative [display:-webkit-box] overflow-hidden text-grey-1000 [-webkit-box-orient:vertical]",
+        commentBodyClassName,
+      )} style={{WebkitLineClamp: linesToDisplay}}>
         {quickTake.contents?.multiLinePreview}
       </div>
     </div>
@@ -190,7 +122,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
 
   return (
     <div
-      className={classNames("type-content-numerals", classes.root)}
+      className="rounded-sm border-none bg-panel-banner-ad-translucent-medium px-3 pb-2.5 text-grey-1000 type-content-numerals backdrop-filter-none dark:backdrop-blur-[8px] hover:[&_.CommentsItemMeta-menu]:opacity-100"
     >
       <CommentsItemMeta
         {...{
@@ -204,7 +136,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
           collapsed: false,
           toggleCollapse: () => setExpanded(true),
           setShowEdit,
-          rightSectionElements: <div className={classes.commenterInfo}>
+          rightSectionElements: <div className="flex items-center gap-2 text-[13px]">
             {commentersElement}
             {commentCountIcon}
           </div>

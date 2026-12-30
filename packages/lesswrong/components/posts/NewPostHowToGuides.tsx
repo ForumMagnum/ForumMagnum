@@ -4,59 +4,6 @@ import { Link } from "../../lib/reactRouterWrapper";
 import ForumIcon, { ForumIconName } from "../common/ForumIcon";
 import { useDismissable } from "../hooks/useDismissable";
 import { HIDE_NEW_POST_HOW_TO_GUIDE_COOKIE } from "../../lib/cookies/cookies";
-import { defineStyles } from "../hooks/defineStyles";
-import { useStyles } from "../hooks/useStyles";
-import { breakpoints } from "@/lib/breakpoints";
-
-/**
- * Styles are shared with `NewTagInfoBox`
- */
-export const styles = defineStyles("NewPostHowToGuides", (theme: ThemeType) => ({
-  root: {
-    width: 280,
-    margin: "60px 20px 0 -60px",
-    position: "relative",
-    background: theme.palette.background.primaryTranslucent,
-    color: theme.palette.text.primaryAlert,
-    fontFamily: "var(--lw-font-sans)",
-    padding: 20,
-    [breakpoints.down("md")]: {
-      display: "none",
-    },
-  },
-  dismissButton: {
-    position: "absolute",
-    right: 16,
-    top: 16,
-    cursor: "pointer",
-    "& svg": {
-      width: "0.8em",
-    },
-    "&:hover": {
-      color: theme.palette.primary.dark,
-    },
-  },
-  title: {
-    fontWeight: 700,
-    fontSize: 16,
-    paddingBottom: 6,
-  },
-  howToGuide: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    fontWeight: 500,
-    fontSize: 14,
-    marginTop: 14,
-    "& svg": {
-      fontSize: "1.5em",
-    },
-    "&:hover": {
-      opacity: 1,
-      textDecoration: 'underline',
-    },
-  },
-}));
 
 type HowToGuide = {
   icon: ForumIconName,
@@ -78,24 +25,23 @@ const guides: HowToGuide[] = [
 ];
 
 const NewPostHowToGuides = () => {
-  const classes = useStyles(styles);
   const {dismissed, dismiss} = useDismissable(HIDE_NEW_POST_HOW_TO_GUIDE_COOKIE);
   if (dismissed) {
     return null;
   }
   return (
     <AnalyticsContext pageElementContext="newPostHowToGuides">
-      <div className={classes.root}>
-        <div className={classes.title}>Useful links</div>
+      <div className="relative mt-[60px] mr-5 mb-0 -ml-[60px] w-[280px] bg-primary-translucent p-5 font-sans text-primary-alert max-lg:hidden">
+        <div className="pb-1.5 text-[16px] font-bold">Useful links</div>
         <div
-          className={classes.dismissButton}
+          className="absolute top-4 right-4 cursor-pointer hover:text-primary-dark [&_svg]:w-[0.8em]"
           onClick={dismiss}
           role="button"
         >
           <ForumIcon icon="Close" />
         </div>
         {guides.map(({icon, label, url}) =>
-          <Link to={url} className={classes.howToGuide} key={label}>
+          <Link to={url} className="mt-3.5 flex items-center gap-3 text-[14px] font-medium hover:underline hover:opacity-100 [&_svg]:text-[1.5em]" key={label}>
             <ForumIcon icon={icon} /> {label}
           </Link>
         )}

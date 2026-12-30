@@ -1,5 +1,4 @@
 import React from 'react';
-import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
@@ -21,8 +20,6 @@ import ContentStyles from "../common/ContentStyles";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const TagRelFragmentMultiQuery = gql(`
   query multiTagRelSunshineNewTagsItemQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {
@@ -45,26 +42,9 @@ const SunshineTagFragmentUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewTagsItem', (theme: ThemeType) => ({
-  tagInfo: {
-    marginTop: 0,
-    marginBottom: 0
-  },
-  postCount: {
-    marginTop: 12,
-    marginBottom: 8,
-    color: theme.palette.grey[600]
-  },
-  post: {
-    marginBottom: 4,
-    color: theme.palette.grey[700]
-  }
-}))
-
 const SunshineNewTagsItem = ({tag}: {
   tag: SunshineTagFragment,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const {eventHandlers, hover, anchorEl} = useHover();
   
@@ -112,16 +92,16 @@ const SunshineNewTagsItem = ({tag}: {
     <span {...eventHandlers}>
       <SunshineListItem hover={hover}>
         <SidebarHoverOver hover={hover} anchorEl={anchorEl}>
-          <ContentStyles contentType="comment" className={classes.tagInfo}>
+          <ContentStyles contentType="comment" className="my-0">
             <Link to={tagGetUrl(tag)}>
               <b>{tag.name}</b>
             </Link>
             <ContentItemBody dangerouslySetInnerHTML={{__html: tag.description?.html || ""}} description={`tag ${tag._id}`}/>
           </ContentStyles>
-          <div className={classNames("type-small-text", classes.postCount)}>
+          <div className="mt-3 mb-2 type-small-text text-grey-600">
             {tag.postCount} posts
           </div>
-          {results && results.map(tagRel=><div key={tagRel._id} className={classNames("type-body2 type-post", classes.post)}>
+          {results && results.map(tagRel=><div key={tagRel._id} className="mb-1 type-body2 type-post text-grey-700">
             {tagRel.post && <TagSmallPostLink post={tagRel.post}/>}
           </div>)}
           {!results && loading && <Loading/>}

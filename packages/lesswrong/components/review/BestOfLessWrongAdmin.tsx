@@ -1,10 +1,8 @@
 "use client";
 import React, { useMemo } from 'react';
-import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from '@/lib/generated/gql-codegen';
 import groupBy from 'lodash/groupBy';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
 import Loading from "../vulcan-core/Loading";
@@ -26,40 +24,7 @@ const ReviewWinnerArtImagesMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("BestOfLessWrongAdmin", (theme: ThemeType) => ({
-  root: {
-    paddingLeft: 24,
-    paddingRight: 24,
-  },
-  header: {
-    marginBottom: 16,
-  },
-  title: {
-    margin: 0,
-  },
-  stats: {
-    display: 'flex',
-    gap: 16,
-    flexWrap: 'wrap',
-    marginBottom: 16,
-    fontSize: 13,
-    color: theme.palette.grey[600],
-  },
-  statItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-  },
-  statDot: {
-    width: 8,
-    height: 8,
-    borderRadius: '50%',
-    display: 'inline-block',
-  },
-}));
-
 export const BestOfLessWrongAdmin = ({year}: {year: string}) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const { data, loading: reviewWinnersLoading } = useQuery(gql(`
@@ -111,28 +76,28 @@ export const BestOfLessWrongAdmin = ({year}: {year: string}) => {
 
   const loading = reviewWinnersLoading || imagesLoading;
 
-  return <div className={classNames("type-body2", classes.root)}>
-    <div className={classes.header}>
-      <h1 className={classes.title}>Best of LessWrong Admin — {year}</h1>
+  return <div className="px-6 type-body2">
+    <div className="mb-4">
+      <h1 className="m-0">Best of LessWrong Admin — {year}</h1>
     </div>
-    <div className={classes.stats}>
-      <span className={classes.statItem}>
+    <div className="mb-4 flex flex-wrap gap-4 text-[13px] text-grey-600">
+      <span className="flex items-center gap-1">
         {posts.length} posts total
       </span>
-      {statusCounts['needs-selection'] > 0 && <span className={classes.statItem}>
-        <span className={classes.statDot} style={{backgroundColor: '#e53935'}} />
+      {statusCounts['needs-selection'] > 0 && <span className="flex items-center gap-1">
+        <span className="inline-block size-2 rounded-full" style={{backgroundColor: '#e53935'}} />
         {statusCounts['needs-selection']} need selection
       </span>}
-      <span className={classes.statItem}>
-        <span className={classes.statDot} style={{backgroundColor: '#f9a825'}} />
+      <span className="flex items-center gap-1">
+        <span className="inline-block size-2 rounded-full" style={{backgroundColor: '#f9a825'}} />
         {statusCounts['needs-upscale']} need upscale
       </span>
-      <span className={classes.statItem}>
-        <span className={classes.statDot} style={{backgroundColor: '#1e88e5'}} />
+      <span className="flex items-center gap-1">
+        <span className="inline-block size-2 rounded-full" style={{backgroundColor: '#1e88e5'}} />
         {statusCounts['needs-coordinates']} need coordinates
       </span>
-      <span className={classes.statItem}>
-        <span className={classes.statDot} style={{backgroundColor: '#43a047'}} />
+      <span className="flex items-center gap-1">
+        <span className="inline-block size-2 rounded-full" style={{backgroundColor: '#43a047'}} />
         {statusCounts['review']} ready for review
       </span>
     </div>

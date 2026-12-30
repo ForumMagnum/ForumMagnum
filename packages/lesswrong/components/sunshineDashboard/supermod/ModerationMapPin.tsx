@@ -4,127 +4,11 @@ import ForumIcon from '@/components/common/ForumIcon';
 import ContentStyles from '@/components/common/ContentStyles';
 import FormatDate from '@/components/common/FormatDate';
 import { ContentItemBody } from '@/components/contents/ContentItemBody';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { htmlToTextDefault } from '@/lib/htmlToText';
 import { truncate } from '@/lib/editor/ellipsize';
 import type { ModerationMapPinItem } from './helpers';
 
-const listItemStyles = defineStyles('ModerationMapPinListItem', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '12px 20px',
-    borderBottom: theme.palette.border.faint,
-    cursor: 'pointer',
-    transition: 'background-color 0.1s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[50],
-    },
-    overflow: 'hidden',
-    minWidth: 0,
-  },
-  focused: {
-    borderLeft: `3px solid ${theme.palette.primary.main}`,
-    paddingLeft: 17,
-    backgroundColor: theme.palette.grey[100],
-  },
-  icon: {
-    height: 14,
-    width: 14,
-    color: theme.palette.grey[500],
-    flexShrink: 0,
-    marginRight: 12,
-  },
-  postedAt: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginRight: 8,
-    minWidth: 24,
-    flexShrink: 0,
-  },
-  preview: {
-    flex: 1,
-    minWidth: 100,
-    overflow: 'hidden',
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    marginBottom: 2,
-  },
-  text: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  status: {
-    fontSize: 11,
-    padding: '2px 6px',
-    borderRadius: 3,
-    marginLeft: 8,
-    textTransform: 'uppercase',
-    fontWeight: 600,
-    flexShrink: 0,
-    whiteSpace: 'nowrap',
-    backgroundColor: theme.palette.grey[200],
-    color: theme.palette.grey[700],
-  },
-}));
-
-const detailStyles = defineStyles('ModerationMapPinDetail', (theme: ThemeType) => ({
-  root: {
-    padding: 24,
-  },
-  titleRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 24,
-  },
-  titleIcon: {
-    width: 24,
-    height: 24,
-    color: theme.palette.grey[600],
-  },
-  title: {
-    fontSize: 28,
-  },
-  metadata: {
-    display: 'grid',
-    gap: 16,
-    paddingBottom: 24,
-    marginBottom: 24,
-    borderBottom: theme.palette.border.normal,
-  },
-  label: {
-    color: theme.palette.grey[600],
-    fontSize: 12,
-    fontWeight: 600,
-    letterSpacing: '0.5px',
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  value: {
-    color: theme.palette.grey[900],
-    fontSize: 15,
-  },
-  description: {
-    fontSize: 15,
-  },
-  rawDescription: {
-    whiteSpace: 'pre-wrap',
-  },
-  emptyDescription: {
-    color: theme.palette.grey[600],
-    fontStyle: 'italic',
-  },
-}));
+const LABEL_CLASSES = "mb-1 text-[12px] font-semibold tracking-[0.5px] text-grey-600 uppercase";
 
 function getMapPinPreview(item: ModerationMapPinItem): string {
   const description = item.htmlMapMarkerText
@@ -142,51 +26,51 @@ export const ModerationMapPinListItem = ({ item, isFocused, onOpen }: {
   isFocused: boolean;
   onOpen: () => void;
 }) => {
-  const classes = useStyles(listItemStyles);
-
-  return <div className={classNames(classes.root, { [classes.focused]: isFocused })} onClick={onOpen}>
-    <ForumIcon icon="MapPin" className={classes.icon} />
-    <div className={classes.postedAt}><FormatDate date={item.postedAt} /></div>
-    <div className={classes.preview}>
-      <div className={classes.title}>Unreviewed map pin</div>
-      <div className={classes.text}>{getMapPinPreview(item)}</div>
+  return <div className={classNames(
+    "flex min-w-0 cursor-pointer items-center overflow-hidden border-b border-b-grey-alpha/10 px-5 py-3 transition-[background-color] duration-100 hover:bg-grey-50",
+    isFocused && "border-l-[3px] border-l-primary-main bg-grey-100 pl-[17px]",
+  )} onClick={onOpen}>
+    <ForumIcon icon="MapPin" className="mr-3 shrink-0 text-grey-500 [--icon-size:14px]" />
+    <div className="mr-2 min-w-6 shrink-0 text-[13px] text-grey-600"><FormatDate date={item.postedAt} /></div>
+    <div className="min-w-[100px] flex-1 overflow-hidden">
+      <div className="mb-0.5 truncate text-[14px] font-medium text-grey-900">Unreviewed map pin</div>
+      <div className="truncate text-[13px] text-grey-600">{getMapPinPreview(item)}</div>
     </div>
-    <div className={classes.status}>Unreviewed</div>
+    <div className="ml-2 shrink-0 rounded-sm bg-grey-200 px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-grey-700 uppercase">Unreviewed</div>
   </div>;
 };
 
 export const ModerationMapPinDetail = ({ item }: { item: ModerationMapPinItem }) => {
-  const classes = useStyles(detailStyles);
   const coordinates = item.latitude !== null && item.longitude !== null
     ? `${item.latitude}, ${item.longitude}`
     : null;
 
-  return <div className={classes.root}>
-    <div className={classes.titleRow}>
-      <ForumIcon icon="MapPin" className={classes.titleIcon} />
-      <div className={classNames("font-header", classes.title)}>Unreviewed map pin</div>
+  return <div className="p-6">
+    <div className="mb-6 flex items-center gap-2.5">
+      <ForumIcon icon="MapPin" className="text-grey-600 [--icon-size:24px]" />
+      <div className="font-header text-[28px]">Unreviewed map pin</div>
     </div>
-    <div className={classes.metadata}>
+    <div className="mb-6 grid gap-4 border-b border-grey-alpha/20 pb-6">
       <div>
-        <div className={classes.label}>Location</div>
-        <div className={classes.value}>{item.formattedAddress ?? 'No formatted address provided'}</div>
+        <div className={LABEL_CLASSES}>Location</div>
+        <div className="text-[15px] text-grey-900">{item.formattedAddress ?? 'No formatted address provided'}</div>
       </div>
       {coordinates && <div>
-        <div className={classes.label}>Coordinates</div>
-        <div className={classes.value}>{coordinates}</div>
+        <div className={LABEL_CLASSES}>Coordinates</div>
+        <div className="text-[15px] text-grey-900">{coordinates}</div>
       </div>}
       <div>
-        <div className={classes.label}>Submitted</div>
-        <div className={classes.value}><FormatDate date={item.postedAt} /></div>
+        <div className={LABEL_CLASSES}>Submitted</div>
+        <div className="text-[15px] text-grey-900"><FormatDate date={item.postedAt} /></div>
       </div>
     </div>
-    <div className={classes.label}>Public marker description</div>
+    <div className={LABEL_CLASSES}>Public marker description</div>
     {item.htmlMapMarkerText
-      ? <ContentStyles contentType="comment" className={classes.description}>
+      ? <ContentStyles contentType="comment" className="text-[15px]">
         <ContentItemBody dangerouslySetInnerHTML={{ __html: item.htmlMapMarkerText }} />
       </ContentStyles>
       : item.mapMarkerText
-        ? <div className={classNames(classes.description, classes.rawDescription)}>{item.mapMarkerText}</div>
-        : <div className={classes.emptyDescription}>No marker description provided</div>}
+        ? <div className="text-[15px] whitespace-pre-wrap">{item.mapMarkerText}</div>
+        : <div className="text-grey-600 italic">No marker description provided</div>}
   </div>;
 };

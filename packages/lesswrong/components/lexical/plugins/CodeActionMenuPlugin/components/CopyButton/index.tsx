@@ -6,20 +6,10 @@
  *
  */
 import React, {useState} from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { ClipboardIcon } from '../../../../icons/ClipboardIcon';
 import { SuccessIcon } from '../../../../icons/SuccessIcon';
 
 import {useDebounce} from '../../utils';
-
-const styles = defineStyles('LexicalCopyButton', (theme: ThemeType) => ({
-  icon: {
-    display: 'flex',
-    width: 18,
-    height: 18,
-    opacity: 0.6,
-  },
-}));
 
 interface Props {
   getCodeText: () => string;
@@ -27,7 +17,6 @@ interface Props {
 }
 
 export function CopyButton({getCodeText, menuItemClassName}: Props) {
-  const classes = useStyles(styles);
   const [isCopyCompleted, setCopyCompleted] = useState<boolean>(false);
 
   const removeSuccessIcon = useDebounce(() => {
@@ -52,9 +41,9 @@ export function CopyButton({getCodeText, menuItemClassName}: Props) {
   return (
     <button type="button" className={menuItemClassName} onClick={handleClick} aria-label="copy">
       {isCopyCompleted ? (
-        <SuccessIcon className={classes.icon} />
+        <SuccessIcon className="flex size-[18px] opacity-60" />
       ) : (
-        <ClipboardIcon className={classes.icon} />
+        <ClipboardIcon className="flex size-[18px] opacity-60" />
       )}
     </button>
   );

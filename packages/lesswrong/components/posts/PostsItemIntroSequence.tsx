@@ -6,129 +6,15 @@ import classNames from 'classnames';
 import { useRecordPostView } from '../hooks/useRecordPostView';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { cloudinaryCloudName } from '@/lib/instanceSettings';
-import { KARMA_WIDTH } from './LWPostsItem';
 import KarmaDisplay from "../common/KarmaDisplay";
 import PostsTitle, { undimReadTitleOnHoverClass } from "./PostsTitle";
 import PostsUserAndCoauthors from "./PostsUserAndCoauthors";
 import PostsItem2MetaInfo from "./PostsItem2MetaInfo";
 import PostsItemTooltipWrapper from "./PostsItemTooltipWrapper";
 import AnalyticsTracker from "../common/AnalyticsTracker";
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const IMAGE_WIDTH = 292;
 const IMAGE_HEIGHT = 96;
-
-export const styles = defineStyles("PostsItemIntroSequence", (theme: ThemeType)=> ({
-  root: {
-    position: "relative",
-    [breakpoints.down('xs')]: {
-      width: "100%",
-    },
-  },
-  background: {
-    width: "100%",
-    background: theme.palette.panelBackground.default,
-  },
-  translucentBackground: {
-    width: "100%",
-    background: theme.palette.panelBackground.translucent,
-    backdropFilter: "blur(1px)",
-  },
-  postsItem: {
-    display: "grid",
-    gridTemplateColumns: "min-content 1fr min-content",
-    gridTemplateAreas: '"karma title author"',
-    position: "relative",
-    padding: 10,
-    alignItems: "center",
-    flexWrap: "nowrap",
-    [breakpoints.down('xs')]: {
-      gridTemplateAreas: '"karma title" "karma author"',
-      flexWrap: "wrap",
-      paddingTop: 8,
-      paddingBottom: 8,
-    },
-  },
-  postsItemWithImage: {
-    gridTemplateAreas: '"karma title" "karma author"',
-    paddingTop: 15,
-    paddingBottom: 15,
-  },
-  bottomBorder: {
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-  },
-  karma: {
-    width: KARMA_WIDTH,
-    justifyContent: "center",
-    gridArea: "karma",
-  },
-  title: {
-    minHeight: 26,
-    flexGrow: 1,
-    flexShrink: 1,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    marginRight: 12,
-    gridArea: "title",
-    [breakpoints.up('sm')]: {
-      position: "relative",
-      top: 3,
-    },
-    [breakpoints.down('xs')]: {
-      maxWidth: '80%',
-      paddingRight: 8,
-    },
-    '&:hover': {
-      opacity: 1,
-    },
-  },
-  author: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    marginRight: 12,
-    zIndex: theme.zIndexes.postItemAuthor,
-    gridArea: "author",
-    width: "min-content",
-  },
-  mobileSecondRowSpacer: {
-    [breakpoints.up('sm')]: {
-      display: "none",
-    },
-    flexGrow: 1,
-  },
-  sequenceImage: {
-    position: "absolute",
-    height: "100%",
-    marginTop: 0,
-    marginBottom: 0,
-    overflow: 'hidden',
-    right: 0,
-    bottom: 0,
-    aspectRatio: `${IMAGE_WIDTH}/${IMAGE_HEIGHT}`,
-
-    // Overlay a white-to-transparent gradient over the image
-    "&:after": {
-      content: "''",
-      position: "absolute",
-      width: "100%",
-      height: "100%",
-      left: 0,
-      top: 0,
-      background: `linear-gradient(to right, ${theme.palette.panelBackground.default} 0%, ${theme.palette.panelBackground.translucent2} 30%, transparent 100%)`,
-    },
-  },
-  sequenceImageImg: {
-    height: "100%",
-    width: 'auto',
-    opacity: 0.6,
-  },
-  dense: {
-    paddingTop: 7,
-    paddingBottom:8,
-  },
-}));
 
 const PostsItemIntroSequence = ({
   post,
@@ -151,34 +37,29 @@ const PostsItemIntroSequence = ({
   translucentBackground?: boolean,
   withImage?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { isRead } = useRecordPostView(post);
   const postLink = postGetPageUrl(post, sequence?._id);
 
   return (
     <AnalyticsContext pageElementContext="postItem" postId={post._id}>
       <div className={classNames(
-        classes.root,
-        {
-          [classes.background]: !translucentBackground,
-          [classes.translucentBackground]: translucentBackground,
-          [classes.bottomBorder]: showBottomBorder,
-        })}
+        "relative w-full",
+        translucentBackground ? "bg-panel-translucent backdrop-blur-[1px]" : "bg-panel-default",
+        showBottomBorder && "border-b-2 border-grey-alpha/5 dark:border-b dark:border-grey-alpha/20",
+      )}
       >
         <PostsItemTooltipWrapper
           post={post}
           className={classNames(
+            "relative grid! grid-cols-[min-content_1fr_min-content] flex-nowrap items-center p-2.5 max-sm:flex-wrap max-sm:[grid-template-areas:'karma_title'_'karma_author']",
             undimReadTitleOnHoverClass,
-            classes.postsItem,
-            {
-              [classes.postsItemWithImage]: withImage,
-            }
+            withImage ? "py-[15px] [grid-template-areas:'karma_title'_'karma_author']" : "[grid-template-areas:'karma_title_author'] max-sm:py-2",
           )}
         >
-          <PostsItem2MetaInfo className={classes.karma}>
+          <PostsItem2MetaInfo className="w-8 justify-center [grid-area:karma]">
             {<KarmaDisplay document={post} />}
           </PostsItem2MetaInfo>
-          <span className={classes.title}>
+          <span className="mr-3 min-h-[26px] shrink grow overflow-hidden text-ellipsis [grid-area:title] hover:opacity-100 max-sm:max-w-[80%] max-sm:pr-2 sm:relative sm:top-[3px]">
             <AnalyticsTracker
               eventType={"postItem"}
               captureOnMount={(eventData) => eventData.capturePostItemOnMount}
@@ -192,14 +73,18 @@ const PostsItemIntroSequence = ({
               />
             </AnalyticsTracker>
           </span>
-          {!post.isEvent && !hideAuthor && <PostsItem2MetaInfo className={classes.author}>
+          {!post.isEvent && !hideAuthor && <PostsItem2MetaInfo className="z-post-item-author mr-3 w-min truncate [grid-area:author]">
             <PostsUserAndCoauthors post={post} abbreviateIfLong={true} />
           </PostsItem2MetaInfo>}
 
-          <div className={classes.mobileSecondRowSpacer}/>
+          <div className="grow sm:hidden"/>
 
-          {withImage && sequence?.gridImageId && <div className={classes.sequenceImage}>
-            <img className={classes.sequenceImageImg}
+          {withImage && sequence?.gridImageId && <div className={classNames(
+            "absolute right-0 bottom-0 my-0 aspect-292/96 h-full overflow-hidden",
+            // Overlay a white-to-transparent gradient over the image
+            "after:absolute after:top-0 after:left-0 after:h-full after:w-full after:bg-[linear-gradient(to_right,var(--lw-background-color-panel-default)_0%,var(--lw-background-color-panel-translucent2)_30%,transparent_100%)]",
+          )}>
+            <img className="h-full w-auto opacity-60"
               src={`https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/c_fill,dpr_2.0,g_custom,h_${IMAGE_HEIGHT},q_auto,w_${IMAGE_WIDTH}/v1/${
                 sequence.gridImageId
               }`}

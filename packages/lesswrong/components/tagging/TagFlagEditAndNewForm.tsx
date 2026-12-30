@@ -5,11 +5,10 @@ import { DialogTitle } from "@/components/widgets/DialogTitle";
 import { useForm } from '@tanstack/react-form';
 import classNames from 'classnames';
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { EditorFormComponent, useEditorFormCallbacks } from '../editor/EditorFormComponent';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import Error404 from "../common/Error404";
 import LWDialog from "../common/LWDialog";
@@ -37,20 +36,10 @@ const TagFlagFragmentMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('TagFlagsForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 const TagFlagEditAndNewForm = ({ initialData, onClose }: {
   initialData?: UpdateTagFlagDataInput & { _id: string };
   onClose?: () => void,
 }) => {
-  const classes = useStyles(formStyles);
-  const formButtonClasses = useStyles(formButtonStyles);
-
   const formType = initialData ? 'edit' : 'new';
 
   const {
@@ -127,7 +116,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
           void form.handleSubmit();
         }}>
           {displayedErrorComponent}
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="name">
               {(field) => (
                 <MuiTextField
@@ -138,7 +127,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="deleted">
               {(field) => (
                 <FormComponentCheckbox
@@ -149,7 +138,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
             </form.Field>
           </div>
 
-          <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+          <div className="form-component-EditorFormComponent my-4">
             <form.Field name="contents">
               {(field) => (
                 <EditorFormComponent
@@ -182,7 +171,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="slug">
               {(field) => (
                 <MuiTextField
@@ -193,7 +182,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="order">
               {(field) => (
                 <MuiTextField
@@ -211,7 +200,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
                 <Button
                   type="submit"
                   disabled={!canSubmit || isSubmitting}
-                  className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+                  className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
                 >
                   Submit
                 </Button>

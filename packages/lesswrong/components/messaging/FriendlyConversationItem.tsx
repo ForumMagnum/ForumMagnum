@@ -7,81 +7,6 @@ import FormatDate from "../common/FormatDate";
 import { isFriendlyUI } from "@/themes/forumTheme";
 import { useLocation } from "../../lib/routeUtil";
 import qs from "qs";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("FriendlyConversationItem", (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    display: "flex",
-    alignItems: "center",
-    padding: "12px 12px 12px 16px",
-    borderBottom: theme.palette.border.grey200,
-    cursor: "pointer",
-    "&:hover": {
-      background: theme.palette.grey[50],
-    },
-  },
-  rootSelected: {
-    // Important to take precendence over unread styles
-    background: `${theme.palette.grey[100]} !important`,
-  },
-  profileImage: {
-    marginRight: 12,
-  },
-  content: {
-    width: "100%",
-    minWidth: 0,
-  },
-  titleRow: {
-    display: "flex",
-    justifyContent: "space-between",
-  },
-  title: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    color: theme.palette.grey[1000],
-    fontSize: "1.1rem",
-    fontWeight: 600,
-    lineHeight: '21px'
-  },
-  titleUnread: {
-    fontWeight: 700,
-  },
-  date: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    color: theme.palette.grey[600],
-    fontSize: "13px",
-    fontWeight: 500,
-    lineHeight: '21px',
-    marginLeft: 4,
-    marginRight: 4,
-  },
-  preview: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    color: theme.palette.grey[600],
-    fontSize: "13px",
-    fontWeight: 500,
-    marginTop: 2,
-  },
-  previewUnread: {
-    color: theme.palette.grey[1000],
-    fontWeight: 600,
-  },
-  unread: {
-    width: 8,
-    height: 8,
-    background: theme.palette.primary.main,
-    borderRadius: "50%",
-  },
-}));
-
-export type FriendlyConversationItemStyles = typeof styles;
 
 const FriendlyConversationItem = ({conversation, currentUserId, selectedConversationId, setSelectedConversationId}: {
   conversation: ConversationsListWithReadStatus;
@@ -89,7 +14,6 @@ const FriendlyConversationItem = ({conversation, currentUserId, selectedConversa
   selectedConversationId: string | undefined;
   setSelectedConversationId: React.Dispatch<React.SetStateAction<string | undefined>>;
 }) => {
-  const classes = useStyles(styles);
   const isSelected = selectedConversationId === conversation._id;
   const { location, query } = useLocation();
 
@@ -123,30 +47,31 @@ const FriendlyConversationItem = ({conversation, currentUserId, selectedConversa
 
   return (
     <div onClick={onClick} className={classNames(
-      classes.root,
-      isSelected && classes.rootSelected,
+      "flex cursor-pointer items-center border-b border-grey-200 bg-page-active-area-background py-3 pr-3 pl-4 hover:bg-grey-50",
+      // Important to take precendence over unread styles
+      isSelected && "bg-grey-100!",
     )}>
       {isFriendlyUI() && <UsersProfileImage
         user={firstParticipant}
         size={40}
-        className={classes.profileImage}
+        className="mr-3"
       />}
-      <div className={classes.content}>
-        <div className={classes.titleRow}>
+      <div className="w-full min-w-0">
+        <div className="flex justify-between">
           <div className={classNames(
-            classes.title,
-            hasUnreadMessages && classes.titleUnread,
+            "FriendlyConversationItem-title truncate text-[1.1rem] leading-[21px] text-grey-1000",
+            hasUnreadMessages ? "font-bold" : "font-semibold",
           )}>
             {title}
           </div>
-          <div className={classes.date}>
-            {hasUnreadMessages && <div className={classes.unread} />}
+          <div className="mx-1 flex items-center gap-1.5 text-[13px] leading-[21px] font-medium text-grey-600">
+            {hasUnreadMessages && <div className="size-2 rounded-full bg-primary-main" />}
             {conversation.latestActivity && <FormatDate date={conversation.latestActivity} />}
           </div>
         </div>
         <div className={classNames(
-          classes.preview,
-          hasUnreadMessages && classes.previewUnread,
+          "mt-0.5 truncate text-[13px]",
+          hasUnreadMessages ? "font-semibold text-grey-1000" : "font-medium text-grey-600",
         )}>
           {previewText}
         </div>

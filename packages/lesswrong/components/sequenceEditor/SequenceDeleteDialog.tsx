@@ -6,18 +6,10 @@ import { DialogActions } from "../widgets/DialogActions";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useNavigate } from "@/lib/routeUtil";
 import { userGetProfileUrl } from "@/lib/collections/users/helpers";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useSequenceEditor } from "./SequenceEditorContext";
-
-const styles = defineStyles("SequenceDeleteDialog", (theme: ThemeType) => ({
-  deleteButton: {
-    color: theme.palette.error.main,
-  },
-}));
 
 /** Confirms deleting the sequence, then goes to the author's profile. */
 const SequenceDeleteDialog = ({ onClose }: { onClose: () => void }) => {
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const { sequence, saveSequenceNow } = useSequenceEditor();
   const [deleting, setDeleting] = useState(false);
@@ -38,7 +30,7 @@ const SequenceDeleteDialog = ({ onClose }: { onClose: () => void }) => {
     </DialogContent>
     <DialogActions>
       <Button onClick={onClose}>Cancel</Button>
-      <Button className={classes.deleteButton} disabled={deleting} onClick={() => void deleteSequence()}>
+      <Button className="text-error-main" disabled={deleting} onClick={() => void deleteSequence()}>
         {deleting ? "Deleting…" : "Delete sequence"}
       </Button>
     </DialogActions>

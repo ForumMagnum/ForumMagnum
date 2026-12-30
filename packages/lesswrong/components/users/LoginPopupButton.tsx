@@ -1,24 +1,14 @@
 import React from 'react';
-import classNames from 'classnames';
 import { useCurrentUser } from '../common/withUser';
 import { useDialog } from '../common/withDialog';
 import LoginPopup from "./LoginPopup";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LoginPopupButton', (theme: ThemeType) => ({
-  root: {
-    color: theme.palette.primary.main,
-  },
-}));
 
 const LoginPopupButton = ({children, title, className}: {
   children: React.ReactNode,
   title?: string,
   className?: string
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   // This component is intended only for buttons whose sole purpose is logging a user in 
   // (not wrapped around other buttons with other functionality. For that, just add
@@ -28,7 +18,7 @@ const LoginPopupButton = ({children, title, className}: {
 
   return (
     <LWTooltip title={title}>
-      <a className={className ? className : classNames("type-body2", classes.root)} onClick={(ev) => {
+      <a className={className ? className : "type-body2 text-primary-main"} onClick={(ev) => {
           if (!currentUser) {
             openDialog({
               name: "LoginPopup",

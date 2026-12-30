@@ -1,70 +1,4 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('SettingsSelectRow', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 24,
-    padding: '12px 0',
-    borderBottom: `1px solid ${theme.palette.greyAlpha(0.06)}`,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
-    [breakpoints.down('xs')]: {
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-      gap: 8,
-    },
-  },
-  labelArea: {
-    flex: 1,
-    minWidth: 0,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[800],
-    lineHeight: 1.4,
-  },
-  description: {
-    fontSize: 12.5,
-    color: theme.palette.grey[500],
-    lineHeight: 1.45,
-    marginTop: 2,
-  },
-  selectWrapper: {
-    flexShrink: 0,
-    [breakpoints.down('xs')]: {
-      width: '100%',
-    },
-  },
-  select: {
-    appearance: 'none',
-    border: `1px solid ${theme.palette.greyAlpha(0.15)}`,
-    borderRadius: 6,
-    padding: '6px 32px 6px 12px',
-    fontSize: 13,
-    color: theme.palette.grey[800],
-    background: `${theme.palette.panelBackground.default} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E") no-repeat right 10px center`,
-    cursor: 'pointer',
-    transition: 'border-color 0.15s ease',
-    fontFamily: "var(--lw-font-sans)",
-    maxWidth: '100%',
-    '&:hover': {
-      borderColor: theme.palette.greyAlpha(0.3),
-    },
-    '&:focus': {
-      outline: 'none',
-      borderColor: theme.palette.primary.main,
-    },
-    [breakpoints.down('xs')]: {
-      width: '100%',
-    },
-  },
-}));
 
 interface SelectOption {
   label: string;
@@ -88,11 +22,9 @@ interface SettingsSelectRowProps extends SettingsSelectProps {
 export const SettingsSelect = ({ value, onChange, options, ariaLabel }: SettingsSelectProps & {
   ariaLabel?: string;
 }) => {
-  const classes = useStyles(styles);
-
   return (
     <select
-      className={classes.select}
+      className="max-w-full cursor-pointer appearance-none rounded-[6px] border border-grey-alpha/15 bg-panel-default bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2710%27%20height=%276%27%3E%3Cpath%20d=%27M0%200l5%206%205-6z%27%20fill=%27%23666%27/%3E%3C/svg%3E)] bg-position-[right_10px_center] bg-no-repeat py-1.5 pr-8 pl-3 font-sans text-[13px] text-grey-800 transition-[border-color] duration-150 hover:border-grey-alpha/30 focus:border-primary-main focus:outline-none max-sm:w-full"
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value)}
       aria-label={ariaLabel}
@@ -114,15 +46,13 @@ const SettingsSelectRow = ({
   options,
   controlsBelowSelect,
 }: SettingsSelectRowProps) => {
-  const classes = useStyles(styles);
-
   return (
-    <div className={classes.root}>
-      <div className={classes.labelArea}>
-        <div className={classes.label}>{label}</div>
-        {description && <div className={classes.description}>{description}</div>}
+    <div className="flex items-center justify-between gap-6 border-b border-grey-alpha/6 px-0 py-3 last:border-b-0 max-sm:flex-col max-sm:items-start max-sm:gap-2">
+      <div className="min-w-0 flex-1">
+        <div className="text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
+        {description && <div className="mt-0.5 text-[12.5px] leading-[1.45] text-grey-500">{description}</div>}
       </div>
-      <div className={classes.selectWrapper}>
+      <div className="shrink-0 max-sm:w-full">
         <SettingsSelect value={value} onChange={onChange} options={options} />
         {controlsBelowSelect}
       </div>

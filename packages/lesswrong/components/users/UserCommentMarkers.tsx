@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 import React from "react";
 import { isNewUser } from "../../lib/collections/users/helpers";
@@ -5,25 +6,7 @@ import { siteNameWithArticleSetting } from "../../lib/instanceSettings";
 import { isFriendlyUI } from "../../themes/forumTheme";
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("UserCommentMarkers", (theme: ThemeType) => ({
-  iconWrapper: {
-    margin: "0 3px",
-  },
-  postAuthorIcon: {
-    verticalAlign: "text-bottom",
-    color: theme.palette.grey[500],
-    fontSize: 16,
-  },
-  sproutIcon: {
-    position: "relative",
-    bottom: -2,
-    color: safeForDarkMode("#69886e"),
-    fontSize: 16,
-  },
-}));
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const UserCommentMarkers = ({user, isPostAuthor, className}: {
   user?: UsersMinimumInfo|null,
@@ -31,7 +14,6 @@ const UserCommentMarkers = ({user, isPostAuthor, className}: {
   className?: string,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
 
   if (!user) {
     return null;
@@ -49,18 +31,21 @@ const UserCommentMarkers = ({user, isPostAuthor, className}: {
         <LWTooltip
           placement="bottom-start"
           title="Post author"
-          className={classes.iconWrapper}
+          className="mx-[3px] my-0"
         >
-          <ForumIcon icon="Author" className={classes.postAuthorIcon} />
+          <ForumIcon icon="Author" className="align-text-bottom text-grey-500 [--icon-size:16px]" />
         </LWTooltip>
       }
       {showNewUserIcon &&
         <LWTooltip
           placement="bottom-start"
           title={`${user.displayName} is either new on ${siteNameWithArticleSetting.get(forumType)} or doesn't have much karma yet.`}
-          className={classes.iconWrapper}
+          className="mx-[3px] my-0"
         >
-          <ForumIcon icon="Sprout" className={classes.sproutIcon} />
+          <ForumIcon icon="Sprout" className={classNames(
+            "relative -bottom-0.5 [--icon-size:16px]",
+            safeForDarkMode("text-[#69886e]"),
+          )} />
         </LWTooltip>
       }
     </span>

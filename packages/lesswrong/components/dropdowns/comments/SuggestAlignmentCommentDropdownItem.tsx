@@ -7,37 +7,13 @@ import DropdownItem from "../DropdownItem";
 import OmegaIcon from "../../icons/OmegaIcon";
 import { useMutation } from "@apollo/client/react";
 import { SetCommentSuggestedForAlignmentMutation } from '../../alignment-forum/alignmentSuggestionMutations';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('SuggestAlignmentCommentDropdownItem', (theme: ThemeType) => ({
-  iconRoot: {
-    position: "relative",
-    width:24,
-  },
-  omegaIcon: {
-    position:"absolute !important",
-    left:0,
-    top: "7px !important",
-    opacity:.3
-  },
-  plusOneIcon: {
-    marginLeft:8,
-    color: theme.palette.text.maxIntensity,
-    width:20
-  },
-  undoIcon: {
-    marginLeft:8,
-    width: 20,
-    color: theme.palette.text.maxIntensity,
-  }
-}))
+const OMEGA_ICON_CLASSES = "absolute! top-[7px]! left-0 opacity-30";
 
 const SuggestAlignmentCommentDropdownItem = ({comment, post}: {
   comment: CommentsListBase,
   post?: PostsDetails,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [setCommentSuggestedForAlignment] = useMutation(SetCommentSuggestedForAlignmentMutation);
 
@@ -61,9 +37,9 @@ const SuggestAlignmentCommentDropdownItem = ({comment, post}: {
           variables: { commentId: comment._id, suggested: true }
         })}
         icon={() =>
-          <span className={classes.iconRoot}>
-            <OmegaIcon className={classes.omegaIcon}/>
-            <ExposurePlus1 className={classes.plusOneIcon}/>
+          <span className="relative w-6">
+            <OmegaIcon className={OMEGA_ICON_CLASSES}/>
+            <ExposurePlus1 className="ml-2 w-5 text-max-intensity"/>
           </span>
         }
       />
@@ -79,9 +55,9 @@ const SuggestAlignmentCommentDropdownItem = ({comment, post}: {
         })
       )}
       icon={() =>
-        <span className={classes.iconRoot}>
-          <OmegaIcon className={classes.omegaIcon}/>
-          <Undo className={classes.undoIcon}/>
+        <span className="relative w-6">
+          <OmegaIcon className={OMEGA_ICON_CLASSES}/>
+          <Undo className="ml-2 w-5 text-max-intensity"/>
         </span>
       }
     />

@@ -1,37 +1,9 @@
 import React, { useCallback } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import HoverOver from '@/components/common/HoverOver';
 import { useDialog } from '@/components/common/withDialog';
 import LLMScoreDialog from '../LLMScoreDialog';
 import classNames from 'classnames';
 import { getPangramConfidenceBreakdown } from '@/lib/collections/automatedContentEvaluations/pangramConfidence';
-
-const styles = defineStyles('LLMScoreBadge', (theme: ThemeType) => ({
-  prefix: {},
-  confidence: {
-    marginLeft: 4,
-    paddingLeft: 4,
-    borderLeft: theme.palette.border.normal,
-    color: theme.palette.grey[600],
-  },
-  badge: {
-    fontSize: 11,
-    padding: '2px 6px',
-    borderRadius: 3,
-    cursor: 'pointer',
-    transition: 'background-color 0.1s ease',
-    fontWeight: 500,
-    whiteSpace: 'nowrap',
-    backgroundColor: theme.palette.grey[200],
-    color: theme.palette.grey[700],
-    flexShrink: 0,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-    },
-  },
-}));
-
-export type LLMScoreBadgeStyles = typeof styles;
 
 const LLMScoreBadge = ({
   documentId,
@@ -52,7 +24,6 @@ const LLMScoreBadge = ({
   onLlmCheckComplete?: () => void;
   className?: string;
 }) => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
 
   const apiVersion = automatedContentEvaluations?.pangramApiVersion;
@@ -102,10 +73,13 @@ const LLMScoreBadge = ({
           : <div>Average: {score.toFixed(2)}, Max: {maxScore?.toFixed(2) ?? 'N/A'}</div>
         : <div>No LLM evaluation — click to run check</div>}
     >
-      <span className={classNames(classes.badge, className)} onClick={handleClick}>
-        <span className={classes.prefix}>LLM: {leadingZero ? '0' : ''}</span>
+      <span className={classNames(
+        "LLMScoreBadge-badge shrink-0 cursor-pointer rounded-sm bg-grey-200 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-grey-700 transition-[background-color] duration-100 hover:bg-grey-300",
+        className,
+      )} onClick={handleClick}>
+        <span className="LLMScoreBadge-prefix">LLM: {leadingZero ? '0' : ''}</span>
         {leadingZero ? formattedScore.slice(1) : formattedScore}
-        {hasScore && score > 0 && confidenceBreakdown && <span className={classes.confidence}>
+        {hasScore && score > 0 && confidenceBreakdown && <span className="ml-1 border-l border-grey-alpha/20 pl-1 text-grey-600">
           {confidenceBreakdown.high.toFixed(2)} high
         </span>}
       </span>

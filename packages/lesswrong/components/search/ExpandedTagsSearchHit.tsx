@@ -5,63 +5,14 @@ import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { useThemeColor } from '../themes/useTheme';
 import SearchResultRow from "./SearchResultRow";
 import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("ExpandedTagsSearchHit", (theme: ThemeType) => ({
-  root: {
-    maxWidth: 700,
-    paddingRight: 44,
-    paddingTop: 2,
-    paddingBottom: 2,
-  },
-  link: {
-    display: 'block',
-    maxWidth: 600,
-    [breakpoints.down('sm')]: {
-      maxWidth: '80%',
-    }
-  },
-  titleRow: {
-    display: "flex",
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: 16,
-    rowGap: '3px',
-    color: theme.palette.grey[600],
-    fontSize: 13,
-    fontFamily: "var(--lw-font-sans)",
-  },
-  metaInfo: {
-    display: "flex",
-    alignItems: 'center',
-    columnGap: 3
-  },
-  title: {
-    fontSize: theme.typography.postsItemTitle.fontSize,
-    lineHeight: '24px',
-    fontFamily: "var(--lw-font-serif)",
-    color: theme.palette.text.normal,
-    fontWeight: 400,
-  },
-  snippet: {
-    overflowWrap: "break-word",
-    fontFamily: "var(--lw-font-serif)",
-    wordBreak: "break-word",
-    fontSize: 14,
-    lineHeight: '21px',
-    color: theme.palette.grey[700],
-    marginTop: 5
-  }
-}))
+const SNIPPET_CLASSES = "mt-[5px] font-serif text-[14px] leading-[21px] wrap-anywhere text-grey-700";
 
 const ExpandedTagsSearchHit = ({hit, icon, compact}: {
   hit: Hit<any>,
   icon?: React.ReactNode,
   compact?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const tag = hit as SearchTag
   const translucentBackground = useThemeColor(theme => theme.palette.panelBackground.translucent3);
   const greyBackground = useThemeColor(theme => theme.palette.grey[0]);
@@ -70,17 +21,17 @@ const ExpandedTagsSearchHit = ({hit, icon, compact}: {
     background: `linear-gradient(to left, transparent, ${translucentBackground} 70px, ${greyBackground} 140px), no-repeat right url(https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/c_crop,g_custom/c_fill,h_115,w_140,q_auto,f_auto/${tag.bannerImageId})`
   } : {}
 
-  return <SearchResultRow href={tagGetUrl(tag)} label={tag.name} icon={icon} compact={compact} className={classes.root}>
-    <div className={classes.link} style={style}>
-      <div className={classes.titleRow}>
-        <span className={classes.title}>
+  return <SearchResultRow href={tagGetUrl(tag)} label={tag.name} icon={icon} compact={compact} className="max-w-[700px] py-0.5 pr-11">
+    <div className="block max-w-[600px] max-md:max-w-[80%]" style={style}>
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-[3px] font-sans text-[13px] text-grey-600">
+        <span className="font-serif text-[16.9px] leading-6 font-normal text-normal">
           <SearchHighlight hit={hit} attribute="name">{tag.name}</SearchHighlight>
         </span>
         <span>{tag.baseScore ?? 0} karma</span>
         <span>{tag.postCount ?? 0} post{tag.postCount === 1 ? '' : 's'}</span>
       </div>
-      <div className={classes.snippet}>
-        <SearchSnippet className={classes.snippet} attribute="description" hit={hit} />
+      <div className={SNIPPET_CLASSES}>
+        <SearchSnippet className={SNIPPET_CLASSES} attribute="description" hit={hit} />
       </div>
     </div>
   </SearchResultRow>

@@ -42,15 +42,15 @@ export function getEmbeddedStyleLoaderScript() {
     }
   
     // If we didn't find an exact match, insert at the position determined by 'left'
-    if (left === styleNodes.length) {
-      // Insert before the end marker
-      endNode.insertAdjacentElement('beforebegin', styleNode);
-    } else if (left === 0) {
-      // Insert after the start marker
-      startNode.insertAdjacentElement('afterend', styleNode);
+    const nextNode = styleNodes[left];
+    const nextIsBaseStyle = nextNode && parseInt(nextNode.getAttribute('data-priority') || '0', 10) < 0;
+    if (priority < 0 && !nextIsBaseStyle) {
+      const tailwindNode = document.querySelector('head [data-precedence]');
+      (tailwindNode || startNode).insertAdjacentElement('beforebegin', styleNode);
+    } else if (nextNode) {
+      nextNode.insertAdjacentElement('beforebegin', styleNode);
     } else {
-      // Insert before the node at the 'left' index
-      styleNodes[left].insertAdjacentElement('beforebegin', styleNode);
+      endNode.insertAdjacentElement('beforebegin', styleNode);
     }
   }`
 }

@@ -1,56 +1,16 @@
 import React from 'react';
+import { useForumType } from '@/components/hooks/useForumType';
 import { useVote } from '../votes/withVote';
 import { useVoteButtonsDisabled } from '../votes/useVoteButtonsDisabled';
 import classNames from 'classnames';
-import { forumSelect } from '@/lib/forumTypeUtils';
 import { TooltipSpan } from '../common/FMTooltip';
 import OverallVoteButton from "../votes/OverallVoteButton";
 import PostsItem2MetaInfo from "../posts/PostsItem2MetaInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("PostsItemTagRelevance", (theme: ThemeType) => ({
-  root: {
-    width: 30,
-    position: "absolute",
-    textAlign: "center",
-    top: "51%",
-    right: 'calc(100% - 2px)',
-    marginTop: -10,
-  },
-  voteButton: {
-    fontSize: 25,
-  },
-  // these interact with whether the vote icons are solid or hollow (i.e. different components). Not ideally set up, so nb. 
-  vertLayoutVoteUp: {
-    position: "absolute",
-    left: 10,
-    top: forumSelect({
-      LessWrong: -17,
-      AlignmentForum: -15,
-      default: -15
-    }, theme.forumType)
-  },
-  // these interact with whether the vote icons are solid or hollow (i.e. different components). Not ideally set up, so nb. 
-  vertLayoutVoteDown: {
-    position: "absolute",
-    left: 10,
-    top: forumSelect({
-      LessWrong: 8,
-      AlignmentForum: 10,
-      default: 10
-    }, theme.forumType)
-  },
-  score: {
-    width: "100%",
-    fontSize: 11
-  },
-}));
 
 const PostsItemTagRelevance = ({tagRel}: {
   tagRel: WithVoteTagRel,
 }) => {
-  const classes = useStyles(styles);
+  const { isAF } = useForumType();
   const voteProps = useVote(tagRel, "TagRels");
   const {fail, reason: whyYouCantVote} = useVoteButtonsDisabled();
   const canVote = !fail;
@@ -61,9 +21,14 @@ const PostsItemTagRelevance = ({tagRel}: {
     {!canVote && whyYouCantVote}
   </div>
 
-  return <PostsItem2MetaInfo className={classes.root}>
+  return <PostsItem2MetaInfo className="absolute top-[51%] right-[calc(100%_-_2px)] -mt-2.5 w-[30px] text-center">
     <TooltipSpan title={tooltip} placement="left-end"><>
-      <div className={classNames(classes.voteButton, classes.vertLayoutVoteDown)}>
+      <div className={classNames(
+        "text-[25px]",
+        // these interact with whether the vote icons are solid or hollow (i.e. different components). Not ideally set up, so nb.
+        "absolute left-2.5",
+        isAF ? "top-2.5" : "top-2",
+      )}>
         <OverallVoteButton
           orientation="down"
           color="error"
@@ -74,11 +39,16 @@ const PostsItemTagRelevance = ({tagRel}: {
         />
       </div>
       
-      <div className={classes.score}>
+      <div className="w-full text-[11px]">
         {voteProps.baseScore}
       </div>
     
-      <div className={classNames(classes.voteButton, classes.vertLayoutVoteUp)}>
+      <div className={classNames(
+        "text-[25px]",
+        // these interact with whether the vote icons are solid or hollow (i.e. different components). Not ideally set up, so nb.
+        "absolute left-2.5",
+        isAF ? "-top-[15px]" : "-top-[17px]",
+      )}>
         <OverallVoteButton
           orientation="up"
           color="secondary"

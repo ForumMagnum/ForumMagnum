@@ -1,24 +1,2 @@
-import { defineStyles } from '@/components/hooks/defineStyles';
-
-export const greyInputStyles = defineStyles("GreyInput", (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-    padding: 16,
-    borderRadius: 0,
-    background: theme.palette.panelBackground.loginInput,
-    color: `${theme.palette.grey[1000]} !important`,
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    fontWeight: 500,
-    border: "none",
-    resize: "none",
-    "&::placeholder": {
-      color: theme.palette.grey[600],
-    },
-  },
-  highlightOnHover: {
-    "&:hover, &:focus": {
-      background: theme.palette.panelBackground.loginInputHovered,
-    },
-  },
-}), { stylePriority: -1 });
+export const GREY_INPUT_CLASSES = "w-full resize-none rounded-none border-none bg-panel-login-input p-4 font-sans text-[14px] font-medium text-grey-1000! placeholder:text-grey-600";
+export const GREY_INPUT_HIGHLIGHT_ON_HOVER_CLASSES = "hover:bg-panel-login-input-hovered focus:bg-panel-login-input-hovered";

@@ -3,41 +3,7 @@ import sortBy from 'lodash/sortBy';
 import classNames from 'classnames';
 import filter from 'lodash/filter';
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { tagChipStyles } from '@/components/tagging/tagChipStyles';
-
-const styles = defineStyles('PostsTagsList', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    marginTop: 4,
-    marginBottom: 4
-  },
-  tagFilter: {
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    marginTop: 2,
-    marginBottom: 2,
-    marginRight: 2,
-    paddingLeft: 10,
-    paddingRight: 8
-  },
-  count: {
-    fontSize: "1rem",
-    marginLeft: 6,
-    color: theme.palette.grey[500]
-  },
-  selected: {
-    backgroundColor: theme.palette.grey[400],
-    color: theme.palette.background.pageActiveAreaBackground
-  },
-  button: {
-    color: theme.palette.grey[500],
-    fontSize: "1rem",
-    marginLeft: 6,
-  }
-}));
+import { TAG_CHIP_CLASSES } from '@/components/tagging/tagChipStyles';
 
 type TagWithCount = TagBasicInfo & {count: number}
 
@@ -54,8 +20,6 @@ export const PostsTagsList = (
     defaultMax?: number // default number of tags to show
     afterChildren?: React.ReactNode,
   }) => {
-  const classes = useStyles(styles);
-  const tagChipClasses = useStyles(tagChipStyles);
   const allTags = posts?.flatMap(post => post.tags) ?? []
   const uniqueTags = [...new Set(allTags)]
   const tagsWithCount: TagWithCount[] = uniqueTags.map(tag => ({
@@ -74,21 +38,24 @@ export const PostsTagsList = (
     return `Filter posts to only show posts tagged '${tag.name}'`
   }
 
-  const tagButton = (tag: TagWithCount) => <LWTooltip key={tag._id} title={tagButtonTooltip(tag)}><div className={classNames(tagChipClasses.tag, classes.tagFilter, {[classes.selected]: currentFilter === tag._id})} onClick={()=>handleFilter(tag._id)}>
-    {tag.name} <span className={classNames("type-body2", classes.count)}>{tag.count}</span>
+  const tagButton = (tag: TagWithCount) => <LWTooltip key={tag._id} title={tagButtonTooltip(tag)}><div className={classNames(
+    TAG_CHIP_CLASSES,
+    "my-0.5 mr-0.5 border-grey-200 pr-2 pl-2.5",
+    currentFilter === tag._id ? "bg-grey-400 text-grey-0" : "bg-page-active-area-background text-slightly-intense2",
+  )} onClick={()=>handleFilter(tag._id)}>
+    {tag.name} <span className="ml-1.5 type-body2 text-[1rem] text-grey-500">{tag.count}</span>
   </div></LWTooltip>
 
   if (!posts?.length) return null
 
-  return <div className={classes.root}>
+  return <div className="my-1 flex flex-wrap items-center">
     {slicedTags.map(tag => tagButton(tag))}
     {afterChildren}
-    {(max === defaultMax) && <LWTooltip title={`Show ${expandedNumberOfTags - defaultMax} more tags`}><a className={classNames("type-body2", classes.button)} onClick={() => setMax(expandedNumberOfTags)}>More</a></LWTooltip>}
-    {(max !== defaultMax) && <a  className={classNames("type-body2", classes.button)} onClick={() => setMax(defaultMax)}>Fewer</a>}
+    {(max === defaultMax) && <LWTooltip title={`Show ${expandedNumberOfTags - defaultMax} more tags`}><a className="ml-1.5 type-body2 text-[1rem] text-grey-500" onClick={() => setMax(expandedNumberOfTags)}>More</a></LWTooltip>}
+    {(max !== defaultMax) && <a  className="ml-1.5 type-body2 text-[1rem] text-grey-500" onClick={() => setMax(defaultMax)}>Fewer</a>}
   </div>;
 }
 
 export default PostsTagsList;
-
 
 

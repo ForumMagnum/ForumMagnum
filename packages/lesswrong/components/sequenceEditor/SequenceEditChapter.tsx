@@ -1,71 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Input from "@/lib/vendor/@material-ui/core/src/Input";
 import AutoSavedEditorField from "../editor/AutoSavedEditorField";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import ForumIcon from "../common/ForumIcon";
 import LWTooltip from "../common/LWTooltip";
 import SequenceEditMenu from "./SequenceEditMenu";
 import type { ChapterDescription, EditableChapter } from "./sequenceStructure";
-
-const styles = defineStyles("SequenceEditChapter", (theme: ThemeType) => ({
-  root: {
-    marginTop: 28,
-  },
-  header: {
-    display: "flex",
-    alignItems: "center",
-    gap: 4,
-  },
-  titleInput: {
-    fontFamily: "inherit",
-    flexGrow: 1,
-    minWidth: 0,
-    margin: "0 -4px",
-    padding: "2px 4px",
-    borderRadius: 4,
-    color: "inherit",
-    "&:hover": {
-      background: theme.palette.greyAlpha(0.04),
-    },
-    "&:focus-within": {
-      background: theme.palette.greyAlpha(0.06),
-    },
-    "& input": {
-      textTransform: "uppercase",
-      fontSize: theme.typography.largeChapterTitle.fontSize,
-      color: theme.palette.grey[800],
-      fontFamily: "var(--lw-font-serif)",
-      margin: 0,
-    },
-  },
-  description: {
-    marginTop: 8,
-  },
-  deleteButton: {
-    display: "flex",
-    border: "none",
-    background: "none",
-    cursor: "pointer",
-    padding: 4,
-    borderRadius: 4,
-    color: theme.palette.greyAlpha(0.4),
-    "&:hover:enabled": {
-      color: theme.palette.greyAlpha(0.85),
-      background: theme.palette.greyAlpha(0.05),
-    },
-    "&:disabled": {
-      opacity: 0.4,
-      cursor: "default",
-    },
-  },
-  deleteIcon: {
-    width: 16,
-    height: 16,
-  },
-  posts: {
-    marginTop: 8,
-  },
-}));
 
 /**
  * One chapter in the sequence editor: its title, description, menu and delete
@@ -97,7 +36,6 @@ const SequenceEditChapter = ({
   onDelete: () => void,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const [title, setTitle] = useState(chapter.title ?? "");
   useEffect(() => setTitle(chapter.title ?? ""), [chapter.title]);
   const descriptionDocument = useMemo(
@@ -109,10 +47,10 @@ const SequenceEditChapter = ({
     ? (isOnlyChapter ? "Remove chapter (keeps its posts)" : "Delete chapter")
     : "Move or remove this chapter's posts first";
 
-  return <div className={classes.root}>
-    <div className={classes.header}>
+  return <div className="mt-7">
+    <div className="flex items-center gap-1">
       <Input
-        className={classes.titleInput}
+        className="-mx-1 my-0 min-w-0 grow rounded-[4px] px-1 py-0.5 [font-family:inherit] text-inherit focus-within:bg-grey-alpha/6! hover:bg-grey-alpha/4 [&_input]:m-0 [&_input]:font-serif [&_input]:text-[18.2px] [&_input]:text-grey-800! [&_input]:uppercase"
         value={title}
         placeholder="Chapter title"
         autoFocus={autoFocusTitle}
@@ -128,12 +66,12 @@ const SequenceEditChapter = ({
         ]}
       />
       <LWTooltip title={deleteTooltip}>
-        <button className={classes.deleteButton} disabled={!canDelete} onClick={onDelete} aria-label={deleteTooltip}>
-          <ForumIcon icon="Close" className={classes.deleteIcon} />
+        <button className="flex cursor-pointer rounded-[4px] border-none bg-transparent p-1 text-grey-alpha/40 hover:enabled:bg-grey-alpha/5 hover:enabled:text-grey-alpha/85 disabled:cursor-default disabled:opacity-40" disabled={!canDelete} onClick={onDelete} aria-label={deleteTooltip}>
+          <ForumIcon icon="Close" className="[--icon-size:16px]" />
         </button>
       </LWTooltip>
     </div>
-    <div className={classes.description}>
+    <div className="mt-2">
       <AutoSavedEditorField
         document={descriptionDocument}
         fieldName="contents"
@@ -146,7 +84,7 @@ const SequenceEditChapter = ({
         onCommit={onDescriptionCommit}
       />
     </div>
-    <div className={classes.posts}>
+    <div className="mt-2">
       {children}
     </div>
   </div>;

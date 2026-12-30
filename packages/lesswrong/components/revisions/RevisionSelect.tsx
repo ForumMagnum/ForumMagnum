@@ -8,47 +8,6 @@ import UsersName from "../users/UsersName";
 import LoadMore from "../common/LoadMore";
 import LWTooltip from "../common/LWTooltip";
 import ChangeMetricsDisplay from "../tagging/ChangeMetricsDisplay";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('RevisionSelect', (theme: ThemeType) => ({
-  revisionRow: {
-    color: theme.palette.grey[600],
-    marginBottom: 6
-  },
-  radio: {
-    padding: 4,
-    '& svg': {
-      fontSize: 18,
-      opacity: .4
-    }
-  },
-  checked: {
-    '& svg': {
-      opacity: 1
-    }
-  },
-  radioDisabled: {
-    color: "transparent !important",
-  },
-  button: {
-    marginBottom: 12,
-    marginTop: 6
-  },
-  username: {
-    color: theme.palette.text.normal,
-    paddingRight: 10,
-    paddingLeft: 4
-  },
-  link: {
-    paddingRight: 8,
-    whiteSpace: 'nowrap'
-  },
-  version: {
-    display: "inline-block",
-    width: 50
-  }
-}));
 
 const RevisionSelect = ({revisions, getRevisionUrl, onPairSelected, loadMoreProps, count, totalCount}: {
   revisions: Array<RevisionMetadataWithChangeMetrics>,
@@ -58,7 +17,6 @@ const RevisionSelect = ({revisions, getRevisionUrl, onPairSelected, loadMoreProp
   count?: number,
   totalCount?: number
 }) => {
-  const classes = useStyles(styles);
   const [beforeRevisionIndex, setBeforeRevisionIndex] = useState(1);
   const [afterRevisionIndex, setAfterRevisionIndex] = useState(0);
   
@@ -78,11 +36,15 @@ const RevisionSelect = ({revisions, getRevisionUrl, onPairSelected, loadMoreProp
         const afterDisabled = i>=beforeRevisionIndex;
         
         return (
-          <tr key={rev.version} className={classNames("type-content-numerals", classes.revisionRow)}>
+          <tr key={rev.version} className="mb-1.5 text-grey-600 type-content-numerals">
             <td>
               <LWTooltip title={<div>Select as the <em>first</em> revision to compare</div>}>
                 <Radio
-                  className={classNames(classes.radio, {[classes.checked]: i===beforeRevisionIndex, [classes.radioDisabled]: beforeDisabled})}
+                  className={classNames(
+                    "p-1 [&_svg]:text-[18px]",
+                    i===beforeRevisionIndex ? "[&_svg]:opacity-100" : "[&_svg]:opacity-40",
+                    beforeDisabled && "text-transparent!",
+                  )}
                   disabled={beforeDisabled}
                   checked={i===beforeRevisionIndex}
                   onChange={(ev, checked) => {
@@ -96,7 +58,11 @@ const RevisionSelect = ({revisions, getRevisionUrl, onPairSelected, loadMoreProp
             <td>
               <LWTooltip title={<div>Select as the <em>second</em> revision to compare</div>}>
                 <Radio
-                  className={classNames(classes.radio, {[classes.checked]: i===afterRevisionIndex, [classes.radioDisabled]: afterDisabled})}
+                  className={classNames(
+                    "p-1 [&_svg]:text-[18px]",
+                    i===afterRevisionIndex ? "[&_svg]:opacity-100" : "[&_svg]:opacity-40",
+                    afterDisabled && "text-transparent!",
+                  )}
                   disabled={afterDisabled}
                   checked={i===afterRevisionIndex}
                   onChange={(ev, checked) => {
@@ -107,12 +73,12 @@ const RevisionSelect = ({revisions, getRevisionUrl, onPairSelected, loadMoreProp
                 />
                 </LWTooltip>
             </td>
-            <td className={classes.username}>
+            <td className="pr-2.5 pl-1 text-normal">
               <UsersName documentId={rev.userId ?? undefined}/>{" "}
             </td>
-            <td className={classes.link}>
+            <td className="pr-2 whitespace-nowrap">
               <Link to={getRevisionUrl(rev)}>
-                <span className={classes.version}>v{rev.version}</span>
+                <span className="inline-block w-[50px]">v{rev.version}</span>
                 <FormatDate format={"MMM Do YYYY z"} date={rev.editedAt}/>{" "}
               </Link>
             </td>
@@ -128,7 +94,7 @@ const RevisionSelect = ({revisions, getRevisionUrl, onPairSelected, loadMoreProp
     </table>
  
     <div><LoadMore {...loadMoreProps} totalCount={totalCount} count={count}/></div>
-    <Button className={classes.button} variant="outlined" onClick={compareRevs} >Compare selected revisions</Button>
+    <Button className="mt-1.5 mb-3" variant="outlined" onClick={compareRevs} >Compare selected revisions</Button>
   </React.Fragment>
 }
 

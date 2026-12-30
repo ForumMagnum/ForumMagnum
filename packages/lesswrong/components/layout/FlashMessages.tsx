@@ -2,45 +2,8 @@ import React, { useState, useCallback, ReactNode, useMemo, useContext, type Reac
 import { MessageFunctionsContext } from '@/components/common/withMessages';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { Snackbar } from '../widgets/Snackbar';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { Paper } from '@/components/widgets/Paper';
 import { Typography } from "@/components/common/Typography";
-import { breakpoints } from "@/lib/breakpoints";
-
-const styles = defineStyles("FlashMessages", (theme) => ({
-  root: {
-  },
-  paper: {
-    backgroundColor: theme.palette.panelBackground.default,
-    display: 'flex',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    padding: '6px 24px',
-    [breakpoints.up('md')]: {
-      minWidth: 288,
-      maxWidth: 568,
-      borderRadius: 4,
-    },
-    [breakpoints.down('sm')]: {
-      flexGrow: 1,
-    },
-  },
-  message: {
-    padding: '8px 0',
-    color: theme.palette.text.maxIntensity
-  },
-  messageRow: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  action: {
-    display: 'flex',
-    alignItems: 'center',
-    marginLeft: 'auto',
-    paddingLeft: 24,
-    marginRight: -8,
-  },
-}));
 
 const messageExpirationTime = 6000
 const actionMessageExpirationTime = 30000
@@ -159,7 +122,6 @@ const FlashMessages = () => {
   const messagesFunctions = useContext(MessageFunctionsContext);
   const dismiss = messagesFunctions?.dismiss;
   const tick = messagesFunctions?.tick;
-  const classes = useStyles(styles);
   useEffect(() => {
     if (messagesState?.animationState === "opening") {
       setTimeout(() => tick?.(), 0);
@@ -171,21 +133,21 @@ const FlashMessages = () => {
   }
 
   return (
-    <div className={classes.root}>
+    <div>
       <Snackbar open={messagesState.animationState==="open"}>
         <Paper
           square
           elevation={6}
-          className={classes.paper}
+          className="flex flex-wrap items-center bg-panel-default px-6 py-1.5 max-md:grow md:max-w-[568px] md:min-w-72 md:rounded-[4px]"
         >
           <Typography variant="body1" component="div">
             {messagesState.messages.map((message,i) => {
               if(typeof message === 'string') {
                 return message;
               } else {
-                return <div key={i} className={classes.messageRow}>
+                return <div key={i} className="flex items-center">
                   <div>{message.messageString}</div>
-                  {message.action && <div className={classes.action}>
+                  {message.action && <div className="-mr-2 ml-auto flex items-center pl-6">
                     <Button onClick={() => {
                       message.action?.();
                       dismiss?.(message);

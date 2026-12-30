@@ -4,18 +4,11 @@ import type { RecommendationsAlgorithm } from '../../lib/collections/users/recom
 import PostsItem from "../posts/PostsItem";
 import PostsLoading from "../posts/PostsLoading";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 export type RecommendationsListItem = ComponentType<{
   post: PostsListWithVotes|PostsListWithVotesAndSequence,
   translucentBackground?: boolean,
 }>;
-
-const styles = defineStyles('RecommendationsList', (theme: ThemeType) => ({
-  noMoreMessage: {
-  },
-}), { stylePriority: -1 });
 
 const RecommendationsList = ({algorithm, translucentBackground, ListItem = PostsItem, loadingFallback, className}: {
   algorithm: RecommendationsAlgorithm,
@@ -24,7 +17,6 @@ const RecommendationsList = ({algorithm, translucentBackground, ListItem = Posts
   loadingFallback?: React.JSX.Element,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const {recommendationsLoading, recommendations} = useRecommendations({ algorithm });
 
   if (recommendationsLoading || !recommendations)
@@ -39,7 +31,7 @@ const RecommendationsList = ({algorithm, translucentBackground, ListItem = Posts
       />
     )}
     {recommendations.length === 0 &&
-      <Typography variant="body1" className={classes.noMoreMessage}>
+      <Typography variant="body1">
         <small>There are no more recommendations left.</small>
       </Typography>
     }

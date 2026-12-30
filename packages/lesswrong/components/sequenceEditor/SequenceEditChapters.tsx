@@ -2,7 +2,6 @@ import React, { useCallback, useState } from "react";
 import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import Loading from "../vulcan-core/Loading";
 import ForumIcon from "../common/ForumIcon";
 import { MultiRegionSortableList, type RegionItemMove } from "../form-components/multiRegionSortableList";
@@ -24,44 +23,7 @@ const SequenceEditChaptersQuery = gql(`
   }
 `);
 
-const styles = defineStyles("SequenceEditChapters", (theme: ThemeType) => ({
-  root: {},
-  emptyList: {
-    fontSize: 14,
-    color: theme.palette.greyAlpha(0.45),
-    padding: "12px 4px",
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-  },
-  buttonRow: {
-    display: "flex",
-    gap: 8,
-    marginTop: 12,
-  },
-  addButton: {
-    display: "flex",
-    alignItems: "center",
-    gap: 4,
-    fontSize: 14,
-    fontWeight: 500,
-    padding: "6px 12px 6px 8px",
-    borderRadius: 8,
-    border: theme.palette.greyBorder("1px", 0.14),
-    background: "none",
-    color: theme.palette.greyAlpha(0.7),
-    cursor: "pointer",
-    "&:hover": {
-      background: theme.palette.greyAlpha(0.04),
-      color: theme.palette.greyAlpha(0.9),
-    },
-  },
-  addIcon: {
-    width: 18,
-    height: 18,
-  },
-  addChapterRow: {
-    marginTop: 28,
-  },
-}));
+const ADD_BUTTON_CLASSES = "flex cursor-pointer items-center gap-1 rounded-[8px] border border-grey-alpha/14 bg-transparent py-1.5 pr-3 pl-2 text-[14px] font-medium text-grey-alpha/70 hover:bg-grey-alpha/4 hover:text-grey-alpha/90";
 
 function chapterName(chapters: EditableChapter[], chapter: EditableChapter): string {
   if (chapter.title) return `“${chapter.title}”`;
@@ -83,7 +45,6 @@ const SequenceEditChaptersInner = ({ sequenceId, initialChapters, refetchChapter
   initialChapters: ChaptersEdit[],
   refetchChapters: () => Promise<ChaptersEdit[]>,
 }) => {
-  const classes = useStyles(styles);
   const editing = useChapterEditing({ sequenceId, initialChapters, refetchChapters });
   const { chapters, loadedPosts } = editing;
   const [showChapterHeadings, setShowChapterHeadings] = useState(false);
@@ -151,19 +112,19 @@ const SequenceEditChaptersInner = ({ sequenceId, initialChapters, refetchChapter
       />
     : null;
 
-  const addPostButton = (chapterId: string) => <button className={classNames("type-comment", classes.addButton)} onClick={() => setAddingPostToChapterId(chapterId)}>
-    <ForumIcon icon="Plus" className={classes.addIcon} /> Add post
+  const addPostButton = (chapterId: string) => <button className={classNames(ADD_BUTTON_CLASSES, "type-comment")} onClick={() => setAddingPostToChapterId(chapterId)}>
+    <ForumIcon icon="Plus" className="[--icon-size:18px]" /> Add post
   </button>;
 
-  const addChapterButton = <button className={classNames("type-comment", classes.addButton)} onClick={addChapter}>
-    <ForumIcon icon="Plus" className={classes.addIcon} /> Add chapter
+  const addChapterButton = <button className={classNames(ADD_BUTTON_CLASSES, "type-comment")} onClick={addChapter}>
+    <ForumIcon icon="Plus" className="[--icon-size:18px]" /> Add chapter
   </button>;
 
   if (!chapters.length) {
-    return <div className={classes.root}>
-      <div className={classes.buttonRow}>
-        <button className={classNames("type-comment", classes.addButton)} onClick={() => setFocusTitleOfChapterId(editing.addChapter())}>
-          <ForumIcon icon="Plus" className={classes.addIcon} /> Add chapter
+    return <div>
+      <div className="mt-3 flex gap-2">
+        <button className={classNames(ADD_BUTTON_CLASSES, "type-comment")} onClick={() => setFocusTitleOfChapterId(editing.addChapter())}>
+          <ForumIcon icon="Plus" className="[--icon-size:18px]" /> Add chapter
         </button>
       </div>
     </div>;
@@ -177,7 +138,7 @@ const SequenceEditChaptersInner = ({ sequenceId, initialChapters, refetchChapter
       return <>
         {posts}
         {renderAddPost(chapter)}
-        <div className={classes.buttonRow}>
+        <div className="mt-3 flex gap-2">
           {addPostButton(chapter._id)}
           {addChapterButton}
         </div>
@@ -198,19 +159,19 @@ const SequenceEditChaptersInner = ({ sequenceId, initialChapters, refetchChapter
     >
       {posts}
       {renderAddPost(chapter)}
-      {addingPostToChapterId !== chapter._id && <div className={classes.buttonRow}>{addPostButton(chapter._id)}</div>}
+      {addingPostToChapterId !== chapter._id && <div className="mt-3 flex gap-2">{addPostButton(chapter._id)}</div>}
     </SequenceEditChapter>;
   };
 
-  return <div className={classes.root}>
+  return <div>
     <MultiRegionSortableList
       regions={chapters.map((chapter) => ({ id: chapter._id, itemIds: chapter.postIds }))}
       onMove={applyMove}
       renderItem={renderPost}
       renderRegion={renderChapter}
-      renderEmptyRegion={() => <div className={classes.emptyList}>No posts yet</div>}
+      renderEmptyRegion={() => <div className="border-b-2 border-grey-alpha/5 px-1 py-3 text-[14px] text-grey-alpha/45 dark:border-b dark:border-grey-alpha/20">No posts yet</div>}
     />
-    {!chapterless && <div className={classes.addChapterRow}>{addChapterButton}</div>}
+    {!chapterless && <div className="mt-7">{addChapterButton}</div>}
   </div>;
 };
 

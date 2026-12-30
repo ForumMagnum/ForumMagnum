@@ -11,52 +11,12 @@ import { gql } from '@/lib/generated/gql-codegen';
 import LWTooltip from "../common/LWTooltip";
 import { useDialog } from '../common/withDialog';
 import LoginPopup from "../users/LoginPopup";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('FollowUserButton', (theme: ThemeType) => ({
-  root: {
-    color: theme.palette.primary.main,
-    cursor: "pointer",
-  },
-  subscribed: {
-    color: "unset",
-  },
-  ultraFeedRoot: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 32,
-    width: 90,
-    padding: '0 8px',
-    borderRadius: 4,
-    fontSize: 16,
-    fontWeight: 500,
-    transition: 'all 0.2s ease',
-    cursor: 'pointer',
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-    border: 'none',
-    '&:hover': {
-      opacity: 0.9,
-    },
-  },
-  ultraFeedSubscribed: {
-    backgroundColor: theme.palette.grey[200],
-    color: theme.palette.grey[500],
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-      color: theme.palette.grey[900],
-    },
-  },
-}));
 
 export const FollowUserButton = ({user, styleVariant = "default"}: {
   user: UsersMinimumInfo,
   styleVariant?: "default" | "ultraFeed",
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
@@ -103,8 +63,11 @@ export const FollowUserButton = ({user, styleVariant = "default"}: {
     return null;
   }
 
-  const rootStyle = styleVariant === "ultraFeed" ? classNames("type-comment", classes.ultraFeedRoot) : classNames("type-comment", classes.root);
-  const subscribedStyle = styleVariant === "ultraFeed" ? classes.ultraFeedSubscribed : classes.subscribed;
+  const rootStyle = classNames(
+    "cursor-pointer type-comment",
+    styleVariant === "ultraFeed" ? "flex h-8 w-[90px] items-center justify-center rounded-[4px] border-none bg-primary-main px-2 py-0 text-[16px] font-medium text-always-white transition-all duration-200 hover:opacity-90" : "text-primary-main",
+  );
+  const subscribedStyle = styleVariant === "ultraFeed" ? "bg-grey-200! text-grey-500 hover:bg-grey-300! hover:text-grey-900" : "[color:unset]!";
 
   return <div 
     className={classNames(rootStyle, {[subscribedStyle]: subscribed})} 

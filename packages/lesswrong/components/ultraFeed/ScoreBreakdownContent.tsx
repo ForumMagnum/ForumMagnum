@@ -1,120 +1,11 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { PostScoreBreakdown, ThreadScoreBreakdown, FeedItemSourceType, FeedCommentMetaInfo, FeedPostMetaInfo } from './ultraFeedTypes';
 import LWTooltip from '../common/LWTooltip';
 import { DEFAULT_RANKING_CONFIG, buildRankingConfigFromSettings } from '../../server/ultraFeed/ultraFeedRankingConfig';
 import { useUltraFeedSettings } from '../hooks/useUltraFeedSettings';
 
-export const scoreBreakdownStyles = defineStyles('ScoreBreakdownContent', (theme: ThemeType) => ({
-  tooltipContent: {
-    padding: '12px 16px',
-    maxWidth: 400,
-  },
-  totalScore: {
-    fontSize: 16,
-    fontWeight: 600,
-    marginBottom: 12,
-    color: theme.palette.text.primary,
-  },
-  section: {
-    marginBottom: 12,
-  },
-  termRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    fontSize: 13,
-    marginBottom: 4,
-    color: theme.palette.text.secondary,
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.05),
-    },
-  },
-  subTermRow: {
-    paddingLeft: 16,
-    fontSize: 12,
-    marginTop: -2,
-  },
-  termName: {
-    marginRight: 16,
-    whiteSpace: 'nowrap',
-  },
-  termValue: {
-    fontWeight: 500,
-  },
-  positiveValue: {
-    color: theme.palette.primary.main,
-  },
-  negativeValue: {
-    color: theme.palette.error.main,
-  },
-  zeroValue: {
-    opacity: 0.5,
-    color: theme.palette.text.primary,
-  },
-  multiplier: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: theme.palette.text.secondary,
-  },
-  multiplierPenalty: {
-    color: theme.palette.error.main,
-  },
-  multiplierNoPenalty: {
-    opacity: 0.5,
-  },
-  sourcesSection: {
-    marginBottom: 12,
-    paddingBottom: 12,
-    borderBottom: theme.palette.border.slightlyFaint,
-    fontSize: 16,
-    lineHeight: 1.5,
-  },
-  sourcesTitle: {
-    display: 'inline',
-    fontSize: 16,
-    fontStyle: 'italic',
-    color: theme.palette.text.secondary,
-    marginRight: 4,
-  },
-  sourceTag: {
-    display: 'inline',
-    fontSize: 16,
-    fontStyle: 'italic',
-    color: theme.palette.text.primary,
-  },
-  sourceSeparator: {
-    display: 'inline',
-    fontSize: 16,
-    fontStyle: 'normal',
-    color: theme.palette.text.primary,
-    marginRight: 4,
-  },
-  alterBonusesButton: {
-    marginTop: 12,
-    padding: '6px 12px',
-    fontSize: 12,
-    fontFamily: "var(--lw-font-sans)",
-    fontWeight: 500,
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.background.paper,
-    border: 'none',
-    borderRadius: 4,
-    cursor: 'pointer',
-    display: 'block',
-    width: 'auto',
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    minWidth: 120,
-    '&:hover': {
-      backgroundColor: theme.palette.primary.dark,
-    },
-  },
-  // Override z-index for dialog that opens from inside tooltip to be higher than tooltip
-  alterBonusesDialogWrapper: {
-    zIndex: theme.zIndexes.lwPopperTooltip + 1,
-  },
-}));
+const SOURCE_SEPARATOR_CLASSES = "mr-1 inline text-[16px] text-primary not-italic";
 
 interface ScoreSubTerm {
   name: string;
@@ -215,27 +106,28 @@ const ScoreTerm = ({
   explanations: Record<string, string>;
   subTerms?: ScoreSubTerm[];
 }) => {
-  const classes = useStyles(scoreBreakdownStyles);
-  
   const isZero = value === 0;
   const isNearZero = Math.abs(value) < 0.01;
   const sign = value > 0 ? '+' : value < 0 ? '' : '';
-  const valueClass = isNearZero ? classes.zeroValue : value > 0 ? classes.positiveValue : classes.negativeValue;
-  const rowClass = isZero ? classes.zeroValue : '';
+  const valueClass = isNearZero ? "text-primary opacity-50" : value > 0 ? "text-primary-main" : "text-error-main";
+  const rowClass = classNames(isZero && "text-primary! opacity-50");
   const explanation = explanations[name] ?? '';
   
   const row = (
     <>
-      <div className={classNames(classes.termRow, rowClass)}>
-        <span className={classes.termName}>{name}</span>
-        <span className={classNames(classes.termValue, valueClass)}>
+      <div className={classNames(
+        "mb-1 flex justify-between text-[13px] text-secondary hover:bg-grey-alpha/5",
+        rowClass,
+      )}>
+        <span className="mr-4 whitespace-nowrap">{name}</span>
+        <span className={classNames("font-medium", valueClass)}>
           {sign}{formatScore(value)}
         </span>
       </div>
       {subTerms?.map(subTerm => (
-        <div key={subTerm.name} className={classNames(classes.termRow, classes.subTermRow)}>
-          <span className={classes.termName}>{subTerm.name}</span>
-          <span className={classes.termValue}>{subTerm.value}</span>
+        <div key={subTerm.name} className="-mt-0.5 mb-1 flex justify-between pl-4 text-[12px] text-secondary hover:bg-grey-alpha/5">
+          <span className="mr-4 whitespace-nowrap">{subTerm.name}</span>
+          <span className="font-medium">{subTerm.value}</span>
         </div>
       ))}
     </>
@@ -261,7 +153,6 @@ const MultiplierRow = ({
   value: number; 
   tooltip: string;
 }) => {
-  const classes = useStyles(scoreBreakdownStyles);
   const isNeutral = Math.abs(value - 1) < 0.01;
   const isPenalty = value < 1;
   
@@ -272,10 +163,11 @@ const MultiplierRow = ({
       inlineBlock={false}
       As="div"
     >
-      <div className={classNames(classes.multiplier, {
-        [classes.multiplierPenalty]: isPenalty,
-        [classes.multiplierNoPenalty]: isNeutral
-      })}>
+      <div className={classNames(
+        "text-[13px] italic",
+        isPenalty ? "text-error-main" : "text-secondary",
+        isNeutral && "opacity-50",
+      )}>
         {label}: ×{formatScore(value)}
       </div>
     </LWTooltip>
@@ -287,15 +179,13 @@ type SourcesSectionProps =
   | { sources?: FeedItemSourceType[]; metaInfo?: FeedCommentMetaInfo; itemType: 'commentThread' };
 
 const SourcesSection = ({ sources, metaInfo, itemType }: SourcesSectionProps) => {
-  const classes = useStyles(scoreBreakdownStyles);
-  
   if (!sources || sources.length === 0) {
     return null;
   }
   
   return (
-    <div className={classes.sourcesSection}>
-      <span className={classes.sourcesTitle}>Shown to you because</span>
+    <div className="mb-3 border-b border-grey-alpha/15 pb-3 text-[16px] leading-[1.5]">
+      <span className="mr-1 inline text-[16px] text-secondary italic">Shown to you because</span>
       {sources.map((source, index) => {
         let label = sourceLabels[source];
         // Only comment threads have isParentPostRead context
@@ -304,7 +194,7 @@ const SourcesSection = ({ sources, metaInfo, itemType }: SourcesSectionProps) =>
         }
         
         const tooltip = sourceTooltips[source];
-        const tagContent = <span className={classes.sourceTag}>{label}</span>;
+        const tagContent = <span className="inline text-[16px] text-primary italic">{label}</span>;
         const isLast = index === sources.length - 1;
         
         if (tooltip) {
@@ -313,7 +203,7 @@ const SourcesSection = ({ sources, metaInfo, itemType }: SourcesSectionProps) =>
               <LWTooltip title={tooltip} placement="top">
                 {tagContent}
               </LWTooltip>
-              {!isLast && <span className={classes.sourceSeparator}>,</span>}
+              {!isLast && <span className={SOURCE_SEPARATOR_CLASSES}>,</span>}
             </span>
           );
         }
@@ -321,7 +211,7 @@ const SourcesSection = ({ sources, metaInfo, itemType }: SourcesSectionProps) =>
         return (
           <span key={source}>
             {tagContent}
-            {!isLast && <span className={classes.sourceSeparator}>,</span>}
+            {!isLast && <span className={SOURCE_SEPARATOR_CLASSES}>,</span>}
           </span>
         );
       })}
@@ -340,17 +230,16 @@ const ScoreBreakdown = ({
   multipliers: Array<{ label: string; value: number; tooltip: string }>;
   explanations: Record<string, string>;
 }) => {
-  const classes = useStyles(scoreBreakdownStyles);
   const { nonZero, zero } = splitZeroAndNonZeroTerms(terms);
   const baseValue = { name: "Base Value", value: 1 };
   
   return (
     <>
-      <div className={classes.totalScore}>
+      <div className="mb-3 text-[16px] font-semibold text-primary">
         Total Score: {formatScore(total)}
       </div>
       
-      <div className={classes.section}>
+      <div className="mb-3">
         {nonZero.map(({ name, value, subTerms }) => (
           <ScoreTerm key={name} name={name} value={value} explanations={explanations} subTerms={subTerms} />
         ))}

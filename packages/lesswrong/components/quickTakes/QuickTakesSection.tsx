@@ -17,7 +17,6 @@ import SectionFooter from "../common/SectionFooter";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { SuspenseWrapper } from "../common/SuspenseWrapper";
 import { useFilterSettings } from "../hooks/useFilterSettings";
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
@@ -36,39 +35,11 @@ const ShortformCommentsMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("QuickTakesSection", (theme: ThemeType) => ({
-  list: {
-    marginTop: 4,
-    display: "flex",
-    flexDirection: "column",
-    gap: "4px",  
-    fontSize: '1.16rem',
-  },
-  loading: {
-    // Include the dots' overflow and preserve the space normally occupied by the footer.
-    padding: '16px 0 24px',
-  },
-  filterSettings: {
-    backgroundColor: theme.palette.background.paper,
-    border: theme.palette.border.grey300,
-    borderRadius: 4,
-    padding: 16,
-    marginBottom: 12,
-  },
-  filterSettingsDescription: {
-    color: theme.palette.text.dim,
-    fontSize: '1.1rem',
-    marginTop: 0,
-    marginBottom: 12,
-  },
-}));
-
 const QuickTakesFilterSettings = () => {
-  const classes = useStyles(styles);
   const { filterSettings, suggestedTagsQueryRef, setTagFilter, removeTagFilter } = useFilterSettings();
   return <AnalyticsContext pageSectionContext="tagFilterSettings">
-    <div className={classes.filterSettings}>
-      <p className={classes.filterSettingsDescription}>
+    <div className="mb-3 rounded-[4px] border border-grey-300 bg-paper p-4">
+      <p className="mt-0 mb-3 text-[1.1rem] text-dim">
         Shared with Latest Posts and the feed. Quick takes are tagged automatically; Hidden and Required filter them, and Reduced ranks them lower. Karma adjustments only affect posts.
       </p>
       <TagFilterSettings
@@ -84,7 +55,6 @@ const QuickTakesFilterSettings = () => {
 
 const QuickTakesSectionLoaded = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { filterSettings } = useFilterSettings();
   const maxAgeDays = quickTakesMaxAgeDaysSetting.get(forumType)
@@ -133,11 +103,14 @@ const QuickTakesSectionLoaded = () => {
 
   return <>
     {(userCanQuickTake(currentUser) || !currentUser) && <QuickTakesEntry currentUser={currentUser} successCallback={refetch} />}
-    <div ref={listRef} className={classes.list}>
+    <div ref={listRef} className="mt-1 flex flex-col gap-1 text-[1.16rem]">
       {results?.map((result: FrontpageShortformComments) => (
         <QuickTakesListItem key={result._id} quickTake={result} />
       ))}
-      {loading && <div className={classes.loading}><Loading /></div>}
+      {loading && <div
+        // Include the dots' overflow and preserve the space normally occupied by the footer.
+        className="px-0 pt-4 pb-6"
+      ><Loading /></div>}
       {showLoadMore && !loading && (
         <SectionFooter>
           <LoadMore {...loadMoreProps} loadMore={handleLoadMore} sectionFooterStyles />

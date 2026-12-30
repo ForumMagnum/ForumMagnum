@@ -1,8 +1,6 @@
 import React from 'react';
 import {AnalyticsContext} from "../../lib/analyticsEvents";
 import moment from 'moment';
-import { commentsNodeRootMarginBottom } from '../../themes/globalStyles/globalStyles';
-import { breakpoints } from '@/lib/breakpoints';
 import Loading from "../vulcan-core/Loading";
 import SectionTitle from "../common/SectionTitle";
 import PostsItem from "../posts/PostsItem";
@@ -11,8 +9,6 @@ import { truncatedInitialStates } from "../comments/CommentPool/standardInitialS
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 const UserVotesWithDocumentMultiQuery = gql(`
   query multiVoteVoteHistoryTabQuery($selector: VoteSelector, $limit: Int, $enableTotal: Boolean) {
@@ -25,33 +21,7 @@ const UserVotesWithDocumentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('VoteHistoryTab', (theme: ThemeType) => ({
-  empty: {
-    color: theme.palette.grey[600],
-    fontWeight: 500,
-    fontSize: 14,
-    lineHeight: "1.6em",
-    marginBottom: 40,
-  },
-  loadMoreSpinner: {
-    textAlign: 'left',
-    paddingTop: 6,
-    paddingLeft: 10,
-    margin: 0
-  },
-  postItem: {
-    marginBottom: commentsNodeRootMarginBottom,
-    [breakpoints.down('smallish')]: {
-      marginBottom: 10,
-    },
-    [breakpoints.down('tiny')]: {
-      marginBottom: 8,
-    },
-  },
-}))
-
 const VoteHistoryTab = () => {
-  const classes = useStyles(styles);
   const defaultLimit = 10;
   const pageSize = 30;
 
@@ -73,7 +43,7 @@ const VoteHistoryTab = () => {
     if (vote.post) {
       const item = vote.post;
       return (
-        <div key={item._id} className={classes.postItem}>
+        <div key={item._id} className="mb-[17px] max-[715px]:mb-2.5 max-[400px]:mb-2">
           <PostsItem post={item} isVoteable />
         </div>
       );
@@ -95,7 +65,7 @@ const VoteHistoryTab = () => {
     return null
   }
   if (!votes.length) {
-    return <div className={classes.empty}>{"You haven't voted on anything yet."}</div>
+    return <div className="mb-10 text-[14px] leading-[1.6em] font-medium text-grey-600">{"You haven't voted on anything yet."}</div>
   }
   
   // group the posts/comments by when the user voted on them ("Today", "Yesterday", and "Older")
@@ -113,7 +83,7 @@ const VoteHistoryTab = () => {
     <div>
       <LoadMore
         {...loadMoreProps}
-        loadingClassName={classes.loadMoreSpinner}
+        loadingClassName="m-0! pt-1.5 pl-2.5 text-left"
       />
     </div>
   </AnalyticsContext>

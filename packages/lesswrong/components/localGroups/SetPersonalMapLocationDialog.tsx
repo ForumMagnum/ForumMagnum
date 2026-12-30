@@ -93,14 +93,14 @@ const SetPersonalMapLocationDialog = ({onClose}: {
             rows={4}
             rowsMax={100}
           />
-        <DialogActions className={classes.actions}>
-          {currentUser.mapLocation && <a className={classes.removeButton} onClick={()=>{
+        <DialogActions className="mt-6">
+          {currentUser.mapLocation && <a className="mr-auto -ml-1 text-error-main" onClick={()=>{
             void updateCurrentUser({mapLocation: null})
             onClose()
           }}>
             Remove me from the map
           </a>}
-          <a className={classes.submitButton} onClick={()=>{
+          <a className="text-secondary-main uppercase" onClick={()=>{
             void updateCurrentUser({mapLocation: location, mapMarkerText: mapText})
             onClose()
           }}>

@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getSandboxedHomePageSrcdoc, wrapBodyInSrcdoc } from './SandboxedHomePageSrcdoc';
 import { useCurrentUser } from '../common/withUser';
 import { useHomeDesignChat } from './HomeDesignChatContext';
@@ -17,7 +16,8 @@ import { NotificationsListMultiQuery } from '../notifications/NotificationsListM
 import { SuspenseWrapper } from './SuspenseWrapper';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HOME_DESIGN_DEFAULT_BUILT_IN_VALUE, HOME_DESIGN_DEFAULT_CLASSIC_VALUE, HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
-import { breakpoints } from '@/lib/breakpoints';
+
+// allowNonThemeColors
 
 const homePageDesignByPublicIdQuery = gql(`
   query HomePageDesignByPublicId($publicId: String!) {
@@ -142,85 +142,6 @@ const homeDesignPerformVoteCommentMutation = gql(`
   }
 `);
 
-const styles = defineStyles('SandboxedHomePage', (theme: ThemeType) => ({
-  root: {
-    position: 'fixed',
-    inset: 0,
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    height: '100dvh',
-    overflow: 'hidden',
-    overscrollBehavior: 'none',
-    background: theme.palette.background.default,
-    [breakpoints.down('md')]: {
-      flexDirection: 'column',
-    },
-  },
-  mainViewport: {
-    position: 'relative',
-    flex: '1 1 auto',
-    minWidth: 0,
-    minHeight: 0,
-    height: '100%',
-  },
-  mainViewportWithPanel: {
-    flexBasis: 'calc(100% - clamp(360px, 30vw, 470px))',
-  },
-  iframeWrap: {
-    position: 'relative',
-    width: '100%',
-    height: '100%',
-    minWidth: 0,
-    minHeight: 0,
-  },
-  iframe: {
-    display: 'block',
-    width: '100%',
-    height: '100%',
-    border: 'none',
-  },
-  panelSpacer: {
-    width: 'clamp(360px, 30vw, 470px)',
-    flexShrink: 0,
-    [breakpoints.down('md')]: {
-      width: '100%',
-      height: 'min(48dvh, 460px)',
-    },
-  },
-  customizeButton: {
-    position: 'absolute',
-    bottom: 24,
-    right: 24,
-    zIndex: theme.zIndexes.lwPopper - 1,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    padding: '9px 16px',
-    background: 'rgba(248, 244, 238, 0.96)',
-    color: '#37623b',
-    border: '1px solid rgba(95, 155, 101, 0.5)',
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 11,
-    fontWeight: 700,
-    letterSpacing: '0.16em',
-    textTransform: 'uppercase',
-    cursor: 'pointer',
-    boxShadow: '0 1px 0 rgba(23,20,17,0.06)',
-    '&:hover': {
-      background: 'rgba(95, 155, 101, 1.0)',
-      borderColor: '#5f9b65',
-      color: '#2d5331',
-    },
-    [breakpoints.down('md')]: {
-      position: 'fixed',
-      bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
-      right: 'calc(16px + env(safe-area-inset-right, 0px))',
-    },
-  },
-}), { allowNonThemeColors: true });
-
 const subscribeNoop = () => () => {};
 
 function useOrigin(): string {
@@ -259,14 +180,14 @@ function isRpcRequest(data: unknown): data is RpcRequest {
  * the overlay covers the underlying layout even while data is loading.
  */
 const SandboxedHomePage = ({ showPanel = true }: { showPanel?: boolean }) => {
-  const classes = useStyles(styles);
   const designChat = useHomeDesignChat();
 
   return (
-    <div className={classes.root}>
-      <div className={classNames(classes.mainViewport, {
-        [classes.mainViewportWithPanel]: designChat.isOpen,
-      })}>
+    <div className="fixed inset-0 flex h-dvh w-full flex-row items-stretch overflow-hidden overscroll-none bg-default max-lg:flex-col">
+      <div className={classNames(
+        "relative h-full min-h-0 min-w-0 flex-auto",
+        designChat.isOpen && "basis-[calc(100%_-_clamp(360px,30vw,470px))]",
+      )}>
         <SuspenseWrapper name="SandboxedHomePageContent">
           <SandboxedHomePageContent/>
         </SuspenseWrapper>
@@ -274,7 +195,7 @@ const SandboxedHomePage = ({ showPanel = true }: { showPanel?: boolean }) => {
       {showPanel
         ? <HomeDesignChatPanel />
         : designChat.isOpen
-          ? <div className={classes.panelSpacer} />
+          ? <div className="w-[clamp(360px,30vw,470px)] shrink-0 max-lg:h-[min(48dvh,460px)] max-lg:w-full" />
           : null}
     </div>
   );
@@ -285,7 +206,6 @@ const SandboxedHomePage = ({ showPanel = true }: { showPanel?: boolean }) => {
  * the iframe + customize button.
  */
 function SandboxedHomePageContent() {
-  const classes = useStyles(styles);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const currentUser = useCurrentUser();
   const designChat = useHomeDesignChat();
@@ -575,16 +495,16 @@ function SandboxedHomePageContent() {
   );
 
   return (
-    <div className={classes.iframeWrap}>
+    <div className="relative h-full min-h-0 w-full min-w-0">
       <iframe
         ref={iframeRef}
-        className={classes.iframe}
+        className="block h-full w-full border-none"
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
         srcDoc={srcdoc}
       />
       {!designChat.isOpen && (
         <button
-          className={classes.customizeButton}
+          className="absolute right-6 bottom-6 z-[calc(--theme(--z-index-lw-popper)-1)] flex cursor-pointer items-center gap-2 border border-[rgba(95,155,101,0.5)] bg-[rgba(248,244,238,0.96)] px-4 py-[9px] font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[11px] font-bold tracking-[0.16em] text-[#37623b] uppercase shadow-[0_1px_0_rgba(23,20,17,0.06)] hover:border-[#5f9b65] hover:bg-[#5f9b65] hover:text-[#2d5331] max-lg:fixed max-lg:right-[calc(16px_+_env(safe-area-inset-right,0px))] max-lg:bottom-[calc(16px_+_env(safe-area-inset-bottom,0px))]"
           onClick={() => {
             const url = new URL(window.location.href);
             url.searchParams.set('openCustomize', '1');

@@ -12,8 +12,6 @@ import { NetworkStatus } from "@apollo/client";
 import { useQuery } from '@/lib/crud/useQuery';
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentUserCommentsRepliesQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -37,18 +35,9 @@ const UsersProfileMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("UserCommentsReplies", (theme: ThemeType) =>  ({
-  root: {
-    [breakpoints.up('sm')]: {
-      marginRight: 32,
-    }
-  }
-}));
-
 const UserCommentsReplies = ({slug}: {
   slug: string
 }) => {
-  const classes = useStyles(styles);
   const normalizedSlug = slugify(slug);
 
   const { data } = useQuery(UsersProfileMultiQuery, {
@@ -83,7 +72,7 @@ const UserCommentsReplies = ({slug}: {
   return (
     <SingleColumnSection>
       <SectionTitle title={`All of ${user.displayName}'s Comments + Replies`}/>
-      <div className={classes.root}>
+      <div className="sm:mr-8">
         {results.map(comment =>
           <div key={comment._id}>
             <CommentPool

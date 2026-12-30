@@ -1,5 +1,4 @@
 import React, {useState, useCallback} from 'react';
-import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import withErrorBoundary from '../common/withErrorBoundary'
 import { tagGetDiscussionUrl } from '../../lib/collections/tags/helpers';
@@ -15,60 +14,6 @@ import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
 import { maybeDate } from '@/lib/utils/dateUtils';
 import { useTracking } from "../../lib/analyticsEvents";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('RecentDiscussionTag', (theme: ThemeType) => ({
-  root: {
-    marginBottom: 32,
-    position: "relative",
-    minHeight: 58,
-    boxShadow: theme.palette.boxShadow.default,
-    borderRadius: 3,
-    backgroundColor: theme.palette.panelBackground.recentDiscussionThread,
-  },
-  title: {
-    marginTop: 0,
-    marginBottom: 8,
-    display: "block",
-    fontSize: "1.75rem",
-  },
-  tag: {
-    paddingTop: 18,
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingBottom: 12,
-    background: theme.palette.panelBackground.default,
-    borderRadius: 3,
-    marginBottom: 4,
-
-    [breakpoints.down('xs')]: {
-      paddingTop: 16,
-      paddingLeft: 14,
-      paddingRight: 14,
-    },
-  },
-  content: {
-    marginLeft: 4,
-    marginRight: 4,
-    paddingBottom: 1
-  },
-  commentsList: {
-    marginTop: 12,
-    marginLeft: 12,
-    marginBottom: 8,
-    [breakpoints.down('sm')]: {
-      marginLeft: 0,
-      marginRight: 0,
-      marginBottom: 0
-    }
-  },
-  metadata: {
-    fontSize: "1.1rem",
-    color: theme.palette.grey[600],
-  },
-}));
 
 const getCommentId = (comment: CommentsList) => comment._id;
 
@@ -79,7 +24,6 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
   expandAllThreads?: boolean
   tagCommentType?: TagCommentType,
 }) => {
-  const classes = useStyles(styles);
   const [truncated, setTruncated] = useState(true);
   const [expandAllThreads, setExpandAllThreads] = useState(false);
   const { captureEvent } = useTracking();
@@ -119,13 +63,13 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
   const metadataWording = tag.wikiOnly ? "Wiki page" : `Wikitag page - ${tag.postCount} posts`;
   
   return (
-    <div ref={viewTrackingRef} className={classes.root}>
-      <div className={classes.tag}>
-        <Link to={tagGetDiscussionUrl(tag)} className={classNames("type-display2 type-content-numerals type-small-caps", classes.title)}>
+    <div ref={viewTrackingRef} className="relative mb-8 min-h-[58px] rounded-sm bg-panel-recent-discussion-thread shadow-default">
+      <div className="mb-1 rounded-sm bg-panel-default px-4 pt-[18px] pb-3 max-sm:px-3.5 max-sm:pt-4">
+        <Link to={tagGetDiscussionUrl(tag)} className="type-display2 mt-0 mb-2 block text-[1.75rem] type-content-numerals type-small-caps">
           {tag.name}
         </Link>
         
-        <div className={classNames("type-content-numerals", classes.metadata)}>
+        <div className="text-[1.1rem] text-grey-600 type-content-numerals">
           <span>{metadataWording}</span>
         </div>
         
@@ -139,8 +83,8 @@ const RecentDiscussionTag = ({tag, refetch = () => {}, comments, expandAllThread
         </div>
       </div>
       
-      {orderedComments.length ? <div className={classes.content}>
-        <div className={classes.commentsList}>
+      {orderedComments.length ? <div className="mx-1 pb-px">
+        <div className="mt-3 mb-2 ml-3 max-md:mx-0 max-md:mb-0">
           <CommentPool
             comments={orderedComments}
             treeOptions={commentTreeOptions}

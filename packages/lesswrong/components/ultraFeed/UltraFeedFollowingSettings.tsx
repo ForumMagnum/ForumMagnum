@@ -1,14 +1,5 @@
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { UltraFeedSettingsType } from './ultraFeedSettingsTypes';
-
-const styles = defineStyles('UltraFeedFollowingSettings', () => ({
-  root: {
-    width: '100%',
-    maxWidth: 800,
-    fontFamily: "var(--lw-font-sans)",
-  },
-}));
 
 interface UltraFeedFollowingSettingsProps {
   settings: UltraFeedSettingsType;
@@ -21,10 +12,8 @@ const UltraFeedFollowingSettings = ({
   updateSettings, 
   onClose 
 }: UltraFeedFollowingSettingsProps) => {
-  const classes = useStyles(styles);
-
   return (
-    <div className={classes.root}>
+    <div className="w-full max-w-[800px] font-sans">
       There are no settings for the Following feed at this time.
     </div>
   );

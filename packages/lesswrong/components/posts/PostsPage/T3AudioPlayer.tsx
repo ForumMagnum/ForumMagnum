@@ -3,19 +3,6 @@ import { useTracking } from "../../../lib/analyticsEvents";
 import classNames from 'classnames';
 import { useEventListener } from '../../hooks/useEventListener';
 import { useExternalScript } from '@/components/hooks/useExternalScript';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('T3AudioPlayer', (theme: ThemeType) => ({
-  embeddedPlayer: {
-    marginBottom: "30px"
-  },
-  hideEmbeddedPlayer: {
-    display: "none"
-  }
-}));
-
-export type T3AudioPlayerStyles = typeof styles;
 
 const useType3EmbedScript = () => useExternalScript("https://embed.type3.audio/player.js", {
   defer: "true",
@@ -30,7 +17,6 @@ export const T3AudioPlayer = ({showEmbeddedPlayer, documentId, collectionName}: 
   documentId: string,
   collectionName: 'Posts' | 'Tags'
 }) => {
-  const classes = useStyles(styles);
   const mouseOverDiv = useRef(false);
   const divRef = useRef<HTMLDivElement | null>(null);
   const { captureEvent } = useTracking();
@@ -56,7 +42,7 @@ export const T3AudioPlayer = ({showEmbeddedPlayer, documentId, collectionName}: 
     onMouseOver={() => setMouseOverDiv(true)}
     onMouseOut={() => setMouseOverDiv(false)}
   >
-    <div className={classNames(classes.embeddedPlayer, { [classes.hideEmbeddedPlayer]: !showEmbeddedPlayer })}>
+    <div className={classNames("T3AudioPlayer-embeddedPlayer mb-[30px]", !showEmbeddedPlayer && "hidden")}>
       {type3scriptLoaded && (
         /* @ts-ignore */
         <type-3-player sticky="true" analytics="custom"></type-3-player>
@@ -72,10 +58,9 @@ export const T3AudioPlayer = ({showEmbeddedPlayer, documentId, collectionName}: 
  * so that the post still gets narrated and onto the podcasts.
  */
 export const T3NarrationRequester = () => {
-  const classes = useStyles(styles);
   const { ready: type3scriptLoaded } = useType3EmbedScript();
 
-  return <div className={classes.hideEmbeddedPlayer}>
+  return <div className="hidden">
     {type3scriptLoaded && (
       /* @ts-ignore */
       <type-3-player analytics="custom"></type-3-player>

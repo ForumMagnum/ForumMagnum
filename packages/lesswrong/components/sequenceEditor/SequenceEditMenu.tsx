@@ -6,30 +6,6 @@ import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
 import { Paper } from "../widgets/Paper";
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles, useStyles } from "../hooks/useStyles";
-
-const styles = defineStyles("SequenceEditMenu", (theme: ThemeType) => ({
-  button: {
-    background: "none",
-    border: "none",
-    padding: 4,
-    borderRadius: 4,
-    cursor: "pointer",
-    display: "flex",
-    color: theme.palette.greyAlpha(0.45),
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.85),
-      background: theme.palette.greyAlpha(0.05),
-    },
-  },
-  icon: {
-    width: 18,
-    height: 18,
-  },
-  popper: {
-    zIndex: theme.zIndexes.header,
-  },
-}));
 
 export interface SequenceEditMenuItem {
   title: string;
@@ -47,21 +23,23 @@ const SequenceEditMenu = ({ items, label, className }: {
   label: string,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
   return <>
     <button
       ref={anchorRef}
-      className={classNames(classes.button, className)}
+      className={classNames(
+        "flex cursor-pointer rounded-[4px] border-none bg-transparent p-1 text-grey-alpha/45 hover:bg-grey-alpha/5 hover:text-grey-alpha/85",
+        className,
+      )}
       onClick={() => setOpen(!open)}
       aria-label={label}
       title={label}
     >
-      <ForumIcon icon="EllipsisVertical" className={classes.icon} />
+      <ForumIcon icon="EllipsisVertical" className="[--icon-size:18px]" />
     </button>
-    <LWPopper open={open} anchorEl={anchorRef.current} placement="bottom-end" className={classes.popper}>
+    <LWPopper open={open} anchorEl={anchorRef.current} placement="bottom-end" className="z-header!">
       <LWClickAwayListener onClickAway={() => setOpen(false)}>
         <Paper>
           <DropdownMenu>

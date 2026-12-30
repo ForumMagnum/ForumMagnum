@@ -142,7 +142,6 @@ const TableOfContentsList = ({tocSections, title, onClickSection, displayOptions
               });
             }
           }}
-          answer={!!section.answer}
         >
           {section.answer
             ? <AnswerTocRow answer={section.answer} />

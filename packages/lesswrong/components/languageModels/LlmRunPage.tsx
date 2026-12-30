@@ -5,7 +5,6 @@ import classNames from "classnames";
 import partition from "lodash/partition";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import Loading from "@/components/vulcan-core/Loading";
 import FormatDate from "@/components/common/FormatDate";
@@ -18,7 +17,6 @@ import { Link } from "@/lib/reactRouterWrapper";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import { getLlmVersionFullName } from "@/lib/languageModels/llmRegistry";
-import { breakpoints } from "@/lib/breakpoints";
 
 const POLL_INTERVAL_MS = 3000;
 const COPIED_INDICATOR_MS = 1500;
@@ -50,185 +48,8 @@ const LlmRunCommentQuery = gql(`
   }
 `);
 
-const styles = defineStyles("LlmRunPage", (theme: ThemeType) => ({
-  header: {
-    paddingTop: 40,
-    [breakpoints.down("xs")]: {
-      paddingTop: 20,
-    },
-  },
-  title: {
-    margin: 0,
-    paddingLeft: 14,
-    borderLeft: `solid 3px ${theme.palette.grey[300]}`,
-    fontSize: 22,
-    lineHeight: 1.35,
-    fontWeight: 600,
-    color: theme.palette.text.normal,
-    display: "-webkit-box",
-    WebkitLineClamp: 3,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
-  },
-  mention: {
-    color: theme.palette.link.color,
-    // Layout's global `h1 *` rule would otherwise set it to 500
-    fontWeight: "inherit",
-  },
-  meta: {
-    marginTop: 8,
-    fontSize: 14,
-    lineHeight: "20px",
-    color: theme.palette.grey[600],
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: 6,
-    "& a": {
-      color: theme.palette.grey[600],
-    },
-  },
-  person: {
-    color: theme.palette.text.normal,
-  },
-  failed: {
-    color: theme.palette.error.main,
-  },
-  inlineLoading: {
-    display: "inline-block",
-    width: "auto",
-    height: "auto",
-    margin: 0,
-    "& div": {
-      width: 6,
-      height: 6,
-    },
-  },
-  section: {
-    position: "relative",
-    marginTop: 32,
-    "& .llm-view-run-link": {
-      display: "none",
-    },
-  },
-  sectionLabel: {
-    position: "absolute",
-    top: 0,
-    right: "calc(100% + 20px)",
-    margin: 0,
-    fontSize: 16,
-    fontWeight: 600,
-    whiteSpace: "nowrap",
-    color: theme.palette.text.normal,
-    [breakpoints.down("md")]: {
-      position: "static",
-      marginBottom: 10,
-    },
-  },
-  promptAnchors: {
-    position: "absolute",
-    top: 30,
-    right: "calc(100% + 20px)",
-    display: "flex",
-    flexDirection: "column",
-    gap: 6,
-    fontSize: 13,
-    textAlign: "right",
-    whiteSpace: "nowrap",
-    "& a": {
-      color: theme.palette.grey[600],
-    },
-    [breakpoints.down("md")]: {
-      position: "static",
-      flexDirection: "row",
-      gap: 14,
-      marginBottom: 8,
-      textAlign: "left",
-    },
-  },
-  promptBlock: {
-    position: "relative",
-    padding: "12px 40px 12px 14px",
-    background: theme.palette.panelBackground.darken04,
-    borderRadius: 3,
-  },
-  copyButtonPosition: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-  },
-  copyButton: {
-    display: "flex",
-    padding: 2,
-    border: "none",
-    background: "none",
-    cursor: "pointer",
-    color: theme.palette.grey[500],
-    "&:hover": {
-      color: theme.palette.grey[700],
-    },
-  },
-  copyIcon: {
-    "--icon-size": "16px",
-  },
-  promptText: {
-    fontFamily: "var(--lw-font-mono)",
-    fontSize: 12.5,
-    lineHeight: 1.5,
-    whiteSpace: "pre-wrap",
-    wordBreak: "break-word",
-    color: theme.palette.text.normal,
-  },
-  promptCollapsed: {
-    maxHeight: "6em",
-    overflow: "hidden",
-  },
-  promptPart: {
-    scrollMarginTop: 80,
-    "& + &": {
-      marginTop: "1.5em",
-    },
-  },
-  promptImage: {
-    "& + &": {
-      marginTop: 12,
-    },
-    "& a": {
-      color: theme.palette.lwTertiary.main,
-    },
-  },
-  readMore: {
-    marginTop: 4,
-    padding: 0,
-    border: "none",
-    background: "none",
-    cursor: "pointer",
-    fontSize: 12.8,
-    color: theme.palette.grey[600],
-    "&:hover": {
-      opacity: 0.7,
-    },
-  },
-  outputStatus: {
-    margin: "4px 0 0 20px",
-    fontSize: 14,
-  },
-  errorDetail: {
-    display: "block",
-    marginTop: 2,
-    fontFamily: "var(--lw-font-mono)",
-    fontSize: 12.5,
-    color: theme.palette.text.dim60,
-  },
-  seeInContext: {
-    textAlign: "right",
-    marginRight: 10,
-    fontSize: 14,
-    "& a": {
-      color: theme.palette.lwTertiary.main,
-    },
-  },
-}));
+const SECTION_CLASSES = "relative mt-8 [&_.llm-view-run-link]:hidden";
+const SECTION_LABEL_CLASSES = "absolute top-0 right-[calc(100%_+_20px)] m-0 text-[16px] font-semibold whitespace-nowrap text-normal max-lg:tw-static max-lg:mb-2.5";
 
 interface PromptPart {
   anchor: string,
@@ -237,7 +58,6 @@ interface PromptPart {
 }
 
 export default function LlmRunPage({ runId }: { runId: string }) {
-  const classes = useStyles(styles);
   const [isFinished, setIsFinished] = useState(false);
   const [promptExpanded, setPromptExpanded] = useState(false);
   const [promptCopied, setPromptCopied] = useState(false);
@@ -287,55 +107,62 @@ export default function LlmRunPage({ runId }: { runId: string }) {
   const { post } = run;
   const triggerCommentText = triggerComment?.contents?.triggerText;
   const titleExcerpt = triggerCommentText && getTitleExcerpt(triggerCommentText, mention);
-  const title = titleExcerpt ? highlightMention(titleExcerpt, mention, classes.mention) : `${modelFullName}'s reply`;
+  const title = titleExcerpt ? highlightMention(titleExcerpt, mention, classNames(
+    "text-link-color",
+    // Layout's global `h1 *` rule would otherwise set it to 500
+    "[font-weight:inherit]",
+  )) : `${modelFullName}'s reply`;
 
   return <SingleColumnSection>
-    <div className={classes.header}>
-      <h1 className={classNames("font-header", classes.title)}>{title}</h1>
-      <div className={classes.meta}>
+    <div className="pt-10 max-sm:pt-5">
+      <h1 className="m-0 line-clamp-3 border-l-[3px] border-grey-300 pl-3.5 font-header text-[22px] leading-[1.35] font-semibold text-normal">{title}</h1>
+      <div className="mt-2 flex flex-wrap items-center gap-x-1.5 text-[14px] leading-5 text-grey-600 [&_a]:text-grey-600">
         {triggerComment?.user && post && <span>
-          <span className={classes.person}>{triggerComment.user.displayName}</span> asked <span className={classes.person}>{modelFullName}</span> on <Link to={postGetPageUrl(post)}>{post.title}</Link> ·
+          <span className="text-normal">{triggerComment.user.displayName}</span> asked <span className="text-normal">{modelFullName}</span> on <Link to={postGetPageUrl(post)}>{post.title}</Link> ·
         </span>}
         {isRunning && <>
           <span>Writing</span>
-          <Loading className={classes.inlineLoading} />
+          <Loading className="m-0 w-auto [&_div]:size-1.5" />
           <span>· started <FormatDate date={run.createdAt} includeAgo /></span>
         </>}
-        {run.status === "failed" && <span className={classes.failed}>Failed ·</span>}
+        {run.status === "failed" && <span className="text-error-main">Failed ·</span>}
         {runIsFinished && <FormatDate date={run.createdAt} format="Do MMM YYYY" tooltip={false} />}
       </div>
     </div>
 
-    <section className={classes.section}>
-      <h2 className={classes.sectionLabel}>Full Prompt</h2>
-      {promptParts.length > 1 && <nav className={classes.promptAnchors}>
+    <section className={SECTION_CLASSES}>
+      <h2 className={SECTION_LABEL_CLASSES}>Full Prompt</h2>
+      {promptParts.length > 1 && <nav className="absolute top-[30px] right-[calc(100%_+_20px)] flex flex-col gap-1.5 text-right text-[13px] whitespace-nowrap max-lg:tw-static max-lg:mb-2 max-lg:flex-row max-lg:gap-3.5 max-lg:text-left [&_a]:text-grey-600">
         {promptParts.map((part) => <a key={part.anchor} href={`#${part.anchor}`} onClick={() => setPromptExpanded(true)}>
           {part.label}
         </a>)}
         {contextImages.length > 0 && <a href={`#${IMAGES_ANCHOR}`} onClick={() => setPromptExpanded(true)}>Images</a>}
       </nav>}
-      <div className={classes.promptBlock}>
-        <LWTooltip title="Copy prompt" className={classes.copyButtonPosition}>
-          <button className={classes.copyButton} onClick={copyPrompt} aria-label="Copy prompt">
-            <ForumIcon icon={promptCopied ? "Check" : "ClipboardDocument"} className={classes.copyIcon} />
+      <div className="relative rounded-sm bg-panel-darken04 py-3 pr-10 pl-3.5">
+        <LWTooltip title="Copy prompt" className="absolute top-2 right-2">
+          <button className="flex cursor-pointer border-none bg-transparent p-0.5 text-grey-500 hover:text-grey-700" onClick={copyPrompt} aria-label="Copy prompt">
+            <ForumIcon icon={promptCopied ? "Check" : "ClipboardDocument"} className="[--icon-size:16px]" />
           </button>
         </LWTooltip>
-        <div className={classNames(classes.promptText, !promptExpanded && classes.promptCollapsed)}>
-          {promptParts.map((part) => <div key={part.anchor} id={part.anchor} className={classes.promptPart}>{part.text}</div>)}
-          {contextImages.length > 0 && <div id={IMAGES_ANCHOR} className={classes.promptPart}>
-            {contextImages.map((image) => <div key={image._id} className={classes.promptImage}>
+        <div className={classNames(
+          "font-mono text-[12.5px] leading-[1.5] wrap-anywhere whitespace-pre-wrap text-normal",
+          !promptExpanded && "max-h-[6em] overflow-hidden",
+        )}>
+          {promptParts.map((part) => <div key={part.anchor} id={part.anchor} className="[&+&]:mt-[1.5em]">{part.text}</div>)}
+          {contextImages.length > 0 && <div id={IMAGES_ANCHOR} className="[&+&]:mt-[1.5em]">
+            {contextImages.map((image) => <div key={image._id} className="[&_a]:text-lw-tertiary-main [&+&]:mt-3">
               {image.url && <a href={image.url} target="_blank" rel="noopener noreferrer">{image.text}</a>}
             </div>)}
           </div>}
         </div>
-        {!promptExpanded && <button className={classNames("type-comment", classes.readMore)} onClick={() => setPromptExpanded(true)}>
+        {!promptExpanded && <button className="mt-1 cursor-pointer border-none bg-transparent p-0 type-comment text-[12.8px] text-grey-600 hover:opacity-70" onClick={() => setPromptExpanded(true)}>
           (read more)
         </button>}
       </div>
     </section>
 
-    <section className={classes.section}>
-      <h2 className={classes.sectionLabel}>Steps</h2>
+    <section className={SECTION_CLASSES}>
+      <h2 className={SECTION_LABEL_CLASSES}>Steps</h2>
       <LlmTranscript
         entries={stepEntries}
         finalResponse={run.response}
@@ -344,8 +171,8 @@ export default function LlmRunPage({ runId }: { runId: string }) {
       />
     </section>
 
-    <section className={classes.section}>
-      <h2 className={classes.sectionLabel}>Output</h2>
+    <section className={SECTION_CLASSES}>
+      <h2 className={SECTION_LABEL_CLASSES}>Output</h2>
       {triggerComment && <CommentPool
         comments={[triggerComment, ...(isCompleted && replyComment ? [replyComment] : [])]}
         threadRootId={triggerComment._id}
@@ -354,12 +181,12 @@ export default function LlmRunPage({ runId }: { runId: string }) {
         expandAll
         ignoreUrl
       />}
-      {isRunning && <div className={classes.outputStatus}><Loading className={classes.inlineLoading} /></div>}
-      {run.status === "failed" && <div className={classNames(classes.outputStatus, classes.failed)}>
+      {isRunning && <div className="mt-1 mr-0 mb-0 ml-5 text-[14px]"><Loading className="m-0 w-auto [&_div]:size-1.5" /></div>}
+      {run.status === "failed" && <div className="mt-1 mr-0 mb-0 ml-5 text-[14px] text-error-main">
         {modelFullName} couldn't finish this reply.
-        {run.error && <span className={classes.errorDetail}>{run.error}</span>}
+        {run.error && <span className="mt-0.5 block font-mono text-[12.5px] text-dim60">{run.error}</span>}
       </div>}
-      {isCompleted && post && run.replyCommentId && <div className={classes.seeInContext}>
+      {isCompleted && post && run.replyCommentId && <div className="mr-2.5 text-right text-[14px] [&_a]:text-lw-tertiary-main">
         <Link to={commentGetPageUrlFromIds({ postId: post._id, postSlug: post.slug, commentId: run.replyCommentId })}>See in context</Link>
       </div>}
     </section>

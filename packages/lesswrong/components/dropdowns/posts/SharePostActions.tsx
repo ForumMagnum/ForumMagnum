@@ -11,22 +11,12 @@ import DropdownMenu from "../DropdownMenu";
 import DropdownItem from "../DropdownItem";
 import DropdownDivider from "../DropdownDivider";
 import SocialMediaIcon from "../../icons/SocialMediaIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("SharePostActions", (_theme: ThemeType) => ({
-  icon: {
-    height: 20,
-    fill: "currentColor",
-  },
-}))
 
 const SharePostActions = ({post, onClick}: {
   post: PostsBase,
   onClick?: () => void,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking()
   const { flash } = useMessages();
   
@@ -72,17 +62,17 @@ const SharePostActions = ({post, onClick}: {
       <DropdownDivider/>
       <DropdownItem
         title={isFriendlyUI() ? "Share on Twitter" : "Twitter"}
-        icon={() => <SocialMediaIcon className={classes.icon} name="twitter"/>}
+        icon={() => <SocialMediaIcon className="h-5 fill-current" name="twitter"/>}
         onClick={shareToTwitter}
       />
       <DropdownItem
         title={isFriendlyUI() ? "Share on Facebook" : "Facebook"}
-        icon={() => <SocialMediaIcon className={classes.icon} name="facebook"/>}
+        icon={() => <SocialMediaIcon className="h-5 fill-current" name="facebook"/>}
         onClick={shareToFacebook}
       />
       <DropdownItem
         title={isFriendlyUI() ? "Share on LinkedIn" : "LinkedIn"}
-        icon={() => <SocialMediaIcon className={classes.icon} name="linkedin"/>}
+        icon={() => <SocialMediaIcon className="h-5 fill-current" name="linkedin"/>}
         onClick={shareToLinkedIn}
       />
     </DropdownMenu>

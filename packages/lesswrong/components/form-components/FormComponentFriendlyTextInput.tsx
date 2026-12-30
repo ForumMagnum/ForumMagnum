@@ -1,27 +1,8 @@
 import React, { ReactNode } from "react";
-import { greyInputStyles } from "./greyInputStyles";
+import { GREY_INPUT_CLASSES, GREY_INPUT_HIGHLIGHT_ON_HOVER_CLASSES } from "./greyInputStyles";
 import TextField from "@/lib/vendor/@material-ui/core/src/TextField";
 import classNames from "classnames";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import SectionTitle from "../common/SectionTitle";
-import { getClassName } from '@/lib/jssStyles';
-import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
-
-const styles = defineStyles('FormComponentFriendlyTextInput', (theme: ThemeType) => ({
-  label: {
-    fontSize: 12,
-  },
-  textField: {
-    [`& .${getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input")}`]: {
-      padding: 0,
-      fontSize: 14,
-      color: theme.palette.grey[1000],
-    },
-  },
-  smallBottomMargin: {
-    marginBottom: "-24px !important",
-  },
-}));
 
 export const FormComponentFriendlyTextInput = ({
   updateCurrentValue,
@@ -45,22 +26,21 @@ export const FormComponentFriendlyTextInput = ({
   smallBottomMargin?: boolean,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
-  const greyInputClasses = useStyles(greyInputStyles);
   return (
-    <div className={classNames(
-      className,
-      smallBottomMargin && classes.smallBottomMargin,
-    )}>
+    <div className={classNames(className, smallBottomMargin && "-mb-6!")}>
       {label &&
-        <SectionTitle title={label} noTopMargin titleClassName={classes.label} />
+        <SectionTitle title={label} noTopMargin titleClassName="text-[12px]" />
       }
       <TextField
         value={value ?? ""}
         onChange={(event) => updateCurrentValue(event.target.value)}
         multiline={multiline}
         rows={rows}
-        className={classNames(greyInputClasses.root, greyInputClasses.highlightOnHover, classes.textField)}
+        className={classNames(
+          GREY_INPUT_CLASSES,
+          GREY_INPUT_HIGHLIGHT_ON_HOVER_CLASSES,
+          "[&_.MuiInputBase-input]:p-0 [&_.MuiInputBase-input]:text-[14px] [&_.MuiInputBase-input]:text-grey-1000",
+        )}
         disabled={disabled}
         InputProps={{
           disableUnderline: true,

@@ -1,7 +1,6 @@
 "use client";
 
 import React from 'react';
-import classNames from 'classnames';
 import { useVote } from '../votes/withVote';
 import { useVoteButtonsDisabled } from '../votes/useVoteButtonsDisabled';
 import FormatDate from "../common/FormatDate";
@@ -14,8 +13,6 @@ import LoadMore from "../common/LoadMore";
 import NewTagsList from "./NewTagsList";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const TagVotingActivityMultiQuery = gql(`
   query multiVoteTagVoteActivityQuery($selector: VoteSelector, $limit: Int, $enableTotal: Boolean) {
@@ -28,46 +25,9 @@ const TagVotingActivityMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("TagVoteActivity", (theme: ThemeType) => ({
-  voteRow: {
-    color: theme.palette.grey[600]
-  },
-  votingCell: {
-    textAlign: "center",
-    fontSize: '1.4rem'
-  },
-  voteButtons: {
-    width: 50
-  },
-  postCell: {
-    maxWidth: 316,
-    paddingRight: 16
-  },
-  tagCell: {
-    maxWidth: 216,
-    paddingRight: 16
-  },
-  score: {
-    fontSize: '1.2rem',
-    position: "relative",
-    bottom: -1,
-    margin: 5
-  },
-  smallCell: {
-    textAlign: "center"
-  },
-  tagVotingTable: {
-    background: theme.palette.panelBackground.default,
-    padding: 12,
-    paddingTop: 2,
-    boxShadow: theme.palette.boxShadow.default,
-  }
-}))
-
 const TagVoteActivityRow = ({vote}: {
   vote: TagVotingActivity,
 }) => {
-  const classes = useStyles(styles);
   const voteProps = useVote(vote.tagRel!, "TagRels")
   const {fail, reason: whyYouCantVote} = useVoteButtonsDisabled();
   if (!vote.tagRel?.post || !vote.tagRel?.tag)
@@ -76,16 +36,16 @@ const TagVoteActivityRow = ({vote}: {
   const canVote = !fail;
   
   return (
-    <tr key={vote._id} className={classNames("type-body2 type-small-text", classes.voteRow)}>
+    <tr key={vote._id} className="type-body2 type-small-text text-grey-600">
       <td><UsersName documentId={vote.userId ?? undefined}/></td>
-      <td className={classes.postCell}> <TagSmallPostLink hideMeta post={vote.tagRel?.post}/> </td>
-      <td className={classes.tagCell}>
+      <td className="max-w-[316px] pr-4"> <TagSmallPostLink hideMeta post={vote.tagRel?.post}/> </td>
+      <td className="max-w-[216px] pr-4">
         <FooterTag tag={vote.tagRel?.tag} tagRel={vote.tagRel} hideScore smallText hoverable={true} />
       </td>
-      <td className={classes.smallCell}>{vote.power} {vote.isUnvote && <span title="Unvote">(unv.)</span>}</td>
-      <td className={classes.smallCell}><FormatDate date={vote.votedAt!}/></td>
-      <td className={classes.votingCell}>
-        <div className={classes.voteButtons}>
+      <td className="text-center">{vote.power} {vote.isUnvote && <span title="Unvote">(unv.)</span>}</td>
+      <td className="text-center"><FormatDate date={vote.votedAt!}/></td>
+      <td className="text-center text-[1.4rem]">
+        <div className="w-[50px]">
           <OverallVoteButton
             orientation="left"
             color="error"
@@ -93,7 +53,7 @@ const TagVoteActivityRow = ({vote}: {
             enabled={canVote}
             {...voteProps}
           />
-          <span className={classes.score}>
+          <span className="relative -bottom-px m-[5px] text-[1.2rem]">
             {voteProps.baseScore}
           </span>
           <OverallVoteButton
@@ -115,7 +75,6 @@ const TagVoteActivity = ({showHeaders = true, showNewTags = true, limit = 200, i
   limit?: number,
   itemsPerPage?: number
 }) => {
-  const classes = useStyles(styles);
   const { data, loadMoreProps } = useQueryWithLoadMore(TagVotingActivityMultiQuery, {
     variables: {
       selector: { tagVotes: {} },
@@ -129,7 +88,7 @@ const TagVoteActivity = ({showHeaders = true, showNewTags = true, limit = 200, i
 
   return <SingleColumnSection>
     {showNewTags && <NewTagsList />}
-    <div className={classNames("type-content-numerals", classes.tagVotingTable)}>
+    <div className="bg-panel-default px-3 pt-0.5 pb-3 type-content-numerals shadow-default">
       {showHeaders && <h2>Wikitag Voting</h2>}
       <table>
         <tbody>

@@ -2,12 +2,10 @@ import React from "react";
 import classNames from "classnames";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import ForumIcon from "../common/ForumIcon";
 import PostsTitle from "../posts/PostsTitle";
 import type { DragHandleProps } from "../form-components/sortableList";
 import SequenceEditMenu, { type SequenceEditMenuItem } from "./SequenceEditMenu";
-import { breakpoints } from "@/lib/breakpoints";
 
 const SequenceEditPostRowQuery = gql(`
   query SequenceEditPostRow($documentId: String) {
@@ -18,79 +16,6 @@ const SequenceEditPostRowQuery = gql(`
     }
   }
 `);
-
-/** Rows are the same height as post rows in reading mode (48px). */
-const styles = defineStyles("SequenceEditPostRow", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 48,
-    padding: "0 4px",
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-    background: theme.palette.panelBackground.default,
-  },
-  dragging: {
-    opacity: 0.6,
-    boxShadow: `0 2px 8px ${theme.palette.boxShadowColor(0.15)}`,
-  },
-  handle: {
-    display: "flex",
-    cursor: "grab",
-    color: theme.palette.greyAlpha(0.35),
-    touchAction: "none",
-    padding: 2,
-    border: "none",
-    background: "none",
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.7),
-    },
-  },
-  handleIcon: {
-    width: 18,
-    height: 18,
-  },
-  karma: {
-    minWidth: 32,
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.5),
-    textAlign: "right",
-  },
-  title: {
-    flexGrow: 1,
-    minWidth: 0,
-    overflow: "hidden",
-  },
-  unavailable: {
-    color: theme.palette.greyAlpha(0.5),
-    fontStyle: "italic",
-  },
-  author: {
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.55),
-    whiteSpace: "nowrap",
-    [breakpoints.down("xs")]: {
-      display: "none",
-    },
-  },
-  removeButton: {
-    display: "flex",
-    border: "none",
-    background: "none",
-    cursor: "pointer",
-    padding: 2,
-    borderRadius: 4,
-    color: theme.palette.greyAlpha(0.4),
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.85),
-      background: theme.palette.greyAlpha(0.05),
-    },
-  },
-  removeIcon: {
-    width: 16,
-    height: 16,
-  },
-}));
 
 function useRowPost(postId: string, loadedPost: PostsList | undefined) {
   const { data, loading } = useQuery(SequenceEditPostRowQuery, {
@@ -114,27 +39,30 @@ const SequenceEditPostRow = ({ postId, loadedPost, dragHandleProps, isDragging, 
   menuItems: SequenceEditMenuItem[],
   onRemove: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { post, loading } = useRowPost(postId, loadedPost);
 
-  return <div className={classNames("type-body2", classes.root, isDragging && classes.dragging)}>
+  return <div className={classNames(
+    // The same height as post rows in reading mode (48px)
+    "flex min-h-12 items-center gap-2 border-b-2 border-grey-alpha/5 bg-panel-default px-1 py-0 type-body2 dark:border-b dark:border-grey-alpha/20",
+    isDragging && "opacity-60 shadow-[0_2px_8px_--alpha(var(--lw-color-grey-alpha)/15%)]",
+  )}>
     <button
-      className={classes.handle}
+      className="flex cursor-grab touch-none border-none bg-transparent p-0.5 text-grey-alpha/35 hover:text-grey-alpha/70"
       ref={dragHandleProps?.ref}
       {...dragHandleProps?.attributes}
       {...dragHandleProps?.listeners}
       aria-label="Drag to reorder"
     >
-      <ForumIcon icon="DragIndicator" className={classes.handleIcon} />
+      <ForumIcon icon="DragIndicator" className="[--icon-size:18px]" />
     </button>
-    <span className={classes.karma}>{post?.baseScore ?? ""}</span>
-    <span className={classNames(classes.title, !post && !loading && classes.unavailable)}>
+    <span className="min-w-8 text-right text-[13px] text-grey-alpha/50">{post?.baseScore ?? ""}</span>
+    <span className={classNames("min-w-0 grow overflow-hidden", !post && !loading && "text-grey-alpha/50 italic")}>
       {post ? <PostsTitle post={post} isLink={false} showIcons={false} /> : (loading ? "Loading…" : "Unavailable post")}
     </span>
-    {post?.user && <span className={classes.author}>{post.user.displayName}</span>}
+    {post?.user && <span className="text-[13px] whitespace-nowrap text-grey-alpha/55 max-sm:hidden">{post.user.displayName}</span>}
     <SequenceEditMenu items={menuItems} label="Move post" />
-    <button className={classes.removeButton} onClick={onRemove} aria-label="Remove from sequence" title="Remove from sequence">
-      <ForumIcon icon="Close" className={classes.removeIcon} />
+    <button className="flex cursor-pointer rounded-[4px] border-none bg-transparent p-0.5 text-grey-alpha/40 hover:bg-grey-alpha/5 hover:text-grey-alpha/85" onClick={onRemove} aria-label="Remove from sequence" title="Remove from sequence">
+      <ForumIcon icon="Close" className="[--icon-size:16px]" />
     </button>
   </div>;
 };

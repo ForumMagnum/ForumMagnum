@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import LWDialog from "@/components/common/LWDialog";
 import { DialogTitle } from '@/components/widgets/DialogTitle';
 import { DialogContent } from '@/components/widgets/DialogContent';
@@ -38,72 +37,6 @@ const RejectContentAndRemoveFromQueueMutation = gql(`
   }
 `);
 
-const styles = defineStyles('RestrictAndNotifyModal', (theme: ThemeType) => ({
-  content: {
-    minWidth: 500,
-    maxWidth: 600,
-  },
-  searchInput: {
-    width: '100%',
-    padding: '8px 12px',
-    marginBottom: 12,
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    fontSize: 14,
-    fontFamily: "var(--lw-font-sans)",
-    backgroundColor: theme.palette.background.paper,
-    outline: 'none',
-    '&:focus': {
-      border: `1px solid ${theme.palette.grey[300]}`,
-    },
-  },
-  templateList: {
-    marginTop: 4,
-    marginBottom: 16,
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  templateRow: {
-    display: 'flex',
-    alignItems: 'center',
-    cursor: 'pointer',
-    borderRadius: 3,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[50],
-    },
-    '&.selected': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-  radio: {
-    paddingTop: 2,
-    paddingBottom: 2,
-  },
-  templateName: {
-    fontSize: 14,
-    flexGrow: 1,
-  },
-  templateTooltip: {
-    width: '100%',
-  },
-  card: {
-    padding: 12,
-    width: 500,
-  },
-  actions: {
-    padding: 16,
-  },
-  description: {
-    fontSize: 14,
-    color: theme.palette.grey[700],
-    marginBottom: 12,
-  },
-  editorContainer: {
-    marginTop: 16,
-    minHeight: 150,
-  },
-}));
-
 const RestrictAndNotifyModal = ({
   user,
   onComplete,
@@ -119,7 +52,6 @@ const RestrictAndNotifyModal = ({
   documentId: string;
   collectionName: 'Posts' | 'Comments';
 }) => {
-  const classes = useStyles(styles);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
   const [messageContent, setMessageContent] = useState('');
   const [lexicalEditorVersion, setLexicalEditorVersion] = useState(0);
@@ -246,8 +178,8 @@ const RestrictAndNotifyModal = ({
   return (
     <LWDialog open onClose={onClose} maxWidth="md">
       <DialogTitle>Restrict User & Send Message</DialogTitle>
-      <DialogContent className={classes.content}>
-        <div className={classes.description}>
+      <DialogContent className="max-w-[600px] min-w-[500px]">
+        <div className="mb-3 text-[14px] text-grey-700">
           This will:
           <ul>
             <li>Disable posting, commenting, creating new conversations, and voting</li>
@@ -265,22 +197,22 @@ const RestrictAndNotifyModal = ({
           <>
             <input
               ref={searchInputRef}
-              className={classes.searchInput}
+              className="mb-3 w-full rounded-[4px] border border-grey-300 bg-paper px-3 py-2 font-sans text-[14px] outline-none focus:border focus:border-grey-300"
               type="text"
               placeholder="Search templates..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleKeyDown}
             />
-            <div className={classes.templateList} ref={templateListRef}>
+            <div className="mt-1 mb-4 flex flex-col" ref={templateListRef}>
               {filteredTemplates.map((template, index) => (
                 <LWTooltip
                   key={template._id}
-                  className={classes.templateTooltip}
+                  className="w-full"
                   placement="right-end"
                   tooltip={false}
                   title={
-                    <Card className={classes.card}>
+                    <Card className="w-[500px] p-3">
                       <ContentStyles contentType='comment'>
                         <ContentItemBody dangerouslySetInnerHTML={{__html: template.contents?.html ?? ""}} />
                       </ContentStyles>
@@ -288,15 +220,18 @@ const RestrictAndNotifyModal = ({
                   }
                 >
                   <div
-                    className={classNames(classes.templateRow, { selected: index === selectedIndex })}
+                    className={classNames(
+                      "flex cursor-pointer items-center rounded-sm",
+                      index === selectedIndex ? "bg-grey-200" : "hover:bg-grey-50",
+                    )}
                     onClick={() => handleTemplateSelect(template._id)}
                   >
                     <Radio
                       checked={selectedTemplateId === template._id}
                       onChange={() => handleTemplateSelect(template._id)}
-                      className={classes.radio}
+                      className="py-0.5"
                     />
-                    <span className={classes.templateName}>{template.name}</span>
+                    <span className="grow text-[14px]">{template.name}</span>
                   </div>
                 </LWTooltip>
               ))}
@@ -304,7 +239,7 @@ const RestrictAndNotifyModal = ({
           </>
         )}
 
-        <div className={classes.editorContainer} ref={editorContainerRef}>
+        <div className="mt-4 min-h-[150px]" ref={editorContainerRef}>
           <ContentStyles contentType='comment'>
             <LazyLexicalEditor
               key={lexicalEditorVersion}
@@ -317,7 +252,7 @@ const RestrictAndNotifyModal = ({
           </ContentStyles>
         </div>
       </DialogContent>
-      <DialogActions className={classes.actions}>
+      <DialogActions className="p-4">
         <Button onClick={onClose}>
           Cancel
         </Button>

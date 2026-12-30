@@ -9,7 +9,6 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { useForm } from "@tanstack/react-form";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { getUserDefaultEditor } from "../editor/Editor";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
@@ -40,69 +39,6 @@ const ModerationTemplateFragmentQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('MessagesNewForm', (theme: ThemeType) => ({
-  rootMinimalist: {
-    padding: "0 2px 0 10px",
-    border: theme.palette.border.extraFaint,
-    borderRadius: 3,
-    backgroundColor: theme.palette.grey[100],
-    width: "100%",
-    '& form': {
-      display: "flex",
-      flexDirection: "row",
-      alignItems: "center",
-    },
-    '& form > div': {
-      marginTop: '2.5px',
-      marginBottom: '2.5px',
-    },
-    '& form > .form-component-EditorFormComponent': {
-      flexGrow: 1,
-    },
-    "& button": {
-      marginLeft: 2,
-    },
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  submitMinimalist: {
-    height: 'fit-content',
-    marginTop: "auto",
-    alignSelf: "end",
-  },
-  formButton: {
-    fontFamily: "var(--lw-font-sans)",
-    marginLeft: "5px",
-    paddingBottom: 2,
-    fontSize: 16,
-    color: theme.palette.secondary.main,
-    "&:hover": {
-      background: theme.palette.panelBackground.darken05,
-    },
-  },
-  formButtonMinimalist: {
-    padding: "8px",
-    margin: "-6px -6px -6px 0",
-    fontSize: "16px",
-    minWidth: 28,
-    minHeight: 28,
-    marginLeft: "5px",
-    backgroundColor: "transparent",
-    color: theme.palette.primary.main,
-    overflowX: "hidden",  // to stop loading dots from wrapping around
-    background: "transparent",
-    fontWeight: 500,
-    '&:hover': {
-      backgroundColor: "light-dark(#e2f1f4,#28383e)",
-    },
-  },
-  messageInputForm: {
-    '--lexical-comment-min-height': '1em',
-  },
-}));
 
 const InnerMessagesNewForm = ({
   isMinimalist,
@@ -139,10 +75,10 @@ const InnerMessagesNewForm = ({
   failureEvent?: () => void;
   onSuccess: (doc: messageListFragment) => void;
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   
-  const formButtonClass = isMinimalist ? classes.formButtonMinimalist : classes.formButton;
+  // overflow-x-hidden is to stop loading dots from wrapping around
+  const formButtonClass = isMinimalist ? "-my-1.5 -mr-1.5 ml-[5px] min-h-7 min-w-7 overflow-x-hidden bg-transparent p-2 text-[16px] font-medium text-primary-main hover:bg-[light-dark(#e2f1f4,#28383e)]" : "ml-[5px] pb-0.5 font-sans text-[16px] text-secondary-main hover:bg-panel-darken05";
   const hintText = isMinimalist ? "Type a new message..." : getDefaultEditorPlaceholder();
   const commentMinimalistStyle = isMinimalist ? true : false;
 
@@ -214,7 +150,7 @@ const InnerMessagesNewForm = ({
         e.stopPropagation();
         void form.handleSubmit();
       }}>
-        <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper, classes.messageInputForm)}>
+        <div className="form-component-EditorFormComponent my-4 [--lexical-comment-min-height:1em]">
           <form.Field name="contents">
             {(field) => (
               <EditorFormComponent
@@ -241,7 +177,7 @@ const InnerMessagesNewForm = ({
 
         <form.Subscribe selector={(s) => [s.isSubmitting]}>
           {([isSubmitting]) => (
-            <div className={classNames("form-submit", { [classes.submitMinimalist]: isMinimalist })}>
+            <div className={classNames("form-submit", isMinimalist && "mt-auto h-fit self-end")}>
               {keystrokeSubmitButton
                 ? <ComposerSubmitButton
                     type="submit"
@@ -293,7 +229,6 @@ export const MessagesNewForm = ({
   fitToContent?: boolean;
   formStyle?: FormDisplayMode;
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const initialEditorType = getUserDefaultEditor(currentUser);
   const [formKey, setFormKey] = useState(0);
@@ -315,7 +250,9 @@ export const MessagesNewForm = ({
     getDraftMessageHtml({ html: template.contents.html, displayName: templateQueries?.displayName });
 
   return (
-    <div className={isMinimalist ? classes.rootMinimalist : undefined} key={formKey}>
+    <div className={classNames(
+      isMinimalist && "w-full rounded-sm border border-grey-alpha/8 bg-grey-100 py-0 pr-0.5 pl-2.5 [&_button]:ml-0.5 [&_form]:flex [&_form]:flex-row [&_form]:items-center [&_form>.form-component-EditorFormComponent]:grow [&_form>div]:my-[2.5px]",
+    )} key={formKey}>
       <InnerMessagesNewForm
         isMinimalist={isMinimalist}
         submitLabel={submitLabel}

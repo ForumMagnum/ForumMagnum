@@ -5,9 +5,8 @@ import { useForm } from '@tanstack/react-form';
 import classNames from 'classnames';
 import React from 'react';
 import { FormComponentDatePicker } from '../form-components/FormComponentDateTime';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { FormComponentSelect } from '@/components/form-components/FormComponentSelect';
-import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
 import { FormUserSelect } from '@/components/form-components/UserSelect';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import LWDialog from "../common/LWDialog";
@@ -24,24 +23,10 @@ const ModeratorActionDisplayMutation = gql(`
   }
 `);
 
-const styles = defineStyles('NewModeratorActionDialog', (theme: ThemeType) => ({
-  dialogContent: {
-    padding: 30,
-    minHeight: 400
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 const NewModeratorActionDialog = ({ onClose, userId }: {
   onClose: () => void,
   userId: string
 }) => {
-  const classes = useStyles(styles);
-  const formButtonClasses = useStyles(formButtonStyles);
-
   const [create, { error }] = useMutation(ModeratorActionDisplayMutation);
 
   const { setCaughtError, displayedErrorComponent } = useFormErrors();
@@ -76,13 +61,13 @@ const NewModeratorActionDialog = ({ onClose, userId }: {
         New Moderator Action
       </DialogTitle>
       {displayedErrorComponent}
-      <div className={classes.dialogContent}>
+      <div className="min-h-[400px] p-[30px]">
         <form className="vulcan-form" onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
           void form.handleSubmit();
         }}>
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="userId">
               {(field) => (
                 <FormUserSelect
@@ -93,7 +78,7 @@ const NewModeratorActionDialog = ({ onClose, userId }: {
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="type">
               {(field) => (
                 <FormComponentSelect
@@ -108,7 +93,7 @@ const NewModeratorActionDialog = ({ onClose, userId }: {
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="endedAt">
               {(field) => (
                 <FormComponentDatePicker
@@ -121,7 +106,7 @@ const NewModeratorActionDialog = ({ onClose, userId }: {
 
           <div className="form-submit">
             <Button
-              className={classNames("form-cancel", formButtonClasses.cancelButton)}
+              className={classNames(FORM_BUTTONS_CANCEL_BUTTON_CLASSES, "form-cancel")}
               onClick={(e) => {
                 e.preventDefault();
                 onClose();
@@ -135,7 +120,7 @@ const NewModeratorActionDialog = ({ onClose, userId }: {
                 <Button
                   type="submit"
                   disabled={!canSubmit || isSubmitting}
-                  className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+                  className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
                 >
                   Submit
                 </Button>

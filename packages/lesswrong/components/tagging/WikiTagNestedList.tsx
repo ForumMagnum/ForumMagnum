@@ -1,26 +1,5 @@
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import ConceptItem from "./ConceptItem";
-
-const styles = defineStyles("WikiTagNestedList", (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-  },
-  childrenList: {
-    display: "flex",
-    flexDirection: "column",
-    width: "100%",
-  },
-  showMoreChildren: {
-    fontSize: 12,
-    fontWeight: 400,
-    color: theme.palette.text.alwaysLightGrey,
-    marginBottom: 8,
-    marginTop: 2,
-    marginLeft: 16,
-    width: "100%",
-  },
-}));
 
 interface WikiTagNode extends ConceptItemFragment {
   parentTagId: string | null;
@@ -43,10 +22,8 @@ const WikiTagNestedList = ({
   totalChildrenCount,
   showArbitalIcons = false,
 }: WikiTagNestedListProps) => {
-  const classes = useStyles(styles);
-
   return (
-    <div className={classes.childrenList}>
+    <div className="flex w-full flex-col">
       {pages.slice(0, maxInitialShow).map(page => (
         <ConceptItem 
           key={page._id} 
@@ -57,7 +34,7 @@ const WikiTagNestedList = ({
         />
       ))}
       {pages.length > maxInitialShow && (
-        <div className={classes.showMoreChildren}>
+        <div className="mt-0.5 mb-2 ml-4 w-full text-[12px] font-normal text-always-light-grey">
           {`Show more (${(totalChildrenCount ?? pages.length) - maxInitialShow} nested pages)`}
         </div>
       )}

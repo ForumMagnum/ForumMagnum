@@ -3,7 +3,6 @@ import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import React, { FC, useState, useCallback, useEffect } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
-import classNames from 'classnames';
 import { useRecordPostView } from '../hooks/useRecordPostView';
 import { useTracking } from '../../lib/analyticsEvents';
 import { splitOutStyleElements, truncateWithGrace } from '../../lib/editor/ellipsize';
@@ -12,8 +11,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PostsExpandedHighlightQuery = gql(`
   query FeedPostsHighlight($documentId: String) {
@@ -24,28 +21,6 @@ const PostsExpandedHighlightQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles("FeedPostsHighlight", (theme: ThemeType) => ({
-  root: {
-    '& .read-more-button': {
-      opacity: 0.7,
-    }
-  },
-  expandedTextBody: {
-    marginBottom: 10,
-  },
-  highlightContinue: {
-    marginTop: 16,
-    fontFamily: "var(--lw-font-sans)",
-    '&& a, && a:hover': {
-      color: theme.palette.primary.main,
-    },
-  },
-  maxHeight: {
-    maxHeight: 600,
-    overflow: "hidden",
-  },
-}))
 
 const TruncatedSuffix: FC<{
   post: PostsList,
@@ -74,7 +49,6 @@ const FeedPostHighlightBody = ({
   expandedDocument?: PostsExpandedHighlight,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { htmlHighlight = "", wordCount = 0 } = post.contentsExcerpt ?? {};
 
   const { recordPostView } = useRecordPostView(post); 
@@ -107,12 +81,12 @@ const FeedPostHighlightBody = ({
 
   const {truncatedHtml, wasTruncated, wordsLeft} =  truncateWithGrace(html, maxLengthWords, 20, rawWordCount, suffix);
 
-  return <ContentStyles contentType="postHighlight" className={classes.root}>
+  return <ContentStyles contentType="postHighlight" className="[&_.read-more-button]:opacity-70">
     <ContentItemBody
       dangerouslySetInnerHTML={{__html: truncatedHtml}}
       description={`post ${post._id}`}
       nofollow={(post.user?.karma || 0) < nofollowKarmaThreshold.get(forumType)}
-      className={classNames({[classes.expandedTextBody]: expanded, [classes.maxHeight]: !expanded})}
+      className={expanded ? "mb-2.5" : "max-h-[600px] overflow-hidden"}
     />
     {expanded && wasTruncated && <TruncatedSuffix
       post={post}

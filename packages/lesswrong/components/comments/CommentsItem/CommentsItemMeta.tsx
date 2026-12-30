@@ -20,116 +20,9 @@ import CommentOutdatedWarning from "./CommentOutdatedWarning";
 import CommentsMenu from "../../dropdowns/comments/CommentsMenu";
 import UserCommentMarkers from "../../users/UserCommentMarkers";
 import { metaNoticeClassName } from "./metaNoticeStyles";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { getReviewLink } from "@/lib/reviewUtils";
 
-const styles = defineStyles("CommentsItemMeta", (theme: ThemeType) => ({
-  root: {
-    "& > div": {
-      marginRight: 5,
-    },
-
-    position: "relative",
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    rowGap: "6px",
-    marginBottom: 8,
-    color: theme.palette.text.dim,
-    paddingTop: "0.6em",
-    marginRight: 20,
-
-    "& a:hover, & a:active": {
-      textDecoration: "none",
-      color: `${theme.palette.greyAlpha(0.3)} !important`,
-    },
-  },
-  sideCommentMeta: {
-    display: "flex",
-    alignItems: "baseline",
-  },
-  collapse: {
-    marginRight: 5,
-    opacity: 0.8,
-    fontSize: "0.8rem",
-    lineHeight: "1rem",
-    paddingBottom: 2,
-    display: "flex",
-    verticalAlign: "middle",
-
-    "& span": {
-      fontFamily: "monospace",
-    },
-    "@media print": {
-      display: "none",
-    },
-  },
-  collapseChevron: {
-    width: 15,
-    transition: "transform 0.2s",
-  },
-  collapseChevronOpen: {
-    transform: "rotate(90deg)",
-  },
-  collapseCharacter: {
-    transform: 'translateY(0.75px)',
-  },
-  username: {
-    marginRight: 6,
-
-    "$sideCommentMeta &": {
-      flexGrow: 1,
-      whiteSpace: "nowrap",
-      textOverflow: "ellipsis",
-      flexShrink: 1,
-      display: "inline-block",
-      overflowX: "hidden",
-    },
-  },
-  userMarkers: {
-    marginRight: 6,
-  },
-  moderatorHat: {
-    marginRight: 8,
-  },
-  rightSection: {
-    position: "absolute",
-    right: -26,
-    top: 12,
-    display: "flex",
-  },
-  // When there are extra right-section elements (eg the participants list on
-  // collapsed quick takes), keep the section in the flex flow so that it wraps
-  // onto its own line rather than overlapping the vote buttons when the row is
-  // too narrow.
-  rightSectionInFlow: {
-    position: "static",
-    marginLeft: "auto",
-    marginRight: -26,
-    alignItems: "center",
-  },
-  linkIcon: {
-    "--icon-size": "15.6px",
-    verticalAlign: "top",
-    color: theme.palette.greyAlpha(0.5),
-    margin: "0 4px",
-    position: "relative",
-    top: 1,
-  },
-  linkIconHighlighted: {
-    strokeWidth: "0.7px",
-    stroke: "currentColor",
-    color: theme.palette.primary.main
-  },
-  menu: {
-    opacity: 0.35,
-    "@media print": {
-      display: "none",
-    },
-  }
-}));
-
-export type CommentsItemMetaStyles = typeof styles;
+const COLLAPSE_CLASSES = "mr-[5px] flex pb-0.5 align-middle text-[0.8rem] leading-[1rem] opacity-80 print:hidden [&_span]:font-[family-name:monospace]";
 
 export const CommentsItemMeta = ({
   treeOptions,
@@ -157,7 +50,6 @@ export const CommentsItemMeta = ({
   rightSectionElements?: React.ReactNode,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUserIsAdmin = useFilteredCurrentUser(u => userIsAdmin(u));
   const { scrollToCommentId } = useCommentLinkState();
 
@@ -201,34 +93,34 @@ export const CommentsItemMeta = ({
 
   return (
     <div className={classNames(
-      classes.root,
-      isSideComment && classes.sideCommentMeta,
+      "CommentsItemMeta-root relative mr-5 mb-2 flex flex-wrap gap-y-1.5 pt-[0.6em] text-dim [&_a]:hover:text-grey-alpha/30! [&_a]:hover:no-underline [&_a]:active:text-grey-alpha/30! [&_a]:active:no-underline [&>div]:mr-[5px]",
+      isSideComment ? "CommentsItemMeta-sideCommentMeta items-baseline" : "items-center",
     )}>
       {post && <CommentShortformIcon comment={comment} post={post} />}
       {!showCommentTitle && <CommentDiscussionIcon comment={comment} small />}
       {parentToggle && <ShowParentComment active={parentToggle === "hide"} onClick={toggleParent} />}
       {toggleCollapse && (showCollapseButtons || collapsed) &&
-        <a className={classes.collapse} onClick={toggleCollapse}>
-          <>[<span className={classes.collapseCharacter}>{collapsed ? "+" : "-"}</span>]</>
+        <a className={COLLAPSE_CLASSES} onClick={toggleCollapse}>
+          <>[<span className="translate-y-[0.75px]">{collapsed ? "+" : "-"}</span>]</>
         </a>
       }
-      {singleLineCollapse && <a className={classes.collapse} onClick={() =>
+      {singleLineCollapse && <a className={COLLAPSE_CLASSES} onClick={() =>
         setSingleLine && setSingleLine(true)
       }>
         [<span>{collapsed ? "+" : "-"}</span>]
       </a>}
       <CommentUserName
         comment={comment}
-        className={classes.username}
+        className="mr-1.5 [.CommentsItemMeta-sideCommentMeta_&]:inline-block [.CommentsItemMeta-sideCommentMeta_&]:shrink [.CommentsItemMeta-sideCommentMeta_&]:grow [.CommentsItemMeta-sideCommentMeta_&]:overflow-x-hidden [.CommentsItemMeta-sideCommentMeta_&]:text-ellipsis [.CommentsItemMeta-sideCommentMeta_&]:whitespace-nowrap"
       />
       {!comment.llmRunId && <UserCommentMarkers
         user={comment.user}
         isPostAuthor={authorIsPostAuthor && !commentIsTopLevelShortform}
-        className={classes.userMarkers}
+        className="mr-1.5"
       />}
       <CommentsItemDate {...commentLinkProps} />
       {showModeratorCommentAnnotation &&
-        <span className={classes.moderatorHat}>
+        <span className="mr-2">
           {moderatorCommentAnnotation}
         </span>
       }
@@ -257,14 +149,19 @@ export const CommentsItemMeta = ({
         </Link>
       }
 
-      {(rightSectionElements || menuVisible) && <span className={classNames(classes.rightSection, {
-        [classes.rightSectionInFlow]: !!rightSectionElements,
-      })}>
+      {(rightSectionElements || menuVisible) && <span className={classNames(
+        "flex",
+        // When there are extra right-section elements (eg the participants list on
+        // collapsed quick takes), keep the section in the flex flow so that it wraps
+        // onto its own line rather than overlapping the vote buttons when the row is
+        // too narrow.
+        rightSectionElements ? "-mr-[26px] ml-auto items-center" : "absolute top-3 -right-[26px]",
+      )}>
         {rightSectionElements}
         {menuVisible &&
           <AnalyticsContext pageElementContext="tripleDotMenu">
             <CommentsMenu
-              className={classes.menu}
+              className="CommentsItemMeta-menu opacity-35 print:hidden"
               comment={comment}
               post={post}
               tag={tag}

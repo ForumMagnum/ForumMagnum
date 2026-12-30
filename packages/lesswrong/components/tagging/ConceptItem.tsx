@@ -1,146 +1,11 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { ArbitalLogo } from '../icons/ArbitalLogo';
 import { Link } from '@/lib/reactRouterWrapper';
 import { tagGetUrl } from '@/lib/collections/tags/helpers';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import TagsTooltip from "./TagsTooltip";
 import LWTooltip from "../common/LWTooltip";
-
-const CONCEPT_ITEM_WIDTH = 280;
-
-const styles = defineStyles("ConceptItem", (theme: ThemeType) => ({
-  root: {
-    maxWidth: CONCEPT_ITEM_WIDTH,
-    fontFamily: "var(--lw-font-sans)",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-  },
-  item: {
-    cursor: "pointer",
-    minHeight: 16,
-    width: CONCEPT_ITEM_WIDTH,
-    maxWidth: CONCEPT_ITEM_WIDTH,
-    padding: "2px 0px",
-    paddingLeft: '2px',
-    display: "flex",
-    alignItems: "center",
-    overflow: "hidden",
-  },
-  wikiItem: {},
-  titleWikiItem: {},
-  title: {
-    fontWeight: 400,
-    flexGrow: 1,
-    flexShrink: 1,
-    fontSize: 13,
-    minWidth: 0,
-    opacity: 0.95,
-    marginBottom: 1,
-    display: "flex",
-    alignItems: "baseline",
-    lineHeight: "1.4",
-    overflow: "hidden",
-  },
-  titleText: {
-    wordBreak: "break-all",
-    WebkitLineClamp: 1,
-    WebkitBoxOrient: "vertical",
-    display: "-webkit-box",
-    overflow: "ellipsis",
-  },
-  maxScore: {
-    fontSize: 12,
-    color: theme.palette.grey[700],
-    width: 20,
-    marginBottom: 0,
-    textAlign: "left",
-  },
-  postCount: {
-    fontSize: 10,
-    color: theme.palette.grey[600],
-    display: "flex",
-    alignItems: "center",
-    gap: "2px",
-    whiteSpace: "nowrap",
-    marginLeft: 6,
-    opacity: 0.9,
-  },
-  postCountNumber: {
-    position: "relative",
-    top: -1,
-  },
-  titleItemRoot: {
-  },
-  titleItem: {
-    backgroundColor: "unset",
-    width: '100%',
-    display: "flex",
-    alignItems: "center",
-  },
-  titleItemTitle: {
-    fontWeight: 600,
-    fontSize: 24,
-    fontFamily: "var(--lw-font-serif)",
-    fontVariant: "small-caps",
-    whiteSpace: "nowrap",
-    marginRight: 12,
-    flexGrow: 1,
-  },
-  childrenContainer: {
-    width: "100%",
-    position: "relative",
-  },
-  childrenList: {
-    width: "100%",
-    display: "flex",
-    gap: "8px",
-    rowGap: "24px",
-    maxWidth: (CONCEPT_ITEM_WIDTH * 4) + 36,
-  },
-  childrenListWrapped: {
-    flexWrap: "wrap",
-  },
-  column: {
-    display: "flex",
-    flexDirection: "column",
-    width: CONCEPT_ITEM_WIDTH,
-    flex: "0 0 auto",
-  },
-  showMoreChildren: {
-    marginBottom: 8,
-    marginTop: 8,
-    width: "100%",
-    textAlign: "left",
-    cursor: "pointer",
-    fontSize: 12,
-    fontFamily: "var(--lw-font-sans)",
-    fontVariant: "normal",
-    color: theme.palette.grey[600],
-    fontWeight: 500,
-    marginLeft: 8,
-  },
-  tooltipHoverPostCount: {},
-  tooltipHoverTitle: {
-    marginLeft: 16
-  },
-  tooltipHoverScore: {
-    marginRight: 8
-  },
-  arbitalIcon: {
-    height: 10,
-    width: 10,
-    marginLeft: 4,
-    color: theme.palette.arbital.arbitalGreen,
-    position: "relative",
-    top: 1
-  },
-  arbitalGreenColor: {
-    color: theme.palette.arbital.arbitalGreen,
-  },
-}));
 
 interface ConceptItemProps {
   wikitag: ConceptItemFragment;
@@ -155,13 +20,12 @@ const ConceptItem = ({
   showArbitalIcon,
   noLinkOrHoverOnTitle
 }: ConceptItemProps) => {
-  const classes = useStyles(styles);
   const usersWhoLiked = wikitag.usersWhoLiked ?? [];
   const maxScore = wikitag.maxScore ?? 0;
 
   const titleItem = (
-    <div className={classes.titleItem}>
-      <div className={classes.titleItemTitle}>
+    <div className="flex w-full items-center bg-transparent">
+      <div className="mr-3 grow font-serif text-[24px] font-semibold whitespace-nowrap [font-variant:small-caps]">
         {noLinkOrHoverOnTitle
           ? wikitag.name
           : <TagsTooltip
@@ -192,16 +56,16 @@ const ConceptItem = ({
   );
 
   const regularItem = (
-    <div className={classes.item}>
+    <div className="flex min-h-4 w-[280px] max-w-[280px] cursor-pointer items-center overflow-hidden py-0.5 pr-0 pl-0.5">
       <LWTooltip
         title={usersWhoLikedTooltip}
         disabled={usersWhoLiked.length === 0}
         placement='bottom-end'
-        popperClassName={classes.tooltipHoverScore}
+        popperClassName="mr-2"
       >
-        <div className={classes.maxScore}>{maxScore}</div>
+        <div className="mb-0 w-5 text-left text-[12px] text-grey-700">{maxScore}</div>
       </LWTooltip>
-      <div className={classes.title}>
+      <div className="mb-px flex min-w-0 shrink grow items-baseline overflow-hidden text-[13px] leading-[1.4] font-normal opacity-95">
         <TagsTooltip
           tagSlug={wikitag.slug}
           noPrefetch
@@ -211,13 +75,13 @@ const ConceptItem = ({
               : 6
           }
           placement='bottom-start'
-          popperClassName={classes.tooltipHoverTitle}
+          popperClassName="ml-4"
         >
           <span
-            className={classNames(classes.titleText, {
-              [classes.arbitalGreenColor]:
-                wikitag.isArbitalImport && showArbitalIcon,
-            })}
+            className={classNames(
+              "[display:-webkit-box] break-all [-webkit-box-orient:vertical] [-webkit-line-clamp:1]",
+              wikitag.isArbitalImport && showArbitalIcon && "text-arbital-green",
+            )}
           >
             <Link to={tagGetUrl({ slug: wikitag.slug })}>
               {wikitag.name}
@@ -229,19 +93,18 @@ const ConceptItem = ({
             title='This content was imported in part or entirely from Arbital.com'
             placement='right-start'
           >
-            <ArbitalLogo className={classes.arbitalIcon} strokeWidth={0.7} />
+            <ArbitalLogo className="relative top-px ml-1 size-2.5 text-arbital-green" strokeWidth={0.7} />
           </LWTooltip>
         )}
         {(wikitag.postCount > 0 && !wikitag.wikiOnly) && (
-          <span className={classes.postCount}>
+          <span className="ml-1.5 flex items-center gap-0.5 text-[10px] whitespace-nowrap text-grey-600 opacity-90">
             <TagsTooltip
               tagSlug={wikitag.slug}
               noPrefetch
               previewPostCount={8}
               hideDescription
               placement='bottom-start'
-              className={classes.postCountNumber}
-              popperClassName={classes.tooltipHoverPostCount}
+              className="relative -top-px"
               inlineBlock={false}
             >
               ({wikitag.postCount})
@@ -254,7 +117,7 @@ const ConceptItem = ({
 
   return (
     <AnalyticsContext pageElementContext="conceptItem" tagId={wikitag._id}>
-      <div className={classNames(classes.root, { [classes.titleItemRoot]: isTitleItem })}>
+      <div className="flex max-w-[280px] flex-col items-start font-sans">
         {isTitleItem ? titleItem : regularItem}
       </div>
     </AnalyticsContext>

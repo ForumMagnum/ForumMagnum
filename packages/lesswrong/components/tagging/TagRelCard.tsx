@@ -1,49 +1,14 @@
 import React from 'react';
-import classNames from 'classnames';
 import { useVoteButtonsDisabled } from '../votes/useVoteButtonsDisabled';
 import { useVote } from '../votes/withVote';
 import TagPreview from "./TagPreview";
 import OverallVoteButton from "../votes/OverallVoteButton";
 import TagRelevanceButton from "./TagRelevanceButton";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TagRelCard", (theme: ThemeType) => ({
-  relevance: {
-    marginTop: 2,
-    marginLeft: 16,
-  },
-  relevanceLabel: {
-    marginRight: 8,
-    color: theme.palette.grey[600]
-  },
-  voteButton: {
-    display: "inline-block",
-    fontSize: 25
-  },
-  score: {
-    marginLeft: 4,
-    marginRight: 4,
-    color: theme.palette.grey[1000],
-  },
-  removeButton: {
-    position: "absolute",
-    top: 7,
-    right: 0,
-  },
-  removed: {
-    position: "absolute",
-    top: 7,
-    right: 16,
-    color: theme.palette.grey[400]
-  }
-}));
 
 const TagRelCard = ({tagRel}: {
   tagRel: TagRelMinimumFragment,
 }) => {
-  const classes = useStyles(styles);
   const voteProps = useVote(tagRel, "TagRels");
   const newlyVoted = !!(tagRel.currentUserVote==="smallUpvote" && voteProps.voteCount === 1)
 
@@ -61,14 +26,14 @@ const TagRelCard = ({tagRel}: {
     </LWTooltip>
   )
   return <div>
-    <div className={classNames("type-content-numerals", classes.relevance)}>
+    <div className="mt-0.5 ml-4 type-content-numerals">
       <LWTooltip title="How relevant is this tag to this post?" placement="top">
-        <span className={classes.relevanceLabel}>
+        <span className="mr-2 text-grey-600">
           Relevance
         </span>
       </LWTooltip>
       <TooltipIfDisabled>
-        <div className={classes.voteButton}>
+        <div className="inline-block text-[25px]">
           <OverallVoteButton
             orientation="left"
             color="error"
@@ -78,11 +43,11 @@ const TagRelCard = ({tagRel}: {
           />
         </div>
       </TooltipIfDisabled>
-      <span className={classes.score}>
+      <span className="mx-1 text-grey-1000">
         {voteProps.baseScore}
       </span>
       <TooltipIfDisabled>
-        <div className={classes.voteButton}>
+        <div className="inline-block text-[25px]">
           <OverallVoteButton
             orientation="right"
             color="secondary"
@@ -92,7 +57,7 @@ const TagRelCard = ({tagRel}: {
           />
         </div>
       </TooltipIfDisabled>
-      {newlyVoted && <span className={classes.removeButton}>
+      {newlyVoted && <span className="absolute top-[7px] right-0">
         <LWTooltip
           title={`Remove your relevance vote from this wikitag`}
           placement="top"
@@ -105,7 +70,7 @@ const TagRelCard = ({tagRel}: {
           />
         </LWTooltip>
       </span>}
-      {voteProps.baseScore <= 0 && <span className={classes.removed}>Removed (refresh page)</span>}
+      {voteProps.baseScore <= 0 && <span className="absolute top-[7px] right-4 text-grey-400">Removed (refresh page)</span>}
     </div>
     {tagRel.tag && <TagPreview tag={tagRel.tag} autoApplied={tagRel.autoApplied}/>}
   </div>

@@ -15,7 +15,6 @@ import { isInFuture, useCurrentTime } from '../../lib/utils/timeUtil';
 import moment from 'moment';
 import { useTracking } from "../../lib/analyticsEvents";
 import { registerComponent } from "../../lib/vulcan-lib/components";
-import { COMMENTS_NEW_FORM_PADDING } from '@/lib/collections/comments/constants';
 import { CommentForm, type CommentInteractionType } from './CommentForm';
 import NewUserGuidelinesDialog from "./NewUserGuidelinesDialog";
 import ModerationGuidelinesBox from "./ModerationGuidelines/ModerationGuidelinesBox";
@@ -24,8 +23,6 @@ import RateLimitWarning from "../editor/RateLimitWarning";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useLocation } from '@/lib/routeUtil';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import CantCommentExplanation from './CantCommentExplanation';
 
 const UsersCurrentCommentRateLimitQuery = gql(`
@@ -39,55 +36,6 @@ const UsersCurrentCommentRateLimitQuery = gql(`
 `);
 
 export type FormDisplayMode = "default" | "minimalist"
-
-
-const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
-  root: {},
-  rootMinimalist: {
-    '& .form-input': {
-      width: "100%",
-      margin: 0,
-      marginTop: 4,
-    },
-    '& form': {
-      display: "flex",
-      flexDirection: "row",
-    }
-  },
-  rootQuickTakes: {
-    "& .form-component-EditorFormComponent": {
-      background: theme.palette.grey[100],
-      padding: COMMENTS_NEW_FORM_PADDING,
-      borderTopLeftRadius: 3,
-      borderTopRightRadius: 3,
-    },
-  },
-  quickTakesSubmitButtonAtBottom: {},
-  loadingRoot: {
-    opacity: 0.5
-  },
-  form: {
-    padding: COMMENTS_NEW_FORM_PADDING,
-  },
-  formMinimalist: {
-    padding: '12px 10px 8px 10px',
-  },
-  quickTakesForm: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  rateLimitNote: {
-    paddingTop: '4px',
-    color: theme.palette.grey[800],
-  },
-  modNote: {
-    paddingTop: '4px',
-    color: theme.palette.grey[800],
-  },
-  moderationGuidelinesWrapper: {
-    backgroundColor: theme.palette.greyAlpha(.07),
-  }
-}));
 
 export type CommentSuccessCallback = ((
   comment: CommentsListWithFeedExcerpt,
@@ -137,7 +85,6 @@ export type CommentsNewFormProps = {
 
 const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSION", parentComment, successCallback, interactionType, cancelCallback, removeFields, formProps, enableGuidelines=true, padding=true, formStyle="default", overrideHintText, quickTakesSubmitButtonAtBottom, isAnswer, cancelLabel, hideAlignmentForumCheckbox, className}: CommentsNewFormProps) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { captureEvent } = useTracking({eventProps: { postId: post?._id, tagId: tag?._id, tagCommentType}});
   const now = useCurrentTime();
@@ -285,17 +232,16 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   }, [userNextAbleToComment, formDisabledDueToRateLimit]);
 
   const mergedFormProps = useMemo(() => ({
-    formClassName: isQuickTake ? classes.quickTakesForm : '',
+    formClassName: classNames(isQuickTake && "flex flex-col"),
     ...extraFormProps,
     ...formProps,
-  }), [isQuickTake, classes.quickTakesForm, extraFormProps, formProps]);
+  }), [isQuickTake, extraFormProps, formProps]);
 
   const commentSubmitProps = useMemo(() => ({
     formDisabledDueToRateLimit,
     isQuickTake,
-    quickTakesSubmitButtonAtBottom,
     loading,
-  }), [formDisabledDueToRateLimit, isQuickTake, quickTakesSubmitButtonAtBottom, loading]);
+  }), [formDisabledDueToRateLimit, isQuickTake, loading]);
   
   const permissionPost = post ?? prefilledProps;
   const commentingPermission = userIsAllowedToComment(currentUser, permissionPost, post?.user ?? null, !!parentComment);
@@ -305,20 +251,14 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   return (
     <div className={classNames(
       className,
-      isMinimalist ? classes.rootMinimalist : classes.root,
-      {
-        [classes.loadingRoot]: loading,
-        [classes.rootQuickTakes]: isQuickTake,
-        [classes.quickTakesSubmitButtonAtBottom]: isQuickTake && quickTakesSubmitButtonAtBottom,
-      }
+      isMinimalist && "[&_.form-input]:mx-0 [&_.form-input]:mt-1 [&_.form-input]:mb-0 [&_.form-input]:w-full [&_form]:flex [&_form]:flex-row",
+      loading && "opacity-50",
+      isQuickTake && "[&_.form-component-EditorFormComponent]:rounded-t-sm [&_.form-component-EditorFormComponent]:bg-grey-100 [&_.form-component-EditorFormComponent]:p-2.5",
     )} onFocus={onFocusCommentForm}>
-      <div className={padding
-        ? classNames({
-          [classes.form]: !isMinimalist && !(isQuickTake && quickTakesSubmitButtonAtBottom),
-          [classes.formMinimalist]: isMinimalist,
-        })
-        : undefined
-      }>
+      <div className={classNames(
+        padding && !isMinimalist && !(isQuickTake && quickTakesSubmitButtonAtBottom) && "p-2.5",
+        padding && isMinimalist && "px-2.5 pt-3 pb-2",
+      )}>
         {formDisabledDueToRateLimit && <RateLimitWarning
           contentType="comment"
           lastRateLimitExpiry={lastRateLimitExpiry}
@@ -356,8 +296,8 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
           />
         </div>
       </div>
-      {parentDocumentId && enableGuidelines && showGuidelines && <div className={classes.moderationGuidelinesWrapper}>
-        {commentWillBeHidden && <div className={classes.modNote}>
+      {parentDocumentId && enableGuidelines && showGuidelines && <div className="bg-grey-alpha/7">
+        {commentWillBeHidden && <div className="pt-1 text-grey-800">
           <NewCommentModerationWarning />
         </div>}
         <ModerationGuidelinesBox documentId={parentDocumentId} commentType={post?._id ? "post" : "subforum"} />

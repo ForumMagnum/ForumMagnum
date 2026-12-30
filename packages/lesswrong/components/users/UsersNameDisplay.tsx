@@ -11,18 +11,9 @@ import UserTooltip from "./UserTooltip";
 import { useNoKibitz } from '../hooks/useNoKibitz';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 
-const styles = defineStyles("UsersNameDisplay", (theme: ThemeType) => ({
-  color: {
-    color: theme.palette.primary.main,
-  },
+const styles = defineStyles("UsersNameDisplay", () => ({
   noColor: {
     color: `inherit !important`
-  },
-  noKibitz: {
-    minWidth: 55,
-  },
-  nowrap: {
-    whiteSpace: "nowrap"
   },
 }));
 
@@ -78,15 +69,12 @@ const UsersNameDisplay = ({
     return <UserNameDeleted userShownToAdmins={user}/>
   }
   const displayName = nameHidden ? "(hidden)" : userGetDisplayName(user, forumType);
-  const colorClass = color?classes.color:classes.noColor;
+  const colorClass = color?"text-primary-main":classes.noColor;
 
   if (simple) {
     return <span
       {...eventHandlers}
-      className={classNames(
-        colorClass, className,
-        noKibitz && classes.noKibitz
-      )}
+      className={classNames(colorClass, className, noKibitz && "min-w-[55px]")}
     >
       {displayName}
     </span>
@@ -105,11 +93,7 @@ const UsersNameDisplay = ({
       >
         <Link
           to={profileUrl}
-          className={classNames(
-            colorClass,
-            noKibitz && classes.noKibitz,
-            nowrap && classes.nowrap,
-          )}
+          className={classNames(colorClass, noKibitz && "min-w-[55px]", nowrap && "whitespace-nowrap")}
           {...(nofollow ? {rel:"nofollow"} : {})}
         >
           {displayName}

@@ -1,26 +1,10 @@
 import React from 'react';
-import { defineStyles, useStyles } from '../../components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('FeedItemWrapper', (theme: ThemeType) => ({
-  wrapper: {
-    '&:not(:empty)': {
-      marginBottom: 16,
-      [breakpoints.down('sm')]: {
-        marginBottom: 0,
-        borderBottom: `12px solid ${theme.palette.greyAlpha(theme.dark ? 0.15 : 0.005)}`,
-      }
-    },
-  },
-}));
 
 const FeedItemWrapper = ({children}: {
   children: React.ReactNode
 }) => {
-  const classes = useStyles(styles);
-  
   return (
-    <div className={classes.wrapper}>
+    <div className="not-empty:mb-4 max-md:not-empty:mb-0 max-md:not-empty:border-b-[12px] max-md:not-empty:border-grey-alpha/0.5 dark:max-md:not-empty:border-b-grey-alpha/15">
       {children}
     </div>
   );

@@ -1,19 +1,2 @@
-import { defineStyles } from '@/components/hooks/defineStyles';
-
 /** The shape and hover highlight shared by every button in the header. */
-export const headerButtonStyles = defineStyles("HeaderButton", (theme: ThemeType) => ({
-  button: {
-    height: 36,
-    borderRadius: 4,
-    "&:hover": {
-      backgroundColor: theme.palette.greyAlpha(0.08),
-      "@media (hover: none)": {
-        backgroundColor: "transparent",
-      },
-    },
-  },
-  // Used with `button`
-  iconPadding: {
-    padding: "6px 12px",
-  },
-}), { stylePriority: -1 });
+export const HEADER_BUTTON_CLASSES = "h-9 rounded-[4px] hover:bg-grey-alpha/8 [@media_(hover:none)]:hover:bg-transparent";

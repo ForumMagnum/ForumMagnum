@@ -1,125 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import type { UndoHistoryItem, InboxAction } from './inboxReducer';
-import classNames from 'classnames';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import { UNDO_QUEUE_DURATION } from './constants';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 
-const styles = defineStyles('ModerationUndoHistory', (theme: ThemeType) => ({
-  root: {
-    padding: 20,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'auto',
-    borderTop: theme.palette.border.normal,
-  },
-  section: {
-    marginBottom: 16,
-    '&:last-child': {
-      marginBottom: 0,
-    },
-  },
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    color: theme.palette.grey[600],
-    marginBottom: 8,
-    letterSpacing: '0.5px',
-  },
-  sectionTitleRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    gap: 8,
-  },
-  markAllDone: {
-    fontSize: 11,
-    fontWeight: 400,
-    color: theme.palette.grey[500],
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    '&:hover': {
-      color: theme.palette.grey[800],
-    },
-  },
-  item: {
-    marginBottom: 8,
-    '&:last-child': {
-      marginBottom: 0,
-    },
-    borderRadius: 4,
-    border: theme.palette.border.faint,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    fontSize: 13,
-    overflow: 'hidden',
-  },
-  undoableItem: {
-    cursor: 'pointer',
-    transition: 'background-color 0.1s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[100],
-    },
-  },
-  progressBarContainer: {
-    height: 2,
-    backgroundColor: theme.palette.grey[200],
-    position: 'relative',
-  },
-  progressBar: {
-    height: '100%',
-    backgroundColor: theme.palette.primary.main,
-    transition: 'width 0.1s linear',
-  },
-  itemContent: {
-    padding: 8,
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  itemLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-  },
-  itemRight: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    flexShrink: 0,
-  },
-  userName: {
-    fontWeight: 600,
-    width: 100,
-    flexShrink: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  actionLabel: {
-    color: theme.palette.grey[600],
-    fontSize: 12,
-  },
-  timer: {
-    fontSize: 11,
-    color: theme.palette.grey[500],
-    minWidth: 20,
-  },
-  empty: {
-    color: theme.palette.grey[500],
-    fontSize: 12,
-    fontStyle: 'italic',
-  },
-}));
-
 const ProgressBar = ({ expiresAt, totalDuration }: { expiresAt: number; totalDuration: number }) => {
-  const classes = useStyles(styles);
   const now = useCurrentTime();
   const [timeRemaining, setTimeRemaining] = useState(Math.max(0, expiresAt - now.getTime()));
 
@@ -135,14 +23,13 @@ const ProgressBar = ({ expiresAt, totalDuration }: { expiresAt: number; totalDur
   const percentRemaining = Math.max(0, Math.min(100, (timeRemaining / totalDuration) * 100));
 
   return (
-    <div className={classes.progressBarContainer}>
-      <div className={classes.progressBar} style={{ width: `${percentRemaining}%` }} />
+    <div className="relative h-0.5 bg-grey-200">
+      <div className="h-full bg-primary-main transition-[width] duration-100 ease-linear" style={{ width: `${percentRemaining}%` }} />
     </div>
   );
 };
 
 export const TimeRemaining = ({ expiresAt }: { expiresAt: number }) => {
-  const classes = useStyles(styles);
   const now = useCurrentTime();
   const [timeRemaining, setTimeRemaining] = useState(Math.max(0, expiresAt - now.getTime()));
 
@@ -157,7 +44,7 @@ export const TimeRemaining = ({ expiresAt }: { expiresAt: number }) => {
 
   const secondsRemaining = Math.ceil(timeRemaining / 1000);
 
-  return <span className={classes.timer}>{secondsRemaining}s</span>;
+  return <span className="min-w-5 text-[11px] text-grey-500">{secondsRemaining}s</span>;
 };
 
 const ModerationUndoHistory = ({
@@ -167,8 +54,6 @@ const ModerationUndoHistory = ({
   undoQueue: UndoHistoryItem[];
   dispatch: React.Dispatch<InboxAction>;
 }) => {
-  const classes = useStyles(styles);
-
   // Warn user if they try to close the tab or navigate away while there are pending actions
   useEffect(() => {
     if (undoQueue.length === 0) return;
@@ -202,33 +87,33 @@ const ModerationUndoHistory = ({
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.section}>
-        <div className={classes.sectionTitleRow}>
-          <div className={classes.sectionTitle}>Undo Queue</div>
+    <div className="flex flex-col overflow-auto border-t border-grey-alpha/20 p-5">
+      <div className="mb-4 last:mb-0">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="mb-2 text-[12px] font-semibold tracking-[0.5px] text-grey-600 uppercase">Undo Queue</div>
           {undoQueue.length > 0 && (
-            <div className={classes.markAllDone} onClick={handleMarkAllDone}>
+            <div className="cursor-pointer text-[11px] font-normal whitespace-nowrap text-grey-500 hover:text-grey-800" onClick={handleMarkAllDone}>
               Mark all done
             </div>
           )}
         </div>
         {undoQueue.length === 0 ? (
-          <div className={classes.empty}>No pending actions</div>
+          <div className="text-[12px] text-grey-500 italic">No pending actions</div>
         ) : (
           [...undoQueue].reverse().map((item, index) => (
             <div 
               key={item.user._id} 
-              className={classNames(classes.item, classes.undoableItem)}
+              className="mb-2 cursor-pointer overflow-hidden rounded-[4px] border border-grey-alpha/10 bg-page-active-area-background text-[13px] transition-[background-color] duration-100 last:mb-0 hover:bg-grey-100"
               onClick={() => handleUndo(item.user._id)}
             >
               <ProgressBar expiresAt={item.expiresAt} totalDuration={UNDO_QUEUE_DURATION} />
-              <div className={classes.itemContent}>
-                <div className={classes.itemLeft}>
-                  <span className={classes.userName}>{item.user.displayName}</span>
-                  <span className={classes.actionLabel}>{item.actionLabel}</span>
+              <div className="flex items-center justify-between gap-2 p-2">
+                <div className="flex flex-1 items-center gap-2">
+                  <span className="w-[100px] shrink-0 truncate font-semibold">{item.user.displayName}</span>
+                  <span className="text-[12px] text-grey-600">{item.actionLabel}</span>
                   <ConcurrentModeratorChangeIndicator documentId={item.user._id} variant="badge" />
                 </div>
-                <div className={classes.itemRight}>
+                <div className="flex shrink-0 items-center gap-2">
                   <TimeRemaining expiresAt={item.expiresAt} />
                   {index === 0 && <KeystrokeDisplay keystroke="Ctrl+Z" />}
                 </div>

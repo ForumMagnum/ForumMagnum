@@ -10,11 +10,10 @@ import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
 import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
-import type { ToCColumnStyles } from '@/components/posts/TableOfContents/ToCColumn';
 
-const tocGapClass = getClassName<ToCColumnStyles>("ToCColumn", "gap1");
-const tocClass = getClassName<ToCColumnStyles>("ToCColumn", "toc");
-const tocScrollerClass = getClassName<ToCColumnStyles>("ToCColumn", "stickyBlockScroller");
+const tocGapClass = "ToCColumn-gap1";
+const tocClass = "ToCColumn-toc";
+const tocScrollerClass = "ToCColumn-stickyBlockScroller";
 
 const TOC_REFRESH_DEBOUNCE_MS = 300;
 
@@ -33,7 +32,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
     },
     // Match the published post page grid (MultiToCLayout) centering,
     // using the sidenote column space for the editor settings sidebar
-    [`& .${getClassName<ToCColumnStyles>("ToCColumn", "tocActivated")}`]: {
+    '& .ToCColumn-tocActivated': {
       gridTemplateColumns: `
         0px
         minmax(200px, 270px)
@@ -70,7 +69,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
         `,
       },
     },
-    [`& .${getClassName<ToCColumnStyles>("ToCColumn", "rhs")}`]: {
+    '& .ToCColumn-rhs': {
       justifySelf: 'end',
       width: '100%',
       maxWidth: 320,
@@ -95,7 +94,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
         height: 'calc(100vh - 56px - 12px)',
       },
     },
-    [`& .${getClassName<ToCColumnStyles>("ToCColumn", "stickyBlock")}`]: {
+    '& .ToCColumn-stickyBlock': {
       height: '100%',
       display: 'flex',
       flexDirection: 'column',

@@ -1,17 +1,14 @@
 import React from 'react';
 import LocalGroupsList from '../../localGroups/LocalGroupsList';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { useStyles } from '@/components/hooks/useStyles';
-import { dashboardTabStyles } from './dashboardTabStyles';
+import { DASHBOARD_TAB_SECTION_HEADER_CLASSES, DASHBOARD_TAB_SECTION_LABEL_CLASSES } from './dashboardTabStyles';
 
 const DashboardGroupsTab = ({userId}: {userId: string}) => {
-  const classes = useStyles(dashboardTabStyles);
-
   return (
     <AnalyticsContext pageElementContext="dashboardGroupsTab">
-      <div className={classes.section}>
-        <div className={classes.sectionHeader}>
-          <div className={classes.sectionLabel}>Organizer of</div>
+      <div className="mb-8">
+        <div className={DASHBOARD_TAB_SECTION_HEADER_CLASSES}>
+          <div className={DASHBOARD_TAB_SECTION_LABEL_CLASSES}>Organizer of</div>
         </div>
         <LocalGroupsList
           view="userActiveGroups"
@@ -21,11 +18,11 @@ const DashboardGroupsTab = ({userId}: {userId: string}) => {
         />
       </div>
 
-      <div className={classes.divider} />
+      <div className="my-6 border-t border-grey-alpha/8" />
 
-      <div className={classes.section}>
-        <div className={classes.sectionHeader}>
-          <div className={classes.sectionLabel}>Inactive groups</div>
+      <div className="mb-8">
+        <div className={DASHBOARD_TAB_SECTION_HEADER_CLASSES}>
+          <div className={DASHBOARD_TAB_SECTION_LABEL_CLASSES}>Inactive groups</div>
         </div>
         <LocalGroupsList
           view="userInactiveGroups"

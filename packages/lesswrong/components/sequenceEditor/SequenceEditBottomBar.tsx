@@ -1,79 +1,12 @@
 import React, { useState } from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
-import { sequenceEditorButtonStyles } from "./editorButtonStyles";
+import { SEQUENCE_EDITOR_BUTTON_CLASSES, SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES, SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES } from "./editorButtonStyles";
 import ForumIcon from "../common/ForumIcon";
 import { useSequenceEditor } from "./SequenceEditorContext";
 import type { SaveStatus } from "./useSequentialSaveQueue";
 import SequenceSettingsDialog from "./SequenceSettingsDialog";
 import SequenceDeleteDialog from "./SequenceDeleteDialog";
 import { useDoneEditing } from "./SequenceEditHeader";
-import { breakpoints } from "@/lib/breakpoints";
 import classNames from 'classnames';
-
-const styles = defineStyles("SequenceEditBottomBar", (theme: ThemeType) => ({
-  root: {
-    position: "fixed",
-    bottom: 16,
-    left: "50%",
-    transform: "translateX(-50%)",
-    width: "calc(100% - 32px)",
-    maxWidth: 765,
-    height: 56,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    padding: "0 12px 0 20px",
-    background: theme.palette.panelBackground.default,
-    border: theme.palette.greyBorder("1px", 0.12),
-    borderRadius: 12,
-    boxShadow: `0 4px 16px ${theme.palette.boxShadowColor(0.12)}`,
-    zIndex: theme.zIndexes.header - 1,
-    [breakpoints.down("xs")]: {
-      bottom: 0,
-      width: "100%",
-      borderRadius: 0,
-      borderLeft: "none",
-      borderRight: "none",
-      paddingBottom: "env(safe-area-inset-bottom, 0px)",
-    },
-  },
-  leftGroup: {
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-    minWidth: 0,
-  },
-  status: {
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.55),
-  },
-  actions: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  settingsButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 999,
-    border: theme.palette.greyBorder("1px", 0.16),
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.greyAlpha(0.75),
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    cursor: "pointer",
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.96),
-      borderColor: theme.palette.greyAlpha(0.25),
-    },
-  },
-  settingsIcon: {
-    width: 18,
-    height: 18,
-  },
-}));
 
 const statusLabels: Record<SaveStatus, string> = {
   idle: "",
@@ -93,8 +26,6 @@ const statusLabels: Record<SaveStatus, string> = {
  * they stay inside the sequence editor's context.
  */
 const SequenceEditBottomBar = ({ onDone }: { onDone: () => void }) => {
-  const classes = useStyles(styles);
-  const buttonClasses = useStyles(sequenceEditorButtonStyles);
   const { sequence, saveStatus, saveSequenceNow, descriptionDraftRef } = useSequenceEditor();
   const { requestLeave, confirmDialog } = useDoneEditing(onDone);
   const [isChangingStatus, setIsChangingStatus] = useState(false);
@@ -114,7 +45,7 @@ const SequenceEditBottomBar = ({ onDone }: { onDone: () => void }) => {
     }
   };
 
-  return <div className={classes.root}>
+  return <div className="fixed bottom-4 left-1/2 z-[calc(--theme(--z-index-header)-1)] flex h-14 w-[calc(100%_-_32px)] max-w-section -translate-x-1/2 items-center justify-between gap-2 rounded-[12px] border border-grey-alpha/12 bg-panel-default py-0 pr-3 pl-5 shadow-[0_4px_16px_--alpha(var(--lw-color-grey-alpha)/12%)] max-sm:bottom-0 max-sm:w-full max-sm:rounded-none max-sm:border-r-0 max-sm:border-l-0 max-sm:pb-[env(safe-area-inset-bottom,0px)]">
     {settingsOpen && <SequenceSettingsDialog
       onClose={() => setSettingsOpen(false)}
       onDelete={() => {
@@ -124,23 +55,26 @@ const SequenceEditBottomBar = ({ onDone }: { onDone: () => void }) => {
     />}
     {deleteOpen && <SequenceDeleteDialog onClose={() => setDeleteOpen(false)} />}
     {confirmDialog}
-    <div className={classes.leftGroup}>
-      <button className={classNames(buttonClasses.button, buttonClasses.secondary)} onClick={() => void requestLeave()}>
+    <div className="flex min-w-0 items-center gap-3">
+      <button className={classNames(SEQUENCE_EDITOR_BUTTON_CLASSES, SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES)} onClick={() => void requestLeave()}>
         Done editing
       </button>
-      <span className={classes.status}>
+      <span className="text-[13px] text-grey-alpha/55">
         {statusLabels[saveStatus]}
       </span>
     </div>
-    <div className={classes.actions}>
-      <button className={classes.settingsButton} onClick={() => setSettingsOpen(true)} title="Settings">
-        <ForumIcon icon="Settings" className={classes.settingsIcon} />
+    <div className="flex items-center gap-2">
+      <button className="flex size-[38px] cursor-pointer items-center justify-center rounded-full border border-grey-alpha/16 bg-panel-default text-grey-alpha/75 hover:border-grey-alpha/25 hover:text-grey-alpha/96" onClick={() => setSettingsOpen(true)} title="Settings">
+        <ForumIcon icon="Settings" className="[--icon-size:18px]" />
       </button>
       {sequence.draft
-        ? <button className={classNames(buttonClasses.button, buttonClasses.primary)} disabled={isChangingStatus} onClick={() => setDraft(false)}>
+        ? <button className={classNames(SEQUENCE_EDITOR_BUTTON_CLASSES, SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES)} disabled={isChangingStatus} onClick={() => setDraft(false)}>
             {isChangingStatus ? "Publishing…" : "Publish"}
           </button>
-        : <button className={classNames(buttonClasses.button, buttonClasses.secondary)} disabled={isChangingStatus} onClick={() => setDraft(true)}>
+        : <button className={classNames(
+          SEQUENCE_EDITOR_BUTTON_CLASSES,
+          SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES,
+        )} disabled={isChangingStatus} onClick={() => setDraft(true)}>
             {isChangingStatus ? "Saving…" : "Move to Drafts"}
           </button>
       }

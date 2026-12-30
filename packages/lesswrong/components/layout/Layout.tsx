@@ -16,7 +16,7 @@ import { globalStyles } from '../../themes/globalStyles/globalStyles';
 import { DisableNoKibitzContextProvider } from '@/components/common/sharedContexts';
 // enable during ACX Everywhere
 // import { HIDE_MAP_COOKIE } from '@/lib/cookies/cookies';
-import Header, { HeaderHeightProvider, type HeaderStyles } from '@/components/layout/Header';
+import Header, { HeaderHeightProvider } from '@/components/layout/Header';
 import { useCookiePreferences, useCookiesWithConsent } from '@/components/hooks/useCookiesWithConsent';
 import { UnreadNotificationsContextProvider } from '@/components/hooks/useUnreadNotifications';
 import DeferRender from '@/components/common/DeferRender';
@@ -50,11 +50,9 @@ import { HideNavigationSidebarContextProvider } from './HideNavigationSidebarCon
 import { getHomeDesignActiveSnapshot, subscribeToHomeDesignActive } from '../common/HomeDesignChatContext';
 import { usePathname } from 'next/navigation';
 import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
-import type { RouteRootClientStyles } from '@/components/layout/RouteRootClient';
 
-const headerRootClass = getClassName<HeaderStyles>("Header", "root");
-const centralColumnClass = getClassName<RouteRootClientStyles>("RouteRootClient", "centralColumn");
+const headerRootClass = "Header-root";
+const centralColumnClass = "RouteRootClient-centralColumn";
 
 const HailboxWrapper = dynamic(() => import("./HailboxWrapper"), { ssr: false });
 const LanguageModelLauncherButton = dynamic(() => import("../languageModels/LanguageModelLauncherButton"), { ssr: false });
@@ -122,7 +120,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     [`.home-design-active .${headerRootClass}`]: {
       display: 'none !important',
     },
-    [`.home-design-active .${getClassName<HeaderStyles>("Header", "headerHeight")}`]: {
+    '.home-design-active .Header-headerHeight': {
       '--header-height': '0px',
     },
     [`.home-design-active .${centralColumnClass}`]: {
@@ -341,25 +339,10 @@ const LlmSidebarWrapper = ({children}: {
   </div>
 }
 
-const pageBackgroundWrapperStyles = defineStyles("PageBackgroundWrapper", (theme: ThemeType) => ({
-  wrapper: {
-    position: 'relative',
-  },
-  fullscreen: {
-    // The min height of 600px here is so that the page doesn't shrink down completely when the keyboard is open on mobile.
-    // I chose 600 as being a bit smaller than the smallest phone screen size, although it's hard to find a good reference
-    // for this. Here is one site with a good list from 2018: https://mediag.com/blog/popular-screen-resolutions-designing-for-all/
-    height: "max(100vh, 600px)",
-    display: "flex",
-    flexDirection: "column",
-  },
-}))
-
 function PageBackgroundWrapper({children}: {
   children: React.ReactNode
 }) {
   const { isAF, isLW, forumType } = useForumType();
-  const classes = useStyles(pageBackgroundWrapperStyles);
   const pathname = usePrerenderablePathname();
   const { query } = useLocation();
   const isHomeDesignActive = useSyncExternalStore(
@@ -370,12 +353,14 @@ function PageBackgroundWrapper({children}: {
   const isSandboxedHomePage = isLW && isHomeRoute(pathname, forumType) && (!!query.theme || isHomeDesignActive);
 
   return <div id="wrapper" className={classNames(
-    "wrapper", classes.wrapper, {
-      'alignment-forum': isAF,
-      [classes.fullscreen]: isFullscreenRoute(pathname),
-      'home-design-active': isSandboxedHomePage,
-      'research-active': isResearchRoute(pathname),
-    },
+    "wrapper relative",
+    isAF && "alignment-forum",
+    // The min height of 600px here is so that the page doesn't shrink down completely when the keyboard is open on mobile.
+    // I chose 600 as being a bit smaller than the smallest phone screen size, although it's hard to find a good reference
+    // for this. Here is one site with a good list from 2018: https://mediag.com/blog/popular-screen-resolutions-designing-for-all/
+    isFullscreenRoute(pathname) && "flex h-[max(100vh,600px)] flex-col",
+    isSandboxedHomePage && "home-design-active",
+    isResearchRoute(pathname) && "research-active",
   )}>
     {children}
   </div>

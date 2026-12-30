@@ -5,8 +5,6 @@ import range from 'lodash/range';
 import LWTooltip from "../common/LWTooltip";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentReviewProgressNominationsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -19,37 +17,11 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ReviewProgressNominations', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    marginRight: 4
-  },
-  reviewIcon: {
-    width: 12,
-    height: 12,
-    backgroundColor: theme.palette.primary.light,
-    border: `1px solid ${theme.palette.primary.main}`,
-    borderRadius: 2,
-    marginLeft: 14,
-    transform: "rotate(45deg)"
-  },
-  emptyReviewIcon: {
-    width: 12,
-    height: 12,
-    border: `1px solid ${theme.palette.grey[400]}`,
-    borderRadius: 2,
-    marginLeft: 14,
-    transform: "rotate(45deg)"
-  }
-}));
-
 const TARGET_REVIEWS_NUM = 2
 
 export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
     reviewYear: ReviewYear
   }) => {
-  const classes = useStyles(styles);
     const currentUser = useCurrentUser()
   const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
     variables: {
@@ -76,11 +48,11 @@ export const ReviewProgressNominations = ({reviewYear = REVIEW_YEAR}: {
     </div>
 
     return <LWTooltip title={reviewsTooltip} placement="top">
-        <div className={classes.root}>
+        <div className="mr-1 flex items-center">
           {reviewsResults?.map(review => {
-          return <div className={classes.reviewIcon} key={review._id}/>
+          return <div className="ml-3.5 size-3 rotate-45 rounded-[2px] border border-primary-main bg-primary-light" key={review._id}/>
         })}
-        {range(0, uncheckedReviews).map(a => <div className={classes.emptyReviewIcon} key={a}/>) }
+        {range(0, uncheckedReviews).map(a => <div className="ml-3.5 size-3 rotate-45 rounded-[2px] border border-grey-400" key={a}/>) }
         </div>
       </LWTooltip>
 }

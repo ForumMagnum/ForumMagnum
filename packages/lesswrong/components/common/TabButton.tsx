@@ -2,77 +2,6 @@ import React, { useState } from 'react';
 import classNames from 'classnames';
 import LWTooltip from './LWTooltip';
 import ForumIcon from './ForumIcon';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('TabButton', (theme: ThemeType) => ({
-  tab: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    minWidth: '120px',
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    lineHeight: '23px',
-    fontWeight: '500',
-    padding: '4px 8px',
-    borderRadius: 3,
-    cursor: 'pointer',
-    border: 'none',
-    background: 'none',
-    position: 'relative',
-    transition: 'all 0.2s',
-    [breakpoints.down('xs')]: {
-      fontSize: 13,
-      padding: '3px 6px',
-      minWidth: '100px',
-    }
-  },
-  inactiveTab: {
-    backgroundColor: theme.dark ? theme.palette.tab.inactive.bannerAdBackground : theme.palette.panelBackground.default,
-    backdropFilter: theme.palette.filters.bannerAdBlurMedium,
-    color: theme.dark ? theme.palette.grey[1000] : theme.palette.tab.inactive.text,
-    '&:hover': {
-      color: theme.palette.tab.inactive.hover.text
-    },
-  },
-  activeTab: {
-    backgroundColor: theme.palette.tab.active.background,
-    color: theme.palette.text.alwaysWhite,
-    backdropFilter: theme.palette.filters.bannerAdBlurMedium,
-    '&:hover': {
-      backgroundColor: theme.palette.tab.active.hover.background
-    },
-  },
-  labsIcon: {
-    marginLeft: 3,
-    alignSelf: 'center',
-    height: 14,
-    width: 14,
-    [breakpoints.down('xs')]: {
-      height: 13,
-      width: 13,
-    }
-  },
-  sparkleIcon: {
-    marginLeft: 3,
-    alignSelf: 'center',
-    height: 18,
-    width: 18,
-    [breakpoints.down('xs')]: {
-      height: 13,
-      width: 13,
-    }
-  },
-  personIcon: {
-    position: 'relative',
-    top: 1,
-    marginLeft: 2,
-    alignSelf: 'center',
-    height: 16,
-    width: 16,
-  },
-}));
 
 export interface TabButtonProps {
   label: string;
@@ -101,7 +30,6 @@ const TabButton = ({
   className,
   showTooltip = true,
 }: TabButtonProps) => {
-  const classes = useStyles(styles);
   const [tooltipDismissed, setTooltipDismissed] = useState(false);
 
   const handleClick = () => {
@@ -114,15 +42,15 @@ const TabButton = ({
       onClick={handleClick}
       onMouseLeave={() => setTooltipDismissed(false)}
       className={classNames(
-        classes.tab,
-        isActive ? classes.activeTab : classes.inactiveTab,
-        className
+        "relative flex min-w-[120px] cursor-pointer items-center justify-center rounded-sm border-none px-2 py-1 font-sans text-[14px] leading-[23px] font-medium backdrop-filter-none transition-all duration-200 max-sm:min-w-[100px] max-sm:px-1.5 max-sm:py-[3px] max-sm:text-[13px] dark:backdrop-blur-[4px]",
+        isActive ? "bg-tab-active text-always-white hover:bg-tab-active-hover" : "bg-panel-default text-tab-inactive hover:text-tab-inactive-hover dark:bg-always-black/30 dark:text-grey-1000",
+        className,
       )}
     >
       {label}
-      {showLabsIcon && <ForumIcon icon="LabBeaker" className={classes.labsIcon} />}
-      {showSparkleIcon && <ForumIcon icon="Sparkle" className={classes.sparkleIcon} />}
-      {showPersonIcon && <ForumIcon icon="User" className={classes.personIcon} />}
+      {showLabsIcon && <ForumIcon icon="LabBeaker" className="ml-[3px] self-center [--icon-size:14px] max-sm:[--icon-size:13px]" />}
+      {showSparkleIcon && <ForumIcon icon="Sparkle" className="ml-[3px] self-center [--icon-size:18px] max-sm:[--icon-size:13px]" />}
+      {showPersonIcon && <ForumIcon icon="User" className="relative top-px ml-0.5 self-center [--icon-size:16px]" />}
     </button>
   );
 

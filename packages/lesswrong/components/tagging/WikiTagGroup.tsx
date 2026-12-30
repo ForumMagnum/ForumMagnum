@@ -1,58 +1,13 @@
 import React, { useState } from 'react';
 import { NetworkStatus } from '@apollo/client';
 import { useQuery } from "@/lib/crud/useQuery";
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import classNames from 'classnames';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import LoadMore from "../common/LoadMore";
 import ConceptItem from "./ConceptItem";
 import Loading from "../vulcan-core/Loading";
 import { gql } from '@/lib/generated/gql-codegen';
 
-// TODO: single source for here and ConceptItem, must be kept in sync
-const CONCEPT_ITEM_WIDTH = 280;
 const MAX_ITEMS_PER_COLUMN = 10;
-
-const styles = defineStyles("WikiTagGroup", (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-  },
-  titleItem: {
-  },
-  column: {
-    display: "flex",
-    flexDirection: "column",
-    width: CONCEPT_ITEM_WIDTH,
-    flex: "0 0 auto",
-  },
-  children: {
-    // TODO: come back to this and figure out a better way to handle it, especially for multiple screen widths
-    width: "min(950px, 100vw - 16px)",
-  },
-  childrenContainer: {
-    width: "100%",
-    position: "relative",
-  },
-  childrenList: {
-    width: "100%",
-    display: "flex",
-    flexWrap: "wrap",
-    rowGap: "16px",
-    columnGap: "24px",
-  },
-  childrenListWrapped: {
-    flexWrap: "wrap",
-  },
-  loadMore: {
-    marginTop: 4,
-    fontSize: "1.1rem",
-  },
-  loadMoreLoading: {
-    marginTop: 12,
-    marginLeft: "unset !important",
-    textAlign: "left !important",
-  },
-}));
 
 function splitItemsIntoColumns<T>(items: T[], itemsPerColumn: number): T[][] {
   const columns: T[][] = [];
@@ -75,7 +30,6 @@ const WikiTagGroup = ({
   showArbitalIcons?: boolean;
   noLinkOrHoverOnTitle?: boolean;
 }) => {
-  const classes = useStyles(styles);
   const [limit, setLimit] = useState(initialLimit);
 
   const coreTagId = coreTag._id === 'uncategorized-root' ? null : coreTag._id;
@@ -139,8 +93,8 @@ const WikiTagGroup = ({
 
   return (
     <AnalyticsContext pageSectionContext="wikiTagGroup" tagGroupName={coreTag.name}>
-      <div className={classes.root}>
-        <div className={classes.titleItem}>
+      <div className="w-full">
+        <div>
           <ConceptItem
             wikitag={coreTag}
             isTitleItem
@@ -149,11 +103,18 @@ const WikiTagGroup = ({
           />
         </div>
         {showLoadingSpinner && <Loading />}
-        {pages.length > 0 && <div className={classes.children}>
-          <div className={classes.childrenContainer}>
-            <div className={classNames(classes.childrenList)}>
+        {pages.length > 0 && <div
+          // TODO: come back to this and figure out a better way to handle it, especially for multiple screen widths
+          className="w-[min(950px,100vw_-_16px)]"
+        >
+          <div className="relative w-full">
+            <div className="flex w-full flex-wrap gap-x-6 gap-y-4">
               {columns.map((columnItems, columnIndex) => (
-                <div key={columnIndex} className={classes.column}>
+                <div
+                  key={columnIndex}
+                  // TODO: single source for the width here and in ConceptItem, must be kept in sync
+                  className="flex w-[280px] flex-none flex-col"
+                >
                   {columnItems.map((childPage, idx) => (
                     <ConceptItem
                       key={childPage._id}
@@ -172,8 +133,8 @@ const WikiTagGroup = ({
             loadMore={loadMore}
             count={pages.length}
             totalCount={totalCount}
-            className={classes.loadMore}
-            loadingClassName={classes.loadMoreLoading}
+            className="mt-1 text-[1.1rem]"
+            loadingClassName="mt-3 ml-0! text-left!"
           />
         )}
       </div>

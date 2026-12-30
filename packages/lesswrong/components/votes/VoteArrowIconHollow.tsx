@@ -1,50 +1,14 @@
 import React from 'react';
 import classNames from 'classnames';
 import type { VoteArrowIconProps } from './VoteArrowIcon';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { getVoteButtonColor, voteButtonSharedStyles } from './VoteButton';
+import { getVoteButtonColor, VOTE_BUTTON_CLASSES, VOTE_BUTTON_INNER_CLASSES, VOTE_BUTTON_ENTERING_CLASSES } from './VoteButton';
 
-const styles = defineStyles("VoteArrowIconHollow", (theme: ThemeType) => ({
-  disabled: {
-    cursor: 'not-allowed',
-  },
-  smallArrow: {
-    fontSize: '50%',
-    opacity: 0.6,
-    width: "1em",
-    height: "1em",
-    fill: "currentColor",
-    pointerEvents: 'none',
-  },
-  up: {
-  },
-  right: {
-    transform: 'rotate(-270deg)',
-  },
-  down: {
-    transform: 'rotate(-180deg)',
-  },
-  left: {
-    transform: 'rotate(-90deg)',
-  },
-  bigArrow: {
-    position: 'absolute',
-    top: '-70%',
-    fontSize: '82%',
-    pointerEvents: 'none',
-
-    width: '1em',
-    height: '1em',
-    fill: "currentColor",
-  },
-  bigArrowCompleted: {
-    fontSize: '90%',
-    top: '-75%',
-    opacity: 1.0,
-  },
-}));
-
-export type VoteArrowIconHollowStyles = typeof styles;
+const ORIENTATION_CLASSES = {
+  up: "VoteArrowIconHollow-up",
+  right: "-rotate-270",
+  down: "-rotate-180",
+  left: "-rotate-90",
+};
 
 const UpArrowIcon = ({className}: {className: string}) =>
   <svg
@@ -63,35 +27,29 @@ const VoteArrowIconHollow = ({
   animation,
   alwaysColored,
 }: VoteArrowIconProps) => {
-  const classes = useStyles(styles);
   const { state, eventHandlers } = animation;
-  const sharedClasses = useStyles(voteButtonSharedStyles);
   const voted = state.mode !== "idle" || state.vote !== "neutral";
 
   return (
     <button
-      className={classNames(
-        sharedClasses.root,
-        classes[orientation],
-        !enabled && classes.disabled,
-      )}
+      className={classNames(VOTE_BUTTON_CLASSES, ORIENTATION_CLASSES[orientation])}
       type="button"
       {...(enabled ? eventHandlers : {})}
     >
-      <span className={sharedClasses.inner}>
+      <span className={VOTE_BUTTON_INNER_CLASSES}>
         <UpArrowIcon
           className={classNames(
-            classes.smallArrow,
-            (voted || alwaysColored) && getVoteButtonColor(sharedClasses, color, "main")
+            "pointer-events-none size-[1em] fill-current text-[50%] opacity-60",
+            (voted || alwaysColored) && getVoteButtonColor(color, "main"),
           )}
         />
         {((state.mode==="idle" && state.vote==="big") || (state.mode !== "idle")) &&
           <UpArrowIcon
             className={classNames(
-              state.mode === "animating" && sharedClasses.entering,
-              classes.bigArrow,
-              (state.mode === "completed") && classes.bigArrowCompleted,
-              getVoteButtonColor(sharedClasses, color, "light")
+              "pointer-events-none absolute size-[1em] fill-current",
+              state.mode === "animating" && VOTE_BUTTON_ENTERING_CLASSES,
+              state.mode === "completed" ? "-top-[75%] text-[90%] opacity-100" : "-top-[70%] text-[82%]",
+              getVoteButtonColor(color, "light"),
             )}
           />
         }

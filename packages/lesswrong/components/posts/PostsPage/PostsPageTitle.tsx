@@ -2,65 +2,17 @@ import React from 'react'
 import { Link } from '../../../lib/reactRouterWrapper';
 import { postGetPageUrl } from '../../../lib/collections/posts/helpers';
 import { isFriendlyUI } from '../../../themes/forumTheme';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { Typography } from "../../common/Typography";
 import ForumIcon from "../../common/ForumIcon";
 import LWTooltip from "../../common/LWTooltip";
-import { breakpoints } from "@/lib/breakpoints";
 
-export const LW_POST_TITLE_FONT_SIZE = "3.75rem";
-
-export const postsPageTitleStyles = defineStyles("PostsPageTitle", (theme: ThemeType) => ({
-  root: {
-    fontVariantNumeric: "var(--lw-content-numerals)",
-    marginTop: 0,
-    marginLeft: 0,
-    marginBottom: 0,
-    color: theme.palette.text.primary,
-    textWrap: "balance",
-    [breakpoints.down('sm')]: {
-      fontSize: '3.5rem',
-    },
-    fontSize: LW_POST_TITLE_FONT_SIZE,
-    lineHeight: '1.1',
-    [breakpoints.down('xs')]: {
-      fontSize: '2.5rem',
-    },
-  },
-  draft: {
-    color: theme.palette.grey[500]
-  },
-  question: {
-    color: theme.palette.grey[600],
-    display: "block",
-  },
-  link: {
-    '&:hover': {
-      opacity: "unset"
-    }
-  },
-  lastWord: {
-    display: "inline-block",
-  },
-  linkIcon: {
-    color: theme.palette.grey[500],
-    marginLeft: 14,
-    fontSize: "0.8em",
-  },
-  dialogueIcon: {
-    color: theme.palette.grey[500],
-    marginLeft: 14,
-    fontSize: "1em",
-    transform: "translateY(5px)",
-  },
-}));
+export const POSTS_PAGE_TITLE_CLASSES = "mt-0 mb-0 ml-0 text-[3.75rem] leading-[1.1] text-balance text-primary type-content-numerals max-md:text-[3.5rem] max-sm:text-[2.5rem]";
 
 const PostsPageTitle = ({post, className}: {
   post: PostsDetails|PostsList,
   className?: string
 }) => {
-  const classes = useStyles(postsPageTitleStyles);
   const sourcePostRelations = ('sourcePostRelations' in post) ? post.sourcePostRelations : null;
   const parentPost = sourcePostRelations?.filter(rel => !!rel.sourcePost)?.[0]?.sourcePost;
   const showLinkIcon = post.url && isFriendlyUI();
@@ -73,29 +25,29 @@ const PostsPageTitle = ({post, className}: {
   return (
     <div>
       {post.question && !parentPost && <Typography variant="title">
-        <Link to="/questions" className={classes.question}>
+        <Link to="/questions" className="block text-grey-600">
           [ Question ]
         </Link>
       </Typography>}
       {post.question && parentPost && <Typography variant="title">
-        <Link to={postGetPageUrl(parentPost)} className={classes.question}>
+        <Link to={postGetPageUrl(parentPost)} className="block text-grey-600">
           [ Parent Question — {parentPost.title} ]
         </Link>
       </Typography>}
-      <Typography variant="display3" className={classNames("font-header", classes.root, className)}>
-        <Link to={postGetPageUrl(post)} className={classes.link}>
-          {post.draft && <span className={classes.draft}>[Draft] </span>}
+      <Typography variant="display3" className={classNames(POSTS_PAGE_TITLE_CLASSES, "font-header", className)}>
+        <Link to={postGetPageUrl(post)} className="hover:opacity-100">
+          {post.draft && <span className="text-grey-500">[Draft] </span>}
           {mostOfTitle}{mostOfTitle && " "}
-          <span className={classes.lastWord}>
+          <span className="inline-block">
             {lastWordOfTitle}
             {showLinkIcon &&
               <LWTooltip title="Link post">
-                <ForumIcon className={classes.linkIcon} icon="BoldLink" />
+                <ForumIcon className="ml-3.5 text-[0.8em] text-grey-500" icon="BoldLink" />
               </LWTooltip>
             }
             {showDialogueIcon &&
               <LWTooltip title="Dialogue">
-                <ForumIcon className={classes.dialogueIcon} icon="ChatBubbleLeftRight" />
+                <ForumIcon className="ml-3.5 translate-y-[5px] text-[1em] text-grey-500" icon="ChatBubbleLeftRight" />
               </LWTooltip>
             }
           </span>

@@ -8,8 +8,6 @@
 
 import {LexicalEditor} from 'lexical';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
 import {
   MAX_ALLOWED_FONT_SIZE,
   MIN_ALLOWED_FONT_SIZE,
@@ -25,41 +23,6 @@ import {
 import React from 'react';
 import { AddSignIcon } from '../../icons/AddSignIcon';
 import { MinusSignIcon } from '../../icons/MinusSignIcon';
-import { lexicalToolbarStyles } from '../../styles/toolbarStyles';
-import classNames from 'classnames';
-
-const styles = defineStyles('LexicalFontSize', (theme: ThemeType) => ({
-  fontSizeInput: {
-    fontWeight: 'bold',
-    fontSize: 14,
-    color: theme.palette.grey[600],
-    borderRadius: 5,
-    borderColor: theme.palette.grey[500],
-    height: 15,
-    padding: '2px 4px',
-    textAlign: 'center',
-    width: 20,
-    alignSelf: 'center',
-    '&:disabled': {
-      opacity: 0.2,
-      cursor: 'not-allowed',
-    },
-    // Hide number input spinners
-    '&::-webkit-outer-spin-button, &::-webkit-inner-spin-button': {
-      WebkitAppearance: 'none',
-      margin: 0,
-    },
-    MozAppearance: 'textfield',
-  },
-  fontDecrement: {
-    padding: 0,
-    marginRight: 3,
-  },
-  fontIncrement: {
-    padding: 0,
-    marginLeft: 3,
-  },
-}));
 
 function parseFontSize(input: string): [number, string] | null {
   const match = input.match(/^(\d+(?:\.\d+)?)(px|pt)$/);
@@ -107,8 +70,6 @@ export default function FontSize({
   disabled: boolean;
   editor: LexicalEditor;
 }) {
-  const classes = useStyles(styles);
-  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const [inputValue, setInputValue] = React.useState<string>(selectionFontSize);
   const [inputChangeFlag, setInputChangeFlag] = React.useState<boolean>(false);
   const [isMouseMode, setIsMouseMode] = React.useState(false);
@@ -187,10 +148,13 @@ export default function FontSize({
             isKeyboardInput(e),
           );
         }}
-        className={classNames(toolbarClasses.item, classes.fontDecrement)}
+        className="mr-[3px] flex shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none bg-transparent p-0 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed"
         aria-label="Decrease font size"
         title={`Decrease font size (${SHORTCUTS.DECREASE_FONT_SIZE})`}>
-        <MinusSignIcon className={toolbarClasses.formatIcon} />
+        <MinusSignIcon
+          // For bold, italic, etc
+          className="flex size-[18px] align-[-0.25em] opacity-60"
+        />
       </button>
 
       <input
@@ -198,7 +162,7 @@ export default function FontSize({
         title="Font size"
         value={inputValue}
         disabled={disabled}
-        className={classNames(toolbarClasses.item, classes.fontSizeInput)}
+        className="flex h-[15px] w-5 shrink-0 cursor-pointer items-center justify-between self-center rounded-[5px] border-none border-grey-500 bg-transparent px-1 py-0.5 text-center align-middle text-[14px] font-bold text-grey-600 hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed disabled:opacity-20 [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
         min={MIN_ALLOWED_FONT_SIZE}
         max={MAX_ALLOWED_FONT_SIZE}
         onChange={(e) => setInputValue(e.target.value)}
@@ -222,10 +186,10 @@ export default function FontSize({
             isKeyboardInput(e),
           );
         }}
-        className={classNames(toolbarClasses.item, classes.fontIncrement)}
+        className="ml-[3px] flex shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none bg-transparent p-0 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed"
         aria-label="Increase font size"
         title={`Increase font size (${SHORTCUTS.INCREASE_FONT_SIZE})`}>
-        <AddSignIcon className={toolbarClasses.formatIcon} />
+        <AddSignIcon className="flex size-[18px] align-[-0.25em] opacity-60" />
       </button>
     </>
   );

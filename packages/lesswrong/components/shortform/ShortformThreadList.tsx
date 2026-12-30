@@ -6,8 +6,6 @@ import QuickTakesEntry from "../quickTakes/QuickTakesEntry";
 import Loading from "../vulcan-core/Loading";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentWithRepliesFragmentMultiQuery = gql(`
   query multiCommentShortformThreadListQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -20,15 +18,6 @@ const CommentWithRepliesFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ShortformThreadList', (theme: ThemeType) => ({
-  shortformItem: {
-    marginTop: 32,
-  },
-  loading: {
-    marginTop: 16,
-  },
-}))
-
 // Start loading the next page when the bottom of the list is within this many
 // pixels of the viewport.
 const loadMoreDistance = 1000;
@@ -40,7 +29,6 @@ const ShortformThreadList = ({userId, showQuickTakeEntry = true, showPostTitle =
   limit?: number,
   sortBy?: CommentSortingMode,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const shortformSelector = { topShortform: { userId, sortBy } };
   
@@ -86,14 +74,14 @@ const ShortformThreadList = ({userId, showQuickTakeEntry = true, showPostTitle =
         if (!comment.post) {
           return null;
         }
-        return <div key={comment._id} className={classes.shortformItem}>
+        return <div key={comment._id} className="mt-8">
           <CommentOnPostWithReplies comment={comment} post={comment.post} treeOptions={{
             showPostTitle,
             refetch
           }}/>
         </div>
       })}
-      {((!reachedEnd && !error) || loading) && <div ref={bottomRef} className={classes.loading}>
+      {((!reachedEnd && !error) || loading) && <div ref={bottomRef} className="mt-4">
         <Loading />
       </div>}
     </div>

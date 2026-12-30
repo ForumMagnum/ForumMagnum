@@ -1,5 +1,4 @@
 import React from 'react';
-import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import ErrorBoundary from '../common/ErrorBoundary';
 import { maxSearchFilterIds } from '@/lib/search/searchFilters';
@@ -8,21 +7,16 @@ import dynamic from 'next/dynamic';
 
 const UsersSearchAutoComplete = dynamic(() => import('./UsersSearchAutoComplete'), { ssr: false });
 
-const styles = defineStyles("SearchAuthorsBar", (theme: ThemeType) => ({
-  root: {display: "flex", flexDirection: "column", gap: 6, minWidth: 0},
-}));
-
 const SearchAuthorsBar = ({authorIds, onChange}: {
   authorIds: string[],
   onChange: (authorIds: string[]) => void,
 }) => {
-  const classes = useStyles(styles);
   const fieldClasses = useStyles(searchPickerFieldStyles);
   const add = (userId: string) => {
     if (!authorIds.includes(userId)) onChange([...authorIds, userId]);
   };
   const remove = (userId: string) => onChange(authorIds.filter(id => id !== userId));
-  return <div className={classes.root} role="group" aria-label="Author">
+  return <div className="flex min-w-0 flex-col gap-1.5" role="group" aria-label="Author">
     {!!authorIds.length && <SearchFilterPills label="Selected authors">
       {authorIds.map(userId => <SearchAuthorPill key={userId} userId={userId} onRemove={remove} />)}
     </SearchFilterPills>}

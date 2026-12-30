@@ -3,84 +3,15 @@ import classNames from 'classnames';
 import { SoftUpArrowIcon } from '../icons/softUpArrowIcon';
 import { SoftUpArrowIconCap } from '../icons/softUpArrowIconCap';
 import type { BaseVoteArrowIconProps } from './VoteArrowIcon';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { getVoteButtonColor, voteButtonSharedStyles } from './VoteButton';
+import { getVoteButtonColor, VOTE_BUTTON_CLASSES, VOTE_BUTTON_INNER_CLASSES, VOTE_BUTTON_ENTERING_CLASSES } from './VoteButton';
 import { largeVoteArrowSize } from './constants';
 
-const styles = defineStyles("VoteArrowIconSolid", (theme: ThemeType) => ({
-  root: {
-    position: 'relative',
-  },
-  disabled: {
-    cursor: 'not-allowed',
-  },
-  smallArrow: {
-    opacity: 0.6,
-    pointerEvents: 'none',
-  },
-  smallArrowLarge: {
-    opacity: 0.6,
-    pointerEvents: 'none',
-  },
-  up: {
-  },
-  upLarge: {
-  },
-  down: {
-    transform: 'rotate(-180deg)',
-    top: 1
-  },
-  downLarge: {
-    transform: 'rotate(-180deg)',
-    top: 1
-  },
-  right: {
-    transform: 'rotate(-270deg)',
-  },
-  rightLarge: {
-    transform: 'rotate(-270deg)',
-  },
-  left: {
-    transform: 'rotate(-90deg)',
-  },
-  leftLarge: {
-    transform: 'rotate(-90deg)',
-  },
-  bigArrow: {
-    height: 10,
-    width: 10,
-    pointerEvents: 'none',
-    position: 'absolute',
-    top: '-70%',
-    fontSize: '82%',
-  },
-  bigArrowLarge: {
-    height: 14,
-    width: 14,
-    pointerEvents: 'none',
-    position: 'absolute',
-    top: '-90%',
-    fontSize: '100%',
-  },
-  bigArrowSolid: {
-    top: '-35%',
-    transform: 'scale(1.4)',
-  },
-  bigArrowSolidLarge: {
-    top: '-30%',
-    transform: 'scale(1.6)',
-  },
-  bigArrowCompleted: {
-    fontSize: '90%',
-    top: '-35%',
-  },
-  bigArrowCompletedLarge: {
-    fontSize: '110%',
-    top: '-35%',
-  },
-}));
-
-export type VoteArrowIconSolidStyles = typeof styles;
+const ORIENTATION_CLASSES = {
+  up: "",
+  right: "-rotate-270",
+  down: "top-px -rotate-180",
+  left: "-rotate-90",
+};
 
 const VoteArrowIconSolid = ({
   orientation,
@@ -90,9 +21,7 @@ const VoteArrowIconSolid = ({
   alwaysColored,
   largeArrow = false,
 }: BaseVoteArrowIconProps) => {
-  const classes = useStyles(styles);
   const { state, eventHandlers } = animation;
-  const sharedClasses = useStyles(voteButtonSharedStyles);
 
   const iconSize = largeArrow ? largeVoteArrowSize : 10;
   const voted = state.mode !== "idle" || state.vote !== "neutral";
@@ -100,32 +29,34 @@ const VoteArrowIconSolid = ({
   return (
     <button
       className={classNames(
-        classes.root,
-        sharedClasses.root,
-        classes[orientation],
-        largeArrow && classes[`${orientation}Large`],
-        !enabled && classes.disabled,
+        VOTE_BUTTON_CLASSES,
+        ORIENTATION_CLASSES[orientation],
+        "VoteArrowIconSolid-root relative",
+        largeArrow && ORIENTATION_CLASSES[orientation],
       )}
       type="button"
       {...(enabled ? eventHandlers : {})}
     >
-    <span className={sharedClasses.inner}>
+    <span className={VOTE_BUTTON_INNER_CLASSES}>
       <SoftUpArrowIcon
         width={iconSize}
         height={iconSize}
         className={classNames(
-          largeArrow ? classes.smallArrowLarge : classes.smallArrow,
-          (voted || alwaysColored) && getVoteButtonColor(sharedClasses, color, "main")
+          "pointer-events-none opacity-60",
+          (voted || alwaysColored) && getVoteButtonColor(color, "main"),
         )}
       />
       
       {((state.mode==="idle" && state.vote==="big") || (state.mode !== "idle")) && <SoftUpArrowIconCap
         className={classNames(
-          state.mode === "animating" && sharedClasses.entering,
-          largeArrow ? classes.bigArrowLarge : classes.bigArrow,
-          (state.mode === "completed") && (largeArrow ? classes.bigArrowCompletedLarge : classes.bigArrowCompleted),
-          largeArrow ? classes.bigArrowSolidLarge : classes.bigArrowSolid,
-          getVoteButtonColor(sharedClasses, color, "light")
+          "pointer-events-none absolute",
+          state.mode === "animating" && VOTE_BUTTON_ENTERING_CLASSES,
+          largeArrow ? "size-3.5 scale-160" : "-top-[35%] size-2.5 scale-140",
+          largeArrow && state.mode !== "completed" && "-top-[30%] text-[100%]",
+          !largeArrow && state.mode !== "completed" && "text-[82%]",
+          state.mode === "completed" && (largeArrow ? "text-[110%]" : "text-[90%]"),
+          getVoteButtonColor(color, "light"),
+          state.mode === "completed" && "-top-[35%]",
         )}
       />}
     </span>

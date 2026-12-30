@@ -1,8 +1,7 @@
 import React, { useCallback, useRef } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import FollowUserButton from "../users/FollowUserButton";
-import UserMetaInfo, { type UserMetaInfoStyles } from "../users/UserMetaInfo";
+import UserMetaInfo from "../users/UserMetaInfo";
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
 import ContentStyles, { useCommentBodyClassName } from "../common/ContentStyles";
 import { useRecentPostsByUser } from "../users/useRecentPostsByUser";
@@ -11,113 +10,8 @@ import SmallPostRow from '../posts/SmallPostRow';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import { useCurrentUserId } from '../common/withUser';
 import { useNavigate } from '../../lib/routeUtil';
-import { getClassName } from '@/lib/jssStyles';
 
-const styles = defineStyles("UltraFeedSuggestedUserCard", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    width: "100%",
-    boxSizing: 'border-box',
-    height: 152,
-    fontSize: 14,
-    fontWeight: 450,
-    lineHeight: "19.5px",
-    color: theme.palette.text.primary,
-    backgroundColor: theme.palette.panelBackground.default,
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 8,
-    padding: 16,
-    minHeight: 140,
-    overflow: 'hidden',
-    transition: 'box-shadow 0.2s ease',
-    cursor: 'pointer',
-    '&:hover': {
-      boxShadow: theme.palette.boxShadow.default,
-    },
-  },
-  nameRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 8,
-    gap: 8,
-  },
-  name: {
-    fontSize: "1.8rem",
-    fontWeight: 400,
-    lineHeight: "1.2",
-    color: theme.palette.grey["A400"],
-    flex: "1 1 auto",
-    minWidth: 0,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  nameLink: {
-    color: 'inherit',
-    textDecoration: 'none',
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.7,
-    },
-  },
-  followButtonWrapper: {
-    flexShrink: 0,
-  },
-  metaRow: {
-    fontSize: "0.9rem",
-    marginBottom: 8,
-    color: theme.palette.grey[600],
-    [`& .${getClassName<UserMetaInfoStyles>("UserMetaInfo", "info")}`]: {
-      marginRight: 12,
-    },
-  },
-  bio: {
-    marginBottom: 8,
-    lineHeight: "1.2rem",
-    fontSize: "0.9rem",
-  },
-  bioText: {
-    marginTop: 0,
-    display: '-webkit-box',
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: 'vertical',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    '& p': {
-      margin: 0,
-    },
-    '& p:first-child': {
-      marginTop: 0,
-    },
-  },
-  
-  recentPosts: {
-    borderTop: `1px solid ${theme.palette.grey[300]}`,
-    paddingTop: 4,
-    display: 'flex',
-    flexDirection: 'column',
-    flex: 1,
-    minHeight: 0,
-    overflow: 'hidden',
-    width: '100%',
-  },
-  postWrapper: {
-    position: 'relative',
-    width: '100%',
-    height: 'auto',
-    overflow: 'hidden',
-    display: 'table',
-    tableLayout: 'fixed',
-  },
-  loadingContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    flex: 1,
-  }
-}));
+const ROOT_CLASSES = "box-border flex h-[152px] min-h-[140px] w-full cursor-pointer flex-col overflow-hidden rounded-[8px] border border-grey-300 bg-panel-default p-4 text-[14px] leading-[19.5px] font-[450] text-primary transition-shadow duration-200 hover:shadow-default";
 
 const UltraFeedSuggestedUserCard = ({ 
   user, 
@@ -126,7 +20,6 @@ const UltraFeedSuggestedUserCard = ({
   user: UsersMinimumInfo;
   onFollowToggle?: (user: UsersMinimumInfo) => void;
 }) => {
-  const classes = useStyles(styles);
   const commentBodyClassName = useCommentBodyClassName();
   const followButtonRef = useRef<HTMLDivElement>(null);
   const currentUserId = useCurrentUserId();
@@ -156,20 +49,20 @@ const UltraFeedSuggestedUserCard = ({
   }, [navigate, profileUrl]);
 
   if (!user?._id) {
-    return <div className={classNames("type-post", classes.root)}>User not found</div>;
+    return <div className={classNames(ROOT_CLASSES, "type-post")}>User not found</div>;
   }
 
   
   return (
     <AnalyticsContext pageElementContext="suggestedUserCard" userIdDisplayed={user._id}>
-      <div className={classNames("type-post", classes.root)} onClick={handleCardClick}>
-        <div className={classes.nameRow}>
-          <div className={classNames(classes.name, classes.nameLink)}>
+      <div className={classNames(ROOT_CLASSES, "type-post")} onClick={handleCardClick}>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="min-w-0 flex-auto cursor-pointer truncate text-[1.8rem] leading-[1.2] font-normal text-inherit no-underline hover:opacity-70">
             {displayName}
           </div>
           <div 
             ref={followButtonRef}
-            className={classes.followButtonWrapper}
+            className="shrink-0"
             onClick={handleFollowClick}
           >
             <FollowUserButton 
@@ -179,31 +72,31 @@ const UltraFeedSuggestedUserCard = ({
           </div>
         </div>
         
-        <div className={classes.metaRow}>
+        <div className="mb-2 text-[0.9rem] text-grey-600 [&_.UserMetaInfo-info]:mr-3">
           <UserMetaInfo 
             user={user} 
           />
         </div>
         
         {hasBio && (
-          <ContentStyles className={classes.bio} contentType='postHighlight'>
+          <ContentStyles className="mb-2 text-[0.9rem] leading-[1.2rem]" contentType='postHighlight'>
             <div 
-              className={classNames(commentBodyClassName, classes.bioText)} 
+              className={classNames("mt-0 line-clamp-2 text-ellipsis [&_p]:m-0 [&_p]:first:mt-0", commentBodyClassName)}
               dangerouslySetInnerHTML={{__html: htmlBioExcerpt}}
             />
           </ContentStyles>
         )}
         
         {!hasBio && postsLoading && (
-          <div className={classes.loadingContainer}>
+          <div className="flex flex-1 items-center justify-center">
             <Loading />
           </div>
         )}
         
         {!hasBio && posts && posts.length > 0 && (
-          <div className={classes.recentPosts}>
+          <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden border-t border-grey-300 pt-1">
             {posts.map((post) => post && (
-              <div key={post._id} className={classes.postWrapper}>
+              <div key={post._id} className="relative tw-table h-auto w-full table-fixed overflow-hidden">
                 <SmallPostRow post={post} />
               </div>
             ))}

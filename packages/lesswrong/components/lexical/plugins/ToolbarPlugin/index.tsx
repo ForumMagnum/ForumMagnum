@@ -7,7 +7,6 @@
  */
 
 import React, {type JSX} from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 
 import {
@@ -142,101 +141,9 @@ import {
 import { $isFootnoteItemNode } from '@/components/editor/lexicalPlugins/footnotes/FootnoteItemNode';
 import { $isFootnoteSectionNode } from '@/components/editor/lexicalPlugins/footnotes/FootnoteSectionNode';
 
-import {
-  lexicalToolbarStyles,
-} from '../../styles/toolbarStyles';
+import { LEXICAL_TOOLBAR_ITEM_CLASSES } from '../../styles/toolbarStyles';
 
-const styles = defineStyles('LexicalToolbarPlugin', (theme: ThemeType) => ({
-  toolbar: {
-    display: 'flex',
-    marginBottom: 1,
-    background: theme.palette.background.pageActiveAreaBackground,
-    padding: 4,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    verticalAlign: 'middle',
-    overflow: 'auto',
-    height: 36,
-    position: 'sticky' as const,
-    top: 0,
-    zIndex: 2,
-    overflowY: 'hidden' as const,
-    "@media print": { display: 'none' },
-  },
-  toolbarHidden: {
-    display: 'none',
-  },
-  toolbarItemSpaced: {
-    marginRight: 2,
-  },
-  toolbarItemActive: {
-    backgroundColor: theme.palette.greyAlpha(0.1),
-    '& i': {
-      opacity: 1,
-    },
-  },
-  toolbarItemText: {
-    display: 'flex',
-    lineHeight: '20px',
-    verticalAlign: 'middle',
-    fontSize: 14,
-    color: theme.palette.grey[600],
-    textOverflow: 'ellipsis',
-    overflow: 'hidden',
-    height: 20,
-    textAlign: 'left' as const,
-    paddingRight: 10,
-  },
-  toolbarItemIcon: {
-    display: 'flex',
-    width: 20,
-    height: 20,
-    userSelect: 'none' as const,
-    marginRight: 8,
-    lineHeight: '16px',
-    backgroundSize: 'contain',
-  },
-  toolbarDivider: {
-    width: 1,
-    backgroundColor: theme.palette.grey[200],
-    margin: '0 4px',
-  },
-  codeLanguage: {
-    width: 150,
-  },
-  blockControls: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  blockControlsDropdownText: {
-    width: '7em',
-    textAlign: 'left' as const,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap' as const,
-    display: 'inline-block',
-  },
-  blockTypeIcon: {
-    display: 'flex',
-    width: 20,
-    height: 20,
-    marginRight: 8,
-    backgroundSize: 'contain',
-  },
-  dropdownIcon: {
-    display: 'flex',
-    width: 20,
-    height: 20,
-    marginRight: 12,
-    backgroundSize: 'contain',
-  },
-  activeIcon: {
-    opacity: 1,
-  },
-  disabledIcon: {
-    opacity: 0.2,
-  },
-}));
+const TOOLBAR_ITEM_ACTIVE_CLASSES = "bg-grey-alpha/10 [&_i]:opacity-100";
 
 const rootTypeToRootName = {
   root: 'Root',
@@ -388,29 +295,26 @@ function BlockFormatDropDown({
   editor: LexicalEditor;
   disabled?: boolean;
 }): JSX.Element {
-  const classes = useStyles(styles);
-  const toolbarClasses = useStyles(lexicalToolbarStyles);
-  
   // Map block types to their icons
   const blockTypeIcons: Record<string, JSX.Element> = {
-    paragraph: <TextParagraphIcon className={classes.blockTypeIcon} />,
-    h1: <TypeH1Icon className={classes.blockTypeIcon} />,
-    h2: <TypeH2Icon className={classes.blockTypeIcon} />,
-    h3: <TypeH3Icon className={classes.blockTypeIcon} />,
-    h4: <TypeH1Icon className={classes.blockTypeIcon} />,
-    h5: <TypeH1Icon className={classes.blockTypeIcon} />,
-    h6: <TypeH1Icon className={classes.blockTypeIcon} />,
-    number: <ListOlIcon className={classes.blockTypeIcon} />,
-    bullet: <ListUlIcon className={classes.blockTypeIcon} />,
-    check: <SquareCheckIcon className={classes.blockTypeIcon} />,
-    quote: <ChatSquareQuoteIcon className={classes.blockTypeIcon} />,
-    code: <CodeIcon className={classes.blockTypeIcon} />,
+    paragraph: <TextParagraphIcon className="mr-2 flex size-5 bg-contain" />,
+    h1: <TypeH1Icon className="mr-2 flex size-5 bg-contain" />,
+    h2: <TypeH2Icon className="mr-2 flex size-5 bg-contain" />,
+    h3: <TypeH3Icon className="mr-2 flex size-5 bg-contain" />,
+    h4: <TypeH1Icon className="mr-2 flex size-5 bg-contain" />,
+    h5: <TypeH1Icon className="mr-2 flex size-5 bg-contain" />,
+    h6: <TypeH1Icon className="mr-2 flex size-5 bg-contain" />,
+    number: <ListOlIcon className="mr-2 flex size-5 bg-contain" />,
+    bullet: <ListUlIcon className="mr-2 flex size-5 bg-contain" />,
+    check: <SquareCheckIcon className="mr-2 flex size-5 bg-contain" />,
+    quote: <ChatSquareQuoteIcon className="mr-2 flex size-5 bg-contain" />,
+    code: <CodeIcon className="mr-2 flex size-5 bg-contain" />,
   };
   
   return (
     <DropDown
       disabled={disabled}
-      buttonClassName={classNames(toolbarClasses.item, classes.blockControls)}
+      buttonClassName={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "flex items-center")}
       buttonIcon={blockTypeIcons[blockType]}
       buttonLabel={blockTypeToBlockName[blockType]}
       buttonAriaLabel="Formatting options for text style">
@@ -419,7 +323,7 @@ function BlockFormatDropDown({
         active={blockType === 'paragraph'}
         onClick={() => formatParagraph(editor)}>
         <DropDownItemIconTextContainer>
-          <TextParagraphIcon className={classes.dropdownIcon} />
+          <TextParagraphIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Normal</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.NORMAL}</DropDownItemShortcut>
@@ -429,7 +333,7 @@ function BlockFormatDropDown({
         active={blockType === 'h1'}
         onClick={() => formatHeading(editor, blockType, 'h1')}>
         <DropDownItemIconTextContainer>
-          <TypeH1Icon className={classes.dropdownIcon} />
+          <TypeH1Icon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Heading 1</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.HEADING1}</DropDownItemShortcut>
@@ -439,7 +343,7 @@ function BlockFormatDropDown({
         active={blockType === 'h2'}
         onClick={() => formatHeading(editor, blockType, 'h2')}>
         <DropDownItemIconTextContainer>
-          <TypeH2Icon className={classes.dropdownIcon} />
+          <TypeH2Icon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Heading 2</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.HEADING2}</DropDownItemShortcut>
@@ -449,7 +353,7 @@ function BlockFormatDropDown({
         active={blockType === 'h3'}
         onClick={() => formatHeading(editor, blockType, 'h3')}>
         <DropDownItemIconTextContainer>
-          <TypeH3Icon className={classes.dropdownIcon} />
+          <TypeH3Icon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Heading 3</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.HEADING3}</DropDownItemShortcut>
@@ -459,7 +363,7 @@ function BlockFormatDropDown({
         active={blockType === 'number'}
         onClick={() => formatNumberedList(editor, blockType)}>
         <DropDownItemIconTextContainer>
-          <ListOlIcon className={classes.dropdownIcon} />
+          <ListOlIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Numbered List</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.NUMBERED_LIST}</DropDownItemShortcut>
@@ -469,7 +373,7 @@ function BlockFormatDropDown({
         active={blockType === 'bullet'}
         onClick={() => formatBulletList(editor, blockType)}>
         <DropDownItemIconTextContainer>
-          <ListUlIcon className={classes.dropdownIcon} />
+          <ListUlIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Bullet List</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.BULLET_LIST}</DropDownItemShortcut>
@@ -489,7 +393,7 @@ function BlockFormatDropDown({
         active={blockType === 'quote'}
         onClick={() => formatQuote(editor, blockType)}>
         <DropDownItemIconTextContainer>
-          <ChatSquareQuoteIcon className={classes.dropdownIcon} />
+          <ChatSquareQuoteIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Quote</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.QUOTE}</DropDownItemShortcut>
@@ -499,7 +403,7 @@ function BlockFormatDropDown({
         active={blockType === 'code'}
         onClick={() => formatCode(editor, blockType)}>
         <DropDownItemIconTextContainer>
-          <CodeIcon className={classes.dropdownIcon} />
+          <CodeIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Code Block</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.CODE_BLOCK}</DropDownItemShortcut>
@@ -509,8 +413,7 @@ function BlockFormatDropDown({
 }
 
 function Divider(): JSX.Element {
-  const classes = useStyles(styles);
-  return <div className={classes.toolbarDivider} />;
+  return <div className="mx-1 my-0 w-px bg-grey-200" />;
 }
 
 function FontDropDown({
@@ -524,8 +427,6 @@ function FontDropDown({
   style: string;
   disabled?: boolean;
 }): JSX.Element {
-  const classes = useStyles(styles);
-  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const handleClick = useCallback(
     (option: string) => {
       editor.update(() => {
@@ -549,9 +450,9 @@ function FontDropDown({
   return (
     <DropDown
       disabled={disabled}
-      buttonClassName={classNames(toolbarClasses.item, style)}
+      buttonClassName={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, style)}
       buttonLabel={value}
-      buttonIcon={style === 'font-family' ? <FontFamilyIcon className={classes.blockTypeIcon} /> : undefined}
+      buttonIcon={style === 'font-family' ? <FontFamilyIcon className="mr-2 flex size-5 bg-contain" /> : undefined}
       buttonAriaLabel={buttonAriaLabel}>
       {(style === 'font-family' ? FONT_FAMILY_OPTIONS : FONT_SIZE_OPTIONS).map(
         ([option, text]) => (
@@ -578,16 +479,14 @@ function ElementFormatDropdown({
   isRTL: boolean;
   disabled: boolean;
 }) {
-  const classes = useStyles(styles);
-  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const formatOption = ELEMENT_FORMAT_OPTIONS[value || 'left'];
 
   // Map alignment names to icons
   const alignmentIcons: Record<string, JSX.Element> = {
-    'left-align': <TextLeftIcon className={classes.blockTypeIcon} />,
-    'center-align': <TextCenterIcon className={classes.blockTypeIcon} />,
-    'right-align': <TextRightIcon className={classes.blockTypeIcon} />,
-    'justify-align': <JustifyIcon className={classes.blockTypeIcon} />,
+    'left-align': <TextLeftIcon className="mr-2 flex size-5 bg-contain" />,
+    'center-align': <TextCenterIcon className="mr-2 flex size-5 bg-contain" />,
+    'right-align': <TextRightIcon className="mr-2 flex size-5 bg-contain" />,
+    'justify-align': <JustifyIcon className="mr-2 flex size-5 bg-contain" />,
   };
 
   const currentIcon = alignmentIcons[isRTL ? formatOption.iconRTL : formatOption.icon];
@@ -597,7 +496,7 @@ function ElementFormatDropdown({
       disabled={disabled}
       buttonLabel={formatOption.name}
       buttonIcon={currentIcon}
-      buttonClassName={classNames(toolbarClasses.item, classes.toolbarItemSpaced, 'alignment')}
+      buttonClassName={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "alignment mr-0.5")}
       buttonAriaLabel="Formatting options for text alignment">
       <DropDownItem
         onClick={() => {
@@ -605,7 +504,7 @@ function ElementFormatDropdown({
         }}
         wide>
         <DropDownItemIconTextContainer>
-          <TextLeftIcon className={classes.dropdownIcon} />
+          <TextLeftIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Left Align</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.LEFT_ALIGN}</DropDownItemShortcut>
@@ -616,7 +515,7 @@ function ElementFormatDropdown({
         }}
         wide>
         <DropDownItemIconTextContainer>
-          <TextCenterIcon className={classes.dropdownIcon} />
+          <TextCenterIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Center Align</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.CENTER_ALIGN}</DropDownItemShortcut>
@@ -627,7 +526,7 @@ function ElementFormatDropdown({
         }}
         wide>
         <DropDownItemIconTextContainer>
-          <TextRightIcon className={classes.dropdownIcon} />
+          <TextRightIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Right Align</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.RIGHT_ALIGN}</DropDownItemShortcut>
@@ -638,7 +537,7 @@ function ElementFormatDropdown({
         }}
         wide>
         <DropDownItemIconTextContainer>
-          <JustifyIcon className={classes.dropdownIcon} />
+          <JustifyIcon className="mr-3 flex size-5 bg-contain" />
           <DropDownItemText>Justify Align</DropDownItemText>
         </DropDownItemIconTextContainer>
         <DropDownItemShortcut>{SHORTCUTS.JUSTIFY_ALIGN}</DropDownItemShortcut>
@@ -649,9 +548,9 @@ function ElementFormatDropdown({
         }}
         wide>
         {isRTL ? (
-          <TextRightIcon className={classes.dropdownIcon} />
+          <TextRightIcon className="mr-3 flex size-5 bg-contain" />
         ) : (
-          <TextLeftIcon className={classes.dropdownIcon} />
+          <TextLeftIcon className="mr-3 flex size-5 bg-contain" />
         )}
         <DropDownItemText>Start Align</DropDownItemText>
       </DropDownItem>
@@ -661,9 +560,9 @@ function ElementFormatDropdown({
         }}
         wide>
         {isRTL ? (
-          <TextLeftIcon className={classes.dropdownIcon} />
+          <TextLeftIcon className="mr-3 flex size-5 bg-contain" />
         ) : (
-          <TextRightIcon className={classes.dropdownIcon} />
+          <TextRightIcon className="mr-3 flex size-5 bg-contain" />
         )}
         <DropDownItemText>End Align</DropDownItemText>
       </DropDownItem>
@@ -675,9 +574,9 @@ function ElementFormatDropdown({
         wide>
         <DropDownItemIconTextContainer>
           {isRTL ? (
-            <IndentIcon className={classes.dropdownIcon} />
+            <IndentIcon className="mr-3 flex size-5 bg-contain" />
           ) : (
-            <OutdentIcon className={classes.dropdownIcon} />
+            <OutdentIcon className="mr-3 flex size-5 bg-contain" />
           )}
           <DropDownItemText>Outdent</DropDownItemText>
         </DropDownItemIconTextContainer>
@@ -690,9 +589,9 @@ function ElementFormatDropdown({
         wide>
         <DropDownItemIconTextContainer>
           {isRTL ? (
-            <OutdentIcon className={classes.dropdownIcon} />
+            <OutdentIcon className="mr-3 flex size-5 bg-contain" />
           ) : (
-            <IndentIcon className={classes.dropdownIcon} />
+            <IndentIcon className="mr-3 flex size-5 bg-contain" />
           )}
           <DropDownItemText>Indent</DropDownItemText>
         </DropDownItemIconTextContainer>
@@ -730,8 +629,6 @@ export default function ToolbarPlugin({
   isSuggestionMode?: boolean;
   isVisible?: boolean;
 }): JSX.Element {
-  const classes = useStyles(styles);
-  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const [selectedElementKey, setSelectedElementKey] = useState<NodeKey | null>(
     null,
   );
@@ -919,7 +816,10 @@ export default function ToolbarPlugin({
   const canViewerSeeInsertCodeButton = !toolbarState.isImageCaption;
 
   return (
-    <div className={classNames(classes.toolbar, { [classes.toolbarHidden]: !isVisible })}>
+    <div className={classNames(
+      "sticky top-0 z-2 mb-px h-9 overflow-x-auto overflow-y-hidden rounded-t-[10px] bg-page-active-area-background p-1 align-middle print:hidden",
+      isVisible ? "flex" : "hidden",
+    )}>
       {/* <button
         disabled={!toolbarState.canUndo || !isEditable}
         onClick={(e) =>
@@ -960,7 +860,7 @@ export default function ToolbarPlugin({
           {!isCodeShiki && (
             <DropDown
               disabled={!isEditable}
-              buttonClassName={classNames(toolbarClasses.item, classes.codeLanguage)}
+              buttonClassName={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "w-[150px]")}
               buttonLabel={
                 (CODE_LANGUAGE_OPTIONS_PRISM.find(
                   (opt) =>
@@ -1054,22 +954,34 @@ export default function ToolbarPlugin({
             onClick={(e) =>
               dispatchFormatTextCommand('bold', isKeyboardInput(e))
             }
-            className={classNames(toolbarClasses.item, classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isBold })}
+            className={classNames(
+              "mr-0.5 flex shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none p-2 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed",
+              toolbarState.isBold ? TOOLBAR_ITEM_ACTIVE_CLASSES : "bg-transparent",
+            )}
             title={`Bold (${SHORTCUTS.BOLD})`}
             type="button"
             aria-label={`Format text as bold. Shortcut: ${SHORTCUTS.BOLD}`}>
-            <TypeBoldIcon className={classNames(toolbarClasses.formatIcon, { [classes.activeIcon]: toolbarState.isBold })} />
+            <TypeBoldIcon className={classNames(
+              "flex size-[18px] align-[-0.25em]",
+              toolbarState.isBold ? "opacity-100" : "opacity-60",
+            )} />
           </button>
           <button
             disabled={!isEditable}
             onClick={(e) =>
               dispatchFormatTextCommand('italic', isKeyboardInput(e))
             }
-            className={classNames(toolbarClasses.item, classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isItalic })}
+            className={classNames(
+              "mr-0.5 flex shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none p-2 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed",
+              toolbarState.isItalic ? TOOLBAR_ITEM_ACTIVE_CLASSES : "bg-transparent",
+            )}
             title={`Italic (${SHORTCUTS.ITALIC})`}
             type="button"
             aria-label={`Format text as italics. Shortcut: ${SHORTCUTS.ITALIC}`}>
-            <TypeItalicIcon className={classNames(toolbarClasses.formatIcon, { [classes.activeIcon]: toolbarState.isItalic })} />
+            <TypeItalicIcon className={classNames(
+              "flex size-[18px] align-[-0.25em]",
+              toolbarState.isItalic ? "opacity-100" : "opacity-60",
+            )} />
           </button>
           {canViewerSeeInsertCodeButton && (
             <button
@@ -1077,21 +989,33 @@ export default function ToolbarPlugin({
               onClick={() =>
                 activeEditor.dispatchCommand(INSERT_CODE_BLOCK_COMMAND, undefined)
               }
-              className={classNames(toolbarClasses.item, classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isCode })}
+              className={classNames(
+                "mr-0.5 flex shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none p-2 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed",
+                toolbarState.isCode ? TOOLBAR_ITEM_ACTIVE_CLASSES : "bg-transparent",
+              )}
               title={`Insert code block (${SHORTCUTS.INSERT_CODE_BLOCK})`}
               type="button"
               aria-label="Insert code block">
-              <CodeIcon className={classNames(toolbarClasses.formatIcon, { [classes.activeIcon]: toolbarState.isCode })} />
+              <CodeIcon className={classNames(
+                "flex size-[18px] align-[-0.25em]",
+                toolbarState.isCode ? "opacity-100" : "opacity-60",
+              )} />
             </button>
           )}
           <button
             disabled={!isEditable}
             onClick={insertLink}
-            className={classNames(toolbarClasses.item, classes.toolbarItemSpaced, { [classes.toolbarItemActive]: toolbarState.isLink })}
+            className={classNames(
+              "mr-0.5 flex shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none p-2 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed",
+              toolbarState.isLink ? TOOLBAR_ITEM_ACTIVE_CLASSES : "bg-transparent",
+            )}
             aria-label="Insert link"
             title={`Insert link (${SHORTCUTS.INSERT_LINK})`}
             type="button">
-            <LinkIcon className={classNames(toolbarClasses.formatIcon, { [classes.activeIcon]: toolbarState.isLink })} />
+            <LinkIcon className={classNames(
+              "flex size-[18px] align-[-0.25em]",
+              toolbarState.isLink ? "opacity-100" : "opacity-60",
+            )} />
           </button>
           {/* <DropdownColorPicker
             disabled={!isEditable}
@@ -1113,10 +1037,10 @@ export default function ToolbarPlugin({
           /> */}
           <DropDown
             disabled={!isEditable}
-            buttonClassName={classNames(toolbarClasses.item, classes.toolbarItemSpaced)}
+            buttonClassName={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "mr-0.5")}
             buttonLabel=""
             buttonAriaLabel="Formatting options for additional text styles"
-            buttonIcon={<DropdownMoreIcon className={classes.blockTypeIcon} />}
+            buttonIcon={<DropdownMoreIcon className="mr-2 flex size-5 bg-contain" />}
           >
             <DropDownItem
               onClick={(e) =>
@@ -1127,7 +1051,7 @@ export default function ToolbarPlugin({
               title="Lowercase"
               aria-label="Format text to lowercase">
               <DropDownItemIconTextContainer>
-                <TypeLowercaseIcon className={classes.dropdownIcon} />
+                <TypeLowercaseIcon className="mr-3 flex size-5 bg-contain" />
                 <DropDownItemText>Lowercase</DropDownItemText>
               </DropDownItemIconTextContainer>
               <DropDownItemShortcut>{SHORTCUTS.LOWERCASE}</DropDownItemShortcut>
@@ -1141,7 +1065,7 @@ export default function ToolbarPlugin({
               title="Uppercase"
               aria-label="Format text to uppercase">
               <DropDownItemIconTextContainer>
-                <TypeUppercaseIcon className={classes.dropdownIcon} />
+                <TypeUppercaseIcon className="mr-3 flex size-5 bg-contain" />
                 <DropDownItemText>Uppercase</DropDownItemText>
               </DropDownItemIconTextContainer>
               <DropDownItemShortcut>{SHORTCUTS.UPPERCASE}</DropDownItemShortcut>
@@ -1155,7 +1079,7 @@ export default function ToolbarPlugin({
               title="Capitalize"
               aria-label="Format text to capitalize">
               <DropDownItemIconTextContainer>
-                <TypeCapitalizeIcon className={classes.dropdownIcon} />
+                <TypeCapitalizeIcon className="mr-3 flex size-5 bg-contain" />
                 <DropDownItemText>Capitalize</DropDownItemText>
               </DropDownItemIconTextContainer>
               <DropDownItemShortcut>{SHORTCUTS.CAPITALIZE}</DropDownItemShortcut>
@@ -1169,7 +1093,7 @@ export default function ToolbarPlugin({
               title="Strikethrough"
               aria-label="Format text with a strikethrough">
               <DropDownItemIconTextContainer>
-                <TypeStrikethroughIcon className={classes.dropdownIcon} />
+                <TypeStrikethroughIcon className="mr-3 flex size-5 bg-contain" />
                 <DropDownItemText>Strikethrough</DropDownItemText>
               </DropDownItemIconTextContainer>
               <DropDownItemShortcut>{SHORTCUTS.STRIKETHROUGH}</DropDownItemShortcut>
@@ -1183,7 +1107,7 @@ export default function ToolbarPlugin({
               title="Subscript"
               aria-label="Format text with a subscript">
               <DropDownItemIconTextContainer>
-                <TypeSubscriptIcon className={classes.dropdownIcon} />
+                <TypeSubscriptIcon className="mr-3 flex size-5 bg-contain" />
                 <DropDownItemText>Subscript</DropDownItemText>
               </DropDownItemIconTextContainer>
               <DropDownItemShortcut>{SHORTCUTS.SUBSCRIPT}</DropDownItemShortcut>
@@ -1197,7 +1121,7 @@ export default function ToolbarPlugin({
               title="Superscript"
               aria-label="Format text with a superscript">
               <DropDownItemIconTextContainer>
-                <TypeSuperscriptIcon className={classes.dropdownIcon} />
+                <TypeSuperscriptIcon className="mr-3 flex size-5 bg-contain" />
                 <DropDownItemText>Superscript</DropDownItemText>
               </DropDownItemIconTextContainer>
               <DropDownItemShortcut>{SHORTCUTS.SUPERSCRIPT}</DropDownItemShortcut>
@@ -1208,7 +1132,7 @@ export default function ToolbarPlugin({
               title="Clear text formatting"
               aria-label="Clear all text formatting">
               <DropDownItemIconTextContainer>
-                <TrashIcon className={classes.dropdownIcon} />
+                <TrashIcon className="mr-3 flex size-5 bg-contain" />
                 <DropDownItemText>Clear Formatting</DropDownItemText>
               </DropDownItemIconTextContainer>
               <DropDownItemShortcut>{SHORTCUTS.CLEAR_FORMATTING}</DropDownItemShortcut>
@@ -1219,22 +1143,22 @@ export default function ToolbarPlugin({
               <Divider />
               <DropDown
                 disabled={!isEditable}
-                buttonClassName={classNames(toolbarClasses.item, classes.toolbarItemSpaced)}
+                buttonClassName={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "mr-0.5")}
                 buttonLabel="Insert"
                 buttonAriaLabel="Insert specialized editor node"
-                buttonIcon={<PlusIcon className={classes.blockTypeIcon} />}>
+                buttonIcon={<PlusIcon className="mr-2 flex size-5 bg-contain" />}>
                 <DropDownItem
                   onClick={() =>
                     dispatchToolbarCommand(INSERT_HORIZONTAL_RULE_COMMAND)
                   }
                   >
-                  <HorizontalRuleIcon className={classes.dropdownIcon} />
+                  <HorizontalRuleIcon className="mr-3 flex size-5 bg-contain" />
                   <DropDownItemText>Horizontal Rule</DropDownItemText>
                 </DropDownItem>
                 <DropDownItem
                   onClick={() => dispatchToolbarCommand(INSERT_FOOTNOTE_COMMAND)}
                   >
-                <CkFootnoteIcon className={classes.dropdownIcon} />
+                <CkFootnoteIcon className="mr-3 flex size-5 bg-contain" />
                   <DropDownItemText>Footnote</DropDownItemText>
                   <DropDownItemShortcut>{SHORTCUTS.FOOTNOTE}</DropDownItemShortcut>
                 </DropDownItem>
@@ -1247,7 +1171,7 @@ export default function ToolbarPlugin({
                       })
                     }
                     >
-                    <CkFootnoteIcon className={classes.dropdownIcon} />
+                    <CkFootnoteIcon className="mr-3 flex size-5 bg-contain" />
                     <DropDownItemText>{`Insert footnote ${item.index}`}</DropDownItemText>
                   </DropDownItem>
                 ))}
@@ -1270,7 +1194,7 @@ export default function ToolbarPlugin({
                     });
                   }}
                   >
-                  <FileImageIcon className={classes.dropdownIcon} />
+                  <FileImageIcon className="mr-3 flex size-5 bg-contain" />
                   <DropDownItemText>Image</DropDownItemText>
                 </DropDownItem>
                 {/* <DropDownItem
@@ -1287,7 +1211,7 @@ export default function ToolbarPlugin({
                     activeEditor.dispatchCommand(OPEN_TABLE_SELECTOR_COMMAND, rect);
                   }}
                 >
-                  <TableIcon className={classes.dropdownIcon} />
+                  <TableIcon className="mr-3 flex size-5 bg-contain" />
                   <DropDownItemText>Table</DropDownItemText>
                 </DropDownItem>
                 {/* <DropDownItem
@@ -1322,7 +1246,7 @@ export default function ToolbarPlugin({
                     dispatchToolbarCommand(OPEN_MATH_EDITOR_COMMAND, { inline: true });
                   }}
                   >
-                  <CkMathIcon className={classes.dropdownIcon} />
+                  <CkMathIcon className="mr-3 flex size-5 bg-contain" />
                   <DropDownItemText>Equation</DropDownItemText>
                 </DropDownItem>
                 {/* <DropDownItem
@@ -1343,7 +1267,7 @@ export default function ToolbarPlugin({
                     dispatchToolbarCommand(INSERT_COLLAPSIBLE_SECTION_COMMAND)
                   }
                   >
-                  <CaretRightFillIcon className={classes.dropdownIcon} />
+                  <CaretRightFillIcon className="mr-3 flex size-5 bg-contain" />
                   <DropDownItemText>Collapsible container</DropDownItemText>
                 </DropDownItem>
                 <DropDownItem
@@ -1353,7 +1277,7 @@ export default function ToolbarPlugin({
                     dispatchToolbarCommand(INSERT_DATETIME_COMMAND, {dateTime});
                   }}
                   >
-                  <CalendarIcon className={classes.dropdownIcon} />
+                  <CalendarIcon className="mr-3 flex size-5 bg-contain" />
                   <DropDownItemText>Date</DropDownItemText>
                 </DropDownItem>
                 {EmbedConfigs.map((embedConfig) => (

@@ -1,6 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { Link } from "../../lib/reactRouterWrapper";
 import classNames from "classnames";
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeCommentOutlined';
@@ -25,240 +24,6 @@ import { ReplyConfig } from "./UltraFeedCommentItem";
 import { UltraFeedEventCreateMutation } from "./ultraFeedMutations";
 import UltraFeedScoreBreakdown from "./UltraFeedScoreBreakdown";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
-import { breakpoints } from "@/lib/breakpoints";
-import { getClassName } from '@/lib/jssStyles';
-import type { VoteArrowIconSolidStyles } from '@/components/votes/VoteArrowIconSolid';
-
-const styles = defineStyles("UltraFeedItemFooter", (theme: ThemeType) => ({
-  root: {
-    marginLeft: -6, // cause actual edge of CommentIcon to align with edge of text
-    position: "relative",
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    minHeight: 28, // Ensures consistent height whether reactions are present or not
-    opacity: `1 !important`,
-    fontSize: theme.typography.body2.fontSize,
-    lineHeight: 1,
-    // every child except last has margin right applied
-    "& > *:not(:last-child)": {
-      marginRight: 16,
-    },
-    "& > *:nth-last-child(2)": {
-      marginRight: 0,
-    },
-    "& a:hover, & a:active": {
-      textDecoration: "none",
-      color: `${theme.palette.greyAlpha(0.3)} !important`,
-    },
-    [breakpoints.down('sm')]: {
-      justifyContent: "space-between",
-      "& > *:not(:last-child)": {
-        marginRight: 'unset',
-      },
-    },
-  },
-  commentCount: {
-    position: 'relative',
-    bottom: 1,
-    color: `${theme.palette.ultraFeed.dim} !important`,
-    display: "inline-flex",
-    alignItems: "center",
-    verticalAlign: 'middle',
-    height: 24, // Match the height of vote buttons
-    "& svg": {
-      position: "relative",
-      height: 18,
-      top: 2,
-      [breakpoints.down('sm')]: {
-        top: 1,
-        height: 20,
-        width: 20,
-      },
-    },
-    [breakpoints.down('sm')]: {
-      top: 0,
-      opacity: 0.95,
-    }
-  },
-  showAllCommentsWrapper: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    "& svg": {
-      [breakpoints.down('sm')]: {
-        height: 20,
-        width: 20,
-      },
-    },
-  },
-  showAllComments: {
-    position: 'relative',
-    bottom: 0,
-    padding: 2,
-    color: `${theme.palette.ultraFeed.dim} !important`,
-    display: "inline-flex",
-    alignItems: "center",
-    borderRadius: 4,
-    cursor: "pointer",
-    transition: 'background-color 0.2s ease',
-    height: 24,
-    "& svg": {
-      position: "relative",
-      height: 15,
-      top: 0,
-      [breakpoints.down('sm')]: {
-        height: 18,
-        width: 18,
-      },
-    },
-    "&:hover": {
-      color: theme.palette.grey[1000],
-    },
-  },
-  showAllCommentsCount: {
-    marginLeft: 2,
-    [breakpoints.down('sm')]: {
-      fontSize: 17,
-      marginLeft: 6,
-    },
-  },
-  commentCountClickable: {
-    cursor: "pointer",
-    "&:hover": {
-      color: theme.palette.grey[1000],
-    },
-  },
-  commentCountDisabled: {
-    cursor: "not-allowed",
-    opacity: 0.4,
-    "&:hover": {
-      color: `${theme.palette.ultraFeed.dim} !important`,
-    },
-  },
-  commentCountActive: {
-    opacity: 1,
-    "& svg": {
-      opacity: 1,
-    },
-  },
-  commentCountInner: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    borderRadius: 4,
-    padding: "2px 4px",
-    transition: 'background-color 0.2s ease',
-    "&:hover": {
-      backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-    },
-  },
-  commentCountInnerActive: {
-    backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-  },
-  commentCountText: {
-    marginLeft: 4,
-    display: 'none',
-  },
-  condensedFooterReactions: {
-    marginLeft: 'auto',
-    [breakpoints.down('sm')]: {
-      marginLeft: 'unset',
-      
-    },
-  },
-  hidden: {
-    visibility: 'hidden',
-  },
-  bookmarksAndScore: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  bookmarkButtonContainer: {
-  },
-  scoreBreakdownContainer: {
-  },
-  bookmarkButton: {
-    position: "relative", 
-    top: 1,
-    opacity: 0.7,
-    display: "inline-flex",
-    alignItems: "center",
-    "& svg": {
-      color: `${theme.palette.ultraFeed.dim} !important`,
-      height: 20,
-      [breakpoints.down('sm')]: {
-        height: 22,
-      },
-    },
-  },
-  bookmarkButtonHighlighted: {
-    color: `${theme.palette.primary.main} !important`,
-    "& svg": {
-      color: `${theme.palette.primary.main} !important`,
-    },
-  },
-
-  overallVoteButtons: {
-    position: 'relative',
-    bottom: 1,
-    color: `${theme.palette.ultraFeed.dim} !important`,
-    display: 'inline-flex',
-    alignItems: 'center',
-    verticalAlign: 'middle',
-    height: 24,
-    [`& .${getClassName<VoteArrowIconSolidStyles>("VoteArrowIconSolid", "root")}`]: {
-    },
-    [breakpoints.down('sm')]: {
-      bottom: 0,
-    }
-  },
-  agreementButtons: {
-    position: 'relative',
-    bottom: 1,
-    color: `${theme.palette.ultraFeed.dim} !important`,
-    display: 'inline-flex',
-    alignItems: 'center',
-    verticalAlign: 'middle',
-    height: 24,
-    marginLeft: -8,
-    [breakpoints.down('sm')]: {
-      bottom: 0,
-    }
-  },
-  footerVoteScoreOverride: {
-    fontSize: `${theme.typography.body2.fontSize}px !important`, 
-    margin: '0 7px !important',
-    lineHeight: '24px !important',
-    verticalAlign: 'middle !important',
-    [breakpoints.down('sm')]: {
-      fontSize: '17px !important',
-      margin: '0 7px !important',
-      lineHeight: '24px !important',
-    }
-  },
-  hideSecondaryScoreOnMobile: {
-    [breakpoints.down('sm')]: {
-      display: 'none !important',
-    }
-  },
-  footerAgreementScoreOverride: {
-    fontSize: `${theme.typography.body2.fontSize}px !important`,
-    margin: '0 7px !important',
-    lineHeight: '24px !important',
-    verticalAlign: 'middle !important',
-    [breakpoints.down('sm')]: {
-      fontSize: '17px !important',
-      margin: '0 7px !important',
-      lineHeight: '24px !important',
-    }
-  },
-
-}));
-
-export type UltraFeedItemFooterStyles = typeof styles;
 
 interface BookmarkProps {
   documentId: string;
@@ -310,7 +75,6 @@ const UltraFeedItemFooterCore = ({
   isFirstCommentInThread,
 }: UltraFeedItemFooterCoreProps) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { captureEvent } = useTracking();
 
@@ -354,7 +118,6 @@ const UltraFeedItemFooterCore = ({
   };
 
 
-
   let commentIconTooltip: string;
   if (cannotReplyReason) {
     commentIconTooltip = cannotReplyReason;
@@ -370,22 +133,23 @@ const UltraFeedItemFooterCore = ({
     <div
       onClick={handleCommentsClick}
       className={classNames(
-        classes.commentCount,
-        { 
-          [classes.commentCountClickable]: !cannotReplyReason,
-          [classes.commentCountDisabled]: cannotReplyReason,
-          [classes.commentCountActive]: isReplying
-        }
+        "relative bottom-px inline-flex items-center align-middle text-ultra-feed-dim! max-md:top-0 [&_svg]:relative [&_svg]:top-0.5 [&_svg]:h-[18px] max-md:[&_svg]:top-px max-md:[&_svg]:size-5",
+        // Match the height of vote buttons
+        "h-6",
+        !cannotReplyReason && !isReplying && "max-md:opacity-95",
+        cannotReplyReason ? "cursor-not-allowed hover:text-ultra-feed-dim!" : "cursor-pointer",
+        cannotReplyReason && !isReplying && "opacity-40",
+        isReplying && "opacity-100 [&_svg]:opacity-100",
       )}
     >
       <LWTooltip title={commentIconTooltip} disabledOnMobile>
         <span className={classNames(
-          classes.commentCountInner,
-          { [classes.commentCountInnerActive]: isReplying }
+          "inline-flex items-center rounded-[4px] px-1 py-0.5 transition-[background-color] duration-200 hover:bg-panel-hover-highlight-grey",
+          isReplying && "bg-panel-hover-highlight-grey",
         )}>
           <CommentIcon />
           {(commentCount ?? 0 > 0) 
-            ? <span className={classes.commentCountText}>{commentCount}</span>
+            ? <span className="ml-1 hidden">{commentCount}</span>
             : null
           }
         </span>
@@ -398,11 +162,11 @@ const UltraFeedItemFooterCore = ({
     : "Show thread"
 
   const showAllCommentsButton = commentsUrl ? (
-    <div className={classes.showAllCommentsWrapper}>
+    <div className="inline-flex items-center max-md:[&_svg]:size-5">
       <LWTooltip title={showAllCommentsTooltip} disabledOnMobile>
-        <Link to={commentsUrl} className={classes.showAllComments}>
+        <Link to={commentsUrl} className="relative bottom-0 inline-flex h-6 cursor-pointer items-center rounded-[4px] p-0.5 text-ultra-feed-dim! transition-[background-color] duration-200 [&_svg]:relative [&_svg]:top-0 [&_svg]:h-[15px] max-md:[&_svg]:size-[18px]">
           <DebateIconOutline />
-          {(commentCount ?? 0) > 0 && <span className={classes.showAllCommentsCount}>{commentCount}</span>}
+          {(commentCount ?? 0) > 0 && <span className="ml-0.5 max-md:ml-1.5 max-md:text-[17px]">{commentCount}</span>}
         </Link>
       </LWTooltip>
     </div>
@@ -412,35 +176,44 @@ const UltraFeedItemFooterCore = ({
 
   return (
     <AnalyticsContext pageElementContext="ultraFeedFooter" documentId={document._id} collectionName={collectionName}>
-      <div className={classNames(classes.root, className)}>
+      <div className={classNames(
+        "relative flex flex-wrap items-center text-[15.08px] leading-none opacity-100! max-md:justify-between [&_a]:hover:text-grey-alpha/30! [&_a]:hover:no-underline [&_a]:active:text-grey-alpha/30! [&_a]:active:no-underline [&>*:nth-last-child(2)]:mr-0",
+        // cause actual edge of CommentIcon to align with edge of text
+        "-ml-1.5",
+        // Ensures consistent height whether reactions are present or not
+        "min-h-7",
+        // every child except last has margin right applied
+        "*:not-last:mr-4 max-md:*:not-last:mr-0",
+        className,
+      )}>
         {commentCountIcon}
         {showAllCommentsButton}
 
         {showVoteButtons && voteProps.document && (
           <>
-            <div className={classes.overallVoteButtons}>
+            <div className="relative bottom-px inline-flex h-6 items-center align-middle text-ultra-feed-dim! max-md:bottom-0">
               <OverallVoteAxis
                 document={voteProps.document}
                 voteProps={voteProps}
                 verticalArrows
                 largeArrows
-                voteScoreClassName={classes.footerVoteScoreOverride}
-                secondaryScoreClassName={classes.hideSecondaryScoreOnMobile}
+                voteScoreClassName="mx-[7px]! my-0! align-middle! text-[15.08px]! leading-6! max-md:text-[17px]!"
+                secondaryScoreClassName="max-md:hidden!"
                 hideAfScore={true}
               />
             </div>
-            {collectionName === "Comments" && <div className={classes.agreementButtons}>
+            {collectionName === "Comments" && <div className="relative bottom-px -ml-2 inline-flex h-6 items-center align-middle text-ultra-feed-dim! max-md:bottom-0">
               <AgreementVoteAxis
                 document={voteProps.document}
                 voteProps={voteProps}
-                agreementScoreClassName={classes.footerAgreementScoreOverride}
+                agreementScoreClassName="mx-[7px]! my-0! align-middle! text-[15.08px]! leading-6! max-md:text-[17px]!"
               />
             </div>}
           </>
         )}
 
         {voteProps.document && votingSystem === "namesAttachedReactions" && (
-          <div className={classNames(classes.condensedFooterReactions, {[classes.hidden]: hideReacts})}>
+          <div className={classNames("ml-auto max-md:ml-0", hideReacts && "invisible")}>
             <CondensedFooterReactions
               voteProps={voteProps}
               allowReactions={collectionName === "Comments"}
@@ -448,9 +221,9 @@ const UltraFeedItemFooterCore = ({
           </div>
         )}
 
-        <div className={classes.bookmarksAndScore}>
+        <div className="flex items-center gap-2 max-md:hidden">
           {shouldShowScoringBreakdown && (
-            <div className={classes.scoreBreakdownContainer}>
+            <div>
               {collectionName === "Comments" ? (
                 <UltraFeedScoreBreakdown 
                   metadata={rankingMetadata} 
@@ -467,8 +240,7 @@ const UltraFeedItemFooterCore = ({
             </div>
           )}
           { bookmarkProps && bookmarkableCollectionNames.has(collectionName) && (
-            <div 
-              className={classes.bookmarkButtonContainer}
+            <div
               onClick={() => {
                 captureEvent('ultraFeedBookmarkInFooterClicked', { documentId: bookmarkProps.documentId, collectionName: collectionName });
                 handleInteractionLog('bookmarkClicked');
@@ -478,7 +250,10 @@ const UltraFeedItemFooterCore = ({
                 documentId={bookmarkProps.documentId}
                 collectionName={collectionName}
                 initial={document.isBookmarked}
-                className={classNames(classes.bookmarkButton, { [classes.bookmarkButtonHighlighted]: bookmarkProps.highlighted })}
+                className={classNames(
+                  "UltraFeedItemFooter-bookmarkButton relative top-px inline-flex items-center opacity-70 [&_svg]:h-5 max-md:[&_svg]:h-[22px]",
+                  bookmarkProps.highlighted ? "text-primary-main! [&_svg]:text-primary-main!" : "[&_svg]:text-ultra-feed-dim!",
+                )}
               />
             </div>
           )}

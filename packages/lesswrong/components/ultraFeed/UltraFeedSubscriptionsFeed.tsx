@@ -4,7 +4,6 @@ import SingleColumnSection from '../common/SingleColumnSection';
 import SectionTitle from '../common/SectionTitle';
 import { MixedTypeFeed } from '../common/MixedTypeFeed';
 import { UltraFeedSubscriptionsQuery } from '../common/feeds/feedQueries';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { createUltraFeedRenderers } from './renderers/createUltraFeedRenderers';
 import { UltraFeedSettingsType } from './ultraFeedSettingsTypes';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
@@ -12,46 +11,6 @@ import SuggestedFeedSubscriptions from '../subscriptions/SuggestedFeedSubscripti
 import { getFeedScrollTargetTop } from './ultraFeedHelpers';
 
 const FEED_MIN_HEIGHT = 1500;
-
-const styles = defineStyles('UltraFeedSubscriptionsFeed', (theme: ThemeType) => ({
-  feedContainer: {
-  },
-  ultraFeedFollowingHeader: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  checkboxContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    color: theme.palette.grey[600],
-  },
-  checkboxInput: {
-    padding: 4,
-    color: theme.palette.grey[500],
-  },
-  checkboxLabel: {
-    cursor: 'pointer',
-    fontSize: '1.15rem',
-    textWrap: 'nowrap',
-  },
-  returnToTopBar: {
-    display: 'flex',
-    justifyContent: 'center',
-    padding: '16px 0',
-    marginTop: 16,
-  },
-  returnToTopLink: {
-    color: theme.palette.primary.main,
-    fontSize: 14,
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.8,
-    },
-  },
-
-}));
 
 interface UltraFeedSubscriptionsFeedProps {
   embedded?: boolean;
@@ -63,7 +22,6 @@ interface UltraFeedSubscriptionsFeedProps {
 }
 
 const UltraFeedSubscriptionsFeed = ({ embedded = false, refetchRef, settings, updateSettings, showHideReadToggle = true, isActive = true }: UltraFeedSubscriptionsFeedProps) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [isLoading, setIsLoading] = useState(true);
   const feedContainerRef = useRef<HTMLDivElement | null>(null);
@@ -113,19 +71,18 @@ const UltraFeedSubscriptionsFeed = ({ embedded = false, refetchRef, settings, up
   };
 
   const content = <div 
-    ref={feedContainerRef} 
-    className={classes.feedContainer}
+    ref={feedContainerRef}
     style={isTransitioning ? { minHeight: FEED_MIN_HEIGHT } : undefined}
   >
     {showHideReadToggle && (
-      <div className={classes.ultraFeedFollowingHeader}>
-        <div className={classes.checkboxContainer}>
+      <div className="mt-4 flex items-center justify-end">
+        <div className="flex items-center text-grey-600">
           <Checkbox
-            className={classes.checkboxInput}
+            className="p-1 text-grey-500"
             checked={hideRead}
             onChange={(e) => handleToggleHideRead(e.target.checked)}
           />
-          <span className={classes.checkboxLabel}> Hide Read </span>
+          <span className="cursor-pointer text-[1.15rem] text-nowrap"> Hide Read </span>
         </div>
       </div>
     )}
@@ -149,8 +106,8 @@ const UltraFeedSubscriptionsFeed = ({ embedded = false, refetchRef, settings, up
     />
     {!isLoading && <>
       <SuggestedFeedSubscriptions enableDismissButton={false} />
-      <div className={classes.returnToTopBar}>
-        <a className={classes.returnToTopLink} onClick={handleReturnToTop}>
+      <div className="mt-4 flex justify-center px-0 py-4">
+        <a className="cursor-pointer text-[14px] text-primary-main hover:opacity-80" onClick={handleReturnToTop}>
           Return to top of feed
         </a>
       </div>

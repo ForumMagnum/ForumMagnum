@@ -11,71 +11,6 @@ import PostsTitle from "../posts/PostsTitle";
 import UsersName from "../users/UsersName";
 import LWTooltip from "../common/LWTooltip";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("PostsPageRecommendationItem", (theme: ThemeType) => ({
-  root: {
-    position: "relative",
-    display: "flex",
-    gap: "10px",
-    alignItems: "baseline",
-    color: theme.palette.grey[600],
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 13,
-    fontWeight: 500,
-    padding: "10px 0",
-    cursor: "pointer",
-    "&:hover": {
-      background: theme.palette.grey[100],
-    },
-  },
-  karma: {
-    display: "flex",
-    "& *:first-child": {
-      width: 24,
-      textAlign: "right",
-    },
-  },
-  voteArrow: {
-    transform: "translateY(-2px)",
-    color: theme.palette.grey[400],
-  },
-  titleContainer: {
-    flexGrow: 1,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    display: "flex",
-    alignItems: "baseline",
-    [breakpoints.down("xs")]: {
-      whiteSpace: "unset",
-      flexDirection: "column",
-    },
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: 600,
-    color: theme.palette.grey[1000],
-    flexGrow: 1,
-  },
-  author: {
-    textAlign: "right",
-    whiteSpace: "nowrap",
-    [breakpoints.down("xs")]: {
-      marginTop: 4,
-    },
-  },
-  coauthors: {
-    marginLeft: 3,
-  },
-  interactionWrapper: {
-    "&:hover": {
-      opacity: 1,
-    },
-  },
-}));
 
 const PostsPageRecommendationItem = ({post, disableAnalytics, className}: {
   post: PostsListWithVotesAndSequence,
@@ -84,7 +19,6 @@ const PostsPageRecommendationItem = ({post, disableAnalytics, className}: {
   disableAnalytics?: boolean,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const postLink = postGetPageUrl(post, post.canonicalSequence?._id);
   const {onClick: onClickCell} = useClickableCell({href: postLink});
   const {ref, onClick} = useRecommendationAnalytics(
@@ -104,26 +38,29 @@ const PostsPageRecommendationItem = ({post, disableAnalytics, className}: {
     <div
       onClick={onClick}
       ref={ref}
-      className={classNames(classes.root, className)}
+      className={classNames(
+        "relative flex cursor-pointer items-baseline gap-2.5 px-0 py-2.5 font-sans text-[13px] font-medium text-grey-600 hover:bg-grey-100",
+        className,
+      )}
     >
-      <div className={classes.karma}>
+      <div className="flex **:first:w-6 **:first:text-right">
         <div>
           <KarmaDisplay document={post} />
         </div>
-        <div className={classes.voteArrow}>
+        <div className="-translate-y-0.5 text-grey-400">
           <SoftUpArrowIcon />
         </div>
       </div>
-      <div className={classes.titleContainer}>
+      <div className="flex grow items-baseline truncate max-sm:flex-col max-sm:[white-space:unset]">
         <PostsTitle
           post={post}
           Wrapper={TitleWrapper}
           isLink={false}
           curatedIconLeft
-          className={classes.title}
+          className="grow font-semibold text-grey-1000"
         />
-        <div className={classes.author}>
-          <InteractionWrapper className={classes.interactionWrapper}>
+        <div className="text-right whitespace-nowrap max-sm:mt-1">
+          <InteractionWrapper className="hover:opacity-100">
             <UsersName user={post.user} />
             {!!post.coauthors?.length &&
               <LWTooltip
@@ -137,7 +74,7 @@ const PostsPageRecommendationItem = ({post, disableAnalytics, className}: {
                   </div>
                 }
               >
-                <span className={classes.coauthors}>+{post.coauthors.length} more</span>
+                <span className="ml-[3px]">+{post.coauthors.length} more</span>
               </LWTooltip>
             }
           </InteractionWrapper>

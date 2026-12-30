@@ -5,9 +5,6 @@ import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import { useCurrentUser } from '../common/withUser';
 import { TooltipSpan } from '../common/FMTooltip';
 import MetaInfo from "../common/MetaInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const USER_SETTING_NAMES = {
   showDialogues: 'showDialoguesList',
@@ -16,39 +13,13 @@ const USER_SETTING_NAMES = {
   showRecommendedPartners: 'showRecommendedPartners'
 }
 
-const styles = defineStyles('DialoguesSectionFrontpageSettings', (theme: ThemeType) => ({
-  root: {
-    display: "block",
-    marginBottom: 8,
-    flexWrap: "wrap",
-    background: theme.palette.panelBackground.default,
-    [breakpoints.down('xs')]: {
-      display: "flex",
-      alignItems: "flex-start",
-      justifyContent: "space-evenly",
-      flexDirection: "column",
-      flexWrap: "nowrap",
-    },
-  },
-  hidden: {
-    display: "none",
-    overflow: "hidden",
-  },
-  setting: {
-    [breakpoints.down('xs')]: {
-      display: "flex",
-      flexDirection: "row",
-      alignItems: "center",
-    },
-  }
-}))
+const SETTING_CLASSES = "max-sm:flex max-sm:flex-row max-sm:items-center";
 
 const DialoguesSectionFrontpageSettings = ({hidden, currentShowDialogues, currentShowMyDialogues}: {
   hidden: boolean,
   currentShowDialogues: boolean,
   currentShowMyDialogues: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
 
@@ -61,9 +32,12 @@ const DialoguesSectionFrontpageSettings = ({hidden, currentShowDialogues, curren
   }
 
   return (
-      <div className={classNames(classes.root, {[classes.hidden]: hidden})}>
+      <div className={classNames(
+        "mb-2 flex-wrap bg-panel-default max-sm:flex-col max-sm:flex-nowrap max-sm:items-start max-sm:justify-evenly",
+        hidden ? "hidden overflow-hidden" : "block max-sm:flex",
+      )}>
           <TooltipSpan title="Dialogues with new content">
-            <div className={classes.setting}>
+            <div className={SETTING_CLASSES}>
               <Checkbox 
                 style={{padding: 7}}
                 checked={currentShowDialogues}
@@ -73,7 +47,7 @@ const DialoguesSectionFrontpageSettings = ({hidden, currentShowDialogues, curren
             </div>
           </TooltipSpan>
           <TooltipSpan title="Dialogues you're involved in">
-            <div className={classes.setting}>
+            <div className={SETTING_CLASSES}>
               <Checkbox
                 style={{padding: 7}}
                 checked={currentShowMyDialogues}

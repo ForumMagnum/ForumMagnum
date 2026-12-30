@@ -1,67 +1,10 @@
 import React, { ReactNode } from 'react';
-import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { Popup as BadlyTypedPopup } from 'react-map-gl';
 import { componentWithChildren } from '../../lib/utils/componentsWithChildren';
 import ContentStyles from '../common/ContentStyles';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 const Popup = componentWithChildren(BadlyTypedPopup);
-
-const styles = defineStyles("StyledMapPopup", (theme: ThemeType) => ({
-  root: {
-    width: 250,
-    userSelect: 'text',
-    cursor: 'auto'
-  },
-  groupMarkerName: {
-    fontSize: "15px",
-    marginTop: "3.5px",
-    marginBottom: "0px",
-    marginRight: 10
-  },
-  markerBody: {
-    marginTop: 10,
-    marginBottom: 10,
-    maxHeight: 150,
-    overflowY: 'auto',
-    wordBreak: 'break-word',
-    // Nicer scrollbar
-    '&::-webkit-scrollbar': {
-      width: '2px'
-    },
-    '&::-webkit-scrollbar-track': {
-      background: 'transparent'
-    },
-    '&::-webkit-scrollbar-thumb': {
-      background: theme.palette.grey[400],
-      borderRadius: '2px',
-      '&:hover': {
-        background: theme.palette.grey[600]
-      }
-    },
-    scrollbarWidth: 'thin', // Firefox
-    scrollbarColor: `${theme.palette.grey[400]} transparent` // Firefox
-    
-  },
-  contactInfo: {
-    marginBottom: "10px",
-    marginTop: "10px",
-    fontWeight: 400,
-    color: theme.palette.text.dim60,
-  },
-  markerPageLink: {
-    fontWeight: 400,
-    color: theme.palette.text.dim40,
-    flex: 'none'
-  },
-  linksWrapper: {
-    display: 'flex',
-    justifyContent: 'space-between'
-  },
-}));
-
-export type StyledMapPopupStyles = typeof styles;
 
 export const StyledMapPopupContent = ({
   children, link, title,
@@ -74,17 +17,16 @@ export const StyledMapPopupContent = ({
   cornerLinks?: ReactNode,
   hideBottomLinks?: boolean
 }) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classNames("type-body2", classes.root)}>
-      <Link to={link}><h5 className={classes.groupMarkerName}> {title} </h5></Link>
-      <ContentStyles contentType={"comment"} className={classes.root}>
-        <div className={classes.markerBody}>{children}</div>
+    <div className="w-[250px] cursor-auto type-body2 select-text">
+      <Link to={link}><h5 className="mt-[3.5px] mr-2.5 mb-0 text-[15px]"> {title} </h5></Link>
+      <ContentStyles contentType={"comment"} className="w-[250px] cursor-auto select-text">
+        <div className="my-2.5 max-h-[150px] scrollbar-thin [scrollbar-color:var(--lw-color-grey-400)_transparent] overflow-y-auto wrap-anywhere [&::-webkit-scrollbar]:w-0.5 [&::-webkit-scrollbar-thumb]:rounded-[2px] [&::-webkit-scrollbar-thumb]:bg-grey-400 hover:[&::-webkit-scrollbar-thumb]:bg-grey-600 [&::-webkit-scrollbar-track]:bg-transparent">{children}</div>
       </ContentStyles>
      
-      {metaInfo && <div className={classes.contactInfo}>{metaInfo}</div>}
-      {!hideBottomLinks && <div className={classes.linksWrapper}>
-        <Link className={classes.markerPageLink} to={link}> Full link </Link>
+      {metaInfo && <div className="my-2.5 font-normal text-dim60">{metaInfo}</div>}
+      {!hideBottomLinks && <div className="flex justify-between">
+        <Link className="StyledMapPopup-markerPageLink flex-none font-normal text-dim40" to={link}> Full link </Link>
         <div>{cornerLinks}</div>
       </div>}
     </div>

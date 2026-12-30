@@ -1,61 +1,11 @@
 import React, { useContext } from 'react';
 import classNames from 'classnames';
-import { darken, fade, lighten } from '@/lib/vendor/@material-ui/core/src/styles/colorManipulator';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { TableLvl2Context } from './TableBody';
-
-export const styles = defineStyles("TableCell", theme => ({
-  /* Styles applied to the root element. */
-  root: {
-    display: 'table-cell',
-    verticalAlign: 'inherit',
-    // Workaround for a rendering bug with spanned columns in Chrome 62.0.
-    // Removes the alpha (sets it to 1), and lightens or darkens the theme color.
-    borderBottom: `1px solid
-    ${
-      theme.dark
-        ? darken(fade(theme.palette.greyAlpha(0.12), 1), 0.8)
-        : lighten(fade(theme.palette.greyAlpha(0.12), 1), 0.88)
-    }`,
-    textAlign: 'left',
-    padding: '4px 56px 4px 24px',
-    '&:last-child': {
-      paddingRight: 24,
-    },
-  },
-  /* Styles applied to the root element if `variant="head"` or `context.table.head`. */
-  head: {
-    color: theme.palette.text.secondary,
-    fontSize: "0.75rem",
-    fontWeight: 500,
-  },
-  /* Styles applied to the root element if `variant="body"` or `context.table.body`. */
-  body: {
-    color: theme.palette.text.primary,
-    fontWeight: 400,
-    fontSize: 14.3,
-    lineHeight: "19.5px",
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingTop: 12,
-    paddingBottom: 12,
-    marginTop: 0,
-    marginBottom: 0,
-    wordBreak: "normal",
-  },
-  /* Styles applied to the root element if `variant="footer"` or `context.table.footer`. */
-  footer: {
-    borderBottom: 0,
-    color: theme.palette.text.secondary,
-    fontSize: "0.75rem",
-  },
-}));
 
 export function TableCell(props: {
   children?: React.ReactNode,
   className?: string
 }) {
-  const classes = useStyles(styles);
   const {
     children,
     className: classNameProp,
@@ -71,12 +21,11 @@ export function TableCell(props: {
   }
 
   const className = classNames(
-    classes.root,
-    {
-      [classes.head]: tablelvl2 && tablelvl2 === 'head',
-      [classes.body]: tablelvl2 && tablelvl2 === 'body',
-      [classes.footer]: tablelvl2 && tablelvl2 === 'footer',
-    },
+    "tw-table-cell border-[light-dark(rgba(224,224,224,1),rgba(50,50,50,1))] text-left [vertical-align:inherit] last:pr-6",
+    tablelvl2 && tablelvl2 === 'body' ? "my-0 px-4 py-3 text-[14.3px] leading-[19.5px] font-normal [word-break:normal] text-primary" : "py-1 pr-14 pl-6",
+    tablelvl2 !== 'footer' && "border-b",
+    tablelvl2 && tablelvl2 === 'head' && "text-[0.75rem] font-medium text-secondary",
+    tablelvl2 && tablelvl2 === 'footer' && "text-[0.75rem] text-secondary",
     classNameProp,
   );
 

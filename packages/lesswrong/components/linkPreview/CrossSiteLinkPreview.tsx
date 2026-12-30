@@ -12,7 +12,6 @@ import MoreVertIcon from "@/lib/vendor/@material-ui/icons/src/MoreVert";
 import PopperCard from "@/components/common/PopperCard";
 import LWClickAwayListener from "@/components/common/LWClickAwayListener";
 import DropdownItem from "@/components/dropdowns/DropdownItem";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { useCurrentUser } from "@/components/common/withUser";
 import { userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
 import ContentStyles from "@/components/common/ContentStyles";
@@ -23,104 +22,8 @@ import XPostPreview from "./XPostPreview";
 import { getXStatusId } from "@/lib/classifyLink";
 import { Link } from "@/lib/reactRouterWrapper";
 
-const styles = defineStyles("CrossSiteLinkPreview", (theme: ThemeType) => ({
-  noImageCard: {
-    width: 360,
-    maxWidth: "min(360px, 90vw)",
-    padding: 12,
-    position: "relative",
-    paddingBottom: 12,
-  },
-  noImageCardContent: {
-    overflow: "hidden",
-    maxHeight: 255,
-  },
-  bannerCard: {
-    width: 360,
-    maxWidth: "min(360, 90vw)",
-    padding: 0,
-    position: "relative",
-  },
-  bannerCardContent: {
-    padding: 12,
-    paddingTop: 6,
-    maxHeight: 300,
-  },
-  sideBySideCard: {
-    padding: 0,
-    position: "relative",
-    display: "flex",
-  },
-  sideBySideCardContent: {
-    padding: 0,
-    margin: 12,
-    overflow: "hidden",
-  },
-  titleRow: {
-    display: "flex",
-    alignItems: "start",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  title: {
-    fontWeight: 700,
-    margin: 0,
-    lineHeight: 1.3,
-  },
-  menuButton: {
-    cursor: "pointer",
-    color: theme.palette.grey[600],
-    marginTop: -2,
-  },
-  bannerImage: {
-    width: "100%",
-    maxHeight: 215,
-    objectFit: "cover",
-  },
-  contentRow: {
-    display: "flex",
-    gap: 12,
-    alignItems: "flex-start",
-    marginTop: 8,
-  },
-  textColumn: {
-    flex: 1,
-    minWidth: 0,
-  },
-  sideImage: {
-    objectFit: "cover",
-    flexShrink: 0,
-  },
-  bannerCardHtml: {
-    maxHeight: 160,
-    overflow: "hidden",
-  },
-  topRightFloatImage: {
-    width: 92,
-    float: "right",
-    marginLeft: 10,
-    marginBottom: 6,
-  },
-  html: {
-    "& p": {
-      marginTop: 4,
-      marginBottom: 4,
-    },
-  },
-  loadingOrError: {
-    color: theme.palette.text.dim45,
-  },
-  // The popper card content is wrapped in a `<Link>` (an `<a>` tag) so the
-  // whole card is clickable. The global `a:hover` rule applies
-  // `opacity: 0.5`, which makes the entire card translucent when hovered
-  // (except where `a:has(img):hover` happens to exempt it). Reset opacity
-  // here so the card stays fully opaque on hover.
-  cardLink: {
-    "&:hover, &:active": {
-      opacity: 1,
-    },
-  },
-}));
+const NO_IMAGE_CARD_CLASSES = "relative w-[360px] max-w-[min(360px,90vw)] p-3";
+const TITLE_ROW_CLASSES = "flex items-start justify-between gap-2";
 
 function getDisplayTitle(title: string | null | undefined, href: string): string {
   return title || href;
@@ -210,7 +113,6 @@ export const CrossSiteLinkPreview = ({
   className?: string;
   children: ReactNode;
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const canDebug = userIsAdminOrMod(currentUser);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -283,7 +185,7 @@ export const CrossSiteLinkPreview = ({
   const debugMenu = canDebug ? (
     <span ref={menuAnchorRef}>
       <MoreVertIcon
-        className={classes.menuButton}
+        className="-mt-0.5 cursor-pointer text-grey-600"
         onClick={(ev) => {
           setMenuOpen((open) => !open)
           ev.stopPropagation();
@@ -302,7 +204,15 @@ export const CrossSiteLinkPreview = ({
 
         <LWPopper open={hover} anchorEl={anchorEl} placement="bottom-start" preventOverflowOnBothAxes={isXPost}>
           {isXPost && <XPostPreview html={previewHtml} imageUrl={previewData.imageUrl} debugMenu={debugMenu} />}
-          {!isXPost && <Link to={href} id={id} rel={rel} className={classNames(className, classes.cardLink)}>
+          {!isXPost && <Link to={href} id={id} rel={rel} className={classNames(
+            // The popper card content is wrapped in a `<Link>` (an `<a>` tag) so the
+            // whole card is clickable. The global `a:hover` rule applies
+            // `opacity: 0.5`, which makes the entire card translucent when hovered
+            // (except where `a:has(img):hover` happens to exempt it). Reset opacity
+            // here so the card stays fully opaque on hover.
+            "hover:opacity-100 active:opacity-100",
+            className,
+          )}>
             {previewData && !hasImage && <NoImageStyleCardContent href={href} previewData={previewData} debugMenu={debugMenu} />}
             {previewData && hasImage && imageLayout === "banner" && !useTopRightFloatImageLayout && (
               <BannerStyleCardContent href={href} previewData={previewData} debugMenu={debugMenu} />
@@ -312,13 +222,13 @@ export const CrossSiteLinkPreview = ({
             )}
             {previewData && hasImage && imageLayout === "side" && <SideImageStyleCardContent href={href} previewData={previewData} debugMenu={debugMenu} />}
 
-            {loading && <Card className={classes.noImageCard}>
-              <div className={classNames("type-body2", classes.loadingOrError)}>
+            {loading && <Card className={NO_IMAGE_CARD_CLASSES}>
+              <div className="type-body2 text-dim45">
                 Loading preview...
               </div>
             </Card>}
-            {showInlineError && <Card className={classes.noImageCard}>
-              <div className={classNames("type-body2", classes.loadingOrError)}>
+            {showInlineError && <Card className={NO_IMAGE_CARD_CLASSES}>
+              <div className="type-body2 text-dim45">
                 {previewData.error}
               </div>
             </Card>}
@@ -353,10 +263,9 @@ function NoImageStyleCardContent({previewData, href, debugMenu}: {
   href: string
   debugMenu: ReactNode
 }) {
-  const classes = useStyles(styles);
-  return <Card className={classes.noImageCard}>
-    <div className={classes.titleRow}>
-      <h3 className={classNames("type-body1", classes.title)}>
+  return <Card className={NO_IMAGE_CARD_CLASSES}>
+    <div className={TITLE_ROW_CLASSES}>
+      <h3 className="m-0 type-body1 leading-[1.3] font-bold">
         {getDisplayTitle(previewData?.title, href)}
       </h3>
       {debugMenu}
@@ -364,7 +273,7 @@ function NoImageStyleCardContent({previewData, href, debugMenu}: {
 
     {(previewData.html) && <ContentStyles
       contentType="comment"
-      className={classes.html}
+      className="[&_p]:my-1"
     >
       <div dangerouslySetInnerHTML={{ __html: previewData.html }} />
     </ContentStyles>}
@@ -376,13 +285,12 @@ function BannerStyleCardContent({previewData, href, debugMenu}: {
   href: string
   debugMenu: ReactNode
 }) {
-  const classes = useStyles(styles);
-  return <Card className={classes.bannerCard}>
-    <img src={previewData.imageUrl!} alt="" className={classes.bannerImage} />
+  return <Card className="relative w-[360px] p-0">
+    <img src={previewData.imageUrl!} alt="" className="max-h-[215px] w-full object-cover" />
 
-    <div className={classes.bannerCardContent}>
-      <div className={classes.titleRow}>
-        <h3 className={classNames("type-body1", classes.title)}>
+    <div className="max-h-[300px] px-3 pt-1.5 pb-3">
+      <div className={TITLE_ROW_CLASSES}>
+        <h3 className="m-0 type-body1 leading-[1.3] font-bold">
           {getDisplayTitle(previewData?.title, href)}
         </h3>
         {debugMenu}
@@ -390,7 +298,7 @@ function BannerStyleCardContent({previewData, href, debugMenu}: {
 
       {(previewData.html) && <ContentStyles
         contentType="comment"
-        className={classes.bannerCardHtml}
+        className="max-h-40 overflow-hidden"
       >
         <div dangerouslySetInnerHTML={{ __html: previewData.html }} />
       </ContentStyles>}
@@ -407,28 +315,27 @@ function SideImageStyleCardContent({previewData, href, debugMenu}: {
     ? (previewData.imageWidth / previewData.imageHeight) : 1;
   const { cardStyle, imageStyle } = getSidePreviewSizing(imageAspectRatio);
 
-  const classes = useStyles(styles);
-  return <Card className={classes.sideBySideCard} style={cardStyle}>
-    <div className={classes.sideBySideCardContent}>
-      <div className={classes.titleRow}>
-        <h3 className={classNames("type-body1", classes.title)}>
+  return <Card className="relative flex p-0" style={cardStyle}>
+    <div className="m-3 overflow-hidden p-0">
+      <div className={TITLE_ROW_CLASSES}>
+        <h3 className="m-0 type-body1 leading-[1.3] font-bold">
           {getDisplayTitle(previewData?.title, href)}
         </h3>
         {debugMenu}
       </div>
 
-      <div className={classes.contentRow}>
+      <div className="mt-2 flex items-start gap-3">
         {previewData?.html && (
           <ContentStyles
             contentType="comment"
-            className={classNames(classes.html, classes.textColumn)}
+            className="min-w-0 flex-1 [&_p]:my-1"
           >
             <div dangerouslySetInnerHTML={{ __html: previewData.html }} />
           </ContentStyles>
         )}
       </div>
     </div>
-    <img src={previewData.imageUrl!} alt="" className={classes.sideImage} style={imageStyle} />
+    <img src={previewData.imageUrl!} alt="" className="shrink-0 object-cover" style={imageStyle} />
   </Card>
 }
 
@@ -437,13 +344,12 @@ function TopRightFloatImageStyleCardContent({previewData, href, debugMenu}: {
   href: string
   debugMenu: ReactNode
 }) {
-  const classes = useStyles(styles);
-  return <Card className={classes.noImageCard}>
-    <div className={classes.noImageCardContent}>
-      <img src={previewData.imageUrl!} alt="" className={classes.topRightFloatImage} />
+  return <Card className={NO_IMAGE_CARD_CLASSES}>
+    <div className="max-h-[255px] overflow-hidden">
+      <img src={previewData.imageUrl!} alt="" className="float-right mb-1.5 ml-2.5 w-[92px]" />
 
-      <div className={classes.titleRow}>
-        <h3 className={classNames("type-body1", classes.title)}>
+      <div className={TITLE_ROW_CLASSES}>
+        <h3 className="m-0 type-body1 leading-[1.3] font-bold">
           {getDisplayTitle(previewData?.title, href)}
         </h3>
         {debugMenu}
@@ -451,7 +357,7 @@ function TopRightFloatImageStyleCardContent({previewData, href, debugMenu}: {
 
       {(previewData.html) && <ContentStyles
         contentType="comment"
-        className={classes.html}
+        className="[&_p]:my-1"
       >
         <div dangerouslySetInnerHTML={{ __html: previewData.html }} />
       </ContentStyles>}

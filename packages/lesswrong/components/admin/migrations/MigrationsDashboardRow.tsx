@@ -1,32 +1,8 @@
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import React from 'react';
-
-export const migrationsRowStyles = defineStyles("MigrationsDashboardRow", () => ({
-  root: {
-    fontSize: 16,
-    lineHeight: 1.3,
-  },
-  row: {
-    display: "flex",
-    cursor: "pointer",
-  },
-  name: {
-    marginRight: 10,
-    flexGrow: 1,
-  },
-  middleColumn: {
-    marginRight: 10,
-    minWidth: 100,
-  },
-  lastRun: {
-    minWidth: 140,
-  },
-}));
 
 const MigrationsDashboardRow = ({migration: {name, dateWritten, runs, lastRun}}: {
   migration: any,
 }) => {
-  const classes = useStyles(migrationsRowStyles);
   const [expanded, setExpanded] = React.useState(false);
   
   let status;
@@ -45,12 +21,12 @@ const MigrationsDashboardRow = ({migration: {name, dateWritten, runs, lastRun}}:
     [expanded, setExpanded]
   );
   
-  return <div className={classes.root}>
-    <div className={classes.row} onClick={toggleExpanded}>
-      <span className={classes.name}>{name}</span>
-      <span className={classes.middleColumn}>{dateWritten}</span>
-      <span className={classes.middleColumn}>{status}</span>
-      <span className={classes.lastRun}>{lastRun}</span>
+  return <div className="text-[16px] leading-[1.3]">
+    <div className="flex cursor-pointer" onClick={toggleExpanded}>
+      <span className="mr-2.5 grow">{name}</span>
+      <span className="mr-2.5 min-w-[100px]">{dateWritten}</span>
+      <span className="mr-2.5 min-w-[100px]">{status}</span>
+      <span className="min-w-[140px]">{lastRun}</span>
     </div>
     {expanded && <ul>
       {runs.map((run: AnyBecauseTodo) => <li key={run.started}>

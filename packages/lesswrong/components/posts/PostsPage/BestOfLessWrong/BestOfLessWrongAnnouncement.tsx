@@ -1,7 +1,5 @@
 import React from 'react';
-import classNames from 'classnames';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { useStyles, defineStyles } from '@/components/hooks/useStyles';
 import groupBy from 'lodash/groupBy';
 import { REVIEW_YEAR } from '@/lib/reviewUtils';
 import { Link } from '@/lib/reactRouterWrapper';
@@ -9,7 +7,8 @@ import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import SingleColumnSection from "../../../common/SingleColumnSection";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { breakpoints } from "@/lib/breakpoints";
+
+// allowNonThemeColors
 
 const ReviewWinnerAnnouncementMultiQuery = gql(`
   query multiReviewWinnerBestOfLessWrongAnnouncementQuery($selector: ReviewWinnerSelector, $limit: Int, $enableTotal: Boolean) {
@@ -22,236 +21,7 @@ const ReviewWinnerAnnouncementMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("BestOfLessWrongAnnouncement", (theme: ThemeType) => ({ 
-  titleContainer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: {
-    color: theme.palette.grey[800],
-    textWrap: 'balance',
-    fontSize: 40,
-    marginTop: 12,
-    marginBottom: 16,
-    display: 'block',
-    [breakpoints.down('sm')]: {
-      fontSize: 40,
-    },
-    [breakpoints.down('xs')]: {
-      fontSize: 32,
-      marginTop: 8,
-      marginBottom: 10,
-    },
-  },
-  viewAllLink: {
-    fontSize: '1.1rem',
-    textTransform: 'uppercase',
-    color: "#616161",
-    position: 'relative',
-    top: 2,
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    },
-  },
-  categoriesContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    '&:hover $categoryTitle': {
-      [breakpoints.up('md')]: {
-        opacity: 0,
-      },
-    },
-    '&:hover $categoryImage': {
-      [breakpoints.up('md')]: {
-        filter: "brightness(0.5) saturate(.5)",
-      },
-    },
-    '&:hover $winnerItem': {
-      [breakpoints.up('md')]: {
-        opacity: 1,
-        borderBottom: `1px solid #eee`,
-      },
-    },
-    '&:hover $winnerItem:last-child': {
-      [breakpoints.up('md')]: {
-        borderBottom: 'none',
-      },
-    },
-    '&:hover $winnerTitle': {
-      [breakpoints.up('md')]: {
-        opacity: 1,
-      },
-    },
-    '&:hover $winnerCategoryRank': {
-      [breakpoints.up('md')]: {
-        opacity: 1,
-      },
-    },
-    [breakpoints.down('xs')]: {
-      marginBottom: -16
-    },
-  },
-  category: {
-    width: "calc(16.6% - 3px)",
-    overflow: "hidden",
-    marginBottom: 8,
-    position: "relative",
-    cursor: "pointer",
-    '&:hover': {
-      opacity: 1
-    },
-    [breakpoints.down('sm')]: {
-      width: "calc(33.3% - 3px)",
-    },
-  },
-  categoryImage: {
-    width: "100%",
-    height: 360,
-    objectFit: "cover",
-    objectPosition: "center",
-    borderRadius: 2,
-    filter: "brightness(0.85) saturate(1)",
-    transition: "opacity 0.2s ease-in-out",
-    [breakpoints.down('sm')]: {
-      height: 180,
-    },
-  },
-  categoryImageContainer: {
-    height: 360,
-    width: "100%",
-    overflow: "hidden",
-    position: "relative",
-    [breakpoints.down('sm')]: {
-      height: 180,
-    },
-  },
-  categoryImageHover: {
-    opacity: 0,
-  },
-  categoryTitle: {
-    fontSize: 18,
-    lineHeight: '1.2',
-    textAlign: 'center',
-    fontWeight: 600,
-    marginTop: 12,
-    position: "absolute",
-    top: "48%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    color: theme.palette.text.alwaysWhite,
-    whiteSpace: 'nowrap',
-    backdropFilter: 'blur(1px)',
-    textShadow: `0 0 4px rgba(0,0,0,0.8), 0 0 8px rgba(0,0,0,0.2)`,
-  },
-  winnersContainer: {
-    display: "flex",
-    flexDirection: "column",
-    width: "100%",
-    height: "100%",
-    position: "absolute",
-    top: 0,
-    left: 0,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  winnerItem: {
-    width: "100%",
-    height: 120,
-    overflow: "hidden",
-    borderBottom: theme.palette.border.faint,
-    position: "relative",
-    cursor: "pointer",
-    marginBottom: 1,
-    zIndex: 1,
-    '&:hover $winnerImage': {
-      opacity: 1,
-      filter: "brightness(1) saturate(1)",
-    },
-    '&:hover $winnerCategoryRank': {
-      color: "#e0e0e0",
-    },
-    '&:hover $winnerTitle': {
-      color: "#f5f5f5",
-    },
-    '&:hover $winnerImageBackground': {
-      opacity: .2,
-    },
-  },
-  winnerImage: {
-    width: "100%",
-    position: "absolute",
-    top: 0,
-    left: 0,
-    height: 360,
-    overflow: "hidden",
-    opacity: 0,
-    objectFit: "cover",
-    objectPosition: "center",
-    transform: "scale(2)",
-    borderRadius: 2,
-    filter: "brightness(0.75) saturate(.75)",
-    transition: "opacity 0.2s ease-in-out",
-    zIndex: 1,
-  },
-  winnerImageHover: {
-    opacity: 1
-  },
-  winnerTitle: {
-    transition: "opacity 0.2s ease-in-out",
-    fontSize: 13,
-    color: "#e0e0e0",
-    lineHeight: '1.2',
-    position: "absolute",
-    textShadow: `0px 0px 3px ${theme.palette.text.alwaysBlack}, 0 0 5px ${theme.palette.text.alwaysBlack}`,
-    top: 8,
-    left: 8,
-    right: 8,
-    opacity: 0,
-  },
-  winnerCategoryRank: {
-    transition: "opacity 0.1s ease-in-out",
-    fontSize: '.9rem',
-    color: "#9e9e9e",
-    lineHeight: '1.2',
-    position: "absolute",
-    bottom: 8,
-    left: 8,
-    opacity: 0,
-    textShadow: `0 0 4px rgba(0,0,0,0.8)`,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  winnerImageBackground: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100%",
-    backgroundColor: theme.palette.background.paper,
-    opacity: 0,
-    zIndex: 1,
-  },
-  mobileLink: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: "100%",
-    zIndex: 1,
-    [breakpoints.up('md')]: {
-      display: "none"
-    }
-  },
-}), { allowNonThemeColors: true });
-
 const BestOfLessWrongAnnouncement = () => {
-  const classes = useStyles(styles);
-
   const { data } = useQuery(ReviewWinnerAnnouncementMultiQuery, {
     variables: {
       selector: { bestOfLessWrongAnnouncement: {} },
@@ -294,35 +64,35 @@ const BestOfLessWrongAnnouncement = () => {
   return (
     <AnalyticsContext pageSectionContext="bestOfLessWrongAnnouncement">
       <SingleColumnSection>
-        <div className={classes.titleContainer}>
-          <Link to={`/posts/sHvByGZRCsFuxtTKr/voting-results-for-the-2023-review`} className={classNames("type-title", classes.title)}>
+        <div className="flex items-center justify-between">
+          <Link to={`/posts/sHvByGZRCsFuxtTKr/voting-results-for-the-2023-review`} className="mt-3 type-title mb-4 block text-[40px] text-balance text-grey-800 max-md:text-[40px] max-sm:mt-2 max-sm:mb-2.5 max-sm:text-[32px]">
             Best of LessWrong {REVIEW_YEAR}
           </Link>
-          <Link to={`/bestoflesswrong`} className={classNames("type-body1 type-comment", classes.viewAllLink)}> 
+          <Link to={`/bestoflesswrong`} className="relative top-0.5 type-body1 type-comment text-[1.1rem] text-[#616161] uppercase max-md:hidden">
             View All 
           </Link>
         </div>
-        <div className={classes.categoriesContainer}>
+        <div className="group/categories-container flex flex-row flex-wrap justify-between max-sm:-mb-4">
           {Object.keys(sections).map(category => {
             const section = sections[category as keyof typeof sections];
-            return <div className={classes.category} key={category}>
-              <div className={classes.categoryImageContainer}>
-                <Link to={`/bestoflesswrong?category=${category.toLowerCase()}#year-category-section`} className={classes.mobileLink}/>
-                <img src={section.img} className={classes.categoryImage}/>
-                <div className={classes.winnersContainer}> 
+            return <div className="relative mb-2 w-[calc(16.6%_-_3px)] cursor-pointer overflow-hidden hover:opacity-100 max-md:w-[calc(33.3%_-_3px)]" key={category}>
+              <div className="relative h-[360px] w-full overflow-hidden max-md:h-[180px]">
+                <Link to={`/bestoflesswrong?category=${category.toLowerCase()}#year-category-section`} className="absolute top-0 left-0 z-1 h-full w-full md:hidden"/>
+                <img src={section.img} className="h-[360px] w-full rounded-[2px] object-cover object-center filter-[brightness(0.85)_saturate(1)] transition-opacity duration-200 ease-in-out max-md:h-[180px] md:group-hover/categories-container:filter-[brightness(0.5)_saturate(.5)]"/>
+                <div className="absolute top-0 left-0 flex h-full w-full flex-col max-md:hidden">
                   {section.topThree?.map(({post, _id}, index) => {
                     if (!post) return null;
-                    return <Link key={_id} to={postGetPageUrl(post)} className={classes.winnerItem}>
-                      <div className={classes.winnerImageBackground} />
-                      <div className={classNames("type-body2", classes.winnerTitle)}>
+                    return <Link key={_id} to={postGetPageUrl(post)} className="group/winner-item relative z-1 mb-px h-[120px] w-full cursor-pointer overflow-hidden border-b border-grey-alpha/10 md:group-hover/categories-container:border-[#eee] md:group-hover/categories-container:opacity-100 md:group-hover/categories-container:last:border-b-0">
+                      <div className="absolute top-0 left-0 z-1 h-full w-full bg-paper opacity-0 group-hover/winner-item:opacity-20" />
+                      <div className="absolute inset-x-2 top-2 type-body2 text-[13px] leading-[1.2] text-[#e0e0e0] opacity-0 transition-opacity duration-200 ease-in-out text-shadow-[0px_0px_3px_var(--lw-color-always-black),0_0_5px_var(--lw-color-always-black)] group-hover/winner-item:text-[#f5f5f5] md:group-hover/categories-container:opacity-100">
                         {post?.title}
                       </div>
-                      <div className={classNames("type-body2", classes.winnerCategoryRank)}>#{index + 1} in {category}</div>
+                      <div className="absolute bottom-2 left-2 type-body2 text-[0.9rem] leading-[1.2] text-[#9e9e9e] opacity-0 transition-opacity duration-100 ease-in-out text-shadow-[0_0_4px_rgba(0,0,0,0.8)] group-hover/winner-item:text-[#e0e0e0] max-md:hidden md:group-hover/categories-container:opacity-100">#{index + 1} in {category}</div>
                     </Link>
                   })}
                 </div>
               </div>
-              <div className={classNames("type-body1 font-header", classes.categoryTitle)}>
+              <div className="absolute top-[48%] left-1/2 mt-3 -translate-1/2 text-center type-body1 font-header text-[18px] leading-[1.2] font-semibold whitespace-nowrap text-always-white backdrop-blur-[1px] text-shadow-[0_0_4px_rgba(0,0,0,0.8),0_0_8px_rgba(0,0,0,0.2)] md:group-hover/categories-container:opacity-0">
                 {category}
               </div>
             </div>

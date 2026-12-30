@@ -3,8 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@/lib/reactRouterWrapper';
-import { useStyles } from '@/components/hooks/useStyles';
-import { headerSubtitleStyles } from '@/components/common/HeaderSubtitle';
+import { HEADER_SUBTITLE_CLASSES } from '@/components/common/HeaderSubtitle';
 import { useSubtitlePortal } from './SubtitlePortalContext';
 
 export interface RouteSubtitle {
@@ -34,7 +33,6 @@ const getSubtitleNode = (
 };
 
 export const RouteSubtitlePortal = ({ subtitle }: RouteSubtitle) => {
-  const classes = useStyles(headerSubtitleStyles);
   const { containerRef, setHasSubtitleContent } = useSubtitlePortal();
   const hasSubtitle = !!subtitle;
   const [containerNode, setContainerNode] = useState<HTMLSpanElement | null>(null);
@@ -54,8 +52,8 @@ export const RouteSubtitlePortal = ({ subtitle }: RouteSubtitle) => {
   }, [containerRef]);
 
   const subtitleNode = useMemo(
-    () => getSubtitleNode(subtitle, classes.subtitle),
-    [subtitle, classes.subtitle]
+    () => getSubtitleNode(subtitle, HEADER_SUBTITLE_CLASSES),
+    [subtitle]
   );
 
   if (!hasSubtitle || !subtitleNode || !containerNode) {

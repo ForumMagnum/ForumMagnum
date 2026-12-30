@@ -1,190 +1,9 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { TagLens } from '@/lib/arbital/useTagLenses';
 import { MAIN_TAB_ID } from "@/lib/collections/tags/constants";
 import { getVotingSystemByName } from "@/lib/voting/getVotingSystem";
 import classNames from 'classnames';
 import { ReactionsAndLikesVote } from "../../votes/lwReactions/ReactionsAndLikesVote";
-import { breakpoints } from "@/lib/breakpoints";
-
-const styles = defineStyles("LensTab", (theme: ThemeType) => ({
-  lensTabBar: {
-    overflow: 'hidden',
-    minHeight: 48,
-  },
-  lensTabsContainer: {
-    display: 'flex',
-    flexWrap: 'wrap-reverse',
-    gap: '4px',
-    [breakpoints.up('md')]: {
-      alignItems: 'flex-end',
-    },
-    [breakpoints.down('sm')]: {
-      gap: '2px',
-      display: 'flex',
-      flexDirection: 'row',
-      flexWrap: 'wrap-reverse',
-    },
-  },
-  lensTabContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    [breakpoints.down('sm')]: {
-      // This prevents the content of the tab from overflowing the tab container on mobile in some edge cases
-      // It needs to be `fit-content` rather than `min-content` because `min-content` doesn't work on Mobile Safari, for some reason
-      minWidth: 'fit-content',
-      maxWidth: '40%',
-      // TODO: maybe have a conditional flex-grow for 2 vs. 3+ lens tabs
-      flexGrow: 1,
-      gap: '0px',
-    },
-  },
-  lensTabRoot: {
-    alignItems: 'center',
-    userSelect: 'none',
-    borderRadius: 0,
-    verticalAlign: 'middle',
-    justifyContent: 'center',
-    MozAppearance: 'none',
-    textDecoration: 'none',
-    backgroundColor: 'transparent',
-    WebkitAppearance: 'none',
-    WebkitTapHighlightColor: 'transparent',
-    border: 0,
-    margin: 0,
-    cursor: 'pointer',
-    display: 'inline-flex',
-    outline: 'none',
-    maxWidth: 264,
-    minHeight: 48,
-    fontWeight: 500,
-    flexShrink: 0,
-    whiteSpace: 'normal',
-  },
-  lensTab: {
-    minWidth: 'max-content',
-    borderWidth: 1,
-  },
-  lensTitleContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'start',
-  },
-  lensTabRootOverride: {
-    [breakpoints.down('sm')]: {
-      minHeight: 'unset',
-      height: '100%',
-      paddingTop: 2,
-      paddingBottom: 2,
-    },
-    borderTopLeftRadius: 3 * 2,
-    borderTopRightRadius: 3 * 2,
-  },
-  tabWrapper: {
-    width: '100%',
-    display: 'inline-flex',
-    alignItems: 'center',
-    flexDirection: 'column',
-    justifyContent: 'center',
-  },
-  tabLabelContainer: {
-    paddingLeft: 12,
-    paddingRight: 12,
-    paddingTop: 3,
-    paddingBottom: 0,
-    marginBottom: -1,
-    [breakpoints.down('sm')]: {
-      paddingLeft: 6,
-      paddingRight: 6,
-      paddingTop: 0,
-      marginTop: -2,
-      width: '100%',
-    },
-  },
-  selectedLens: {
-    position: 'relative',
-    borderTopLeftRadius: 3 * 2,
-    borderTopRightRadius: 3 * 2,
-    overflow: 'hidden',
-    [breakpoints.up('md')]: {
-      // This entire block is to get us a rounded border with a gradient fade to the bottom, while keeping the lens the same height as the non-selected ones
-      borderStyle: 'solid',
-      borderColor: 'transparent',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: 0,
-        right: 0,
-        pointerEvents: 'none',
-        border: `1px solid ${theme.palette.grey[400]}`,
-        borderTopLeftRadius: 3 * 2,
-        borderTopRightRadius: 3 * 2,
-        borderBottom: 'none',
-        maskImage: `linear-gradient(to bottom,
-          ${theme.palette.greyAlpha(1)} 0%,
-          ${theme.palette.greyAlpha(0)} 100%
-        )`,
-        WebkitMaskImage: `linear-gradient(to bottom, 
-          ${theme.palette.greyAlpha(1)} 0%,
-          ${theme.palette.greyAlpha(0)} 100%
-        )`,
-      },
-    },
-  },
-  nonSelectedLens: {
-    background: theme.palette.greyAlpha(theme.dark ? .15 : .1),
-    opacity: 0.7,
-    // Needed to avoid annoying shifting of other tabs when one is selected
-    [breakpoints.up('md')]: {
-      borderStyle: 'solid',
-      borderColor: theme.palette.background.transparent,
-    }
-  },
-  lensLabel: {
-    display: 'flex',
-    flexDirection: 'row',
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    [breakpoints.down('sm')]: {
-      height: 'min-content',
-    },
-  },
-  lensLabelWithoutSubtitle: {
-    [breakpoints.up('md')]: {
-      paddingBottom: 3,
-    },
-  },
-  lensTitle: {
-    textTransform: 'none',
-    textAlign: 'left',
-    lineHeight: '1.2em',
-    marginBottom: 0,
-  },
-  lensSubtitle: {
-    textTransform: 'none',
-    textAlign: 'left',
-    fontSize: '1em',
-    fontWeight: 400,
-    lineHeight: '1.2em',
-    [breakpoints.down('sm')]: {
-      width: 'fit-content',
-      display: 'block',
-      textAlign: 'left',
-      marginBottom: 1,
-    },
-  },
-  likeButton: {
-    marginTop: 4,
-    marginLeft: 8,
-  },
-  deletedLens: {
-    textDecoration: 'line-through',
-  },
-}));
 
 export const LensTabBar = ({lenses, selectedLens, switchLens, getSelectedLensUrlPath}: {
   lenses: TagLens[],
@@ -192,7 +11,6 @@ export const LensTabBar = ({lenses, selectedLens, switchLens, getSelectedLensUrl
   switchLens: (lensId: string) => void,
   getSelectedLensUrlPath: (lensId: string) => string,
 }) => {
-  const classes = useStyles(styles);
   if (!(lenses.length > 1)) return null;
 
   // Sort lenses: main tab first, then by baseScore descending
@@ -205,8 +23,8 @@ export const LensTabBar = ({lenses, selectedLens, switchLens, getSelectedLensUrl
   // There are some extra nested divs here, because this was rewritten from using the MUI Tabs/Tab components,
   // and keeping the same structure was an easy way to reproduce the same behavior. In theory it could be collapsed
   return (
-    <div className={classes.lensTabBar}>
-      <div className={classes.lensTabsContainer}>
+    <div className="min-h-12 overflow-hidden">
+      <div className="flex flex-wrap-reverse gap-1 max-md:flex-row max-md:gap-0.5 md:items-end">
         {sortedLenses.map(lens => <LensTab
           key={lens._id}
           lens={lens}
@@ -226,16 +44,23 @@ const LensTab = ({ lens, isSelected, getSelectedLensUrlPath, switchLens }: {
   getSelectedLensUrlPath: (lensId: string) => string,
   switchLens: (lensId: string) => void,
 }) => {
-  const classes = useStyles(styles);
-  
   if (!lens) return null;
 
-  const label = <div key={lens._id} className={classNames(classes.lensLabel, !lens.tabSubtitle && classes.lensLabelWithoutSubtitle)}>
-    <div className={classes.lensTitleContainer}>
-      <span className={classNames("type-subtitle", classes.lensTitle, lens.deleted && classes.deletedLens)}>{lens.tabTitle}</span>
-      {lens.tabSubtitle && <span className={classNames("type-subtitle", classes.lensSubtitle, lens.deleted && classes.deletedLens)}>{lens.tabSubtitle}</span>}
+  const label = <div key={lens._id} className={classNames(
+    "flex min-h-12 flex-row items-center justify-center max-md:h-min",
+    !lens.tabSubtitle && "md:pb-[3px]",
+  )}>
+    <div className="flex flex-col items-start">
+      <span className={classNames(
+        "type-subtitle mb-0 text-left leading-[1.2em] normal-case",
+        lens.deleted && "line-through",
+      )}>{lens.tabTitle}</span>
+      {lens.tabSubtitle && <span className={classNames(
+        "type-subtitle text-left text-[1em] leading-[1.2em] font-normal normal-case max-md:mb-px max-md:block max-md:w-fit",
+        lens.deleted && "line-through",
+      )}>{lens.tabSubtitle}</span>}
     </div>
-    <TagOrLensLikeButton lens={lens} isSelected={isSelected} className={classes.likeButton}/>
+    <TagOrLensLikeButton lens={lens} isSelected={isSelected} className="mt-1 ml-2"/>
   </div>;
   
   // In the case where the user is cmd-clicking to open a link in a new tab (or doing something other than just clicking), we want to prevent the tab from being selected
@@ -258,10 +83,22 @@ const LensTab = ({ lens, isSelected, getSelectedLensUrlPath, switchLens }: {
   // and keeping the same structure was an easy way to reproduce the same behavior. In theory it could be collapsed
   return (
     <a href={getSelectedLensUrlPath(lens._id)} onClick={handleClick}>
-      <div className={classes.lensTabContainer}>
-        <span className={classNames(classes.lensTabRoot, classes.lensTabRootOverride, classes.lensTab, isSelected && classes.selectedLens, !isSelected && classes.nonSelectedLens)}>
-          <span className={classes.tabWrapper}>
-            <span className={classes.tabLabelContainer}>
+      <div className={classNames(
+        "flex flex-col gap-1 max-md:gap-0",
+        // This prevents the content of the tab from overflowing the tab container on mobile in some edge cases
+        // It needs to be `fit-content` rather than `min-content` because `min-content` doesn't work on Mobile Safari, for some reason
+        "max-md:max-w-[40%] max-md:min-w-fit",
+        // TODO: maybe have a conditional flex-grow for 2 vs. 3+ lens tabs
+        "max-md:grow",
+      )}>
+        <span className={classNames(
+          "m-0 inline-flex min-h-12 max-w-[264px] min-w-max shrink-0 cursor-pointer appearance-none items-center justify-center rounded-none rounded-t-[6px] align-middle font-medium whitespace-normal no-underline outline-none select-none [-webkit-tap-highlight-color:transparent] max-md:h-full max-md:min-h-auto max-md:py-0.5 md:border md:border-transparent",
+          isSelected ? "relative overflow-hidden bg-transparent" : "bg-grey-alpha/10 opacity-70 dark:bg-grey-alpha/15",
+          // This entire block is to get us a rounded border with a gradient fade to the bottom, while keeping the lens the same height as the non-selected ones
+          isSelected && "md:before:pointer-events-none md:before:absolute md:before:inset-0 md:before:rounded-t-[6px] md:before:border-t md:before:border-r md:before:border-b-0 md:before:border-l md:before:border-grey-400 md:before:mask-[linear-gradient(to_bottom,var(--lw-color-grey-alpha)_0%,transparent_100%)]",
+        )}>
+          <span className="inline-flex w-full flex-col items-center justify-center">
+            <span className="-mb-px px-3 pt-[3px] pb-0 max-md:-mt-0.5 max-md:w-full max-md:px-1.5 max-md:pt-0">
               {label}
             </span>
           </span>
@@ -293,6 +130,5 @@ export const TagOrLensLikeButton = ({lens, isSelected, stylingVariant, className
     className={className}
   />
 }
-
 
 

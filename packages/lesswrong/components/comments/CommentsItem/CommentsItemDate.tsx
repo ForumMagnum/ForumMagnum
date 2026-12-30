@@ -2,45 +2,12 @@ import React from 'react';
 import { CommentLinkWrapper, UseCommentLinkProps } from './useCommentLink';
 import classNames from 'classnames';
 import DeferRender from '@/components/common/DeferRender';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import FormatDate, { ExpandedDate } from '@/components/common/FormatDate';
 import LWTooltip from "../../common/LWTooltip";
 
 // The amount of time during which you can edit a comment, without it causing
 // the comment to be marked as edited.
 const EDIT_GRACE_PERIOD = 60*60*1000; //1hr
-
-const styles = defineStyles("CommentsItemDate", (theme: ThemeType) => ({
-  root: {
-    marginLeft: 2,
-    marginRight: 16,
-
-    // Create a stacking context and set z-index to be higher than the vote
-    // buttons, which are to the right of this and have a click-target that
-    // partially overlaps.
-    position: "relative",
-
-    // Prevent permalink-icon and date from wrapping onto separate lines, in
-    // narrow/flexbox contexts
-    whiteSpace: "nowrap",
-
-    // Pin the font size so the date renders consistently regardless of which
-    // context wraps the comment (post page, /allPosts quick takes, frontpage
-    // quick takes, comment permalink, etc., were inheriting different sizes
-    // from their containers — 13px in some places, 15.08px in others).
-    fontSize: 15.08,
-
-    zIndex: 3,
-    color: theme.palette.text.dim,
-  },
-  answerDate: {
-    color: "inherit",
-  },
-  editedMarker: {
-    paddingLeft: 2,
-    fontSize: 12,
-  },
-}));
 
 type CommentsItemDateProps = UseCommentLinkProps & {
   comment: CommentsListBase,
@@ -49,8 +16,6 @@ type CommentsItemDateProps = UseCommentLinkProps & {
 };
 
 const CommentsItemDate = ({comment, preventDateFormatting, className, ...rest}: CommentsItemDateProps) => {
-  const classes = useStyles(styles);
-  
   let dateFormat: string | undefined;
   if (preventDateFormatting) {
     dateFormat = undefined;
@@ -70,13 +35,25 @@ const CommentsItemDate = ({comment, preventDateFormatting, className, ...rest}: 
       format={dateFormat}
       tooltip={false}
     />
-    {markCommentAsEdited(comment) && <span className={classes.editedMarker}>{"*"}</span>}
+    {markCommentAsEdited(comment) && <span className="pl-0.5 text-[12px]">{"*"}</span>}
   </LWTooltip>);
   
   return (
     <span className={classNames(
-      classes.root,
-      comment.answer && classes.answerDate,
+      "z-3 mr-4 ml-0.5",
+      // Pin the font size so the date renders consistently regardless of which
+      // context wraps the comment (post page, /allPosts quick takes, frontpage
+      // quick takes, comment permalink, etc., were inheriting different sizes
+      // from their containers — 13px in some places, 15.08px in others).
+      "text-[15.08px]",
+      // Create a stacking context and set z-index to be higher than the vote
+      // buttons, which are to the right of this and have a click-target that
+      // partially overlaps.
+      "relative",
+      // Prevent permalink-icon and date from wrapping onto separate lines, in
+      // narrow/flexbox contexts
+      "whitespace-nowrap",
+      comment.answer ? "text-inherit" : "text-dim",
       className,
     )}>
       <DeferRender ssr={false} fallback={linkContents}>
@@ -108,6 +85,5 @@ const CommentDateTooltip = ({comment}: {
 }
 
 export default CommentsItemDate;
-
 
 

@@ -1,197 +1,8 @@
 import classNames from 'classnames';
 import React, { useEffect, useRef } from 'react';
-import { MAX_COLUMN_WIDTH } from '../PostsPage/constants';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-export const MAX_CONTENT_WIDTH = 720;
-const TOC_OFFSET_TOP = 92
-const TOC_OFFSET_BOTTOM = 64
 
 export const HOVER_CLASSNAME = 'ToCRowHover'
 export const DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT = 50;
-
-const STICKY_BLOCK_SCROLLER_CLASS_NAME = 'MultiToCLayoutStickyBlockScroller';
-
-const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
-  root: {
-    [`&:has($gap1:hover) .${HOVER_CLASSNAME}, &:has($toc:hover) .${HOVER_CLASSNAME}, &:has($tocFooter:hover) .${HOVER_CLASSNAME}`]: {
-      opacity: 1
-    },
-  },
-  tableOfContents: {
-    position: "relative",
-    display: "grid",
-    [breakpoints.down('sm')]: {
-      paddingTop: 12,
-    },
-    
-    gridTemplateColumns: `
-      0px
-      minmax(200px, 270px)
-      minmax(35px, 0.5fr)
-      minmax(min-content, ${MAX_COLUMN_WIDTH}px)
-      minmax(10px,30px)
-      50px
-      minmax(0px, 0.5fr)
-    `,
-    [breakpoints.up('lg')]: {
-      gridTemplateColumns: `
-        0px
-        minmax(200px, 270px)
-        minmax(35px, 0.5fr)
-        minmax(min-content, ${MAX_COLUMN_WIDTH}px)
-        minmax(10px,30px)
-        min-content
-        minmax(0px, 0.5fr)
-      `,
-    },
-    [breakpoints.down('sm')]: {
-      gridTemplateColumns: `
-        0px
-        0px
-        1fr
-        minmax(0,${MAX_COLUMN_WIDTH}px)
-        minmax(5px,1fr)
-        min-content
-        0px
-      `
-    },
-    // When printing, drop the grid in favor of a single column (hiding the
-    // ToC and right-hand columns). Firefox handles grid items that are split
-    // across pages badly: it adds many trailing blank pages, and positioned
-    // descendants (eg vote buttons and reaction icons on comments) after the
-    // first page break are misplaced or invisible.
-    "@media print": {
-      display: "block",
-    },
-  },
-  onEmbeddedPostPage: {
-    gridTemplateColumns: `
-      0px
-      0px
-      1fr
-      minmax(0,${MAX_COLUMN_WIDTH}px)
-      minmax(5px,1fr)
-      0px
-      0px
-      `,
-  },
-  gap1: {
-    gridArea: "gap1",
-    "@media print": {
-      display: "none",
-    },
-  },
-  toc: {
-    position: 'unset',
-    width: 'unset',
-    marginTop: -50,
-    [breakpoints.down('sm')]:{
-      display: "none",
-      marginTop: 0,
-      marginBottom: 0,
-    },
-    "@media print": {
-      display: "none",
-    },
-  },
-  splashPageHeaderToc: {
-    marginTop: 'calc(-100vh - 64px)'
-  },
-  normalHeaderToc: {
-    
-  },
-  commentToCMargin: {
-    marginTop: 'unset',
-  },
-  // This is needed for an annoying IntersectionObserver hack to prevent the title from being hidden when scrolling up
-  commentToCIntersection: {
-    // And unfortunately we need !important because otherwise this style gets overriden by the `top: 0` in `stickyBlockScroller`
-    top: '-1px !important'
-  },
-  '@global': {
-    // Hard-coding this class name as a workaround for one of the JSS plugins being incapable of parsing a self-reference ($titleContainer) while inside @global
-    [`body:has(.headroom--pinned) .${STICKY_BLOCK_SCROLLER_CLASS_NAME}, body:has(.headroom--unfixed) .${STICKY_BLOCK_SCROLLER_CLASS_NAME}`]: {
-      top: "var(--header-height)",
-      height: `calc(100vh - var(--header-height) - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px))`
-    }
-  },
-  stickyBlockScroller: {
-    position: "sticky",
-    fontSize: 12,
-    top: 0,
-    transition: 'top 0.2s ease-in-out, height 0.2s ease-in-out',
-    lineHeight: 1.0,
-    marginLeft: 1,
-    paddingLeft: 16,
-    textAlign: "left",
-    maxHeight: `calc(100vh - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px))`,
-    height: `calc(100vh - var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px))`,
-    overflowY: "auto",
-    
-    scrollbarWidth: "none", //Firefox-specific
-    "&::-webkit-scrollbar": { //Everything-else
-      width: 0,
-    },
-
-    [breakpoints.down('sm')]:{
-      display:'none'
-    },
-  },
-  stickyBlock: {
-    // Cancels the direction:rtl in stickyBlockScroller
-    direction: "ltr",
-    height: "100%",
-  },
-  content: {},
-  rhs: {
-    "@media print": {
-      display: "none",
-    },
-  },
-  hideTocButton: {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    fontSize: 14,
-    fontWeight: 500,
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.grey[600],
-    margin: 18,
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    userSelect: "none",
-    cursor: "pointer",
-    [breakpoints.down("sm")]: {
-      display: "none",
-    },
-  },
-  hideTocButtonHidden: {
-    display: "none",
-  },
-  tocFooter: {
-    position: 'fixed',
-    paddingLeft: 12,
-    paddingTop: 12,
-    paddingBottom: 20,
-    height: `var(--fixed-toc-footer-height, ${DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT}px)`,
-    bottom: 0,
-    left: 0,
-    width: 240,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    zIndex: 1000,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-    "@media print": {
-      display: "none",
-    },
-  }
-}));
-
-export type MultiToCLayoutStyles = typeof styles;
 
 export type ToCLayoutSegment = {
   toc?: React.ReactNode,
@@ -208,7 +19,6 @@ const MultiToCLayout = ({segments, tocRowMap = [], showSplashPageHeader = false,
   sharedToCFooter?: React.ReactNode,
   embedded?: boolean
 }) => {
-  const classes = useStyles(styles);
   const tocVisible = true;
   const gridTemplateAreas = segments
     .map((_segment,i) => `"... toc${tocRowMap[i] ?? i} gap1 content${i} gap2 rhs${i} ..."`)
@@ -230,40 +40,53 @@ const MultiToCLayout = ({segments, tocRowMap = [], showSplashPageHeader = false,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div className={classes.root} ref={rootRef}>
-    <div className={classNames(classes.tableOfContents, embedded && classes.onEmbeddedPostPage)} style={{ gridTemplateAreas, gridTemplateRows }}>
+  return <div className="has-[.MultiToCLayout-gap1:hover]:[&_.ToCRowHover]:opacity-100 has-[.MultiToCLayout-toc:hover]:[&_.ToCRowHover]:opacity-100 has-[.MultiToCLayout-tocFooter:hover]:[&_.ToCRowHover]:opacity-100" ref={rootRef}>
+    <div className={classNames(
+      "relative grid",
+      // When printing, drop the grid in favor of a single column (hiding the
+      // ToC and right-hand columns). Firefox handles grid items that are split
+      // across pages badly: it adds many trailing blank pages, and positioned
+      // descendants (eg vote buttons and reaction icons on comments) after the
+      // first page break are misplaced or invisible.
+      "print:block",
+      embedded ? "grid-cols-[0px_0px_1fr_minmax(0,720px)_minmax(5px,1fr)_0px_0px]" : "grid-cols-[0px_minmax(200px,270px)_minmax(35px,0.5fr)_minmax(min-content,720px)_minmax(10px,30px)_50px_minmax(0px,0.5fr)] max-md:grid-cols-[0px_0px_1fr_minmax(0,720px)_minmax(5px,1fr)_min-content_0px] lg:grid-cols-[0px_minmax(200px,270px)_minmax(35px,0.5fr)_minmax(min-content,720px)_minmax(10px,30px)_min-content_minmax(0px,0.5fr)]",
+    )} style={{ gridTemplateAreas, gridTemplateRows }}>
       {segments.map((segment,i) => <React.Fragment key={i}>
         {segment.toc && tocVisible && <>
           <div
             style={{ "gridArea": `toc${i}` }}
             className={classNames(
-              classes.toc,
-              segment.isCommentToC && classes.commentToCMargin,
-              showSplashPageHeader && classes.splashPageHeaderToc,
-              !showSplashPageHeader && classes.normalHeaderToc,
+              "MultiToCLayout-toc tw-static w-auto max-md:hidden print:hidden",
+              !segment.isCommentToC && (showSplashPageHeader ? "mt-[calc(-100vh_-_64px)]" : "-mt-[50px]"),
             )}
           >
             {!embedded && <div className={classNames(
-              classes.stickyBlockScroller,
-              STICKY_BLOCK_SCROLLER_CLASS_NAME,
-              segment.isCommentToC && classes.commentToCIntersection
+              "sticky top-0 ml-px h-[calc(100vh_-_var(--fixed-toc-footer-height,50px))] max-h-[calc(100vh_-_var(--fixed-toc-footer-height,50px))] scrollbar-none overflow-y-auto pl-4 text-left text-[12px] leading-none transition-[top,height] duration-200 ease-in-out max-md:hidden [&::-webkit-scrollbar]:w-0",
+              // Starts below the header while that's showing
+              "[body:has(.headroom--pinned,.headroom--unfixed)_&]:top-(--header-height) [body:has(.headroom--pinned,.headroom--unfixed)_&]:h-[calc(100vh_-_var(--header-height)_-_var(--fixed-toc-footer-height,50px))]",
+              // This is needed for an annoying IntersectionObserver hack to prevent the title from being hidden when scrolling up
+              // And unfortunately we need !important because otherwise this style gets overriden by the ones above
+              segment.isCommentToC && "-top-px!",
             )}>
-              <div className={classes.stickyBlock}>
+              <div
+                // In case the direction is rtl
+                className="h-full [direction:ltr]"
+              >
                 {segment.toc}
               </div>
             </div>}
           </div>
         </>}
-        <div className={classes.gap1}/>
-        <div className={classes.content} style={{ "gridArea": `content${i}` }} >
+        <div className="MultiToCLayout-gap1 [grid-area:gap1] print:hidden"/>
+        <div style={{ "gridArea": `content${i}` }} >
           {segment.centralColumn}
         </div>
-        {segment.rightColumn && <div className={classes.rhs} style={{ "gridArea": `rhs${i}` }}>
+        {segment.rightColumn && <div className="print:hidden" style={{ "gridArea": `rhs${i}` }}>
           {segment.rightColumn}
         </div>}
       </React.Fragment>)}
     </div>
-    {sharedToCFooter && !embedded && <div className={classes.tocFooter}>
+    {sharedToCFooter && !embedded && <div className="MultiToCLayout-tocFooter fixed bottom-0 left-0 z-1000 h-[var(--fixed-toc-footer-height,50px)] w-60 bg-page-active-area-background pt-3 pb-5 pl-3 max-md:hidden print:hidden">
       {sharedToCFooter}
     </div>}
   </div>

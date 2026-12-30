@@ -1,23 +1,12 @@
 import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useTagPreview } from './useTag';
-import { linkStyles } from '../linkPreview/linkStyles';
+import { PREVIEW_LINK_CLASSES } from '../linkPreview/linkStyles';
 import { removeUrlParameters } from '../../lib/routeUtil';
 import classNames from 'classnames';
 import { hasWikiLenses } from '@/lib/betas';
 import { RouterLocation } from "../../lib/routeChecks/parseRoute";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import TagsTooltip from "./TagsTooltip";
-
-const styles = defineStyles('TagHoverPreview', (theme: ThemeType) => ({
-  count: {
-    color: theme.palette.secondary.main, // grey[500],
-    fontSize: ".9em",
-    position: "relative",
-    marginLeft: 3,
-    marginRight: 0
-  }
-}));
 
 function normalizeTagLink(link: string) {
   return removeUrlParameters(link, ["showPostCount", "useTagName"]);
@@ -46,9 +35,6 @@ export const TagHoverPreview = ({
   noPrefetch?: boolean,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
-  const linkClasses = useStyles(linkStyles);
-  
   const { params: {slug}, hash } = targetLocation;
   // Slice the hash to remove the leading # (which won't be a part of the
   // element ID in the dom) eg: "Further_reading"
@@ -67,7 +53,7 @@ export const TagHoverPreview = ({
   if (skipTagPreview) {
     return (
       <Link
-        className={classNames(!showPostCount && linkClasses.link)}
+        className={classNames(!showPostCount && PREVIEW_LINK_CLASSES)}
         to={linkTarget}
       >
         {children}
@@ -88,16 +74,17 @@ export const TagHoverPreview = ({
     >
       <Link
         className={classNames(
-          !showPostCount && linkClasses.link,
+          !showPostCount && "after:relative after:-top-[9px] after:mr-0 after:ml-0.5 after:rounded-[50%] after:border-[1.2px] after:bg-default after:p-px after:text-[0px] after:leading-[0] visited:after:bg-link-visited [&.visited]:after:bg-link-visited",
+          !showPostCount && !isRedLink && "after:border-link-color visited:after:border-link-visited [&.visited]:after:border-link-visited",
           isRead && "visited",
-          isRedLink && linkClasses.redLink,
+          isRedLink && "text-error-main! [&::after]:border-[1.2px] [&::after]:border-error-main",
         )}
         to={linkTarget}
       >
         {tagName ?? children}
       </Link>
       {!!(showPostCount && tag?.postCount) &&
-        <span className={classes.count}>({tag?.postCount})</span>
+        <span className="relative mr-0 ml-[3px] text-[0.9em] text-secondary-main">({tag?.postCount})</span>
       }
     </TagsTooltip>
   );

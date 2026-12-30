@@ -11,21 +11,10 @@ import React, { type JSX } from 'react';
 import {LexicalEditor} from 'lexical';
 
 import {useState} from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 import Button from '../../ui/Button';
 import DropDown, {DropDownItem, DropDownItemText} from '../../ui/DropDown';
 import {INSERT_LAYOUT_COMMAND} from './LayoutPlugin';
-import { lexicalToolbarStyles } from '../../styles/toolbarStyles';
-import classNames from 'classnames';
-
-const styles = defineStyles('LexicalInsertLayoutDialog', (theme: ThemeType) => ({
-  toolbarItem: {
-    backgroundColor: theme.palette.grey[200],
-    marginBottom: 10,
-    width: '100%',
-  },
-}));
 
 const LAYOUTS = [
   {label: '2 columns (equal width)', value: '1fr 1fr'},
@@ -42,8 +31,6 @@ export default function InsertLayoutDialog({
   activeEditor: LexicalEditor;
   onClose: () => void;
 }): JSX.Element {
-  const classes = useStyles(styles);
-  const toolbarClasses = useStyles(lexicalToolbarStyles);
   const [layout, setLayout] = useState(LAYOUTS[0].value);
   const buttonLabel = LAYOUTS.find((item) => item.value === layout)?.label;
 
@@ -55,7 +42,7 @@ export default function InsertLayoutDialog({
   return (
     <>
       <DropDown
-        buttonClassName={classNames(toolbarClasses.item, classes.toolbarItem)}
+        buttonClassName="mb-2.5 flex w-full shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none bg-grey-200 p-2 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed"
         buttonLabel={buttonLabel}>
         {LAYOUTS.map(({label, value}) => (
           <DropDownItem

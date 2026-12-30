@@ -5,73 +5,11 @@ import { namesAttachedReactions as masterReactionList } from '../../../lib/votin
 import type { VotingProps } from '../votingProps';
 import { useNamesAttachedReactionsVoting } from './NamesAttachedReactionsVoteOnComment';
 import sumBy from 'lodash/sumBy';
-import { defineStyles, useStyles } from '../../hooks/useStyles';
 import ReactionIcon from "../ReactionIcon";
 import ReactOrAntireactVote from "./ReactOrAntireactVote";
 import LWTooltip from "../../common/LWTooltip";
 import { slugify } from '@/lib/utils/slugify';
 import UsersWhoReacted from './UsersWhoReacted';
-
-const styles = defineStyles("DetailedReactionOverview", (theme: ThemeType) => ({
-  root: {
-    maxWidth: 450, 
-    maxHeight: 400,
-    overflowY: 'auto',
-  },
-  itemRowContainer: { 
-    padding: '6px 0',
-    borderBottom: `1px solid ${theme.palette.border.faint}`,
-    '&:last-child': {
-      borderBottom: 'none',
-    }
-  },
-  itemRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  iconAndLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    flexGrow: 1, 
-    marginRight: 8,
-    minWidth: 0, 
-    paddingLeft: 4,
-  },
-  iconAndLabelTextWrapper: { 
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-    marginLeft: 8,
-  },
-  labelText: {
-    fontWeight: 'bold',
-    display: '-webkit-box',
-    '-webkit-line-clamp': 2,
-    '-webkit-box-orient': 'vertical',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    color: theme.palette.text.primary,
-  },
-  quoteTextDisplay: {
-    fontSize: '0.9em',
-    color: theme.palette.text.primary,
-    display: '-webkit-box',
-    '-webkit-line-clamp': 2,
-    '-webkit-box-orient': 'vertical',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  voteButtonsWrapper: { 
-    flexShrink: 0,    
-  },
-  usersWhoReactedList: {
-    fontSize: '12px',
-    color: theme.palette.grey[500],
-    paddingLeft: 30,
-    marginTop: 4,
-  }
-}));
 
 interface DisplayableReactionItem {
   id: string;
@@ -89,7 +27,6 @@ interface DetailedReactionOverviewProps {
 }
 
 const DetailedReactionOverview = ({ voteProps }: DetailedReactionOverviewProps) => {
-  const classes = useStyles(styles);
   const { getCurrentUserReactionVote, setCurrentUserReaction } = useNamesAttachedReactionsVoting(voteProps);
 
   const normalizedReactionsList = getNormalizedReactionsListFromVoteProps(voteProps);
@@ -153,26 +90,26 @@ const DetailedReactionOverview = ({ voteProps }: DetailedReactionOverviewProps) 
   }, [normalizedReactionsList, getCurrentUserReactionVote]);
   
   return (
-    <div className={classes.root}>
+    <div className="max-h-[400px] max-w-[450px] overflow-y-auto">
       {displayItems.length === 0 && <p>No reactions yet.</p>}
       {displayItems.map((item) => (
-        <div key={item.id} className={classes.itemRowContainer}>
-          <div className={classes.itemRow}>
-            <div className={classes.iconAndLabel}>
+        <div key={item.id} className="px-0 py-1.5 last:border-b-0">
+          <div className="flex items-center justify-between">
+            <div className="mr-2 flex min-w-0 grow items-center pl-1">
               {item.iconComponent}
-              <div className={classes.iconAndLabelTextWrapper}>
+              <div className="ml-2 flex flex-col overflow-hidden">
                 {item.quote ? (
                   <LWTooltip title={`${item.reactionLabel} on: "${item.quote}"`} placement="top-start">
-                    <span className={classes.quoteTextDisplay}>{item.quote}</span>
+                    <span className="line-clamp-2 text-[0.9em] text-ellipsis text-primary">{item.quote}</span>
                   </LWTooltip>
                 ) : (
                   <LWTooltip title={item.reactionLabel} placement="top-start">
-                    <span className={classes.labelText}>{item.reactionLabel}</span>
+                    <span className="line-clamp-2 font-bold text-ellipsis text-primary">{item.reactionLabel}</span>
                   </LWTooltip>
                 )}
               </div>
             </div>
-            <div className={classes.voteButtonsWrapper}>
+            <div className="shrink-0">
               <ReactOrAntireactVote
                 reactionName={item.reactionName}
                 quote={item.quote}
@@ -183,7 +120,7 @@ const DetailedReactionOverview = ({ voteProps }: DetailedReactionOverviewProps) 
             </div>
           </div>
           {item.reactions && item.reactions.length > 0 && (
-            <div className={classes.usersWhoReactedList}>
+            <div className="mt-1 pl-[30px] text-[12px] text-grey-500">
               <UsersWhoReacted reactions={item.reactions} />
             </div>
           )}

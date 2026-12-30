@@ -3,7 +3,6 @@ import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useForm } from "@tanstack/react-form";
 import classNames from "classnames";
 import React, { useCallback } from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
@@ -11,7 +10,6 @@ import { getCommentEditorPlaceholder } from '@/lib/editor/defaultEditorPlacehold
 import { LegacyFormGroupLayout } from "@/components/tanstack-form-components/LegacyFormGroupLayout";
 import { EditCommentTitle } from "@/components/editor/EditCommentTitle";
 import { commentAllowTitle } from "@/lib/collections/comments/helpers";
-import { COMMENTS_NEW_FORM_PADDING } from "@/lib/collections/comments/constants";
 import { userIsAdmin, userIsAdminOrMod, userIsMemberOf } from "@/lib/vulcan-users/permissions";
 import type { ReviewYear } from "@/lib/reviewUtils";
 import { useCurrentUser } from "../common/withUser";
@@ -60,76 +58,10 @@ const CommentsListMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('CommentForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-    ...isIfAnyoneBuildsItFrontPage( {
-      background: theme.dark ? "rgba(0,0,0,0.5)" : "transparent",
-      color: theme.palette.grey[1000],
-    }),
-  },
-}));
-
-const customSubmitButtonStyles = defineStyles('CommentSubmit', (theme: ThemeType) => ({
-  submit: {
-    display: 'flex',
-    justifyContent: 'end',
-    alignItems: 'center',
-  },
-  submitQuickTakesNewForm: {
-    background: theme.palette.grey[100],
-    paddingLeft: COMMENTS_NEW_FORM_PADDING,
-    paddingRight: COMMENTS_NEW_FORM_PADDING,
-  },
-  submitQuickTakesButtonAtBottom: {},
-  formButton: {
-    fontSize: "16px",
-    color: theme.palette.lwTertiary.main,
-    marginLeft: "5px",
-    "&:hover": {
-      opacity: .5,
-    },
-  },
-  cancelButton: {
-    color: theme.palette.grey[400],
-  },
-  submitButton: {
-    padding: '8px',
-  },
-  submitMinimalist: {
-    height: 'fit-content',
-    marginTop: "auto",
-    marginBottom: 4,
-  },
-  formButtonMinimalist: {
-    padding: "2px",
-    fontSize: "16px",
-    minWidth: 28,
-    minHeight: 28,
-    marginLeft: "5px",
-    "&:hover": {
-      opacity: .8,
-      backgroundColor: theme.palette.lwTertiary.main,
-    },
-    backgroundColor: theme.palette.lwTertiary.main,
-    color: theme.palette.background.pageActiveAreaBackground,
-    overflowX: "hidden",  // to stop loading dots from wrapping around
-  },
-  submitSegmented: {
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
-  },
-  submitWrapper: {
-    display: "flex",
-  },
-  autoEmailSubscribe: {
-    marginRight: "auto",
-    marginLeft: 4
-  },
-}), { stylePriority: 1 });
-
-export type CommentSubmitStyles = typeof customSubmitButtonStyles;
+const FIELD_WRAPPER_CLASSES = classNames(
+  "my-4",
+  isIfAnyoneBuildsItFrontPage("bg-transparent text-grey-1000 dark:bg-always-black/50"),
+);
 
 export type CommentInteractionType = "comment" | "reply";
 
@@ -139,7 +71,6 @@ interface CommentSubmitProps {
   isQuickTake: boolean;
   showCancelButton: boolean;
   loading?: boolean;
-  quickTakesSubmitButtonAtBottom?: boolean;
 
   disableSubmitDropdown?: boolean;
   submitLabel: React.ReactNode;
@@ -156,7 +87,6 @@ interface CommentSubmitProps {
 type CommentFormPassthroughSubmitProps = Pick<CommentSubmitProps,
   'formDisabledDueToRateLimit' |
   'isQuickTake' |
-  'quickTakesSubmitButtonAtBottom' |
   'loading'
 >;
 
@@ -172,7 +102,6 @@ const CommentSubmit = ({
   isQuickTake = false,
   disableSubmitDropdown = false,
   showCancelButton = false,
-  quickTakesSubmitButtonAtBottom,
   loading = false,
   submitLabel = "Submit",
   handleSubmit,
@@ -182,38 +111,35 @@ const CommentSubmit = ({
   formIsSubmitting,
   formType,
 }: CommentSubmitProps) => {
-  const classes = useStyles(customSubmitButtonStyles);
-
-  const formButtonClass = isMinimalist ? classes.formButtonMinimalist : classes.formButton;
+  // overflow-x-hidden is to stop loading dots from wrapping around
+  const formButtonClass = isMinimalist ? "ml-[5px] min-h-7 min-w-7 overflow-x-hidden bg-lw-tertiary-main p-0.5! text-[16px] text-grey-0 hover:bg-lw-tertiary-main hover:opacity-80" : "ml-[5px] text-[16px] text-lw-tertiary-main hover:opacity-50";
   const actualSubmitDisabled = formDisabledDueToRateLimit || loading || !formCanSubmit || formIsSubmitting;
   const showDropdownMenu = !disableSubmitDropdown;
 
   return (
     <div
-      className={classNames(classes.submit, {
-        [classes.submitMinimalist]: isMinimalist,
-        [classes.submitQuickTakesNewForm]: isQuickTake && formType === 'new',
-        [classes.submitQuickTakesButtonAtBottom]: isQuickTake && quickTakesSubmitButtonAtBottom,
-      })}
+      className={classNames(
+        "CommentSubmit-submit flex items-center justify-end",
+        isMinimalist && "mt-auto mb-1 h-fit",
+        isQuickTake && formType === 'new' && "bg-grey-100 px-2.5",
+      )}
     >
-      <div className={classes.autoEmailSubscribe}>
+      <div className="mr-auto ml-1">
         <AutoEmailSubscribeCheckbox />
       </div>
       {showCancelButton && !isMinimalist && (
         <Button
           onClick={cancelCallback}
-          className={classNames(formButtonClass, classes.cancelButton)}
+          className={classNames("text-grey-400!", formButtonClass)}
         >
           {cancelLabel}
         </Button>
       )}
-      <div className={classes.submitWrapper}>
+      <div className="flex">
         <Button
           type="submit"
           id="new-comment-submit"
-          className={classNames(formButtonClass, classes.submitButton, {
-            [classes.submitSegmented]: showDropdownMenu,
-          })}
+          className={classNames("p-2", formButtonClass, showDropdownMenu && "rounded-r-none")}
           {...actualSubmitDisabled ? {disabled: true} : {}}
         >
           {(formIsSubmitting || loading) ? <Loading /> : isMinimalist ? <ArrowForward /> : submitLabel}
@@ -273,7 +199,6 @@ export const CommentForm = ({
 }) => {
   const { isAF } = useForumType();
   const { captureEvent } = useTracking();
-  const classes = useStyles(formStyles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
 
@@ -435,7 +360,7 @@ export const CommentForm = ({
         collapsed={false}
         hasErrors={false}
       >
-        {commentAllowTitle(form.state.values) && <div className={classes.fieldWrapper}>
+        {commentAllowTitle(form.state.values) && <div className={FIELD_WRAPPER_CLASSES}>
           <form.Field name="title">
             {(field) => (
               <EditCommentTitle
@@ -446,7 +371,7 @@ export const CommentForm = ({
           </form.Field>
         </div>}
 
-        <div className={classNames("form-input", "form-component-EditorFormComponent", classes.fieldWrapper)}>
+        <div className={classNames("form-input form-component-EditorFormComponent", FIELD_WRAPPER_CLASSES)}>
           <form.Field name="contents">
             {(field) => (
               <EditorFormComponent
@@ -488,7 +413,7 @@ export const CommentForm = ({
           </form.Field>
         </div>
 
-        {formType === 'edit' && userIsAdminOrMod(currentUser) && <div className={classes.fieldWrapper}>
+        {formType === 'edit' && userIsAdminOrMod(currentUser) && <div className={FIELD_WRAPPER_CLASSES}>
           <form.Field name="promoted">
             {(field) => (
               <FormComponentCheckbox
@@ -499,7 +424,7 @@ export const CommentForm = ({
           </form.Field>
         </div>}
 
-        {showAfCheckbox && <div className={classes.fieldWrapper}>
+        {showAfCheckbox && <div className={FIELD_WRAPPER_CLASSES}>
           <form.Field name="af">
             {(field) => (
               <FormComponentCheckbox
@@ -512,7 +437,7 @@ export const CommentForm = ({
       </DefaultFormGroupLayout>
 
       {userIsAdminOrMod(currentUser) && formType === 'edit' && <LegacyFormGroupLayout label="Moderator Options" startCollapsed={true}>
-        <div className={classes.fieldWrapper}>
+        <div className={FIELD_WRAPPER_CLASSES}>
           <form.Field name="repliesBlockedUntil">
             {(field) => (
               <FormComponentDatePicker
@@ -523,7 +448,7 @@ export const CommentForm = ({
           </form.Field>
         </div>
 
-        {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+        {userIsAdmin(currentUser) && <div className={FIELD_WRAPPER_CLASSES}>
           <form.Field name="hideAuthor">
             {(field) => (
               <FormComponentCheckbox
@@ -536,7 +461,7 @@ export const CommentForm = ({
       </LegacyFormGroupLayout>}
 
       {showAlignmentOptionsGroup && <LegacyFormGroupLayout label="Alignment Options" startCollapsed={true}>
-        <div className={classes.fieldWrapper}>
+        <div className={FIELD_WRAPPER_CLASSES}>
           <form.Field name="reviewForAlignmentUserId">
             {(field) => (
               <MuiTextField

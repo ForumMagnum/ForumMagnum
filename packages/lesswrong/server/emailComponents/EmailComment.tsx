@@ -5,8 +5,7 @@ import filter from 'lodash/filter';
 import { tagGetAbsoluteSubforumUrl, tagGetDiscussionUrl } from '../../lib/collections/tags/helpers';
 import { commentGetAbsolutePageUrl } from '../../lib/collections/comments/helpers';
 import startCase from 'lodash/startCase';
-import { defineStyles } from "@/components/hooks/defineStyles";
-import { EmailContextType, emailUseStyles } from "./emailContext";
+import { EmailContextType } from "./emailContext";
 import { EmailFormatDate } from './EmailFormatDate';
 import { EmailUsername } from './EmailUsername';
 import { EmailContentItemBody } from './EmailContentItemBody';
@@ -45,25 +44,10 @@ const PostsListQuery = gql(`
   }
 `);
 
-const styles = defineStyles("EmailComment", (theme: ThemeType) => ({
-  headingLink: {
-    color: theme.palette.text.maxIntensity,
-    textDecoration: "none",
-    fontWeight: "normal",
-    fontFamily: "var(--lw-font-header)"
-  },
-  commentHr: {
-    marginLeft: 5,
-    marginRight: 5,
-    marginBottom: 10
-  },
-}));
-
 export const EmailCommentBatch = ({comments, emailContext}: {
   comments: Partial<DbComment>[],
   emailContext: EmailContextType,
 }) => {
-  const classes = emailUseStyles(styles, emailContext);
   const commentsOnPosts = filter(comments, comment => !!comment.postId)
   const commentsByPostId = groupBy(commentsOnPosts, (comment: DbComment)=>comment.postId);
   const commentsOnTags = filter(comments, comment => !!comment.tagId && comment.tagCommentType === "DISCUSSION")
@@ -77,7 +61,7 @@ export const EmailCommentBatch = ({comments, emailContext}: {
         {comments?.map((comment, idx) => (
           <div key={comment._id}>
             <EmailComment commentId={comment._id ?? ""} hideTitle={hideTitle} emailContext={emailContext} />
-            {idx !== comments.length - 1 && <hr className={classes.commentHr} />}
+            {idx !== comments.length - 1 && <hr className="mx-[5px] mb-2.5" />}
           </div>
         ))}
       </>
@@ -107,15 +91,13 @@ export const EmailCommentBatch = ({comments, emailContext}: {
   </div>;
 }
 
-const HeadingLink = ({ text, href, emailContext }: {
+const HeadingLink = ({ text, href }: {
   text: string,
   href: string,
-  emailContext: EmailContextType,
 }) => {
-  const classes = emailUseStyles(styles, emailContext);
   return (
     <h1>
-      <a href={href} className={classes.headingLink}>
+      <a href={href} className="font-header font-normal text-max-intensity no-underline">
         {text}
       </a>
     </h1>
@@ -136,7 +118,7 @@ const EmailCommentsOnPostHeader = async ({postId, allShortform, emailContext}: {
 
   const title = allShortform ? post.title : `New comments on ${post.title}`
 
-  return <HeadingLink text={title} href={postGetAbsolutePageUrl(post, emailContext.resolverContext.forumType)} emailContext={emailContext}/>
+  return <HeadingLink text={title} href={postGetAbsolutePageUrl(post, emailContext.resolverContext.forumType)}/>
 }
 
 const EmailCommentsOnTagHeader = async ({tagId, isSubforum, emailContext}: {
@@ -156,13 +138,11 @@ const EmailCommentsOnTagHeader = async ({tagId, isSubforum, emailContext}: {
     return <HeadingLink
       text={`New comments in the ${startCase(tag.name)} subforum`}
       href={tagGetAbsoluteSubforumUrl(tag, emailContext.resolverContext.forumType)}
-      emailContext={emailContext}
     />
   } else {
     return <HeadingLink
       text={`New discussion comments on ${tag.name}`}
       href={tagGetDiscussionUrl(tag)}
-      emailContext={emailContext}
     />
   }
 }

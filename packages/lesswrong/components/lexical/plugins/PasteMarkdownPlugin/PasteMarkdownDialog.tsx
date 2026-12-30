@@ -7,39 +7,9 @@ import { $insertGeneratedNodes } from '@lexical/clipboard';
 import LWDialog from '@/components/common/LWDialog';
 import { DialogTitle } from '@/components/widgets/DialogTitle';
 import { DialogContent } from '@/components/widgets/DialogContent';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getMarkdownItForAgentPosts } from '@/lib/utils/markdownItPlugins';
 import { sanitize } from '@/lib/utils/sanitize';
 import { randomId } from '@/lib/random';
-
-const styles = defineStyles('PasteMarkdownDialog', (theme: ThemeType) => ({
-  paper: {
-    width: 500,
-    maxWidth: '90vw',
-  },
-  instructions: {
-    color: theme.palette.text.dim,
-    fontSize: 13,
-    marginBottom: 8,
-  },
-  textarea: {
-    width: '100%',
-    minHeight: 160,
-    boxSizing: 'border-box',
-    padding: 8,
-    fontFamily: "var(--lw-font-mono)",
-    fontSize: 13,
-    color: theme.palette.text.normal,
-    background: theme.palette.panelBackground.default,
-    border: theme.palette.greyBorder('1px', 0.2),
-    borderRadius: 4,
-    resize: 'vertical',
-    '&:focus': {
-      outline: 'none',
-      borderColor: theme.palette.primary.main,
-    },
-  },
-}));
 
 /**
  * Render markdown to HTML using the same markdown-it configuration as the
@@ -73,8 +43,6 @@ export function PasteMarkdownDialog({ activeEditor, onClose }: {
   activeEditor: LexicalEditor;
   onClose: () => void;
 }): JSX.Element {
-  const classes = useStyles(styles);
-
   const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const markdown = event.clipboardData.getData('text/plain');
     if (!markdown.trim()) return;
@@ -84,15 +52,15 @@ export function PasteMarkdownDialog({ activeEditor, onClose }: {
   };
 
   return (
-    <LWDialog open={true} onClose={onClose} maxWidth={false} paperClassName={classes.paper}>
+    <LWDialog open={true} onClose={onClose} maxWidth={false} paperClassName="w-[500px] max-w-[90vw]">
       <DialogTitle>Paste as Markdown</DialogTitle>
       <DialogContent>
-        <div className={classes.instructions}>
+        <div className="mb-2 text-[13px] text-dim">
           Paste markdown below. It will be converted and inserted into your document.
         </div>
         <textarea
           autoFocus
-          className={classes.textarea}
+          className="box-border min-h-40 w-full resize-y rounded-[4px] border border-grey-alpha/20 bg-panel-default p-2 font-mono text-[13px] text-normal focus:border-primary-main focus:outline-none"
           onPaste={handlePaste}
           placeholder="Paste markdown here"
           aria-label="Markdown to paste"

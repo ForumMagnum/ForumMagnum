@@ -3,7 +3,6 @@ import { useTagPreview } from "./useTag";
 import { Link } from '../../lib/reactRouterWrapper';
 import classNames from "classnames";
 import type { Placement as PopperPlacementType } from "popper.js"
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { inferRedLinkTitle, useRedLinkPingbacks } from "./RedlinkTagPage";
 import { tagGetUrl } from "@/lib/collections/tags/helpers";
 import { useTagPageContext } from "./TagPageContext";
@@ -17,56 +16,6 @@ import TagRelCard from "./TagRelCard";
 import TagPreview from "./TagPreview";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
-import type { CommentContentStylesDefinition, ContentStylesDefinition } from '@/components/common/ContentStylesValues';
-
-const contentStylesTagBodyClass = getClassName<CommentContentStylesDefinition>("ContentStylesComment", "tagBody");
-const contentStylesBaseClass = getClassName<ContentStylesDefinition>("ContentStyles", "base");
-
-const styles = defineStyles("TagsTooltip", theme => ({
-  tooltip: {
-    padding: 0,
-    background: theme.palette.panelBackground.default,
-    boxShadow: theme.palette.boxShadow.lwTagHoverOver,
-  },
-  tooltipTitle: {
-    maxWidth: "unset",
-  },
-  loading: {
-    paddingLeft: 16,
-    paddingRight: 32,
-    paddingBottom: 24,
-  },
-  noTagOrPlaceholderMessage: {
-    paddingTop: 0,
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingBottom: 8,
-    [`& .${contentStylesBaseClass}.${contentStylesTagBodyClass}`]: {
-      marginBottom: '0 !important',
-    }
-  },
-  redLinkTooltip: {
-    paddingTop: 8,
-    paddingLeft: 16,
-    paddingRight: 16,
-    width: 500,
-    paddingBottom: 6,
-    [breakpoints.down('xs')]: {
-      width: "100%",
-    },
-    [`& .${contentStylesBaseClass}.${contentStylesTagBodyClass}`]: {
-      marginBottom: '0 !important',
-    }
-  },
-  redLinkTooltipTitle: {
-    marginTop: 8,
-    fontSize: '13px',
-    marginBottom: 4,
-    color: theme.palette.text.secondary,
-  },
-}));
 
 type PreviewableTag =
   TagPreviewFragment |
@@ -163,12 +112,11 @@ const RedLinkTooltip = ({ tag, slug }: {
   tag: TagBasicInfo | null
   slug?: string
 }) => {
-  const classes = useStyles(styles);
   const title = inferRedLinkTitle(tag, slug ?? null);
 
   if (!tag) {
     return (
-      <div className={classes.noTagOrPlaceholderMessage}>
+      <div className="px-4 pt-0 pb-2 [&_.ContentStyles-base.ContentStylesComment-tagBody]:mb-0!">
         <ContentStyles contentType='tag'>
           No page or placeholder found for this link.
         </ContentStyles>
@@ -177,13 +125,13 @@ const RedLinkTooltip = ({ tag, slug }: {
   }
 
   return (
-    <div className={classes.redLinkTooltip}>
+    <div className="w-[500px] px-4 pt-2 pb-1.5 max-sm:w-full [&_.ContentStyles-base.ContentStylesComment-tagBody]:mb-0!">
       <Typography variant='title'>
         {title}
       </Typography>
       <ContentStyles contentType='tag'>
         <RedLinksPingbacks tag={tag} />
-        <div className={classes.redLinkTooltipTitle}>
+        <div className="mt-2 mb-1 text-[13px] text-secondary">
           A red link is a placeholder for a wikitag page that an author thinks should exist.
         </div>
       </ContentStyles>
@@ -223,7 +171,6 @@ const TagsTooltip = ({
   isRedLink?: boolean,
   children: ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const [everHovered, setEverHovered] = useState(false);
   const [forceOpen, setForceOpen] = useState(false);
   useOnNavigateOrHide(() => setForceOpen(false));
@@ -236,7 +183,7 @@ const TagsTooltip = ({
       title={
         <LWClickAwayListener onClickAway={() => setForceOpen(false)}>
           <PreviewWrapper tag={tag} loading={loading}>
-            {loading && <Loading className={classes.loading}/>}
+            {loading && <Loading className="pr-8 pb-6 pl-4"/>}
             {!loading && tagRel && <TagRelCard tagRel={tagRel}/>}
             {!loading && !tagRel && tag && !isRedLink && <TagPreview
               tag={tag}
@@ -261,8 +208,8 @@ const TagsTooltip = ({
       }}
       onShow={useCallback(() => setEverHovered(true), [])}
       className={className}
-      popperClassName={classNames(classes.tooltip, popperClassName)}
-      titleClassName={classes.tooltipTitle}
+      popperClassName={classNames("bg-panel-default! p-0! shadow-lw-tag-hover-over", popperClassName)}
+      titleClassName="max-w-none"
       placement={placement}
       forceOpen={forceOpen}
     >

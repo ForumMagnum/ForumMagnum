@@ -1,23 +1,14 @@
 import React from 'react'
 import UsersName from "../../users/UsersName";
 import UserCommentMarkers from "../../users/UserCommentMarkers";
-import { AUTHOR_MARKER_STYLES } from './authorMarkerStyles';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PostsCoauthor', (_: ThemeType) => ({
-  markers: AUTHOR_MARKER_STYLES,
-}));
 
 const PostsCoauthor = ({coauthor}: {
   coauthor: UsersMinimumInfo,
 }) => {
-  const classes = useStyles(styles);
-
   return (
     <>
       , <UsersName user={coauthor} />
-      <UserCommentMarkers user={coauthor} className={classes.markers} />
+      <UserCommentMarkers user={coauthor} className="-mr-[3px] ml-[3px] inline-block" />
     </>
   );
 }

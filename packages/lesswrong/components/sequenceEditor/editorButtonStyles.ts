@@ -1,35 +1,5 @@
-import { defineStyles } from "../hooks/useStyles";
-
 // Button styles shared by the sequence editor's bottom bar and description
 // editor, following the post editor's bottom bar (MobileEditorBottomBar).
-export const sequenceEditorButtonStyles = defineStyles("SequenceEditorButton", (theme: ThemeType) => ({
-  // Used with one of the others
-  button: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    fontWeight: 500,
-    borderRadius: 8,
-    padding: "8px 16px",
-    cursor: "pointer",
-    "&:disabled": {
-      opacity: 0.45,
-      cursor: "default",
-    },
-  },
-  primary: {
-    background: theme.palette.buttons.alwaysPrimary,
-    color: theme.palette.text.alwaysWhite,
-    border: "none",
-    "&:hover:enabled": {
-      background: theme.palette.primary.dark,
-    },
-  },
-  secondary: {
-    background: "none",
-    border: theme.palette.greyBorder("1px", 0.14),
-    color: theme.palette.greyAlpha(0.68),
-    "&:hover:enabled": {
-      background: theme.palette.greyAlpha(0.04),
-    },
-  },
-}), { stylePriority: -1 });
+export const SEQUENCE_EDITOR_BUTTON_CLASSES = "cursor-pointer rounded-[8px] px-4 py-2 font-sans text-[14px] font-medium disabled:cursor-default disabled:opacity-45";
+export const SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES = "border-none bg-always-primary text-always-white hover:enabled:bg-primary-dark";
+export const SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES = "border border-grey-alpha/14 bg-transparent text-grey-alpha/68 hover:enabled:bg-grey-alpha/4";

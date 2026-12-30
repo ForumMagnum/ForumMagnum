@@ -1,82 +1,41 @@
 import React, { ReactNode } from "react";
-import {
-  GRAPH_HEIGHT,
-  GRAPH_LEFT_MARGIN,
-  styles as analyticsGraphStyles,
-} from "./AnalyticsGraph";
+import { ANALYTICS_GRAPH_CLASSES, ANALYTICS_GRAPH_CONTROLS_CLASSES, ANALYTICS_GRAPH_CONTROL_FIELDS_CLASSES } from "./AnalyticsGraph";
 import classNames from "classnames";
-import { defineStyles } from "../hooks/defineStyles";
-import { useStyles } from "../hooks/useStyles";
 
-const styles = defineStyles("AnalyticsGraphSkeleton", (theme: ThemeType) => ({
-  rootSkeleton: {
-    overflow: "hidden !important",
-  },
-  placeholder: {
-    height: 10,
-    background: theme.palette.panelBackground.placeholderGradient,
-    backgroundSize: "300% 100%",
-    animation: "profile-image-loader 1.8s infinite",
-    borderRadius: 3,
-  },
-  dateDropdownWrapper: {
-    marginBottom: 6,
-  },
-  overallStatCount: {
-    width: 80,
-    marginBottom: 20,
-  },
-  overallStatDescription: {
-    width: 60,
-  },
-  fieldLabel: {
-    width: 68,
-    marginLeft: 20,
-    marginTop: 8,
-  },
-  graphContainer: {
-    width: `calc(100% - ${GRAPH_LEFT_MARGIN}px)`,
-    marginLeft: GRAPH_LEFT_MARGIN,
-    height: `${GRAPH_HEIGHT}px !important`,
-    marginTop: 20,
-    marginBottom: 2,
-  },
-}));
+const PLACEHOLDER_CLASSES = "h-2.5 animate-[profile-image-loader_1.8s_infinite] rounded-sm bg-placeholder-gradient bg-size-[300%_100%]";
 
 export const AnalyticsGraphSkeleton = ({dateOptionDropdown}: {
   dateOptionDropdown?: ReactNode,
 }) => {
-  const classes = useStyles(styles);
-  const baseClasses = useStyles(analyticsGraphStyles);
   const overallStat = (
-    <div className={baseClasses.overallStat}>
-      <div className={classNames(classes.overallStatCount, classes.placeholder)} />
-      <div className={classNames(classes.overallStatDescription, classes.placeholder)} />
+    <div className="flex flex-col items-center text-[13px] font-medium">
+      <div className={classNames(PLACEHOLDER_CLASSES, "mb-5 w-20")} />
+      <div className={classNames(PLACEHOLDER_CLASSES, "w-[60px]")} />
     </div>
   );
 
   const fieldLabel = (
-    <div className={classNames(classes.fieldLabel, classes.placeholder)} />
+    <div className={classNames(PLACEHOLDER_CLASSES, "mt-2 ml-5 w-[68px]")} />
   );
 
   return (
-    <div className={classNames(baseClasses.root, classes.rootSkeleton)}>
-      <div className={classes.dateDropdownWrapper}>
+    <div className={classNames(ANALYTICS_GRAPH_CLASSES, "overflow-hidden!")}>
+      <div className="mb-1.5">
         {dateOptionDropdown}
       </div>
-      <div className={baseClasses.controls}>
-        <div className={baseClasses.overallStatContainer}>
+      <div className={ANALYTICS_GRAPH_CONTROLS_CLASSES}>
+        <div className="flex grow gap-8">
           {overallStat}
           {overallStat}
         </div>
-        <div className={baseClasses.controlFields}>
+        <div className={ANALYTICS_GRAPH_CONTROL_FIELDS_CLASSES}>
           {fieldLabel}
           {fieldLabel}
           {fieldLabel}
           {fieldLabel}
         </div>
       </div>
-      <div className={classNames(classes.graphContainer, classes.placeholder)} />
+      <div className={classNames(PLACEHOLDER_CLASSES, "mt-5 mb-0.5 ml-3.5 h-[300px]! w-[calc(100%_-_14px)]")} />
     </div>
   );
 }

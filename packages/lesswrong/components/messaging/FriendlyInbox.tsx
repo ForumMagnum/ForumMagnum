@@ -22,9 +22,6 @@ import SectionFooterCheckbox from "../form-components/SectionFooterCheckbox";
 import ArchiveIcon from "@/lib/vendor/@material-ui/icons/src/Archive";
 import LWTooltip from "../common/LWTooltip";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const ConversationsListWithReadStatusMultiQuery = gql(`
   query multiConversationFriendlyInboxQuery($selector: ConversationSelector, $limit: Int, $enableTotal: Boolean) {
@@ -49,178 +46,16 @@ const ConversationsListWithReadStatusQuery = gql(`
 
 const MAX_WIDTH = 1100;
 
-const styles = defineStyles("FriendlyInbox", (theme: ThemeType) => ({
-  root: {
-    height: "100%",
-    display: "flex",
-    flexDirection: "column",
-    marginLeft: "auto",
-    marginRight: "auto",
-    zIndex: theme.zIndexes.singleColumnSection,
-    [breakpoints.down('xs')]: {
-      padding: 0,
-      minHeight: "100%",
-      height: "auto",
-    },
-  },
-  modInboxLink: {
-    color: theme.palette.lwTertiary.main,
-    width: 'fit-content',
-    padding: "12px 12px 8px 16px",
-    fontWeight: 600,
-  },
-  table: {
-    minHeight: 0,
-    display: "flex",
-    flexDirection: "row",
-    flex: 1,
-    overflow: "hidden", // to simplify border radius
-    border: theme.palette.border.grey200,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    [breakpoints.down('xs')]: {
-      border: "none",
-    },
-  },
-  column: {
-    display: "flex",
-    flexDirection: "column",
-  },
-  leftColumn: {
-    flex: "0 0 360px",
-    borderRight: theme.palette.border.grey200,
-    maxWidth: 360,
-    [breakpoints.down('sm')]: {
-      flex: "0 0 280px",
-      maxWidth: 280,
-    },
-    [breakpoints.down('xs')]: {
-      flex: "1 1 auto",
-      maxWidth: "100%",
-    },
-  },
-  rightColumn: {
-    flex: "1 1 auto",
-    minWidth: 0,
-    [breakpoints.down('xs')]: {
-      maxWidth: "100%",
-    },
-  },
-  hideColumnSm: {
-    [breakpoints.down('xs')]: {
-      display: "none",
-    },
-  },
-  navigation: {
-    overflowY: "auto",
-    borderBottom: theme.palette.border.grey200,
-    height: "100%",
-  },
-  conversation: {
-    borderBottom: theme.palette.border.grey200,
-    flex: "1 1 auto",
-    minHeight: 0,
-    display: "flex",
-    flexDirection: "column",
-  },
-  columnHeader: {
-    borderBottom: theme.palette.border.grey200,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    color: theme.palette.grey[1000],
-    fontSize: "1.4rem",
-    fontWeight: 600,
-    // IMO with the icons we have it looks more centered with 11px padding on the bottom
-    padding: "12px 12px 11px 16px",
-  },
-  headerText: {
-    overflow: "hidden",
-    display: "-webkit-box",
-    "-webkit-box-orient": "vertical",
-    "-webkit-line-clamp": 1,
-    [breakpoints.down('xs')]: {
-      "-webkit-line-clamp": 2,
-    },
-    flex: '1 0 0'
-  },
-  actionIcon: {
-    color: theme.palette.grey[600],
-    width: 32,
-    height: 32,
-    padding: 4,
-    borderRadius: 3,
-    cursor: "pointer",
-    '&:hover': {
-      backgroundColor: theme.palette.panelBackground.darken08
-    }
-  },
-  actionIconWrapper: {
-    height: 32,
-  },
-  emptyState: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "25px",
-    margin: "auto auto",
-    alignItems: "center",
-    width: "fit-content",
-    // The below two lines make it look more visually centered
-    position: "relative",
-    bottom: "10%",
-  },
-  emptyStateIcon: {
-    width: 100,
-    height: 100,
-    color: theme.palette.grey[600],
-  },
-  emptyStateActionIcon: {
-    width: 22,
-    height: 22,
-    marginRight: 4,
-    position: "relative",
-    top: -1,
-  },
-  emptyStateTitle: {
-    textAlign: "center",
-    fontSize: 16,
-    fontWeight: 600,
-    marginBottom: 8,
-  },
-  emptyStateSubtitle: {
-    color: theme.palette.grey[600],
-    fontSize: 14,
-    fontWeight: 500,
-    textAlign: "center",
-  },
-  emptyStateButton: {
-    backgroundColor: theme.palette.background.default,
-    fontSize: 14,
-  },
-  modInboxCheckboxIcon: {
-    height: 16,
-    marginTop: 5,
-    marginLeft: -12,
-    marginRight: 6,
-    color: theme.palette.grey[500],
-  },
-  archivedCheckboxIcon: {
-    height: 16,
-    marginTop: 5,
-    marginLeft: -10,
-    marginRight: 6,
-    color: theme.palette.grey[500],
-  },
-  sendEmailCheckboxIcon: {
-    height: 16,
-    marginTop: 5,
-    marginLeft: -10,
-    marginRight: 6,
-    color: theme.palette.grey[500],
-  },
-}));
+const COLUMN_HEADER_CLASSES = classNames(
+  "flex items-center justify-between border-b border-grey-200 text-[1.4rem] font-semibold text-grey-1000",
+  // IMO with the icons we have it looks more centered with 11px padding on the bottom
+  "pt-3 pr-3 pb-[11px] pl-4",
+);
+
+const HEADER_TEXT_CLASSES = "line-clamp-1 flex-[1_0_0] max-sm:[-webkit-line-clamp:2]";
+const ACTION_ICON_CLASSES = "cursor-pointer rounded-sm p-1 text-grey-600 [--icon-size:32px] hover:bg-panel-darken08";
 
 const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations", isModInbox = false, userCanViewModInbox = false, showArchive = false, isAdmin = false}: InboxComponentProps & { conversationId?: string; }) => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   const { query } = useLocation();
   const navigate = useNavigate();
@@ -358,38 +193,43 @@ const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations
   const archiveQueryParam = `?${qs.stringify({ ...query, showArchive: !showArchive ? "true" : undefined })}`;
 
   return (
-    <div className={classes.root}>
+    <div className="z-single-column-section mx-auto flex h-full flex-col max-sm:h-auto max-sm:min-h-full max-sm:p-0">
       <StatusCodeSetter status={200} />
       {showModeratorLink && isFriendlyUI() && (
-        <Link to={"/inbox" + modInboxQueryParam} className={classNames("type-body2", classes.modInboxLink)}>
+        <Link to={"/inbox" + modInboxQueryParam} className="w-fit pt-3 pr-3 pb-2 pl-4 type-body2 font-semibold text-lw-tertiary-main">
           Mod Inbox
         </Link>
       )}
-      <div className={classes.table}>
+      <div className={classNames(
+        "flex min-h-0 flex-1 flex-row border border-grey-200 bg-page-active-area-background max-sm:border-none",
+        // to simplify border radius
+        "overflow-hidden",
+      )}>
         <div
-          className={classNames(classes.column, classes.leftColumn, {
-            [classes.hideColumnSm]: conversationId,
-          })}
+          className={classNames(
+            "flex max-w-[360px] flex-[0_0_360px] flex-col border-r border-grey-200 max-md:max-w-[280px] max-md:flex-[0_0_280px] max-sm:max-w-full max-sm:flex-auto",
+            conversationId && "max-sm:hidden",
+          )}
         >
-          <div className={classes.columnHeader}>
-            <div className={classes.headerText}>All messages</div>
+          <div className={COLUMN_HEADER_CLASSES}>
+            <div className={HEADER_TEXT_CLASSES}>All messages</div>
             <SectionFooterCheckbox
-              label={<ForumIcon className={classes.modInboxCheckboxIcon} icon="Flag" />}
+              label={<ForumIcon className="mt-[5px] mr-1.5 -ml-3 h-4 text-grey-500" icon="Flag" />}
               value={isModInbox}
               onClick={() => navigate(location => ({ ...location, search: modInboxQueryParam }))}
               tooltip={isModInbox ? "Hide mod messages" : "Show mod messages"}
             />
             <SectionFooterCheckbox
-              label={<ArchiveIcon className={classes.archivedCheckboxIcon} />}
+              label={<ArchiveIcon className="mt-[5px] mr-1.5 -ml-2.5 h-4 text-grey-500" />}
               value={showArchive}
               onClick={() => navigate(location => ({ ...location, search: archiveQueryParam }))}
               tooltip={showArchive ? "Hide archived messages" : "Show archived messages"}
             />
-            <LWTooltip title="Start a new conversation" className={classes.actionIconWrapper}>
-              <ForumIcon onClick={openNewConversationDialog} icon="PencilSquare" className={classes.actionIcon} />
+            <LWTooltip title="Start a new conversation" className="h-8">
+              <ForumIcon onClick={openNewConversationDialog} icon="PencilSquare" className={ACTION_ICON_CLASSES} />
             </LWTooltip>
           </div>
-          <div className={classes.navigation}>
+          <div className="h-full overflow-y-auto border-b border-grey-200">
             <FriendlyInboxNavigation
               conversationsResult={{
                 results: conversations,
@@ -403,25 +243,26 @@ const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations
           </div>
         </div>
         <div
-          className={classNames(classes.column, classes.rightColumn, {
-            [classes.hideColumnSm]: !conversationId,
-          })}
+          className={classNames(
+            "flex min-w-0 flex-auto flex-col max-sm:max-w-full",
+            !conversationId && "max-sm:hidden",
+          )}
         >
           {!!selectedConversation && (
             <>
-              <div className={classes.columnHeader}>
-                <div className={classes.headerText}>{title}</div>
+              <div className={COLUMN_HEADER_CLASSES}>
+                <div className={HEADER_TEXT_CLASSES}>{title}</div>
                 {isAdmin && (
                   <SectionFooterCheckbox
-                    label={<ForumIcon className={classes.sendEmailCheckboxIcon} icon="Envelope" />}
+                    label={<ForumIcon className="mt-[5px] mr-1.5 -ml-2.5 h-4 text-grey-500" icon="Envelope" />}
                     value={sendEmail}
                     onClick={() => setSendEmail(!sendEmail)}
                     tooltip="Send email notifications for new messages"
                   />
                 )}
-                <ForumIcon onClick={openConversationOptions} icon="EllipsisVertical" className={classes.actionIcon} />
+                <ForumIcon onClick={openConversationOptions} icon="EllipsisVertical" className={ACTION_ICON_CLASSES} />
               </div>
-              <div className={classes.conversation}>
+              <div className="flex min-h-0 flex-auto flex-col border-b border-grey-200">
                 <ConversationContents
                   currentUserId={currentUserId}
                   conversation={selectedConversation}
@@ -431,16 +272,20 @@ const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations
             </>
           )}
           {!selectedConversation && (
-            <div className={classes.emptyState}>
+            <div className={classNames(
+              "bottom-[10%] m-auto flex w-fit flex-col items-center gap-[25px]",
+              // The below two lines make it look more visually centered
+              "relative",
+            )}>
               <div>
-                <ForumIcon icon="LightbulbChat" className={classes.emptyStateIcon} />
+                <ForumIcon icon="LightbulbChat" className="text-grey-600 [--icon-size:100px]" />
               </div>
               <div>
-                <div className={classes.emptyStateTitle}>No conversation selected</div>
-                <div className={classes.emptyStateSubtitle}>{isFriendlyUI() ? "Connect with other users on the forum" : "Bother bother bother!"}</div>
+                <div className="mb-2 text-center text-[16px] font-semibold">No conversation selected</div>
+                <div className="text-center text-[14px] font-medium text-grey-600">{isFriendlyUI() ? "Connect with other users on the forum" : "Bother bother bother!"}</div>
               </div>
-              <ButtonComponent onClick={openNewConversationDialog} className={classes.emptyStateButton}>
-                <ForumIcon icon="PencilSquare" className={classes.emptyStateActionIcon} /> Start a new conversation
+              <ButtonComponent onClick={openNewConversationDialog} className="bg-default text-[14px]">
+                <ForumIcon icon="PencilSquare" className="relative -top-px mr-1 [--icon-size:22px]" /> Start a new conversation
               </ButtonComponent>
             </div>
           )}

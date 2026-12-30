@@ -5,8 +5,6 @@ import AFSuggestPostsItem from "./AFSuggestPostsItem";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SuggestAlignmentPostMultiQuery = gql(`
   query multiPostAFSuggestPostsListQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -19,15 +17,7 @@ const SuggestAlignmentPostMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('AFSuggestPostsList', (theme: ThemeType) => ({
-  icon: {
-    marginRight: 4
-  }
-}))
-
-
 const AFSuggestPostsList = () => {
-  const classes = useStyles(styles);
   const { data, loadMoreProps } = useQueryWithLoadMore(SuggestAlignmentPostMultiQuery, {
     variables: {
       selector: { alignmentSuggestedPosts: {} },
@@ -42,7 +32,7 @@ const AFSuggestPostsList = () => {
   if (results && results.length) {
     return <div>
       <SunshineListTitle>
-        <div><OmegaIcon className={classes.icon}/> Suggested Posts</div>
+        <div><OmegaIcon className="mr-1"/> Suggested Posts</div>
       </SunshineListTitle>
       {results.map(post =>
         <div key={post._id} >
@@ -57,6 +47,5 @@ const AFSuggestPostsList = () => {
 }
 
 export default AFSuggestPostsList;
-
 
 

@@ -1,24 +1,13 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { isTagAllowedType3Audio } from '../../lib/collections/tags/helpers';
-import { defineStyles, useStyles } from '../../components/hooks/useStyles';
 import T3AudioPlayer from "../posts/PostsPage/T3AudioPlayer";
-
-const styles = defineStyles("TagAudioPlayerWrapper", (theme: ThemeType) => ({
-  embeddedPlayer: {
-    marginBottom: "30px"
-  },
-  hideEmbeddedPlayer: {
-    display: "none"
-  },
-}));
 
 export const TagAudioPlayerWrapper = ({tag, showEmbeddedPlayer}: {
   tag: TagPageFragment,
   showEmbeddedPlayer: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
 
   return (
     <>

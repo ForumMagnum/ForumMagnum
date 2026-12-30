@@ -1,38 +1,14 @@
 import classNames from 'classnames';
 import React from 'react';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("SideItemLine", (theme: ThemeType) => ({
-  sidebarInlineReactMobile: {
-    display: "none",
-    [breakpoints.down('xs')]: {
-      display: "block",
-    },
-    width: 13,
-  },
-  sidebarInlineReactMobileLine: {
-    width: 4,
-    left: 9,
-
-    height: 24,
-    position: "relative",
-    borderTopLeftRadius: 4,
-    borderBottomLeftRadius: 4,
-  },
-}))
 
 const SideItemLine = ({colorClass}: {
   colorClass: string,
 }) => {
-  const classes = useStyles(styles);
-  return <span className={classes.sidebarInlineReactMobile}>
-    <div className={classNames(classes.sidebarInlineReactMobileLine, colorClass)} />
+  return <span className="hidden w-[13px] max-sm:block">
+    <div className={classNames("relative left-[9px] h-6 w-1 rounded-l-[4px]", colorClass)} />
   </span>
 }
 
 export default SideItemLine;
-
 
 

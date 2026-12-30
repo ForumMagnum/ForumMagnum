@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import classNames from 'classnames';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
-import { DialogActions, type MuiDialogActionsStyles } from '../widgets/DialogActions';
+import { DialogActions } from '../widgets/DialogActions';
 import { useMessages } from '../common/withMessages';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import { useNavigate } from '../../lib/routeUtil';
@@ -12,9 +11,6 @@ import Loading from "../vulcan-core/Loading";
 import EAButton from "../ea-forum/EAButton";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { getClassName } from '@/lib/jssStyles';
 
 const PostsEditMutation = gql(`
   mutation createPostNewDialogueDialog($data: CreatePostDataInput!) {
@@ -26,38 +22,10 @@ const PostsEditMutation = gql(`
   }
 `);
 
-const styles = defineStyles('NewDialogueDialog', (theme: ThemeType) => ({
-  dialog: {
-    padding: 24,
-    paddingBottom: 12,
-    color: theme.palette.text.normal,
-    [`& .${getClassName<MuiDialogActionsStyles>("MuiDialogActions", "root")}`]: {
-    },
-  },
-  inputRow: {
-    marginBottom: 12,
-  },
-  titleInput: {
-    marginTop: 12,
-    width: 400,
-  },
-  userMultiselect: {
-    marginTop: 12,
-    display: "inline-block",
-  },
-  header: {
-    marginTop: 0
-  },
-  info: {
-    marginRight: 12
-  }
-}))
-
 const NewDialogueDialog = ({initialParticipantIds, onClose}: {
   initialParticipantIds?: string[],
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
   const [title, setTitle] = useState("");
   const {flash} = useMessages();
   const [participants, setParticipants] = useState<string[]>(initialParticipantIds ?? []);
@@ -113,22 +81,22 @@ const NewDialogueDialog = ({initialParticipantIds, onClose}: {
     fullWidth
     maxWidth={"sm"}
   >
-    <div className={classes.dialog}>
-      <h2 className={classNames("font-header", classes.header)}>Start Dialogue</h2>
-      <p className={classNames("type-body2", classes.info)}>
+    <div className="px-6 pt-6 pb-3 text-normal">
+      <h2 className="mt-0 font-header">Start Dialogue</h2>
+      <p className="mr-3 type-body2">
         Invite users to a conversation where you can explore ideas, interview each other, or debate a topic. You can edit the transcript, and when you're ready, publish it as a post.
       </p>
-      <p className={classNames("type-body2", classes.info)}>
+      <p className="mr-3 type-body2">
         You'll be able to see each other's comments as you're writing.
       </p>
       <Input
         type="text"
         placeholder={"Dialogue Title"}
         value={title}
-        className={classNames("type-body1! font-header!", classes.titleInput)}
+        className="mt-3 w-[400px] type-body1! font-header!"
         onChange={ev => setTitle(ev.currentTarget.value)}
       />
-      <div className={classes.userMultiselect}>
+      <div className="mt-3 inline-block">
         <UserMultiselect
           value={participants}
           setValue={setParticipants}

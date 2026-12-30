@@ -1,6 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
-import classNames from 'classnames';
 import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -9,11 +8,8 @@ import Divider from "../common/Divider";
 import CommentOnPostWithReplies from "./CommentOnPostWithReplies";
 import CommentWithReplies from "./CommentWithReplies";
 import SeeInContextLink from "./SeeInContextLink";
-import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
 import { useCurrentUserId, useFilteredCurrentUser } from '../common/withUser';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
-import { breakpoints } from '@/lib/breakpoints';
 import { NarrationCommentPlaceContext, usePublishedPermalinkNarrationComments } from '../narration/narrationComments';
 
 const CommentWithRepliesFragmentQuery = gql(`
@@ -26,30 +22,8 @@ const CommentWithRepliesFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles("CommentPermalink", (theme: ThemeType) => ({
-  root: {
-    marginTop: 64
-  },
-  dividerMargins: {
-    marginTop: 150,
-    marginBottom: 150,
-  },
-  permalinkLabel: {
-    color: theme.palette.grey[600],
-    marginBottom: 16,
-    marginLeft: 10,
-    [breakpoints.down('md')]: {
-      marginTop: 16
-    }
-  },
-  seeInContext: {
-    textAlign: "right",
-    color: theme.palette.lwTertiary.main,
-    marginRight: 10
-  },
-}))
-
-export type CommentPermalinkStyles = typeof styles;
+const DIVIDER_MARGINS_CLASSES = "CommentPermalink-dividerMargins my-[150px]";
+const PERMALINK_LABEL_CLASSES = "mb-4 ml-2.5 text-grey-600 max-lg:mt-4";
 
 const CommentPermalink = ({
   documentId,
@@ -61,7 +35,6 @@ const CommentPermalink = ({
   silentLoading?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
   const currentUserIsAdminOrMod = useFilteredCurrentUser(userIsAdminOrMod);
 
@@ -85,12 +58,12 @@ const CommentPermalink = ({
   const isOwnUnreviewedComment = hiddenPendingReview && currentUserId === comment.userId;
 
   // if the site is currently hiding comments by unreviewed authors, check if we need to hide this comment
-  if (hiddenPendingReview && !isOwnUnreviewedComment && !currentUserIsAdminOrMod) return <div className={classNames("type-body2 type-content-numerals", classes.root)}>
-    <div className={classes.permalinkLabel}>
+  if (hiddenPendingReview && !isOwnUnreviewedComment && !currentUserIsAdminOrMod) return <div className="CommentPermalink-root mt-16 type-body2 type-content-numerals">
+    <div className={PERMALINK_LABEL_CLASSES}>
       Comment Permalink 
       <p>Error: Sorry, this comment is hidden</p>
     </div>
-    <div className={classes.dividerMargins}>
+    <div className={DIVIDER_MARGINS_CLASSES}>
       <Divider />
     </div>
   </div>
@@ -111,8 +84,8 @@ const CommentPermalink = ({
 
   // NB: classes.root is not in the above styles, but is used by eaTheme
   return (
-    <div className={classNames("type-body2 type-content-numerals", classes.root)}>
-      <div className={classes.permalinkLabel}>Comment Permalink</div>
+    <div className="CommentPermalink-root mt-16 type-body2 type-content-numerals">
+      <div className={PERMALINK_LABEL_CLASSES}>Comment Permalink</div>
       <div>
         <NarrationCommentPlaceContext value="permalinkWidget">
           {post ? (
@@ -135,11 +108,11 @@ const CommentPermalink = ({
             />
           )}
         </NarrationCommentPlaceContext>
-        <div className={classes.seeInContext}>
+        <div className="mr-2.5 text-right text-lw-tertiary-main">
           <SeeInContextLink comment={comment} />
         </div>
       </div>
-      <div className={classes.dividerMargins}>
+      <div className={DIVIDER_MARGINS_CLASSES}>
         <Divider />
       </div>
     </div>
@@ -147,6 +120,5 @@ const CommentPermalink = ({
 }
 
 export default CommentPermalink;
-
 
 

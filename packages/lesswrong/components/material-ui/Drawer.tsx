@@ -1,79 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Backdrop } from '../widgets/Backdrop';
 import ClickAwayListener from '@/lib/vendor/react-click-away-listener';
 import { createPortal } from 'react-dom';
 import { Paper } from '../widgets/Paper';
 
 const closeAnimDurationMs = 300;
-
-const styles = defineStyles("Drawer", theme => ({
-  containerLeft: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    bottom: 0,
-    width: 0,
-  },
-  containerRight: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    width: 0,
-  },
-  docked: {
-    flex: '0 0 auto',
-  },
-  container: {
-    zIndex: theme.zIndexes.drawer,
-    position: 'fixed',
-    top: 0,
-    height: "100%",
-  },
-  paper: {
-    position: "absolute",
-    overflowY: 'auto',
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    flex: '1 0 auto',
-    WebkitOverflowScrolling: 'touch', // Add iOS momentum scrolling.
-    outline: 'none',
-    //transition: "margin-left 0.35s ease-out",
-    transition: `transform ${closeAnimDurationMs / 1000}s ease-out`,
-  },
-  anchorLeft: {
-    right: "100%",
-    transform: "translateX(0)",
-    //left: 0,
-    //right: 'auto',
-    //marginLeft: -280,
-  },
-  anchorRight: {
-    //left: 'auto',
-    //right: 0,
-    //marginRight: "-100%",
-    left: "100%",
-    transform: "translateX(0)",
-  },
-  open: {
-    marginLeft: "0 !important",
-    marginRight: "0 !important",
-  },
-  closed: {
-  },
-  animating: {
-    pointerEvents: "none",
-  },
-  paperAnchorDockedLeft: {
-    borderRight: `1px solid ${theme.palette.greyAlpha(0.12)}`,
-  },
-  paperAnchorDockedRight: {
-    borderLeft: `1px solid ${theme.palette.greyAlpha(0.12)}`,
-  },
-}));
 
 /**
  * A side drawer. Vaguely inspired by material-UI's Drawer component, but with
@@ -88,7 +20,6 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
   variant?: 'persistent' | 'temporary';
   children?: React.ReactNode;
 }) {
-  const classes = useStyles(styles);
   const [mounted, setMounted] = useState(false);
   const [slidIn, setSlidIn] = useState(false);
   const paperRef = useRef<HTMLDivElement|null>(null);
@@ -154,14 +85,12 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
       square
       nodeRef={paperRef}
       className={classNames(
-        classes.paper,
-        paperClassName, {
-          [classes.anchorLeft]: anchor==="left",
-          [classes.anchorRight]: anchor==="right",
-          [classes.open]: slidIn,
-          [classes.closed]: !slidIn,
-          [classes.animating]: animating,
-        }
+        "absolute flex h-full flex-[1_0_auto] flex-col overflow-y-auto transition-transform duration-300 ease-out outline-none",
+        paperClassName,
+        anchor==="left" && "right-full translate-x-0",
+        anchor==="right" && "left-full translate-x-0",
+        slidIn && "mx-0!",
+        animating && "pointer-events-none",
       )}
       style={slidIn ? {
         transform: `translateX(${anchor==="left" ? paperWidth : -paperWidth}px)`
@@ -173,10 +102,12 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
 
   if (variant === 'persistent') {
     return (
-      <div className={classNames(classes.container, classes.docked, className, {
-        [classes.containerLeft]: anchor==='left',
-        [classes.containerRight]: anchor==='right',
-      })}>
+      <div className={classNames(
+        "fixed top-0 z-drawer h-full flex-none",
+        className,
+        anchor==='left' && "inset-y-0 left-0 w-0",
+        anchor==='right' && "inset-y-0 right-0 w-0",
+      )}>
         {drawer}
       </div>
     );
@@ -187,10 +118,12 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
     {mounted && <Backdrop visible={slidIn}/>}
     {mounted && createPortal(
       <div
-        className={classNames(classes.container, className, {
-          [classes.containerLeft]: anchor==='left',
-          [classes.containerRight]: anchor==='right',
-        })}
+        className={classNames(
+          "fixed top-0 z-drawer h-full",
+          className,
+          anchor==='left' && "inset-y-0 left-0 w-0",
+          anchor==='right' && "inset-y-0 right-0 w-0",
+        )}
       >
         <ClickAwayListener onClickAway={(ev) => {
           if (clickAwayListenerActive.current > 0) {

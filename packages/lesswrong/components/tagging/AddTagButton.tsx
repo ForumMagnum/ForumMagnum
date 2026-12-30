@@ -5,23 +5,9 @@ import type { Placement as PopperPlacementType } from "popper.js"
 import LWPopper from "../common/LWPopper";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import dynamic from 'next/dynamic';
 
 const AddTagOrWikiPage = dynamic(() => import("./AddTagOrWikiPage"), { ssr: false });
-
-const styles = defineStyles("AddTagButton", (theme: ThemeType) => ({
-  addTagButton: {
-    color: theme.palette.grey[600],
-    display: "inline-block",
-    textAlign: "center",
-    "@media print": { display: "none" },
-  },
-  defaultButton: {
-    paddingLeft: 4
-  }
-}));
 
 const AddTagButton = ({onTagSelected, menuPlacement="bottom-start", isVotingContext, tooltip="Add a tag", children}: {
   onTagSelected: (props: {tagId: string, tagName: string}) => void,
@@ -30,7 +16,6 @@ const AddTagButton = ({onTagSelected, menuPlacement="bottom-start", isVotingCont
   tooltip?: string,
   children?: ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const [isOpen, setIsOpen] = useState(false);
   const anchorEl = useRef<HTMLAnchorElement|null>(null);
   const { captureEvent } = useTracking()
@@ -44,12 +29,12 @@ const AddTagButton = ({onTagSelected, menuPlacement="bottom-start", isVotingCont
           setIsOpen(true);
           captureEvent("addTagClicked")
         }}
-        className={classes.addTagButton}
+        className="inline-block text-center text-grey-600 print:hidden"
         ref={anchorEl}
       >
         {children
           ? children
-          : <span className={classes.defaultButton}>
+          : <span className="pl-1">
             + {`Add Wikitag`}
           </span>
         }

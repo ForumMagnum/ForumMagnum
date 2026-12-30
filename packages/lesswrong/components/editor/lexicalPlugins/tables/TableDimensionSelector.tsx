@@ -3,54 +3,9 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../../../hooks/useStyles';
 
 const MAX_ROWS = 10;
 const MAX_COLS = 10;
-
-const styles = defineStyles('TableDimensionSelector', (theme: ThemeType) => ({
-  overlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 1000,
-  },
-  panel: {
-    position: 'fixed',
-    zIndex: 1001,
-    backgroundColor: theme.palette.panelBackground.default,
-    borderRadius: 4,
-    boxShadow: `0 4px 12px ${theme.palette.boxShadowColor(0.2)}`,
-    border: theme.palette.greyBorder('1px', 0.2),
-    padding: 12,
-  },
-  grid: {
-    display: 'grid',
-    gap: 2,
-    cursor: 'pointer',
-  },
-  cell: {
-    width: 18,
-    height: 18,
-    border: theme.palette.greyBorder('1px', 0.3),
-    borderRadius: 2,
-    backgroundColor: theme.palette.panelBackground.default,
-    transition: 'background-color 0.1s ease, border-color 0.1s ease',
-  },
-  cellHighlighted: {
-    backgroundColor: theme.palette.primary.light,
-    borderColor: theme.palette.primary.main,
-  },
-  dimensionLabel: {
-    marginTop: 8,
-    textAlign: 'center',
-    fontSize: 12,
-    color: theme.palette.text.dim,
-    fontWeight: 500,
-  },
-}));
 
 interface TableDimensionSelectorProps {
   isOpen: boolean;
@@ -65,7 +20,6 @@ function TableDimensionSelector({
   onSelect,
   onCancel,
 }: TableDimensionSelectorProps): React.ReactElement | null {
-  const classes = useStyles(styles);
   const [hoveredRow, setHoveredRow] = useState(0);
   const [hoveredCol, setHoveredCol] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -140,9 +94,10 @@ function TableDimensionSelector({
       cells.push(
         <div
           key={`${row}-${col}`}
-          className={classNames(classes.cell, {
-            [classes.cellHighlighted]: isHighlighted,
-          })}
+          className={classNames(
+            "size-[18px] rounded-[2px] border transition-[background-color,border-color] duration-100",
+            isHighlighted ? "border-primary-main bg-primary-light" : "border-grey-alpha/30 bg-panel-default",
+          )}
           onMouseEnter={() => handleMouseEnter(row, col)}
           onClick={() => handleClick(row, col)}
         />
@@ -155,15 +110,15 @@ function TableDimensionSelector({
     : 'Select size';
 
   return createPortal(
-    <div className={classes.overlay} onClick={handleOverlayClick}>
+    <div className="fixed inset-0 z-1000" onClick={handleOverlayClick}>
       <div
         ref={panelRef}
-        className={classes.panel}
+        className="fixed z-1001 rounded-[4px] border border-grey-alpha/20 bg-panel-default p-3 shadow-[0_4px_12px_--alpha(var(--lw-color-grey-alpha)/20%)]"
         style={panelStyle}
         onClick={(e) => e.stopPropagation()}
       >
         <div 
-          className={classes.grid}
+          className="grid cursor-pointer gap-0.5"
           style={{ gridTemplateColumns: `repeat(${MAX_COLS}, 18px)` }}
           onMouseLeave={() => {
             setHoveredRow(-1);
@@ -172,7 +127,7 @@ function TableDimensionSelector({
         >
           {cells}
         </div>
-        <div className={classes.dimensionLabel}>
+        <div className="mt-2 text-center text-[12px] font-medium text-dim">
           {dimensionText}
         </div>
       </div>

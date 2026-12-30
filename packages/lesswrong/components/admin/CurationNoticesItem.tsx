@@ -8,8 +8,6 @@ import { ContentItemBody } from "../contents/ContentItemBody";
 import BasicFormStyles from "../form-components/BasicFormStyles";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 import CurationEmailPreview from './CurationEmailPreview';
 import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
@@ -43,92 +41,9 @@ const CommentsListMutation = gql(`
   }
 `);
 
-const styles = defineStyles("CurationNoticesItem", (theme: ThemeType) => ({
-  root: {
-    border: theme.palette.border.commentBorder,
-    cursor: "default",
-    marginBottom: 20,
-    background: theme.palette.background.pageActiveAreaBackground,
-    padding: 12,
-    paddingTop: 4,
-    position: "relative",
-    paddingBottom: 24,
-  },
-  editButton: {
-    color: theme.palette.primary.main,
-    padding: "0px 16px",
-    fontSize: "16px",
-    position: "absolute",
-    right: 10,
-    top: 10,
-    textTransform: "uppercase",
-    "&:hover": {
-      opacity: 0.5,
-    },
-  },
-  publishButton: {
-    color: theme.palette.primary.main,
-    padding: "0px 16px",
-    fontSize: "16px",
-    position: "absolute",
-    right: 10,
-    bottom: 10,
-    textTransform: "uppercase",
-    "&:hover": {
-      opacity: 0.5,
-    },
-  },
-  meta: {
-    "& > div": {
-      marginRight: 5,
-    },
-    position: "relative",
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    rowGap: "6px",
-    marginBottom: 8,
-    color: theme.palette.text.dim,
-    paddingTop: "0.6em",
-    marginRight: 20,
-    "& a:hover, & a:active": {
-      textDecoration: "none",
-      color: `${theme.palette.greyAlpha(0.3)} !important`,
-    },
-  },
-  postTitle: {
-    color: theme.palette.grey[600],
-  },
-  username: {
-    fontWeight: 600,
-    marginLeft: 25,
-  },
-  previewEmailButton: {
-    color: theme.palette.primary.main,
-    fontSize: "16px",
-    position: "absolute",
-    left: 12,
-    bottom: 10,
-    textTransform: "uppercase",
-    cursor: "pointer",
-    "&:hover": {
-      opacity: 0.5,
-    },
-  },
-  emailPreview: {
-    marginTop: 16,
-  },
-  publishButtonDisabled: {
-    color: theme.palette.grey[500],
-    cursor: "not-allowed",
-  }
-}));
-
 export const CurationNoticesItem = ({curationNotice}: {
   curationNotice: CurationNoticesFragment,
 }) => {
-  const classes = useStyles(styles);
   const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser();
 
@@ -187,7 +102,7 @@ export const CurationNoticesItem = ({curationNotice}: {
 
   const { _id, contents, commentId, deleted, userId } = curationNotice;
 
-  return <div className={classes.root}>
+  return <div className="relative mb-5 cursor-default border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-page-active-area-background px-3 pt-1 pb-6">
     {edit ? 
       <div>
         <BasicFormStyles>
@@ -201,33 +116,34 @@ export const CurationNoticesItem = ({curationNotice}: {
         </BasicFormStyles>
       </div>
       : <>
-        <div className={classes.meta}>
+        <div className="relative mr-5 mb-2 flex flex-wrap items-center justify-between gap-y-1.5 pt-[0.6em] text-dim [&_a]:hover:text-grey-alpha/30! [&_a]:hover:no-underline [&_a]:active:text-grey-alpha/30! [&_a]:active:no-underline [&>div]:mr-[5px]">
           <div>
-            <Link to={postGetPageUrl(curationNotice.post)} className={classNames("type-body2", classes.postTitle)}>{curationNotice.post?.title}</Link>
-            <span className={classNames("type-body2", classes.username)}>Curation by {curationNotice.user?.displayName}</span>
+            <Link to={postGetPageUrl(curationNotice.post)} className="type-body2 text-grey-600">{curationNotice.post?.title}</Link>
+            <span className="ml-[25px] type-body2 font-semibold">Curation by {curationNotice.user?.displayName}</span>
           </div>
         </div>
         {!curationNotice.commentId && <div
           onClick={() => setEdit(true)}
-          className={classNames("type-body2", classes.editButton)}
+          className="absolute top-2.5 right-2.5 px-4 py-0 type-body2 text-[16px] text-primary-main uppercase hover:opacity-50"
         >
           Edit
         </div>}
         <ContentItemBody dangerouslySetInnerHTML={{__html: curationNotice.contents?.html ?? ''}} className={commentBodyClassName}/>
-        {!curationNotice.commentId && showEmailPreview && <div className={classes.emailPreview}>
+        {!curationNotice.commentId && showEmailPreview && <div className="mt-4">
           <CurationEmailPreview postId={curationNotice.postId}/>
         </div>}
         {!curationNotice.commentId && <div
           onClick={() => setShowEmailPreview(!showEmailPreview)}
-          className={classNames("type-body2", classes.previewEmailButton)}
+          className="absolute bottom-2.5 left-3 cursor-pointer type-body2 text-[16px] text-primary-main uppercase hover:opacity-50"
         >
           {showEmailPreview ? "Hide Email Preview" : "Preview Email"}
         </div>}
         {!curationNotice.commentId && <div
           onClick={() => publishCommentAndCurate(curationNotice)}
-          className={classNames("type-body2", classes.publishButton, {
-            [classes.publishButtonDisabled]: clickedPushing,
-          })}
+          className={classNames(
+            "absolute right-2.5 bottom-2.5 px-4 py-0 type-body2 text-[16px] uppercase hover:opacity-50",
+            clickedPushing ? "cursor-not-allowed text-grey-500" : "text-primary-main",
+          )}
         >
           Publish & Curate
         </div>}

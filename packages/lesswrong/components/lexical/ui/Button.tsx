@@ -12,37 +12,6 @@ import React, { type JSX } from 'react';
 import {ReactNode} from 'react';
 
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LexicalButton', (theme: ThemeType) => ({
-  root: {
-    paddingTop: 10,
-    paddingBottom: 10,
-    paddingLeft: 15,
-    paddingRight: 15,
-    border: 0,
-    backgroundColor: theme.palette.grey[200],
-    borderRadius: 5,
-    cursor: 'pointer',
-    fontSize: 14,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-    },
-  },
-  small: {
-    paddingTop: 5,
-    paddingBottom: 5,
-    paddingLeft: 10,
-    paddingRight: 10,
-    fontSize: 13,
-  },
-  disabled: {
-    cursor: 'not-allowed',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-}));
 
 export default function Button({
   'data-test-id': dataTestId,
@@ -61,14 +30,13 @@ export default function Button({
   small?: boolean;
   title?: string;
 }): JSX.Element {
-  const classes = useStyles(styles);
   return (
     <button
       disabled={disabled}
       className={classNames(
-        classes.root,
-        disabled && classes.disabled,
-        small && classes.small,
+        "rounded-[5px] border-none bg-grey-200",
+        small ? "px-2.5 py-[5px] text-[13px]" : "px-[15px] py-2.5 text-[14px]",
+        disabled ? "cursor-not-allowed hover:bg-grey-200" : "cursor-pointer hover:bg-grey-300",
         className,
       )}
       onClick={onClick}

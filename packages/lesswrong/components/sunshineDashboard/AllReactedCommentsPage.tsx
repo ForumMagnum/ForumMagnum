@@ -7,16 +7,8 @@ import CommentPool from "../comments/CommentPool/CommentPool";
 import LoadMore from "../common/LoadMore";
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQueryWithLoadMore } from '../hooks/useQueryWithLoadMore';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('AllReactedCommentsPage', (theme: ThemeType) => ({
-  root: {
-  }
-}));
 
 export const AllReactedCommentsPage = () => {
-  const classes = useStyles(styles);
   const defaultLimit = 50;
   const pageSize = 50
 
@@ -40,7 +32,7 @@ export const AllReactedCommentsPage = () => {
   return (
     <SingleColumnSection>
       <SectionTitle title="All Reacted Comments"/>
-      <div className={classes.root}>
+      <div>
         {results && results.map((comment: CommentsListWithParentMetadata) =>
           <div key={comment._id}>
             <CommentPool

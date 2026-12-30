@@ -1,32 +1,12 @@
 import React from 'react';
 import { defaultFilter, getNamesAttachedReactionsByName} from '../../lib/voting/reactions';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const baseFilter = "opacity(var(--reaction-opacity)) saturate(var(--reaction-saturate))";
-const invertedFilter = `${baseFilter} invert(1)`;
-
-// Filter lives on the img only; a filtered wrapper span misplaces icons in iOS Safari.
-const styles = defineStyles('ReactionIcon', (theme: ThemeType) => ({
-  reactionSvg: {
-    verticalAlign: "middle",
-    marginTop: 1
-  },
-  invertIfDarkMode: {
-    filter: theme.dark ? invertedFilter : baseFilter,
-  },
-  invertUnlessDarkMode: {
-    filter: theme.dark ? baseFilter : invertedFilter,
-  }
-}))
 
 const ReactionIcon = ({react, inverted=false, size=18}: {
   react: string,
   inverted?: boolean,
   size?: number,
 }) => {
-  const classes = useStyles(styles);
   const reactionType = getNamesAttachedReactionsByName(react);
   const opacity = reactionType.filter?.opacity ?? defaultFilter.opacity;
   const saturation = reactionType.filter?.saturate ?? defaultFilter.saturate;
@@ -50,16 +30,16 @@ const ReactionIcon = ({react, inverted=false, size=18}: {
         padding,
         width:size, height:size,
       }}
-      className={classNames(classes.reactionSvg, {
-        [classes.invertIfDarkMode]: !inverted,
-        [classes.invertUnlessDarkMode]: inverted,
-      })}
+      className={classNames(
+        "mt-px align-middle",
+        // The filter is on the img only; a filtered wrapper span misplaces icons in iOS Safari
+        inverted ? "filter-[opacity(var(--reaction-opacity))_saturate(var(--reaction-saturate))_invert(1)] dark:filter-[opacity(var(--reaction-opacity))_saturate(var(--reaction-saturate))]" : "filter-[opacity(var(--reaction-opacity))_saturate(var(--reaction-saturate))] dark:filter-[opacity(var(--reaction-opacity))_saturate(var(--reaction-saturate))_invert(1)]",
+      )}
     />
   </span>
 }
 
 
 export default ReactionIcon;
-
 
 

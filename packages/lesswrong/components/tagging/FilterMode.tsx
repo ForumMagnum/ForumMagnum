@@ -19,9 +19,6 @@ import LWTooltip from "../common/LWTooltip";
 import PopperCard from "../common/PopperCard";
 import TagPreview from "./TagPreview";
 import ContentStyles from "../common/ContentStyles";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const TagPreviewFragmentQuery = gql(`
   query FilterMode($documentId: String) {
@@ -36,120 +33,8 @@ const TagPreviewFragmentQuery = gql(`
 const getLatestPostsName = () => isFriendlyUI() ? 'Frontpage Posts' : 'Recent Posts';
 const INPUT_PAUSE_MILLISECONDS = 1500;
 
-const styles = defineStyles("FilterMode", (theme: ThemeType) => ({
-  tag: {
-    padding: 8,
-    paddingLeft: 10,
-    paddingRight: 10,
-    backgroundColor: theme.dark ? theme.palette.tab.inactive.bannerAdBackground : theme.palette.panelBackground.default,
-    backdropFilter: theme.palette.filters.bannerAdBlurMedium,
-    border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
-    borderRadius: 3,
-    display: "inline-block",
-    flexGrow: 1,
-    textAlign: "center",
-    fontWeight: 400,
-    color: theme.palette.primary.main,
-    boxShadow: theme.palette.boxShadow.default,
-    maxWidth: 180,
-  },
-  description: {
-    marginTop: 20
-  },
-  tagLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontWeight: 400,
-  },
-  tagName: {
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  filterScore: {
-    whiteSpace: 'nowrap',
-    color: theme.palette.primary.main,
-    lineHeight: '8px',
-    marginLeft: 7,
-    '& svg': {
-      height: '0.5em',
-      width: '0.5em'
-    }
-  },
-  filtering: {
-    paddingLeft: 16,
-    paddingTop: 12,
-    paddingRight: 16,
-    width: 500,
-    marginBottom: 4,
-    fontVariantNumeric: "var(--lw-content-numerals)",
-    [breakpoints.down('xs')]: {
-      width: "calc(100% - 32px)",
-    },
-  },
-  filterRow: {
-    display: "flex",
-    justifyContent: "flex-start",
-    paddingBottom: 2,
-    paddingLeft: 2,
-    paddingRight: 2
-  },
-  rightContainer: {
-    display: "flex",
-    justifyContent: "flex-end",
-    flexGrow: 1,
-    "& *": {
-      marginLeft: 5,
-    },
-  },
-  defaultLabel: {
-    color: theme.palette.primary.main,
-    userSelect: "none",
-    cursor: "help",
-  },
-  removeLabel: {
-    color: theme.palette.grey[600],
-    userSelect: "none",
-  },
-  filterButton: {
-    marginRight: 16,
-    color: theme.palette.grey[500],
-    display: "inline-block",
-    cursor: "pointer",
-    userSelect: "none",
-  },
-  selected: {
-    color: theme.palette.text.maxIntensity,
-    backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-    padding: 4,
-    paddingLeft: 8,
-    paddingRight: 8,
-    marginTop: -4,
-    marginBottom: -4,
-    borderRadius: 2
-  },
-  input: {
-    padding: 0,
-    paddingBottom: 2,
-    width: 60,
-    "-webkit-appearance": "none",
-    "-moz-appearance": "textfield"
-  },
-  tagPreview: {
-    paddingBottom: 4
-  },
-  hideOnMobile: {
-    [breakpoints.down('sm')]: {
-      display: "none",
-    },
-  },
-  hideOnDesktop: {
-    [breakpoints.up('md')]: {
-      display: "none",
-    },
-  },
-}));
+const FILTER_BUTTON_CLASSES = "mr-4 inline-block cursor-pointer select-none";
+const SELECTED_CLASSES = "-my-1 rounded-[2px] bg-panel-hover-highlight-grey px-2 py-1 text-max-intensity";
 
 const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChangeMode, onRemove, description}: {
   tagId?: string,
@@ -161,7 +46,6 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   description?: React.ReactNode
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { hover, anchorEl, eventHandlers } = useHover({
     eventProps: {tagId, label, mode},
   });
@@ -187,10 +71,10 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   const filterModeLabel = filterModeStrToLabel(filterMode);
 
   const tagLabel =
-    <span className={classes.tagLabel}>
-      <span className={classes.tagName}>{label}</span>
+    <span className="flex items-center justify-center font-normal">
+      <span className="truncate">{label}</span>
       {filterMode !== '' &&
-        <span className={classes.filterScore}>
+        <span className="ml-[7px] leading-2 whitespace-nowrap text-primary-main [&_svg]:size-[0.5em]">
           {filterModeLabel}
         </span>
       }
@@ -243,74 +127,90 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   // Show a `+` in front of the custom "other" input if there's a custom additive value (rather than multiplicative)
   const showPlusSign = typeof otherValue === 'number' && otherValue >= 1;
 
-  return <span {...eventHandlers} className={classNames("type-content-numerals", classes.tag)}>
+  return <span {...eventHandlers} className="inline-block max-w-[180px] grow rounded-sm border border-grey-200 bg-panel-default px-2.5 py-2 text-center font-normal text-primary-main type-content-numerals shadow-default backdrop-filter-none dark:border-grey-alpha/7 dark:bg-always-black/30 dark:backdrop-blur-[4px]">
     <AnalyticsContext pageElementContext="tagFilterMode" tagId={tagId} tagName={label}>
       {tag ? (
         <>
-          <Link to={tagGetUrl(tag)} className={classes.hideOnMobile}>
+          <Link to={tagGetUrl(tag)} className="max-md:hidden">
             {tagLabel}
           </Link>
-          <span className={classes.hideOnDesktop}>
+          <span className="md:hidden">
             {tagLabel}
           </span>
         </>
       ) : tagLabel}
       <PopperCard open={!!hover} anchorEl={anchorEl} placement="bottom-start">
-        <div className={classes.filtering}>
-          <div className={classes.filterRow}>
+        <div className="mb-1 w-[500px] px-4 pt-3 type-content-numerals max-sm:w-[calc(100%_-_32px)]">
+          <div className="flex justify-start px-0.5 pb-0.5">
             <LWTooltip title={filterModeToTooltip("Hidden")}>
-              <span className={classNames("type-small-text", classes.filterButton, {[classes.selected]: mode==="Hidden"})} onClick={_ev => setMode("Hidden")}>
+              <span className={classNames(
+                FILTER_BUTTON_CLASSES,
+                "type-small-text",
+                mode==="Hidden" ? SELECTED_CLASSES : "text-grey-500",
+              )} onClick={_ev => setMode("Hidden")}>
                 Hidden
               </span>
             </LWTooltip>
             <LWTooltip title={filterModeToTooltip(reducedVal)}>
               <span
-                className={classNames("type-small-text", classes.filterButton, {[classes.selected]: [0.5, "Reduced"].includes(mode)})}
+                className={classNames(
+                  FILTER_BUTTON_CLASSES,
+                  "type-small-text",
+                  [0.5, "Reduced"].includes(mode) ? SELECTED_CLASSES : "text-grey-500",
+                )}
                 onClick={_ev => setMode(reducedVal)}
               >
                 {reducedName}
               </span>
             </LWTooltip>
-            <div className={classes.defaultLabel}>
+            <div className="cursor-help text-primary-main select-none">
               <LWTooltip title={filterModeToTooltip("Default")}>
-                <span className={classNames("type-small-text", classes.filterButton, {[classes.selected]: mode===0 || mode==="Default"})} onClick={_ev => setMode("Default")}>
+                <span className={classNames(
+                  FILTER_BUTTON_CLASSES,
+                  "type-small-text",
+                  (mode===0 || mode==="Default") ? SELECTED_CLASSES : "text-grey-500",
+                )} onClick={_ev => setMode("Default")}>
                   Default
                 </span>
               </LWTooltip>
             </div>
             <LWTooltip title={filterModeToTooltip(25)}>
-              <span className={classNames("type-small-text", classes.filterButton, {[classes.selected]: [25, "Subscribed"].includes(mode)})} onClick={_ev => setMode(25)}>
+              <span className={classNames(
+                FILTER_BUTTON_CLASSES,
+                "type-small-text",
+                [25, "Subscribed"].includes(mode) ? SELECTED_CLASSES : "text-grey-500",
+              )} onClick={_ev => setMode(25)}>
               {userHasNewTagSubscriptions(currentUser) ? "Subscribed" : "Promoted"}
               </span>
             </LWTooltip>
             <LWTooltip title={"Enter a custom karma filter. Values between 0 and 1 are multiplicative, other values are absolute changes to the karma of the post."}>
               {showPlusSign && <span>+</span>}
-              <span className={classNames("type-small-text", classes.filterButton)}>
+              <span className="mr-4 inline-block cursor-pointer type-small-text text-grey-500 select-none">
                 <Input
                   placeholder="Other"
                   type="number"
                   disableUnderline
-                  classes={{input:classes.input}}
+                  classes={{input:"w-[60px] appearance-none px-0 pt-0 pb-0.5"}}
                   value={otherValue}
                   onChange={ev => handleCustomInput(ev.target.value || "")}
                 />
               </span>
             </LWTooltip>
-            <div className={classes.rightContainer}>
+            <div className="flex grow justify-end **:ml-[5px]">
               {canRemove && !tag?.suggestedAsFilter &&
-                <div className={classes.removeLabel} onClick={_ev => {if (onRemove) onRemove()}}>
+                <div className="text-grey-600 select-none" onClick={_ev => {if (onRemove) onRemove()}}>
                   <LWTooltip title={<div><div>This filter will no longer appear in {getLatestPostsName()}.</div><div>You can add it back later if you want</div></div>}>
                     <a>Remove</a>
                   </LWTooltip>
                 </div>}
             </div>
           </div>
-          {description && <ContentStyles contentType="comment" className={classes.description}>
+          {description && <ContentStyles contentType="comment" className="mt-5">
             {description}
           </ContentStyles>}
         </div>
         {tag &&
-          <div className={classes.tagPreview}>
+          <div className="pb-1">
             <TagPreview tag={tag} showCount={false} postCount={tagPreviewPostCount}/>
           </div>
         }

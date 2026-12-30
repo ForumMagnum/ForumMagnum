@@ -1,7 +1,6 @@
 "use client";
 
 import React from 'react';
-import classNames from 'classnames';
 import { getUserABTestKey, getABTestsMetadata } from '../../lib/abTestImpl';
 import { useClientId } from '../hooks/useClientId';
 import { useAllABTests } from '../hooks/useAbTests';
@@ -11,23 +10,8 @@ import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
 import { MenuItem } from "../common/Menus";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("UsersViewABTests", (theme: ThemeType) => ({
-  abTestsTable: {
-    marginTop: 24,
-    "& th": {
-      textAlign: "left",
-    },
-    "& td": {
-      paddingRight: 20,
-    },
-  },
-}));
 
 const UsersViewABTests = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   const allABtests = useAllABTests();
@@ -51,7 +35,7 @@ const UsersViewABTests = () => {
       ? <p className="type-body1">
           There aren't any A/B tests active right now
         </p>
-      : <table className={classNames("type-body1", classes.abTestsTable)}>
+      : <table className="mt-6 type-body1 [&_td]:pr-5 [&_th]:text-left">
           <thead><tr>
             <th>A/B Test</th>
             <th>Your Group</th>

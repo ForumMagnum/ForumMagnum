@@ -4,19 +4,6 @@ import { fmCrosspostSiteNameSetting } from "../../../lib/instanceSettings";
 import { crosspostDetailsRoute } from "@/lib/fmCrosspost/routes";
 import { Typography } from "../../common/Typography";
 import Loading from "@/components/vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("CrosspostCommentsLink", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    margin: "0 auto 1.3em auto",
-    border: theme.palette.border.commentBorder,
-    borderRadius: 3,
-    padding: 12,
-  },
-}));
 
 type Response = {
   loading: boolean,
@@ -28,7 +15,6 @@ const CrosspostCommentsLink = ({foreignPostId, hostedHere}: {
   hostedHere: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [response, setResponse] = useState<Response>({ loading: true });
 
   useEffect(() => {
@@ -69,7 +55,7 @@ const CrosspostCommentsLink = ({foreignPostId, hostedHere}: {
   return (
     <div>
       <a href={canonicalLink} target="_blank" rel="noreferrer">
-        <Typography variant="body2" className={classes.root}>
+        <Typography variant="body2" className="mx-auto mt-0 mb-[1.3em] flex items-center rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] p-3">
           Crossposted {relation} {fmCrosspostSiteNameSetting.get(forumType)}. {commentsText}
         </Typography>
       </a>

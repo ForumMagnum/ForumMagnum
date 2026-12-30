@@ -1,47 +1,8 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationUserContentItem from './ModerationUserContentItem';
 import type { InboxAction } from './inboxReducer';
 import { isMapPin, type ModerationContentItem } from './helpers';
 import { ModerationMapPinListItem } from './ModerationMapPin';
-
-const styles = defineStyles('ModerationContentList', (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.background.paper,
-    borderRight: theme.palette.border.normal,
-    overflowY: 'auto',
-    height: 'fit-content',
-  },
-  header: {
-    padding: '12px 20px',
-    borderBottom: theme.palette.border.normal,
-    position: 'sticky',
-    top: 0,
-    backgroundColor: theme.palette.background.paper,
-    zIndex: 1,
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    color: theme.palette.grey[600],
-    letterSpacing: '0.5px',
-  },
-  count: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginLeft: 4,
-  },
-  list: {
-    // No padding - items will have their own spacing
-  },
-  empty: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: 14,
-  },
-}));
 
 const ModerationContentList = ({
   items,
@@ -58,22 +19,20 @@ const ModerationContentList = ({
   appealStatusByContentId: ReadonlyMap<string, RejectionAppealStatus>;
   dispatch: React.ActionDispatch<[action: InboxAction]>;
 }) => {
-  const classes = useStyles(styles);
-
   return (
-    <div className={classes.root}>
-      <div className={classes.header}>
-        <span className={classes.title}>
+    <div className="h-fit overflow-y-auto border-r border-grey-alpha/20 bg-paper">
+      <div className="sticky top-0 z-1 border-b border-grey-alpha/20 bg-paper px-5 py-3">
+        <span className="text-[14px] font-semibold tracking-[0.5px] text-grey-600 uppercase">
           {title}
-          <span className={classes.count}>({items.length})</span>
+          <span className="ml-1 text-[13px] text-grey-600">({items.length})</span>
         </span>
       </div>
       {items.length === 0 ? (
-        <div className={classes.empty}>
+        <div className="p-10 text-center text-[14px] text-grey-600">
           No {title.toLowerCase()}
         </div>
       ) : (
-        <div className={classes.list}>
+        <div>
           {items.map((item, idx) => (
             isMapPin(item)
               ? <ModerationMapPinListItem

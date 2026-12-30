@@ -7,8 +7,6 @@ import { hasGoogleDocImportSetting } from '@/lib/instanceSettings';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const GoogleServiceAccountSessionAdminInfoMultiQuery = gql(`
   query multiGoogleServiceAccountSessionSunshineGoogleServiceAccountQuery($selector: GoogleServiceAccountSessionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -21,14 +19,6 @@ const GoogleServiceAccountSessionAdminInfoMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineGoogleServiceAccount', (theme: ThemeType) => ({
-  root: {
-    padding: 12,
-    fontWeight: 500,
-    color: theme.palette.warning.main
-  }
-}));
-
 const WARN_THRESHOLD = 28 * 24 * 60 * 60 * 1000; // 28 days in milliseconds
 
 const NO_ACCOUNT_MESSAGE = "Set up a service account to allow users to import Google Docs. An error message will show in the post editor until you do this"
@@ -38,7 +28,6 @@ const getExpiryMessage = (estimatedExpiry: string) => {
 
 const SunshineGoogleServiceAccount = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const { data, loading } = useQuery(GoogleServiceAccountSessionAdminInfoMultiQuery, {
@@ -64,7 +53,7 @@ const SunshineGoogleServiceAccount = () => {
   const message = estimatedExpiry ? getExpiryMessage(estimatedExpiry) : NO_ACCOUNT_MESSAGE
 
   return (
-    <div className={classes.root}>
+    <div className="p-3 font-medium text-warning-main">
       <Link to={"/admin/googleServiceAccount"}>
         {message}
       </Link>

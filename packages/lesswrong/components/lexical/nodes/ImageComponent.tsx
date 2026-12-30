@@ -42,7 +42,6 @@ import {
   useState,
 } from 'react';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { useMessages } from '@/components/common/withMessages';
 import useModal from '../hooks/useModal';
@@ -58,89 +57,7 @@ import { INSERT_INLINE_COMMENT_AT_COMMAND } from '../plugins/CommentPlugin';
 import Loading from '@/components/vulcan-core/Loading';
 import { imageCache, ImageStatus } from './imageCache';
 
-
-const styles = defineStyles('LexicalImageComponent', (theme: ThemeType) => ({
-  imageContainer: {
-    position: 'relative',
-    display: 'flex',
-    justifyContent: 'center',
-    width: '100%',
-  },
-  imageWrapper: {
-    display: 'inline-block',
-    position: 'relative',
-  },
-  imageElement: {
-    display: 'block',
-    height: 'auto',
-    maxWidth: '100%',
-    minWidth: '100%',
-  },
-  imageWrapperFocused: {
-    boxShadow: `0 0 0 1px ${theme.palette.lexicalEditor.focusRing}`,
-  },
-  toolbar: {
-    position: 'absolute',
-    top: -40,
-    left: '50%',
-    transform: 'translateX(-50%)',
-    display: 'flex',
-    gap: 6,
-    flexWrap: 'nowrap',
-    whiteSpace: 'nowrap',
-    width: 'max-content',
-    backgroundColor: theme.palette.grey[0],
-    padding: '4px 6px',
-    borderRadius: 8,
-    boxShadow: `0px 5px 10px ${theme.palette.greyAlpha(0.3)}`,
-    zIndex: 5,
-    userSelect: 'none',
-  },
-  toolbarButton: {
-    border: 0,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    background: 'none',
-    borderRadius: 6,
-    padding: '4px 6px',
-    cursor: 'pointer',
-    flexShrink: 0,
-    whiteSpace: 'nowrap',
-    color: theme.palette.grey[700],
-    '&:hover:not([disabled])': {
-      backgroundColor: theme.palette.grey[200],
-    },
-    '&:disabled': {
-      cursor: 'not-allowed',
-      opacity: 0.5,
-    },
-  },
-  toolbarButtonActive: {
-    backgroundColor: theme.palette.grey[200],
-  },
-  toolbarIcon: {
-    width: 16,
-    height: 16,
-  },
-  resizing: {
-    touchAction: 'none',
-  },
-  '@keyframes imagePlaceholderPulse': {
-    '0%, 100%': { opacity: 0.4 },
-    '50%': { opacity: 0.7 },
-  },
-  uploadingPlaceholder: {
-    width: 500,
-    height: 200,
-    background: theme.palette.greyAlpha(0.08),
-    borderRadius: 4,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    animation: '$imagePlaceholderPulse 2s ease-in-out infinite',
-  },
-}));
+const TOOLBAR_BUTTON_CLASSES = "flex shrink-0 cursor-pointer items-center gap-1 rounded-[6px] border-none bg-transparent px-1.5 py-1 whitespace-nowrap text-grey-700 hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const RIGHT_CLICK_IMAGE_COMMAND: LexicalCommand<MouseEvent> =
   createCommand('RIGHT_CLICK_IMAGE_COMMAND');
@@ -285,7 +202,6 @@ export default function ImageComponent({
   widthPercent?: number | null;
   captionsEnabled: boolean;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const imageRef = useRef<null | HTMLImageElement>(null);
   const [isSelected, setSelected, clearSelection] =
     useLexicalNodeSelection(imageNodeKey);
@@ -670,35 +586,35 @@ export default function ImageComponent({
   return (
     <Suspense fallback={null}>
       {modal}
-      <div className={classes.imageContainer}>
+      <div className="relative flex w-full justify-center">
         {showToolbar && (
-          <div className={classes.toolbar}>
+          <div className="absolute -top-10 left-1/2 z-5 flex w-max -translate-x-1/2 flex-nowrap gap-1.5 rounded-[8px] bg-grey-0 px-1.5 py-1 whitespace-nowrap shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] select-none">
             <button
               type="button"
-              className={classes.toolbarButton}
+              className={TOOLBAR_BUTTON_CLASSES}
               onClick={openAltTextModal}
               title="Edit image alt text">
-              <FileEarmarkTextIcon className={classes.toolbarIcon} />
+              <FileEarmarkTextIcon className="size-4" />
               Alt
             </button>
             <button
               type="button"
-              className={classes.toolbarButton}
+              className={TOOLBAR_BUTTON_CLASSES}
               onClick={openCommentInput}
               title="Add comment">
-              <ChatLeftTextIcon className={classes.toolbarIcon} />
+              <ChatLeftTextIcon className="size-4" />
               Comment
             </button>
             <button
               type="button"
               className={classNames(
-                classes.toolbarButton,
-                { [classes.toolbarButtonActive]: isCaptionButtonActive },
+                "flex shrink-0 cursor-pointer items-center gap-1 rounded-[6px] border-none px-1.5 py-1 whitespace-nowrap text-grey-700 hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed disabled:opacity-50",
+                isCaptionButtonActive ? "bg-grey-200" : "bg-transparent",
               )}
               onClick={() => setShowCaption(!showCaption)}
               disabled={!captionsEnabled}
               title={showCaption ? 'Hide caption' : 'Show caption'}>
-              <ChatSquareQuoteIcon className={classes.toolbarIcon} />
+              <ChatSquareQuoteIcon className="size-4" />
               Caption
             </button>
           </div>
@@ -707,23 +623,20 @@ export default function ImageComponent({
           key="image-wrapper"
           draggable={draggable}
           className={classNames(
-            classes.imageWrapper,
-            {
-              [classes.resizing]: isResizing,
-              [classes.imageWrapperFocused]: isFocused,
-            },
+            "relative inline-block",
+            isResizing && "touch-none",
+            isFocused && "shadow-[0_0_0_1px_var(--lw-color-editor-focus-ring)]",
           )}>
           {isLoadError && src.startsWith('blob:') ? (
-            <div className={classes.uploadingPlaceholder}>
+            <div className="flex h-[200px] w-[500px] animate-[imagePlaceholderPulse_2s_ease-in-out_infinite] items-center justify-center rounded-[4px] bg-grey-alpha/8">
               <Loading />
             </div>
           ) : !isLoadError ? (
             <LazyImage
               className={classNames(
-                classes.imageElement,
-                isFocused
-                  ? `focused ${isInNodeSelection ? 'draggable' : ''}`
-                  : null,
+                "block h-auto max-w-full min-w-full",
+                isFocused && "focused",
+                isFocused && isInNodeSelection && "draggable",
               )}
               src={src}
               srcSet={srcSet ?? undefined}

@@ -1,12 +1,9 @@
 import React, {useCallback, useState} from 'react';
-import classNames from 'classnames';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import {useMessages} from "../common/withMessages";
 import type { EditablePost, PostCategory } from '../../lib/collections/posts/helpers';
 import { isE2E } from '../../lib/executionEnvironment';
-import { LW_POST_TITLE_FONT_SIZE } from '../posts/PostsPage/PostsPageTitle';
 import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 
@@ -19,25 +16,6 @@ const PostsMinimumInfoUpdateMutation = gql(`
     }
   }
 `);
-
-const styles = defineStyles('EditTitle', (theme: ThemeType) => ({
-  root: {
-    color: theme.palette.grey[800],
-    fontSize: LW_POST_TITLE_FONT_SIZE,
-    lineHeight: '1.1',
-    textWrap: 'balance' as const,
-    marginTop: 110,
-    marginBottom: 96,
-    width: "100%",
-    resize: "none",
-    textAlign: "left",
-    "& textarea": {
-      overflowY: "hidden",
-    },
-  }
-}));
-
-export type EditTitleStyles = typeof styles;
 
 const placeholders: Record<PostCategory|"event", string> = {
   "post": "Post title",
@@ -52,7 +30,6 @@ interface EditTitleProps {
 }
 
 export const EditTitle = ({ field, document }: EditTitleProps) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages()
   const [lastSavedTitle, setLastSavedTitle] = useState<string|undefined>(document.title ?? undefined)
 
@@ -78,7 +55,7 @@ export const EditTitle = ({ field, document }: EditTitleProps) => {
   }, [document, updatePost, lastSavedTitle, flash])
 
   return <Input
-    className={classNames("type-display3 font-header!", classes.root)}
+    className="EditTitle-root type-display3 mt-[110px] mb-24 w-full resize-none text-left font-header! text-[3.75rem] leading-[1.1] text-balance text-grey-800 [&_textarea]:overflow-y-hidden"
     placeholder={displayPlaceholder}
     value={value}
     onChange={(event) => field.handleChange(event.target.value)}

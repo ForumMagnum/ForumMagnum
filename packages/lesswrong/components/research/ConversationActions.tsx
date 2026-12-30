@@ -4,11 +4,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useApolloClient, useLazyQuery, useMutation } from '@apollo/client/react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useMessages } from '@/components/common/withMessages';
 import { isSandboxWarmingError, retryWhileSandboxWarming } from './sandboxWarming';
 import { ResearchEnvironmentsByProjectQuery } from './researchEnvironmentsQuery';
-import { researchMono, researchWarmAlpha, researchRadius, researchChatSurface } from './researchStyleUtils';
 
 const SaveResearchEnvironmentMutation = gql(`
   mutation SaveResearchEnvironment($conversationId: String!, $withConversation: Boolean!) {
@@ -32,72 +30,8 @@ const ResearchSandboxRunningQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ConversationActions', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexWrap: 'nowrap',
-    flexShrink: 0,
-    justifyContent: 'flex-end',
-    gap: 2,
-    alignItems: 'center',
-  },
-  button: {
-    flexShrink: 0,
-    whiteSpace: 'nowrap',
-    background: 'transparent',
-    border: 'none',
-    borderRadius: researchRadius.xs,
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    lineHeight: 1.4,
-    color: theme.palette.text.dim,
-    padding: '2px 6px',
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.text.primary,
-      background: researchWarmAlpha(0.06),
-    },
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'default',
-    },
-  },
-  menu: {
-    position: 'fixed',
-    zIndex: 1000,
-    background: researchChatSurface(theme),
-    border: `1px solid ${researchWarmAlpha(0.16)}`,
-    borderRadius: researchRadius.sm,
-    boxShadow: `0 4px 16px ${researchWarmAlpha(0.14)}`,
-    overflow: 'hidden',
-  },
-  menuItem: {
-    display: 'block',
-    width: '100%',
-    textAlign: 'left',
-    border: 'none',
-    background: 'transparent',
-    fontFamily: researchMono,
-    fontSize: 11,
-    lineHeight: 1.4,
-    color: theme.palette.text.primary,
-    padding: '6px 10px',
-    whiteSpace: 'nowrap',
-    cursor: 'pointer',
-    textDecoration: 'none',
-    '&:hover': {
-      background: researchWarmAlpha(0.06),
-    },
-  },
-  menuStatus: {
-    fontFamily: researchMono,
-    fontSize: 11,
-    lineHeight: 1.4,
-    color: theme.palette.text.dim,
-    padding: '6px 10px',
-    whiteSpace: 'nowrap',
-  },
-}));
+const BUTTON_CLASSES = "shrink-0 cursor-pointer rounded-[6px] border-none bg-transparent px-1.5 py-0.5 font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap text-dim hover:bg-research-warm/6 hover:text-primary disabled:cursor-default disabled:opacity-50";
+const MENU_ITEM_CLASSES = "block w-full cursor-pointer border-none bg-transparent px-2.5 py-1.5 text-left font-research-mono text-[11px] leading-[1.4] whitespace-nowrap text-primary no-underline hover:bg-research-warm/6";
 
 type RestartMenuState = 'idle' | 'starting' | 'ready';
 
@@ -115,7 +49,6 @@ interface RestartSandboxMenuProps {
 }
 
 const RestartSandboxMenu = ({ anchor, state, readyUrl, onRestart, onClose }: RestartSandboxMenuProps) => {
-  const classes = useStyles(styles);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -141,21 +74,21 @@ const RestartSandboxMenu = ({ anchor, state, readyUrl, onRestart, onClose }: Res
     // it the block blurs — unmounting this menu — before the click lands).
     <div
       ref={menuRef}
-      className={classes.menu}
+      className="fixed z-1000 overflow-hidden rounded-[8px] border border-research-warm/16 bg-research-chat-surface shadow-[0_4px_16px_light-dark(rgba(68,52,36,0.14),rgba(246,238,226,0.14))]"
       style={{ right: anchor.right, top: anchor.top }}
       data-research-popover=""
     >
       {state === 'idle' && (
-        <button type="button" className={classes.menuItem} onClick={onRestart}>
+        <button type="button" className={MENU_ITEM_CLASSES} onClick={onRestart}>
           Restart sandbox
         </button>
       )}
       {state === 'starting' && (
-        <div className={classes.menuStatus}>Starting sandbox…</div>
+        <div className="px-2.5 py-1.5 font-research-mono text-[11px] leading-[1.4] whitespace-nowrap text-dim">Starting sandbox…</div>
       )}
       {state === 'ready' && readyUrl && (
         <a
-          className={classes.menuItem}
+          className={MENU_ITEM_CLASSES}
           href={readyUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -173,7 +106,6 @@ export function ConversationActions({ conversationId, projectId }: {
   conversationId: string;
   projectId: string;
 }) {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const apollo = useApolloClient();
   const [saveEnvironment] = useMutation(SaveResearchEnvironmentMutation);
@@ -304,10 +236,10 @@ export function ConversationActions({ conversationId, projectId }: {
   }, [busy, conversationId, checkRunning, mintPreview, openRestartMenu, flash]);
 
   return (
-    <div className={classes.root}>
+    <div className="flex shrink-0 flex-nowrap items-center justify-end gap-0.5">
       <button
         type="button"
-        className={classes.button}
+        className={BUTTON_CLASSES}
         disabled={busy}
         onClick={() => handleSave(true)}
         title="Save this sandbox as a reusable environment, including the conversation"
@@ -316,7 +248,7 @@ export function ConversationActions({ conversationId, projectId }: {
       </button>
       <button
         type="button"
-        className={classes.button}
+        className={BUTTON_CLASSES}
         disabled={busy}
         onClick={() => handleSave(false)}
         title="Save this sandbox as a reusable environment, without the conversation"
@@ -326,7 +258,7 @@ export function ConversationActions({ conversationId, projectId }: {
       <button
         type="button"
         ref={previewButtonRef}
-        className={classes.button}
+        className={BUTTON_CLASSES}
         disabled={busy}
         onClick={handlePreview}
         title="Open the sandbox's dev-server preview"

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect, useContext, Suspense } from 'react';
+import { useState, useCallback, useRef, useEffect, useContext, Suspense } from 'react';
 import { debateEditorPlaceholder, getDefaultEditorPlaceholder, linkpostEditorPlaceholder, questionEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { getLSHandlers, getLSKeyPrefix } from '../editor/localStorageHandlers';
 import { userCanCreateCommitMessages } from '../../lib/betas';
@@ -28,8 +28,6 @@ const getPostPlaceholder = (post: PostsBase) => {
 };
 
 const definedStyles = defineStyles('EditorFormComponent', styles);
-
-export type EditorFormComponentStyles = typeof definedStyles;
 
 type EditorSubmitCallback = () => Promise<void>;
 interface EditorSuccessOptions {
@@ -463,7 +461,7 @@ function InnerEditorFormComponent<S, R>({
 
   if (!document) return null;
 
-  return <div className={classes.root}>
+  return <div className="EditorFormComponent-root relative">
     {showEditorWarning && 
       <LastEditedInWarning
         autoConvert={(contents.type as LegacyEditorTypeString) === 'draftJS'}

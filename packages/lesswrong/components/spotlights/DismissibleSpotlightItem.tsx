@@ -7,18 +7,10 @@ import { AnalyticsContext, useTracking } from '../../lib/analyticsEvents';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_SPOTLIGHT_ITEM_PREFIX } from '../../lib/cookies/cookies';
 import { SpotlightItem } from "./SpotlightItem";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 
-const spotlightItemFallbackStyles = defineStyles("SpotlightItemFallback", () => ({
-  fallback: {
-    height: 181,
-  },
-}));
-
 const SpotlightItemFallback = () => {
-  const classes = useStyles(spotlightItemFallbackStyles);
-  return <div className={classes.fallback}/>
+  return <div className="h-[181px]"/>
 }
 
 const DismissibleSpotlightItem = ({ spotlight, refetchSpotlight }: {

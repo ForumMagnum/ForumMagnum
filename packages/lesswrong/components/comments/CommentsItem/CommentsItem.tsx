@@ -12,7 +12,7 @@ import { commentAllowTitle as commentAllowTitle, commentGetPageUrlFromIds } from
 import { eligibleToNominate, getReviewNameInSitu, shouldShowReviewVotePrompt } from '../../../lib/reviewUtils';
 import startCase from 'lodash/startCase';
 import FlagIcon from '@/lib/vendor/@material-ui/icons/src/Flag';
-import CommentsItemMeta, { type CommentsItemMetaStyles } from './CommentsItemMeta';
+import CommentsItemMeta from './CommentsItemMeta';
 import { metaNoticeClassName } from "./metaNoticeStyles";
 import { getVotingSystemByName } from '../../../lib/voting/getVotingSystem';
 import { useVote } from '../../votes/withVote';
@@ -21,9 +21,9 @@ import type { TagCommentType } from '@/lib/collections/comments/types';
 import type { ContentItemBodyImperative } from '../../contents/contentBodyUtil';
 import CommentsEditForm from "../CommentsEditForm";
 import CommentExcerpt from "../../common/excerpts/CommentExcerpt";
-import CommentBody, { type CommentBodyStyles } from "./CommentBody";
+import CommentBody from "./CommentBody";
 import CommentsNewForm from "../CommentsNewForm";
-import AnimatedCollapse, { type AnimatedCollapseStyles } from "../../common/AnimatedCollapse";
+import AnimatedCollapse from "../../common/AnimatedCollapse";
 import ForumIcon from "../../common/ForumIcon";
 import CommentDiscussionIcon from "./CommentDiscussionIcon";
 import LWTooltip from "../../common/LWTooltip";
@@ -32,123 +32,13 @@ import ReviewVotingWidget from "../../review/ReviewVotingWidget";
 import LWHelpIcon from "../../common/LWHelpIcon";
 import HoveredReactionContextProvider from "../../votes/lwReactions/HoveredReactionContextProvider";
 import CommentBottom from "./CommentBottom";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useNavigate } from '@/lib/routeUtil';
 import dynamic from 'next/dynamic';
 import { llmRunGetPageUrl } from '@/lib/collections/llmRuns/helpers';
-import { getClassName } from '@/lib/jssStyles';
-import type { CommentContentStylesDefinition } from '@/components/common/ContentStylesValues';
-
-const commentBodyContentClass = getClassName<CommentContentStylesDefinition>("ContentStylesComment", "commentBody");
-const commentBodyRootClass = getClassName<CommentBodyStyles>("CommentBody", "root");
-const animatedCollapseClass = getClassName<AnimatedCollapseStyles>("AnimatedCollapse", "root");
-const commentMetaClass = getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "root");
 
 const RejectedReasonDisplay = dynamic(() => import("../../sunshineDashboard/RejectedReasonDisplay"), { loading: () => null });
 
-const styles = defineStyles("CommentsItem", (theme: ThemeType) => ({
-  root: {
-    paddingLeft: 12,
-    paddingRight: 12,
-    position: "relative",
-    [`&:hover .${getClassName<CommentsItemMetaStyles>("CommentsItemMeta", "menu")}`]: {
-      opacity:1
-    }
-  },
-  subforumTop: {
-    paddingTop: 4,
-  },
-  body: {
-    borderStyle: "none",
-    padding: 0,
-    [`& > .${commentMetaClass} + .${animatedCollapseClass} .${commentBodyRootClass}.${commentBodyContentClass}`]: {
-      // The animation wrapper prevents these margins from collapsing. The metadata
-      // already supplies 8px, so retain only any excess from the body's .5em margin.
-      marginTop: 'max(0px, calc(0.5em - 8px))',
-    },
-  },
-  deletedBody: {
-    paddingBottom: 8,
-  },
-  sideComment: {
-    "& blockquote": {
-      paddingRight: 0,
-      marginLeft: 4,
-      paddingLeft: 12,
-    },
-  },
-  replyLink: {
-    marginRight: 8,
-    display: "inline",
-    fontWeight: 400,
-    color: theme.palette.text.dim,
-    "@media print": {
-      display: "none",
-    },
-  },
-  replyForm: {
-    marginTop: 2,
-    marginBottom: 8,
-    border: theme.palette.border.normal,
-    borderRadius: 0,
-  },
-  replyFormMinimalist: {
-    borderRadius: 3,
-  },
-  deleted: {
-    backgroundColor: "light-dark(#ffefef,#3a0505)",
-  },
-  pinnedIconWrapper: {
-    color: theme.palette.grey[400],
-    paddingTop: 10,
-    marginBottom: '-3px',
-  },
-  pinnedIcon: {
-    "--icon-size": "12px",
-  },
-  title: {
-    flexGrow: 1,
-    marginTop: 8,
-    marginBottom: 0,
-    marginLeft: 0,
-    display: "block",
-    fontSize: '1.5rem',
-    lineHeight: '1.5em'
-  },
-  postTitle: {
-    paddingTop: 8,
-    display: "block",
-    color: theme.palette.grey[600],
-  },
-  reviewVotingButtons: {
-    borderTop: theme.palette.border.normal,
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingLeft: 6,
-  },
-  updateVoteMessage: {
-    color: theme.palette.grey[600]
-  },
-  postTitleRow: {
-    display: 'flex',
-    columnGap: 8,
-    alignItems: 'center'
-  },
-  flagIcon: {
-    height: 13,
-    color: theme.palette.error.main,
-    position: "relative",
-    top: 3
-  },
-  excerpt: {
-    marginBottom: 8,
-  },
-}), {
-  stylePriority: -1,
-});
-
-export type CommentsItemStyles = typeof styles;
+const REPLY_LINK_CLASSES = "mr-2 inline font-normal text-dim print:hidden";
 
 /**
  * CommentsItem: A single comment, not including any recursion for child comments
@@ -188,7 +78,6 @@ export const CommentsItem = ({
   excerptLines?: number,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const commentBodyRef = useRef<ContentItemBodyImperative|null>(null); // passed into CommentsItemBody for use in InlineReactSelectionWrapper
   const [replyFormIsOpen, setReplyFormIsOpen] = useState(false);
@@ -256,7 +145,7 @@ export const CommentsItem = ({
       return <CommentExcerpt
         comment={comment}
         lines={excerptLines}
-        className={classes.excerpt}
+        className="mb-2"
       />
     } else {
       return <CommentBody
@@ -275,7 +164,11 @@ export const CommentsItem = ({
       ? "comments-node-even" : "comments-node-odd"
 
     return (
-      <div className={classNames(classes.replyForm, levelClass, isMinimalist && classes.replyFormMinimalist)}>
+      <div className={classNames(
+        "mt-0.5 mb-2 border border-grey-alpha/20",
+        isMinimalist ? "rounded-sm" : "rounded-none",
+        levelClass,
+      )}>
         <CommentsNewForm
           post={treeOptions.post}
           parentComment={comment}
@@ -307,29 +200,36 @@ export const CommentsItem = ({
 
   const replacementReplyButton = treeOptions?.replaceReplyButtonsWith?.(comment);
   const replyButton = useMemo(() => (replacementReplyButton || <a
-    className={classNames("comments-item-reply-link", classes.replyLink)}
+    className={classNames(REPLY_LINK_CLASSES, "comments-item-reply-link")}
     onClick={showInlineCancel ? closeReplyForm : openReplyForm}
   >
     {showInlineCancel ? "Cancel" : "Reply"}
-  </a>), [replacementReplyButton, showInlineCancel, classes.replyLink, openReplyForm, closeReplyForm]);
+  </a>), [replacementReplyButton, showInlineCancel, openReplyForm, closeReplyForm]);
   const bottomButtons = comment.llmRunId
-    ? <>{replyButton}<Link to={llmRunGetPageUrl(comment.llmRunId)} className={classNames(classes.replyLink, "llm-view-run-link")}>View run</Link></>
+    ? <>{replyButton}<Link to={llmRunGetPageUrl(comment.llmRunId)} className={classNames(
+      REPLY_LINK_CLASSES,
+      "llm-view-run-link",
+    )}>View run</Link></>
     : replyButton;
 
   return (
     <AnalyticsContext pageElementContext="commentItem" commentId={comment._id}>
     <HoveredReactionContextProvider voteProps={voteProps}>
       <div className={classNames(
-        classes.root,
+        "CommentsItem-root recent-comments-node relative px-3 hover:[&_.CommentsItemMeta-menu]:opacity-100",
         className,
-        "recent-comments-node",
-        ((comment.deleted && !comment.deletedPublic) || comment.rejected) && classes.deleted,
-        treeOptions.isSideComment && classes.sideComment,
-        comment.tagCommentType === "SUBFORUM" && !comment.topLevelCommentId && classes.subforumTop,
+        ((comment.deleted && !comment.deletedPublic) || comment.rejected) && "bg-[light-dark(#ffefef,#3a0505)]",
+        comment.tagCommentType === "SUBFORUM" && !comment.topLevelCommentId && "pt-1",
       )}>
         <CommentTitleRow comment={comment} treeOptions={treeOptions} isChild={isChild} showPinnedOnProfile={showPinnedOnProfile} />
-        <div className={classNames("type-comment", classes.body, comment.deleted && classes.deletedBody)}>
-          {showCommentTitle && <div className={classNames("type-display2 type-post", classes.title)}>
+        <div className={classNames(
+          "type-comment",
+          // The animation wrapper prevents these margins from collapsing. The metadata
+          // already supplies 8px, so retain only any excess from the body's .5em margin.
+          "border-0 p-0 [&>.CommentsItemMeta-root+.AnimatedCollapse-root_.CommentBody-root.ContentStylesComment-commentBody]:mt-[max(0px,calc(0.5em_-_8px))]",
+          comment.deleted && "pb-2",
+        )}>
+          {showCommentTitle && <div className="type-display2 mt-2 mb-0 ml-0 block grow type-post text-[1.5rem] leading-[1.5em]">
             <CommentDiscussionIcon comment={comment} />
             {comment.title}
           </div>}
@@ -370,8 +270,8 @@ export const CommentsItem = ({
           </AnimatedCollapse>}
         </div>
         {(displayReviewVoting || replyFormIsOpen) && <AnimatedCollapse expanded={!collapsed}>
-          {displayReviewVoting && <div className={classes.reviewVotingButtons}>
-            <div className={classNames("type-body2 type-small-text", classes.updateVoteMessage)}>
+          {displayReviewVoting && <div className="flex items-center justify-between border-t border-grey-alpha/20 pl-1.5">
+            <div className="type-body2 type-small-text text-grey-600">
               <LWTooltip title={`If this review changed your mind, update your ${getReviewNameInSitu()} vote for the original post `}>
                 Update your {getReviewNameInSitu()} vote for this post.
                 <LWHelpIcon/>
@@ -393,7 +293,6 @@ const CommentTitleRow = ({comment, treeOptions, isChild, showPinnedOnProfile}: {
   isChild?: boolean,
   showPinnedOnProfile?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { showPostTitle, moderatedCommentId } = treeOptions;
 
   const visible = (
@@ -405,18 +304,18 @@ const CommentTitleRow = ({comment, treeOptions, isChild, showPinnedOnProfile}: {
   
   if (!visible) return null;
 
-  return <div className={classes.postTitleRow}>
-    {showPinnedOnProfile && comment.isPinnedOnProfile && <div className={classes.pinnedIconWrapper}>
-      <ForumIcon icon="Pin" className={classes.pinnedIcon} />
+  return <div className="flex items-center gap-x-2">
+    {showPinnedOnProfile && comment.isPinnedOnProfile && <div className="-mb-[3px] pt-2.5 text-grey-400">
+      <ForumIcon icon="Pin" className="[--icon-size:12px]" />
     </div>}
-    {moderatedCommentId === comment._id && <FlagIcon className={classes.flagIcon} />}
+    {moderatedCommentId === comment._id && <FlagIcon className="relative top-[3px] h-[13px] text-error-main" />}
     {showPostTitle && !isChild && hasPostField(comment) && comment.postId && comment.post && <PostsTooltip inlineBlock postId={comment.postId}>
-        <Link className={classNames("type-comment", classes.postTitle)} to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: comment.post.slug})}>
+        <Link className="block pt-2 type-comment text-grey-600" to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: comment.post.slug})}>
           {comment.post.draft && "[Draft] "}
           {comment.post.title}
         </Link>
       </PostsTooltip>}
-    {showPostTitle && !isChild && hasTagField(comment) && comment.tag && <Link className={classNames("type-comment", classes.postTitle)} to={tagGetCommentLink({tagSlug: comment.tag.slug, tagCommentType: comment.tagCommentType})}>
+    {showPostTitle && !isChild && hasTagField(comment) && comment.tag && <Link className="block pt-2 type-comment text-grey-600" to={tagGetCommentLink({tagSlug: comment.tag.slug, tagCommentType: comment.tagCommentType})}>
       {startCase(comment.tag.name)}
     </Link>}
   </div>

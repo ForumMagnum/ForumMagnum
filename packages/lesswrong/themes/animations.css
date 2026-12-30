@@ -1,0 +1,217 @@
+/*
+ * Keyframes, for use with Tailwind's `animate-[name_1s_ease]`. The names are
+ * global, and shared with those in JSS styles and third-party CSS.
+ */
+
+@keyframes sk-bouncedelay {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1); }
+}
+
+@keyframes strongVote {
+  from { opacity: 0; }
+  to { opacity: 0.7; }
+}
+
+@keyframes postPlaceholderPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes imagePlaceholderPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes mapPlaceholderPulse {
+  0%, 100% { background: var(--lw-color-grey-200); }
+  50% { background: var(--lw-background-color-panel-default); }
+}
+
+@keyframes profile-image-loader {
+  0% { background-position: right; }
+}
+
+@keyframes highlightField {
+  from {
+    background-color: var(--lw-color-grey-300);
+    border-radius: 5px;
+  }
+  to {
+    border-radius: 5px;
+  }
+}
+
+@keyframes profileTabSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes profilePanelOpen {
+  from {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+  to {
+    opacity: 1;
+    max-height: 500px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+  }
+}
+
+@keyframes profilePanelClose {
+  from {
+    opacity: 1;
+    max-height: 500px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+  }
+  to {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+}
+
+@keyframes sharePopupIn {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sharePopupOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes commentInputSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fundraiserFillStage1 {
+  0%, 40% { width: 100%; }
+  100% { width: calc(var(--stage1Overlay) * 1%); }
+}
+
+@keyframes fundraiserFillStage2 {
+  0%, 40% {
+    opacity: 1;
+    width: 100%;
+  }
+  100% {
+    opacity: 1;
+    width: calc(var(--stage2Overlay) * 1%);
+  }
+}
+
+@keyframes fundraiserFillStage3 {
+  0%, 40% {
+    opacity: 1;
+    width: 100%;
+  }
+  100% {
+    opacity: 1;
+    width: calc(var(--stage3Overlay) * 1%);
+  }
+}
+
+@keyframes fundraiserSlideBackgrounds {
+  0%, 33% { left: 0; }
+  40%, 100% { left: -100%; }
+}
+
+@keyframes chatTypingDot {
+  0%, 60%, 100% { opacity: 0.3; }
+  30% { opacity: 1; }
+}
+
+@keyframes llm-transcript-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@keyframes workingPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes researchPulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes moderationSpinner {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes reviewLibrarySwingLantern {
+  0%, 50%, 100% { cursor: url("/annual-review/2025/wanderer.svg") 15 27, pointer; }
+  25% { cursor: url("/annual-review/2025/wanderer-forward.png") 15 27, pointer; }
+  75% { cursor: url("/annual-review/2025/wanderer-back.png") 15 27, pointer; }
+}
+
+@keyframes reviewLibraryWash {
+  from {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+  to {
+    background-color: var(--lw-background-color-paper);
+    backdrop-filter: blur(14px);
+  }
+}
+
+@keyframes reviewLibraryPulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: rotate(45deg) scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+    background: currentColor;
+  }
+}
+
+@keyframes reviewLibraryFloorsAppear {
+  from { opacity: 0; }
+}

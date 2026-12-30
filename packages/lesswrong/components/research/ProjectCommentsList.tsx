@@ -4,12 +4,9 @@ import React from 'react';
 import classNames from 'classnames';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 import { formatSuggestionSummary } from '../editor/lexicalPlugins/suggestedEdits/suggestionSummaryUtils';
 import { type Thread } from '../lexical/commenting';
 import { useProjectCommentThreads } from './useProjectCommentThreads';
-import { researchWarmAlpha } from './researchStyleUtils';
 
 const ProjectCommentsDocumentsQuery = gql(`
   query ProjectCommentsDocumentsQuery($projectId: String!) {
@@ -18,75 +15,6 @@ const ProjectCommentsDocumentsQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('ProjectCommentsList', (theme: ThemeType) => ({
-  root: {
-    flex: 'none',
-    maxHeight: '45%',
-    overflowY: 'auto',
-    borderTop: theme.palette.greyBorder('1px', 0.08),
-  },
-  // With no active document there's no panel above — this list is the whole
-  // tab body.
-  fullHeight: {
-    flex: 1,
-    maxHeight: 'none',
-    borderTop: 'none',
-  },
-  sectionHeading: {
-    padding: '10px 14px 4px',
-    fontSize: 11,
-    fontWeight: 600,
-    letterSpacing: '0.07em',
-    textTransform: 'uppercase',
-    color: researchWarmAlpha(0.5),
-  },
-  documentGroup: {
-    padding: '6px 0',
-    cursor: 'pointer',
-    '&:hover': {
-      background: researchWarmAlpha(0.04),
-    },
-    '& + &': {
-      borderTop: theme.palette.greyBorder('1px', 0.08),
-    },
-  },
-  documentTitle: {
-    padding: '2px 14px',
-    fontSize: 13,
-    fontWeight: 600,
-    color: theme.palette.text.primary,
-  },
-  thread: {
-    padding: '4px 14px',
-  },
-  quote: {
-    fontSize: 12,
-    color: researchWarmAlpha(0.55),
-    borderLeft: theme.palette.greyBorder('2px', 0.15),
-    paddingLeft: 8,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  threadText: {
-    fontSize: 13,
-    color: theme.palette.text.primary,
-    overflow: 'hidden',
-    display: '-webkit-box',
-    '-webkit-line-clamp': 2,
-    '-webkit-box-orient': 'vertical',
-  },
-  threadMeta: {
-    fontSize: 11,
-    color: researchWarmAlpha(0.5),
-  },
-  empty: {
-    padding: '16px 14px',
-    fontSize: 13,
-    color: theme.palette.text.dim,
-  },
-}));
 
 function isOpenThread(thread: Thread): boolean {
   return (thread.status ?? 'open') === 'open';
@@ -122,8 +50,6 @@ const ProjectCommentsList = ({ projectId, activeDocumentId, onSelectDocument }: 
   activeDocumentId: string | null;
   onSelectDocument: (documentId: string) => void;
 }) => {
-  const classes = useStyles(styles);
-
   const { data, loading } = useQuery(ProjectCommentsDocumentsQuery, {
     variables: { projectId },
     fetchPolicy: 'cache-and-network',
@@ -145,39 +71,44 @@ const ProjectCommentsList = ({ projectId, activeDocumentId, onSelectDocument }: 
     }))
     .filter((group) => group.openThreads.length > 0);
 
-  const rootClassName = classNames(classes.root, !activeDocumentId && classes.fullHeight);
+  const rootClassName = classNames(
+    "overflow-y-auto border-grey-alpha/8",
+    // With no active document there's no panel above — this list is the whole
+    // tab body.
+    activeDocumentId ? "max-h-[45%] flex-none border-t" : "flex-1",
+  );
 
   if (groups.length === 0) {
     if (activeDocumentId || (loading && !data)) {
       return null;
     }
     return <div className={rootClassName}>
-      <div className={classes.empty}>No comments in this project yet.</div>
+      <div className="px-3.5 py-4 text-[13px] text-dim">No comments in this project yet.</div>
     </div>;
   }
 
   return (
     <div className={rootClassName}>
-      <div className={classes.sectionHeading}>
+      <div className="px-3.5 pt-2.5 pb-1 text-[11px] font-semibold tracking-[0.07em] text-research-warm/50 uppercase">
         {activeDocumentId ? 'Other documents' : 'All documents'}
       </div>
       {groups.map(({ document, openThreads }) => (
         <div
           key={document._id}
-          className={classes.documentGroup}
+          className="cursor-pointer px-0 py-1.5 hover:bg-research-warm/4 [&+&]:border-t [&+&]:border-grey-alpha/8"
           onClick={() => onSelectDocument(document._id)}
         >
-          <div className={classes.documentTitle}>
+          <div className="px-3.5 py-0.5 text-[13px] font-semibold text-primary">
             {document.title ?? 'Untitled document'}
           </div>
           {openThreads.map((thread) => {
             const replyCount = thread.comments.filter((comment) => !comment.deleted).length - 1;
             return (
-              <div key={thread.id} className={classes.thread}>
-                {thread.quote && <div className={classes.quote}>{thread.quote}</div>}
-                <div className={classes.threadText}>{threadPreviewText(thread)}</div>
+              <div key={thread.id} className="px-3.5 py-1">
+                {thread.quote && <div className="truncate border-l-2 border-grey-alpha/15 pl-2 text-[12px] text-research-warm/55">{thread.quote}</div>}
+                <div className="line-clamp-2 text-[13px] text-primary">{threadPreviewText(thread)}</div>
                 {replyCount > 0 && (
-                  <div className={classes.threadMeta}>
+                  <div className="text-[11px] text-research-warm/50">
                     {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
                   </div>
                 )}

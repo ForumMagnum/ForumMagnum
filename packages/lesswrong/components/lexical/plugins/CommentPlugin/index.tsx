@@ -71,7 +71,6 @@ import { SUGGESTION_SUMMARY_KIND } from '@/components/editor/lexicalPlugins/sugg
 import { useCurrentCollaboratorId } from '@/components/lexical/collaboration';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
-import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * Replacement for @lexical/selection's createRectsFromDOMRange.
@@ -140,352 +139,21 @@ function getRangeAnchorRect(range: Range): DOMRect {
 
 
 const styles = defineStyles('LexicalCommentPlugin', (theme: ThemeType) => ({
-  commentInputBox: {
-    display: 'block',
-    position: 'absolute',
-    width: 250,
-    minHeight: 80,
-    backgroundColor: theme.palette.grey[0],
-    boxShadow: `0 0 5px 0 ${theme.palette.greyAlpha(0.1)}`,
-    borderRadius: 5,
-    zIndex: 24,
-    animation: '$showInputBox 0.4s ease',
-    '&::before': {
-      content: '""',
-      position: 'absolute',
-      width: 0,
-      height: 0,
-      marginLeft: '0.5em',
-      right: '-1em',
-      top: 0,
-      left: 'calc(50% + 0.25em)',
-      boxSizing: 'border-box',
-      border: `0.5em solid ${theme.palette.grey[1000]}`,
-      borderColor: `transparent transparent ${theme.palette.grey[0]} ${theme.palette.grey[0]}`,
-      transformOrigin: '0 0',
-      transform: 'rotate(135deg)',
-      boxShadow: `-3px 3px 3px 0 ${theme.palette.greyAlpha(0.05)}`,
-    },
-  },
-  '@keyframes showInputBox': {
-    '0%': {
-      opacity: 0,
-      transform: 'translateY(50px)',
-    },
-    '100%': {
-      opacity: 1,
-      transform: 'translateY(0)',
-    },
-  },
-  commentInputBoxButtons: {
-    display: 'flex',
-    flexDirection: 'row',
-    padding: '0 10px 10px 10px',
-    gap: 10,
-  },
-  commentInputBoxButton: {
-    flex: 1,
-  },
-  commentInputBoxButtonPrimary: {
-    backgroundColor: safeForDarkMode("rgb(66, 135, 245)"),
-    fontWeight: 'bold',
-    color: theme.palette.grey[0],
-    '&:hover': {
-      backgroundColor: safeForDarkMode("rgb(53, 114, 211)"),
-    },
-    '&:disabled': {
-      backgroundColor: theme.palette.grey[200],
-      opacity: 0.5,
-      cursor: 'not-allowed',
-      fontWeight: 'normal',
-      color: theme.palette.grey[700],
-      '&:hover': {
-        opacity: 0.5,
-        backgroundColor: theme.palette.grey[200],
-      },
-    },
-  },
-  commentInputBoxEditor: {
-    position: 'relative',
-    border: `1px solid ${theme.palette.grey[400]}`,
-    backgroundColor: theme.palette.grey[0],
-    borderRadius: 5,
-    fontSize: 15,
-    caretColor: theme.palette.grey[900],
-    display: 'block',
-    padding: '9px 10px 10px 9px',
-    minHeight: 80,
-    '&:focus': {
-      outline: safeForDarkMode("1px solid rgb(66, 135, 245)"),
-    },
-  },
-  showCommentsButton: {
-    position: 'fixed',
-    top: 70,
-    right: 6,
-    backgroundColor: theme.palette.grey[300],
-    borderRadius: 10,
-    '@media (max-width: 600px)': {
-      display: 'none',
-    },
-    '&:hover $commentsIcon': {
-      opacity: 1,
-    },
-  },
-  showCommentsButtonActive: {
-    backgroundColor: theme.palette.grey[400],
-  },
-  commentsIcon: {
-    display: 'inline-block',
-    height: 20,
-    width: 20,
-    verticalAlign: '-10px',
-    opacity: 0.5,
-    transition: 'opacity 0.2s linear',
-  },
-  commentsPanel: {
-    position: 'fixed',
-    right: 86,
-    width: 'min(480px, calc(100vw - 112px))',
-    [breakpoints.down('md')]: {
-      right: 66,
-      width: 'min(420px, calc(100vw - 92px))',
-    },
-    [breakpoints.down('sm')]: {
-      right: 6,
-      width: 'calc(100vw - 12px)',
-    },
-    top: 'var(--editor-right-rail-top)',
-    height: 'var(--editor-right-rail-height)',
-    backgroundColor: theme.palette.panelBackground.default,
-    border: theme.palette.greyBorder('1px', 0.14),
-    borderRadius: 12,
-    zIndex: 25,
-    overflow: 'hidden',
-    transition: 'top 0.2s ease-in-out, height 0.2s ease-in-out',
-  },
-  commentsPanelHeading: {
-    padding: '12px 14px 10px',
-    margin: 0,
-    height: 'auto',
-    fontSize: 12,
-    letterSpacing: '0.07em',
-    textTransform: 'uppercase',
-    fontWeight: 700,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    color: theme.palette.greyAlpha(0.58),
-    overflow: 'hidden',
-    borderBottom: theme.palette.greyBorder('1px', 0.08),
-  },
-  commentsPanelCloseButton: {
-    height: 20,
-    width: 20,
-    padding: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'transparent',
-  },
-  commentsPanelCloseButtonIcon: {
-    height: 16,
-    width: 16,
-  },
-  commentsPanelEmpty: {
-    color: theme.palette.greyAlpha(0.62),
-    fontSize: 15,
-    textAlign: 'center',
-    position: 'absolute',
-    top: 'calc(50% - 15px)',
-    margin: 0,
-    padding: 0,
-    width: '100%',
-  },
-  commentsPanelList: {
-    padding: 0,
-    listStyleType: 'none',
-    margin: 0,
-    width: '100%',
-    position: 'absolute',
-    top: 42,
-    overflowY: 'auto',
-    height: 'calc(100% - 42px)',
-  },
-  // Docked variant: fills a host container (e.g. the research workspace's
-  // right-pane Comments tab) instead of floating over the page; the host
-  // supplies its own heading and close affordance. The list override must
-  // come after `commentsPanelList` — equal specificity, so source order
-  // decides whether `top: 0` beats the floating variant's heading offset.
-  commentsPanelDocked: {
-    position: 'relative',
-    height: '100%',
-    overflow: 'hidden',
-  },
-  commentsPanelListDocked: {
-    top: 0,
-    height: '100%',
-    // The host's tab bar sits directly above the list, so the first
-    // thread's top border is just clutter.
-    '& > li:first-child': {
-      borderTop: 'none',
-    },
-  },
-  listComment: {
-    padding: '12px 16px',
-    margin: 0,
-    fontSize: 15,
-    position: 'relative',
-    transition: 'all 0.2s linear',
-    borderTop: theme.palette.greyBorder('1px', 0.08),
-    '&:first-child': {
-      borderTop: 'none',
-    },
-    '& p': {
-      margin: 0,
-      marginTop: 4,
-      color: theme.palette.grey[900],
-      lineHeight: 1.5,
-      whiteSpace: 'pre-wrap',
-    },
-  },
-  listDetails: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 8,
-    marginBottom: 2,
-    fontSize: 13,
-    color: theme.palette.grey[700],
-  },
-  commentAuthor: {
-    fontWeight: 600,
-    color: theme.palette.grey[900],
-  },
-  commentTime: {
-    color: theme.palette.grey[600],
-    fontSize: 12,
-  },
-  listThread: {
-    padding: 0,
-    margin: 0,
-    borderBottom: theme.palette.greyBorder('1px', 0.08),
-    position: 'relative',
-    transition: 'all 0.2s linear',
-    '&:first-child': {
-      borderTop: theme.palette.greyBorder('1px', 0.08),
-    },
-  },
-  listThreadInteractive: {
-    cursor: 'pointer',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[50],
-    },
-  },
-  listThreadActive: {
-    backgroundColor: theme.palette.grey[50],
-    borderLeft: `4px solid ${theme.palette.primary.main}`, // More visible active state
-    cursor: 'inherit',
-    '& $listComment:hover': {
-      backgroundColor: 'inherit',
-    },
-  },
-  threadQuoteBox: {
-    paddingTop: 12,
-    paddingBottom: 4,
-    color: theme.palette.grey[600],
-    display: 'block',
-    '&:hover $deleteButton': {
-      opacity: 0.5,
-    },
-  },
-  threadQuote: {
-    margin: '0 16px',
-    paddingLeft: 8,
-    borderLeft: `3px solid ${theme.palette.grey[300]}`,
-    whiteSpace: 'pre-wrap',
-    '& span': {
-      color: theme.palette.grey[700],
-      backgroundColor: 'transparent',
-      padding: 0,
-      lineHeight: 1.4,
-      display: 'inline',
-      fontStyle: 'italic',
-    },
-  },
-  suggestionSummary: {
-    fontSize: 15,
-    lineHeight: 1.5,
-    marginTop: 0,
-    marginLeft: 16,
-    marginRight: 16,
-    color: theme.palette.grey[900],
-  },
-  suggestionHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 4,
-    marginLeft: 16,
-    marginRight: 16,
-    fontSize: 13,
-  },
-  suggestionHeaderLeft: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 8,
-  },
   threadComments: {
     paddingLeft: 10,
     listStyleType: 'none',
-    '& $listComment:first-child': {
+    '& .LexicalCommentPlugin-listComment:first-child': {
       border: 'none',
       marginLeft: 0,
       paddingLeft: 5,
     },
-    '& $listComment:first-child:last-child': {
+    '& .LexicalCommentPlugin-listComment:first-child:last-child': {
       paddingBottom: 5,
     },
-    '& $listComment': {
+    '& .LexicalCommentPlugin-listComment': {
       paddingLeft: 10,
       borderLeft: `5px solid ${theme.palette.grey[200]}`,
       marginLeft: 5,
-    },
-  },
-  threadEditor: {
-    position: 'relative',
-    paddingTop: 1,
-  },
-  deleteButton: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 30,
-    height: 30,
-    backgroundColor: 'transparent',
-    opacity: 0,
-    '&:hover': {
-      backgroundColor: 'transparent',
-      opacity: 1,
-      filter: 'invert(45%) sepia(98%) saturate(2299%) hue-rotate(201deg) brightness(100%) contrast(92%)',
-    },
-  },
-  deleteIcon: {
-    position: 'absolute',
-    left: 5,
-    top: 5,
-    height: 15,
-    width: 15,
-    verticalAlign: '-10px',
-    transition: 'opacity 0.2s linear',
-  },
-  deletedComment: {
-    opacity: 0.5,
-  },
-  listCommentHover: {
-    '&:hover $deleteButton': {
-      opacity: 0.5,
     },
   },
 }));
@@ -590,7 +258,6 @@ function CommentInputBox({
   ) => void;
   anchorRect: DOMRect | null;
 }) {
-  const classes = useStyles(styles);
   const [content, setContent] = useState('');
   const [canSubmit, setCanSubmit] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -742,42 +409,35 @@ function CommentInputBox({
   const onChange = useOnChange(setContent, setCanSubmit);
 
   return (
-    <div className={classes.commentInputBox} ref={boxRef}>
+    <div className="absolute z-24 block min-h-20 w-[250px] animate-[commentInputSlideIn_0.4s_ease] rounded-[5px] bg-grey-0 shadow-[0_0_5px_0_--alpha(var(--lw-color-grey-alpha)/10%)] before:absolute before:top-0 before:-right-[1em] before:left-[calc(50%_+_0.25em)] before:ml-[0.5em] before:box-border before:size-0 before:origin-[0_0] before:rotate-135 before:border-[0.5em] before:border-t-transparent before:border-r-transparent before:border-b-grey-0 before:border-l-grey-0 before:shadow-[-3px_3px_3px_0_--alpha(var(--lw-color-grey-alpha)/5%)]" ref={boxRef}>
       <PlainTextEditor
-        className={classes.commentInputBoxEditor}
+        className={classNames(
+          "relative block min-h-20 rounded-[5px] border border-grey-400 bg-grey-0 pt-[9px] pr-2.5 pb-2.5 pl-[9px] text-[15px] caret-grey-900 focus:outline",
+          safeForDarkMode("focus:outline-[#4287f5]"),
+        )}
         onEscape={onEscape}
         onChange={onChange}
         onEnterSubmit={submitComment}
       />
-      <div className={classes.commentInputBoxButtons}>
+      <div className="flex flex-row gap-2.5 px-2.5 pt-0 pb-2.5">
         <Button
           onClick={cancelAddComment}
-          className={classes.commentInputBoxButton}>
+          className="flex-1">
           Cancel
         </Button>
         <Button
           onClick={submitComment}
           disabled={!canSubmit}
-          className={classNames(classes.commentInputBoxButton, classes.commentInputBoxButtonPrimary)}>
+          className={classNames(
+            "flex-1 font-bold text-grey-0 disabled:cursor-not-allowed disabled:bg-grey-200! disabled:font-normal disabled:text-grey-700 disabled:opacity-50 disabled:hover:bg-grey-200! disabled:hover:opacity-50",
+            safeForDarkMode("bg-[#4287f5]! hover:bg-[#3572d3]!"),
+          )}>
           Comment
         </Button>
       </div>
     </div>
   );
 }
-
-
-
-const deleteCommentOrThreadDialogStyles = defineStyles('DeleteCommentOrThreadDialog', (theme: ThemeType) => ({
-  message: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    marginBottom: 24,
-  },
-  buttons: {
-  }
-}));
 
 function ShowDeleteCommentOrThreadDialog({
   commentOrThread,
@@ -790,13 +450,12 @@ function ShowDeleteCommentOrThreadDialog({
   onClose: () => void;
   thread?: Thread;
 }): JSX.Element {
-  const classes = useStyles(deleteCommentOrThreadDialogStyles);
   return (
     <>
-      <div className={classes.message}>
+      <div className="mb-6 text-[14px] font-medium text-grey-900">
         Are you sure you want to delete this {commentOrThread.type}?
       </div>
-      <div className={classes.buttons}>
+      <div>
         <Button
           onClick={() => {
             deleteCommentOrThread(commentOrThread, thread);
@@ -830,22 +489,21 @@ function CommentsPanelListComment({
   thread?: Thread;
   actionButton?: React.ReactNode;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const [modal, showModal] = useModal();
 
   return (
-    <li className={classNames(classes.listComment, classes.listCommentHover)}>
+    <li className="LexicalCommentPlugin-listComment group/list-comment-hover relative m-0 border-t border-grey-alpha/8 px-4 py-3 text-[15px] transition-all duration-200 ease-linear first:border-t-0 [&_p]:mx-0 [&_p]:mt-1! [&_p]:mb-0 [&_p]:leading-[1.5] [&_p]:whitespace-pre-wrap [&_p]:text-grey-900">
       {actionButton}
-      <div className={classes.listDetails}>
-        <span className={classes.commentAuthor}>
+      <div className="mb-0.5 flex items-baseline gap-2 text-[13px] text-grey-700">
+        <span className="font-semibold text-grey-900">
           {comment.author}
         </span>
-        <span className={classes.commentTime}>
+        <span className="text-[12px] text-grey-600">
           {moment(comment.timeStamp).format('MMMM DD, YYYY, h:mm A')}
         </span>
       </div>
       <p
-        className={comment.deleted ? classes.deletedComment : ''}>
+        className={classNames(comment.deleted && "opacity-50")}>
         {comment.content}
       </p>
       {/* TODO: Figure out the right design for individual comment deletion.
@@ -925,7 +583,13 @@ function CommentsPanelList({
   }, [activeIDs, listRef]);
 
   return (
-    <ul className={classNames(classes.commentsPanelList, docked && classes.commentsPanelListDocked)} ref={listRef}>
+    <ul className={classNames(
+      "absolute m-0 w-full list-none overflow-y-auto p-0",
+      docked ? "top-0 h-full" : "top-[42px] h-[calc(100%_-_42px)]",
+      // The host's tab bar sits directly above the list, so the first
+      // thread's top border is just clutter.
+      docked && "[&>li]:first:border-t-0",
+    )} ref={listRef}>
       {comments.map((commentOrThread) => {
         const id = commentOrThread.id;
         if (commentOrThread.type === 'thread') {
@@ -1020,25 +684,28 @@ function CommentsPanelList({
               data-thread-id={threadMarkId}
               onClick={handleClickThread}
               className={classNames(
-                classes.listThread,
-                { [classes.listThreadInteractive]: markNodeMap.has(threadMarkId) },
-                { [classes.listThreadActive]: activeIDs.indexOf(threadMarkId) !== -1 }
+                "relative m-0 border-b border-b-grey-alpha/8 p-0 transition-all duration-200 ease-linear first:border-t first:border-t-grey-alpha/8",
+                markNodeMap.has(threadMarkId) && "hover:bg-grey-50",
+                markNodeMap.has(threadMarkId) && activeIDs.indexOf(threadMarkId) === -1 && "cursor-pointer",
+                activeIDs.indexOf(threadMarkId) !== -1 && "cursor-[inherit] bg-grey-50 [&_.LexicalCommentPlugin-listComment]:hover:bg-inherit",
+                // More visible active state
+                activeIDs.indexOf(threadMarkId) !== -1 && "border-l-4 border-l-primary-main",
               )}>
-              <div className={classes.threadQuoteBox}>
+              <div className="group/thread-quote-box block pt-3 pb-1 text-grey-600">
                 {!isSuggestion && (
-                  <blockquote className={classes.threadQuote}>
+                  <blockquote className="mx-4 my-0 border-l-[3px] border-grey-300 pl-2 whitespace-pre-wrap [&_span]:inline [&_span]:bg-transparent [&_span]:p-0 [&_span]:leading-[1.4] [&_span]:text-grey-700 [&_span]:italic">
                     {commentOrThread.quote}
                   </blockquote>
                 )}
                 {isSuggestion && suggestionSummaryText && (
                   <>
                     {suggestionSummaryComment && (
-                      <div className={classes.suggestionHeader}>
-                        <div className={classes.suggestionHeaderLeft}>
-                          <span className={classes.commentAuthor}>
+                      <div className="mx-4 mb-1 flex items-center justify-between gap-2 text-[13px]">
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-semibold text-grey-900">
                             {suggestionSummaryComment.author}
                           </span>
-                          <span className={classes.commentTime}>
+                          <span className="text-[12px] text-grey-600">
                             {moment(suggestionSummaryComment.timeStamp).format('MMMM DD, YYYY, h:mm A')}
                           </span>
                         </div>
@@ -1050,7 +717,7 @@ function CommentsPanelList({
                         />
                       </div>
                     )}
-                    <div className={classes.suggestionSummary}>
+                    <div className="mx-4 mt-0 text-[15px] leading-[1.5] text-grey-900">
                       {suggestionSummaryText}
                     </div>
                   </>
@@ -1073,15 +740,15 @@ function CommentsPanelList({
                             markId: threadMarkId,
                           });
                         }}
-                        className={classes.deleteButton}
+                        className="absolute top-2.5 right-2.5 size-[30px] bg-transparent opacity-0 group-hover/list-comment-hover:opacity-50 group-hover/thread-quote-box:opacity-50 hover:filter-[invert(45%)_sepia(98%)_saturate(2299%)_hue-rotate(201deg)_brightness(100%)_contrast(92%)]"
                         title="Resolve thread">
-                        <ForumIcon icon="Check" className={classes.deleteIcon} />
+                        <ForumIcon icon="Check" className="absolute top-[5px] left-[5px] align-[-10px] transition-opacity duration-200 ease-linear [--icon-size:15px]" />
                       </button>
                     ) : undefined}
                   />
                 ))}
               </ul>
-              {showEditor && <div className={classes.threadEditor}>
+              {showEditor && <div className="relative pt-px">
                 <CommentsComposer
                   submitAddComment={submitAddComment}
                   thread={commentOrThread}
@@ -1127,21 +794,20 @@ function CommentsPanel({
   ) => void;
   docked?: boolean;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const listRef = useRef<HTMLUListElement>(null);
   const isEmpty = comments.length === 0;
   const { setShowComments } = useContext(InlineCommentsPanelContext);
 
   return (
-    <div ref={panelRef} className={docked ? classes.commentsPanelDocked : classes.commentsPanel}>
-      {!docked && <h2 className={classes.commentsPanelHeading}>
+    <div ref={panelRef} className={docked ? "relative h-full overflow-hidden" : "fixed top-(--editor-right-rail-top) right-[86px] z-25 h-(--editor-right-rail-height) w-[min(480px,calc(100vw_-_112px))] overflow-hidden rounded-[12px] border border-grey-alpha/14 bg-panel-default transition-[top,height] duration-200 ease-in-out max-lg:right-[66px] max-lg:w-[min(420px,calc(100vw_-_92px))] max-md:right-1.5 max-md:w-[calc(100vw_-_12px)]"}>
+      {!docked && <h2 className="m-0 flex h-auto w-full items-center justify-between overflow-hidden border-b border-grey-alpha/8 px-3.5 pt-3 pb-2.5 text-[12px] font-bold tracking-[0.07em] text-grey-alpha/58 uppercase">
         Comments
-        <Button onClick={() => setShowComments(false)} className={classes.commentsPanelCloseButton}>
-          <ForumIcon icon="Close" className={classes.commentsPanelCloseButtonIcon} />
+        <Button onClick={() => setShowComments(false)} className="flex size-5 items-center justify-center bg-transparent p-0!">
+          <ForumIcon icon="Close" className="[--icon-size:16px]" />
         </Button>
       </h2>}
       {isEmpty ? (
-        <div className={classes.commentsPanelEmpty}>No Comments</div>
+        <div className="absolute top-[calc(50%_-_15px)] m-0 w-full p-0 text-center text-[15px] text-grey-alpha/62">No Comments</div>
       ) : (
         <CommentsPanelList
           activeIDs={activeIDs}
@@ -1158,7 +824,6 @@ function CommentsPanel({
 }
 
 export default function CommentPlugin(): JSX.Element {
-  const classes = useStyles(styles);
   const { supportsCollabComments } = useLexicalEditorContext();
   const [editor] = useLexicalComposerContext();
   const { commentStore } = useCommentStoreContext();

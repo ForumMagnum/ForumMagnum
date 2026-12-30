@@ -7,44 +7,13 @@ import { useDialog } from '../common/withDialog';
 import { DialogContent } from '../widgets/DialogContent';
 import LWDialog from '../common/LWDialog';
 import { highlightHtmlWithLlmDetectionScores } from './helpers';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { RejectContentParams } from '../hooks/useRejectContent';
-
-const styles = defineStyles("RejectedContentControls", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    gap: 8,
-    padding: 10,
-    borderRadius: 4,
-  },
-  llmScore: {
-    cursor: 'pointer',
-  },
-  automatedContentEvaluations: {
-    display: 'flex',
-    gap: 8,
-    alignItems: 'center',
-  },
-  aiOutput: {
-    fontSize: '0.9em',
-    textWrap: 'pretty',
-  },
-  row: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-  },
-}));
 
 export const RejectedContentControls = ({ contentWrapper }: {
   contentWrapper: RejectContentParams
 }) => {
   const { forumType } = useForumType();
   const { collectionName, document } = contentWrapper;
-  const classes = useStyles(styles);
 
   const { openDialog } = useDialog();
 
@@ -85,9 +54,9 @@ export const RejectedContentControls = ({ contentWrapper }: {
           <DialogContent>
             <p><strong>AI Choice:</strong> {automatedContentEvaluations.aiChoice}</p>
             <p><strong>AI Reasoning:</strong></p>
-            <pre className={classes.aiOutput}>{automatedContentEvaluations.aiReasoning}</pre>
+            <pre className="text-[0.9em] text-pretty">{automatedContentEvaluations.aiReasoning}</pre>
             <p><strong>AI CoT:</strong></p>
-            <pre className={classes.aiOutput}>{automatedContentEvaluations.aiCoT}</pre>
+            <pre className="text-[0.9em] text-pretty">{automatedContentEvaluations.aiCoT}</pre>
           </DialogContent>
         </LWDialog>
       ),
@@ -98,16 +67,16 @@ export const RejectedContentControls = ({ contentWrapper }: {
   const aiChoice = automatedContentEvaluations?.aiChoice;
 
   return (
-    <span className={classes.root}>
-      <div className={classes.row}>
+    <span className="flex items-center justify-end gap-2 rounded-[4px] p-2.5">
+      <div className="flex flex-col items-start justify-start">
         {document.rejected && <RejectedReasonDisplay reason={document.rejectedReason} />}
         {automatedContentEvaluations && (
-          <div className={classes.automatedContentEvaluations}>
-            {typeof score === 'number' && <span className={classes.llmScore} onClick={handleLLMScoreClick}>
+          <div className="flex items-center gap-2">
+            {typeof score === 'number' && <span className="cursor-pointer" onClick={handleLLMScoreClick}>
               <strong>LLM Score:</strong> {score.toFixed(2)}
             </span>
             }
-            {aiChoice && <span className={classes.llmScore} onClick={handleAiJudgementClick}>
+            {aiChoice && <span className="cursor-pointer" onClick={handleAiJudgementClick}>
               <strong>AI notes:</strong> {aiChoice}
             </span>
             }

@@ -1,24 +1,12 @@
 import React, { useState } from 'react';
-import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
 import { userEmailAddressIsVerified } from '../../lib/collections/users/helpers';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { useCurrentUser } from '../common/withUser';
 import withErrorBoundary from '../common/withErrorBoundary';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles('UsersEmailVerification', (theme: ThemeType) => ({
-  root: {
-    marginLeft: 8
-  },
-  verifyEmailButton: {
-    marginTop: 8
-  }
-}));
 
 const UsersEmailVerification = ({ resend = false }: { resend?: boolean }) => {
-  const classes = useStyles(styles);
   const [emailSent, setEmailSent] = useState(false);
 
   const currentUser = useCurrentUser();
@@ -34,22 +22,22 @@ const UsersEmailVerification = ({ resend = false }: { resend?: boolean }) => {
   
   if (userEmailAddressIsVerified(currentUser)) {
     return (
-      <div className={classNames("type-body2", classes.root)}>
+      <div className="ml-2 type-body2">
         Your email address is verified.
       </div>
     );
   } else if (emailSent) {
     return (
-      <div className={classNames("type-body2", classes.root)}>
+      <div className="ml-2 type-body2">
         Check your email for a confirmation link.
       </div>
     );
   } else {
     return (
-      <div className={classNames("type-body2", classes.root)}>
+      <div className="ml-2 type-body2">
         <div>You need to verify your email address to enable email notifications.</div>
         <Button color="secondary" variant="outlined"
-          className={classes.verifyEmailButton}
+          className="mt-2"
           onClick={() => sendConfirmationEmail()}
         >
           {resend ? "Resend Confirmation Email"

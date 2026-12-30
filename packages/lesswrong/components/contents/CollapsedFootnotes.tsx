@@ -1,31 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Collapse from "@/lib/vendor/@material-ui/core/src/Collapse";
 import { InteractionWrapper } from '@/components/common/useClickableCell';
 import { useLocation } from "@/lib/routeUtil";
 import classNames from 'classnames';
-
-const styles = defineStyles("CollapsedFootnotes", (theme: ThemeType) => ({
-  collapse: {
-    marginTop: "-1.5em",
-  },
-  fullyExpanded: {
-    overflow: "visible",
-  },
-  buttonWrapper: {
-    marginTop: "1em",
-  },
-  button: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    fontWeight: 600,
-    color: theme.palette.primary.main,
-    cursor: "pointer",
-    "&:hover": {
-      color: theme.palette.primary.dark,
-    },
-  },
-}));
 
 const TRANSITION_DURATION = 200;
 export const EXPAND_FOOTNOTES_EVENT = "expand-footnotes";
@@ -44,7 +21,6 @@ export function CollapsedFootnotes({ previewCount=3, attributes, footnoteElement
   const [collapsed, setCollapsed] = useState(!locationHashIsFootnote(hash ?? ""));
   const [fullyExpanded, setFullyExpanded] = useState(!collapsed);
   const ref = useRef<HTMLOListElement>(null);
-  const classes = useStyles(styles);
 
   const preview = footnoteElements.slice(0, previewCount);
   const rest = footnoteElements.slice(previewCount);
@@ -56,17 +32,14 @@ export function CollapsedFootnotes({ previewCount=3, attributes, footnoteElement
         in={!collapsed}
         onEntered={() => setFullyExpanded(true)}
         timeout={TRANSITION_DURATION}
-        className={classNames({
-          [classes.collapse]: collapsed,
-          [classes.fullyExpanded]: fullyExpanded,
-        })}
+        className={classNames(collapsed && "-mt-[1.5em]", fullyExpanded && "overflow-visible")}
       >
         {rest}
       </Collapse>
-      <Collapse in={collapsed} className={classes.buttonWrapper}>
+      <Collapse in={collapsed} className="mt-[1em]">
         <InteractionWrapper>
           <span
-            className={classes.button}
+            className="cursor-pointer font-sans text-[14px] font-semibold text-primary-main hover:text-primary-dark"
             onClick={() => setCollapsed(false)}
           >
             Show all footnotes

@@ -2,24 +2,9 @@ import React from 'react';
 import CheckBoxOutlineBlankIcon from '@/lib/vendor/@material-ui/icons/src/CheckBoxOutlineBlank';
 import CheckBoxTwoToneIcon from '@/lib/vendor/@material-ui/icons/src/CheckBoxTwoTone';
 import { useItemsRead } from '../hooks/useRecordPostView';
-import classNames from 'classnames';
 import LWTooltip from "../common/LWTooltip";
 import { useMutation } from "@apollo/client/react";
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PostReadCheckbox', (theme: ThemeType) => ({
-  root: {
-    cursor: "pointer",
-  },
-  read: {
-    color: theme.palette.primary.light,
-  },
-  unread: {
-    color: theme.palette.grey[400],
-  },
-}));
 
 interface PostFields {
   _id: string;
@@ -30,7 +15,6 @@ export const PostReadCheckbox = ({post, width=12}: {
   post: PostFields,
   width?: number
 }) => {
-  const classes = useStyles(styles);
   const {postsRead, setPostRead} = useItemsRead();
   
 
@@ -55,7 +39,7 @@ export const PostReadCheckbox = ({post, width=12}: {
   if (isRead) {
     return <LWTooltip title="Mark as unread">
       <CheckBoxTwoToneIcon 
-        className={classNames(classes.root, classes.read)} 
+        className="cursor-pointer text-primary-light"
         style={{width}}
         onClick={() => handleSetIsRead(false)}
       />
@@ -63,7 +47,7 @@ export const PostReadCheckbox = ({post, width=12}: {
   } else {
     return <LWTooltip title="Mark as read">
       <CheckBoxOutlineBlankIcon 
-        className={classNames(classes.root, classes.unread)} 
+        className="cursor-pointer text-grey-400"
         style={{width}} 
         onClick={() => handleSetIsRead(true)}
       />
@@ -72,6 +56,5 @@ export const PostReadCheckbox = ({post, width=12}: {
 }
 
 export default PostReadCheckbox;
-
 
 

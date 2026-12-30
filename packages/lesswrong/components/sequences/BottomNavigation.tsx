@@ -1,79 +1,15 @@
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import React from 'react';
-import { breakpoints } from '@/lib/breakpoints';
 import withErrorBoundary from '../common/withErrorBoundary'
-import classnames from 'classnames';
 import { useCurrentUser } from '../common/withUser';
 import BottomNavigationItem from "./BottomNavigationItem";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('BottomNavigation', (theme: ThemeType) => ({
-  root: {
-    position: "relative"
-  },
-
-  post: {
-    width: 300,
-    display: "inline-block",
-    marginTop: -15,
-    paddingBottom: 55,
-
-    [breakpoints.down('smallish')]: {
-      width: "100%",
-      textAlign: "left",
-      paddingLeft: 25,
-      paddingBottom: 10,
-    },
-    [breakpoints.down('tiny')]: {
-      paddingLeft: 5,
-    }
-  },
-
-  prevPost: {
-  },
-
-  nextPost: {
-    float: "right",
-
-    [breakpoints.down('smallish')]: {
-      paddingBottom: 50
-    }
-  },
-
-  divider: {
-    position: "absolute",
-    height: "110px",
-    marginTop: "10px",
-    marginLeft: "auto",
-    marginRight: "auto",
-    width: "0px",
-    borderLeftStyle: "solid",
-    borderLeftWidth: "1px",
-    color: theme.palette.greyAlpha(0.3),
-    left: 0,
-    right: 0,
-    top: 0,
-
-    [breakpoints.down('smallish')]: {
-      display: "none"
-    }
-  },
-
-  nextSequenceDirection: {
-    fontWeight: 600,
-    fontSize: "1.2rem",
-  },
-
-  clear: {
-    clear: "both"
-  }
-}))
+const POST_CLASSES = "-mt-[15px] inline-block w-[300px] pb-[55px] max-[715px]:w-full max-[715px]:pl-[25px] max-[715px]:text-left max-[400px]:pl-[5px]";
 
 const BottomNavigation = ({post}: {
   post: PostSequenceNavigation,
 }) => {
-  const classes = useStyles(styles);
   const { nextPost, prevPost, sequence } = post;
   const currentUser = useCurrentUser();
   
@@ -86,20 +22,20 @@ const BottomNavigation = ({post}: {
     return null;
   }
   
-  return <div className={classes.root}>
+  return <div className="relative">
     {prevPost &&
-      <div className={classnames(classes.post, classes.prevPost)}>
+      <div className={classNames(POST_CLASSES, "max-[715px]:pb-2.5")}>
       <BottomNavigationItem direction="Previous" post={prevPost} sequence={prevPost.sequence}/>
       </div>}
     
-    <div className={classes.divider}></div>
+    <div className="absolute inset-x-0 top-0 mx-auto mt-2.5 h-[110px] w-0 border-l text-grey-alpha/30 max-[715px]:hidden"></div>
     
     {nextPost &&
-      <div className={classnames(classes.post, classes.nextPost)}>
+      <div className={classNames(POST_CLASSES, "float-right max-[715px]:pb-[50px]")}>
         <BottomNavigationItem direction="Next" post={nextPost} sequence={nextPost.sequence}/>
       </div>}
     
-    <div className={classes.clear}></div>
+    <div className="clear-both"></div>
   </div>
 };
 
@@ -107,6 +43,5 @@ const BottomNavigation = ({post}: {
 export default registerComponent('BottomNavigation', BottomNavigation, {
   hocs: [withErrorBoundary]
 });
-
 
 

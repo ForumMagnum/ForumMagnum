@@ -1,22 +1,16 @@
 import React, { RefObject, useLayoutEffect, useRef } from 'react';
+import classNames from 'classnames';
 import UserGroupIcon from '@heroicons/react/24/outline/UserGroupIcon';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters } from '@/lib/search/searchFilters';
 import { SearchPageState } from './searchPageUrl';
 import type { Search } from './useSearch';
 import SearchFilterRow from './SearchFilterRow';
 import SearchAuthorsBar from './SearchAuthorsBar';
 import SearchWikitagsBar from './SearchWikitagsBar';
-import SearchSegmentedControl, { SearchSegment, foldSegmentsBelow } from './SearchSegmentedControl';
+import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
 import SearchDatePresetsBar from './SearchDatePresetsBar';
 import SearchTextButton from './SearchTextButton';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
-
-const styles = defineStyles("SearchPageFilters", () => ({
-  // The three event choices measure about 250px side by side.
-  events: foldSegmentsBelow(264),
-}));
 
 const eventSegments: SearchSegment<SearchEventFilter>[] = [
   {value: "exclude", label: "No events"},
@@ -64,7 +58,6 @@ function useFoldAnimation(ref: RefObject<HTMLElement | null>, open: boolean, ena
 }
 
 export default function SearchPageFilters({search, className, onWheel}: {search: Search, className: string, onWheel?: React.WheelEventHandler<HTMLElement>}) {
-  const classes = useStyles(styles);
   const {state, setFilters, clearFilters, filterPanel} = search;
   const {hasDateFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
   const isDesktop = useIsAboveBreakpoint('md');
@@ -84,7 +77,10 @@ export default function SearchPageFilters({search, className, onWheel}: {search:
         </SearchFilterRow>
         <SearchFilterRow label="Events" active={state.filters.events !== defaultSearchFilters.events} onReset={() => setFilters({events: defaultSearchFilters.events})}>
           <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth
-            folded={{Icon: UserGroupIcon, className: classes.events}} />
+            folded={{Icon: UserGroupIcon, className: classNames(
+              // The three event choices measure about 250px side by side.
+              "@container @min-[264px]:[&>:not([role='radiogroup'])]:hidden @max-[264px]:[&>[role='radiogroup']]:hidden",
+            )}} />
         </SearchFilterRow>
         {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
       </div>

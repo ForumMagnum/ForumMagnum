@@ -6,35 +6,8 @@ import { emailTokenResultComponents } from './emailTokens';
 import SingleColumnSection from "../common/SingleColumnSection";
 import { useMutation } from "@apollo/client/react";
 import { gql } from '@/lib/generated/gql-codegen';
-import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
-
-const styles = defineStyles("PasswordResetPage", (theme: ThemeType) => ({
-  input: {
-    font: 'inherit',
-    color: 'inherit',
-    display: 'block',
-    fontSize: '1.2rem',
-    marginBottom: 8,
-    padding: 8,
-    backgroundColor: theme.palette.panelBackground.darken03,
-    width: '100%'
-  },
-  submit: {
-    font: 'inherit',
-    color: 'inherit',
-    display: 'block',
-    textTransform: 'uppercase',
-    width: '100%',
-    height: 32,
-    marginTop: 16,
-    cursor: 'pointer',
-    fontSize: '1rem'
-  }, 
-}));
 
 const PasswordResetPage = ({token}: {token: string}) => {
-  const classes = useStyles(styles);
   const [emailTokenMutation] = useMutation(gql(`
     mutation usePasswordResetEmailToken($token: String, $args: JSON) {
       useEmailToken(token: $token, args: $args)
@@ -50,8 +23,8 @@ const PasswordResetPage = ({token}: {token: string}) => {
   
   return <SingleColumnSection className="type-comment">
     {!useTokenResult && <> 
-      <input value={password} type="password" name="password" placeholder="new password" className={classes.input} onChange={event => setPassword(event.target.value)}/>
-      <Button onClick={submitFunction} className={classes.submit}>Set New Password</Button>
+      <input value={password} type="password" name="password" placeholder="new password" className="mb-2 block w-full bg-panel-darken03 p-2 text-[1.2rem]! text-inherit [font:inherit]" onChange={event => setPassword(event.target.value)}/>
+      <Button onClick={submitFunction} className="mt-4 block h-8 w-full cursor-pointer text-[1rem]! text-inherit uppercase [font:inherit]">Set New Password</Button>
     </>}
     {useTokenResult && ResultComponent && <ResultComponent {...useTokenResult.props}/>}
   </SingleColumnSection>

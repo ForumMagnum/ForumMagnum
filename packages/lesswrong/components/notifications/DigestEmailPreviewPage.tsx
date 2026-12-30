@@ -22,7 +22,6 @@ import {
   MOBILE_EMAIL_PREVIEW_WIDTH,
   type EmailPreviewViewport,
 } from "./EmailPreview";
-import { breakpoints } from "@/lib/breakpoints";
 
 const GenerateAiDigestEmailSamplesMutation = gql(`
   mutation GenerateAiDigestEmailSamplesMutation(
@@ -117,63 +116,6 @@ const VIEWPORT_OPTIONS: { viewport: EmailPreviewViewport; label: string }[] = [
 ];
 
 const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
-  page: {
-    maxWidth: 1180,
-    width: "calc(100vw - 48px)",
-    [breakpoints.down("sm")]: {
-      width: "calc(100vw - 24px)",
-    },
-  },
-  header: {
-    margin: "36px 0 22px",
-    borderBottom: theme.palette.border.normal,
-  },
-  eyebrow: {
-    color: theme.palette.grey[600],
-    fontSize: 11,
-    fontWeight: 700,
-    letterSpacing: "0.14em",
-    textTransform: "uppercase",
-  },
-  title: {
-    margin: "5px 0 6px",
-    fontSize: 30,
-    lineHeight: 1.15,
-  },
-  intro: {
-    maxWidth: 720,
-    margin: "0 0 20px",
-    color: theme.palette.grey[600],
-    fontSize: 14,
-  },
-  toolbar: {
-    display: "grid",
-    gridTemplateColumns: "minmax(220px, 1fr) 120px auto",
-    gap: 12,
-    alignItems: "flex-end",
-    marginBottom: 18,
-    padding: 14,
-    border: theme.palette.border.normal,
-    background: theme.palette.panelBackground.default,
-    [breakpoints.down("sm")]: {
-      gridTemplateColumns: "1fr 1fr",
-    },
-    [breakpoints.down("xs")]: {
-      gridTemplateColumns: "1fr",
-    },
-  },
-  toolbarOption: {
-    display: "flex",
-    alignItems: "center",
-    gridColumn: "1 / -1",
-    gap: 7,
-    color: theme.palette.grey[600],
-    cursor: "pointer",
-    fontSize: 12,
-    "& input": {
-      margin: 0,
-    },
-  },
   userSearch: {
     minHeight: 36,
     boxSizing: "border-box",
@@ -191,295 +133,15 @@ const styles = defineStyles("DigestEmailPreviewPage", (theme: ThemeType) => ({
       width: "100%",
     },
   },
-  historyAdminBar: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 8,
-    margin: "-7px 0 18px",
-    color: theme.palette.grey[600],
-    fontSize: 11,
-    [breakpoints.down("xs")]: {
-      alignItems: "stretch",
-      flexDirection: "column",
-    },
-  },
-  historyDaysInput: {
-    width: 64,
-    height: 30,
-    boxSizing: "border-box",
-    padding: "5px 7px",
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.text.normal,
-  },
-  field: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 5,
-  },
-  label: {
-    fontSize: 11,
-    fontWeight: 700,
-    letterSpacing: "0.06em",
-    textTransform: "uppercase",
-    color: theme.palette.grey[600],
-  },
-  select: {
-    height: 36,
-    padding: "7px 10px",
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    background: theme.palette.panelBackground.default,
-    fontSize: 14,
-  },
-  button: {
-    height: 36,
-    padding: "7px 14px",
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    background: theme.palette.panelBackground.default,
-    cursor: "pointer",
-    fontSize: 14,
-    whiteSpace: "nowrap",
-    "&:disabled": {
-      opacity: 0.6,
-      cursor: "default",
-    },
-  },
-  primaryButton: {
-    borderColor: theme.palette.primary.main,
-    background: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-    fontWeight: 600,
-  },
-  generationStatus: {
-    margin: "0 0 18px",
-    padding: "10px 12px",
-    borderLeft: `3px solid ${theme.palette.primary.main}`,
-    background: theme.palette.grey[200],
-    fontSize: 13,
-  },
-  workbench: {
-    display: "grid",
-    gridTemplateColumns: "310px minmax(0, 1fr)",
-    gap: 18,
-    alignItems: "start",
-    [breakpoints.down("md")]: {
-      gridTemplateColumns: "1fr",
-    },
-  },
-  sidebar: {
-    position: "sticky",
-    top: 72,
-    border: theme.palette.border.normal,
-    background: theme.palette.panelBackground.default,
-    [breakpoints.down("md")]: {
-      position: "static",
-    },
-  },
-  sidebarHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "baseline",
-    padding: "12px 14px",
-    borderBottom: theme.palette.border.normal,
-  },
-  sidebarTitle: {
-    margin: 0,
-    fontSize: 14,
-  },
-  sampleCount: {
-    color: theme.palette.grey[600],
-    fontSize: 12,
-  },
-  sampleList: {
-    maxHeight: "calc(100vh - 250px)",
-    overflowY: "auto",
-    [breakpoints.down("md")]: {
-      maxHeight: 300,
-    },
-  },
-  sampleRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-    width: "100%",
-    padding: "12px 14px 12px 11px",
-    border: "none",
-    borderLeft: "3px solid transparent",
-    borderBottom: theme.palette.border.normal,
-    background: "transparent",
-    cursor: "pointer",
-    textAlign: "left",
-    "&:hover": {
-      background: theme.palette.grey[200],
-    },
-  },
-  sampleRowSelected: {
-    background: theme.palette.grey[200],
-    borderLeftColor: theme.palette.primary.main,
-  },
-  sampleSubject: {
-    minWidth: 0,
-    flex: 1,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    fontSize: 13,
-    fontWeight: 600,
-    lineHeight: 1.35,
-  },
-  sampleMetadata: {
-    flexShrink: 0,
-    color: theme.palette.grey[600],
-    fontSize: 11,
-    whiteSpace: "nowrap",
-  },
-  scratchLabel: {
-    color: theme.palette.grey[600],
-    fontSize: 10,
-    fontWeight: 500,
-    textTransform: "uppercase",
-  },
-  previewPanel: {
-    minWidth: 0,
-    border: theme.palette.border.normal,
-    background: theme.palette.panelBackground.default,
-  },
-  previewHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 16,
-    minHeight: 48,
-    padding: "0 14px",
-    borderBottom: theme.palette.border.normal,
-    [breakpoints.down("sm")]: {
-      alignItems: "flex-start",
-      flexDirection: "column",
-      padding: 12,
-    },
-  },
-  previewTitle: {
-    minWidth: 0,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    fontSize: 13,
-    fontWeight: 600,
-  },
-  previewControls: {
-    display: "flex",
-    alignItems: "center",
-    flexShrink: 0,
-    gap: 10,
-    [breakpoints.down("xs")]: {
-      alignItems: "flex-start",
-      flexDirection: "column",
-    },
-  },
-  previewTabs: {
-    display: "flex",
-    flexShrink: 0,
-    gap: 4,
-  },
-  viewportToggle: {
-    display: "flex",
-    flexShrink: 0,
-    gap: 4,
-    paddingLeft: 10,
-    borderLeft: theme.palette.border.normal,
-    [breakpoints.down("xs")]: {
-      paddingLeft: 0,
-      borderLeft: "none",
-    },
-  },
-  previewTab: {
-    padding: "5px 9px",
-    border: "none",
-    borderRadius: 3,
-    background: "transparent",
-    color: theme.palette.grey[600],
-    cursor: "pointer",
-    fontSize: 12,
-  },
-  previewTabSelected: {
-    background: theme.palette.grey[200],
-    color: theme.palette.primary.main,
-    fontWeight: 600,
-  },
-  promptToggle: {
-    padding: "5px 9px",
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    background: "transparent",
-    color: theme.palette.grey[600],
-    cursor: "pointer",
-    fontSize: 12,
-  },
-  promptPanel: {
-    padding: "14px 18px",
-    borderBottom: theme.palette.border.normal,
-    background: theme.palette.grey[200],
-  },
-  promptSection: {
-    "& + &": {
-      marginTop: 18,
-    },
-  },
-  promptTitle: {
-    margin: "0 0 6px",
-    fontSize: 12,
-    fontWeight: 700,
-    letterSpacing: "0.06em",
-    textTransform: "uppercase",
-  },
-  promptText: {
-    margin: 0,
-    whiteSpace: "pre-wrap",
-    overflowWrap: "anywhere",
-    fontFamily: "Menlo, Consolas, monospace",
-    fontSize: 11,
-    lineHeight: 1.5,
-  },
-  previewBody: {
-    minHeight: 560,
-    padding: 14,
-    overflow: "hidden",
-  },
-  metadataGrid: {
-    display: "grid",
-    gridTemplateColumns: "130px minmax(0, 1fr)",
-    gap: "12px 18px",
-    margin: 0,
-    padding: 8,
-    fontSize: 13,
-    overflowWrap: "anywhere",
-    [breakpoints.down("xs")]: {
-      gridTemplateColumns: "1fr",
-      gap: 4,
-    },
-  },
-  metadataLabel: {
-    color: theme.palette.grey[600],
-    fontWeight: 600,
-  },
-  metadataValue: {
-    margin: 0,
-  },
-  emptyState: {
-    padding: 24,
-    color: theme.palette.grey[600],
-    fontSize: 13,
-    textAlign: "center",
-  },
-  error: {
-    color: theme.palette.error.main,
-  },
 }));
+
+const TOOLBAR_OPTION_CLASSES = "col-span-full flex cursor-pointer items-center gap-[7px] text-[12px] text-grey-600 [&_input]:m-0";
+const LABEL_CLASSES = "text-[11px] font-bold tracking-[0.06em] text-grey-600 uppercase";
+const BUTTON_CLASSES = "h-9 cursor-pointer rounded-sm border px-3.5 py-[7px] text-[14px] whitespace-nowrap disabled:cursor-default disabled:opacity-60";
+const GENERATION_STATUS_CLASSES = "mx-0 mt-0 mb-[18px] border-l-[3px] border-primary-main bg-grey-200 px-3 py-2.5 text-[13px]";
+const PREVIEW_TAB_CLASSES = "cursor-pointer rounded-sm border-none px-[9px] py-[5px] text-[12px]";
+const PREVIEW_TAB_SELECTED_CLASSES = "bg-grey-200 font-semibold text-primary-main";
+const EMPTY_STATE_CLASSES = "p-6 text-center text-[13px] text-grey-600";
 
 function formatSampleListDate(createdAt: string): string {
   return SAMPLE_LIST_DATE_FORMATTER.format(new Date(createdAt));
@@ -515,17 +177,16 @@ function ViewportToggle({ viewport, setViewport }: {
   viewport: EmailPreviewViewport;
   setViewport: (viewport: EmailPreviewViewport) => void;
 }) {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.viewportToggle} role="group" aria-label="Preview viewport">
+    <div className="flex shrink-0 gap-1 border-l border-grey-alpha/20 pl-2.5 max-sm:border-l-0 max-sm:pl-0" role="group" aria-label="Preview viewport">
       {VIEWPORT_OPTIONS.map((option) => (
         <button
           key={option.viewport}
           type="button"
           aria-pressed={viewport === option.viewport}
           className={classNames(
-            classes.previewTab,
-            viewport === option.viewport && classes.previewTabSelected,
+            PREVIEW_TAB_CLASSES,
+            viewport === option.viewport ? PREVIEW_TAB_SELECTED_CLASSES : "bg-transparent text-grey-600",
           )}
           onClick={() => setViewport(option.viewport)}
         >
@@ -678,20 +339,20 @@ export default function DigestEmailPreviewPage() {
   ]);
 
   return (
-    <SingleColumnSection className={classes.page}>
-      <header className={classes.header}>
-        <div className={classes.eyebrow}>Internal tool</div>
-        <h1 className={classes.title}>AI digest workbench</h1>
-        <p className={classes.intro}>
+    <SingleColumnSection className="w-[calc(100vw_-_48px)]! max-w-[1180px]! max-md:w-[calc(100vw_-_24px)]!">
+      <header className="mx-0 mt-9 mb-[22px] border-b border-grey-alpha/20">
+        <div className="text-[11px] font-bold tracking-[0.14em] text-grey-600 uppercase">Internal tool</div>
+        <h1 className="mx-0 mt-[5px] mb-1.5 text-[30px] leading-[1.15]">AI digest workbench</h1>
+        <p className="mx-0 mt-0 mb-5 max-w-[720px] text-[14px] text-grey-600">
           Generate, compare, and inspect personalized LessWrong digests.
           Samples are stored as reusable issues.
         </p>
       </header>
 
       <>
-          <div className={classes.toolbar}>
-            <div className={classes.field}>
-              <span className={classes.label}>Reader</span>
+          <div className="mb-[18px] grid grid-cols-[minmax(220px,1fr)_120px_auto] items-end gap-3 border border-grey-alpha/20 bg-panel-default p-3.5 max-md:grid-cols-[1fr_1fr] max-sm:grid-cols-[1fr]">
+            <div className="flex flex-col gap-[5px]">
+              <span className={LABEL_CLASSES}>Reader</span>
               <div className={classes.userSearch}>
                 <ErrorBoundary>
                   <UsersSearchAutoComplete
@@ -702,10 +363,10 @@ export default function DigestEmailPreviewPage() {
                 </ErrorBoundary>
               </div>
             </div>
-            <label className={classes.field}>
-              <span className={classes.label}>New samples</span>
+            <label className="flex flex-col gap-[5px]">
+              <span className={LABEL_CLASSES}>New samples</span>
               <select
-                className={classes.select}
+                className="h-9 rounded-sm border border-grey-alpha/20 bg-panel-default px-2.5 py-[7px] text-[14px]"
                 value={sampleCount}
                 onChange={(event) => setSampleCount(Number(event.target.value))}
                 disabled={samplesLoading}
@@ -716,14 +377,17 @@ export default function DigestEmailPreviewPage() {
               </select>
             </label>
             <button
-              className={classNames(classes.button, classes.primaryButton)}
+              className={classNames(
+                BUTTON_CLASSES,
+                "border-primary-main bg-primary-main font-semibold text-primary-contrast-text",
+              )}
               type="button"
               onClick={handleGenerateSamples}
               disabled={samplesLoading}
             >
               {samplesLoading ? "Generating…" : `Generate ${sampleCount}`}
             </button>
-            <label className={classes.toolbarOption}>
+            <label className={TOOLBAR_OPTION_CLASSES}>
               <input
                 type="checkbox"
                 checked={includeNonAdmins}
@@ -731,7 +395,7 @@ export default function DigestEmailPreviewPage() {
               />
               <span>Include non-admins in reader search</span>
             </label>
-            <label className={classes.toolbarOption}>
+            <label className={TOOLBAR_OPTION_CLASSES}>
               <input
                 type="checkbox"
                 checked={countsTowardHistory}
@@ -742,10 +406,10 @@ export default function DigestEmailPreviewPage() {
             </label>
           </div>
 
-          <div className={classes.historyAdminBar}>
+          <div className="mx-0 -mt-[7px] mb-[18px] flex items-center justify-end gap-2 text-[11px] text-grey-600 max-sm:flex-col max-sm:items-stretch">
             <span>Clear counted history for {activeSlug} from the last</span>
             <input
-              className={classes.historyDaysInput}
+              className="box-border h-[30px] w-16 rounded-sm border border-grey-alpha/20 bg-panel-default px-[7px] py-[5px] text-normal"
               type="number"
               min={1}
               max={AI_DIGEST_CLEAR_HISTORY_MAX_DAYS}
@@ -760,7 +424,7 @@ export default function DigestEmailPreviewPage() {
             <span>days</span>
             <button
               type="button"
-              className={classes.button}
+              className={classNames(BUTTON_CLASSES, "border-grey-alpha/20 bg-panel-default")}
               disabled={historyClearLoading}
               onClick={handleClearSampleHistory}
             >
@@ -769,62 +433,61 @@ export default function DigestEmailPreviewPage() {
           </div>
 
           {samplesLoading && (
-            <div className={classes.generationStatus}>
+            <div className={GENERATION_STATUS_CLASSES}>
               Generating {sampleCount} {sampleCount === 1 ? "sample" : "samples"} in
               parallel. This usually takes under a minute.
             </div>
           )}
           {samplesError && (
-            <p className={classes.error}>
+            <p className="text-error-main">
               Could not generate samples: {samplesError.message}
             </p>
           )}
           {historyClearError && (
-            <p className={classes.error}>
+            <p className="text-error-main">
               Could not clear recommendation history: {historyClearError.message}
             </p>
           )}
           {historyMessage && (
-            <div className={classes.generationStatus}>{historyMessage}</div>
+            <div className={GENERATION_STATUS_CLASSES}>{historyMessage}</div>
           )}
 
-          <div className={classes.workbench}>
-            <aside className={classes.sidebar}>
-              <div className={classes.sidebarHeader}>
-                <h2 className={classes.sidebarTitle}>{activeSlug}</h2>
-                <span className={classes.sampleCount}>
+          <div className="grid grid-cols-[310px_minmax(0,1fr)] items-start gap-[18px] max-lg:grid-cols-[1fr]">
+            <aside className="sticky top-[72px] border border-grey-alpha/20 bg-panel-default max-lg:tw-static">
+              <div className="flex items-baseline justify-between border-b border-grey-alpha/20 px-3.5 py-3">
+                <h2 className="m-0 text-[14px]">{activeSlug}</h2>
+                <span className="text-[12px] text-grey-600">
                   {storedSamples.length} stored
                 </span>
               </div>
               {storedSamplesLoading && <Loading />}
               {storedSamplesError && (
-                <p className={classes.error}>
+                <p className="text-error-main">
                   Could not load samples: {storedSamplesError.message}
                 </p>
               )}
               {!storedSamplesLoading && !storedSamplesError && storedSamples.length === 0 && (
-                <div className={classes.emptyState}>No stored samples for this reader.</div>
+                <div className={EMPTY_STATE_CLASSES}>No stored samples for this reader.</div>
               )}
               {storedSamples.length > 0 && (
-                <div className={classes.sampleList}>
+                <div className="max-h-[calc(100vh_-_250px)] overflow-y-auto max-lg:max-h-[300px]">
                   {storedSamples.map((sample) => (
                     <button
                       key={sample._id}
                       type="button"
                       className={classNames(
-                        classes.sampleRow,
-                        sample._id === effectiveSelectedIssueId
-                          && classes.sampleRowSelected,
+                        "flex w-full cursor-pointer items-center justify-between gap-2.5 border-t-0 border-r-0 border-b border-l-[3px] border-b-grey-alpha/20 py-3 pr-3.5 pl-[11px] text-left hover:bg-grey-200",
+                        sample._id === effectiveSelectedIssueId ? "border-l-primary-main bg-grey-200" : "border-l-transparent bg-transparent",
                       )}
                       onClick={() => selectIssue(sample._id)}
                     >
-                      <span className={classes.sampleSubject}>
+                      <span className="min-w-0 flex-1 truncate text-[13px] leading-[1.35] font-semibold">
                         {sample.subject}
                         {!sample.countsTowardHistory && (
-                          <> <span className={classes.scratchLabel}>scratch</span></>
+                          <> <span className="text-[10px] font-medium text-grey-600 uppercase">scratch</span></>
                         )}
                       </span>
-                      <span className={classes.sampleMetadata}>
+                      <span className="shrink-0 text-[11px] whitespace-nowrap text-grey-600">
                         {formatSampleListDate(sample.createdAt)}
                       </span>
                     </button>
@@ -833,13 +496,13 @@ export default function DigestEmailPreviewPage() {
               )}
             </aside>
 
-            <main className={classes.previewPanel}>
-              <div className={classes.previewHeader}>
-                <div className={classes.previewTitle}>
+            <main className="min-w-0 border border-grey-alpha/20 bg-panel-default">
+              <div className="flex min-h-12 items-center justify-between gap-4 border-b border-grey-alpha/20 px-3.5 py-0 max-md:flex-col max-md:items-start max-md:p-3">
+                <div className="min-w-0 truncate text-[13px] font-semibold">
                   {selectedSampleSummary?.subject ?? "Select a stored sample"}
                 </div>
-                <div className={classes.previewControls}>
-                  <div className={classes.previewTabs} role="tablist" aria-label="Preview format">
+                <div className="flex shrink-0 items-center gap-2.5 max-sm:flex-col max-sm:items-start">
+                  <div className="flex shrink-0 gap-1" role="tablist" aria-label="Preview format">
                     {SAMPLE_PREVIEW_VIEWS.map((previewView) => (
                       <button
                         key={previewView}
@@ -847,8 +510,8 @@ export default function DigestEmailPreviewPage() {
                         role="tab"
                         aria-selected={samplePreviewView === previewView}
                         className={classNames(
-                          classes.previewTab,
-                          samplePreviewView === previewView && classes.previewTabSelected,
+                          PREVIEW_TAB_CLASSES,
+                          samplePreviewView === previewView ? PREVIEW_TAB_SELECTED_CLASSES : "bg-transparent text-grey-600",
                         )}
                         onClick={() => setSamplePreviewView(previewView)}
                       >
@@ -867,7 +530,7 @@ export default function DigestEmailPreviewPage() {
                   {selectedSampleSummary && (
                     <button
                       type="button"
-                      className={classes.promptToggle}
+                      className="cursor-pointer rounded-sm border border-grey-alpha/20 bg-transparent px-[9px] py-[5px] text-[12px] text-grey-600"
                       aria-expanded={promptsExpanded}
                       onClick={() => setPromptsExpanded(!promptsExpanded)}
                     >
@@ -877,24 +540,24 @@ export default function DigestEmailPreviewPage() {
                 </div>
               </div>
               {promptsExpanded && selectedSampleDetails && (
-                <div className={classes.promptPanel}>
+                <div className="border-b border-grey-alpha/20 bg-grey-200 px-[18px] py-3.5">
                   {storedPrompts.map(({ label, text }) => (
-                    <section key={label} className={classes.promptSection}>
-                      <h3 className={classes.promptTitle}>{label}</h3>
-                      <pre className={classes.promptText}>{text}</pre>
+                    <section key={label} className="[&+&]:mt-[18px]">
+                      <h3 className="mx-0 mt-0 mb-1.5 text-[12px] font-bold tracking-[0.06em] uppercase">{label}</h3>
+                      <pre className="m-0 font-[family-name:Menlo,Consolas,monospace] text-[11px] leading-[1.5] wrap-anywhere whitespace-pre-wrap">{text}</pre>
                     </section>
                   ))}
                 </div>
               )}
-              <div className={classes.previewBody}>
+              <div className="min-h-[560px] overflow-hidden p-3.5">
                 {selectedSampleLoading && <Loading />}
                 {selectedSampleError && (
-                  <p className={classes.error}>
+                  <p className="text-error-main">
                     Could not render stored sample: {selectedSampleError.message}
                   </p>
                 )}
                 {!selectedSampleLoading && !selectedSample && (
-                  <div className={classes.emptyState}>
+                  <div className={EMPTY_STATE_CLASSES}>
                     Choose a saved issue from the list or generate a new one.
                   </div>
                 )}
@@ -911,11 +574,11 @@ export default function DigestEmailPreviewPage() {
                   </>
                 )}
                 {selectedSampleSummary && selectedSample && samplePreviewView === "metadata" && (
-                  <dl className={classes.metadataGrid}>
+                  <dl className="m-0 grid grid-cols-[130px_minmax(0,1fr)] gap-x-[18px] gap-y-3 p-2 text-[13px] wrap-anywhere max-sm:grid-cols-[1fr] max-sm:gap-1">
                     {metadata.map(([label, value]) => (
                       <React.Fragment key={label}>
-                        <dt className={classes.metadataLabel}>{label}</dt>
-                        <dd className={classes.metadataValue}>{value}</dd>
+                        <dt className="font-semibold text-grey-600">{label}</dt>
+                        <dd className="m-0">{value}</dd>
                       </React.Fragment>
                     ))}
                   </dl>

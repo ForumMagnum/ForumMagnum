@@ -1,45 +1,8 @@
 import React from 'react';
 import classNames from 'classnames';
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('SettingsButton', (theme: ThemeType) => ({
-  icon: {
-    cursor: "pointer",
-    color: theme.palette.grey[600],
-    fontSize: 18
-  },
-  iconWithLabelGroup: {
-    display: "flex",
-    alignItems: "center",
-    cursor: "pointer",
-  },
-  iconWithLabel: {
-    marginRight: 4,
-    marginLeft: 4,
-  },
-  label: {
-    fontSize: 14,
-    color: theme.palette.grey[600]
-  },
-  blackLabel: {
-    color: theme.palette.text.primary,
-  },
-  whiteLabel: {
-    [breakpoints.up('lg')]: {
-      color: theme.palette.text.alwaysWhite
-    }
-  },
-  textShadow: {
-    color: theme.palette.text.primary,
-    textShadow: `0 0 2px ${theme.palette.text.invertedBackgroundText}`
-  },
-  rotate180: {
-   transform: "rotate(180deg)" 
-  }
-}), { stylePriority: -1 })
+const ICON_CLASSES = "cursor-pointer text-grey-600 [--icon-size:18px]";
 
 const SettingsButton = ({className, onClick, showIcon=true, label="", useArrow, textShadow = false, labelClassName}: {
   className?: string,
@@ -50,16 +13,23 @@ const SettingsButton = ({className, onClick, showIcon=true, label="", useArrow, 
   textShadow?: boolean,
   labelClassName?: string,
 }) => {
-  const classes = useStyles(styles);
   const iconType = !!useArrow ? "ThickChevronDown" : "Settings"
 
   if (label) {
-    return <span className={classNames(classes.iconWithLabelGroup, className)} onClick={onClick}>
-      {showIcon && <ForumIcon icon={iconType} className={classNames(classes.icon, classes.iconWithLabel, {[classes.rotate180]: useArrow==='up'})}/>}
-      <span className={classNames("type-body2", classes.label, {[classes.textShadow]: textShadow}, labelClassName)}>{ label }</span>
+    return <span className={classNames("flex cursor-pointer items-center", className)} onClick={onClick}>
+      {showIcon && <ForumIcon icon={iconType} className={classNames(
+        ICON_CLASSES,
+        "mx-1",
+        useArrow==='up' && "rotate-180",
+      )}/>}
+      <span className={classNames(
+        "type-body2 text-[14px]",
+        textShadow ? "text-primary text-shadow-[0_0_2px_var(--lw-text-color-inverted-background-text)]" : "text-grey-600",
+        labelClassName,
+      )}>{ label }</span>
     </span>
   }
-  return <ForumIcon icon={iconType} className={classNames(classes.icon, className, {[classes.rotate180]: useArrow==='up'})} onClick={onClick}/>
+  return <ForumIcon icon={iconType} className={classNames(ICON_CLASSES, className, useArrow==='up' && "rotate-180")} onClick={onClick}/>
 }
 
 export default SettingsButton;

@@ -1,21 +1,11 @@
 import React from 'react';
 import classNames from 'classnames'
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('SubSection', (theme: ThemeType) => ({
-  root: {
-    marginLeft: 20
-  }
-}))
 
 const SubSection = ({children, className}: {
   children?: React.ReactNode,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classNames(classes.root, className)}>
+  return <div className={classNames("ml-5", className)}>
     {children}
   </div>
 }

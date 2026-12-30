@@ -1,7 +1,5 @@
 import React from 'react';
-import classNames from 'classnames';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { useStyles, defineStyles } from '@/components/hooks/useStyles';
 import { HashLink } from '@/components/common/HashLink';
 import UsersName from "../../../users/UsersName";
 import CommentBody from "../../../comments/CommentsItem/CommentBody";
@@ -11,74 +9,13 @@ import UsersNameDisplay from "../../../users/UsersNameDisplay";
 import { useQuery } from "@/lib/crud/useQuery";
 import { ReviewPillCommentsQuery } from "../../queries";
 
-const styles = defineStyles("ReviewPillContainer", (theme: ThemeType) => ({ 
-  root: {
-    paddingTop: 24,
-    display: 'flex',
-    gap: '8px',
-    fontSize: '1.1rem',
-    flexWrap: 'wrap',
-  },
-  review: {
-    cursor: 'pointer',
-    display: 'flex',
-    padding: '3px 10px 4px 10px',
-    borderRadius: '3px',
-    backgroundColor: theme.palette.panelBackground.reviewGold,
-    gap: '7px',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    position: 'relative',
-    zIndex: 1,
-    color: theme.palette.text.alwaysWhite,
-  },
-  reviewPreviewContainer: {
-    paddingTop: 8,
-    minHeight: 0
-  },
-  reviewPreview: {
-    transition: 'opacity 0.2s ease-in-out',
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    border: `1px solid ${theme.palette.panelBackground.reviewGold}`,
-    padding: '8px',
-    width: '650px',
-    maxWidth: '70vw',
-    whiteSpace: 'normal',
-    textAlign: 'left',
-    borderRadius: '3px',
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    overflowY: 'scroll',
-    scrollbarWidth: 'none',
-    '-ms-overflow-style': 'none',
-    '&::-webkit-scrollbar': {
-      display: 'none',
-    },
-    maxHeight: '100%'
-  },
-  reviewMeta: {
-    display: 'flex',
-    gap: '8px',
-    alignItems: 'center',
-  },
-  reviewPreviewYear: {
-    fontSize: '1rem',
-    color: theme.palette.primary.dark,
-    fontStyle: 'italic',
-  },
-  reviewerName: {
-    marginLeft: -3
-  },
-}));
-
 const ReviewPreview = ({review}: {review: CommentsList}) => {
-  const classes = useStyles(styles);
-  return <div className={classes.reviewPreviewContainer}>
-    <div className={classNames("type-content-numerals", classes.reviewPreview)}>
-      <div className={classNames("type-body2", classes.reviewMeta)}>
-        <div className={classes.reviewerName}><UsersName user={review.user} /></div>
+  return <div className="min-h-0 pt-2">
+    <div className="mx-auto max-h-full w-[650px] max-w-[70vw] scrollbar-none overflow-y-scroll rounded-sm border border-(color:--lw-background-color-panel-review-gold) bg-page-active-area-background p-2 text-left whitespace-normal type-content-numerals transition-opacity duration-200 ease-in-out [&::-webkit-scrollbar]:hidden">
+      <div className="flex items-center gap-2 type-body2">
+        <div className="-ml-[3px]"><UsersName user={review.user} /></div>
         <SmallSideVote document={review} collectionName="Comments" />
-        <span className={classes.reviewPreviewYear}>Review for {review.reviewingForReview} Review</span>
+        <span className="text-[1rem] text-primary-dark italic">Review for {review.reviewingForReview} Review</span>
       </div>
       <div>
         <CommentBody comment={review} />
@@ -88,8 +25,6 @@ const ReviewPreview = ({review}: {review: CommentsList}) => {
 }
 
 const ReviewPillContainer = ({postId}: {postId: string}) => {
-  const classes = useStyles(styles);
-
   const { data } = useQuery(ReviewPillCommentsQuery, {
     variables: {
       selector: { reviews: { postId: postId, minimumKarma: 5 } },
@@ -107,13 +42,13 @@ const ReviewPillContainer = ({postId}: {postId: string}) => {
   }
   
   return <AnalyticsContext pageElementContext="reviewPillContainer">
-    <div className={classNames("type-body2", classes.root)}>
+    <div className="flex flex-wrap gap-2 pt-6 type-body2 text-[1.1rem]">
       {reviews?.map((review) => (
         <LWTooltip key={review._id} title={<ReviewPreview review={review} />} tooltip={false} placement="bottom-start" flip={false} clickable={true}>
           <HashLink key={review._id} to={`#${review._id}`}>
-            <div className={classes.review}>
+            <div className="relative z-1 flex cursor-pointer gap-[7px] overflow-hidden rounded-sm bg-panel-review-gold px-2.5 pt-[3px] pb-1 whitespace-nowrap text-always-white">
               Review by
-              <div className={classes.reviewerName}>
+              <div className="-ml-[3px]">
                 <UsersNameDisplay noTooltip user={review.user} simple />
               </div>
             </div>

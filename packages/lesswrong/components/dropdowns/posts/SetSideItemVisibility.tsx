@@ -4,42 +4,10 @@ import { Paper }from '@/components/widgets/Paper';
 import ChatBubbleOutline from '@/lib/vendor/@material-ui/icons/src/ChatBubbleOutline';
 import ListItemIcon from '@/lib/vendor/@material-ui/core/src/ListItemIcon';
 import Check from '@/lib/vendor/@material-ui/icons/src/Check';
-import classNames from 'classnames';
 import LWTooltip from "../../common/LWTooltip";
 import { MenuItem } from "../../common/Menus";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('SetSideItemVisibility', (theme: ThemeType) => ({
-  check: {
-    width: 20,
-    marginRight: 8,
-  },
-  notChecked: {
-    width: 20,
-    marginRight: 8,
-  },
-  currentSelectionPreview: {
-    position: "absolute",
-    right: 12,
-    top: 12,
-    color: theme.palette.text.dim40,
-    
-    [breakpoints.down('xs')]: {
-      display: "none",
-    }
-  },
-  showOnlyIfMobile: {
-    display: "none",
-    [breakpoints.down('xs')]: {
-      display: "block",
-    },
-  },
-  largerScreenNeededNotice: {
-    padding: 8,
-  },
-}));
+const CURRENT_SELECTION_PREVIEW_CLASSES = "absolute top-3 right-3 text-dim40 max-sm:hidden";
 
 export type SideCommentMode = "hidden"|"highKarma"|"all";
 const sideCommentModes: {name: SideCommentMode, label: string, detailedLabel?: string}[] = [
@@ -66,7 +34,6 @@ export type SideItemVisibilityContextType = {
 export const SideItemVisibilityContext = createContext<SideItemVisibilityContextType|null>(null);
 
 const SetSideItemVisibility = () => {
-  const classes = useStyles(styles);
   const sideItemVisibility = useContext(SideItemVisibilityContext);
   // If in a context that isn't a post page (eg, the triple-dot menu on posts in
   // a post list), this context won't be there and this option doesn't apply, so
@@ -76,7 +43,7 @@ const SetSideItemVisibility = () => {
   
   const {sideCommentMode, setSideCommentMode, inlineReactsMode, setInlineReactsMode} = sideItemVisibility;
   const sideCommentsSubmenu = <Paper>
-    <span className={classNames(classes.showOnlyIfMobile, classes.largerScreenNeededNotice)}>
+    <span className="hidden p-2 max-sm:block">
       Side-comments require a larger screen
     </span>
     {sideCommentModes.map(mode =>
@@ -87,8 +54,8 @@ const SetSideItemVisibility = () => {
         }}
       >
         {sideCommentMode === mode.name
-          ? <Check className={classes.check}/>
-          : <div className={classes.notChecked}/>
+          ? <Check className="mr-2 w-5"/>
+          : <div className="mr-2 w-5"/>
         }
         {mode.detailedLabel || mode.label}
       </MenuItem>
@@ -103,8 +70,8 @@ const SetSideItemVisibility = () => {
         }}
       >
         {inlineReactsMode === mode.name
-          ? <Check className={classes.check}/>
-          : <div className={classes.notChecked}/>
+          ? <Check className="mr-2 w-5"/>
+          : <div className="mr-2 w-5"/>
         }
         {mode.detailedLabel || mode.label}
       </MenuItem>
@@ -125,10 +92,10 @@ const SetSideItemVisibility = () => {
         <span>
           Side-comments
         </span>
-        <span className={classNames(classes.showOnlyIfMobile, classes.currentSelectionPreview)}>
+        <span className="absolute top-3 right-3 hidden text-dim40 max-sm:block">
           Hidden
         </span>
-        <span className={classes.currentSelectionPreview}>
+        <span className={CURRENT_SELECTION_PREVIEW_CLASSES}>
           {sideCommentModes.find(mode=>mode.name===sideCommentMode)?.label}
         </span>
       </MenuItem>
@@ -146,7 +113,7 @@ const SetSideItemVisibility = () => {
         <span>
           Inline Reactions
         </span>
-        <span className={classes.currentSelectionPreview}>
+        <span className={CURRENT_SELECTION_PREVIEW_CLASSES}>
           {inlineReactModes.find(mode=>mode.name===inlineReactsMode)?.label}
         </span>
         

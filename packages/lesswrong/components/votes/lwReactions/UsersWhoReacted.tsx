@@ -2,36 +2,12 @@ import React from 'react';
 import type { UserReactInfo } from '../../../lib/voting/namesAttachedReactions';
 import classNames from 'classnames';
 import LWTooltip from "../../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('UsersWhoReacted', (theme: ThemeType) => ({
-  usersWhoReactedRoot: {
-    maxWidth: 205,
-    display: "flex",
-    color: theme.palette.grey[600]
-  },
-  usersWhoReactedWrap: {
-    whiteSpace: "unset",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  },
-  userWhoAntiReacted: {
-    color: theme.palette.error.main,
-    opacity: .6
-  },
-  usersWhoReacted: {
-    fontSize: 12,
-  },
-}))
 
 const UsersWhoReacted = ({reactions, wrap=false, showTooltip=true}: {
   reactions: UserReactInfo[],
   wrap?: boolean,
   showTooltip?: boolean,
 }) => {
-  const classes = useStyles(styles);
-
   if (reactions.length === 0) return null;
 
   const usersWhoProReacted = reactions.filter(r=>r.reactType!=="disagreed")
@@ -46,8 +22,8 @@ const UsersWhoReacted = ({reactions, wrap=false, showTooltip=true}: {
     </>}
   </div>
 
-  const component = <div className={classes.usersWhoReactedRoot}>
-    <div className={classNames(classes.usersWhoReacted, {[classes.usersWhoReactedWrap]: wrap})}>
+  const component = <div className="flex max-w-[205px] text-grey-600">
+    <div className={classNames("text-[12px]", wrap && "overflow-hidden text-ellipsis [white-space:unset]")}>
       {usersWhoProReacted.length > 0 && <>
         {usersWhoProReacted.map((userReactInfo,i) =>
           <span key={userReactInfo.userId}>
@@ -59,7 +35,7 @@ const UsersWhoReacted = ({reactions, wrap=false, showTooltip=true}: {
       {usersWhoProReacted.length > 0 && usersWhoAntiReacted.length > 0 && ", "}
       {usersWhoAntiReacted.length > 0 && <>
         {usersWhoAntiReacted.map((userReactInfo,i) =>
-          <span key={userReactInfo.userId} className={classes.userWhoAntiReacted}>
+          <span key={userReactInfo.userId} className="text-error-main opacity-60">
             {(i>0) && ", "}
             {userReactInfo.displayName}
           </span>
@@ -78,6 +54,5 @@ const UsersWhoReacted = ({reactions, wrap=false, showTooltip=true}: {
 }
 
 export default UsersWhoReacted;
-
 
 

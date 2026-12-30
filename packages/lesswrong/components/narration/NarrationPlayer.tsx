@@ -15,7 +15,7 @@ import {
 import { findNarrationComment } from "./narrationComments";
 import { narrationHighlightStyles } from "./narrationHighlighting";
 import { publishNarrationPlayerFootprint, useNarrationPlayerPlacement } from "./narrationPlayerLayout";
-import { NARRATION_PLAYER_FLOATING_MARGIN, NARRATION_SCRUBBER_THUMB_SIZE, narrationPlayerStyles } from "./narrationPlayerStyles";
+import { NARRATION_PLAYER_FLOATING_MARGIN, NARRATION_SCRUBBER_THUMB_SIZE, narrationPlayerStyles, NARRATION_PLAYER_ICON_BUTTON_CLASSES, NARRATION_PLAYER_SKIP_BUTTON_CLASSES, NARRATION_PLAYER_TIME_CLASSES, NARRATION_PLAYER_SOURCE_OPTION_CLASSES, NARRATION_PLAYER_SOURCE_OPTION_CHOSEN_CLASSES } from "./narrationPlayerStyles";
 import type { NarrationPlayerPeekPlayerHandlers } from "./useNarrationPlayerPeek";
 import { isNarrationInProgress, useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
@@ -211,7 +211,32 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
 
   return <div
     ref={rootRef}
-    className={classes.root}
+    className={classNames(
+      "text-[13px] text-normal",
+      // A card, in either of the places where it floats. Post pages have a
+      // right-hand margin at least this wide at the widths where the player
+      // goes at the top right, which it fits inside.
+      "sm:w-[276px] sm:rounded-[14px] sm:border sm:border-grey-alpha/9 sm:bg-panel-default sm:shadow-[0_1px_2px_light-dark(rgba(0,0,0,0.06),rgba(0,0,0,0.4)),0_12px_32px_light-dark(rgba(0,0,0,0.12),rgba(0,0,0,0.5))]",
+      "sm:max-lg:fixed sm:max-lg:right-3 sm:max-lg:bottom-3 sm:max-lg:z-narration-player",
+      // LWPostsPageHeader puts the player in a strip down the right-hand edge
+      // of the page, which starts under the buttons at the top of the post.
+      // The player scrolls with the page from there until it reaches the top
+      // of the screen, and stays there for the rest of the page. When the
+      // site's header slides back in above it, it moves down to make room,
+      // at the same speed, and back up when the header goes.
+      "lg:sticky lg:top-[calc(var(--header-pinned,0)_*_var(--header-height)_+_12px)] lg:transition-[top] lg:duration-200 lg:ease-in-out",
+      // The strip lets clicks through to what's under it
+      "lg:pointer-events-auto",
+      // So that the settings can go below the controls (see
+      // NarrationSettingsPanel), which then stay where they are when the
+      // settings open
+      "lg:flex lg:flex-col",
+      // Docked across the bottom of the screen, as part of the same panel as
+      // the bottom bar that post pages have on phones (PostsBottomBar), which
+      // it sits on top of: when the bar slides away, the player moves down
+      // into its place.
+      "max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-narration-player max-sm:transform-[translateY(calc(-1_*_var(--posts-bottom-bar-shown,0)_*_var(--header-height)))] max-sm:bg-page-active-area-background max-sm:shadow-[0_-2px_8px_--alpha(var(--lw-color-grey-alpha)/10%)] max-sm:transition-transform max-sm:duration-200 max-sm:ease-in-out",
+    )}
     role="region"
     aria-label="Post narration"
     {...peekHandlers}
@@ -229,12 +254,22 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
       setAutoScroll={setAutoScroll}
     />}
 
-    {nowReadingLabel && <div className={classes.nowReading}>{nowReadingLabel}</div>}
-    <div className={classNames(classes.controls, { [classes.controlsWithSource]: !!recording })}>
-      <div className={classes.transport}>
+    {nowReadingLabel && <div className="truncate px-4 pt-2 pb-0 text-[12px] text-dim sm:px-3 sm:pt-2.5">{nowReadingLabel}</div>}
+    <div className={classNames(
+      // The timeline has a row to itself, above the buttons. Floating, the play
+      // button is in the middle of the row below, with the speed at one side of
+      // it and the settings and close buttons at the other.
+      "flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-y-1 sm:pt-3 sm:pb-2.5",
+      // A post that someone has been recorded reading has a switch between that
+      // recording and generated speech. Floating, it has a row to itself.
+      recording
+        ? "sm:[grid-template-areas:'timeline_timeline_timeline'_'speed_transport_tools'_'source_source_source']"
+        : "sm:[grid-template-areas:'timeline_timeline_timeline'_'speed_transport_tools']",
+    )}>
+      <div className="flex items-center gap-1.5 sm:gap-2 sm:[grid-area:transport]">
         <button
           type="button"
-          className={classNames(classes.iconButton, classes.skipButton)}
+          className={classNames(NARRATION_PLAYER_ICON_BUTTON_CLASSES, NARRATION_PLAYER_SKIP_BUTTON_CLASSES)}
           onClick={() => playback.skip(-SKIP_BACK_MS)}
           disabled={durationMs === null}
           aria-label="Back 15 seconds"
@@ -244,7 +279,12 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         </button>
         <button
           type="button"
-          className={classNames(classes.iconButton, classes.playButton)}
+          className={classNames(
+            "NarrationPlayer-iconButton flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-none p-0 [font-family:inherit] transition-[background-color,color] duration-120 ease-out disabled:cursor-default disabled:opacity-40 [&_svg]:size-5",
+            // The loading indicator's own white turns dark in dark mode, which the
+            // button doesn't
+            "bg-primary-main text-always-white hover:not-disabled:bg-primary-dark sm:size-[38px] sm:[&.NarrationPlayer-iconButton]:[&_svg]:size-[22px]",
+          )}
           onClick={isPlayingOrLoading ? playback.pause : playback.play}
           disabled={!settings}
           aria-label={playButtonLabel}
@@ -252,13 +292,24 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
           title={statusMessage ?? playButtonLabel}
         >
           {statusMessage
-            ? <Loading className={classes.playButtonSpinner} />
-            : <ForumIcon icon={playButtonLabel} className={classNames({ [classes.playIcon]: !isPlayingOrLoading })} />
+            ? <Loading
+              // Takes the place of the play button's icon while there's something to
+              // wait for. The site's loading indicator is wider than the button, so it's
+              // scaled down to fit.
+              className="shrink-0 scale-60 [&_div]:bg-always-white!"
+            />
+            : <ForumIcon icon={playButtonLabel} className={classNames(
+              // The circle that the three tips of the play icon's triangle lie on is
+              // centred 1.6 units left of the middle of the icon's 24-unit viewBox. This
+              // moves it onto the middle of the button, so that the tips are all the same
+              // distance from the button's edge.
+              !isPlayingOrLoading && "translate-x-[6.67%]",
+            )} />
           }
         </button>
         <button
           type="button"
-          className={classNames(classes.iconButton, classes.skipButton)}
+          className={classNames(NARRATION_PLAYER_ICON_BUTTON_CLASSES, NARRATION_PLAYER_SKIP_BUTTON_CLASSES)}
           onClick={() => playback.skip(SKIP_FORWARD_MS)}
           disabled={durationMs === null}
           aria-label="Forward 30 seconds"
@@ -268,11 +319,14 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         </button>
       </div>
 
-      <div className={classes.timeline}>
-        <span className={classNames(classes.time, classes.elapsed)}>{formatTime(shownPositionMs)}</span>
-        <div className={classes.scrubber}>
-          <div className={classes.scrubberRail}>
-            <div className={classes.scrubberFill} style={{ width: getScrubberFillWidth(shownPositionMs, durationMs) }} />
+      <div
+        // Floating, the times go under the two ends of the scrubber, rather than beside it
+        className="-order-1 flex min-w-0 flex-[1_1_100%] items-center gap-2 sm:grid sm:grid-cols-[1fr_1fr] sm:gap-0 sm:[grid-area:timeline] sm:[grid-template-areas:'scrubber_scrubber'_'elapsed_duration']"
+      >
+        <span className={classNames(NARRATION_PLAYER_TIME_CLASSES, "sm:justify-self-start sm:[grid-area:elapsed]")}>{formatTime(shownPositionMs)}</span>
+        <div className="relative h-5 min-w-[60px] grow sm:[grid-area:scrubber]">
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-grey-alpha/14">
+            <div className="h-full rounded-[inherit] bg-primary-main" style={{ width: getScrubberFillWidth(shownPositionMs, durationMs) }} />
           </div>
           <input
             className={classes.scrubberInput}
@@ -289,13 +343,16 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
             aria-valuetext={`${formatTime(shownPositionMs)} of ${durationLabel}`}
           />
         </div>
-        <span className={classNames(classes.time, classes.duration)}>{durationLabel}</span>
+        <span className={classNames(NARRATION_PLAYER_TIME_CLASSES, "sm:justify-self-end sm:[grid-area:duration]")}>{durationLabel}</span>
       </div>
 
-      {recording && <div className={classes.sourceToggle} role="group" aria-label="What to hear the post in">
+      {recording && <div className="flex shrink-0 rounded-full bg-grey-alpha/6 p-0.5 sm:mt-0.5 sm:justify-self-center sm:[grid-area:source]" role="group" aria-label="What to hear the post in">
         <button
           type="button"
-          className={classNames(classes.sourceOption, { [classes.sourceOptionChosen]: hearsRecording })}
+          className={classNames(
+            NARRATION_PLAYER_SOURCE_OPTION_CLASSES,
+            hearsRecording ? NARRATION_PLAYER_SOURCE_OPTION_CHOSEN_CLASSES : "bg-transparent text-dim",
+          )}
           onClick={() => setHearsRecording(true)}
           aria-pressed={hearsRecording}
           title="A recording of a person reading this post"
@@ -304,7 +361,10 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         </button>
         <button
           type="button"
-          className={classNames(classes.sourceOption, { [classes.sourceOptionChosen]: !hearsRecording })}
+          className={classNames(
+            NARRATION_PLAYER_SOURCE_OPTION_CLASSES,
+            hearsRecording ? "bg-transparent text-dim" : NARRATION_PLAYER_SOURCE_OPTION_CHOSEN_CLASSES,
+          )}
           onClick={() => setHearsRecording(false)}
           aria-pressed={!hearsRecording}
           title="Generated speech"
@@ -313,17 +373,24 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         </button>
       </div>}
       <select
-        className={classes.rateSelect}
+        className={classNames(
+          // A <select> without the browser's drawing of one: just the speed, which
+          // opens the usual menu when it's clicked
+          "ml-auto min-w-[34px] shrink-0 cursor-pointer appearance-none rounded-full border-none bg-grey-alpha/6 px-2 py-[5px] text-center [font-family:inherit] text-[12px] font-semibold text-normal tabular-nums transition-[background-color] duration-120 ease-out [text-align-last:center] hover:bg-grey-alpha/11 sm:ml-0 sm:justify-self-start sm:[grid-area:speed]",
+          // Makes it as wide as the speed that's chosen, rather than the widest of
+          // them, in the browsers that have this
+          "field-sizing-content",
+        )}
         value={playbackRate}
         onChange={event => setPlaybackRate(Number(event.target.value))}
         aria-label="Playback speed"
       >
         {narrationPlaybackRates.map(rate => <option key={rate} value={rate}>{formatNarrationPlaybackRate(rate)}</option>)}
       </select>
-      <div className={classes.tools}>
+      <div className="flex items-center gap-0.5 sm:justify-self-end sm:[grid-area:tools] sm:[&_.NarrationPlayer-iconButton]:size-[30px]">
         <button
           type="button"
-          className={classes.iconButton}
+          className={NARRATION_PLAYER_ICON_BUTTON_CLASSES}
           onClick={() => setShowSettings(!showSettings)}
           disabled={!settings}
           aria-label="Voice settings"
@@ -332,14 +399,18 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         >
           <ForumIcon icon="Sliders" />
         </button>
-        <button type="button" className={classes.iconButton} onClick={onClose} aria-label="Close narration" title="Close">
+        <button type="button" className={NARRATION_PLAYER_ICON_BUTTON_CLASSES} onClick={onClose} aria-label="Close narration" title="Close">
           <ForumIcon icon="Close" />
         </button>
       </div>
     </div>
 
-    <div className={classes.status} role="status">{statusMessage}</div>
-    {errorMessage && <div className={classes.error} role="alert">{errorMessage}</div>}
+    <div
+      // Says what the spinner is for, to screen readers
+      className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
+      role="status"
+    >{statusMessage}</div>
+    {errorMessage && <div className="px-4 pt-0 pb-2 wrap-anywhere text-error2" role="alert">{errorMessage}</div>}
   </div>;
 };
 

@@ -8,7 +8,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import LWTooltip from "../../common/LWTooltip";
 import LWPopper from "../../common/LWPopper";
 import Loading from "../../vulcan-core/Loading";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 const PostsPlaintextDescriptionQuery = gql(`
   query AddToCalendarButton($documentId: String) {
@@ -20,42 +19,7 @@ const PostsPlaintextDescriptionQuery = gql(`
   }
 `);
 
-const styles = defineStyles("AddToCalendarButton", (theme: ThemeType) => ({
-  root: {
-    position: 'relative',
-    textAlign: 'left'
-  },
-  button: {
-    display: 'inline-flex',
-    background: 'transparent',
-    color: theme.palette.grey[600],
-    font: 'inherit',
-    fontSize: 14,
-    verticalAlign: 'text-bottom',
-    '&:hover': {
-      opacity: 0.5
-    }
-  },
-  icon: {
-    height: 16,
-    fill: theme.palette.grey[600]
-  },
-  label: {
-    marginLeft: 8,
-  },
-  dropdown: {
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.grey[700],
-    padding: '4px 0',
-    borderRadius: 4,
-    boxShadow: `0 1px 3px ${theme.palette.boxShadowColor(0.2)}`,
-  },
-  option: {
-    display: 'block',
-    whiteSpace: 'nowrap',
-    padding: '6px 12px',
-  }
-}))
+const OPTION_CLASSES = "block px-3 py-1.5 whitespace-nowrap";
 
 const AddToCalendarIcon = ({className=''}) => {
   return <svg viewBox="207.59 11.407 18.981 20.638" xmlns="http://www.w3.org/2000/svg" className={className}>
@@ -80,7 +44,6 @@ const AddToCalendarButton = (props: AddToCalendarButtonProps) => {
   return <AddToCalendarButtonInner {...props}/>
 }
 const AddToCalendarButtonInner = ({post, label, hideTooltip, hideIcon, iconClassName}: AddToCalendarButtonProps) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking()
   const [open, setOpen] = useState(false)
   const buttonRef = useRef(null)
@@ -131,28 +94,28 @@ const AddToCalendarButtonInner = ({post, label, hideTooltip, hideIcon, iconClass
   })
   
   const calendarIconNode = (
-    <div className={classes.root}>
-      <button ref={buttonRef} className={classes.button} onClick={handleClick}>
-        {!hideIcon && <AddToCalendarIcon className={classNames(classes.icon, iconClassName)} />}
+    <div className="relative text-left">
+      <button ref={buttonRef} className="inline-flex bg-transparent align-text-bottom text-[14px]! text-grey-600 [font:inherit] hover:opacity-50" onClick={handleClick}>
+        {!hideIcon && <AddToCalendarIcon className={classNames("h-4 fill-grey-600", iconClassName)} />}
         {label && (
-          <span className={classes.label}>
+          <span className="ml-2">
             {label}
           </span>
         )}
       </button>
       <LWPopper open={open} anchorEl={buttonRef.current} placement="bottom-start">
-        <div className={classes.dropdown}>
+        <div className="rounded-[4px] bg-panel-default px-0 py-1 text-grey-700 shadow-[0_1px_3px_--alpha(var(--lw-color-grey-alpha)/20%)]">
           {loading ? <Loading /> : <>
-            <a href={urls.google} target="_blank" rel="noopener noreferrer" className={classes.option}>
+            <a href={urls.google} target="_blank" rel="noopener noreferrer" className={OPTION_CLASSES}>
               Google
             </a>
-            <a download="download" href={urls.ics} className={classes.option}>
+            <a download="download" href={urls.ics} className={OPTION_CLASSES}>
               Apple Calendar
             </a>
-            <a download="download" href={urls.ics} className={classes.option}>
+            <a download="download" href={urls.ics} className={OPTION_CLASSES}>
               Outlook
             </a>
-            <a href={urls.outlook} target="_blank" rel="noopener noreferrer" className={classes.option}>
+            <a href={urls.outlook} target="_blank" rel="noopener noreferrer" className={OPTION_CLASSES}>
               Outlook Web App
             </a>
           </>}

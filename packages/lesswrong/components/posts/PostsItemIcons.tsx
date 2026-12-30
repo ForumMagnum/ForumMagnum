@@ -2,39 +2,18 @@ import React, { ReactNode, useContext } from 'react';
 import { curatedUrl } from '../recommendations/constants';
 import { Link } from '../../lib/reactRouterWrapper';
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { PostIndicator, PostIndicatorHighlightContext, usePostIndicators } from './postIndicators';
 
-const styles = defineStyles("PostsItemIcons", (theme: ThemeType) => ({
-  iconSet: {
-    marginLeft: 8,
-    marginRight: 8,
-    lineHeight: "1.0rem",
-    cursor: "default",
-    '&:empty': {
-      display: 'none',
-    },
-  },
-  postIcon: {
-    marginRight: 4,
-  },
-  icon: {
-    "--icon-size": "15.6px",
-    color: theme.palette.grey[500],
-    position: "relative",
-    top: 3,
-  },
-}));
+const ICON_CLASSES = "relative top-[3px] text-grey-500 [--icon-size:15.6px]";
 
 const IndicatorIcon = ({indicator, children}: {
   indicator: PostIndicator,
   children: ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const { setHighlightedIndicator } = useContext(PostIndicatorHighlightContext);
 
   return <span
-    className={classes.postIcon}
+    className="mr-1"
     onMouseEnter={() => setHighlightedIndicator(indicator)}
     onMouseLeave={() => setHighlightedIndicator(null)}
   >
@@ -45,10 +24,9 @@ const IndicatorIcon = ({indicator, children}: {
 export const CuratedIcon = ({hasColor}: {
   hasColor?: boolean,
 }) => {
-  const classes = useStyles(styles);
   return <IndicatorIcon indicator="curated">
     <Link to={curatedUrl}>
-      <ForumIcon icon="Star" className={classes.icon}/>
+      <ForumIcon icon="Star" className={ICON_CLASSES}/>
     </Link>
   </IndicatorIcon>
 }
@@ -57,14 +35,13 @@ export const PostsItemIcons = ({post, hideCuratedIcon}: {
   post: PostsBase,
   hideCuratedIcon?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const indicators = usePostIndicators(post);
 
-  return <span className={classes.iconSet}>
+  return <span className="mx-2 cursor-default leading-[1rem] empty:hidden">
     {indicators.curated && !hideCuratedIcon && <CuratedIcon/>}
 
     {indicators.recommended && <IndicatorIcon indicator="recommended">
-      <ForumIcon icon="Sparkle" className={classes.icon} />
+      <ForumIcon icon="Sparkle" className={ICON_CLASSES} />
     </IndicatorIcon>}
   </span>
 }

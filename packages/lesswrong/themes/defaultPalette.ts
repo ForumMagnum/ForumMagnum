@@ -393,6 +393,14 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
   arbital: {
     arbitalGreen: 'light-dark(#004d40,#02796b)',
   },
+  // The research workspace's warm greys and paper-like backgrounds
+  research: {
+    warm: "light-dark(rgb(68,52,36),rgb(246,238,226))",
+    green: "#5f9b65",
+    canvas: "light-dark(#FAF6EE,#23201A)",
+    chatSurface: "light-dark(#FDFBF7,#2A2722)",
+    inputBackground: "light-dark(#FFFFFF,#302D27)",
+  },
   ultraFeed: {
     dim: dark ? grey[400] : grey[600],
     readBackground: dark ? grey[200] : (isAF ? grey[300] : '#ffffffb3'),

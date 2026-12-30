@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { useCaptureSearchStateChange, useCaptureSearchResultSelected } from "../search/useSearchAnalytics";
 import { Configure, Hits, SearchBox } from "react-instantsearch-dom";
@@ -17,66 +18,8 @@ import { Typography } from "../common/Typography";
 import EAButton from "../ea-forum/EAButton";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
-  paper: {
-    width: 600,
-    margin: '48px 24px'
-  },
-  root: {
-    maxWidth: 600,
-    width: 'min(600px, 100%)',
-    maxHeight: 800,
-    flex: 1,
-    minHeight: 0,
-    display: "flex",
-    flexDirection: "column",
-  },
-  titleRow: {
-    color: theme.palette.grey[1000],
-    fontSize: 18,
-    fontWeight: 500,
-    padding: '20px 20px 14px 20px',
-    display: "flex",
-    justifyContent: "space-between",
-  },
-  resultsColumn: {
-    display: "flex",
-    flex: "1",
-    flexDirection: "column",
-    minHeight: 0,
-  },
-  searchIcon: {
-    marginLeft: 12,
-    marginRight: 6,
-    color: theme.palette.grey[600],
-    fontSize: 16
-  },
-  searchBoxRow: {
-    display: "flex",
-    alignItems: "center",
-    marginBottom: 15,
-    gap: "16px",
-    padding: "0px 20px",
-    [breakpoints.down("xs")]: {
-      marginBottom: 12,
-    },
-  },
-  modWarning: {
-    padding: '0px 20px 12px 20px',
-    color: theme.palette.grey[600],
-    fontSize: 14,
-  },
-  searchInputArea: {
-    flex: 1,
-    display: "flex",
-    alignItems: "center",
-    maxWidth: 625,
-    minHeight: 48,
-    padding: 4,
-    backgroundColor: theme.palette.grey[120],
-  },
+const styles = defineStyles("NewConversationDialog", () => ({
   searchInputContents: {
     flex: 1,
     display: "flex",
@@ -112,49 +55,6 @@ const styles = defineStyles("NewConversationDialog", (theme: ThemeType) => ({
       font: "inherit",
       color: "inherit",
     },
-  },
-  searchHelp: {
-    [breakpoints.down("sm")]: {
-      display: "none",
-    },
-  },
-  infoIcon: {
-    fontSize: 20,
-    fill: theme.palette.grey[800],
-  },
-  usersList: {
-    overflowY: "auto",
-    // Not the actual height, but makes it fill the space when there are no results
-    height: 1000,
-  },
-  hit: {
-    paddingLeft: 20,
-    paddingRight: 20,
-  },
-  closeIcon: {
-    color: theme.palette.grey[600],
-    width: 20,
-    height: 20,
-    cursor: "pointer",
-  },
-  chip: {
-    margin: 2,
-    height: 28,
-    borderRadius: 0,
-    backgroundColor: "light-dark(#d1ecf1,#00494e)",
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    fontSize: 13,
-    '& svg': {
-      fontSize: '18px'
-    }
-  },
-  submitRow: {
-    padding: "16px 20px",
-    borderTop: theme.palette.border.grey300,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end"
   },
 }));
 
@@ -204,12 +104,12 @@ const NewConversationDialog = ({isModInbox = false, onClose}: {
       <LWDialog
         open={true}
         onClose={onClose}
-        paperClassName={classes.paper}
+        paperClassName="mx-6! my-12 w-[600px]"
       >
-        <div className={classes.root}>
-          <div className={classes.titleRow}>
+        <div className="flex max-h-[800px] min-h-0 w-[min(600px,100%)] max-w-[600px] flex-1 flex-col">
+          <div className="flex justify-between px-5 pt-5 pb-3.5 text-[18px] font-medium text-grey-1000">
             <div>New conversation</div>
-            <ForumIcon icon="Close" className={classes.closeIcon} onClick={onClose} />
+            <ForumIcon icon="Close" className="cursor-pointer text-grey-600 [--icon-size:20px]" onClick={onClose} />
           </div>
           <InstantSearch
             indexName={indexName}
@@ -220,16 +120,16 @@ const NewConversationDialog = ({isModInbox = false, onClose}: {
               captureSearchState(x);
             }}
           >
-            <div className={classes.resultsColumn}>
-              <div className={classes.searchBoxRow}>
-                <div className={classes.searchInputArea}>
-                  <ForumIcon icon="Search" className={classes.searchIcon} />
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="mb-[15px] flex items-center gap-4 px-5 py-0 max-sm:mb-3">
+                <div className="flex min-h-12 max-w-[625px] flex-1 items-center bg-grey-120 p-1">
+                  <ForumIcon icon="Search" className="mr-1.5 ml-3 text-grey-600 [--icon-size:16px]" />
                   <div className={classes.searchInputContents}>
                     {selectedUsers.map((u) => (
                       <Chip
                         key={u._id}
                         onDelete={() => toggleUserSelected(u)}
-                        className={classes.chip}
+                        className="m-0.5 h-7! rounded-none bg-[light-dark(#d1ecf1,#00494e)]! text-[13px] font-medium text-grey-900! [&_svg]:text-[18px]"
                         label={u.displayName}
                       />
                     ))}
@@ -248,12 +148,16 @@ const NewConversationDialog = ({isModInbox = false, onClose}: {
                 </div>
               </div>
               {isModInbox && (
-                <Typography variant="body2" className={classes.modWarning}>
+                <Typography variant="body2" className="px-5 pt-0 pb-3 text-[14px] text-grey-600">
                   Moderators will be included in this conversation
                 </Typography>
               )}
               <ErrorBoundary>
-                <div className={classes.usersList}>
+                <div className={classNames(
+                  "overflow-y-auto",
+                  // Not the actual height, but makes it fill the space when there are no results
+                  "h-[1000px]",
+                )}>
                   {/* Speed seems to be roughly proportional to hitsPerPage here */}
                   <Configure hitsPerPage={50} />
                   <Hits
@@ -267,7 +171,7 @@ const NewConversationDialog = ({isModInbox = false, onClose}: {
                           setQuery("");
                         }}
                         isModInbox={isModInbox}
-                        className={classes.hit}
+                        className="px-5"
                       />
                     )}
                   />
@@ -275,7 +179,7 @@ const NewConversationDialog = ({isModInbox = false, onClose}: {
               </ErrorBoundary>
             </div>
           </InstantSearch>
-          <div className={classes.submitRow}>
+          <div className="flex items-center justify-end border-t border-grey-300 px-5 py-4">
             <EAButton onClick={() => initiateConversation(selectedUsers.map((u) => u._id))}>
               Create conversation
             </EAButton>

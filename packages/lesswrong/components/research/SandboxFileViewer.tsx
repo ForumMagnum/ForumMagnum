@@ -7,9 +7,8 @@ import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import Loading from '../vulcan-core/Loading';
 import { highlightFile } from './sandboxFileSyntax';
-import { researchMono, researchWarmAlpha, researchCanvas, researchUiSans } from './researchStyleUtils';
 import { formatBytes } from './formatBytes';
-import { researchSharedStyles } from '@/components/research/researchSharedStyles';
+import { RESEARCH_SCROLLBARS_CLASSES } from '@/components/research/researchSharedStyles';
 import classNames from 'classnames';
 
 const SandboxFileQuery = gql(`
@@ -31,83 +30,9 @@ function basename(path: string): string {
 }
 
 const styles = defineStyles('SandboxFileViewer', (theme: ThemeType) => ({
-  root: {
-    position: 'absolute',
-    inset: 0,
-    zIndex: 5,
-    display: 'flex',
-    flexDirection: 'column',
-    background: researchCanvas(theme),
-    fontFamily: researchUiSans,
-  },
-  header: {
-    flex: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 20,
-    padding: '8px 10px',
-    borderBottom: `1px solid ${researchWarmAlpha(0.08)}`,
-    fontFamily: researchMono,
-    fontSize: 11,
-    color: theme.palette.text.dim,
-    userSelect: 'none',
-  },
-  path: {
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    color: theme.palette.text.primary,
-    direction: 'rtl', // truncate the front of a long path, keep the filename
-    textAlign: 'left',
-  },
-  meta: {
-    flex: 'none',
-    color: researchWarmAlpha(0.4),
-  },
-  spacer: {
-    flex: 1,
-  },
-  closeButton: {
-    flex: 'none',
-    width: 22,
-    height: 22,
-    padding: 0,
-    border: 'none',
-    borderRadius: 6,
-    background: 'transparent',
-    color: theme.palette.text.dim,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    '&:hover': {
-      color: theme.palette.text.primary,
-      background: researchWarmAlpha(0.06),
-    },
-  },
-  closeIcon: {
-    '--icon-size': '14px',
-  },
-  truncatedBanner: {
-    flex: 'none',
-    padding: '5px 12px',
-    fontFamily: researchMono,
-    fontSize: 11,
-    color: theme.palette.text.dim,
-    background: researchWarmAlpha(0.05),
-    borderBottom: `1px solid ${researchWarmAlpha(0.06)}`,
-  },
-  body: {
-    flex: 1,
-    minHeight: 0,
-    overflow: 'auto',
-  },
   pre: {
     margin: 0,
     padding: '12px 16px',
-    fontFamily: researchMono,
     fontSize: 12.5,
     lineHeight: 1.5,
     color: theme.palette.text.primary,
@@ -140,13 +65,9 @@ const styles = defineStyles('SandboxFileViewer', (theme: ThemeType) => ({
     '& .token.important, & .token.bold': { fontWeight: 'bold' },
     '& .token.italic': { fontStyle: 'italic' },
   },
-  message: {
-    padding: '24px 16px',
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    fontStyle: 'italic',
-  },
 }));
+
+const MESSAGE_CLASSES = "px-4 py-6 text-[13px] text-dim italic";
 
 interface SandboxFileViewerProps {
   conversationId: string;
@@ -156,7 +77,6 @@ interface SandboxFileViewerProps {
 
 export const SandboxFileViewer = ({ conversationId, path, onClose }: SandboxFileViewerProps) => {
   const classes = useStyles(styles);
-  const researchClasses = useStyles(researchSharedStyles);
   const [loadFile] = useLazyQuery(SandboxFileQuery, { fetchPolicy: 'network-only' });
   const [state, setState] = useState<
     | { status: 'loading' }
@@ -200,43 +120,47 @@ export const SandboxFileViewer = ({ conversationId, path, onClose }: SandboxFile
   if (state.status === 'loading') {
     body = <Loading />;
   } else if (state.status === 'error') {
-    body = <div className={classes.message}>Couldn’t read this file: {state.message}</div>;
+    body = <div className={MESSAGE_CLASSES}>Couldn’t read this file: {state.message}</div>;
   } else if (!state.running) {
-    body = <div className={classes.message}>The sandbox isn’t running. Send a message to start it, then open files here.</div>;
+    body = <div className={MESSAGE_CLASSES}>The sandbox isn’t running. Send a message to start it, then open files here.</div>;
   } else if (state.binary) {
-    body = <div className={classes.message}>This looks like a binary file and can’t be shown as text.</div>;
+    body = <div className={MESSAGE_CLASSES}>This looks like a binary file and can’t be shown as text.</div>;
   } else if (state.content.length === 0) {
-    body = <div className={classes.message}>This file is empty.</div>;
+    body = <div className={MESSAGE_CLASSES}>This file is empty.</div>;
   } else if (highlighted?.html != null) {
-    body = <pre className={classes.pre}><code dangerouslySetInnerHTML={{ __html: highlighted.html }} /></pre>;
+    body = <pre className={classNames("font-research-mono", classes.pre)}><code dangerouslySetInnerHTML={{ __html: highlighted.html }} /></pre>;
   } else {
-    body = <pre className={classes.pre}>{state.content}</pre>;
+    body = <pre className={classNames("font-research-mono", classes.pre)}>{state.content}</pre>;
   }
 
   const showTruncated = state.status === 'ready' && state.truncated;
 
   return (
-    <div className={classes.root}>
-      <div className={classes.header}>
-        <span className={classes.path} title={path}>{basename(path)}</span>
+    <div className="absolute inset-0 z-5 flex flex-col bg-research-canvas font-research-sans">
+      <div className="flex min-h-5 flex-none items-center gap-2 border-b border-research-warm/8 px-2.5 py-2 font-research-mono text-[11px] text-dim select-none">
+        <span className={classNames(
+          "min-w-0 truncate text-left text-primary",
+          // truncate the front of a long path, keep the filename
+          "[direction:rtl]",
+        )} title={path}>{basename(path)}</span>
         {state.status === 'ready' && state.running && !state.binary
-          ? <span className={classes.meta}>{formatBytes(state.size)}</span>
+          ? <span className="flex-none text-research-warm/40">{formatBytes(state.size)}</span>
           : null}
-        <span className={classes.spacer} />
+        <span className="flex-1" />
         <button
           type="button"
-          className={classes.closeButton}
+          className="flex size-[22px] flex-none cursor-pointer items-center justify-center rounded-[6px] border-none bg-transparent p-0 text-dim hover:bg-research-warm/6 hover:text-primary"
           onClick={onClose}
           title="Close (Esc)"
           aria-label="Close file viewer"
         >
-          <ForumIcon icon="Close" className={classes.closeIcon} />
+          <ForumIcon icon="Close" className="[--icon-size:14px]" />
         </button>
       </div>
       {showTruncated ? (
-        <div className={classes.truncatedBanner}>Showing the first 512 KB of a larger file.</div>
+        <div className="flex-none border-b border-research-warm/6 bg-research-warm/5 px-3 py-[5px] font-research-mono text-[11px] text-dim">Showing the first 512 KB of a larger file.</div>
       ) : null}
-      <div className={classNames(researchClasses.scrollbars, classes.body)}>{body}</div>
+      <div className={classNames(RESEARCH_SCROLLBARS_CLASSES, "min-h-0 flex-1 overflow-auto")}>{body}</div>
     </div>
   );
 };

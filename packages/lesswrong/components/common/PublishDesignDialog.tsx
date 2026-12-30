@@ -4,7 +4,6 @@ import React, { useState, useCallback } from 'react';
 import LWDialog from './LWDialog';
 import { DialogContent } from '../widgets/DialogContent';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import ContentStyles from './ContentStyles';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
@@ -13,6 +12,8 @@ import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import PostsTooltip from '../posts/PostsPreviewTooltip/PostsTooltip';
 import { MARKETPLACE_POST_ID } from '@/lib/collections/homePageDesigns/constants';
 import { useNavigate } from '@/lib/routeUtil';
+
+// allowNonThemeColors
 
 const publishHomePageDesignMutation = gql(`
   mutation PublishHomePageDesign($input: PublishHomePageDesignInput!) {
@@ -26,67 +27,10 @@ const publishHomePageDesignMutation = gql(`
   }
 `);
 
-const styles = defineStyles("PublishDesignDialog", (theme: ThemeType) => ({
-  title: {
-    fontSize: 18,
-    fontWeight: 600,
-    marginBottom: 12,
-  },
-  description: {
-    fontSize: 14,
-    color: theme.palette.grey[700],
-    marginBottom: 16,
-    lineHeight: '1.5',
-    '& a': {
-      color: theme.palette.primary.main,
-    },
-  },
-  titleInput: {
-    width: '100%',
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    padding: '8px 12px',
-    border: theme.palette.border.normal,
-    borderRadius: 4,
-    outline: 'none',
-    color: theme.palette.text.normal,
-    background: theme.palette.panelBackground.default,
-    marginBottom: 12,
-    boxSizing: 'border-box',
-    '&:focus': {
-      borderColor: theme.palette.primary.main,
-    },
-  },
-  editorContainer: {
-    marginBottom: 16,
-    minHeight: 120,
-    border: theme.palette.border.normal,
-    borderRadius: 4,
-    padding: 8,
-  },
-  buttonRow: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    gap: '8px',
-    marginTop: 12,
-  },
-  publishButton: {
-    backgroundColor: theme.palette.primary.main,
-    color: '#fff',
-    '&:hover': {
-      backgroundColor: '#4e8a54',
-    },
-    '&:disabled': {
-      opacity: 0.5,
-    },
-  },
-}), { allowNonThemeColors: true });
-
 const PublishDesignDialog = ({ publicId, onClose }: {
   publicId: string;
   onClose: () => void;
 }) => {
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const [title, setTitle] = useState<string>('');
   const [descriptionHtml, setDescriptionHtml] = useState<string>('');
@@ -112,8 +56,8 @@ const PublishDesignDialog = ({ publicId, onClose }: {
     <LWDialog open={true} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogContent>
         <div>
-          <div className={classes.title}>Publish to Marketplace</div>
-          <div className={classes.description}>
+          <div className="mb-3 text-[18px] font-semibold">Publish to Marketplace</div>
+          <div className="mb-4 text-[14px] leading-[1.5] text-grey-700 [&_a]:text-primary-main">
             This will post a comment with a link to your design in
             the <PostsTooltip postId={MARKETPLACE_POST_ID}><a href={marketplaceUrl} target="_blank" rel="noopener noreferrer">home page marketplace</a></PostsTooltip>.
             Your comment will appear immediately, but your design will go through
@@ -122,7 +66,7 @@ const PublishDesignDialog = ({ publicId, onClose }: {
             letting you know.
           </div>
           <TextField
-            className={classes.titleInput}
+            className="mb-3 box-border w-full rounded-[4px] border border-grey-alpha/20 bg-panel-default px-3 py-2 font-sans text-[14px] text-normal outline-none focus:border-primary-main"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Title for your design"
@@ -130,7 +74,7 @@ const PublishDesignDialog = ({ publicId, onClose }: {
               disableUnderline: true,
             }}
           />
-          <div className={classes.editorContainer}>
+          <div className="mb-4 min-h-[120px] rounded-[4px] border border-grey-alpha/20 p-2">
             <ContentStyles contentType='comment'>
               <LazyLexicalEditor
                 data=""
@@ -140,12 +84,12 @@ const PublishDesignDialog = ({ publicId, onClose }: {
               />
             </ContentStyles>
           </div>
-          <div className={classes.buttonRow}>
+          <div className="mt-3 flex justify-end gap-2">
             <Button onClick={onClose}>
               Cancel
             </Button>
             <Button
-              className={classes.publishButton}
+              className="bg-primary-main text-always-white hover:bg-[#4e8a54] disabled:opacity-50"
               onClick={handlePublish}
               disabled={!title.trim() || !descriptionHtml.trim() || loading}
               variant="contained"

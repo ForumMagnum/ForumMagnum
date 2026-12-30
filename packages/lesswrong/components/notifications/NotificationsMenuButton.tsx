@@ -6,10 +6,9 @@ import { Badge } from "@/components/widgets/Badge";
 import classNames from 'classnames';
 import { gql } from "@/lib/generated/gql-codegen";
 import ForumIcon from "../common/ForumIcon";
-import { useStyles } from '../hooks/useStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
-import { styles } from './notificationsMenuButtonStyles';
-import { headerButtonStyles } from '../layout/headerButtonStyles';
+import { NOTIFICATIONS_MENU_BUTTON_CLOSED_CLASSES } from './notificationsMenuButtonStyles';
+import { HEADER_BUTTON_CLASSES } from '../layout/headerButtonStyles';
 import ErrorBoundary from '../common/ErrorBoundary';
 
 import dynamic from 'next/dynamic';
@@ -36,19 +35,18 @@ const BookNotificationsMenuButtonInner = ({
   toggle,
   className,
 }: NotificationsMenuButtonProps) => {
-  const classes = useStyles(styles);
-  const headerButtonClasses = useStyles(headerButtonStyles);
   const {latestUnreadCount} = useUnreadNotifications();
   const unreadNotifications = latestUnreadCount ?? 0;
   const buttonClass = classNames(
-    headerButtonClasses.button,
-    headerButtonClasses.iconPadding,
-    open ? classes.buttonOpen : classes.buttonClosed,
+    "h-9 rounded-[4px] px-3 py-1.5",
+    !open && NOTIFICATIONS_MENU_BUTTON_CLOSED_CLASSES,
+    !open && "hover:bg-grey-alpha/8 [@media_(hover:none)]:hover:bg-transparent",
+    open && "bg-grey-alpha/40 text-grey-0 hover:bg-grey-alpha/40",
   );
   return (
     <Badge
-      className={classNames(classes.badgeContainer, className)}
-      badgeClassName={classNames(classes.badge, classes.badgeBackground)}
+      className={classNames("[vertical-align:inherit]! font-[family-name:freight-sans-pro,sans-serif]", className)}
+      badgeClassName="NotificationsMenuButton-badge pointer-events-none top-px right-px bg-inherit font-[family-name:freight-sans-pro,sans-serif]! text-[12px] font-medium [&&]:text-header"
       badgeContent={(unreadNotifications>0) ? `${unreadNotifications}` : ""}
     >
       <IconButton
@@ -64,9 +62,11 @@ const BookNotificationsMenuButtonInner = ({
 const BookNotificationsMenuButtonPlaceholder = ({toggle}: {
   toggle: () => void,
 }) => {
-  const classes = useStyles(styles);
-  const headerButtonClasses = useStyles(headerButtonStyles);
-  const buttonClass = classNames(headerButtonClasses.button, headerButtonClasses.iconPadding, classes.buttonClosed);
+  const buttonClass = classNames(
+    HEADER_BUTTON_CLASSES,
+    NOTIFICATIONS_MENU_BUTTON_CLOSED_CLASSES,
+    "px-3 py-1.5",
+  );
   return <IconButton classes={{ root: buttonClass }} onClick={toggle}>
     <ForumIcon icon="BellBorder"/>
   </IconButton>

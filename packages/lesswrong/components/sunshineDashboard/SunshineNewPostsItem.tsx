@@ -28,8 +28,6 @@ import ForumIcon from "../common/ForumIcon";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PostsListUpdateMutation = gql(`
   mutation updatePostSunshineNewPostsItem($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -51,54 +49,6 @@ const ModeratorActionsCreateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewPostsItem', (theme: ThemeType) => ({
-  icon: {
-    width: 14,
-    marginRight: 4
-  },
-  robotIcon: {
-    width: 14,
-    marginLeft: 4,
-  },
-  title: {
-    borderTop: theme.palette.border.faint,
-    paddingTop: 12,
-    marginTop: 12
-  },
-  moderation: {
-    marginBottom: 12
-  },
-  metaInfoRow: {
-    marginBottom: 8,
-    display: "flex",
-    alignItems: "center"
-  },
-  vote: {
-    marginRight: 8
-  },
-  predictionBadge: {
-    display: 'inline-block',
-    padding: '2px 8px',
-    borderRadius: 4,
-    fontSize: '0.85em',
-    fontWeight: 500,
-    marginTop: 8,
-    marginBottom: 4,
-  },
-  predictionFrontpage: {
-    backgroundColor: theme.palette.primary.light,
-    color: theme.palette.primary.contrastText,
-  },
-  predictionPersonal: {
-    backgroundColor: theme.palette.grey[300],
-    color: theme.palette.grey[800],
-  },
-  predictionConfidence: {
-    marginLeft: 4,
-    opacity: 0.9,
-  }
-}))
-
 const displayPredictionPercent = (prediction: FrontpageClassification): number => {
   const confidence = prediction.isFrontpage
     ? prediction.probability
@@ -111,7 +61,6 @@ const SunshineNewPostsItem = ({post, refetch}: {
   refetch: () => void,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const {eventHandlers, hover, anchorEl} = useHover();
 
@@ -195,12 +144,12 @@ const SunshineNewPostsItem = ({post, refetch}: {
           {prediction && (
               <div
                 className={classNames(
-                  classes.predictionBadge,
-                  { [classes.predictionFrontpage]: prediction.isFrontpage, [classes.predictionPersonal]: !prediction.isFrontpage },
+                  "mt-2 mb-1 inline-block rounded-[4px] px-2 py-0.5 text-[0.85em] font-medium",
+                  prediction.isFrontpage ? "bg-primary-light text-primary-contrast-text" : "bg-grey-300 text-grey-800",
                 )}
               >
                 Predicted: {prediction.isFrontpage ? 'Frontpage' : 'Personal'}
-                <span className={classes.predictionConfidence}>
+                <span className="ml-1 opacity-90">
                   ({displayPredictionPercent(prediction)}%)
                 </span>
               </div>
@@ -208,25 +157,25 @@ const SunshineNewPostsItem = ({post, refetch}: {
 
           <div>
             <Button onClick={handlePersonal}>
-              <PersonIcon className={classes.icon} /> Personal {autoFrontpage === "hide" && <span className={classes.robotIcon}><ForumIcon icon="Robot" /></span>}
+              <PersonIcon className="mr-1 w-3.5" /> Personal {autoFrontpage === "hide" && <span className="ml-1 w-3.5"><ForumIcon icon="Robot" /></span>}
             </Button>
             {post.submitToFrontpage && <Button onClick={handlePromote}>
-              <HomeIcon className={classes.icon} /> Frontpage {autoFrontpage === "show" && <span className={classes.robotIcon}><ForumIcon icon="Robot" /></span>}
+              <HomeIcon className="mr-1 w-3.5" /> Frontpage {autoFrontpage === "show" && <span className="ml-1 w-3.5"><ForumIcon icon="Robot" /></span>}
             </Button>}
             <Button onClick={handleDelete}>
-              <ClearIcon className={classes.icon} /> Draft
+              <ClearIcon className="mr-1 w-3.5" /> Draft
             </Button>
             <Button onClick={handleFlagUser} disabled={isUserAlreadyFlagged}>
-              <VisibilityOutlinedIcon className={classes.icon} /> Flag User
+              <VisibilityOutlinedIcon className="mr-1 w-3.5" /> Flag User
             </Button>
           </div>
-          <Typography variant="title" className={classes.title}>
+          <Typography variant="title" className="mt-3 border-t border-grey-alpha/10 pt-3">
             <Link to={postGetPageUrl(post)}>
               { post.title }
             </Link>
           </Typography>
-          <div className={classes.metaInfoRow}>
-            <span className={classes.vote}>
+          <div className="mb-2 flex items-center">
+            <span className="mr-2">
               <SmallSideVote document={post} collectionName="Posts"/>
             </span>
             <MetaInfo>
@@ -238,7 +187,7 @@ const SunshineNewPostsItem = ({post, refetch}: {
               </Link>
             </MetaInfo>}
           </div>
-          {moderationSection && <div className={classes.moderation}>
+          {moderationSection && <div className="mb-3">
             {(post.moderationStyle || post.user?.moderationStyle) && <div>
               <MetaInfo>
                 <span>Mod Style: </span>

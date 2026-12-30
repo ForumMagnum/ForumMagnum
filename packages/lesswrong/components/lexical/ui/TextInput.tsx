@@ -5,43 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  *
  */
+import classNames from 'classnames';
 
 import React, { type JSX } from 'react';
 
 
 import {HTMLInputTypeAttribute} from 'react';
-
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LexicalTextInput', (theme: ThemeType) => ({
-  wrapper: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  label: {
-    display: 'flex',
-    flex: 1,
-    color: theme.palette.grey[680],
-  },
-  input: {
-    display: 'flex',
-    flex: 2,
-    border: `1px solid ${theme.palette.grey[550]}`,
-    paddingTop: 7,
-    paddingBottom: 7,
-    paddingLeft: 10,
-    paddingRight: 10,
-    fontSize: 16,
-    borderRadius: 5,
-    minWidth: 0,
-    "&:focus": {
-      // We have a global style that sets border: 0 on `input:focus`, which causes annoying layout shifts
-      border: `1px solid ${theme.palette.grey[550]}`,
-    },
-  },
-}));
 
 type Props = Readonly<{
   'data-test-id'?: string;
@@ -60,13 +29,16 @@ export default function TextInput({
   'data-test-id': dataTestId,
   type = 'text',
 }: Props): JSX.Element {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.wrapper}>
-      <label className={classes.label}>{label}</label>
+    <div className="mb-2.5 flex flex-row items-center">
+      <label className="flex flex-1 text-grey-680">{label}</label>
       <input
         type={type}
-        className={classes.input}
+        className={classNames(
+          "flex min-w-0 flex-2 rounded-[5px] border border-grey-550 px-2.5 py-[7px] text-[16px]",
+          // We have a global style that sets border: 0 on `input:focus`, which causes annoying layout shifts
+          "focus:border focus:border-grey-550",
+        )}
         placeholder={placeholder}
         value={value}
         onChange={(e) => {

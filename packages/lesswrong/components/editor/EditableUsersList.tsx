@@ -3,28 +3,10 @@ import { makeSortableListComponent } from '../form-components/sortableList';
 import SingleUsersItem from "../form-components/SingleUsersItem";
 import ErrorBoundary from "../common/ErrorBoundary";
 import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('EditableUsersList', () => ({
-  listEditor: {
-    display: "flex"
-  },
-  list: {
-    display: "flex",
-    flexWrap: "wrap"
-  },
-  item: {
-    listStyle: "none",
-    fontFamily: "var(--lw-font-sans)"
-  },
-}));
-
-export type EditableUsersListStyles = typeof styles;
 
 const SortableList = makeSortableListComponent({
   RenderItem: ({contents, removeItem}) => {
-    const classes = useStyles(styles);
-    return <li className={classes.item}>
+    return <li className="list-none font-sans">
       <SingleUsersItem userId={contents} removeItem={removeItem} />
     </li>
   }
@@ -39,9 +21,7 @@ export function EditableUsersList({value, setValue, label}: {
   setValue: (newValue: string[]) => void,
   label: string
 }) {
-  const classes = useStyles(styles);
-  
-  return <span className={classes.listEditor}>
+  return <span className="EditableUsersList-listEditor flex">
     <ErrorBoundary>
       <UsersSearchAutoComplete
         clickAction={(added: string) => {
@@ -54,7 +34,7 @@ export function EditableUsersList({value, setValue, label}: {
       value={value}
       setValue={setValue}
       axis="xy"
-      className={classes.list}
+      className="EditableUsersList-list flex flex-wrap"
     />
   </span>
 }

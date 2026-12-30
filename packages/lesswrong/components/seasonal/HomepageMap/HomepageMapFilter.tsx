@@ -15,59 +15,10 @@ import { createFallBackDialogHandler } from '@/components/localGroups/CommunityM
 import EventNotificationsDialog from "../../localGroups/EventNotificationsDialog";
 import LWTooltip from "../../common/LWTooltip";
 import SimpleDivider from "../../widgets/SimpleDivider";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('HomepageMapFilter', (theme: ThemeType) => ({
-  section: {
-    display: "flex",
-    alignItems: "center",
-    padding: '8px 16px',
-    [breakpoints.down('sm')]: {
-      display: 'inline-block',
-      flexGrow: 1,
-      padding: '8px 22px'
-    }
-  },
-  title: {
-    padding: 16
-  },
-  buttonText: {
-    marginLeft: 10,
-  },
-  hideText: {
-    fontSize: '1rem',
-    cursor: "pointer"
-  },
-  actionIcon: {
-    width: '0.7em',
-    height: '0.7em',
-    marginLeft: 8,
-    position: 'relative',
-    top: 2,
-    cursor: "pointer"
-  },
-  hideSection: {
-    backgroundColor: theme.palette.panelBackground.darken05,
-  },
-  divider: {
-    marginTop: 8,
-    marginBottom: 8
-  },
-  subscribeSection: {
-    cursor: "pointer",
-    marginTop: 4,
-    marginBottom: 4
-  },
-  subscribeIcon: {
-    marginLeft: 0,
-    top: 0
-  }
-}));
+const SECTION_CLASSES = "flex items-center px-4 py-2 max-md:inline-block max-md:grow max-md:px-[22px]";
 
 const HomepageMapFilter = () => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog()
   const currentUser = useCurrentUser()
   const { flash } = useMessages()
@@ -99,7 +50,7 @@ const HomepageMapFilter = () => {
   }
   return <Paper>
     <LWTooltip title="September is Meetups Month, celebrating Astral Codex Everywhere. Find a meetup near you." placement="left">
-      <div className={classNames("type-body2", classes.section, classes.title)}>
+      <div className="flex items-center p-4 px-4 type-body2 max-md:inline-block max-md:grow">
         <Link to="/posts/ynpC7oXhXxGPNuCgH/acx-meetups-everywhere-2023-times-and-places">
           Meetups Month
         </Link>
@@ -108,20 +59,20 @@ const HomepageMapFilter = () => {
     <SimpleDivider />
     <LWTooltip title="Get notified when events are in your area" placement="left">
       <div
-          className={classNames("type-body2", classes.section, classes.subscribeSection)}
+          className={classNames(SECTION_CLASSES, "my-1 cursor-pointer type-body2")}
           onClick={createFallBackDialogHandler(
             openDialog, "EventNotificationsDialog",
             ({onClose}) => <EventNotificationsDialog onClose={onClose} />,
             currentUser
           )}
         >
-        <EmailIcon className={classNames(classes.actionIcon, classes.subscribeIcon)} /> 
-        <span className={classes.buttonText}> Subscribe to events</span>
+        <EmailIcon className="relative top-0 ml-0 size-[0.7em] cursor-pointer" />
+        <span className="ml-2.5"> Subscribe to events</span>
       </div>
     </LWTooltip>
     <LWTooltip title="Hide the map from the frontpage" placement="left" inlineBlock={false}>
-      <div className={classNames("type-body2", classes.section, classes.hideSection)} onClick={handleHideMap}>
-        <div className={classes.hideText}> 
+      <div className={classNames(SECTION_CLASSES, "bg-panel-darken05 type-body2")} onClick={handleHideMap}>
+        <div className="cursor-pointer text-[1rem]">
           Hide Map 
         </div>
       </div>
@@ -130,6 +81,5 @@ const HomepageMapFilter = () => {
 }
 
 export default HomepageMapFilter;
-
 
 

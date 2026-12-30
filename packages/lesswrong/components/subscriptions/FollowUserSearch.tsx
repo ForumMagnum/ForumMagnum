@@ -9,8 +9,6 @@ import MetaInfo from "../common/MetaInfo";
 import FormatDate from "../common/FormatDate";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useCaptureSearchStateChange, useCaptureSearchResultSelected } from '../search/useSearchAnalytics';
 
@@ -25,57 +23,20 @@ const SubscriptionStateMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("FollowUserSearch", (theme: ThemeType) => ({
-  root: {
-    "& .ais-SearchBox": {
-      padding: 8,
-    },
-    '& .ais-SearchBox-input': {
-      background: "transparent",
-    },
-    '& .ais-SearchBox-submit': {
-      position: "absolute",
-      right: 11
-    },
-    '& .ais-SearchBox-submitIcon path': {
-      display: "none"
-    },
-    width: 240
-  },
-  followUserSearchHit: {
-    padding: 10,
-    paddingTop: 2,
-    paddingBottom: 2,
-    display: 'flex',
-    alignItems: 'center'
-  },
-  followUserSearchHitAlreadySubscribed: {
-    fontStyle: 'italic',
-  },
-  followUserSearchHitDisplayName: {
-    maxWidth: 200,
-    overflow: 'hidden',
-    ['@media (max-width: 500px)']: {
-      maxWidth: 100,
-    }
-  }
-}));
-
 const isLeftClick = (event: React.MouseEvent): boolean => {
   return event.button === 0 && !event.ctrlKey && !event.metaKey;
 }
 
 const FollowUserSearchHit = ({hit, clickAction, existingSubscriptionIds }: SearchHitComponentProps & {existingSubscriptionIds?: string[]}) => {
-  const classes = useStyles(styles);
   const user = hit as SearchUser
   
   const isSubscribed = existingSubscriptionIds?.includes(user._id);
 
   return <div 
     onClick={(event: React.MouseEvent) => !isSubscribed && isLeftClick(event) && clickAction && clickAction()}
-    className={classNames(classes.followUserSearchHit, {[classes.followUserSearchHitAlreadySubscribed]: isSubscribed})}
+    className={classNames("flex items-center px-2.5 py-0.5", isSubscribed && "italic")}
   >
-    <MetaInfo className={classes.followUserSearchHitDisplayName}>
+    <MetaInfo className="max-w-[200px] overflow-hidden max-[501px]:max-w-[100px]">
       {user.displayName}
     </MetaInfo>
     {isSubscribed
@@ -98,7 +59,6 @@ const FollowUserSearch = ({onUserSelected, currentUser}: {
   onUserSelected: (user: UsersMinimumInfo ) => void,
   currentUser: UsersCurrent,
 }) => {
-  const classes = useStyles(styles);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const indexName = getSearchIndexName("Users");
   const captureSearchState = useCaptureSearchStateChange("followUserSearch", "Users", indexName);
@@ -165,7 +125,7 @@ const FollowUserSearch = ({onUserSelected, currentUser}: {
     }
   }
 
-  return <AnalyticsContext pageElementContext="followUserSearch"><div className={classes.root} ref={containerRef}>
+  return <AnalyticsContext pageElementContext="followUserSearch"><div className="w-60 [&_.ais-SearchBox]:p-2 [&_.ais-SearchBox-input]:bg-transparent [&_.ais-SearchBox-submit]:absolute [&_.ais-SearchBox-submit]:right-[11px] [&_.ais-SearchBox-submitIcon_path]:hidden" ref={containerRef}>
     <InstantSearch
       indexName={indexName}
       searchClient={getSearchClient()}

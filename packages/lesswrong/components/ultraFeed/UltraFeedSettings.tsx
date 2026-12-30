@@ -12,7 +12,6 @@ import {
   UltraFeedAlgorithm
 } from './ultraFeedSettingsTypes';
 import { FeedItemSourceType } from './ultraFeedTypes';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 import { useTracking } from '@/lib/analyticsEvents';
 import { useMessages } from '../common/withMessages';
@@ -48,146 +47,6 @@ import {
   MiscSettingsProps
 } from "./settingsComponents/UltraFeedSettingsComponents";
 import { parseNumericInputAsZeroOrNumber, customNullishCoalesceProperties, processNumericFieldInput, processIntegerFieldInput } from './ultraFeedSettingsUtils';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('UltraFeedSettings', (theme: ThemeType) => ({
-  root: {
-    width: '100%',
-    fontFamily: "var(--lw-font-sans)",
-    marginBottom: 16,
-  },
-  viewModeToggle: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-    alignItems: 'center',
-    position: 'relative',
-  },
-  viewModeButtonsContainer: {
-    display: 'flex',
-    columnGap: 8,
-    flex: '1 1 0',
-    justifyContent: 'center',
-  },
-  spacer: {
-    flex: '1 1 0',
-  },
-  viewModeButton: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    fontSize: 14,
-    lineHeight: '23px',
-    fontWeight: 500,
-    padding: '4px 8px',
-    borderRadius: 4,
-    width: 100,
-    cursor: 'pointer',
-    border: '1px solid transparent',
-    backgroundColor: 'transparent',
-  },
-  viewModeButtonInactive: {
-    color: theme.palette.grey[900],
-    backgroundColor: theme.palette.grey[250],
-    fontWeight: 500,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-    },
-  },
-  viewModeButtonActive: {
-    backgroundColor: theme.palette.background.paper,
-    color: theme.palette.text.primary,
-    opacity: 1,
-    fontWeight: 600,
-  },
-  feedbackButtonContainer: {
-    flex: '1 1 0',
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    gap: 8,
-  },
-  feedbackButton: {
-    color: theme.palette.grey[600],
-    cursor: 'pointer',
-    fontSize: "1.2rem",
-    fontStyle: 'italic',
-    padding: '4px 8px',
-    borderRadius: 4,
-    '&:hover': {
-      color: theme.palette.ultraFeed.dim,
-      backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-    },
-    [breakpoints.down('sm')]: {
-      fontSize: 12,
-      marginRight: 4,
-    },
-  },
-  feedbackButtonActive: {
-    color: theme.palette.ultraFeed.dim,
-    backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-  },
-  buttonRow: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    gap: 12,
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  unsavedChangesIndicator: {
-    color: theme.palette.warning.main,
-    fontSize: 16,
-    fontStyle: 'italic',
-  },
-  buttonGroup: {
-    display: 'flex',
-    gap: 12,
-  },
-  button: {
-    minWidth: 100,
-    padding: '8px 16px',
-    border: 'none',
-    borderRadius: 4,
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-    fontSize: 14,
-    fontWeight: 500,
-    '&:hover': {
-      backgroundColor: theme.palette.primary.dark,
-    },
-  },
-  saveButton: {
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-    fontWeight: 600,
-  },
-  resetButton: {
-    color: theme.palette.grey[900],
-    backgroundColor: theme.palette.grey[250],
-    fontWeight: 500,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-    },
-  },
-  buttonDisabled: {
-    backgroundColor: theme.palette.grey[300],
-    color: theme.palette.grey[600],
-    cursor: 'not-allowed',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-    },
-  },
-  settingsGroupsContainer: {
-    width: "100%",
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: "6px",
-    [breakpoints.down('sm')]: {
-      gap: "4px",
-    },
-  },
-}));
 
 // Helper components for Simple and Advanced views
 interface SimpleViewProps {
@@ -372,16 +231,13 @@ const ViewModeButton: React.FC<{
   currentViewMode,
   onClick,
 }) => {
-  const classes = useStyles(styles);
   return (
     <div
       onClick={() => onClick(mode)}
       className={classNames(
-      classes.viewModeButton,
-      currentViewMode === mode
-        ? classes.viewModeButtonActive
-        : classes.viewModeButtonInactive
-    )}
+        "flex w-[100px] cursor-pointer items-center justify-center rounded-[4px] border border-transparent px-2 py-1 text-[14px] leading-[23px]",
+        currentViewMode === mode ? "bg-paper font-semibold text-primary opacity-100" : "bg-grey-250 font-medium text-grey-900 hover:bg-grey-300",
+      )}
   >
       {mode.charAt(0).toUpperCase() + mode.slice(1)}
     </div>
@@ -402,7 +258,6 @@ const UltraFeedSettings = ({
   truncationMaps: { commentMap: Record<TruncationLevel, number>, postMap: Record<TruncationLevel, number> },
 }) => {
   const { captureEvent } = useTracking();
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const [showFeedback, setShowFeedback] = useState(false);
   const currentUser = useCurrentUser();
@@ -723,10 +578,10 @@ const UltraFeedSettings = ({
   }, [zodErrors]);
 
   return (
-    <div className={classes.root}>
-      <div className={classes.viewModeToggle}>
-        <div className={classes.spacer} />
-        <div className={classes.viewModeButtonsContainer}>
+    <div className="mb-4 w-full font-sans">
+      <div className="relative mb-3 flex items-center justify-between">
+        <div className="flex-1" />
+        <div className="flex flex-1 justify-center gap-x-2">
           <ViewModeButton
             mode="simple"
             currentViewMode={viewMode as 'simple' | 'advanced'}
@@ -738,11 +593,11 @@ const UltraFeedSettings = ({
             onClick={setViewMode}
           />
         </div>
-        <div className={classes.feedbackButtonContainer}>
+        <div className="flex flex-1 items-center justify-end gap-2">
           <span 
             className={classNames(
-              classes.feedbackButton,
-              showFeedback && classes.feedbackButtonActive
+              "cursor-pointer rounded-[4px] px-2 py-1 text-[1.2rem] italic hover:bg-panel-hover-highlight-grey hover:text-ultra-feed-dim max-md:mr-1 max-md:text-[12px]",
+              showFeedback ? "bg-panel-hover-highlight-grey text-ultra-feed-dim" : "text-grey-600",
             )}
             onClick={() => setShowFeedback(!showFeedback)}
           >
@@ -751,7 +606,7 @@ const UltraFeedSettings = ({
         </div>
       </div>
       {showFeedback && <UltraFeedFeedback />}
-      <div className={classes.settingsGroupsContainer}>
+      <div className="flex w-full flex-col items-center gap-1.5 max-md:gap-1">
         {viewMode === 'simple' ? (
           <SimpleView
             algorithm={effectiveAlgorithm}
@@ -786,21 +641,22 @@ const UltraFeedSettings = ({
         )}
       </div>
 
-      <div className={classes.buttonRow}>
-        <div className={classes.unsavedChangesIndicator}>
+      <div className="mt-3 flex items-center justify-end gap-3">
+        <div className="text-[16px] text-warning-main italic">
           {hasUnsavedChanges && 'you have unsaved changes'}
         </div>
-        <div className={classes.buttonGroup}>
+        <div className="flex gap-3">
           <button
-            className={classNames(classes.button, classes.resetButton)}
+            className="min-w-[100px] cursor-pointer rounded-[4px] border-none bg-grey-250 px-4 py-2 [font-family:inherit] text-[14px] font-medium text-grey-900 hover:bg-grey-300"
             onClick={handleReset}
           >
             Reset
           </button>
           <button
-            className={classNames(classes.button, classes.saveButton, {
-              [classes.buttonDisabled]: hasAnyErrors
-            })}
+            className={classNames(
+              "min-w-[100px] rounded-[4px] border-none px-4 py-2 [font-family:inherit] text-[14px] font-semibold",
+              hasAnyErrors ? "cursor-not-allowed bg-grey-300 text-grey-600" : "cursor-pointer bg-primary-main text-primary-contrast-text hover:bg-primary-dark",
+            )}
             onClick={handleSave}
             disabled={hasAnyErrors}
           >

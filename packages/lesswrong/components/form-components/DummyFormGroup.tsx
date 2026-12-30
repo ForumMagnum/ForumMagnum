@@ -1,25 +1,6 @@
 import React, { useState } from 'react';
 import classNames from 'classnames';
 import { FormGroupHeader } from "./FormGroupHeader";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('DummyFormGroup', (theme: ThemeType) => ({
-  formSection: {
-    border: theme.palette.border.grey300,
-    marginBottom: 8,
-    background: theme.palette.background.pageActiveAreaBackground
-  },
-  formSectionCollapsed: {
-    display: "none",
-  },
-  formSectionPadding: {
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingRight: 16,
-    paddingLeft: 16,
-  },
-}));
 
 type DummyFormGroupProps = {
   label: string,
@@ -32,16 +13,13 @@ type DummyFormGroupProps = {
  * but for use outside a form.
  */
 const DummyFormGroup = ({label, startCollapsed, children}: DummyFormGroupProps) => {
-  const classes = useStyles(styles);
   const [collapsed, setCollapsed] = useState(startCollapsed)
 
   return (
-    <div className={classes.formSection}>
+    <div className="mb-2 border border-grey-300 bg-page-active-area-background">
       <FormGroupHeader toggle={() => setCollapsed(!collapsed)} label={label} collapsed={collapsed} />
       <div
-        className={classNames(classes.formSectionPadding, {
-          [classes.formSectionCollapsed]: collapsed,
-        })}
+        className={classNames("px-4 py-2", collapsed && "hidden")}
       >
         {children}
       </div>

@@ -5,26 +5,16 @@ import { Link } from '../../lib/reactRouterWrapper'
 import { Typography } from "../common/Typography";
 import SidebarInfo from "./SidebarInfo";
 import CommentsItemDate from "../comments/CommentsItem/CommentsItemDate";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('SunshineCommentsItemOverview', (theme: ThemeType) => ({
-  comment: {
-    fontSize: "1rem",
-    lineHeight: "1.5em"
-  }
-}))
 
 const SunshineCommentsItemOverview = ({comment}: {
   comment: any,
 }) => {
-  const classes = useStyles(styles);
   const { markdown = "" } = comment.contents || {}
   const commentExcerpt = markdown && markdown.substring(0,38);
   return (
     <div>
       <Typography variant="body2">
-        <Link to={comment.post && postGetPageUrl(comment.post) + "#" + comment._id} className={classes.comment}>
+        <Link to={comment.post && postGetPageUrl(comment.post) + "#" + comment._id} className="text-[1rem] leading-[1.5em]">
           { comment.deleted ? <span>COMMENT DELETED</span>
             : <span>{ commentExcerpt }</span>
           }
@@ -48,6 +38,5 @@ const SunshineCommentsItemOverview = ({comment}: {
 }
 
 export default SunshineCommentsItemOverview
-
 
 

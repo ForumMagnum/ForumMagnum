@@ -1,8 +1,8 @@
 "use client";
 
 import React from 'react';
+import classNames from 'classnames';
 import { useLocation } from '../../lib/routeUtil';
-import { styles } from './PostsPage/PostsPage';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import CompareRevisions from "../revisions/CompareRevisions";
@@ -10,7 +10,6 @@ import PostsPagePostHeader from "./PostsPage/PostsPagePostHeader";
 import RevisionComparisonNotice from "../revisions/RevisionComparisonNotice";
 import LoadingOrErrorPage from "../common/LoadingOrErrorPage";
 import ErrorPage from "../common/ErrorPage";
-import { useStyles } from '../hooks/useStyles';
 
 const RevisionHistoryEntryMultiQuery = gql(`
   query multiRevisionPostsCompareRevisionsQuery($selector: RevisionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -34,7 +33,6 @@ const PostsWithNavigationQuery = gql(`
 `);
 
 const PostsCompareRevisions = ({postId, slug}: {postId: string, slug: string}) => {
-  const classes = useStyles(styles);
   const { query } = useLocation();
   const versionBefore = query.before;
   const versionAfter = query.after;
@@ -70,12 +68,16 @@ const PostsCompareRevisions = ({postId, slug}: {postId: string, slug: string}) =
 
   const revision = revisionResults[0];
   
-  return <div className={classes.centralColumn}>
+  return <div className={classNames(
+    "mx-auto",
+    // this necessary in both friendly and non-friendly UI to prevent Comment Permalinks from overflowing the page
+    "max-w-post-column",
+  )}>
     <PostsPagePostHeader post={post}/>
     
     <RevisionComparisonNotice before={versionBefore} after={versionAfter} />
     
-    <div className={classes.postContent}>
+    <div>
       <CompareRevisions
         collectionName="Posts" fieldName="contents"
         documentId={postId}

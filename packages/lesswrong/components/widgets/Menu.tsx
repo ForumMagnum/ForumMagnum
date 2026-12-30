@@ -2,17 +2,9 @@ import React, { useState } from 'react';
 import type { Placement as PopperPlacementType } from 'popper.js'
 import { createPortal } from 'react-dom';
 import { isClient } from '@/lib/executionEnvironment';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import { Paper } from './Paper';
-
-const styles = defineStyles("Menu", (theme) => ({
-  menu: {
-    display: "inline-block",
-    zIndex: theme.zIndexes.lwPopper,
-  },
-}));
 
 export function Menu({open, anchorEl, onClose, onClick, minWidth, className, placement, children}: {
   open: boolean
@@ -59,7 +51,6 @@ function MenuPopper({open, className, anchorEl, placement = "bottom-start", chil
   children: React.ReactNode
 }) {
   const [element, setElement] = useState<HTMLDivElement|null>(null);
-  const classes = useStyles(styles);
 
   const positioning = (anchorEl && element)
     ? getMenuPositionStyles(anchorEl, element, placement)
@@ -71,7 +62,7 @@ function MenuPopper({open, className, anchorEl, placement = "bottom-start", chil
 
   return <>
     {createPortal(<div
-      className={classNames(classes.menu, className)}
+      className={classNames("z-lw-popper inline-block", className)}
       ref={setElement}
       style={positioning}
       

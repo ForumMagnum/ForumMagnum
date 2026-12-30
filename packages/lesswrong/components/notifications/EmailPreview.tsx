@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import FormatDate from '../common/FormatDate';
 import TabButton from '../common/TabButton';
 
@@ -28,113 +26,11 @@ const BODY_VIEW_TABS: { bodyView: EmailPreviewBodyView; label: string }[] = [
   { bodyView: "text", label: "Text" },
 ];
 
-const styles = defineStyles('EmailPreview', (theme: ThemeType) => ({
-  emailPreview: {
-    marginBottom: 40,
-    minWidth: 0,
-  },
-  headers: {
-    display: "grid",
-    gridTemplateColumns: "max-content minmax(0, 1fr)",
-    gap: "2px 12px",
-    margin: "0 0 12px",
-    fontSize: 14,
-    lineHeight: 1.5,
-    color: theme.palette.text.normal,
-    overflowWrap: "anywhere",
-  },
-  headerName: {
-    color: theme.palette.grey[600],
-    fontWeight: 600,
-  },
-  headerContent: {
-    margin: 0,
-  },
-  toolbar: {
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 8,
-    fontSize: 13,
-    color: theme.palette.grey[600],
-  },
-  tabs: {
-    display: "flex",
-    gap: 8,
-  },
-  colorModeSelect: {
-    marginLeft: 8,
-    padding: "4px 8px",
-    border: theme.palette.border.faint,
-    borderRadius: 0,
-    background: theme.palette.background.paper,
-    color: theme.palette.text.normal,
-    fontFamily: "inherit",
-    fontSize: "inherit",
-  },
-  resizableBody: {
-    boxSizing: "border-box",
-    width: "100%",
-    maxWidth: "100%",
-    minWidth: 280,
-    height: 500,
-    minHeight: 200,
-    overflow: "hidden",
-    resize: "both",
-    border: theme.palette.border.normal,
-  },
-  // Not palette colors: these follow the selected color mode, not the site theme.
-  emailSurface: {
-    background: "light-dark(white, #1e1e1e)",
-    color: "light-dark(black, white)",
-  },
-  light: {
-    colorScheme: CSS_COLOR_SCHEMES.light,
-  },
-  dark: {
-    colorScheme: CSS_COLOR_SCHEMES.dark,
-  },
-  auto: {
-    colorScheme: CSS_COLOR_SCHEMES.auto,
-  },
-  emailBodyFrame: {
-    display: "block",
-    width: "100%",
-    maxWidth: 800,
-    height: 500,
-    marginLeft: "auto",
-    marginRight: "auto",
-    border: theme.palette.border.normal,
-  },
-  mobileBodyFrame: {
-    maxWidth: MOBILE_EMAIL_PREVIEW_WIDTH,
-  },
-  emailTextVersion: {
-    width: "100%",
-    maxWidth: 800,
-    height: 300,
-    overflowY: "scroll",
-    border: theme.palette.border.maxIntensity,
-    padding: 10,
-    boxSizing: "border-box",
-    whiteSpace: "pre-wrap",
-    overflowWrap: "break-word",
-    fontFamily: "var(--lw-font-mono)",
-    fontSize: 13,
-  },
-  htmlUnavailable: {
-    whiteSpace: "normal",
-    fontSize: 14,
-  },
-  // Must stay after emailBodyFrame and emailTextVersion, which it overrides.
-  fillResizableBody: {
-    maxWidth: "none",
-    height: "100%",
-    border: "none",
-  },
-}));
+const COLOR_MODE_CLASSES: Record<EmailPreviewColorMode, string> = {
+  light: "scheme-light",
+  dark: "scheme-dark",
+  auto: "scheme-light-dark",
+};
 
 // The frame is collapsed before measuring so that it can shrink as well as
 // grow, eg when switching from the mobile viewport back to the desktop one.
@@ -167,21 +63,20 @@ export const EmailPreviewHeaders = ({ email, sentDate, extraHeaders = [] }: {
   sentDate?: Date,
   extraHeaders?: { name: string, content: React.ReactNode }[],
 }) => {
-  const classes = useStyles(styles);
-  return <dl className={classes.headers}>
+  return <dl className="mx-0 mt-0 mb-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[14px] leading-[1.5] wrap-anywhere text-normal">
     {sentDate && <>
-      <dt className={classes.headerName}>Sent</dt>
-      <dd className={classes.headerContent}>
+      <dt className="font-semibold text-grey-600">Sent</dt>
+      <dd className="m-0">
         <FormatDate date={sentDate} format="LLL z" tooltip={false}/>
       </dd>
     </>}
-    <dt className={classes.headerName}>Subject</dt>
-    <dd className={classes.headerContent}>{email.subject}</dd>
-    <dt className={classes.headerName}>To</dt>
-    <dd className={classes.headerContent}>{email.to}</dd>
+    <dt className="font-semibold text-grey-600">Subject</dt>
+    <dd className="m-0">{email.subject}</dd>
+    <dt className="font-semibold text-grey-600">To</dt>
+    <dd className="m-0">{email.to}</dd>
     {extraHeaders.map(({ name, content }) => <React.Fragment key={name}>
-      <dt className={classes.headerName}>{name}</dt>
-      <dd className={classes.headerContent}>{content}</dd>
+      <dt className="font-semibold text-grey-600">{name}</dt>
+      <dd className="m-0">{content}</dd>
     </React.Fragment>)}
   </dl>;
 }
@@ -201,7 +96,6 @@ export const EmailPreviewBody = ({
   fullHeight?: boolean,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const frameRef = useRef<HTMLIFrameElement>(null);
   // Changing the viewport reflows the email without reloading the frame, so
   // the height has to be remeasured outside of the load handler.
@@ -222,15 +116,26 @@ export const EmailPreviewBody = ({
     }
   };
 
-  const surfaceClasses = classNames(classes.emailSurface, classes[colorMode], className);
+  const surfaceClasses = classNames(
+    COLOR_MODE_CLASSES[colorMode],
+    // Not palette colors: these follow the selected color mode, not the site theme.
+    "bg-[light-dark(white,#1e1e1e)] text-grey-alpha",
+    className,
+  );
 
   if (bodyView === "text") {
-    return <div className={classNames(classes.emailTextVersion, surfaceClasses)}>
+    return <div className={classNames(
+      "box-border h-[300px] w-full max-w-[800px] overflow-y-scroll border border-grey-alpha p-2.5 font-mono text-[13px] wrap-break-word whitespace-pre-wrap",
+      surfaceClasses,
+    )}>
       {email.text}
     </div>;
   }
   if (!email.html) {
-    return <div className={classNames("type-comment!", classes.emailTextVersion, classes.htmlUnavailable, surfaceClasses)}>
+    return <div className={classNames(
+      "box-border h-[300px] w-full max-w-[800px] overflow-y-scroll border border-grey-alpha p-2.5 type-comment! font-mono text-[14px] wrap-break-word whitespace-normal",
+      surfaceClasses,
+    )}>
       The HTML version of this email isn't available. Older sent emails were
       logged without their HTML, so only the text version was kept.
     </div>;
@@ -238,8 +143,8 @@ export const EmailPreviewBody = ({
   return <iframe
     ref={frameRef}
     className={classNames(
-      classes.emailBodyFrame,
-      viewport === "mobile" && classes.mobileBodyFrame,
+      "mx-auto block h-[500px] w-full border border-grey-alpha/20",
+      viewport === "mobile" ? "max-w-[390px]" : "max-w-[800px]",
       surfaceClasses,
     )}
     srcDoc={email.html}
@@ -253,7 +158,6 @@ export const EmailPreview = ({ email, sentDate }: {
   email: EmailPreview,
   sentDate?: Date,
 }) => {
-  const classes = useStyles(styles);
   const [bodyView, setBodyView] = useState<EmailPreviewBodyView>(email.html ? "html" : "text");
   const [colorMode, setColorMode] = useState<EmailPreviewColorMode>("light");
 
@@ -265,10 +169,10 @@ export const EmailPreview = ({ email, sentDate }: {
     setColorMode(selected.colorMode);
   };
 
-  return <div className={classes.emailPreview}>
+  return <div className="mb-10 min-w-0">
     <EmailPreviewHeaders email={email} sentDate={sentDate}/>
-    <div className={classes.toolbar}>
-      <div className={classes.tabs}>
+    <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[13px] text-grey-600">
+      <div className="flex gap-2">
         {BODY_VIEW_TABS.map((tab) => <TabButton
           key={tab.bodyView}
           label={tab.label}
@@ -279,19 +183,19 @@ export const EmailPreview = ({ email, sentDate }: {
       </div>
       <label>
         <span>Color mode</span>
-        <select className={classes.colorModeSelect} value={colorMode} onChange={handleColorModeChange}>
+        <select className="ml-2 rounded-none border border-grey-alpha/10 bg-paper px-2 py-1 [font-family:inherit] [font-size:inherit] text-normal" value={colorMode} onChange={handleColorModeChange}>
           {COLOR_MODE_OPTIONS.map((option) => <option key={option.colorMode} value={option.colorMode}>
             {option.label}
           </option>)}
         </select>
       </label>
     </div>
-    <div className={classes.resizableBody}>
+    <div className="box-border h-[500px] min-h-[200px] w-full max-w-full min-w-[280px] resize overflow-hidden border border-grey-alpha/20">
       <EmailPreviewBody
         email={email}
         bodyView={bodyView}
         colorMode={colorMode}
-        className={classes.fillResizableBody}
+        className="h-full max-w-none border-none"
       />
     </div>
   </div>;

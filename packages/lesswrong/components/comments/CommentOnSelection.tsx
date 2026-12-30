@@ -1,40 +1,15 @@
 import React, { createContext, useEffect, useState, useRef, useCallback } from 'react';
+import classNames from 'classnames';
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import { useOnNavigate } from '../hooks/useOnNavigate';
 import { useTracking, AnalyticsContext } from "../../lib/analyticsEvents";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useDialog } from '../common/withDialog';
 import LWTooltip from '../common/LWTooltip';
 
 import dynamic from 'next/dynamic';
-import { breakpoints } from '@/lib/breakpoints';
 const ReplyCommentDialog = dynamic(() => import("./ReplyCommentDialog"), { ssr: false });
 
 export const CommentOnSelectionContext = createContext<((html: string) => void) | null>(null);
-
-const selectedTextToolbarStyles = defineStyles("CommentOnSelectionContentWrapper", (theme: ThemeType) => ({
-  toolbarWrapper: {
-    position: "absolute",
-    // Mobile posts use MobilePostSelectionToolbar. Hide the positioned wrapper
-    // as well as its contents so it cannot expand the horizontal scroll area.
-    [breakpoints.down('xs')]: {
-      display: "none",
-    },
-  },
-  toolbar: {
-    display: "flex",
-    borderRadius: 8,
-    color: theme.palette.greyAlpha(0.5),
-    zIndex: theme.zIndexes.lwPopper,
-    padding: 8,
-    paddingBottom: 6,
-    cursor: "pointer",
-    
-    "&:hover": {
-      background: theme.palette.panelBackground.darken08,
-    },
-  },
-}));
 
 type SelectedTextToolbarState =
     {open: false}
@@ -166,13 +141,17 @@ const SelectedTextToolbar = ({onClickComment, x, y}: {
   onClickComment: (ev: React.MouseEvent) => void,
   x: number, y: number,
 }) => {
-  const classes = useStyles(selectedTextToolbarStyles);
   const { captureEvent } = useTracking()
 
-  return <div className={classes.toolbarWrapper} style={{left: x, top: y}}>
+  return <div className={classNames(
+    "absolute",
+    // Mobile posts use MobilePostSelectionToolbar. Hide the positioned wrapper
+    // as well as its contents so it cannot expand the horizontal scroll area.
+    "max-sm:hidden",
+  )} style={{left: x, top: y}}>
     <LWTooltip inlineBlock={false} title={<div><p>Click to comment on the selected text</p></div>}>
       <div
-        className={classes.toolbar}
+        className="z-lw-popper flex cursor-pointer rounded-[8px] px-2 pt-2 pb-1.5 text-grey-alpha/50 hover:bg-panel-darken08"
         onMouseDown={preserveSelection}
         onClick={(ev: React.MouseEvent) => {
           captureEvent("commentOnSelectionClicked");

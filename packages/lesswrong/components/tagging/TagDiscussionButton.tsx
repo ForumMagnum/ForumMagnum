@@ -8,9 +8,6 @@ import TagDiscussion from "./TagDiscussion";
 import PopperCard from "../common/PopperCard";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const CommentsListMultiQuery = gql(`
   query multiCommentTagDiscussionButtonQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -23,45 +20,6 @@ const CommentsListMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("TagDiscussionButton", (theme: ThemeType) => ({
-  discussionButton: {
-    color: theme.palette.grey[700],
-    display: "flex",
-    alignItems: "center",
-    marginLeft: "auto"
-  },
-  discussionButtonIcon: {
-    height: 20,
-    width: 20,
-    marginRight: 4,
-    cursor: "pointer",
-    color: theme.palette.grey[700]
-  },
-  discussionCount: {
-    [breakpoints.down('sm')]: {
-      alignSelf: "flex-start", //appears too low when there's no label
-      marginTop: -2,
-    }
-  },
-  discussionCountWithoutLabel: {
-    alignSelf: "flex-start", //appears too low when there's no label
-    marginTop: -2,
-  },
-  hideOnMobile: {
-    marginRight: 2,
-    [breakpoints.down('sm')]: { //optimized or tag paye
-      display: "none"
-    }
-  },
-  hideLabel: {
-    display: "none",
-  },
-  text: {
-    marginRight: 2,
-  }
-}));
-
-
 const TagDiscussionButton = ({tag, text = "Discussion", hideLabel = false, hideParens = false, hideLabelOnMobile = false}: {
   tag: TagFragment | TagBasicInfo | TagCreationHistoryFragment,
   text?: string,
@@ -69,7 +27,6 @@ const TagDiscussionButton = ({tag, text = "Discussion", hideLabel = false, hideP
   hideParens?: boolean,
   hideLabelOnMobile?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { hover, anchorEl, eventHandlers } = useHover()
   const { data, loading } = useQuery(CommentsListMultiQuery, {
     variables: {
@@ -82,20 +39,22 @@ const TagDiscussionButton = ({tag, text = "Discussion", hideLabel = false, hideP
   });
   const totalCount = data?.comments?.totalCount;
 
-  const labelClass = hideLabel ? classes.hideLabel : classes.text;
-  const labelOnMobileClass = hideLabelOnMobile ? classes.hideOnMobile : classes.text;
+  const labelClass = hideLabel ? "hidden" : "mr-0.5";
+  // optimized for tag page
+  const labelOnMobileClass = hideLabelOnMobile ? "mr-0.5 max-md:hidden" : "mr-0.5";
 
-  const discussionCountClass = hideLabel ? classes.discussionCountWithoutLabel : classes.discussionCount;
+  // The count appears too low when there's no label
+  const discussionCountClass = hideLabel ? "-mt-0.5 self-start" : "max-md:-mt-0.5 max-md:self-start";
 
   // We want to avoid a flickering popper appearing and disappearing if the user hovers over the button when we already know there aren't any comments.
   const showDiscussionPopper = hover && (loading || (totalCount ?? 0) > 0);
   
   return <Link
-    className={classNames("type-content-numerals type-body2", classes.discussionButton)}
+    className="ml-auto flex items-center type-body2 text-grey-700 type-content-numerals"
     to={tagGetDiscussionUrl(tag)}
     {...eventHandlers}
   >
-    <CommentOutlinedIcon className={classes.discussionButtonIcon} />
+    <CommentOutlinedIcon className="mr-1 size-5 cursor-pointer text-grey-700" />
     <span className={classNames(labelClass, labelOnMobileClass)}>{text}</span>
     {!loading && <span className={discussionCountClass}>{hideParens ? (totalCount ?? 0) : `(${totalCount ?? 0})`}</span>}
     <PopperCard open={showDiscussionPopper} anchorEl={anchorEl} placement="bottom-start" >

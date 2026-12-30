@@ -5,8 +5,6 @@ import classNames from "classnames";
 import { truncate } from "../../../lib/editor/ellipsize";
 import { ContentItemBody } from "../../contents/ContentItemBody";
 import type { ContentStyleType } from "@/components/common/ContentStylesValues";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const HTML_CHARS_PER_LINE_HEURISTIC = 120;
 const EXPAND_IN_PLACE_LINES = 10;
@@ -24,64 +22,7 @@ const contentTypeMap: Record<ContentStyleType, string> = {
   ultraFeedPost: "post",
 };
 
-const normalHeading = {
-  fontSize: "16px !important",
-};
-
-const smallHeading = {
-  fontSize: "14px !important",
-  fontWeight: 700,
-};
-
-const styles = defineStyles("ContentExcerpt", (theme: ThemeType) => ({
-  root: {},
-  excerpt: {
-    position: "relative",
-    fontSize: "1.1rem",
-    lineHeight: "1.5em",
-  },
-  contentNormalText: {
-    "& h1": normalHeading,
-    "& h2": normalHeading,
-    "& h3": normalHeading,
-    "& h4": normalHeading,
-    "& h5": normalHeading,
-    "& h6": normalHeading,
-  },
-  contentSmallText: {
-    "& h1": smallHeading,
-    "& h2": smallHeading,
-    "& h3": smallHeading,
-    "& h4": smallHeading,
-    "& h5": smallHeading,
-    "& h6": smallHeading,
-    "& p": {
-      fontSize: "13px !important",
-    },
-  },
-  contentNoLinkStyling: {
-    "& a": {
-      color: `${theme.palette.text.normal} !important`,
-    },
-  },
-  contentHideMultimedia: {
-    "& iframe, & img, & video": {
-      display: "none",
-    },
-  },
-  continueReading: {
-    cursor: "pointer",
-    display: "block",
-    marginTop: 12,
-    color: theme.palette.primary.main,
-    fontSize: 14,
-    fontWeight: 500,
-    "&:hover": {
-      opacity: 1,
-      color: `${theme.palette.primary.light} !important`,
-    },
-  },
-}), { stylePriority: -1 });
+const CONTINUE_READING_CLASSES = "mt-3 block cursor-pointer text-[14px] font-medium text-primary-main hover:text-primary-light! hover:opacity-100";
 
 export type CommonExcerptProps = {
   lines?: number,
@@ -93,7 +34,6 @@ export type CommonExcerptProps = {
 }
 
 const ContentExcerpt = ({contentHtml, moreLink, hideMoreLink, smallText, noLinkStyling, hideMultimedia, lines = 3, alwaysExpandInPlace, contentType, className}: CommonExcerptProps & { contentHtml: string, moreLink: string, contentType: ContentStyleType, alwaysExpandInPlace?: boolean, }) => {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
 
   const onExpand = useCallback(() => setExpanded(true), []);
@@ -112,19 +52,18 @@ const ContentExcerpt = ({contentHtml, moreLink, hideMoreLink, smallText, noLinkS
     false,
   );
   return (
-    <div className={classNames(classes.root, className)}>
+    <div className={className}>
       <ContentStyles
         contentType={contentType}
-        className={classes.excerpt}
+        className="relative"
       >
         <ContentItemBody
           dangerouslySetInnerHTML={{__html: expanded ? contentHtml : truncatedHtml}}
-          className={classNames({
-            [classes.contentNormalText]: !smallText,
-            [classes.contentSmallText]: smallText,
-            [classes.contentNoLinkStyling]: noLinkStyling,
-            [classes.contentHideMultimedia]: hideMultimedia,
-          })}
+          className={classNames(
+            smallText ? "[&_h1]:text-[14px]! [&_h2]:text-[14px]! [&_h3]:text-[14px]! [&_h4]:text-[14px]! [&_h5]:text-[14px]! [&_h6]:text-[14px]! [&_p]:text-[13px]!" : "[&_h1]:text-[16px]! [&_h2]:text-[16px]! [&_h3]:text-[16px]! [&_h4]:text-[16px]! [&_h5]:text-[16px]! [&_h6]:text-[16px]!",
+            noLinkStyling && "[&_a]:text-normal!",
+            hideMultimedia && "[&_iframe]:hidden [&_img]:hidden [&_video]:hidden",
+          )}
         />
       </ContentStyles>
       {!hideMoreLink && (expandInPlace
@@ -132,13 +71,13 @@ const ContentExcerpt = ({contentHtml, moreLink, hideMoreLink, smallText, noLinkS
           expanded
             ? null
             : (
-              <div onClick={onExpand} className={classes.continueReading}>
+              <div onClick={onExpand} className={CONTINUE_READING_CLASSES}>
                 Continue reading
               </div>
             )
         )
         : (
-          <Link to={moreLink} className={classes.continueReading} eventProps={{intent: 'expandPost'}}>
+          <Link to={moreLink} className={CONTINUE_READING_CLASSES} eventProps={{intent: 'expandPost'}}>
             {isTruncated
               ? "Continue reading"
               : `View ${contentTypeMap[contentType]}`

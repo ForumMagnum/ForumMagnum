@@ -4,8 +4,6 @@ import UsersNameDisplay from "../users/UsersNameDisplay";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 const MembersOfGroupFragmentMultiQuery = gql(`
   query multiSubscriptionLocalGroupSubscribersQuery($selector: SubscriptionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -18,20 +16,9 @@ const MembersOfGroupFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("LocalGroupSubscribers", (theme: ThemeType) => ({
-  title: {
-    marginTop: 24,
-  },
-  subscriberList: {
-  },
-  subscriber: {
-  },
-}))
-
 const LocalGroupSubscribers = ({groupId}: {
   groupId: string,
 }) => {
-  const classes = useStyles(styles);
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(MembersOfGroupFragmentMultiQuery, {
     variables: {
       selector: { membersOfGroup: { documentId: groupId } },
@@ -46,12 +33,12 @@ const LocalGroupSubscribers = ({groupId}: {
   const totalCount = data?.subscriptions?.totalCount;
 
   return <div>
-    <Typography variant="headline" className={classes.title}>
+    <Typography variant="headline" className="mt-6">
       {"Subscribers"}{!loading && ` (${totalCount})`}
     </Typography>
     
-    <Typography variant="body2" className={classes.subscriber}>
-      <ol className={classes.subscriberList}>
+    <Typography variant="body2">
+      <ol>
         {results?.map(result => (result.user) && <li key={result.user._id}>
             <UsersNameDisplay user={result.user}/>
         </li>)}

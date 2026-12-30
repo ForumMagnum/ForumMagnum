@@ -21,88 +21,8 @@ import ContentEditable from '../../ui/ContentEditable';
 import Button from '../../ui/Button';
 import { SendIcon } from '../../icons/SendIcon';
 import ForumIcon from '@/components/common/ForumIcon';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('CommentPluginComponents', (theme: ThemeType) => ({
-  commentInputBoxEditorContainer: {
-    position: 'relative',
-    margin: 10,
-    borderRadius: 5,
-    '--lexical-comment-placeholder-top': '9px',
-    '--lexical-comment-placeholder-left': '9px',
-    '--lexical-comment-min-height': '30px',
-  },
-  editor: {
-    position: 'relative',
-    border: theme.palette.greyBorder('1px', 0.14),
-    backgroundColor: theme.palette.background.default,
-    borderRadius: 8,
-    fontSize: 15,
-    caretColor: theme.palette.grey[900],
-    display: 'block',
-    padding: '9px 10px 10px 9px',
-    minHeight: 20,
-    '&::before': {
-      content: '""',
-      width: 30,
-      height: 20,
-      float: 'right',
-    },
-  },
-  sendButton: {
-    position: 'absolute',
-    right: 10,
-    top: 8,
-    '&&': {
-      background: 'none',
-    },
-    '&:hover': {
-      '&&': {
-        background: 'none',
-      },
-      '& $sendIcon': {
-        opacity: 1,
-        color: theme.palette.greyAlpha(0.85),
-      },
-    },
-    '&:disabled $sendIcon': {
-      opacity: 0.3,
-    },
-    '&:disabled:hover $sendIcon': {
-      opacity: 0.3,
-      filter: 'none',
-    },
-  },
-  sendIcon: {
-    display: 'inline-block',
-    height: 20,
-    width: 20,
-    verticalAlign: '-10px',
-    opacity: 0.5,
-    transition: 'opacity 0.2s linear',
-  },
-  suggestionActions: {
-    display: 'flex',
-    gap: 6,
-  },
-  suggestionActionButton: {
-    padding: 0,
-    height: 16,
-    width: 16,
-    cursor: 'pointer',
-    background: 'unset',
-  },
-  suggestionActionButtonIcon: {
-    height: 16,
-    width: 16,
-  },
-  suggestionStatus: {
-    fontSize: 12,
-    fontWeight: 600,
-    color: theme.palette.grey[600],
-    marginTop: 6,
-  },
-}));
+const SUGGESTION_ACTION_BUTTON_CLASSES = "size-4 cursor-pointer bg-transparent p-0";
 
 function EscapeHandlerPlugin({
   onEscape,
@@ -180,10 +100,9 @@ export function PlainTextEditor({
   onEscape: (e: KeyboardEvent) => boolean;
   placeholder?: string;
 }) {
-  const classes = useStyles(styles);
   return (
     <LexicalComposer initialConfig={commentEditorInitialConfig}>
-      <div className={classes.commentInputBoxEditorContainer}>
+      <div className="relative m-2.5 rounded-[5px] [--lexical-comment-min-height:30px] [--lexical-comment-placeholder-left:9px] [--lexical-comment-placeholder-top:9px]">
         <PlainTextPlugin
           contentEditable={
             <ContentEditable placeholder={placeholder} className={className} variant="comment" />
@@ -230,7 +149,6 @@ export function CommentsComposer({
   ) => void;
   thread?: Thread;
 }) {
-  const classes = useStyles(styles);
   const [content, setContent] = useState('');
   const [canSubmit, setCanSubmit] = useState(false);
   const editorRef = useRef<LexicalEditor>(null);
@@ -252,7 +170,7 @@ export function CommentsComposer({
   return (
     <>
       <PlainTextEditor
-        className={classes.editor}
+        className="relative block min-h-5 rounded-[8px] border border-grey-alpha/14 bg-default pt-[9px] pr-2.5 pb-2.5 pl-[9px] text-[15px] caret-grey-900 before:float-right before:h-5 before:w-[30px]"
         autoFocus={false}
         onEscape={() => {
           return true;
@@ -263,10 +181,10 @@ export function CommentsComposer({
         placeholder={placeholder}
       />
       <Button
-        className={classes.sendButton}
+        className="group/send-button absolute top-2 right-2.5 bg-transparent hover:hover:bg-transparent"
         onClick={submitComment}
         disabled={!canSubmit}>
-        <SendIcon className={classes.sendIcon} />
+        <SendIcon className="inline-block size-5 align-[-10px] opacity-50 transition-opacity duration-200 ease-linear group-hover/send-button:text-grey-alpha/85 group-hover/send-button:opacity-100 group-disabled/send-button:opacity-30 group-disabled/send-button:group-hover/send-button:opacity-30 group-disabled/send-button:group-hover/send-button:filter-none" />
       </Button>
     </>
   );
@@ -283,13 +201,12 @@ export function SuggestionStatusOrActions({
   onAccept: () => void;
   onReject: () => void;
 }): JSX.Element | null {
-  const classes = useStyles(styles);
   const { accessLevel } = useCollaboratorIdentity();
   const canRejectSuggestion = useCanRejectSuggestion();
 
   if (status !== 'open') {
     return (
-      <div className={classes.suggestionStatus}>
+      <div className="mt-1.5 text-[12px] font-semibold text-grey-600">
         {status === 'accepted'
           ? 'Accepted'
           : status === 'rejected'
@@ -307,25 +224,25 @@ export function SuggestionStatusOrActions({
   }
 
   return (
-    <div className={classes.suggestionActions}>
+    <div className="flex gap-1.5">
       {canAccept && (
         <button
           type="button"
-          className={classes.suggestionActionButton}
+          className={SUGGESTION_ACTION_BUTTON_CLASSES}
           onClick={onAccept}
           title="Accept suggestion"
         >
-          <ForumIcon icon="Check" className={classes.suggestionActionButtonIcon} />
+          <ForumIcon icon="Check" className="[--icon-size:16px]" />
         </button>
       )}
       {canReject && (
         <button
           type="button"
-          className={classes.suggestionActionButton}
+          className={SUGGESTION_ACTION_BUTTON_CLASSES}
           onClick={onReject}
           title="Reject suggestion"
         >
-          <ForumIcon icon="Close" className={classes.suggestionActionButtonIcon} />
+          <ForumIcon icon="Close" className="[--icon-size:16px]" />
         </button>
       )}
     </div>

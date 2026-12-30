@@ -1,7 +1,6 @@
 "use client";
 
 import React from 'react';
-import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
@@ -10,28 +9,12 @@ import SequencesNewButton from "./SequencesNewButton";
 import LWCoreReading from "./LWCoreReading";
 import SequencesGridWrapper from "./SequencesGridWrapper";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LibraryPage', (theme: ThemeType) => ({
-  pageTitle: {
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    borderTopStyle: "solid",
-    borderTopWidth: 4,
-    paddingTop: 10,
-    lineHeight: 1,
-    marginTop: 0,
-  }
-}));
 
 const LibraryPage = () => {
-  const classes = useStyles(styles);
-
   return <React.Fragment>
     <AnalyticsContext pageContext="sequencesHome">
       <SingleColumnSection>
-        <Typography variant="display3" className={classNames("font-header", classes.pageTitle)}>The Library</Typography>
+        <Typography variant="display3" className="mt-0 border-t-4 pt-2.5 font-header leading-none font-bold uppercase">The Library</Typography>
       </SingleColumnSection>
       <SingleColumnSection>
         <LWCoreReading />
@@ -67,6 +50,5 @@ const LibraryPage = () => {
 };
 
 export default LibraryPage;
-
 
 

@@ -7,8 +7,6 @@ import { useCurrentUser } from '../common/withUser';
 import { useNavigate, useSubscribedLocation } from '../../lib/routeUtil';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import SingleColumnSection from "../common/SingleColumnSection";
 import Loading from "../vulcan-core/Loading";
@@ -27,25 +25,12 @@ const SendEmailPreviewToSelfMutation = gql(`
   }
 `);
 
-const styles = defineStyles('NotificationEmailPreviewPage', (theme: ThemeType) => ({
-  sendToSelf: {
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-    marginBottom: 12,
-  },
-  sendToSelfError: {
-    color: theme.palette.error.main,
-  },
-}));
-
 const parseIds = (urlStr: string): Array<string> => {
   if (!urlStr) return [];
   return urlStr.split(",");
 }
 
 const EmailThisToMeButton = ({email, userId}: {email: EmailPreview, userId: string}) => {
-  const classes = useStyles(styles);
   const [sendEmail, {data, loading, error}] = useMutation(SendEmailPreviewToSelfMutation);
   const result = data?.adminSendTestEmail;
 
@@ -54,13 +39,13 @@ const EmailThisToMeButton = ({email, userId}: {email: EmailPreview, userId: stri
     void sendEmail({variables: {input: {userId, subject, html, text}}});
   };
 
-  return <div className={classes.sendToSelf}>
+  return <div className="mb-3 flex items-center gap-3">
     <Button variant="contained" color="primary" onClick={handleClick} disabled={loading}>
       Email this to me now
     </Button>
     {result?.ok && <span>Sent to {result.email}</span>}
-    {result && !result.ok && <span className={classes.sendToSelfError}>Mailgun returned status {result.status}</span>}
-    {error && <span className={classes.sendToSelfError}>{error.message}</span>}
+    {result && !result.ok && <span className="text-error-main">Mailgun returned status {result.status}</span>}
+    {error && <span className="text-error-main">{error.message}</span>}
   </div>;
 }
 
@@ -115,6 +100,5 @@ const NotificationEmailPreviewPage = () => {
 }
 
 export default NotificationEmailPreviewPage;
-
 
 

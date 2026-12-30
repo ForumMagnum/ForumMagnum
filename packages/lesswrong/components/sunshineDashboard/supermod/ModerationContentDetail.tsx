@@ -1,6 +1,4 @@
 import React, { useCallback, useRef } from 'react';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import CommentPool from '@/components/comments/CommentPool/CommentPool';
 import { standardInitialStates } from '@/components/comments/CommentPool/standardInitialStates';
 import { isMapPin, isPost, type ModerationContentItem } from './helpers';
@@ -15,89 +13,7 @@ import { ModerationMapPinDetail } from './ModerationMapPin';
 import UsersName from '@/components/users/UsersName';
 import ModerationCommentPostContext from './ModerationCommentPostContext';
 
-const styles = defineStyles('ModerationContentDetail', (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.background.paper,
-    flex: 1,
-    minWidth: 0,
-    minHeight: 0,
-    position: 'relative',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  contentWrapper: {
-    overflowY: 'auto',
-    flex: 1,
-    minHeight: 0,
-  },
-  empty: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: 14,
-  },
-  scrollToBottomButton: {
-    position: 'absolute',
-    bottom: '10vh',
-    right: 24,
-    width: 40,
-    height: 40,
-    borderRadius: '50%',
-    backgroundColor: theme.palette.grey[500],
-    color: theme.palette.background.paper,
-    border: 'none',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: theme.palette.boxShadow.default,
-    transition: 'background-color 0.2s ease, box-shadow 0.2s ease',
-    zIndex: 1000,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[700],
-      boxShadow: theme.palette.boxShadow.lwCard,
-    },
-  },
-  commentsNode: {
-    overflow: 'hidden',
-    '& .comments-node': {
-      borderTop: 'unset',
-      borderLeft: 'unset',
-      borderRight: 'unset',
-    }
-  },
-  postContent: {
-    padding: 16,
-    borderLeft: `1px solid ${theme.palette.grey[300]}`,
-  },
-  postTitleRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: 8,
-    marginBottom: 12,
-  },
-  postTitle: {
-    display: 'block',
-    fontSize: 38,
-    flexGrow: 1,
-    minWidth: 0,
-  },
-  postActionsButton: {
-    flexShrink: 0,
-    marginTop: 8,
-    color: theme.palette.grey[600],
-  },
-  draftNotice: {
-    fontSize: 20,
-    color: theme.palette.grey[700],
-    marginBottom: 4,
-  },
-  coauthors: {
-    fontSize: 14,
-    color: theme.palette.grey[700],
-    marginBottom: 12,
-  },
-}));
+const ROOT_CLASSES = "relative flex min-h-0 min-w-0 flex-1 flex-col bg-paper";
 const ModerationContentDetail = ({
   item,
   inboxPane = false,
@@ -109,7 +25,6 @@ const ModerationContentDetail = ({
    */
   inboxPane?: boolean;
 }) => {
-  const classes = useStyles(styles);
   const contentWrapperRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -123,9 +38,9 @@ const ModerationContentDetail = ({
 
   if (!item) {
     return (
-      <div className={classes.root}>
-        <div className={classes.contentWrapper} ref={contentWrapperRef}>
-          <div className={classes.empty}>
+      <div className={ROOT_CLASSES}>
+        <div className="min-h-0 flex-1 overflow-y-auto" ref={contentWrapperRef}>
+          <div className="p-10 text-center text-[14px] text-grey-600">
             Select content to view details
           </div>
         </div>
@@ -134,8 +49,8 @@ const ModerationContentDetail = ({
   }
 
   if (isMapPin(item)) {
-    return <div className={classes.root}>
-      <div className={classes.contentWrapper} ref={contentWrapperRef}>
+    return <div className={ROOT_CLASSES}>
+      <div className="min-h-0 flex-1 overflow-y-auto" ref={contentWrapperRef}>
         <ModerationMapPinDetail item={item} />
       </div>
     </div>;
@@ -144,18 +59,18 @@ const ModerationContentDetail = ({
   const post = isPost(item);
 
   return (
-    <div className={classes.root}>
-      <div className={classes.contentWrapper} ref={contentWrapperRef}>
+    <div className={ROOT_CLASSES}>
+      <div className="min-h-0 flex-1 overflow-y-auto" ref={contentWrapperRef}>
         {post
-          ? <div className={classes.postContent}>
-            {item.draft && <div className={classes.draftNotice}>[Draft]</div>}
-            <div className={classes.postTitleRow}>
-              <Link to={postGetPageUrl(item)} className={classNames("font-header", classes.postTitle)}>
+          ? <div className="border-l border-grey-300 p-4">
+            {item.draft && <div className="mb-1 text-[20px] text-grey-700">[Draft]</div>}
+            <div className="mb-3 flex items-start gap-2">
+              <Link to={postGetPageUrl(item)} className="block min-w-0 grow font-header text-[38px]">
                 {item.title}
               </Link>
-              <PostActionsButton post={item} vertical flip className={classes.postActionsButton} />
+              <PostActionsButton post={item} vertical flip className="mt-2 shrink-0 text-grey-600" />
             </div>
-            {!!item.coauthors?.length && <div className={classes.coauthors}>
+            {!!item.coauthors?.length && <div className="mb-3 text-[14px] text-grey-700">
               Co-authors: {item.coauthors.map((coauthor, i) => <span key={coauthor._id}>
                 {i > 0 && ", "}
                 <UsersName user={coauthor} /> ({coauthor.karma} karma)
@@ -168,7 +83,7 @@ const ModerationContentDetail = ({
               />
             </ContentStyles>
           </div>
-          : <div className={classes.commentsNode}>
+          : <div className="overflow-hidden [&_.comments-node]:border-t-0 [&_.comments-node]:border-r-0 [&_.comments-node]:border-l-0">
             {inboxPane && item.postId && <ModerationCommentPostContext postId={item.postId} showOpeningText={!item.parentCommentId} />}
             <CommentPool treeOptions={{showPostTitle: !inboxPane || !item.postId}} comments={[item]} getInitialStates={standardInitialStates({ forceUnCollapsed: true })} showParentDefault={inboxPane}/>
             </div>
@@ -176,7 +91,7 @@ const ModerationContentDetail = ({
       </div>
       {post && !inboxPane && (
         <button 
-          className={classes.scrollToBottomButton} 
+          className="absolute right-6 bottom-[10vh] z-1000 flex size-10 cursor-pointer items-center justify-center rounded-full border-none bg-grey-500 text-grey-0 shadow-default transition-[background-color,box-shadow] duration-200 hover:bg-grey-700 hover:shadow-lw-card"
           onClick={scrollToBottom}
           aria-label="Scroll to bottom"
         >

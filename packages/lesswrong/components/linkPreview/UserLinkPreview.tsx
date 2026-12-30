@@ -7,8 +7,7 @@ import { slugify } from '@/lib/utils/slugify';
 import { removeUrlParameters } from '@/lib/routeUtil';
 import { MENTION_LINK_QUERY_PARAMS } from '@/lib/llmReplies/llmMentions';
 import type { LinkPreviewComponent, RoutePreviewParams } from '@/lib/routeChecks/hoverPreviewRoutes';
-import { linkStyles } from './linkStyles';
-import { useStyles } from '../hooks/useStyles';
+import { PREVIEW_LINK_CLASSES } from './linkStyles';
 import UserTooltip from '../users/UserTooltip';
 
 const UserLinkPreviewQuery = gql(`
@@ -31,7 +30,6 @@ export const UserLinkPreview: LinkPreviewComponent<UserProfileRoute> = ({href, p
   noPrefetch?: boolean,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(linkStyles);
   // Normalize the slug the same way the profile page does (see UsersSingle),
   // so that links which work when clicked (eg with different capitalization)
   // also get a preview. The usersProfile view also matches against oldSlugs,
@@ -47,7 +45,7 @@ export const UserLinkPreview: LinkPreviewComponent<UserProfileRoute> = ({href, p
   // submitted. Leaving it in the rendered link would give every mentioned
   // user a second profile URL.
   const hrefWithoutMentionMarker = removeUrlParameters(href, MENTION_LINK_QUERY_PARAMS);
-  const link = <Link className={classNames(classes.link, className)} to={hrefWithoutMentionMarker} id={id}>{children}</Link>;
+  const link = <Link className={classNames(PREVIEW_LINK_CLASSES, className)} to={hrefWithoutMentionMarker} id={id}>{children}</Link>;
 
   // Match UsersNameDisplay, which doesn't show a tooltip for deleted users
   if (!user || user.deleted) {

@@ -2,115 +2,34 @@ import React, { ReactNode } from 'react';
 import { useHover } from './withHover';
 import classNames from 'classnames';
 import LWPopper from "./LWPopper";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const HANDLE_SIZE = 9; // Should be an odd number
-const ARROW_SIZE = 8;
+ // Should be an odd number
+const TOOLTIP_PLACEMENT_CLASSES = {
+  top: "mb-2",
+  right: "ml-2",
+  bottom: "mt-2",
+  left: "mr-2",
+};
 
-const styles = defineStyles('NewFeatureTooltip', (theme: ThemeType) => ({
-  container: {
-    display: 'inline-block',
-    position: 'relative',
-  },
-  tooltip: {
-    background: theme.palette.lwTertiary.main,
-  },
-  'tooltip-left': {
-    marginRight: ARROW_SIZE,
-  },
-  'tooltip-right': {
-    marginLeft: ARROW_SIZE,
-  },
-  'tooltip-top': {
-    marginBottom: ARROW_SIZE,
-  },
-  'tooltip-bottom': {
-    marginTop: ARROW_SIZE,
-  },
-  content: {
-    maxWidth: 250,
-    '@media (max-width: 800px)': {
-      maxWidth: 180,
-    },
-  },
-  handle: {
-    cursor: 'pointer',
-    position: 'absolute',
-    width: HANDLE_SIZE,
-    height: HANDLE_SIZE,
-    borderRadius: '50%',
-    margin: `${-Math.floor(HANDLE_SIZE / 2)}px 0 0 ${-Math.floor(HANDLE_SIZE / 2)}px`,
-    background: theme.palette.lwTertiary.main,
-    '@media (max-width: 450px), (hover: none)': {
-      display: 'none',
-    },
-  },
-  'handle-left': {
-    left: 0,
-    top: '50%',
-  },
-  'handle-right': {
-    right: -Math.floor(HANDLE_SIZE / 2),
-    top: '50%',
-  },
-  'handle-top': {
-    left: '50%',
-    top: 0,
-  },
-  'handle-bottom': {
-    left: '50%',
-    bottom: -Math.floor(HANDLE_SIZE / 2),
-  },
-  arrow: {
-    background: theme.palette.lwTertiary.main,
-    position: 'absolute',
-    '&:after': {
-      content: '""',
-      position: 'absolute',
-      border: `${ARROW_SIZE}px solid transparent`,
-    },
-  },
-  'arrow-left': {
-    right: 0,
-    top: '50%',
-    '&:after': {
-      marginTop: -ARROW_SIZE,
-      borderLeftColor: theme.palette.lwTertiary.main,
-    },
-  },
-  'arrow-right': {
-    left: -2 * ARROW_SIZE,
-    top: '50%',
-    '&:after': {
-      marginTop: -ARROW_SIZE,
-      borderRightColor: theme.palette.lwTertiary.main,
-    },
-  },
-  'arrow-top': {
-    bottom: 0,
-    left: '50%',
-    '&:after': {
-      marginLeft: -ARROW_SIZE,
-      borderTopColor: theme.palette.lwTertiary.main,
-    },
-  },
-  'arrow-bottom': {
-    top: -2 * ARROW_SIZE,
-    left: '50%',
-    '&:after': {
-      marginLeft: -ARROW_SIZE,
-      borderBottomColor: theme.palette.lwTertiary.main,
-    },
-  },
-}));
+const ARROW_PLACEMENT_CLASSES = {
+  top: "bottom-0 left-1/2 after:-ml-2 after:border-t-lw-tertiary-main",
+  right: "top-1/2 -left-4 after:-mt-2 after:border-r-lw-tertiary-main",
+  bottom: "-top-4 left-1/2 after:-ml-2 after:border-b-lw-tertiary-main",
+  left: "top-1/2 right-0 after:-mt-2 after:border-l-lw-tertiary-main",
+};
+
+const HANDLE_PLACEMENT_CLASSES = {
+  top: "top-0 left-1/2",
+  right: "top-1/2 -right-1",
+  bottom: "-bottom-1 left-1/2",
+  left: "top-1/2 left-0",
+};
 
 const NewFeatureTooltip = ({children, title = 'New feature!', placement = 'left'}: {
   children?: ReactNode,
   title?: string,
   placement?: 'top'|'right'|'left'|'bottom',
 }) => {
-  const classes = useStyles(styles);
   const { hover, everHovered, anchorEl, eventHandlers } = useHover({
     eventProps: {
       pageElementContext: 'newFeatureHovered',
@@ -118,7 +37,7 @@ const NewFeatureTooltip = ({children, title = 'New feature!', placement = 'left'
     },
   });
   return (
-    <span className={classes.container}>
+    <span className="relative inline-block">
       {everHovered &&
         <LWPopper
           placement={placement}
@@ -127,15 +46,21 @@ const NewFeatureTooltip = ({children, title = 'New feature!', placement = 'left'
           tooltip
           allowOverflow={false}
           clickable={false}
-          className={classNames(classes.tooltip, classes[`tooltip-${placement}`])}
+          className={classNames(TOOLTIP_PLACEMENT_CLASSES[placement], "bg-lw-tertiary-main!")}
         >
-          <div className={classes.content}>{title}</div>
-          <div className={classNames(classes.arrow, classes[`arrow-${placement}`])} />
+          <div className="max-w-[250px] max-[801px]:max-w-[180px]">{title}</div>
+          <div className={classNames(
+            ARROW_PLACEMENT_CLASSES[placement],
+            "absolute bg-lw-tertiary-main after:absolute after:border-8 after:border-transparent",
+          )} />
         </LWPopper>
       }
       {children}
       <div
-        className={classNames(classes.handle, classes[`handle-${placement}`])}
+        className={classNames(
+          HANDLE_PLACEMENT_CLASSES[placement],
+          "absolute -mt-1 mr-0 mb-0 -ml-1 size-[9px] cursor-pointer rounded-full bg-lw-tertiary-main [@media_(max-width:450px),(hover:none)]:hidden",
+        )}
         {...eventHandlers}
       />
     </span>

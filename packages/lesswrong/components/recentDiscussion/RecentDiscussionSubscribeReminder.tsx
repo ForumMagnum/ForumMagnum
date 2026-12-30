@@ -19,82 +19,11 @@ import LoginForm from "../users/LoginForm";
 import SignupSubscribeToCurated from "../users/SignupSubscribeToCurated";
 import Loading from "../vulcan-core/Loading";
 import AnalyticsInViewTracker from "../common/AnalyticsInViewTracker";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { safeForDarkMode } from '../hooks/defineStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("RecentDiscussionSubscribeReminder", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 32,
-    position: "relative",
-    backgroundColor: theme.palette.panelBackground.recentDiscussionThread,
-
-    padding: 16,
-    boxShadow: theme.palette.boxShadow.default,
-
-    marginLeft: "auto",
-    marginRight: "auto",
-    maxWidth: 500,
-  },
-  adminNotice: {
-    textAlign: "left",
-    marginTop: 22,
-    fontSize: 12,
-    lineHeight: 1.3,
-    fontStyle: "italic",
-  },
-  loginForm: {
-    margin: "0 auto -4px",
-    maxWidth: 252,
-  },
-  digestForm: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: 30,
-    rowGap: '14px',
-    padding: '20px 50px 20px 20px',
-    [breakpoints.down('xs')]: {
-      padding: 10
-    }
-  },
-  digestFormInput: {
-    flexGrow: 1
-  },
-  digestFormSubmitBtn: {
-    minHeight: 0,
-    boxShadow: 'none'
-  },
-  message: {
-    display: "flex",
-    alignItems: "flex-start",
-    fontSize: 18,
-    lineHeight: 1.75,
-  },
-  checkIcon: {
-    color: safeForDarkMode("#4caf50"),
-    marginTop: 4,
-    marginRight: 12
-  },
-  emailInput: {
-    marginTop: 18
-  },
-  subscribeButton: {
-    margin: "18px auto 0",
-    display: "block",
-    background: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-    fontSize: 15
-  },
-  buttons: {
-    marginTop: 16,
-    textAlign: "right",
-  },
-  maybeLaterButton: {
-  },
-  dontAskAgainButton: {
-  },
-}));
+const ROOT_CLASSES = "relative mx-auto mb-8 max-w-[500px] bg-panel-recent-discussion-thread p-4 shadow-default";
+const MESSAGE_CLASSES = "flex items-start text-[18px] leading-[1.75]";
+const SUBSCRIBE_BUTTON_CLASSES = "mx-auto mt-[18px] mb-0 block bg-primary-main text-[15px] text-always-white";
 
 /**
  * This is the ad that appears in "Recent discussion".
@@ -105,7 +34,6 @@ const styles = defineStyles("RecentDiscussionSubscribeReminder", (theme: ThemeTy
  */
 const RecentDiscussionSubscribeReminder = () => {
   const { isAF, isLW } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   const [hide, setHide] = useState(false);
@@ -120,7 +48,7 @@ const RecentDiscussionSubscribeReminder = () => {
   
   // Show admins a random version of the widget. Makes sure we notice if it's intrusive/bad.
   const [adminBranch, setAdminBranch] = useState(-1);
-  const adminUiMessage = currentUser?.isAdmin ? <div className={classes.adminNotice}>
+  const adminUiMessage = currentUser?.isAdmin ? <div className="mt-[22px] text-left text-[12px] leading-[1.3] italic">
     You are seeing this UI element because you're an admin. Admins are shown a random version of the
     subscribe-reminder even if they're already subscribed, to make sure it still works and isn't
     annoying.
@@ -146,7 +74,6 @@ const RecentDiscussionSubscribeReminder = () => {
   currentUserSubscribed = currentUser?.emailSubscribedToCurated;
 
   const maybeLaterButton = <Button
-    className={classes.maybeLaterButton}
     onClick={() => {
       setHide(true)
       captureEvent("subscribeReminderButtonClicked",{buttonType: "maybeLaterButton"})
@@ -157,7 +84,6 @@ const RecentDiscussionSubscribeReminder = () => {
   
   const dontAskAgainButton = <span>
     {currentUser && <Button
-      className={classes.dontAskAgainButton}
       onClick={() => {
         void updateCurrentUser({hideSubscribePoke: true});
         setHide(true)
@@ -195,7 +121,7 @@ const RecentDiscussionSubscribeReminder = () => {
   
   
   if (loading) {
-    return <div className={classNames("type-body2", classes.root)}>
+    return <div className={classNames(ROOT_CLASSES, "type-body2")}>
       <Loading/>
     </div>
   } else if (subscriptionConfirmed) {
@@ -207,8 +133,8 @@ const RecentDiscussionSubscribeReminder = () => {
       confirmText = `You are subscribed to the ${forumTitleSetting} Digest`;
     }
     return <AnalyticsWrapper branch="already-subscribed">
-      <div className={classes.message}>
-        <CheckRounded className={classes.checkIcon} />
+      <div className={MESSAGE_CLASSES}>
+        <CheckRounded className={classNames("mt-1 mr-3", safeForDarkMode("text-[#4caf50]"))} />
         {confirmText}
       </div>
     </AnalyticsWrapper>
@@ -217,18 +143,18 @@ const RecentDiscussionSubscribeReminder = () => {
     // was sent. You need to verify your email address to complete the subscription.
     const yourEmail = currentUser && getUserEmail(currentUser)
     return <AnalyticsWrapper branch="needs-email-verification-subscribed-in-other-branch">
-      <div className={classes.message}>
+      <div className={MESSAGE_CLASSES}>
         We sent an email to {yourEmail}. Follow the link in the email to complete your subscription.
       </div>
     </AnalyticsWrapper>
   } else if (!currentUser || adminBranch===0) {
     // Not logged in. Show a create-account form and a brief pitch.
-    const subscribeTextNode = <div className={classes.message}>
+    const subscribeTextNode = <div className={MESSAGE_CLASSES}>
         To get the best posts emailed to you, create an account! {subscriptionDescription}
       </div>;
     return <AnalyticsWrapper branch="logged-out">
       {subscribeTextNode}
-      <div className={classes.loginForm}>
+      <div className="mx-auto mt-0 -mb-1 max-w-[252px]">
         <LoginForm startingState="signup" />
       </div>
       {adminUiMessage}
@@ -239,15 +165,15 @@ const RecentDiscussionSubscribeReminder = () => {
     // Show a text box for an email address, with a submit button and a subscribe
     // checkbox.
     return <AnalyticsWrapper branch="missing-email">
-      <div className={classes.message}>
+      <div className={MESSAGE_CLASSES}>
         Your account does not have an email address associated. Add an email address to subscribe to {emailType} and enable notifications.
       </div>
       
-      <Input placeholder="Email address" inputRef={emailAddressInput} className={classes.emailInput} />
+      <Input placeholder="Email address" inputRef={emailAddressInput} className="mt-[18px]" />
       <SignupSubscribeToCurated defaultValue={true} onChange={(checked: boolean) => setSubscribeChecked(true)}/>
       
-      <div className={classes.buttons}>
-        <Button className={classes.subscribeButton} onClick={async (ev) => {
+      <div className="mt-4 text-right">
+        <Button className={SUBSCRIBE_BUTTON_CLASSES} onClick={async (ev) => {
           const emailAddress = emailAddressInput.current;
           if (emailAddress && isValidEmail(emailAddress?.value)) {
             setLoading(true);
@@ -280,7 +206,7 @@ const RecentDiscussionSubscribeReminder = () => {
           captureEvent("subscribeReminderButtonClicked", {buttonType: "subscribeButton"});
         }}>Submit</Button>
         {adminUiMessage}
-        <div className={classes.buttons}>
+        <div className="mt-4 text-right">
           {maybeLaterButton}
           {dontAskAgainButton}
         </div>
@@ -291,18 +217,18 @@ const RecentDiscussionSubscribeReminder = () => {
     // on re-subscribing. A big Subscribe button, which clears the
     // unsubscribe-from-all option, activates curation emails (if not already
     // activated), and sends a confirmation email (if needed).
-    const subscribeTextNode = <div className={classes.message}>
+    const subscribeTextNode = <div className={MESSAGE_CLASSES}>
         You previously unsubscribed from all emails from LessWrong.
         Re-subscribe to get the best posts emailed to you! {subscriptionDescription}
       </div>;
     return <AnalyticsWrapper branch="previously-unsubscribed">
       {subscribeTextNode}
-      <Button className={classes.subscribeButton} onClick={async (ev) => {
+      <Button className={SUBSCRIBE_BUTTON_CLASSES} onClick={async (ev) => {
         await updateAndMaybeVerifyEmail();
         captureEvent("subscribeReminderButtonClicked", {buttonType: "subscribeButton"});
       }}>Subscribe</Button>
       {adminUiMessage}
-      <div className={classes.buttons}>
+      <div className="mt-4 text-right">
         {maybeLaterButton}
         {dontAskAgainButton}
       </div>
@@ -312,17 +238,17 @@ const RecentDiscussionSubscribeReminder = () => {
     // account, but is not subscribed to curated posts. A Subscribe button which
     // sets the subscribe-to-curated option, and (if their email address isn't
     // verified) resends the verification email.
-    const subscribeTextNode = <div className={classes.message}>
+    const subscribeTextNode = <div className={MESSAGE_CLASSES}>
         Subscribe to get the best of LessWrong emailed to you. {subscriptionDescription}
       </div>;
     return <AnalyticsWrapper branch="logged-in-not-subscribed">
       {subscribeTextNode}
-      <Button className={classes.subscribeButton} onClick={async (ev) => {
+      <Button className={SUBSCRIBE_BUTTON_CLASSES} onClick={async (ev) => {
         await updateAndMaybeVerifyEmail();
         captureEvent("subscribeReminderButtonClicked", {buttonType: "subscribeButton"});
       }}>Subscribe</Button>
       {adminUiMessage}
-      <div className={classes.buttons}>
+      <div className="mt-4 text-right">
         {maybeLaterButton}
         {dontAskAgainButton}
       </div>
@@ -333,11 +259,11 @@ const RecentDiscussionSubscribeReminder = () => {
     // a resend-verification-email button.
     return <AnalyticsWrapper branch="needs-email-verification">
       <div>
-        <div className={classes.message}>
+        <div className={MESSAGE_CLASSES}>
           Please verify your email address to activate your subscription to curated posts.
         </div>
-        <div className={classes.buttons}>
-          <Button className={classes.subscribeButton} onClick={async (ev) => {
+        <div className="mt-4 text-right">
+          <Button className={SUBSCRIBE_BUTTON_CLASSES} onClick={async (ev) => {
             setLoading(true);
             try {
               await updateCurrentUser({
@@ -351,7 +277,7 @@ const RecentDiscussionSubscribeReminder = () => {
             captureEvent("subscribeReminderButtonClicked", {buttonType: "resendVerificationEmailButton"});
           }}>Resend Verification Email</Button>
           {adminUiMessage}
-          <div className={classes.buttons}>
+          <div className="mt-4 text-right">
             {maybeLaterButton}
             {dontAskAgainButton}
           </div>
@@ -365,10 +291,9 @@ const RecentDiscussionSubscribeReminder = () => {
 }
 
 const AnalyticsWrapper = ({children, branch}: {children: React.ReactNode, branch: string}) => {
-  const classes = useStyles(styles);
   return <AnalyticsContext pageElementContext="subscribeReminder" branch={branch}>
     <AnalyticsInViewTracker eventProps={{inViewType: "subscribeReminder"}}>
-      <div className={classNames("type-body2", classes.root)}>
+      <div className={classNames(ROOT_CLASSES, "type-body2")}>
         {children}
       </div>
     </AnalyticsInViewTracker>

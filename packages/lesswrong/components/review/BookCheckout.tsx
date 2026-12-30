@@ -2,57 +2,8 @@ import React, { useState, useEffect } from "react";
 // import { loadStripe } from "@stripe/stripe-js";
 // import { DatabasePublicSetting } from "../../lib/publicSettings";
 import { useTracking } from "../../lib/analyticsEvents";
-import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 // const stripePublicKeySetting = new DatabasePublicSetting<null|string>('stripe.publicKey', null)
-
-const styles = defineStyles('BookCheckout', (theme: ThemeType) => ({
-  root: {
-    
-    [breakpoints.down('xs')]: {
-      maxWidth: 200,
-    },
-  },
-  checkoutButton: {
-    height: '36px',
-    background: theme.palette.buttons.bookCheckoutButton,
-    paddingLeft: 16,
-    paddingRight: 16,
-    color: theme.palette.text.alwaysWhite,
-    fontSize: '14px',
-    border: 0,
-    fontWeight: '500',
-    cursor: 'pointer',
-    letterSpacing: '0.6',
-    borderRadius: '6px',
-    transition: 'all 0.2s ease',
-    boxShadow: `0px 4px 5.5px 0px ${theme.palette.greyAlpha(0.07)}`,
-    '&:hover': {
-      opacity: 0.8
-    },
-    
-    [breakpoints.down('xs')]: {
-      width: 175,
-    },
-  },
-  buyUsButton: {
-    minWidth: 140,
-    marginBottom: 8,
-  },
-  intlButton: {
-    background: theme.palette.panelBackground.default,
-    marginLeft: 10,
-    color: theme.palette.grey[710],
-    border: `1px solid ${theme.palette.greyAlpha(.75)}`,
-    
-    [breakpoints.down('xs')]: {
-      marginLeft: 0,
-    },
-  },
-}))
 
 // deprecated
 // 
@@ -66,10 +17,8 @@ const ProductDisplay = ({handleClickAmazon, text="Amazon"}: {
   // handleClickStripe: (event: any)=>void,
   text?: string,
 }) => {
-  const classes = useStyles(styles);
-
   return <>
-    <button className={classNames("type-comment", classes.checkoutButton, classes.buyUsButton)} id="checkout-button-amazon-us" role="link" onClick={handleClickAmazon}>
+    <button className="mb-2 h-9 min-w-[140px] cursor-pointer rounded-[6px] border-none bg-book-checkout-button px-4 type-comment text-[14px] font-medium text-always-white shadow-[0_4px_5.5px_0_--alpha(var(--lw-color-grey-alpha)/7%)] transition-all duration-200 hover:opacity-80 max-sm:w-[175px]" id="checkout-button-amazon-us" role="link" onClick={handleClickAmazon}>
       {`${text} (US) - $30`}
     </button>
     {/* <button className={classNames(classes.checkoutButton, classes.intlButton)} id="checkout-button" role="link" onClick={handleClickStripe}>
@@ -78,7 +27,6 @@ const ProductDisplay = ({handleClickAmazon, text="Amazon"}: {
   </>
 };
 const Message = ({ message }: {message: string}) => {
-  useStyles(styles);
   return (
     <section>
       <p>{message}</p>
@@ -86,7 +34,6 @@ const Message = ({ message }: {message: string}) => {
   );
 };
 function BookCheckout({ignoreMessages = false, text, link}: {ignoreMessages?: boolean, text?: string, link: string}) {
-  const classes = useStyles(styles);
   const [message, setMessage] = useState("");
   const { captureEvent } = useTracking()
   
@@ -102,7 +49,7 @@ function BookCheckout({ignoreMessages = false, text, link}: {ignoreMessages?: bo
     window.open(link, '_blank');
   }
 
-  return <div className={classNames("type-comment", classes.root)}>
+  return <div className="type-comment max-sm:max-w-[200px]">
     { (message && !ignoreMessages) ? (
       <Message message={message} />
     ) : (

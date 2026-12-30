@@ -7,29 +7,10 @@ import RecommendationsList from "../recommendations/RecommendationsList";
 import SectionFooter from "../common/SectionFooter";
 import HoverPreviewLink from "../linkPreview/HoverPreviewLink";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('FrontpageNominationPhase', (theme: ThemeType) => ({
-  hideOnMobile: {
-    [breakpoints.down('xs')]: {
-      display: "none"
-    }
-  },
-  timeRemaining: {
-    marginTop: 6,
-    marginBottom: 4
-  },
-  learnMore: {
-    color: theme.palette.lwTertiary.main
-  }
-}))
 
 const FrontpageNominationPhase = ({settings}: {
   settings: DefaultRecommendationsAlgorithm,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const reviewTooltip = <div>
@@ -64,9 +45,9 @@ const FrontpageNominationPhase = ({settings}: {
               The LessWrong 2018 Review
             </Link>
             {(currentUser?.karma||0) >= 1000
-              ? <div className={classes.timeRemaining}>
+              ? <div className="mt-1.5 mb-1">
                   <em>You have until Dec 1st to nominate posts. (Posts need
-                  2+ nominations, <span className={classes.learnMore}>
+                  2+ nominations, <span className="text-lw-tertiary-main">
                     <HoverPreviewLink href="/posts/QFBEjjAvT6KbaA3dY/the-lesswrong-2019-review">
                       {"learn more"}
                     </HoverPreviewLink>
@@ -80,13 +61,13 @@ const FrontpageNominationPhase = ({settings}: {
       <RecommendationsList algorithm={algorithm} />
       <SectionFooter>
         <Link to={"/nominations"}>
-          View{" "}<span className={classes.hideOnMobile}>All{" "}</span>Nominations
+          View{" "}<span className="max-sm:hidden">All{" "}</span>Nominations
         </Link>
         <Link to={review2018TopUrl}>
-          Top 2018<span className={classes.hideOnMobile}>{" "}Posts</span>
+          Top 2018<span className="max-sm:hidden">{" "}Posts</span>
         </Link>
         <Link to={review2018MonthlyUrl}>
-          2018<span className={classes.hideOnMobile}>{" "}Posts</span>{" "}Monthly
+          2018<span className="max-sm:hidden">{" "}Posts</span>{" "}Monthly
         </Link>
       </SectionFooter>
     </div>
@@ -94,6 +75,5 @@ const FrontpageNominationPhase = ({settings}: {
 }
 
 export default FrontpageNominationPhase;
-
 
 

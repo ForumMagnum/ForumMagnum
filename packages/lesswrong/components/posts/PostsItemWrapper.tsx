@@ -9,8 +9,6 @@ import Loading from "../vulcan-core/Loading";
 import PostsTitle from "./PostsTitle";
 import PostsItem2MetaInfo from "./PostsItem2MetaInfo";
 import PostsUserAndCoauthors from "./PostsUserAndCoauthors";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PostsListQuery = gql(`
   query PostsItemWrapper($documentId: String) {
@@ -22,57 +20,6 @@ const PostsListQuery = gql(`
   }
 `);
 
-const styles = defineStyles('PostsItemWrapper', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-    paddingBottom: 5,
-    '&:hover': {
-      '& $addIcon': {
-        opacity: 1,
-      },
-      '& $removeIcon': {
-        opacity: 1,
-      },
-    }
-  },
-  title: {
-    maxWidth: 450,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    position: "relative",
-    top: 1
-  },
-  karma: {
-    marginRight: 4,
-    minWidth: 42
-  },
-  author: {
-    marginLeft: "auto",
-    marginRigt: 12
-  },
-  dragHandle: {
-    pointerEvents: "none",
-    color: theme.palette.greyAlpha(0.5),
-    marginRight: 8,
-    cursor: "pointer",
-  },
-  addIcon: {
-    opacity: 0,
-    color: theme.palette.greyAlpha(0.3)
-  },
-  removeIcon: {
-    opacity: 0,
-    color: theme.palette.greyAlpha(0.3)
-  },
-  disabled: {
-    opacity: 0.3,
-    cursor: "default",
-  }
-}));
-
 const PostsItemWrapper = ({documentId, addItem, removeItem, disabled = false, simpleAuthor = false, draggable = true}: {
   documentId: string,
   addItem?: any,
@@ -81,7 +28,6 @@ const PostsItemWrapper = ({documentId, addItem, removeItem, disabled = false, si
   simpleAuthor?: boolean,
   draggable?: boolean
 }) => {
-  const classes = useStyles(styles);
   const { loading, data } = useQuery(PostsListQuery, {
     variables: { documentId: documentId },
   });
@@ -89,21 +35,21 @@ const PostsItemWrapper = ({documentId, addItem, removeItem, disabled = false, si
 
   if (document && !loading) {
     return <div className={classNames(
-        classes.root,
-        {[classes.disabled]: disabled}
-      )}>
-      {draggable && <DragIcon className={classes.dragHandle}/>}
-      <PostsItem2MetaInfo className={classes.karma}>
+      "group/posts-item-wrapper flex items-center justify-between border-b-2 border-grey-alpha/5 pb-[5px] dark:border-b dark:border-grey-alpha/20",
+      disabled && "cursor-default opacity-30",
+    )}>
+      {draggable && <DragIcon className="pointer-events-none mr-2 cursor-pointer text-grey-alpha/50"/>}
+      <PostsItem2MetaInfo className="mr-1 min-w-[42px]">
         {document.baseScore}
       </PostsItem2MetaInfo>
-      <span className={classes.title}>
+      <span className="relative top-px max-w-[450px] overflow-hidden text-ellipsis">
         <PostsTitle post={document} isLink={false}/>
       </span>
-      <PostsItem2MetaInfo className={classes.author}>
+      <PostsItem2MetaInfo className="ml-auto">
         <PostsUserAndCoauthors post={document} abbreviateIfLong={true} simple={simpleAuthor}/>
       </PostsItem2MetaInfo>
-      {addItem && <AddIcon className={classes.addIcon} onClick={() => addItem(document._id)} />}
-      {removeItem && <RemoveIcon className={classes.removeIcon} onClick={() => removeItem(document._id)} />}
+      {addItem && <AddIcon className="text-grey-alpha/30 opacity-0 group-hover/posts-item-wrapper:opacity-100" onClick={() => addItem(document._id)} />}
+      {removeItem && <RemoveIcon className="text-grey-alpha/30 opacity-0 group-hover/posts-item-wrapper:opacity-100" onClick={() => removeItem(document._id)} />}
     </div>
   } else {
     return <Loading />
@@ -111,6 +57,5 @@ const PostsItemWrapper = ({documentId, addItem, removeItem, disabled = false, si
 };
 
 export default PostsItemWrapper;
-
 
 

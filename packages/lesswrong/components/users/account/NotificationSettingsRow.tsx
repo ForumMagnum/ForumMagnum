@@ -13,7 +13,6 @@ import {
 import { getNotificationTypeByUserSetting } from '@/lib/notificationTypes';
 import BatchTimePicker, { PickedTime } from '@/components/common/BatchTimePicker';
 import type { EditableUser } from '@/lib/collections/users/helpers';
-import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
 import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
 import type { styles as muiSelectStyles } from '@/lib/vendor/@material-ui/core/src/Select/Select';
@@ -21,116 +20,6 @@ import type { styles as muiSelectStyles } from '@/lib/vendor/@material-ui/core/s
 const muiInputUnderlineClass = getClassName<typeof muiInputStyles>("MuiInput", "underline");
 
 const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
-  root: {
-    padding: '9px 0',
-    borderBottom: `1px solid ${theme.palette.greyAlpha(0.06)}`,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
-  },
-  mainRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 16,
-    [breakpoints.down('xs')]: {
-      flexDirection: 'column',
-      gap: 8,
-    },
-  },
-  label: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[800],
-    lineHeight: 1.4,
-    paddingTop: 2,
-  },
-  channels: {
-    display: 'flex',
-    gap: 16,
-    alignItems: 'flex-start',
-    flexShrink: 0,
-    [breakpoints.down('xs')]: {
-      width: '100%',
-      gap: 12,
-    },
-  },
-  channelControl: {
-    display: 'flex',
-    flexDirection: 'column',
-    width: 148,
-    gap: 4,
-    [breakpoints.down('xs')]: {
-      flex: 1,
-      width: 'auto',
-    },
-  },
-  channelControlMain: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 6,
-    [breakpoints.down('xs')]: {
-      justifyContent: 'flex-start',
-    },
-  },
-  frequencySelect: {
-    appearance: 'none',
-    border: `1px solid ${theme.palette.greyAlpha(0.12)}`,
-    borderRadius: 4,
-    padding: '3px 24px 3px 8px',
-    fontSize: 12,
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.grey[700],
-    background: `${theme.palette.panelBackground.default} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 8px center`,
-    cursor: 'pointer',
-    transition: 'border-color 0.15s ease',
-    '&:hover': {
-      borderColor: theme.palette.greyAlpha(0.25),
-    },
-    '&:focus': {
-      outline: 'none',
-      borderColor: theme.palette.primary.main,
-    },
-    '&:disabled': {
-      opacity: 0.35,
-      cursor: 'not-allowed',
-    },
-  },
-  toggle: {
-    position: 'relative',
-    width: 32,
-    minWidth: 32,
-    height: 18,
-    borderRadius: 9,
-    cursor: 'pointer',
-    transition: 'background 0.2s ease',
-    flexShrink: 0,
-  },
-  toggleOff: {
-    background: theme.palette.grey[300],
-  },
-  toggleOn: {
-    background: theme.palette.primary.main,
-  },
-  toggleHandle: {
-    position: 'absolute',
-    top: 2,
-    width: 14,
-    height: 14,
-    borderRadius: '50%',
-    background: theme.palette.text.alwaysWhite,
-    transition: 'left 0.2s ease',
-    boxShadow: theme.palette.boxShadow.moreFocused,
-  },
-  toggleHandleOff: {
-    left: 2,
-  },
-  toggleHandleOn: {
-    left: 16,
-  },
   timePicker: {
     display: 'flex',
     alignItems: 'center',
@@ -155,49 +44,10 @@ const styles = defineStyles('NotificationSettingsRow', (theme: ThemeType) => ({
       color: theme.palette.grey[400],
     },
   },
-  // Column headers
-  columnHeaders: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '6px 0',
-    borderBottom: `1px solid ${theme.palette.greyAlpha(0.06)}`,
-    [breakpoints.down('xs')]: {
-      display: 'none',
-    },
-  },
-  columnHeaderSpacer: {
-    flex: 1,
-  },
-  channelHeaders: {
-    display: 'flex',
-    gap: 16,
-    flexShrink: 0,
-  },
-  columnHeader: {
-    width: 148,
-    fontSize: 11,
-    fontWeight: 600,
-    color: theme.palette.grey[400],
-    textTransform: 'uppercase' as const,
-    letterSpacing: '0.06em',
-    textAlign: 'center' as const,
-  },
-  // Mobile channel labels (shown only on mobile when column headers are hidden)
-  mobileChannelLabel: {
-    display: 'none',
-    [breakpoints.down('xs')]: {
-      display: 'block',
-      fontSize: 11,
-      fontWeight: 600,
-      fontFamily: "var(--lw-font-sans)",
-      color: theme.palette.grey[400],
-      textTransform: 'uppercase' as const,
-      letterSpacing: '0.04em',
-      marginBottom: 4,
-    },
-  },
 }));
+
+const CHANNEL_CONTROL_CLASSES = "flex w-[148px] flex-col gap-1 max-sm:w-auto max-sm:flex-1";
+const COLUMN_HEADER_CLASSES = "w-[148px] text-center text-[11px] font-semibold tracking-[0.06em] text-grey-400 uppercase";
 
 interface NotificationSettingsRowProps {
   name: keyof EditableUser & `notification${string}`;
@@ -222,27 +72,27 @@ const NotificationSettingsRow = ({ name, value, onChange, label }: NotificationS
   }, [cleanValue, onChange]);
 
   return (
-    <div className={classes.root}>
-      <div className={classes.mainRow}>
-        <div className={classes.label}>{label}</div>
-        <div className={classes.channels}>
+    <div className="border-b border-grey-alpha/6 px-0 py-[9px] last:border-b-0">
+      <div className="flex items-start justify-between gap-4 max-sm:flex-col max-sm:gap-2">
+        <div className="min-w-0 flex-1 pt-0.5 text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
+        <div className="flex shrink-0 items-start gap-4 max-sm:w-full max-sm:gap-3">
           {(['onsite', 'email'] as const).map((channel) => {
             const isAllowed = allowedChannels.includes(channel);
             if (!isAllowed) {
-              return <div key={channel} className={classes.channelControl} />;
+              return <div key={channel} className={CHANNEL_CONTROL_CLASSES} />;
             }
             const channelSettings = cleanValue[channel];
             const needsTimePicker = channelSettings.enabled &&
               (channelSettings.batchingFrequency === 'daily' || channelSettings.batchingFrequency === 'weekly');
 
             return (
-              <div key={channel} className={classes.channelControl}>
-                <div className={classes.mobileChannelLabel}>
+              <div key={channel} className={CHANNEL_CONTROL_CLASSES}>
+                <div className="hidden max-sm:mb-1 max-sm:block max-sm:font-sans max-sm:text-[11px] max-sm:font-semibold max-sm:tracking-[0.04em] max-sm:text-grey-400 max-sm:uppercase">
                   {channel === 'onsite' ? 'On-site' : 'Email'}
                 </div>
-                <div className={classes.channelControlMain}>
+                <div className="flex items-center justify-end gap-1.5 max-sm:justify-start">
                   <select
-                    className={classes.frequencySelect}
+                    className="cursor-pointer appearance-none rounded-[4px] border border-grey-alpha/12 bg-panel-default bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%278%27%20height=%275%27%3E%3Cpath%20d=%27M0%200l4%205%204-5z%27%20fill=%27%23999%27/%3E%3C/svg%3E)] bg-position-[right_8px_center] bg-no-repeat py-[3px] pr-6 pl-2 font-sans text-[12px] text-grey-700 transition-[border-color] duration-150 hover:border-grey-alpha/25 focus:border-primary-main focus:outline-none disabled:cursor-not-allowed disabled:opacity-35"
                     value={channelSettings.batchingFrequency}
                     onChange={(e) => modifyChannelValue(channel, {
                       batchingFrequency: e.target.value as NotificationBatchingFrequency,
@@ -254,10 +104,16 @@ const NotificationSettingsRow = ({ name, value, onChange, label }: NotificationS
                     <option value="weekly">weekly</option>
                   </select>
                   <div
-                    className={classNames(classes.toggle, channelSettings.enabled ? classes.toggleOn : classes.toggleOff)}
+                    className={classNames(
+                      "relative h-[18px] w-8 min-w-8 shrink-0 cursor-pointer rounded-[9px] transition-[background-color] duration-200",
+                      channelSettings.enabled ? "bg-primary-main" : "bg-grey-300",
+                    )}
                     onClick={() => modifyChannelValue(channel, { enabled: !channelSettings.enabled })}
                   >
-                    <div className={classNames(classes.toggleHandle, channelSettings.enabled ? classes.toggleHandleOn : classes.toggleHandleOff)} />
+                    <div className={classNames(
+                      "absolute top-0.5 size-3.5 rounded-full bg-always-white shadow-more-focused transition-[left] duration-200",
+                      channelSettings.enabled ? "left-4" : "left-0.5",
+                    )} />
                   </div>
                 </div>
                 {needsTimePicker && (
@@ -289,13 +145,12 @@ const NotificationSettingsRow = ({ name, value, onChange, label }: NotificationS
 };
 
 export const NotificationColumnHeaders = () => {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.columnHeaders}>
-      <div className={classes.columnHeaderSpacer} />
-      <div className={classes.channelHeaders}>
-        <div className={classes.columnHeader}>Notify on-site</div>
-        <div className={classes.columnHeader}>Notify by email</div>
+    <div className="flex items-center justify-between border-b border-grey-alpha/6 px-0 py-1.5 max-sm:hidden">
+      <div className="flex-1" />
+      <div className="flex shrink-0 gap-4">
+        <div className={COLUMN_HEADER_CLASSES}>Notify on-site</div>
+        <div className={COLUMN_HEADER_CLASSES}>Notify by email</div>
       </div>
     </div>
   );

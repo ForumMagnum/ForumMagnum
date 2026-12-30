@@ -6,8 +6,6 @@ import qs from 'qs';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation } from '@apollo/client/react';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 import { useCurrentUser } from '../common/withUser';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import { useLocation, useNavigate } from '../../lib/routeUtil';
@@ -27,13 +25,6 @@ import {
   type SandboxFileView,
   type ResearchWorkspaceApi,
 } from './researchWorkspaceContext';
-import {
-  researchWarmAlpha,
-  researchCanvas,
-  researchUiSans,
-  researchRadius,
-  researchTransition,
-} from './researchStyleUtils';
 
 interface ResearchWorkspaceProps {
   projectId: string;
@@ -66,117 +57,7 @@ const EnsureScratchDocumentMutation = gql(`
   }
 `);
 
-const styles = defineStyles('ResearchWorkspace', (theme: ThemeType) => ({
-  outer: {
-    position: 'relative',
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    minHeight: 0,
-    background: researchCanvas(theme),
-    fontFamily: researchUiSans,
-  },
-  root: {
-    position: 'relative',
-    display: 'flex',
-    flexDirection: 'row',
-    flex: 1,
-    minHeight: 0,
-  },
-  sidebar: {
-    position: 'relative',
-    flex: 'none',
-    minHeight: 0,
-    overflow: 'hidden',
-    borderRight: `1px solid ${researchWarmAlpha(0.08)}`,
-  },
-  sidebarCollapsed: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    paddingTop: 8,
-    gap: 8,
-  },
-  resizeHandle: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    width: 9,
-    cursor: 'col-resize',
-    zIndex: 2,
-    '&:after': {
-      content: '""',
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
-      left: 4,
-      width: 1,
-      background: 'transparent',
-      transition: `background ${researchTransition}`,
-    },
-    '&:hover:after': {
-      background: researchWarmAlpha(0.2),
-    },
-  },
-  sidebarResizeHandle: {
-    right: -5,
-  },
-  resizeHandleActive: {
-    '&:after': {
-      background: `${theme.palette.primary.main} !important`,
-    },
-  },
-  iconButton: {
-    width: 26,
-    height: 26,
-    border: 'none',
-    borderRadius: researchRadius.xs,
-    background: 'transparent',
-    color: theme.palette.text.dim,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 0,
-    '&:hover': {
-      background: researchWarmAlpha(0.06),
-      color: theme.palette.text.primary,
-    },
-  },
-  icon: {
-    '--icon-size': '15px',
-  },
-  document: {
-    position: 'relative',
-    flex: 1,
-    overflow: 'hidden',
-    display: 'flex',
-    flexDirection: 'column',
-    minWidth: 0,
-    minHeight: 0,
-    background: researchCanvas(theme),
-  },
-  chatPanel: {
-    position: 'relative',
-    flex: 'none',
-    minHeight: 0,
-    overflow: 'hidden',
-    borderLeft: `1px solid ${researchWarmAlpha(0.08)}`,
-  },
-  chatPanelResizeHandle: {
-    left: -5,
-  },
-  fullscreenChat: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 10,
-    background: researchCanvas(theme),
-    display: 'flex',
-    flexDirection: 'column',
-  },
-}));
+const RESIZE_HANDLE_CLASSES = "absolute inset-y-0 z-2 w-[9px] cursor-col-resize after:absolute after:inset-y-0 after:left-1 after:w-px after:bg-transparent after:transition-[background-color] after:duration-120 after:ease-standard hover:after:bg-research-warm/20";
 
 function readStoredWidth(storageKey: string, minWidth: number, maxWidth: number, defaultWidth: number): number {
   if (typeof window === 'undefined') return defaultWidth;
@@ -196,7 +77,6 @@ function readStoredWidth(storageKey: string, minWidth: number, maxWidth: number,
  * a resizable right chat panel, or in a fullscreen classic-LLM-chat overlay.
  */
 const ResearchWorkspace = ({ projectId }: ResearchWorkspaceProps) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const location = useLocation();
   const navigate = useNavigate();
@@ -414,10 +294,13 @@ const ResearchWorkspace = ({ projectId }: ResearchWorkspaceProps) => {
 
   return (
     <ResearchWorkspaceProvider value={workspaceApi}>
-      <div className={classes.outer}>
-        <div className={classes.root}>
+      <div className="relative flex h-full min-h-0 flex-col bg-research-canvas font-research-sans">
+        <div className="relative flex min-h-0 flex-1 flex-row">
           <div
-            className={classNames(classes.sidebar, !sidebarOpen && classes.sidebarCollapsed)}
+            className={classNames(
+              "relative min-h-0 flex-none overflow-hidden border-r border-research-warm/8",
+              !sidebarOpen && "flex flex-col items-center gap-2 pt-2",
+            )}
             style={{ width: sidebarOpen ? sidebarWidth : SIDEBAR_COLLAPSED_WIDTH }}
           >
             {sidebarOpen ? (
@@ -432,7 +315,7 @@ const ResearchWorkspace = ({ projectId }: ResearchWorkspaceProps) => {
                   onCollapse={toggleSidebar}
                 />
                 <div
-                  className={classNames(classes.resizeHandle, classes.sidebarResizeHandle, resizing && classes.resizeHandleActive)}
+                  className={classNames(RESIZE_HANDLE_CLASSES, "-right-[5px]", resizing && "after:bg-primary-main!")}
                   onPointerDown={handleResizeStart}
                   role="separator"
                   aria-orientation="vertical"
@@ -442,16 +325,16 @@ const ResearchWorkspace = ({ projectId }: ResearchWorkspaceProps) => {
             ) : (
               <button
                 type="button"
-                className={classes.iconButton}
+                className="flex size-[26px] cursor-pointer items-center justify-center rounded-[6px] border-none bg-transparent p-0 text-dim hover:bg-research-warm/6 hover:text-primary"
                 onClick={toggleSidebar}
                 title="Open sidebar"
                 aria-label="Open sidebar"
               >
-                <ForumIcon icon="ChevronDoubleRight" className={classes.icon} />
+                <ForumIcon icon="ChevronDoubleRight" className="[--icon-size:15px]" />
               </button>
             )}
           </div>
-          <div className={classes.document}>
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-research-canvas">
             <DocumentPane
               projectId={projectId}
               documentId={activeDocumentId}
@@ -468,7 +351,7 @@ const ResearchWorkspace = ({ projectId }: ResearchWorkspaceProps) => {
           </div>
           {chatSurface ? (
             <div
-              className={chatSurface.fullscreen ? classes.fullscreenChat : classes.chatPanel}
+              className={chatSurface.fullscreen ? "absolute inset-y-0 right-0 z-10 flex flex-col bg-research-canvas" : "relative min-h-0 flex-none overflow-hidden border-l border-research-warm/8"}
               style={chatSurface.fullscreen
                 ? { left: sidebarOpen ? sidebarWidth : SIDEBAR_COLLAPSED_WIDTH }
                 : { width: chatPanelWidth }}
@@ -476,7 +359,11 @@ const ResearchWorkspace = ({ projectId }: ResearchWorkspaceProps) => {
               {!chatSurface.fullscreen && (
                 <div
                   key="resize-handle"
-                  className={classNames(classes.resizeHandle, classes.chatPanelResizeHandle, chatPanelResizing && classes.resizeHandleActive)}
+                  className={classNames(
+                    RESIZE_HANDLE_CLASSES,
+                    "-left-[5px]",
+                    chatPanelResizing && "after:bg-primary-main!",
+                  )}
                   onPointerDown={handleChatPanelResizeStart}
                   role="separator"
                   aria-orientation="vertical"

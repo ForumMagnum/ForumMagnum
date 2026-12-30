@@ -6,7 +6,7 @@ import { postGetPageUrl, postGetKarma, postGetCommentCountStr } from '../../../l
 import { Card } from "@/components/widgets/Paper";
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import { Link } from '../../../lib/reactRouterWrapper';
-import { POST_PREVIEW_ELEMENT_CONTEXT, PostsTooltipIsClickableContext, getPostPreviewWidth } from './helpers';
+import { POST_PREVIEW_ELEMENT_CONTEXT, PostsTooltipIsClickableContext } from './helpers';
 import type { PostsPreviewTooltipProps } from './PostsPreviewTooltip';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -20,10 +20,7 @@ import FormatDate from "../../common/FormatDate";
 import Loading from "../../vulcan-core/Loading";
 import ContentStyles from "../../common/ContentStyles";
 import EventTime from "../../localGroups/EventTime";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { PostIndicatorHighlightContext, postIndicatorLabels, usePostIndicators } from '../postIndicators';
-import { breakpoints } from '@/lib/breakpoints';
 
 const PostWithDialogueMessageQuery = gql(`
   query LWPostsPreviewTooltip1($documentId: String, $dialogueMessageId: String) {
@@ -45,148 +42,21 @@ const HighlightWithHashQuery = gql(`
   }
 `);
 
-const indicatorHighlightColor = "light-dark(rgba(0,0,0,.1),rgba(255,255,255,.2))";
-
-const styles = defineStyles('LWPostsPreviewTooltip', (theme: ThemeType) => ({
-  root: {
-    width: getPostPreviewWidth(),
-    position: "relative",
-    '& img': {
-      maxHeight: "200px"
-    },
-    [breakpoints.down('xs')]: {
-      display: "none"
-    },
-    '& .expand': {
-      color: theme.palette.grey[600],
-      fontSize: "1rem",
-      cursor: "pointer"
-    }
-  },
-  postPreview: {
-    maxHeight: 450,
-    padding: 12,
-    paddingBottom: 0,
-    paddingTop: 0
-  },
-  header: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 12,
-    paddingBottom: 0,
-  },
-  headerMain: {
-    // Flex item holding title + metadata line. Needs explicit minWidth: 0
-    // so descendants are allowed to shrink below their intrinsic width --
-    // otherwise the ellipsis truncation on the username never triggers.
-    minWidth: 0,
-    flex: 1,
-  },
-  title: {
-    marginBottom: -6,
-  },
-  infoText: {
-    marginLeft: 2,
-    fontStyle: "italic",
-    fontSize: "1.1rem",
-    color: theme.palette.grey[600],
-  },
-  tooltipInfo: {
-    display: "flex",
-    alignItems: "center",
-    // Allow the username child to shrink below its intrinsic width so the
-    // ellipsis truncation below actually kicks in instead of overflowing.
-    minWidth: 0,
-  },
-  userAndCoauthors: {
-    // Long display names previously wrapped mid-word, pushing the karma /
-    // comments / date metadata onto a second line (sometimes in the middle of
-    // the username itself). Constrain this wrapper to a single line with
-    // ellipsis truncation so unusually long names stay clipped inline.
-    minWidth: 0,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  eventInfo: {
-    marginTop: 4,
-  },
-  highlight: {
-    marginTop: 20,
-    marginBottom: 12,
-    marginRight: 4,
-    wordBreak: 'break-word',
-    fontSize: "1.1rem",
-    '& h1': {
-      fontSize: "1.2rem"
-    },
-    '& h2': {
-      fontSize: "1.2rem"
-    },
-    '& h3': {
-      fontSize: "1.1rem"
-    },
-    '& li': {
-      fontSize: "1.1rem"
-    },
-    '& .dialogue-message-header': {
-      position: 'relative !important',
-    },
-    '& img, & hr': {
-      display: 'none',
-    },
-  },
-  comment: {
-    marginTop: 8,
-  },
-  bookmark: {
-    marginTop: -4,
-    paddingRight: 4
-  },
-  continue: {
-    color: theme.palette.grey[500],
-    fontSize: "1rem",
-    marginBottom: 8,
-  },
-  wordCount: {
-    display: "inline-block"
-  },
-  metadata: {
-    marginLeft: 12,
-    paddingTop: 2,
-    // Keep "N karma / N comments / Nd" on a single line even when the
-    // sibling username takes up most of the available width.
-    whiteSpace: "nowrap",
-    flexShrink: 0,
-  },
-  smallText: {
-    fontSize: ".9rem",
-    color: theme.palette.grey[500],
-    marginRight: 8
-  },
-  highlightedIndicator: {
-    color: theme.palette.text.normal,
-    background: indicatorHighlightColor,
-    boxShadow: `0 0 0 2px ${indicatorHighlightColor}`,
-    borderRadius: 1,
-  },
-}))
-
-export type LWPostsPreviewTooltipStyles = typeof styles;
+const INFO_TEXT_CLASSES = "ml-0.5 text-[1.1rem] text-grey-600 italic";
 
 const PostIndicatorLabels = ({post, trailingSeparator}: {
   post: PostsBase,
   trailingSeparator: boolean,
 }) => {
-  const classes = useStyles(styles);
   const indicators = usePostIndicators(post);
   const { highlightedIndicator } = useContext(PostIndicatorHighlightContext);
   const shownLabels = postIndicatorLabels.filter(({indicator}) => indicators[indicator]);
 
   return <>
     {shownLabels.map(({indicator, label}, i) => <span key={indicator}>
-      <span className={classNames(highlightedIndicator === indicator && classes.highlightedIndicator)}>{label}</span>
+      <span className={classNames(
+        highlightedIndicator === indicator && "rounded-[1px] bg-grey-alpha/10 text-normal shadow-[0_0_0_2px_light-dark(rgba(0,0,0,.1),rgba(255,255,255,.2))] dark:bg-grey-alpha/20",
+      )}>{label}</span>
       {(trailingSeparator || i < shownLabels.length - 1) && ",  "}
     </span>)}
   </>;
@@ -194,7 +64,6 @@ const PostIndicatorLabels = ({post, trailingSeparator}: {
 
 const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageInfo}: PostsPreviewTooltipProps) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const isClickable = useContext(PostsTooltipIsClickableContext);
   const [expanded, setExpanded] = useState(false)
 
@@ -246,40 +115,67 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
   const postTags = post.tags?.slice(0,2)
 
   return <AnalyticsContext pageElementContext={POST_PREVIEW_ELEMENT_CONTEXT}>
-      <Card className={classes.root}>
-        <div className={classes.header}>
-          <div className={classes.headerMain}>
-            <div className={classes.title}>
+      <Card className="LWPostsPreviewTooltip-root relative w-[400px] max-sm:hidden [&_.expand]:cursor-pointer [&_.expand]:text-[1rem] [&_.expand]:text-grey-600 [&_img]:max-h-[200px]">
+        <div className="flex items-center justify-between px-3 pt-3 pb-0">
+          <div className={classNames(
+            "flex-1",
+            // Flex item holding title + metadata line. Needs explicit minWidth: 0
+            // so descendants are allowed to shrink below their intrinsic width --
+            // otherwise the ellipsis truncation on the username never triggers.
+            "min-w-0",
+          )}>
+            <div className="-mb-1.5">
               <PostsTitle post={post} wrap showIcons={false} />
             </div>
-            <ContentStyles contentType="comment" className={classNames(classes.infoText, classes.tooltipInfo)}>
+            <ContentStyles contentType="comment" className={classNames(
+              INFO_TEXT_CLASSES,
+              "flex items-center",
+              // Allow the username child to shrink below its intrinsic width so the
+              // ellipsis truncation below actually kicks in instead of overflowing.
+              "min-w-0",
+            )}>
               { postsList && <span>
                 {eventInfo}
                 <PostIndicatorLabels post={post} trailingSeparator={!!postTags?.length} />
                 {postTags?.map((tag, i) => <span key={tag?._id}>{tag?.name}{(i !== (postTags?.length - 1)) ? ",  " : ""}</span>)}
-                {renderWordCount && <span>{" "}<span className={classes.wordCount}>({wordCount} words)</span></span>}
+                {renderWordCount && <span>{" "}<span className="inline-block">({wordCount} words)</span></span>}
               </span>}
               { !postsList && <>
-                {post.user && <div className={classes.userAndCoauthors}><PostsUserAndCoauthors post={post}/></div>}
-                <div className={classes.metadata}>
-                  <span className={classes.smallText}>{postGetKarma(post, forumType)} karma</span>
-                  <span className={classes.smallText}>{postGetCommentCountStr(post, forumType)}</span>
-                  <span className={classes.smallText}>
+                {post.user && <div className={classNames(
+                  "truncate",
+                  // Long display names previously wrapped mid-word, pushing the karma /
+                  // comments / date metadata onto a second line (sometimes in the middle of
+                  // the username itself). Constrain this wrapper to a single line with
+                  // ellipsis truncation so unusually long names stay clipped inline.
+                  "min-w-0",
+                )}><PostsUserAndCoauthors post={post}/></div>}
+                <div className={classNames(
+                  "ml-3 shrink-0 pt-0.5",
+                  // Keep "N karma / N comments / Nd" on a single line even when the
+                  // sibling username takes up most of the available width.
+                  "whitespace-nowrap",
+                )}>
+                  <span className="mr-2 text-[0.9rem] text-grey-500">{postGetKarma(post, forumType)} karma</span>
+                  <span className="mr-2 text-[0.9rem] text-grey-500">{postGetCommentCountStr(post, forumType)}</span>
+                  <span className="mr-2 text-[0.9rem] text-grey-500">
                     <FormatDate date={post.postedAt}/>
                   </span>
                 </div>
               </>}
             </ContentStyles>
-            {!postsList && eventInfo && <ContentStyles contentType="comment" className={classNames(classes.infoText, classes.eventInfo)}>
+            {!postsList && eventInfo && <ContentStyles contentType="comment" className={classNames(
+              INFO_TEXT_CLASSES,
+              "mt-1",
+            )}>
               {eventInfo}
             </ContentStyles>}
           </div>
-          { !postsList && isClickable && <div className={classes.bookmark}>
+          { !postsList && isClickable && <div className="-mt-1 pr-1">
             <BookmarkButton documentId={post._id} collectionName="Posts" initial={post.isBookmarked}/>
           </div>}
         </div>
         {renderedComment
-          ? <div className={classes.comment}>
+          ? <div className="mt-2">
               <CommentPool
                 treeOptions={{
                   post,
@@ -293,14 +189,14 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
             </div>
           : loading
             ? <Loading/>
-            : <div onClick={() => setExpanded(true)} className={classes.postPreview}>
-                <ContentStyles contentType="postHighlight" className={classes.highlight}>
+            : <div onClick={() => setExpanded(true)} className="max-h-[450px] px-3 py-0">
+                <ContentStyles contentType="postHighlight" className="mt-5 mr-1 mb-3 text-[1.1rem] wrap-anywhere [&_.dialogue-message-header]:relative! [&_h1]:text-[1.2rem] [&_h2]:text-[1.2rem] [&_h3]:text-[1.1rem] [&_hr]:hidden [&_img]:hidden [&_li]:text-[1.1rem]">
                   <ContentItemBody
                     dangerouslySetInnerHTML={{__html: truncatedHighlight }}
                     description={`post ${post._id}`}
                   />
                 </ContentStyles>
-                {expanded && <Link to={postGetPageUrl(post)}><div className={classes.continue} >
+                {expanded && <Link to={postGetPageUrl(post)}><div className="mb-2 text-[1rem] text-grey-500" >
                   (Continue Reading)
                 </div></Link>}
               </div>

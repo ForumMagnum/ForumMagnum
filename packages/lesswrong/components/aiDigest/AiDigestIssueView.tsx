@@ -31,7 +31,6 @@ import FormatDate from "@/components/common/FormatDate";
 import ForumIcon from "@/components/common/ForumIcon";
 import SectionTitle from "@/components/common/SectionTitle";
 import Loading from "@/components/vulcan-core/Loading";
-import { breakpoints } from "@/lib/breakpoints";
 
 const AiDigestIssueContentQuery = gql(`
   query AiDigestIssueContent($postIds: [String!], $commentIds: [String!]) {
@@ -85,213 +84,6 @@ function previewBodyStyles(theme: ThemeType, { margin, fontSize, lineHeight }: {
 }
 
 const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
-  root: {
-    color: theme.palette.text.normal,
-  },
-  aiNote: {
-    marginTop: aiDigestPresentation.aiNote.marginTop,
-    padding: aiDigestPresentation.aiNote.padding,
-    borderRadius: aiDigestPresentation.aiNote.borderRadius,
-    background: "light-dark(#e5eadc, #303a2f)",
-  },
-  aiNoteLabel: {
-    marginBottom: aiDigestPresentation.aiNote.labelMarginBottom,
-    color: "light-dark(#596650, #aab7a0)",
-    fontSize: aiDigestPresentation.aiNote.labelFontSize,
-    fontWeight: aiDigestPresentation.aiNote.labelFontWeight,
-    letterSpacing: aiDigestPresentation.aiNote.labelLetterSpacing,
-    lineHeight: aiDigestPresentation.aiNote.labelLineHeight,
-    textTransform: "uppercase",
-  },
-  aiNoteParagraph: {
-    margin: aiDigestPresentation.aiNote.paragraphMargin,
-    fontFamily: '"cronos-pro", "Trebuchet MS", Calibri, sans-serif',
-    fontSize: aiDigestPresentation.aiNote.paragraphFontSize,
-    lineHeight: aiDigestPresentation.aiNote.paragraphLineHeight,
-    "&:first-of-type": {
-      marginTop: 0,
-    },
-  },
-  customPrompt: {
-    marginTop: 14,
-    padding: "15px 20px 16px",
-    borderRadius: 6,
-    background: theme.palette.panelBackground.darken05,
-    color: theme.palette.grey[800],
-    fontSize: 13,
-    lineHeight: 1.55,
-  },
-  customPromptLabel: {
-    marginBottom: 6,
-    color: theme.palette.grey[600],
-    fontSize: aiDigestPresentation.aiNote.labelFontSize,
-    fontWeight: aiDigestPresentation.aiNote.labelFontWeight,
-    letterSpacing: aiDigestPresentation.aiNote.labelLetterSpacing,
-    lineHeight: aiDigestPresentation.aiNote.labelLineHeight,
-    textTransform: "uppercase",
-  },
-  customPromptText: {
-    fontStyle: "italic",
-    whiteSpace: "pre-wrap",
-  },
-  customPromptToggle: {
-    padding: 0,
-    border: "none",
-    background: "none",
-    color: theme.palette.primary.main,
-    cursor: "pointer",
-    fontFamily: "inherit",
-    fontSize: 13,
-    "&:hover": {
-      color: theme.palette.primary.dark,
-    },
-  },
-  section: {
-    marginTop: aiDigestPresentation.section.marginTop,
-  },
-  curatedTitle: {
-    display: "flex",
-    alignItems: "center",
-    margin: 0,
-    color: "light-dark(#8a8577, #a8a397)",
-    fontSize: aiDigestPresentation.curated.labelFontSize,
-    fontWeight: aiDigestPresentation.curated.labelFontWeight,
-    letterSpacing: aiDigestPresentation.curated.labelLetterSpacing,
-    lineHeight: aiDigestPresentation.curated.labelLineHeight,
-    textTransform: "uppercase",
-    "&:after": {
-      content: '""',
-      height: 1,
-      flex: 1,
-      marginLeft: aiDigestPresentation.curated.labelPaddingRight,
-      background: "light-dark(#d8d1c0, #535049)",
-    },
-  },
-  item: {
-    marginTop: aiDigestPresentation.section.itemSpacing,
-  },
-  quietItemContainer: {
-    marginTop: aiDigestPresentation.curated.itemPaddingTop,
-  },
-  quietItemFirstContainer: {
-    marginTop: aiDigestPresentation.curated.firstItemPaddingTop,
-  },
-  card: {
-    overflow: "hidden",
-    borderRadius: aiDigestPresentation.card.borderRadius,
-    background: "light-dark(#fffdf9, #2d2d2b)",
-  },
-  headlineImage: {
-    display: "block",
-    width: "100%",
-    height: aiDigestPresentation.headline.imageHeight,
-    objectFit: "cover",
-  },
-  headlineBody: {
-    padding: aiDigestPresentation.headline.bodyPadding,
-  },
-  headlineTitle: {
-    margin: aiDigestPresentation.headline.titleMargin,
-    fontSize: aiDigestPresentation.headline.titleFontSize,
-    fontWeight: aiDigestPresentation.headline.titleFontWeight,
-    letterSpacing: aiDigestPresentation.headline.titleLetterSpacing,
-    lineHeight: aiDigestPresentation.headline.titleLineHeight,
-  },
-  compactCard: {
-    display: "grid",
-    gridTemplateColumns: `minmax(0, 1fr) ${aiDigestPresentation.compact.imageWidth}px`,
-  },
-  compactWithoutImage: {
-    gridTemplateColumns: "1fr",
-  },
-  compactBody: {
-    minWidth: 0,
-    padding: aiDigestPresentation.compact.textPadding,
-  },
-  compactImageWrap: {
-    padding: aiDigestPresentation.compact.imagePadding,
-  },
-  compactImage: {
-    display: "block",
-    width: "100%",
-    height: aiDigestPresentation.compact.imageHeight,
-    borderRadius: aiDigestPresentation.compact.imageBorderRadius,
-    objectFit: "cover",
-  },
-  compactTitle: {
-    margin: aiDigestPresentation.compact.titleMargin,
-    fontSize: aiDigestPresentation.compact.titleFontSize,
-    fontWeight: aiDigestPresentation.compact.titleFontWeight,
-    lineHeight: aiDigestPresentation.compact.titleLineHeight,
-  },
-  titleLink: {
-    color: theme.palette.text.normal,
-    textDecoration: "none",
-    "&:hover": {
-      color: theme.palette.primary.main,
-    },
-  },
-  textLink: {
-    color: "inherit",
-    textDecoration: "none",
-  },
-  metadataRow: {
-    display: "flex",
-    alignItems: "center",
-    flexWrap: "wrap",
-    color: theme.palette.grey[600],
-  },
-  headlineMetadata: {
-    marginBottom: aiDigestPresentation.headline.metadataMarginBottom,
-    fontSize: aiDigestPresentation.headline.metadataFontSize,
-    lineHeight: aiDigestPresentation.headline.metadataLineHeight,
-  },
-  compactMetadata: {
-    marginBottom: aiDigestPresentation.compact.metadataMarginBottom,
-    fontSize: aiDigestPresentation.compact.metadataFontSize,
-    lineHeight: 1.4,
-  },
-  metadataSeparator: {
-    margin: "0 6px",
-    color: theme.palette.grey[500],
-  },
-  emphasizedMetadataAuthor: {
-    color: theme.palette.text.normal,
-    fontSize: aiDigestPresentation.discussion.bylineFontSize,
-    fontWeight: aiDigestPresentation.discussion.bylineFontWeight,
-  },
-  permalink: {
-    display: "inline-flex",
-    alignItems: "center",
-    marginLeft: 7,
-    color: theme.palette.grey[600],
-    opacity: 0.72,
-    textDecoration: "none",
-    "&:hover": {
-      color: theme.palette.primary.main,
-      opacity: 1,
-    },
-    "&:focus-visible": {
-      color: theme.palette.primary.main,
-      opacity: 1,
-      outline: `2px solid ${theme.palette.primary.main}`,
-      outlineOffset: 2,
-      borderRadius: 2,
-    },
-  },
-  permalinkIcon: {
-    fontSize: 13,
-  },
-  excerpt: {
-    margin: aiDigestPresentation.headline.excerptMargin,
-    fontSize: aiDigestPresentation.headline.excerptFontSize,
-    lineHeight: aiDigestPresentation.headline.excerptLineHeight,
-  },
-  compactExcerpt: {
-    margin: aiDigestPresentation.compact.excerptMargin,
-    fontSize: aiDigestPresentation.compact.excerptFontSize,
-    lineHeight: aiDigestPresentation.compact.excerptLineHeight,
-  },
   previewBody: previewBodyStyles(theme, {
     margin: aiDigestPresentation.headline.excerptMargin,
     fontSize: aiDigestPresentation.headline.excerptFontSize,
@@ -302,158 +94,12 @@ const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
     fontSize: aiDigestPresentation.compact.excerptFontSize,
     lineHeight: aiDigestPresentation.compact.excerptLineHeight,
   }),
-  footer: {
-    display: "flex",
-    alignItems: "baseline",
-    flexWrap: "wrap",
-    columnGap: aiDigestPresentation.footer.columnGap,
-    rowGap: aiDigestPresentation.footer.rowGap,
-    paddingTop: aiDigestPresentation.footer.paddingTop,
-    borderTop: "1px solid light-dark(#efe9dc, #4a4844)",
-  },
-  compactFooter: {
-    gridColumn: "1 / -1",
-    padding: aiDigestPresentation.compact.footerPadding,
-  },
-  readMore: {
-    color: "light-dark(#5f9b65, #8bbf91)",
-    flexShrink: 0,
-    fontSize: aiDigestPresentation.footer.readLinkFontSize,
-    textDecoration: "none",
-    "&:hover": {
-      textDecoration: "underline",
-    },
-  },
-  reason: {
-    minWidth: 0,
-    flex: `1 1 ${aiDigestPresentation.footer.reasonFlexBasis}px`,
-    color: theme.palette.grey[600],
-    fontSize: aiDigestPresentation.footer.reasonFontSize,
-    fontStyle: "italic",
-    lineHeight: aiDigestPresentation.footer.reasonLineHeight,
-    textAlign: "right",
-    textWrap: "balance",
-    [breakpoints.down("xs")]: {
-      flexBasis: "100%",
-      textAlign: "left",
-    },
-  },
-  quickTakeBody: {
-    padding: aiDigestPresentation.quickTake.bodyPadding,
-  },
-  quickTakeMeta: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    marginBottom: aiDigestPresentation.quickTake.metaMarginBottom,
-  },
-  quickTakeMetadata: {
-    minWidth: 0,
-    fontSize: aiDigestPresentation.quickTake.dateFontSize,
-    lineHeight: aiDigestPresentation.quickTake.labelLineHeight,
-  },
-  pill: {
-    flexShrink: 0,
-    padding: aiDigestPresentation.quickTake.labelPadding,
-    borderRadius: aiDigestPresentation.quickTake.labelBorderRadius,
-    background: "light-dark(#e5eadc, #303a2f)",
-    color: "light-dark(#647259, #aab7a0)",
-    fontSize: aiDigestPresentation.quickTake.labelFontSize,
-    fontWeight: aiDigestPresentation.quickTake.labelFontWeight,
-    lineHeight: aiDigestPresentation.quickTake.labelLineHeight,
-    textTransform: "uppercase",
-  },
-  quickTakeText: {
-    margin: aiDigestPresentation.quickTake.textMargin,
-    fontSize: aiDigestPresentation.quickTake.textFontSize,
-    lineHeight: aiDigestPresentation.quickTake.textLineHeight,
-  },
-  discussionBody: {
-    padding: aiDigestPresentation.discussion.bodyPadding,
-  },
-  discussionThreadTitle: {
-    margin: aiDigestPresentation.discussion.threadTitleMargin,
-    fontSize: aiDigestPresentation.discussion.threadTitleFontSize,
-    fontStyle: "italic",
-    fontWeight: aiDigestPresentation.discussion.threadTitleFontWeight,
-    lineHeight: aiDigestPresentation.discussion.titleLineHeight,
-  },
-  discussionThreadTitleLink: {
-    color: "light-dark(#4d4a43, #b3aea3)",
-    textDecoration: "none",
-    "&:hover": {
-      color: theme.palette.primary.main,
-    },
-  },
-  discussionThreadTitleSubject: {
-    fontWeight: aiDigestPresentation.discussion.threadTitleSubjectFontWeight,
-  },
-  commentBox: {
-    margin: aiDigestPresentation.discussion.commentMargin,
-    border: theme.palette.border.commentBorder,
-    borderRadius: aiDigestPresentation.discussion.commentBorderRadius,
-  },
-  reply: {
-    margin: aiDigestPresentation.discussion.replyMargin,
-    borderRight: "none",
-    borderRadius: aiDigestPresentation.discussion.replyBorderRadius,
-    [breakpoints.down('tiny')]: {
-      marginLeft: 5,
-      marginBottom: 5,
-    },
-  },
-  commentContent: {
-    padding: aiDigestPresentation.discussion.commentPadding,
-  },
-  commentBoxRoot: {
-    background: theme.palette.panelBackground.commentNodeRoot,
-  },
-  commentBoxOdd: {
-    background: theme.palette.panelBackground.commentNodeOdd,
-  },
-  commentBoxEven: {
-    background: theme.palette.panelBackground.commentNodeEven,
-  },
-  commentByline: {
-    marginBottom: aiDigestPresentation.discussion.bylineMarginBottom,
-    fontSize: aiDigestPresentation.discussion.dateFontSize,
-    lineHeight: aiDigestPresentation.discussion.titleLineHeight,
-  },
-  commentText: {
-    fontSize: aiDigestPresentation.discussion.textFontSize,
-    lineHeight: aiDigestPresentation.discussion.textLineHeight,
-  },
-  quietItem: {
-    lineHeight: aiDigestPresentation.curated.itemLineHeight,
-  },
-  quietTitle: {
-    color: theme.palette.text.normal,
-    fontSize: aiDigestPresentation.curated.titleFontSize,
-    fontWeight: aiDigestPresentation.curated.titleFontWeight,
-    textDecoration: "none",
-    "&:hover": {
-      color: theme.palette.primary.main,
-    },
-  },
-  quietTitleRead: {
-    color: theme.palette.text.dim55,
-  },
-  quietAuthor: {
-    marginLeft: aiDigestPresentation.curated.bylineMarginLeft,
-    color: theme.palette.grey[600],
-    fontSize: aiDigestPresentation.curated.bylineFontSize,
-  },
-  missingItem: {
-    padding: aiDigestPresentation.missingItem.padding,
-    color: theme.palette.grey[600],
-    fontSize: aiDigestPresentation.missingItem.fontSize,
-    fontStyle: "italic",
-  },
-  error: {
-    color: theme.palette.error.main,
-  },
 }));
+
+const CARD_CLASSES = "overflow-hidden rounded-[6px] bg-[light-dark(#fffdf9,#2d2d2b)]";
+const TITLE_LINK_CLASSES = "text-normal no-underline hover:text-primary-main";
+const EMPHASIZED_METADATA_AUTHOR_CLASSES = "text-[15px] font-semibold text-normal";
+const MISSING_ITEM_CLASSES = "px-0 py-3.5 text-[12px] text-grey-600 italic";
 
 function ItemMetadata({
   author,
@@ -470,19 +116,18 @@ function ItemMetadata({
   className: string;
   authorClassName?: string;
 }) {
-  const classes = useStyles(styles);
   return (
-    <div className={classNames(classes.metadataRow, className)}>
+    <div className={classNames("flex flex-wrap items-center text-grey-600", className)}>
       <span className={authorClassName}>{author}</span>
-      <span className={classes.metadataSeparator} aria-hidden="true">·</span>
+      <span className="mx-1.5 my-0 text-grey-500" aria-hidden="true">·</span>
       <FormatDate date={postedAt} />
       <a
         href={permalinkUrl}
-        className={classes.permalink}
+        className="ml-[7px] inline-flex items-center text-grey-600 no-underline opacity-72 hover:text-primary-main hover:opacity-100 focus-visible:rounded-[2px] focus-visible:text-primary-main focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-main"
         aria-label={permalinkLabel}
         title="Permalink"
       >
-        <ForumIcon icon="Link" className={classes.permalinkIcon} />
+        <ForumIcon icon="Link" className="[--icon-size:13px]" />
       </a>
     </div>
   );
@@ -497,11 +142,10 @@ function ItemFooter({
   label: string;
   reason?: string;
 }) {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.footer}>
-      <a href={url} className={classes.readMore}>{label}</a>
-      {reason && <div className={classes.reason}>{reason}</div>}
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-[light-dark(#efe9dc,#4a4844)] pt-2.5">
+      <a href={url} className="shrink-0 text-[14px] text-[light-dark(#5f9b65,#8bbf91)] no-underline hover:underline">{label}</a>
+      {reason && <div className="min-w-0 flex-[1_1_220px] text-right text-[12px] leading-[1.4] text-balance text-grey-600 italic max-sm:basis-full max-sm:text-left">{reason}</div>}
     </div>
   );
 }
@@ -513,14 +157,17 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
 
   if (item.placement === "quiet") {
     return (
-      <div className={classes.quietItem}>
+      <div className="leading-[1.35]">
         <a
           href={postUrl}
-          className={classNames("font-header", classes.quietTitle, item.isRead && classes.quietTitleRead)}
+          className={classNames(
+            "font-header text-[16px] font-medium no-underline hover:text-primary-main",
+            item.isRead ? "text-dim55" : "text-normal",
+          )}
         >
           {post.title}
         </a>
-        <span className={classes.quietAuthor}>{formatPostAuthors(post)}</span>
+        <span className="ml-2 text-[13px] text-grey-600">{formatPostAuthors(post)}</span>
       </div>
     );
   }
@@ -540,22 +187,18 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
       );
     return (
       <article
-        className={classNames(
-          classes.card,
-          classes.compactCard,
-          !imageUrl && classes.compactWithoutImage,
-        )}
+        className={classNames(CARD_CLASSES, "grid", imageUrl ? "grid-cols-[minmax(0,1fr)_112px]" : "grid-cols-[1fr]")}
       >
-        <div className={classes.compactBody}>
-          <h3 className={classNames("font-header", classes.compactTitle)}>
-            <a href={postUrl} className={classes.titleLink}>{post.title}</a>
+        <div className="min-w-0 pt-4 pr-4 pb-2 pl-5">
+          <h3 className="mx-0 mt-0 mb-1 font-header text-[17px] leading-[1.25] font-medium">
+            <a href={postUrl} className={TITLE_LINK_CLASSES}>{post.title}</a>
           </h3>
           <ItemMetadata
             author={formatPostAuthors(post) || "A LessWrong author"}
             postedAt={post.postedAt}
             permalinkUrl={postUrl}
             permalinkLabel={`Permalink to ${post.title}`}
-            className={classes.compactMetadata}
+            className="mb-2 text-[12.5px] leading-[1.4]"
           />
           {preview ? (
             <ContentStyles contentType="post">
@@ -565,17 +208,17 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
               />
             </ContentStyles>
           ) : excerpt && (
-            <a href={postUrl} className={classes.textLink}>
-              <p className={classNames("type-post", classes.compactExcerpt)}>{excerpt}</p>
+            <a href={postUrl} className="text-inherit no-underline">
+              <p className="mx-0 mt-0 mb-2.5 type-post text-[14px] leading-[1.45]">{excerpt}</p>
             </a>
           )}
         </div>
         {imageUrl && (
-          <a href={postUrl} className={classes.compactImageWrap} aria-label={`Read ${post.title}`}>
-            <img className={classes.compactImage} src={imageUrl} alt="" />
+          <a href={postUrl} className="pt-4 pr-5 pb-2 pl-0" aria-label={`Read ${post.title}`}>
+            <img className="block h-[76px] w-full rounded-sm object-cover" src={imageUrl} alt="" />
           </a>
         )}
-        <div className={classes.compactFooter}>
+        <div className="col-span-full px-5 pt-0 pb-3.5">
           <ItemFooter
             url={postUrl}
             label={postReadMoreLabel(post, excerpt)}
@@ -599,22 +242,22 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
       aiDigestPresentation.excerptCharacters.headlinePost,
     );
   return (
-    <article className={classes.card}>
+    <article className={CARD_CLASSES}>
       {imageUrl && (
         <a href={postUrl} aria-label={`Read ${post.title}`}>
-          <img className={classes.headlineImage} src={imageUrl} alt="" />
+          <img className="block h-[220px] w-full object-cover" src={imageUrl} alt="" />
         </a>
       )}
-      <div className={classes.headlineBody}>
-        <h2 className={classNames("font-header", classes.headlineTitle)}>
-          <a href={postUrl} className={classes.titleLink}>{post.title}</a>
+      <div className="px-6 pt-5 pb-3.5">
+        <h2 className="mx-0 mt-0 mb-1.5 font-header text-[22px] leading-[1.2] font-medium -tracking-[0.3px]">
+          <a href={postUrl} className={TITLE_LINK_CLASSES}>{post.title}</a>
         </h2>
         <ItemMetadata
           author={formatPostAuthors(post) || "A LessWrong author"}
           postedAt={post.postedAt}
           permalinkUrl={postUrl}
           permalinkLabel={`Permalink to ${post.title}`}
-          className={classes.headlineMetadata}
+          className="mb-3 text-[13px] leading-[1.4]"
         />
         {preview ? (
           <ContentStyles contentType="post">
@@ -624,8 +267,8 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
             />
           </ContentStyles>
         ) : excerpt && (
-          <a href={postUrl} className={classes.textLink}>
-            <p className={classNames("type-post", classes.excerpt)}>{excerpt}</p>
+          <a href={postUrl} className="text-inherit no-underline">
+            <p className="mx-0 mt-0 mb-3 type-post text-[16px] leading-[1.55]">{excerpt}</p>
           </a>
         )}
         <ItemFooter
@@ -645,7 +288,6 @@ function QuickTakeItem({
   comment: AiDigestEmailComment;
   item: AiDigestItem;
 }) {
-  const classes = useStyles(styles);
   const commentUrl = getCommentUrl(comment);
   const commentPermalinkUrl = getCommentUrl(comment);
   const text = truncateAiDigestText(
@@ -653,22 +295,22 @@ function QuickTakeItem({
     aiDigestPresentation.excerptCharacters.fullQuickTake,
   );
   return (
-    <article className={classes.card}>
-      <div className={classes.quickTakeBody}>
-        <div className={classes.quickTakeMeta}>
+    <article className={CARD_CLASSES}>
+      <div className="px-4 pt-3.5 pb-3">
+        <div className="mb-2 flex items-center justify-between gap-3">
           <ItemMetadata
             author={comment.user?.displayName ?? "A LessWrong reader"}
             postedAt={comment.postedAt}
             permalinkUrl={commentPermalinkUrl}
             permalinkLabel="Permalink to this quick take"
-            className={classes.quickTakeMetadata}
-            authorClassName={classes.emphasizedMetadataAuthor}
+            className="min-w-0 text-[13px] leading-[1.2]"
+            authorClassName={EMPHASIZED_METADATA_AUTHOR_CLASSES}
           />
-          <span className={classes.pill}>Quick take</span>
+          <span className="shrink-0 rounded-sm bg-[light-dark(#e5eadc,#303a2f)] px-[7px] pt-0.5 pb-[3px] text-[11px] leading-[1.2] font-semibold text-[light-dark(#647259,#aab7a0)] uppercase">Quick take</span>
         </div>
         {text && (
-          <a href={commentUrl} className={classes.textLink}>
-            <p className={classes.quickTakeText}>{text}</p>
+          <a href={commentUrl} className="text-inherit no-underline">
+            <p className="mx-0 mt-0 mb-3 text-[15px] leading-[1.5]">{text}</p>
           </a>
         )}
         <ItemFooter url={commentUrl} label="Read more" reason={item.reason} />
@@ -688,7 +330,6 @@ function CommentBox({
   contextCommentIds: string[];
   nestingLevel?: number;
 }) {
-  const classes = useStyles(styles);
   const comment = node.item;
   const commentUrl = getCommentUrl(comment);
   const maxLength = discussionCommentMaxLength(
@@ -703,22 +344,23 @@ function CommentBox({
   return (
     <div
       className={classNames(
-        classes.commentBox,
-        nestingLevel === 0 ? classes.commentBoxRoot : classes.reply,
-        nestingLevel > 0 && (nestingLevel % 2 === 0 ? classes.commentBoxOdd : classes.commentBoxEven),
+        "mx-0 mt-0 rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]",
+        nestingLevel === 0 ? "mb-2.5" : "mr-0 mb-1.5 ml-2 rounded-l-sm rounded-r-none border-r-0 max-[400px]:mb-[5px] max-[400px]:ml-[5px]",
+        nestingLevel === 0 && !(nestingLevel > 0) && "bg-panel-comment-node-root",
+        nestingLevel > 0 && (nestingLevel % 2 === 0 ? "bg-panel-comment-node-odd" : "bg-panel-comment-node-even"),
       )}
     >
-      <div className={classes.commentContent}>
+      <div className="px-3 pt-2.5 pb-3">
         <ItemMetadata
           author={comment.user?.displayName ?? "A LessWrong reader"}
           postedAt={comment.postedAt}
           permalinkUrl={getCommentUrl(comment)}
           permalinkLabel="Permalink to this comment"
-          className={classes.commentByline}
-          authorClassName={classes.emphasizedMetadataAuthor}
+          className="mb-2 text-[13px] leading-[1.3]"
+          authorClassName={EMPHASIZED_METADATA_AUTHOR_CLASSES}
         />
-        <a href={commentUrl} className={classes.textLink}>
-          <div className={classes.commentText}>{text}</div>
+        <a href={commentUrl} className="text-inherit no-underline">
+          <div className="text-[15px] leading-[1.5]">{text}</div>
         </a>
       </div>
       {node.children.map((reply) => (
@@ -743,17 +385,16 @@ function DiscussionItem({
   item: AiDigestItem;
   content: DigestContentLookup;
 }) {
-  const classes = useStyles(styles);
   const commentUrl = getCommentUrl(comment);
   const { roots, contextCommentIds } = aiDigestDiscussionThread(item, content);
   const { prefix, subject } = threadTitle(comment);
   return (
-    <article className={classes.card}>
-      <div className={classes.discussionBody}>
-        <h3 className={classNames("type-post", classes.discussionThreadTitle)}>
-          <a href={commentUrl} className={classes.discussionThreadTitleLink}>
+    <article className={CARD_CLASSES}>
+      <div className="px-[22px] pt-[18px] pb-5">
+        <h3 className="mx-0 mt-0 mb-2.5 type-post text-[16px] leading-[1.3] font-normal italic">
+          <a href={commentUrl} className="text-[light-dark(#4d4a43,#b3aea3)] no-underline hover:text-primary-main">
             {prefix ? `${prefix} ` : ""}
-            <span className={classes.discussionThreadTitleSubject}>{subject}</span>
+            <span className="font-medium">{subject}</span>
           </a>
         </h3>
         {roots.map((root) => (
@@ -777,17 +418,16 @@ function DigestItem({
   item: AiDigestItem;
   content: DigestContentLookup;
 }) {
-  const classes = useStyles(styles);
   if (item.documentRef.documentType === "post") {
     const post = content.postsById.get(item.documentRef.documentId);
     return post
       ? <PostItem post={post} item={item} />
-      : <div className={classes.missingItem}>This post is no longer available.</div>;
+      : <div className={MISSING_ITEM_CLASSES}>This post is no longer available.</div>;
   }
 
   const comment = content.commentsById.get(item.documentRef.documentId);
   if (!comment) {
-    return <div className={classes.missingItem}>This discussion item is no longer available.</div>;
+    return <div className={MISSING_ITEM_CLASSES}>This discussion item is no longer available.</div>;
   }
   if (item.documentRef.documentType === "quickTake") {
     return <QuickTakeItem comment={comment} item={item} />;
@@ -802,20 +442,17 @@ function DigestSection({
   section: AiDigestSection;
   content: DigestContentLookup;
 }) {
-  const classes = useStyles(styles);
   return (
-    <section className={classes.section}>
+    <section className="mt-9">
       {section.title && (section.kind === "curated"
-        ? <div className={classes.curatedTitle}>{section.title}</div>
+        ? <div className="m-0 flex items-center text-[11px] leading-[1.2] font-semibold tracking-[1.8px] text-[light-dark(#8a8577,#a8a397)] uppercase after:ml-3 after:h-px after:flex-1 after:bg-[light-dark(#d8d1c0,#535049)]">{section.title}</div>
         : <SectionTitle title={section.title} noTopMargin noBottomPadding />)}
       {section.items.map((item, index) => (
         <div
-          className={section.kind === "curated"
-            ? classNames(
-              classes.quietItemContainer,
-              index === 0 && classes.quietItemFirstContainer,
-            )
-            : classes.item}
+          className={classNames(
+            section.kind === "curated" && (index === 0 ? "mt-3.5" : "mt-3"),
+            section.kind !== "curated" && "mt-6",
+          )}
           key={itemKey(item)}
         >
           <DigestItem item={item} content={content} />
@@ -828,14 +465,13 @@ function DigestSection({
 const CUSTOM_PROMPT_PREVIEW_LENGTH = 200;
 
 function CustomPromptCard({ personalInstructions }: { personalInstructions: string }) {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
   const preview = truncateAiDigestText(personalInstructions, CUSTOM_PROMPT_PREVIEW_LENGTH);
   const isTruncated = preview.length < personalInstructions.replace(/\s+/g, " ").trim().length;
   return (
-    <div className={classes.customPrompt}>
-      <div className={classes.customPromptLabel}>Your custom prompt</div>
-      <span className={classes.customPromptText}>
+    <div className="mt-3.5 rounded-[6px] bg-panel-darken05 px-5 pt-[15px] pb-4 text-[13px] leading-[1.55] text-grey-800">
+      <div className="mb-1.5 text-[12px] leading-[1.2] font-semibold tracking-[1.4px] text-grey-600 uppercase">Your custom prompt</div>
+      <span className="whitespace-pre-wrap italic">
         {expanded ? personalInstructions : preview}
       </span>
       {isTruncated && (
@@ -843,7 +479,7 @@ function CustomPromptCard({ personalInstructions }: { personalInstructions: stri
           {" "}
           <button
             type="button"
-            className={classes.customPromptToggle}
+            className="cursor-pointer border-none bg-transparent p-0 [font-family:inherit] text-[13px] text-primary-main hover:text-primary-dark"
             onClick={() => setExpanded(!expanded)}
           >
             {expanded ? "see less" : "see more"}
@@ -861,7 +497,6 @@ export function AiDigestIssueView({
   spec: AiDigestSpec;
   personalInstructions?: string | null;
 }) {
-  const classes = useStyles(styles);
   const { postIds, commentIds } = aiDigestContentIds(spec);
   const { data, loading, error } = useQuery(AiDigestIssueContentQuery, {
     variables: { postIds, commentIds },
@@ -872,7 +507,7 @@ export function AiDigestIssueView({
     return <Loading />;
   }
   if (error) {
-    return <p className={classes.error}>Could not load this content: {error.message}</p>;
+    return <p className="text-error-main">Could not load this content: {error.message}</p>;
   }
 
   const posts = data?.posts?.results ?? [];
@@ -883,11 +518,11 @@ export function AiDigestIssueView({
   };
 
   return (
-    <div className={classes.root}>
-      <aside className={classes.aiNote}>
-        <div className={classes.aiNoteLabel}>AI Note · {spec.aiNote.modelName}</div>
+    <div className="text-normal">
+      <aside className="mt-[22px] rounded-[6px] bg-[light-dark(#e5eadc,#303a2f)] px-5 pt-[17px] pb-[18px]">
+        <div className="mb-2 text-[12px] leading-[1.2] font-semibold tracking-[1.4px] text-[light-dark(#596650,#aab7a0)] uppercase">AI Note · {spec.aiNote.modelName}</div>
         {spec.aiNote.paragraphs.map((paragraph, index) => (
-          <p className={classes.aiNoteParagraph} key={index}>{paragraph}</p>
+          <p className="mx-0 mt-2.5 mb-0 font-[family-name:'cronos-pro','Trebuchet_MS',Calibri,sans-serif] text-[15px] leading-[1.5] first-of-type:mt-0" key={index}>{paragraph}</p>
         ))}
       </aside>
       {personalInstructions && (

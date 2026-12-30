@@ -1,5 +1,4 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import DropDown, { DropDownItem } from '../../ui/DropDown';
 import {
@@ -13,39 +12,7 @@ import {
 } from '@/lib/lexical/iframeWidgetLayout';
 import { WIDGET_MOVE_DIRECTIONS, type WidgetMoveDirection } from './iframeWidgetEditing';
 
-const styles = defineStyles('IframeWidgetLayoutMenu', (theme: ThemeType) => ({
-  icon: {
-    width: 16,
-    height: 16,
-  },
-  sectionLabel: {
-    margin: '8px 16px 2px',
-    color: theme.palette.grey[600],
-    fontSize: 12,
-    lineHeight: '16px',
-    '&:not(:first-child)': {
-      marginTop: 4,
-      paddingTop: 8,
-      borderTop: theme.palette.greyBorder('1px', 0.1),
-    },
-  },
-  note: {
-    margin: '8px 16px',
-    maxWidth: 220,
-    color: theme.palette.grey[600],
-    fontSize: 12,
-    lineHeight: '16px',
-  },
-  item: {
-    width: 'calc(100% - 16px)',
-    alignItems: 'center',
-  },
-  check: {
-    width: 16,
-    height: 16,
-    marginLeft: 16,
-  },
-}));
+const SECTION_LABEL_CLASSES = "mx-4 mt-2 mb-0.5 text-[12px] leading-4 text-grey-600 not-first:mt-1 not-first:border-t not-first:border-grey-alpha/10 not-first:pt-2";
 
 const WIDTH_LABELS: Record<IframeWidgetWidth, string> = {
   [IFRAME_WIDGET_FULL_WIDTH]: 'Full width',
@@ -71,11 +38,10 @@ function MenuItem({ label, selected = false, disabled = false, onClick }: {
   disabled?: boolean,
   onClick: () => void,
 }) {
-  const classes = useStyles(styles);
   return (
-    <DropDownItem className={classes.item} active={selected} disabled={disabled} onClick={onClick}>
+    <DropDownItem className="w-[calc(100%_-_16px)] items-center" active={selected} disabled={disabled} onClick={onClick}>
       {label}
-      {selected && <ForumIcon icon="Check" className={classes.check} />}
+      {selected && <ForumIcon icon="Check" className="ml-4 [--icon-size:16px]" />}
     </DropDownItem>
   );
 }
@@ -92,7 +58,6 @@ export function IframeWidgetLayoutMenu({ layout, canBeFloated, buttonClassName, 
   onLayoutChange: (layout: IframeWidgetLayout) => void,
   onMove: (direction: WidgetMoveDirection) => void,
 }) {
-  const classes = useStyles(styles);
   const displayedWidth = canBeFloated ? layout.width : IFRAME_WIDGET_FULL_WIDTH;
   const hasSide = canBeFloated && isFloatWidth(layout.width);
 
@@ -100,10 +65,10 @@ export function IframeWidgetLayoutMenu({ layout, canBeFloated, buttonClassName, 
     <DropDown
       buttonClassName={buttonClassName}
       buttonAriaLabel="Widget settings"
-      buttonIcon={<ForumIcon icon="Settings" className={classes.icon} />}
+      buttonIcon={<ForumIcon icon="Settings" className="[--icon-size:16px]" />}
       hideChevron
     >
-      <div className={classes.sectionLabel}>Width</div>
+      <div className={SECTION_LABEL_CLASSES}>Width</div>
       {IFRAME_WIDGET_WIDTHS.map((width) => (
         <MenuItem
           key={width}
@@ -113,7 +78,7 @@ export function IframeWidgetLayoutMenu({ layout, canBeFloated, buttonClassName, 
           onClick={() => onLayoutChange({ ...layout, width })}
         />
       ))}
-      <div className={classes.sectionLabel}>Side</div>
+      <div className={SECTION_LABEL_CLASSES}>Side</div>
       {IFRAME_WIDGET_SIDES.map((side) => (
         <MenuItem
           key={side}
@@ -124,9 +89,9 @@ export function IframeWidgetLayoutMenu({ layout, canBeFloated, buttonClassName, 
         />
       ))}
       {!canBeFloated && (
-        <div className={classes.note}>A widget inside another block is always as wide as that block.</div>
+        <div className="mx-4 my-2 max-w-[220px] text-[12px] leading-4 text-grey-600">A widget inside another block is always as wide as that block.</div>
       )}
-      <div className={classes.sectionLabel}>Position</div>
+      <div className={SECTION_LABEL_CLASSES}>Position</div>
       {WIDGET_MOVE_DIRECTIONS.map((direction) => (
         <MenuItem key={direction} label={MOVE_LABELS[direction]} onClick={() => onMove(direction)} />
       ))}

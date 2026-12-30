@@ -4,57 +4,14 @@ import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
 import { QuoteLocator } from '@/lib/voting/namesAttachedReactions';
 import { CommentOnSelectionContext } from '@/components/comments/CommentOnSelection';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import LWPopper from '@/components/common/LWPopper';
 import LWClickAwayListener from '@/components/common/LWClickAwayListener';
-import ReactionsPalette, { type ReactionsPaletteStyles } from '../ReactionsPalette';
+import ReactionsPalette from '../ReactionsPalette';
 import { VotingProps } from '../votingProps';
 import { useNamesAttachedReactionsVoting } from './NamesAttachedReactionsVoteOnComment';
-import { getClassName } from '@/lib/jssStyles';
 
-const styles = defineStyles('MobilePostSelectionToolbar', (theme: ThemeType) => ({
-  toolbar: {
-    display: 'flex',
-    padding: 4,
-    borderRadius: 8,
-    background: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: theme.shadows[2],
-    color: theme.palette.greyAlpha(0.5),
-    userSelect: 'none',
-  },
-  button: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 44,
-    height: 44,
-    padding: 0,
-    border: 'none',
-    borderRadius: 4,
-    background: 'transparent',
-    color: 'inherit',
-    cursor: 'pointer',
-    '&:hover': {
-      background: theme.palette.panelBackground.darken08,
-    },
-    '&:disabled': {
-      opacity: 0.25,
-    },
-  },
-  palette: {
-    width: 'min(350px, calc(100vw - 16px))',
-    maxHeight: 'calc(100dvh - 16px)',
-    overflowY: 'auto',
-    borderRadius: 8,
-    paddingTop: 12,
-    background: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: theme.shadows[2],
-    [`& .${getClassName<ReactionsPaletteStyles>("ReactionsPalette", "reactionPaletteScrollRegion")}`]: {
-      maxWidth: '100%',
-    },
-  },
-}));
+const BUTTON_CLASSES = "flex size-11 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent p-0 text-inherit hover:bg-panel-darken08 disabled:opacity-25";
 
 function preserveSelection(event: React.PointerEvent) {
   // Safari clears native selections on press, before a click can be handled.
@@ -76,7 +33,6 @@ const MobilePostSelectionToolbar = ({range, quote, voteProps, disabled, paletteO
   onPaletteOpen: (open: boolean) => void,
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
   const onClickComment = useContext(CommentOnSelectionContext);
   const { captureEvent } = useTracking();
   const { getCurrentUserReactionVote, toggleReaction } = useNamesAttachedReactionsVoting(voteProps);
@@ -123,7 +79,7 @@ const MobilePostSelectionToolbar = ({range, quote, voteProps, disabled, paletteO
   >
     <div ref={popupRef}>
       {paletteOpen ? <LWClickAwayListener onClickAway={onClose}>
-        <div className={classes.palette}>
+        <div className="max-h-[calc(100dvh_-_16px)] w-[min(350px,calc(100vw_-_16px))] overflow-y-auto rounded-[8px] bg-page-active-area-background pt-3 shadow-[0_1px_5px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_2px_2px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_1px_-2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] [&_.ReactionsPalette-reactionPaletteScrollRegion]:max-w-full">
           <ReactionsPalette
             getCurrentUserReactionVote={getCurrentUserReactionVote}
             toggleReaction={react}
@@ -131,10 +87,10 @@ const MobilePostSelectionToolbar = ({range, quote, voteProps, disabled, paletteO
           />
         </div>
       </LWClickAwayListener> : <AnalyticsContext pageElementContext="selectedTextToolbar">
-        <div className={classes.toolbar} role="toolbar" aria-label="Selected text actions">
+        <div className="flex rounded-[8px] bg-page-active-area-background p-1 text-grey-alpha/50 shadow-[0_1px_5px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_2px_2px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_1px_-2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] select-none" role="toolbar" aria-label="Selected text actions">
           {onClickComment && <button
             type="button"
-            className={classes.button}
+            className={BUTTON_CLASSES}
             aria-label="Comment on selected text"
             onPointerDown={preserveSelection}
             onClick={comment}
@@ -143,7 +99,7 @@ const MobilePostSelectionToolbar = ({range, quote, voteProps, disabled, paletteO
           </button>}
           <button
             type="button"
-            className={classes.button}
+            className={BUTTON_CLASSES}
             aria-label="React to selected text"
             title={disabled ? 'Select a unique snippet to react' : 'React to selected text'}
             disabled={disabled}

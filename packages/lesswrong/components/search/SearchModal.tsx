@@ -1,85 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import LWDialog from '../common/LWDialog';
 import { useSearch } from './useSearch';
-import SearchLayout, { searchFilterPanelTransition, searchFilterPanelWidth } from './SearchLayout';
+import SearchLayout from './SearchLayout';
 import { keepsArrowKeys } from './useSearchPageNavigation';
-import { breakpoints } from '@/lib/breakpoints';
 import { isSpecialClick } from '@/lib/utils/eventUtils';
-
-const styles = defineStyles('SearchModal', (theme: ThemeType) => ({
-  paper: {
-    position: 'static',
-    margin: 0,
-    maxHeight: 'none',
-    backgroundColor: 'transparent',
-    boxShadow: 'none',
-  },
-  viewport: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-start',
-    padding: '12px 12px 12px 152px',
-    boxSizing: 'border-box',
-    height: 'var(--search-viewport-height, 100dvh)',
-    top: 'var(--search-viewport-top, 0px)',
-    pointerEvents: 'none',
-    // Open filters take the room on the left, so the results keep their width from md up.
-    transition: `padding-left ${searchFilterPanelTransition}`,
-    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
-    [breakpoints.up('md')]: {
-      paddingRight: `clamp(0px, calc(100% - ${600 + searchFilterPanelWidth}px), 12px)`,
-      '&:has($frameWide)': {paddingLeft: 0},
-    },
-    [breakpoints.down('sm')]: {
-      padding: 'max(8px, env(safe-area-inset-top)) 8px 8px',
-      alignItems: 'stretch',
-      '& $frameWide': {maxWidth: 600},
-    },
-  },
-  frame: {
-    position: 'relative',
-    isolation: 'isolate',
-    width: '100%',
-    maxWidth: 600,
-    transition: `max-width ${searchFilterPanelTransition}`,
-    '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
-    height: '100%',
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    pointerEvents: 'auto',
-  },
-  // Exactly the filter column wider, so the results keep their width while it opens.
-  frameWide: {maxWidth: 600 + searchFilterPanelWidth},
-  closeButton: {
-    border: 'none',
-    background: 'transparent',
-    color: theme.palette.text.normal,
-    cursor: 'pointer',
-    minHeight: 44,
-    padding: '0 8px',
-    flexShrink: 0,
-    '&:focus-visible': {outline: `1px solid ${theme.palette.grey[500]}`},
-  },
-  dialogFrame: {position: 'relative', flex: 1, minHeight: 0, display: 'flex'},
-  dialog: {
-    flex: 1,
-    minHeight: 0,
-    overflow: 'hidden',
-    borderRadius: 3,
-    backgroundColor: theme.palette.background.paper,
-    color: theme.palette.text.normal,
-    boxShadow: `0 8px 40px ${theme.palette.boxShadowColor(0.3)}`,
-  },
-}));
 
 const focusableSelector = 'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]';
 
@@ -116,7 +43,6 @@ function followsInAppLink(event: React.MouseEvent<HTMLDivElement>): boolean {
 }
 
 const SearchDialog = ({onClose, onFollowLink}: {onClose: () => void, onFollowLink: () => void}) => {
-  const classes = useStyles(styles);
   const search = useSearch('modal', null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [previousFocus] = useState(() => document.activeElement);
@@ -159,13 +85,21 @@ const SearchDialog = ({onClose, onFollowLink}: {onClose: () => void, onFollowLin
     }
   });
 
-  return <div ref={viewportRef} className={classes.viewport}>
-    <div className={classNames(classes.frame, {[classes.frameWide]: search.filterPanel.open})} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}
+  return <div ref={viewportRef} className={classNames(
+    "pointer-events-none absolute inset-x-0 top-[var(--search-viewport-top,0px)] box-border flex h-[var(--search-viewport-height,100dvh)] items-start justify-end py-3 pr-3 pl-[152px] motion-reduce:transition-none max-md:items-stretch max-md:px-2 max-md:pt-[max(8px,env(safe-area-inset-top))] max-md:pb-2 md:pr-[clamp(0px,calc(100%_-_944px),12px)] md:has-[.SearchModal-frameWide]:pl-0",
+    // Open filters take the room on the left, so the results keep their width from md up.
+    "transition-[padding-left] duration-320 ease-[cubic-bezier(0.2,0,0,1)]",
+  )}>
+    <div className={classNames(
+      "pointer-events-auto relative isolate flex h-full min-h-0 w-full flex-col transition-[max-width] duration-320 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+      // Exactly the filter column wider, so the results keep their width while it opens.
+      search.filterPanel.open ? "SearchModal-frameWide max-w-[944px] max-md:max-w-[600px]" : "max-w-[600px]",
+    )} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}
       onClick={(event) => followsInAppLink(event) && onFollowLink()}>
-      <div className={classes.dialogFrame}>
-        <div className={classes.dialog}>
+      <div className="relative flex min-h-0 flex-1">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-sm bg-paper text-normal shadow-[0_8px_40px_--alpha(var(--lw-color-grey-alpha)/30%)]">
           <SearchLayout search={search} presentation="modal" autoFocus={false}
-            searchBoxEnd={<button type="button" className={classNames("type-body2", classes.closeButton)} aria-label="Close search" onClick={onClose}>Close</button>} />
+            searchBoxEnd={<button type="button" className="min-h-11 shrink-0 cursor-pointer border-none bg-transparent px-2 py-0 type-body2 text-normal focus-visible:outline focus-visible:outline-grey-500" aria-label="Close search" onClick={onClose}>Close</button>} />
         </div>
       </div>
     </div>
@@ -173,9 +107,8 @@ const SearchDialog = ({onClose, onFollowLink}: {onClose: () => void, onFollowLin
 };
 
 const SearchModal = ({onClose, onFollowLink}: {onClose: () => void, onFollowLink: () => void}) => {
-  const classes = useStyles(styles);
   useDisableBodyScroll();
-  return <LWDialog open onClose={onClose} maxWidth={false} paperClassName={classes.paper} backdrop="dim" backdropFadeDurationMs={150}>
+  return <LWDialog open onClose={onClose} maxWidth={false} paperClassName="tw-static m-0! max-h-none bg-transparent shadow-none" backdrop="dim" backdropFadeDurationMs={150}>
     <SearchDialog onClose={onClose} onFollowLink={onFollowLink} />
   </LWDialog>;
 };

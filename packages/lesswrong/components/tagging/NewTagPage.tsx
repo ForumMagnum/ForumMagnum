@@ -13,7 +13,6 @@ import SectionTitle from "../common/SectionTitle";
 import Loading from "../vulcan-core/Loading";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
 const TagEditFragmentUpdateMutation = gql(`
   mutation updateTagNewTagPage($selector: SelectorInput!, $data: UpdateTagDataInput!) {
@@ -25,15 +24,8 @@ const TagEditFragmentUpdateMutation = gql(`
   }
 `);
 
-export const styles = defineStyles("NewTagPage", (_theme: ThemeType) => ({
-  root: {
-    position: "relative",
-  },
-}));
-
 const NewTagPage = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
   const [updateTag] = useMutation(TagEditFragmentUpdateMutation);
@@ -72,7 +64,7 @@ const NewTagPage = () => {
   }
 
   return (
-    <SingleColumnSection className={classes.root}>
+    <SingleColumnSection className="relative">
       {loadingExistingTag && <Loading/>}
       
       {existingTag?.isPlaceholderPage &&

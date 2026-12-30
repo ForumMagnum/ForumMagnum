@@ -1,6 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import classNames from 'classnames';
-import { CENTRAL_COLUMN_WIDTH } from '../posts/PostsPage/constants';
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { useTracking } from '../../lib/analyticsEvents';
@@ -19,8 +18,6 @@ import ChangeMetricsDisplay from "../tagging/ChangeMetricsDisplay";
 import LWTooltip from "../common/LWTooltip";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { disconnectCollaborationForPost } from "../lexical/collaboration";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import ContentStyles, { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const RevisionMetadataWithChangeMetricsMultiQuery = gql(`
@@ -46,73 +43,6 @@ const RevisionDisplayQuery = gql(`
   }
 `);
 
-const LEFT_COLUMN_WIDTH = 160
-
-const styles = defineStyles('PostVersionHistory', (theme: ThemeType) => ({
-  root: {
-    maxWidth: CENTRAL_COLUMN_WIDTH + LEFT_COLUMN_WIDTH + 64,
-    display: "flex",
-    padding: 24,
-    justifyContent: 'space-between',
-    gap: "32px"
-  },
-  revisionRow: {
-    padding: 12,
-    cursor: "pointer",
-    whiteSpace: "nowrap"
-  },
-  selectedRevision: {
-    background: theme.palette.grey[200],
-  },
-  liveRevision: {
-    fontWeight: 700,
-  },
-  versionNumber: {
-    color: theme.palette.grey[900],
-    marginRight: 8
-  },
-  editedAt: {
-    color: theme.palette.grey[600],
-    marginLeft: 8
-  },
-  selectedRevisionDisplay: {
-    width: CENTRAL_COLUMN_WIDTH,
-  },
-  header: {
-    borderBottom: `1px solid ${theme.palette.grey[200]}`,
-    marginBottom: 12
-  },
-  titleRow: {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: "16px",
-    alignItems: "center",
-    padding: "12px 0",
-    flexWrap: "wrap"
-  },
-  commitMessage: {
-    fontStyle: "italic",
-    fontSize: 12,
-    lineHeight: "16px",
-    marginBottom: 6
-  },
-  button: {
-    whiteSpace: "nowrap"
-  },
-  loadMore: {
-    paddingLeft: 12
-  },
-  versionTitle: {
-    fontFamily: "var(--lw-font-sans)",
-    marginRight: "auto",
-    fontWeight: 600,
-    fontSize: 20,
-  },
-  tooltip: {
-    marginBottom: 4
-  }
-}));
-
 const LIVE_REVISION_TOOLTIP = "This version is currently live"
 const LOAD_VERSION_TOOLTIP = "Load this version into the editor (you will then need to publish it to update the live post)"
 const RESTORE_VERSION_TOOLTIP = "Update the live post to use this version"
@@ -122,7 +52,6 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
   postId: string,
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
   const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser();
   const { captureEvent } = useTracking()
@@ -226,63 +155,62 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
 
   return (
     <LWDialog open={true} maxWidth={false} onClose={onClose}>
-      <div className={classes.root}>
+      <div className="flex max-w-[906px] justify-between gap-8 p-6">
         <div className={commentBodyClassName}>
           {revisions &&
             revisions.map((rev) => (
               <div
                 key={rev._id}
-                className={classNames(classes.revisionRow, {
-                  [classes.selectedRevision]: rev._id === selectedRevisionId,
-                })}
+                className={classNames(
+                  "cursor-pointer p-3 whitespace-nowrap",
+                  rev._id === selectedRevisionId && "bg-grey-200",
+                )}
                 onClick={() => setSelectedRevisionId(rev._id)}
               >
-                <LWTooltip title={isLive(rev) ? LIVE_REVISION_TOOLTIP : undefined} placement="top" popperClassName={classes.tooltip}>
+                <LWTooltip title={isLive(rev) ? LIVE_REVISION_TOOLTIP : undefined} placement="top" popperClassName="mb-1">
                   <span
-                    className={classNames(classes.versionNumber, {
-                      [classes.liveRevision]: isLive(rev),
-                    })}
+                    className={classNames("mr-2 text-grey-900", isLive(rev) && "font-bold")}
                   >
                     {rev.version}
                   </span>
                 </LWTooltip>
                 <ChangeMetricsDisplay changeMetrics={rev.changeMetrics} />
-                <span className={classes.editedAt}>
+                <span className="ml-2 text-grey-600">
                   <FormatDate date={rev.editedAt} />
                 </span>
               </div>
             ))}
-          <div className={classes.loadMore}>
+          <div className="pl-3">
             <LoadMore {...loadMoreProps} />
           </div>
         </div>
-        <ContentStyles contentType="post" className={classes.selectedRevisionDisplay}>
+        <ContentStyles contentType="post" className="w-post-column">
           {revisionLoading && <Loading />}
           {revision && (
             <>
               {canRevert && (
-                <div className={classes.header}>
-                  <div className={classes.titleRow}>
-                    <div className={classes.versionTitle}>
+                <div className="mb-3 border-b border-grey-200">
+                  <div className="flex flex-wrap items-center justify-end gap-4 px-0 py-3">
+                    <div className="mr-auto font-sans text-[20px] font-semibold">
                       v{revision.version}
                       {isLive(revision) ? " (Live version)" : ""}
                     </div>
-                    {!isCollabEditor && <LWTooltip title={LOAD_VERSION_TOOLTIP} placement="top"  popperClassName={classes.tooltip}>
+                    {!isCollabEditor && <LWTooltip title={LOAD_VERSION_TOOLTIP} placement="top"  popperClassName="mb-1">
                       <EAButton
                         variant="outlined"
-                        className={classes.button}
+                        className="whitespace-nowrap"
                         onClick={() => loadVersion(revision.version)}
                       >
                         Load into editor
                       </EAButton>
                     </LWTooltip>}
-                    <LWTooltip title={RESTORE_VERSION_TOOLTIP} placement="top" popperClassName={classes.tooltip}>
-                      <EAButton variant="contained" className={classes.button} onClick={restoreVersion}>
+                    <LWTooltip title={RESTORE_VERSION_TOOLTIP} placement="top" popperClassName="mb-1">
+                      <EAButton variant="contained" className="whitespace-nowrap" onClick={restoreVersion}>
                         {revertInProgress ? <Loading /> : "Restore"}
                       </EAButton>
                     </LWTooltip>
                   </div>
-                  <div className={classes.commitMessage}>{revision.commitMessage}</div>
+                  <div className="mb-1.5 text-[12px] leading-4 italic">{revision.commitMessage}</div>
                 </div>
               )}
               <ContentItemBody

@@ -1,121 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import CheckIcon from '@/lib/vendor/@material-ui/icons/src/Check';
 import classNames from 'classnames';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("SeeLessFeedback", (theme: ThemeType) => ({
-  root: {
-    maxWidth: 500,
-    margin: '0 auto',
-  },
-  contentBox: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 12,
-  },
-  messageRow: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  message: {
-    fontSize: 14,
-    textAlign: 'center',
-    color: theme.palette.text.normal,
-    [breakpoints.down('sm')]: {
-      fontSize: 14,
-    },
-  },
-  feedbackOptions: {
-    display: 'flex',
-    flexDirection: 'column',
-    width: '100%',
-    maxWidth: 250,
-  },
-  checkbox: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    cursor: 'pointer',
-    padding: '4px 12px',
-    transition: 'all 0.2s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-    },
-  },
-  checkboxSelected: {
-    '&:hover': {
-      backgroundColor: theme.palette.panelBackground.hoverHighlightGrey,
-    },
-  },
-  checkIcon: {
-    width: 18,
-    height: 18,
-    borderRadius: 3,
-    border: `2px solid ${theme.palette.text.dim}`,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transition: 'all 0.2s ease',
-  },
-  checkIconSelected: {
-    backgroundColor: theme.palette.primary.main,
-    borderColor: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite
-  },
-  checkboxLabel: {
-    fontSize: 12,
-    color: theme.palette.text.normal,
-  },
-  buttonContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-  },
-  undoButton: {
-    padding: '4px 6px',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    color: theme.palette.text.normal,
-    opacity: 0.7,
-    '&:hover': {
-      opacity: 1,
-    },
-  },
-  textAreaContainer: {
-    width: '100%',
-  },
-  textArea: {
-    width: '100%',
-    minHeight: 50,
-    padding: '8px 12px',
-    borderRadius: 4,
-    border: `1px solid ${theme.palette.text.dim}`,
-    backgroundColor: theme.palette.panelBackground.default,
-    color: theme.palette.text.normal,
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 12,
-    resize: 'vertical',
-    '&:focus': {
-      outline: 'none',
-      borderColor: theme.palette.primary.main,
-    },
-    '&::placeholder': {
-      color: theme.palette.grey[600],
-    },
-  },
-  betaDisclaimer: {
-    width: 250,
-    fontSize: 12,
-    fontStyle: 'italic',
-    color: theme.palette.text.dim,
-    textAlign: 'center',
-  },
-}));
 
 interface SeeLessFeedbackProps {
   onUndo: () => void;
@@ -132,7 +17,6 @@ export interface FeedbackOptions {
 }
 
 const SeeLessFeedback = ({ onUndo, onFeedbackChange }: SeeLessFeedbackProps) => {
-  const classes = useStyles(styles);
   const [feedback, setFeedback] = useState<FeedbackOptions>({
     author: false,
     topic: false,
@@ -188,38 +72,38 @@ const SeeLessFeedback = ({ onUndo, onFeedbackChange }: SeeLessFeedbackProps) => 
   ];
 
   return (
-    <div className={classes.root}>
-      <div className={classes.contentBox}>
-        <div className={classes.messageRow}>
-          <span className={classes.message}>
+    <div className="mx-auto my-0 max-w-[500px]">
+      <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center">
+          <span className="text-center text-[14px] text-normal">
             You've requested to see less like this
           </span>
-          <button className={classes.undoButton} onClick={onUndo}>
+          <button className="cursor-pointer bg-transparent px-1.5 py-1 font-sans text-[14px] text-normal opacity-70 hover:opacity-100" onClick={onUndo}>
             (undo)
           </button>
         </div>
         
-        <div className={classes.feedbackOptions}>
+        <div className="flex w-full max-w-[250px] flex-col">
           {options.map(({ key, label }) => (
             <div
               key={key}
-              className={classNames(
-                classes.checkbox,
-                { [classes.checkboxSelected]: feedback[key] }
-              )}
+              className="flex cursor-pointer items-center gap-2 px-3 py-1 transition-all duration-200 hover:bg-panel-hover-highlight-grey"
               onClick={() => handleToggle(key)}
             >
-              <div className={classNames(classes.checkIcon, { [classes.checkIconSelected]: feedback[key] })}>
+              <div className={classNames(
+                "flex size-[18px] items-center justify-center rounded-sm border-2 transition-all duration-200",
+                feedback[key] ? "border-primary-main bg-primary-main text-always-white" : "border-grey-alpha/50",
+              )}>
                 {feedback[key] && <CheckIcon style={{ fontSize: 14 }} />}
               </div>
-              <span className={classes.checkboxLabel}>{label}</span>
+              <span className="text-[12px] text-normal">{label}</span>
             </div>
           ))}
         </div>
 
-        <div className={classes.textAreaContainer}>
+        <div className="w-full">
           <textarea
-            className={classes.textArea}
+            className="min-h-[50px] w-full resize-y rounded-[4px] border border-grey-alpha/50 bg-panel-default px-3 py-2 font-sans text-[12px] text-normal placeholder:text-grey-600 focus:border-primary-main focus:outline-none"
             placeholder="Tell us more (autosaved)"
             value={feedback.text || ''}
             onChange={handleTextChange}
@@ -227,7 +111,7 @@ const SeeLessFeedback = ({ onUndo, onFeedbackChange }: SeeLessFeedbackProps) => 
           />
         </div>
 
-        <div className={classes.betaDisclaimer}>
+        <div className="w-[250px] text-center text-[12px] text-dim italic">
           Note: Effects of "see less" might not be immediate as we are still developing the algorithm.
         </div>
       </div>

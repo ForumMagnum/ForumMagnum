@@ -4,9 +4,8 @@ import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
 import { useLocation } from '../../lib/routeUtil';
-import { headerSubtitleStyles } from '../common/HeaderSubtitle';
+import { HEADER_SUBTITLE_CLASSES } from '../common/HeaderSubtitle';
 import { getUserFromResults } from '../users/UsersProfile';
-import { useStyles } from '../hooks/useStyles';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 
@@ -22,8 +21,6 @@ const UsersMinimumInfoMultiQuery = gql(`
 `);
 
 export const UserPageSubtitle = () => {
-  const classes = useStyles(headerSubtitleStyles);
-
   const { params: {slug} } = useLocation();
   const { data, loading } = useQuery(UsersMinimumInfoMultiQuery, {
     variables: {
@@ -53,7 +50,7 @@ export const UserPageSubtitle = () => {
   // title. I've removed that use of this component, and I don't think there's another
   // currently-in-use subtitle version of this component. Probably should remove
   // the option, unless we want to go back to using the User subtitle on personal blogposts.
-  return (<span className={classes.subtitle}>
+  return (<span className={HEADER_SUBTITLE_CLASSES}>
     <Link to={userLink}>
       {userNameString}
     </Link>

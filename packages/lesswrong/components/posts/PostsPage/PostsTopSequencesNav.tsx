@@ -10,38 +10,11 @@ import { useNavigate } from "../../../lib/routeUtil";
 import classNames from 'classnames';
 import SequencesTooltip from "../../sequences/SequencesTooltip";
 import SequencesNavigationLink from "../../sequences/SequencesNavigationLink";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-export const darkGreyAlpha = .7
-
-export const postsTopSequencesNavStyles = defineStyles('PostsTopSequencesNav', (theme: ThemeType) => ({
-  root: {
-    marginLeft:-20,
-    display: "flex",
-    alignItems: "center"
-  },
-  title: {
-    display: 'inline-block',
-    fontSize: 22,
-    verticalAlign: '-webkit-baseline-middle',
-    fontFamily: "var(--lw-font-serif)",
-    lineHeight: '24px',
-    color: theme.palette.text.dim,
-    fontVariantCaps: "small-caps",
-  },
-  blackText: {
-    '&&': {
-      color: theme.palette.greyAlpha(darkGreyAlpha),
-    }
-  }
-}), { stylePriority: -1 })
 
 const PostsTopSequencesNav = ({post, blackText}: {
   post: PostSequenceNavigation,
   blackText?: boolean
 }) => {
-  const classes = useStyles(postsTopSequencesNavStyles);
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
 
@@ -74,13 +47,16 @@ const PostsTopSequencesNav = ({post, blackText}: {
   }
   
   return (
-    <div className={classes.root}>
+    <div className="-ml-5 flex items-center">
       <SequencesNavigationLink
         post={post.prevPost}
         direction="left" />
 
       <SequencesTooltip sequence={post.sequence}>
-        <div className={classNames(classes.title, {[classes.blackText]: blackText})}>
+        <div className={classNames(
+          "inline-block align-[-webkit-baseline-middle] font-serif text-[22px] leading-6 type-small-caps",
+          blackText ? "text-grey-alpha/70" : "text-dim",
+        )}>
           {post.sequence.draft && "[Draft] "}
           <Link to={sequenceGetPageUrl(post.sequence)}>{ post.sequence.title }</Link>
         </div>
@@ -96,5 +72,3 @@ const PostsTopSequencesNav = ({post, blackText}: {
 export default registerComponent('PostsTopSequencesNav', PostsTopSequencesNav, {
   hocs: [withErrorBoundary]
 });
-
-

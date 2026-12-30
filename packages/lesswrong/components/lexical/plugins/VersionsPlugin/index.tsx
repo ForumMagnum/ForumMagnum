@@ -30,54 +30,8 @@ import {
 } from 'yjs';
 
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Button from '../../ui/Button';
 import Modal from '../../ui/Modal';
-
-const styles = defineStyles('LexicalVersionsPlugin', (theme: ThemeType) => ({
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 16,
-    minWidth: 320,
-  },
-  header: {
-    alignItems: 'center',
-    display: 'flex',
-    justifyContent: 'space-between',
-  },
-  versionList: {
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    maxHeight: 300,
-    overflowY: 'auto',
-  },
-  versionItem: {
-    alignItems: 'center',
-    backgroundColor: theme.palette.grey[0],
-    border: 'none',
-    borderBottom: `1px solid ${theme.palette.grey[200]}`,
-    cursor: 'pointer',
-    display: 'flex',
-    justifyContent: 'space-between',
-    padding: '12px 16px',
-    width: '100%',
-    '&:disabled': {
-      color: theme.palette.grey[620],
-      fontStyle: 'italic',
-      cursor: 'default',
-    },
-    '&:hover:not(:disabled)': {
-      backgroundColor: theme.palette.grey[100],
-    },
-  },
-  versionItemSelected: {
-    backgroundColor: theme.palette.primary.light,
-  },
-  compareButton: {
-    alignSelf: 'center',
-  },
-}));
 
 interface Version {
   name: string;
@@ -265,14 +219,13 @@ function VersionsModal({
   onAddVersion: () => void;
   onClose: () => void;
 }) {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
 
   return (
     <Modal onClose={onClose} title="Version History">
-      <div className={classes.container}>
-        <div className={classes.header}>
+      <div className="flex min-w-80 flex-col gap-4">
+        <div className="flex items-center justify-between">
           <Button onClick={onAddVersion}>+ Add snapshot</Button>
           {isDiffMode && (
             <Button
@@ -289,9 +242,9 @@ function VersionsModal({
         </div>
 
         {/* Version list */}
-        <div className={classes.versionList}>
+        <div className="max-h-[300px] overflow-y-auto rounded-[4px] border border-grey-300">
           {versions.length === 0 ? (
-            <button className={classes.versionItem} disabled={true}>
+            <button className="flex w-full cursor-pointer items-center justify-between border-t-0 border-r-0 border-b border-l-0 border-grey-200 bg-grey-0 px-4 py-3 hover:not-disabled:bg-grey-100 disabled:cursor-default disabled:text-grey-620 disabled:italic" disabled={true}>
               Add a snapshot to get started
             </button>
           ) : (
@@ -303,8 +256,8 @@ function VersionsModal({
                   key={version.name}
                   onClick={() => setSelectedVersion(idx)}
                   className={classNames(
-                    classes.versionItem,
-                    isSelected && classes.versionItemSelected,
+                    "flex w-full cursor-pointer items-center justify-between border-t-0 border-r-0 border-b border-l-0 border-grey-200 px-4 py-3 hover:not-disabled:bg-grey-100 disabled:cursor-default disabled:text-grey-620 disabled:italic",
+                    isSelected ? "bg-primary-light" : "bg-grey-0",
                   )}>
                   Snapshot at {new Date(version.timestamp).toLocaleString()}
                 </button>
@@ -320,7 +273,7 @@ function VersionsModal({
             onClose();
           }}
           disabled={selectedVersion === null}
-          className={classes.compareButton}>
+          className="self-center">
           Show changes since selected version
         </Button>
       </div>

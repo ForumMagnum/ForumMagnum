@@ -11,50 +11,8 @@ import { commentIdToLandmark, getCurrentSectionMark, getLandmarkY } from '@/lib/
 import { useLocation, useNavigate } from "../../lib/routeUtil";
 import TableOfContentsDivider from "../posts/TableOfContents/TableOfContentsDivider";
 import UsersNameDisplay from "../users/UsersNameDisplay";
-import TableOfContentsRow, { type TableOfContentsRowStyles } from "../posts/TableOfContents/TableOfContentsRow";
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { getClassName } from '@/lib/jssStyles';
+import TableOfContentsRow from "../posts/TableOfContents/TableOfContentsRow";
 import { useCommentPoolComments } from './CommentPool/CommentPoolContext';
-
-const COMMENTS_TITLE_CLASS_NAME = 'CommentsTableOfContentsTitle';
-
-const styles = defineStyles("CommentsTableOfContents", (theme: ThemeType) => ({
-  root: {
-    color: theme.palette.text.dim,
-    //Override bottom border of title row for FixedToC but not in other uses of TableOfContentsRow
-    [`& .${getClassName<TableOfContentsRowStyles>("TableOfContentsRow", "title")}`]: {
-      borderBottom: "none",
-    },
-  },
-  comment: {
-    display: "inline-flex",
-  },
-  commentKarma: {
-    width: 20,
-    textAlign: "right",
-    marginRight: 4,
-  },
-  postTitle: {
-    minHeight: 76,
-    paddingTop: 16,
-    cursor: "pointer",
-    fontSize: "1.3rem",
-    paddingBottom: 16,
-    display: 'flex',
-    alignItems: 'center',
-  },
-  highlightUnread: {
-    paddingLeft: 4,
-    marginLeft: -7,
-    borderLeft: `solid 3px ${theme.palette.secondary.main}`
-  },
-  '@global': {
-    // Hard-coding this class name as a workaround for one of the JSS plugins being incapable of parsing a self-reference ($titleContainer) while inside @global
-    [`body:has(.headroom--pinned) .${COMMENTS_TITLE_CLASS_NAME}, body:has(.headroom--unfixed) .${COMMENTS_TITLE_CLASS_NAME}`]: {
-      opacity: 0,
-    }
-  }
-}));
 
 interface CommentsTableOfContentsProps {
   answersTree?: CommentTreeNode<CommentsList>[],
@@ -68,7 +26,6 @@ const CommentsTableOfContents = (props: CommentsTableOfContentsProps) => {
 }
 
 const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: CommentsTableOfContentsProps) => {
-  const classes = useStyles(styles);
   const { comments, commentTree } = useCommentPoolComments();
   const flattenedComments = [...(answersTree ?? []).flatMap(flattenCommentBranch), ...comments];
   const { landmarkName: highlightedLandmarkName } = useScrollHighlight(
@@ -79,7 +36,10 @@ const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: Commen
     return null;
   }
   
-  return <div className={classes.root}>
+  return <div
+    //Override bottom border of title row for FixedToC but not in other uses of TableOfContentsRow
+    className="text-dim [&_.TableOfContentsRow-title]:border-b-0"
+  >
     <CommentsTableOfContentsTitle post={post}/>
 
     {answersTree && answersTree.map(answer => <React.Fragment key={answer.item._id}>
@@ -103,7 +63,6 @@ const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: Commen
 const CommentsTableOfContentsTitle = ({post}: {
   post: PostsWithNavigation | PostsWithNavigationAndRevision
 }) => {
-  const classes = useStyles(styles);
   const [pageHeaderCoversTitle, setPageHeaderCoversTitle] = useState(false);
   const titleRef = useRef<HTMLAnchorElement|null>(null);
   const hideTitleContainer = pageHeaderCoversTitle;
@@ -123,8 +82,8 @@ const CommentsTableOfContentsTitle = ({post}: {
   }, []);
 
   return <a id="comments-table-of-contents" href="#" className={classNames(
-    "type-body2 type-post type-small-caps", classes.postTitle,
-    {[COMMENTS_TITLE_CLASS_NAME]: hideTitleContainer}
+    "flex min-h-[76px] cursor-pointer items-center py-4 type-body2 type-post text-[1.3rem] type-small-caps",
+    hideTitleContainer && "[body:has(.headroom--pinned,.headroom--unfixed)_&]:opacity-0",
   )}
     onClick={ev => {
       ev.preventDefault();
@@ -143,7 +102,6 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
   highlightDate: Date|undefined,
 }) => {
   const { isAF } = useForumType();
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const { query, location } = useLocation();
   const { entriesById, revealComment } = useCommentPoolComments();
@@ -182,10 +140,11 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
         ev.preventDefault();
       }}
     >
-      <span className={classNames(classes.comment, {
-        [classes.highlightUnread]: highlightDate && new Date(comment.postedAt) > new Date(highlightDate),
-      })}>
-        <span className={classes.commentKarma}>{score}</span>
+      <span className={classNames(
+        "inline-flex",
+        highlightDate && new Date(comment.postedAt) > new Date(highlightDate) && "-ml-[7px] border-l-[3px] border-secondary-main pl-1",
+      )}>
+        <span className="mr-1 w-5 text-right">{score}</span>
         <CommentToCUsername comment={comment}/>
       </span>
     </TableOfContentsRow>

@@ -13,8 +13,6 @@ import LWDialog from "../common/LWDialog";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListQuery = gql(`
   query NewUserGuidelinesDialog($documentId: String) {
@@ -26,24 +24,13 @@ const CommentsListQuery = gql(`
   }
 `);
 
-const styles = defineStyles('NewUserGuidelinesDialog', (theme: ThemeType) => ({
-  moderationGuidelines: {
-    fontSize: theme.typography.body2.fontSize,
-    lineHeight: theme.typography.body2.lineHeight,
-    padding: 30,
-    fontFamily: "var(--lw-font-serif)",
-    '& a': {
-      color: theme.palette.primary.main,
-    }
-  }
-}));
+const MODERATION_GUIDELINES_CLASSES = "p-[30px] font-serif text-body2 [&_a]:text-primary-main";
 
 const NewUserGuidelinesDialog = ({onClose, post}: {
   onClose: () => void,
   post: PostsMinimumInfo,
 }) => {
   const { isLW, forumType } = useForumType();
-  const classes = useStyles(styles);
   const updateCurrentUser = useUpdateCurrentUser();
   const { recordEvent } = useNewEvents();
 
@@ -76,10 +63,10 @@ const NewUserGuidelinesDialog = ({onClose, post}: {
   return (
     <AnalyticsContext pageSectionContext="firstCommentAcknowledgeDialog">
       <LWDialog open={true}>
-        <ContentStyles contentType="post" className={classes.moderationGuidelines}>
+        <ContentStyles contentType="post" className={MODERATION_GUIDELINES_CLASSES}>
           {loading && <Loading/>}
           {html &&  <ContentItemBody dangerouslySetInnerHTML={{__html: html }} />}
-          {!html && !loading && <div className={classNames("type-body2", classes.moderationGuidelines)}><em>A moderator will need to review your account before your posts will appear publicly.</em></div>}
+          {!html && !loading && <div className={classNames(MODERATION_GUIDELINES_CLASSES, "type-body2")}><em>A moderator will need to review your account before your posts will appear publicly.</em></div>}
         </ContentStyles>
         <DialogActions>
           {isLW && <Button>

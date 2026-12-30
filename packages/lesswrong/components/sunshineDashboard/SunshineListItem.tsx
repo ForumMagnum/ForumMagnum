@@ -1,40 +1,17 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('SunshineListItem', (theme: ThemeType) => ({
-  root: {
-    position:"relative",
-    borderTop: theme.palette.border.faint,
-    paddingTop: 8,
-    paddingLeft: 16,
-    paddingRight: 8,
-    paddingBottom: 8,
-  },
-  content: {
-    overflow: "hidden",
-    lineHeight: "1.2rem"
-  },
-  hover: {
-    backgroundColor: theme.palette.grey[50]
-  }
-}))
 
 const SunshineListItem = ({children, hover=false}: {
   children: React.ReactNode,
   hover?: boolean,
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classNames(classes.root, {[classes.hover]:hover})}>
-    <div className={classNames("type-post", classes.content)}>
+  return <div className={classNames("relative border-t border-grey-alpha/10 py-2 pr-2 pl-4", hover && "bg-grey-50")}>
+    <div className="overflow-hidden type-post leading-[1.2rem]">
       { children }
     </div>
   </div>
 };
 
 export default SunshineListItem;
-
 
 

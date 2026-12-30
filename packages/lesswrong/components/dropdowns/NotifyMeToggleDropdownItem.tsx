@@ -1,12 +1,11 @@
 import React, { useCallback } from "react";
+import classNames from 'classnames';
 import { NotifyMeDocument, useNotifyMe } from "../hooks/useNotifyMe";
 import { useOptimisticToggle } from "../hooks/useOptimisticToggle";
 import type { SubscriptionType } from "../../lib/collections/subscriptions/helpers";
 import Checkbox from "@/lib/vendor/@material-ui/core/src/Checkbox";
 import DropdownItem from "./DropdownItem";
 import ToggleSwitch from "../common/ToggleSwitch";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from "../hooks/useStyles";
 
 type NotifyMeToggleDropdownItemInternalProps = {
   document: NotifyMeDocument,
@@ -20,22 +19,12 @@ export type NotifyMeToggleDropdownItemProps = {
   document?: NotifyMeDocument | null,
 } & Omit<NotifyMeToggleDropdownItemInternalProps, "document">;
 
-const styles = defineStyles("NotifyMeToggleDropdownItem", (_theme: ThemeType) => ({
-  toggle: {
-    marginLeft: 12,
-  },
-  menuItemCheckbox: {
-    paddingRight: 8
-  }
-}));
-
 export const NotifyMeToggleDropdownItemInternal = ({
   document,
   title,
   subscriptionType,
   useCheckboxIcon,
 }: NotifyMeToggleDropdownItemInternalProps) => {
-  const classes = useStyles(styles);
   const {isSubscribed, onSubscribe, disabled} = useNotifyMe({
     document,
     overrideSubscriptionType: subscriptionType,
@@ -51,9 +40,9 @@ export const NotifyMeToggleDropdownItemInternal = ({
         return <Checkbox checked={subscribed} />
       } 
 
-      return <ToggleSwitch value={subscribed} className={classes.toggle} smallVersion />
+      return <ToggleSwitch value={subscribed} className="ml-3" smallVersion />
     },
-    [subscribed, useCheckboxIcon, classes.toggle],
+    [subscribed, useCheckboxIcon],
   );
 
   return (
@@ -62,7 +51,7 @@ export const NotifyMeToggleDropdownItemInternal = ({
       onClick={toggleSubscribed}
       afterIcon={afterIcon}
       disabled={disabled}
-      menuItemClassName={useCheckboxIcon ? classes.menuItemCheckbox : undefined}
+      menuItemClassName={classNames(useCheckboxIcon && "pr-2")}
     />
   );
 }

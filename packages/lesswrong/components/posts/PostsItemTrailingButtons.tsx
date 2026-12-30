@@ -4,53 +4,12 @@ import ArchiveIcon from "@/lib/vendor/@material-ui/icons/src/Archive";
 import UnarchiveIcon from "@/lib/vendor/@material-ui/icons/src/Unarchive";
 import CloseIcon from "@/lib/vendor/@material-ui/icons/src/Close";
 import { useCurrentUser } from "../common/withUser";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import LWTooltip from "../common/LWTooltip";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
-import { breakpoints } from "@/lib/breakpoints";
-
-export const MENU_WIDTH = 18;
 
 const dismissRecommendationTooltip = "Don't remind me to finish reading this sequence unless I visit it again";
 const archiveDraftTooltip = "Archive this draft (hide from list)";
 const restoreDraftTooltip = "Restore this draft (include in your main draft list)";
-
-const styles = defineStyles("PostsItemTrailingButtons", (theme: ThemeType) => ({
-  actions: {
-    opacity: 0,
-    display: "flex",
-    position: "absolute",
-    top: 0,
-    right: -MENU_WIDTH - 6,
-    width: MENU_WIDTH,
-    height: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    [breakpoints.down('sm')]: {
-      display: "none",
-    },
-  },
-  archiveButton: {
-    opacity: 0,
-    display: "flex",
-    position: "absolute",
-    top: 1,
-    right: -3*MENU_WIDTH,
-    width: MENU_WIDTH,
-    height: "100%",
-    cursor: "pointer",
-    alignItems: "center",
-    justifyContent: "center",
-    [breakpoints.down('sm')]: {
-      display: "none",
-    },
-  },
-  dismissButton: {
-    cursor: "pointer",
-  },
-}));
-
-export type PostsItemTrailingButtonsStyles = typeof styles;
 
 type PostsItemTrailingButtonsProps = Pick<
   UsePostsItem,
@@ -67,9 +26,8 @@ type PostsItemTrailingButtonsProps = Pick<
 export const DismissButton = ({ onDismiss }: {
   onDismiss: () => void
 }) => {
-  const classes = useStyles(styles);
   return <LWTooltip title={dismissRecommendationTooltip} placement="right">
-    <CloseIcon className={classes.dismissButton} onClick={onDismiss} />
+    <CloseIcon className="cursor-pointer" onClick={onDismiss} />
   </LWTooltip>
 };
 
@@ -83,18 +41,17 @@ const PostsItemTrailingButtons = ({
   onDismiss,
   onArchive,
 }: PostsItemTrailingButtonsProps) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   if (!showTrailingButtons || showMostValuableCheckbox) {
     return null;
   }
   return (
     <>
-      <div className={classes.actions}>
+      <div className="PostsItemTrailingButtons-actions absolute top-0 -right-6 flex h-full w-[18px] items-center justify-center opacity-0 max-md:hidden">
         {showDismissButton && <DismissButton {...{showDismissButton, onDismiss}} />}
         {!resumeReading && currentUser && <PostActionsButton post={post} vertical autoPlace />}
       </div>
-      {showArchiveButton && <div className={classes.archiveButton}>
+      {showArchiveButton && <div className="PostsItemTrailingButtons-archiveButton absolute top-px -right-[54px] flex h-full w-[18px] cursor-pointer items-center justify-center opacity-0 max-md:hidden">
         { post.deletedDraft ?
             <LWTooltip title={restoreDraftTooltip} placement="right">
               <UnarchiveIcon onClick={onArchive} />
@@ -109,5 +66,3 @@ const PostsItemTrailingButtons = ({
 }
 
 export default PostsItemTrailingButtons;
-
-

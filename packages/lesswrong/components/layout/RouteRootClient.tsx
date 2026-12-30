@@ -1,7 +1,6 @@
 "use client";
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { use } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { DelayedLoading } from '../common/DelayedLoading';
 import ErrorBoundary from '../common/ErrorBoundary';
@@ -15,61 +14,14 @@ import { useCurrentUser } from '../common/withUser';
 import { userCanDo } from '@/lib/vulcan-users/permissions';
 import dynamic from 'next/dynamic';
 import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
-import { breakpoints } from '@/lib/breakpoints';
 
 const SunshineSidebar = dynamic(() => import("../sunshineDashboard/SunshineSidebar"), { ssr: false });
-
-const styles = defineStyles("RouteRootClient", (theme: ThemeType) => ({
-  main: {
-    overflowX: 'clip',
-    maxWidth: "100%",
-  },
-  mainFullscreen: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    minHeight: 0,
-  },
-  centralColumn: {
-    paddingTop: theme.spacing.mainLayoutPaddingTop,
-    marginLeft: "auto",
-    marginRight: "auto",
-    // Make sure the background extends to the bottom of the page, I'm sure there is a better way to do this
-    // but almost all pages are bigger than this anyway so it's not that important
-    minHeight: `calc(100vh - var(--header-height))`,
-    gridArea: 'main',
-    [breakpoints.down('md')]: {
-      paddingTop: theme.spacing.mainLayoutPaddingTop,
-    },
-    [breakpoints.down('sm')]: {
-      paddingTop: 10,
-      paddingLeft: 8,
-      paddingRight: 8,
-    },
-  },
-  fullscreen: {
-    height: "100%",
-    padding: 0,
-  },
-  rightSidebar: {
-    gridArea: 'rightSidebar',
-    // Reserve the sidebar's column before its deferred content and queries load.
-    width: 210,
-    display: 'none',
-    [breakpoints.up('lg')]: {
-      display: 'block',
-    },
-  },
-}))
-
-export type RouteRootClientStyles = typeof styles;
 
 export const RouteRootClient = ({fullscreen, children}: {
   fullscreen: boolean
   children: React.ReactNode
 }) => {
   const { isLW } = useForumType();
-  const classes = useStyles(styles);
   const pathname = usePrerenderablePathname();
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
   const shouldUseGridLayout = standaloneNavigation;
@@ -82,7 +34,7 @@ export const RouteRootClient = ({fullscreen, children}: {
   const isFullscreen = isFullscreenRoute(pathname);
 
   return <PopperPortalProvider>
-    <div className={classNames(classes.main, {[classes.mainFullscreen]: isFullscreen})}>
+    <div className={classNames("max-w-full overflow-x-clip", isFullscreen && "flex min-h-0 flex-1 flex-col")}>
     <LeftAndRightSidebarsWrapper
       sidebarsEnabled={shouldUseGridLayout}
       fullscreen={isFullscreen}
@@ -99,7 +51,11 @@ export const RouteRootClient = ({fullscreen, children}: {
         </SuspenseWrapper>
       }
       rightSidebar={
-        renderSunshineSidebar && <div className={classes.rightSidebar}>
+        renderSunshineSidebar && <div className={classNames(
+          "hidden [grid-area:rightSidebar] lg:block",
+          // Reserve the sidebar's column before its deferred content and queries load.
+          "w-[210px]",
+        )}>
           <DeferRender ssr={false}>
             <SuspenseWrapper name="SunshineSidebar">
               <SunshineSidebar/>
@@ -108,9 +64,13 @@ export const RouteRootClient = ({fullscreen, children}: {
         </div>
       }
     >
-      <div className={classNames(classes.centralColumn, {
-        [classes.fullscreen]: fullscreen,
-      })}>
+      <div className={classNames(
+        "RouteRootClient-centralColumn mx-auto [grid-area:main]",
+        // Make sure the background extends to the bottom of the page, I'm sure there is a better way to do this
+        // but almost all pages are bigger than this anyway so it's not that important
+        "min-h-[calc(100vh_-_var(--header-height))]",
+        fullscreen ? "h-full p-0" : "pt-[50px] max-md:px-2 max-md:pt-2.5",
+      )}>
         <ErrorBoundary>
           <SuspenseWrapper name="Route" fallback={<DelayedLoading/>}>
             {children}
@@ -122,42 +82,6 @@ export const RouteRootClient = ({fullscreen, children}: {
   </PopperPortalProvider>
 }
 
-const sidebarsWrapperStyles = defineStyles("LeftAndRightSidebarsWrapper", theme => ({
-  spacedGridActivated: {
-    '@supports (grid-template-areas: "title")': {
-      display: 'grid',
-      gridTemplateAreas: `
-        "navSidebar ... main imageGap rightSidebar"
-      `,
-      gridTemplateColumns: `
-        minmax(0, min-content)
-        minmax(0, 1fr)
-        minmax(0, min-content)
-        minmax(0, 7fr)
-        minmax(0, min-content)
-      `,
-    },
-  },
-  gridBreakpointMd: {
-    [breakpoints.down('md')]: {
-      display: 'block'
-    }
-  },
-  gridBreakpointSm: {
-    [breakpoints.down('sm')]: {
-      display: 'block'
-    }
-  },
-  fullscreenBodyWrapper: {
-    flexBasis: 0,
-    flexGrow: 1,
-    overflow: "auto",
-    [breakpoints.down('xs')]: {
-      overflow: "visible",
-    },
-  },
-}));
-
 function LeftAndRightSidebarsWrapper({sidebarsEnabled, fullscreen, leftSidebar, rightSidebar, children}: {
   sidebarsEnabled: boolean
   fullscreen: boolean
@@ -166,16 +90,14 @@ function LeftAndRightSidebarsWrapper({sidebarsEnabled, fullscreen, leftSidebar, 
   children: React.ReactNode
 }) {
   const { isLW } = useForumType();
-  const classes = useStyles(sidebarsWrapperStyles);
   // ea-forum-look-here There used to be a column-sizing special case for the EA Forum front page here, which is no present.
   const navigationHasIconOnlyVersion = isLW;
 
-  return <div className={classNames({
-    [classes.spacedGridActivated]: sidebarsEnabled,
-    [classes.gridBreakpointMd]: !navigationHasIconOnlyVersion && sidebarsEnabled,
-    [classes.gridBreakpointSm]: navigationHasIconOnlyVersion && sidebarsEnabled,
-    [classes.fullscreenBodyWrapper]: fullscreen,
-  }
+  return <div className={classNames(
+    sidebarsEnabled && "supports-[grid-template-areas:'title']:grid supports-[grid-template-areas:'title']:grid-cols-[minmax(0,min-content)_minmax(0,1fr)_minmax(0,min-content)_minmax(0,7fr)_minmax(0,min-content)] supports-[grid-template-areas:'title']:[grid-template-areas:'navSidebar_..._main_imageGap_rightSidebar']",
+    !navigationHasIconOnlyVersion && sidebarsEnabled && "max-lg:block",
+    navigationHasIconOnlyVersion && sidebarsEnabled && "max-md:block",
+    fullscreen && "grow basis-0 overflow-auto max-sm:overflow-visible",
   )}>
     {leftSidebar}
     {children}

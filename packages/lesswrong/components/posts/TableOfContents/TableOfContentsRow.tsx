@@ -1,87 +1,9 @@
 import React, { memo } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import TableOfContentsDivider from "./TableOfContentsDivider";
 
-const styles = defineStyles("TableOfContentsRow", (theme: ThemeType) => ({
-  root: {
-    position: "relative",
-    display: 'flex',
-    flexDirection: 'column-reverse',
-  },
-
-  highlighted: {
-    '& $link, & $link:hover': {
-      color: theme.palette.grey[1000],
-    },
-    '& $highlightDot:after': {
-      marginLeft: 3,
-      position: 'relative',
-      top: 1
-    },
-  },
-  dense: {
-    paddingTop: "0 !important",
-    paddingBottom: "4px !important",
-    fontSize: 12,
-  },
-  link: {
-    display: "block",
-    paddingTop: 6,
-    paddingBottom: 6,
-    color: theme.palette.grey[600],
-    lineHeight: "1em",
-    '&:hover': {
-      color: theme.palette.text.normal,
-      opacity: 1,
-    },
-  },
-  highlightDot: {},
-  // Makes sure that the start of the ToC is in line with the start of the text
-  title: {
-    paddingTop: 3,
-    paddingBottom: 12,
-    borderBottom: theme.palette.border.faint,
-  },
-  level0: {
-    maxWidth: '100%',
-    marginBottom: 8,
-    marginRight: 8,
-    '& $link': {
-      whiteSpace: "normal",
-    },
-    // Don't show location dot for level0
-    '& $link:after': {
-      display: "none",
-    },
-  },
-  level1: {
-    paddingLeft: 0,
-  },
-  level2: {
-    fontSize:"1.1rem",
-    paddingLeft: 12,
-  },
-  level3: {
-    fontSize:"1.1rem",
-    color: theme.palette.grey[700],
-    paddingLeft: 24,
-  },
-  level4: {
-    fontSize:"1.1rem",
-    color: theme.palette.grey[700],
-    paddingLeft: 36,
-  },
-  titleContainer: {
-    height: '100%',
-    maxHeight: 200,
-    transition: 'opacity 0.4s ease-in-out, height 0.4s ease-in-out, max-height 0.4s ease-in-out, margin-top 0.4s ease-in-out',
-  }
-}));
-export type TableOfContentsRowStyles = typeof styles;
-
 const TableOfContentsRow = ({
-  indentLevel=0, highlighted=false, href, onClick, children, title, divider, answer, dense, scale, fullHeight, commentToC
+  indentLevel=0, highlighted=false, href, onClick, children, title, divider, dense, scale, fullHeight, commentToC
 }: {
   indentLevel?: number,
   highlighted?: boolean,
@@ -90,14 +12,12 @@ const TableOfContentsRow = ({
   children?: React.ReactNode,
   title?: boolean,
   divider?: boolean,
-  answer?: boolean,
   dense?: boolean,
   /** Used to dynamically set `flex` ratios for the full-height ToC */
   scale?: number,
   fullHeight?: boolean,
   commentToC?: boolean
 }) => {
-  const classes = useStyles(styles);
   const fullHeightTitle = !!(title && fullHeight);
 
   const scaleStyling = scale !== undefined ? { flex: scale } : undefined;
@@ -108,28 +28,30 @@ const TableOfContentsRow = ({
   
   const levelToClassName = (level: number) => {
     switch(level) {
-      case 0: return classes.level0;
-      case 1: return classes.level1;
-      case 2: return classes.level2;
-      case 3: return classes.level3;
-      default: return classes.level4;
+      case 0: return "mr-2 mb-2 max-w-full";
+      case 1: return "pl-0";
+      case 2: return "pl-3 text-[1.1rem]";
+      case 3: return "pl-6 text-[1.1rem] text-grey-700";
+      default: return "pl-9 text-[1.1rem] text-grey-700";
     }
   }
 
   return <div
     className={classNames(
-      "type-body2 type-content-numerals", classes.root,
+      "relative flex flex-col-reverse type-body2 type-content-numerals",
       levelToClassName(indentLevel),
-      { [classes.titleContainer]: fullHeightTitle },
-      { [classes.highlighted]: highlighted },
+      fullHeightTitle && "h-full max-h-[200px] transition-[opacity,height,max-height,margin-top] duration-400 ease-in-out",
     )}
     style={scaleStyling}
   >
-    <a href={href} onClick={onClick} className={classNames(classes.link, {
-      [classes.title]: title,
-      [classes.highlightDot]: !answer,
-      [classes.dense]: dense
-    })}>
+    <a href={href} onClick={onClick} className={classNames(
+      "block py-1.5 leading-[1em] hover:opacity-100",
+      highlighted ? "text-grey-1000" : "text-grey-600 hover:text-normal",
+      indentLevel === 0 && "whitespace-normal",
+      // Makes sure that the start of the ToC is in line with the start of the text
+      title && "TableOfContentsRow-title border-b border-grey-alpha/10 pt-[3px] pb-3",
+      dense && "pt-0! pb-1! text-[12px]",
+    )}>
       {children}
     </a>
   </div>

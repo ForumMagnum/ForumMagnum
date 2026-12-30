@@ -9,44 +9,6 @@ import UsersWhoReacted from "./UsersWhoReacted";
 import ReactOrAntireactVote from "./ReactOrAntireactVote";
 import ReactionDescription from "./ReactionDescription";
 import ReactionIcon from "../ReactionIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("ReactionHoverTopRow", (theme: ThemeType) => ({
-  hoverBallotEntry: {
-    cursor: "pointer",
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingLeft: 12,
-    paddingRight: 8,
-    "&:hover": {
-      background: theme.palette.panelBackground.darken04,
-    },
-    
-    display: "flex",
-    alignItems: "center",
-    borderRadius: 4,
-  },
-  hoverInfo: {
-    paddingLeft: 10,
-    maxWidth: 205,
-    flexGrow: 1,
-  },
-  hoverBallotLabel: {
-    verticalAlign: "middle",
-    display: "inline-block",
-    minWidth: 70,
-    marginRight: 10,
-    marginBottom: 4
-  },
-  hoverBallotReactDescription: {
-    fontSize: 11,
-    marginBottom: 8,
-    '& em': {
-      display: "none"
-    }
-  },
-}))
 
 const ReactionHoverTopRow = ({reactionName, userReactions, showNonInlineVoteButtons, voteProps}: {
   reactionName: EmojiReactName
@@ -54,21 +16,20 @@ const ReactionHoverTopRow = ({reactionName, userReactions, showNonInlineVoteButt
   showNonInlineVoteButtons: boolean,
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
   const nonInlineReactions = filter(userReactions, r => !(r.quotes?.length));
   const nonInlineNetReactionCount = sumBy(nonInlineReactions, r => r.reactType==="disagreed"?-1:1);
   const { getCurrentUserReactionVote, setCurrentUserReaction } = useNamesAttachedReactionsVoting(voteProps);
 
-  return <div className={classes.hoverBallotEntry}>
+  return <div className="flex cursor-pointer items-center rounded-[4px] py-2 pr-2 pl-3 hover:bg-panel-darken04">
     <ReactionIcon react={reactionName} size={30}/>
-    <div className={classes.hoverInfo}>
-      <span className={classes.hoverBallotLabel}>
+    <div className="max-w-[205px] grow pl-2.5">
+      <span className="mr-2.5 mb-1 inline-block min-w-[70px] align-middle">
         {getNamesAttachedReactionsByName(reactionName).label}
       </span>
       
       <ReactionDescription
         reaction={getNamesAttachedReactionsByName(reactionName)}
-        className={classes.hoverBallotReactDescription}
+        className="mb-2 text-[11px] [&_em]:hidden"
       />
       <UsersWhoReacted reactions={nonInlineReactions} wrap showTooltip={false}/>
     </div>

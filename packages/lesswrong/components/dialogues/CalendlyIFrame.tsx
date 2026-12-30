@@ -1,11 +1,4 @@
 import React from 'react'
-import { calendlyPreviewStyles } from '../../themes/stylePiping'
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('CalendlyIFrame', (theme: ThemeType) => ({
-  calendlyEmbed: calendlyPreviewStyles(theme)
-}))
 
 export const validatedCalendlyUrl = (url: string) => {
   if (url === "") return {valid: true, url: ""}
@@ -21,7 +14,6 @@ export const validatedCalendlyUrl = (url: string) => {
 }
 
 const CalendlyIFrame = ({url}: {url: string,}) => {
-  const classes = useStyles(styles);
   const valid = validatedCalendlyUrl(url)
   if (!valid.valid) return <div>Invalid Calendly URL</div>
   // The IFrame element is used in the modal, but is stripped out by CKEditor
@@ -30,7 +22,7 @@ const CalendlyIFrame = ({url}: {url: string,}) => {
   // Maybe one day they will change that and this will break.
   // See https://ckeditor.com/docs/ckeditor5/latest/features/media-embed.html#extending-media-providers
   return  <div data-oembed-url={valid.url}>
-    <div className={classes.calendlyEmbed}>
+    <div className="[&_iframe]:mx-[5px] [&_iframe]:h-[750px] [&_iframe]:w-[calc(100%_-_10px)] [&_iframe]:rounded-[10px] [&_iframe]:border-2 [&_iframe]:border-grey-200 [&_iframe]:p-0">
       <iframe
         sandbox="allow-scripts allow-same-origin allow-forms"
         src={valid.url}

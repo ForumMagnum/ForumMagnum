@@ -1,7 +1,5 @@
 "use client";
 import CloudinaryImage2 from '@/components/common/CloudinaryImage2';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import React, { useEffect, useState } from 'react';
 import { petrovDaySections } from './petrovDaySectionsFinal';
@@ -11,357 +9,10 @@ import { getOffsetChainTop } from '@/lib/utils/domUtil';
 import ForumIcon from '@/components/common/ForumIcon';
 import LWTooltip from '@/components/common/LWTooltip';
 import { PetrovStoryVariant } from './PetrovStoryComponents';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("PetrovDayStory", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    width: "100vw",
-    '& $image': {
-      opacity: 0.5,
-      transition: 'opacity 0.5s, filter 0.5s, -webkit-filter 0.5s',
-      // filter: 'contrast(1)',
-    },
-  },
-  rootSidebar: {
-    [breakpoints.up(1400)]: {
-      '&:hover $image': {
-        opacity: 1,
-        // filter: 'contrast(2)',
-      },
-    },
-    
-    [breakpoints.down(1400)]: {
-      display: 'none',
-    },
-    width: "calc(90vw - 950px)",
-    height: "100vh",
-    transition: 'opacity 0.5s, filter 0.5s, -webkit-filter 0.5s',
-    position: "relative",
-    overflowX: 'hidden',
-    overflowY: 'scroll',
-    // Prevent scroll chaining so the page doesn't continue scrolling into the rest of the site
-    overscrollBehavior: 'contain',
-    /* Hide scrollbars while retaining scroll functionality */
-    scrollbarWidth: 'none', // Firefox
-    '&::-webkit-scrollbar': {
-      display: 'none',
-    },
-  },
-  rootFullWidth: {
-    width: "100vw",
-  },
-  gradientOverlayLeft: {
-    // width: "50vw",
-    // [breakpoints.down(1700)]: {
-    //   width: "40vw",
-    // },
-    // [breakpoints.down(1500)]: {
-    //   width: "30vw",
-    // },
-    width: "calc(90vw - 950px)",
-    position: 'fixed',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 1,
-    height: "100vh",
-    background: `linear-gradient(to left, 
-                transparent 0%,
-                ${theme.palette.background.default} 100%)`,
-    pointerEvents: 'none',
-  },
-  blackBackground: {
-    transition: 'opacity 0.5s',
-    position: 'fixed',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    width: "100vw",
-    height: "100vh",
-    zIndex: 4,
-    background: "black",
-  },
-  gradientOverlayTop: {
-    position: 'fixed',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    width: "100vw",
-    height: "100vh",
-    zIndex: 1,
-    // background: `linear-gradient(to top, 
-    //             transparent 80%,
-    //             ${theme.palette.background.default} 100%)`,
-    pointerEvents: 'none',
-  },
-  imageColumn: {
-    position: 'fixed',
-    top: 0,
-    right: 0,
-    height: "100vh",
-    objectFit: 'cover',
-    objectPosition: 'right',
-    transition: 'opacity .5s, filter 0.5s',
-  },
-  imageColumnPage: {
-    width: "100vw",
-  },
-  image: {
-    width: '100%',
-    maxWidth: "calc(90vw - 950px)",
-    [breakpoints.down('sm')]: {
-      maxWidth: 'unset',
-    },
-    height: '100%',
-    objectFit: 'cover',
-    objectPosition: 'right',
-    position: 'relative',
-    zIndex: 0
-  },
-  imagePage: {
-    objectPosition: 'top right',
-  },
-  imageStoryPage: {
-    '&&': {
-      width: '100%',
-      maxWidth: 'unset',
-    },
-  },
-  storyContainer: {
-    width: "100%",
-    zIndex: 15,
-    marginLeft: 'auto',
-  },
-  // note: it's important for the height here to be set such
-  // that it reliably puts the opening paragraphs slightly-intersecting
-  // with the bottom of the page, so readers know to scroll down.
-  storyBuffer: {
-    height: "calc(100vh - 267px)",
-    [breakpoints.down(1800)]: {
-    },
-    [breakpoints.down('xs')]: {
-    },
-    width: "100vw",
-    zIndex: 1,
-    position: "relative", 
-  },
-  storyBufferPage: {
-    height: "calc(100vh - 443px)"
-  },
-  storySection: {
-    position: "relative",
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    paddingRight: 200,
-    [breakpoints.down(1900)]: {
-      paddingRight: 80,
-      paddingLeft: 80,
-    },
-    [breakpoints.down(1550)]: {
-      paddingRight: 50,
-      paddingLeft: 50
-    },
-    [breakpoints.down(1480)]: {
-      paddingRight: 24,
-      paddingLeft: 0
-    },
-    [breakpoints.down('xs')]: {
-      alignItems: 'center',
-      paddingRight: 16,
-    },
-  },
-  preludeSectionContent: {
-    "&&": {
-      width: 400,
-      [breakpoints.down(1900)]: {
-        width: 350,
-      },
-      [breakpoints.down(1550)]: {
-        width: 290,
-      },
-      marginRight: 0,
-    },
-  },
-  storySectionContent: {
-    width: 500,
-    marginRight: 100,
-    [breakpoints.down('md')]: {
-      width: 400,
-      marginRight: 20,
-    },
-    [breakpoints.down('xs')]: {
-      width: '100%',
-      paddingRight: 10,
-      paddingLeft: 10,
-      marginRight: 0,
-    },
-    transition: 'color 0.5s',
-    // ContentStyles gives headings an explicit dark grey, which is unreadable once the story turns black
-    '& h1, & h2, & h3': {
-      color: 'inherit',
-    },
-    '& h1': {
-      fontSize: 60,
-      textTransform: 'uppercase',
-      marginBottom: 12,
-      [breakpoints.down(1900)]: {
-        fontSize: 50,
-      },
-      [breakpoints.down(1600)]: {
-        fontSize: 40,
-      },
-    },
-    '& h2': {
-      fontSize: 22,
-    },
-    '& h3': {
-      fontSize: 16,
-      marginBottom: '42px !important',
-      marginTop: '42px !important',
-      opacity: 0.7,
-    },
-    '& blockquote': {
-      color: "#e0e0e0",
-    },
-    '& em': {
-      opacity: 0.75,
-    },
-  },
-  storySectionContentWhite: {
-    color: "#eeeeee",
-  },
-  storySectionDivider: {
-    marginTop: 200,
-    marginBottom: 200,
-    marginRight: 80,
-    [breakpoints.down('xs')]: {
-      marginTop: 100,
-      marginBottom: 100,
-      marginRight: 0,
-    },
-    color: "#eeeeee",
-    opacity: .5,
-    width: 200,
-    borderBottom: `1px solid #f5f5f5`,
-  },
-  storySectionDividerPage: {
-    marginRight: 260,
-    [breakpoints.down('md')]: {
-      marginRight: 130,
-    },
-    [breakpoints.down('xs')]: {
-      marginRight: 0,
-    },
-  },
-  candles: {
-    position: 'fixed',
-    transition: 'opacity 3s',
-    bottom: 0,
-    left: 120,
-    height: "auto",
-    maxHeight: 400,
-    width:  500,
-    [breakpoints.down('xs')]: {
-      width: '100%',
-    },
-    objectFit: 'cover',
-    objectPosition: 'bottom',
-    pointerEvents: 'none',
-    zIndex: 12,
-    [breakpoints.down('md')]: {
-      left: 0,
-      zIndex: 100,
-    },
-    mixBlendMode: 'screen',
-  },
-  storyScrollPosition: {
-    position: 'fixed',
-    top: 100,
-    left: 100,
-    zIndex: 10,
-    color: 'white',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  rosettaStone: {
-    position: 'fixed',
-    top: "7vh",
-    left: "10vw",
-    height: "80vh",
-    objectFit: 'cover',
-    objectPosition: 'right',
-    transition: 'opacity 0.5s',
-    zIndex: 10,
-    mixBlendMode: 'screen',
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  hominidSkulls: {
-    position: 'fixed',
-    top: "10vh",
-    left: "10vw",
-    height: "60vh",
-    zIndex: 10,
-    [breakpoints.down('lg')]: {
-      height: "50vh",
-    },
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  petrov: {
-    position: 'fixed',
-    top: "14vh",
-    left: "5vw",
-    height: "60vh",
-    zIndex: 10,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  arkhipov: {
-    position: 'fixed',
-    top: "14vh",
-    left: "12vw",
-    height: "60vh",
-    zIndex: 10,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  earth: {
-    position: 'fixed',
-    top: "0vh",
-    left: "0vw",
-    zIndex: 5,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  arrowUp: {
-    position: 'fixed',
-    fontSize: 100,
-    top: 135,
-    left: 35,
-    zIndex: 20,
-    color: theme.palette.grey[500],
-    transform: 'translateY(-50%)',
-    transition: 'opacity 2s',
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: `1 !important`,
-    },
-  },
-}), {
-  allowNonThemeColors: true
-});
+// allowNonThemeColors
+
+const CANDLES_CLASSES = "pointer-events-none fixed bottom-0 left-[120px] z-12 h-auto max-h-[400px] w-[500px] object-cover object-bottom mix-blend-screen transition-opacity duration-3000 max-lg:left-0 max-lg:z-100 max-sm:w-full";
 
 const ScrollVisibility = ({anchor, start, stop, scroll, children}: {
   anchor: string,
@@ -436,8 +87,6 @@ export const PetrovDayPage = () => {
 export default function PetrovDayStory({variant}: {
   variant: "sidebar"|"page"
 }) {
-  const classes = useStyles(styles);
-
   // Track whether the overall page has been scrolled, and whether the story container itself has been scrolled
   const [pageScrolled, setPageScrolled] = React.useState(false);
   const [storyScrolled, setStoryScrolled] = React.useState(false);
@@ -499,10 +148,13 @@ export default function PetrovDayStory({variant}: {
   return (
     <AnalyticsContext pageSectionContext="petrovDayStory">
       <div
-        className={classNames(classes.root, {
-          [classes.rootSidebar]: variant==="sidebar",
-          [classes.rootFullWidth]: storyScrolled
-        })}
+        className={classNames(
+          "flex flex-col items-center justify-start",
+          variant==="sidebar" && "group/root-sidebar relative h-screen scrollbar-none overflow-x-hidden overflow-y-scroll transition-[opacity,filter,-webkit-filter] duration-500 max-[1400px]:hidden [&::-webkit-scrollbar]:hidden",
+          // Prevent scroll chaining so the page doesn't continue scrolling into the rest of the site
+          variant==="sidebar" && "overscroll-contain",
+          (variant==="sidebar" && !storyScrolled) ? "w-[calc(90vw_-_950px)]" : "w-screen",
+        )}
         ref={storyContainerRef}
         {...(variant==="sidebar" && {
           style: {
@@ -513,21 +165,22 @@ export default function PetrovDayStory({variant}: {
         })}
       >
         <LWTooltip title="Back to top">
-          <ForumIcon icon="Close" className={classes.arrowUp} onClick={handleScrollToTop}style={{
+          <ForumIcon icon="Close" className="fixed top-[135px] left-[35px] z-20 -translate-y-1/2 cursor-pointer text-grey-500 transition-opacity duration-2000 [--icon-size:100px] hover:opacity-100!" onClick={handleScrollToTop}style={{
               opacity: showArrowUp ? .5 : 0,
               pointerEvents: (storyScrolled) ? 'auto' : 'none'
             }}
           />
         </LWTooltip>
-        <div className={classNames(classes.gradientOverlayLeft, {
-          [classes.imageStoryPage]: variant==="page"
-        })} />
-        <div className={classes.blackBackground} style={{
+        <div className={classNames(
+          "pointer-events-none fixed inset-y-0 right-0 z-1 h-screen bg-[linear-gradient(to_left,transparent_0%,var(--lw-background-color-default)_100%)]",
+          variant==="page" ? "w-full max-w-none" : "w-[calc(90vw_-_950px)]",
+        )} />
+        <div className="fixed inset-y-0 right-0 z-4 h-screen w-screen bg-always-black transition-opacity duration-500" style={{
           opacity: (storyScrolled) ? 1 : 0,
           pointerEvents: (storyScrolled || variant==="page") ? 'auto' : 'none'
         }}/>
         
-        <div className={classes.gradientOverlayTop} />
+        <div className="pointer-events-none fixed inset-y-0 right-0 z-1 h-screen w-screen" />
 
         {loadImages && <>
         <ScrollVisibility
@@ -537,7 +190,7 @@ export default function PetrovDayStory({variant}: {
         >
           {visible => <BackgroundImage
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/one-unlit-candle.jpg"
             maxOpacity={1} inDuration={6} outDuration={6}
           />}
@@ -555,7 +208,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/1-candle.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -568,7 +221,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/2-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -581,7 +234,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/3-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -594,7 +247,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/3b-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -607,7 +260,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/3-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -619,7 +272,7 @@ export default function PetrovDayStory({variant}: {
         >
           {visible => <BackgroundVideo
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             autoPlay={storyScrolled}
             src="/petrov/4-candles.mp4" inDuration={4} outDuration={4}
           />}
@@ -633,7 +286,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/4b-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -646,7 +299,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/4-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -659,7 +312,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/5-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -672,7 +325,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/5+bad.candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -685,7 +338,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/7-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -698,7 +351,7 @@ export default function PetrovDayStory({variant}: {
           {visible => <BackgroundVideo
             autoPlay={storyScrolled}
             isVisible={visible}
-            className={classes.candles}
+            className={CANDLES_CLASSES}
             src="/petrov/8-candles.mp4" inDuration={4} outDuration={4}
           />}
         </ScrollVisibility>
@@ -711,7 +364,7 @@ export default function PetrovDayStory({variant}: {
         >
           {visible => <BackgroundImage
             isVisible={visible}
-            className={classes.hominidSkulls}
+            className="fixed top-[10vh] left-[10vw] z-10 h-[60vh] max-xl:h-[50vh] max-md:hidden"
             src="/petrov/hominid-skulls.jpg"
             maxOpacity={0.8}
              inDuration={6} outDuration={2}
@@ -725,7 +378,7 @@ export default function PetrovDayStory({variant}: {
         >
           {visible => <BackgroundImage
             isVisible={visible}
-            className={classes.rosettaStone}
+            className="fixed top-[7vh] left-[10vw] z-10 h-[80vh] object-cover object-right mix-blend-screen transition-opacity duration-500 max-md:hidden"
             src="/petrov/rosetta-stone.jpg"
             maxOpacity={0.5} inDuration={6} outDuration={6}
           />}
@@ -738,7 +391,7 @@ export default function PetrovDayStory({variant}: {
         >
           {visible => <BackgroundImage
             isVisible={visible}
-            className={classes.arkhipov}
+            className="fixed top-[14vh] left-[12vw] z-10 h-[60vh] max-md:hidden"
             src="/petrov/arkhipov.jpg"
             maxOpacity={0.75} inDuration={6} outDuration={3}
           />}
@@ -751,7 +404,7 @@ export default function PetrovDayStory({variant}: {
         >
           {visible => <BackgroundImage
             isVisible={visible}
-            className={classes.petrov}
+            className="fixed top-[14vh] left-[5vw] z-10 h-[60vh] max-md:hidden"
             src="/petrov/petrov.jpg"
             maxOpacity={0.75} inDuration={6} outDuration={6}
           />}
@@ -764,25 +417,26 @@ export default function PetrovDayStory({variant}: {
         >
           {visible => <BackgroundImage
             isVisible={visible}
-            className={classes.earth}
+            className="fixed top-[0vh] left-[0vw] z-5 max-md:hidden"
             src="/petrov/earth.jpg"
             maxOpacity={0.75} inDuration={6} outDuration={6}
           />}
         </ScrollVisibility>
         </>}
 
-        <div className={classNames(classes.imageColumn, {
-          [classes.imageColumnPage]: variant==="page"
-        })} style={{ 
+        <div className={classNames(
+          "fixed top-0 right-0 h-screen object-cover object-right transition-[opacity,filter] duration-500",
+          variant==="page" && "w-screen",
+        )} style={{
           opacity: (storyScrolled) ? 0 : 1,
 
          }}>
           <CloudinaryImage2 
             loading="lazy"
-            className={classNames(classes.image, {
-              [classes.imageStoryPage]: variant==="page",
-              [classes.imagePage]: variant==="page"
-            })}
+            className={classNames(
+              "relative z-0 h-full w-full object-cover opacity-50 transition-[opacity,filter,-webkit-filter] duration-500 max-md:max-w-none min-[1400px]:group-hover/root-sidebar:opacity-100",
+              variant==="page" ? "max-w-none object-top-right" : "max-w-[calc(90vw_-_950px)] object-right",
+            )}
             publicId="petrovBig_cblm82"
             darkPublicId={"petrovBig_cblm82"}
           />
@@ -798,27 +452,33 @@ const PetrovDayContents = React.memo(({variant, storyScrolled}: {
   variant: "sidebar"|"page",
   storyScrolled: boolean,
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classes.storyContainer}>
+  return <div className="z-15 ml-auto w-full">
     <PetrovStoryVariant.Provider value={variant}>
-    <div className={classNames(classes.storyBuffer, {
-      [classes.storyBufferPage]: variant==="page"
-    })}/>
+    <div className={classNames(
+      // note: it's important for the height here to be set such
+      // that it reliably puts the opening paragraphs slightly-intersecting
+      // with the bottom of the page, so readers know to scroll down.
+      "relative z-1 w-screen",
+      variant==="page" ? "h-[calc(100vh_-_443px)]" : "h-[calc(100vh_-_267px)]",
+    )}/>
     {petrovDaySections.map((item, index: number) => (
-      <div key={index} className={classes.storySection} id={index.toString()}>
+      <div key={index} className="relative flex flex-col items-end justify-end pr-[200px] max-[1900px]:px-20 max-[1550px]:px-[50px] max-[1480px]:pr-6 max-[1480px]:pl-0 max-sm:items-center max-sm:pr-4" id={index.toString()}>
         <ContentStyles
           contentType="postHighlight"
-          className={classNames(classes.storySectionContent, {
-            [classes.preludeSectionContent]: item.isPrelude && variant==="sidebar",
-            [classes.storySectionContentWhite]: storyScrolled
-          })}
+          className={classNames(
+            "transition-[color] duration-500 max-sm:mr-0 max-sm:px-2.5 [&_blockquote]:text-[#e0e0e0] [&_em]:opacity-75",
+            // ContentStyles gives headings an explicit dark grey, which is unreadable once the story turns black
+            "[&_h1]:mb-3 [&_h1]:text-[60px] [&_h1]:text-inherit [&_h1]:uppercase max-[1900px]:[&_h1]:text-[50px] max-[1600px]:[&_h1]:text-[40px] [&_h2]:text-[22px] [&_h2]:text-inherit [&_h3]:my-[42px]! [&_h3]:text-[16px] [&_h3]:text-inherit [&_h3]:opacity-70",
+            item.isPrelude && variant==="sidebar" ? "mr-0 w-[400px] max-[1900px]:w-[350px] max-[1550px]:w-[290px]" : "mr-[100px] w-[500px] max-lg:mr-5 max-lg:w-[400px] max-sm:w-full",
+            storyScrolled && "text-[#eee]",
+          )}
         >
           {item.getContents()}
         </ContentStyles>
-        {index !== petrovDaySections.length - 1 && <div className={classNames(classes.storySectionDivider, {
-          [classes.storySectionDividerPage]: variant==="page" || !item.isPrelude
-        })}/>}
+        {index !== petrovDaySections.length - 1 && <div className={classNames(
+          "my-[200px] w-[200px] border-b border-[#f5f5f5] text-[#eee] opacity-50 max-sm:my-[100px] max-sm:mr-0",
+          (variant==="page" || !item.isPrelude) ? "mr-[260px] max-lg:mr-[130px]" : "mr-20",
+        )}/>}
       </div>
     ))}
     </PetrovStoryVariant.Provider>

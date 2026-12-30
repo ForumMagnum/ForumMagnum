@@ -35,7 +35,6 @@ import {Dispatch, useCallback, useEffect, useLayoutEffect, useRef, useState} fro
 
 import {createPortal} from 'react-dom';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import {getSelectedNode} from '../../utils/getSelectedNode';
 import {setFloatingElemPositionForLinkEditor} from '../../utils/setFloatingElemPositionForLinkEditor';
 import {normalizeUrl, sanitizeUrl} from '../../utils/url';
@@ -46,128 +45,15 @@ import { SuccessAltIcon } from '../../icons/SuccessAltIcon';
 import ForumIcon from '@/components/common/ForumIcon';
 import classNames from 'classnames';
 
-const styles = defineStyles('LexicalFloatingLinkEditorPlugin', (theme: ThemeType) => ({
-  linkEditor: {
-    display: 'flex',
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    zIndex: 10,
-    maxWidth: 400,
-    width: '100%',
-    opacity: 0,
-    backgroundColor: theme.palette.grey[0],
-    boxShadow: `0 5px 10px ${theme.palette.greyAlpha(0.3)}`,
-    borderRadius: '0 0 8px 8px',
-    transition: 'opacity 0.5s',
-    willChange: 'transform',
-  },
-  button: {
-    width: 20,
-    height: 20,
-    display: 'inline-block',
-    padding: 6,
-    borderRadius: 8,
-    cursor: 'pointer',
-    margin: '0 2px',
-    '&.hovered': {
-      backgroundColor: theme.palette.grey[200],
-    },
-    '& i': {
-      backgroundSize: 'contain',
-      display: 'inline-block',
-      height: 20,
-      width: 20,
-      verticalAlign: '-0.25em',
-    },
-  },
-  // A labelled input row: the pill that used to be the <input> itself is now a
-  // <label> wrapping a persistent field name and a borderless input, so the
-  // name stays visible once the field has content. Clicking anywhere in the
-  // pill focuses the input.
-  fieldRow: {
-    display: 'flex',
-    alignItems: 'center',
-    boxSizing: 'border-box',
-    margin: '8px 12px',
-    padding: '8px 12px',
-    borderRadius: 15,
-    backgroundColor: theme.palette.grey[200],
-    cursor: 'text',
-  },
-  urlFieldRow: {
-    flex: 1,
-    minWidth: 0,
-  },
-  fieldLabel: {
-    flexShrink: 0,
-    minWidth: 34,
-    marginRight: 8,
-    paddingRight: 8,
-    borderRight: `1px solid ${theme.palette.greyAlpha(0.15)}`,
-    fontSize: 13,
-    fontWeight: 500,
-    color: theme.palette.grey[600],
-    userSelect: 'none',
-  },
-  linkInput: {
-    flex: 1,
-    minWidth: 0,
-    margin: 0,
-    padding: 0,
-    border: 0,
-    outline: 0,
-    backgroundColor: 'transparent',
-    fontSize: 15,
-    color: theme.palette.grey[700],
-    fontFamily: 'inherit',
-  },
-  linkView: {
-    display: 'flex',
-    alignItems: 'center',
-    width: '100%',
-    padding: '8px 12px',
-    '& a': {
-      flex: 1,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      color: theme.palette.primary.main,
-      textDecoration: 'none',
-      '&:hover': {
-        textDecoration: 'underline',
-      },
-    },
-  },
-  linkAction: {
-    width: 28,
-    height: 28,
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 4,
-    borderRadius: 4,
-    cursor: 'pointer',
-    marginLeft: 4,
-    border: 'none',
-    background: 'transparent',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-  linkIcon: {
-    width: 16,
-    height: 16,
-    display: 'block',
-  },
-  editContainer: {
-    width: '100%',
-  },
-  editUrlRow: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-}));
+// A labelled input row: the pill that used to be the <input> itself is now a
+// <label> wrapping a persistent field name and a borderless input, so the
+// name stays visible once the field has content. Clicking anywhere in the
+// pill focuses the input.
+const FIELD_ROW_CLASSES = "mx-3 my-2 box-border flex cursor-text items-center rounded-[15px] bg-grey-200 px-3 py-2";
+
+const FIELD_LABEL_CLASSES = "mr-2 min-w-[34px] shrink-0 border-r border-grey-alpha/15 pr-2 text-[13px] font-medium text-grey-600 select-none";
+const LINK_INPUT_CLASSES = "m-0 min-w-0 flex-1 border-none bg-transparent p-0 [font-family:inherit] text-[15px] text-grey-700 outline-none";
+const LINK_ACTION_CLASSES = "ml-1 inline-flex size-7 cursor-pointer items-center justify-center rounded-[4px] border-none bg-transparent p-1 hover:bg-grey-200";
 
 function preventDefault(
   event: React.KeyboardEvent<HTMLInputElement> | React.MouseEvent<HTMLElement>,
@@ -192,7 +78,6 @@ function FloatingLinkEditor({
   setIsLinkEditMode: Dispatch<boolean>;
   isSuggestionMode: boolean;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const editorRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   // Last DOMRect used to position the floating editor. Stored in a ref so we
@@ -504,13 +389,13 @@ function FloatingLinkEditor({
   };
 
   return (
-    <div ref={editorRef} className={classes.linkEditor}>
+    <div ref={editorRef} className="absolute top-0 left-0 z-10 flex w-full max-w-[400px] rounded-t-none rounded-b-[8px] bg-grey-0 opacity-0 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] transition-opacity duration-500 will-change-transform">
       {!isLink && !isLinkEditMode ? null : isLinkEditMode ? (
-        <div className={classes.editContainer}>
-          <label className={classes.fieldRow}>
-            <span className={classes.fieldLabel}>Text</span>
+        <div className="w-full">
+          <label className={FIELD_ROW_CLASSES}>
+            <span className={FIELD_LABEL_CLASSES}>Text</span>
             <input
-              className={classes.linkInput}
+              className={LINK_INPUT_CLASSES}
               aria-label="Link text"
               value={editedLinkText}
               onChange={(event) => {
@@ -519,12 +404,12 @@ function FloatingLinkEditor({
               onKeyDown={handleTextInputKeyDown}
             />
           </label>
-          <div className={classes.editUrlRow}>
-            <label className={classNames(classes.fieldRow, classes.urlFieldRow)}>
-              <span className={classes.fieldLabel}>URL</span>
+          <div className="flex items-center">
+            <label className={classNames(FIELD_ROW_CLASSES, "min-w-0 flex-1")}>
+              <span className={FIELD_LABEL_CLASSES}>URL</span>
               <input
                 ref={inputRef}
-                className={classes.linkInput}
+                className={LINK_INPUT_CLASSES}
                 aria-label="Link URL"
                 placeholder="https://example.com"
                 value={editedLinkUrl}
@@ -537,7 +422,7 @@ function FloatingLinkEditor({
               />
             </label>
             <button
-              className={classes.linkAction}
+              className={LINK_ACTION_CLASSES}
               type="button"
               tabIndex={0}
               onMouseDown={preventDefault}
@@ -545,22 +430,22 @@ function FloatingLinkEditor({
                 setIsLinkEditMode(false);
               }}
               aria-label="Cancel">
-              <ForumIcon icon="Close" className={classes.linkIcon} />
+              <ForumIcon icon="Close" className="block [--icon-size:16px]" />
             </button>
 
             <button
-              className={classes.linkAction}
+              className={LINK_ACTION_CLASSES}
               type="button"
               tabIndex={0}
               onMouseDown={preventDefault}
               onClick={handleLinkSubmission}
               aria-label="Confirm">
-              <SuccessAltIcon className={classes.linkIcon} />
+              <SuccessAltIcon className="block size-4" />
             </button>
           </div>
         </div>
       ) : (
-        <div className={classes.linkView}>
+        <div className="flex w-full items-center px-3 py-2 [&_a]:flex-1 [&_a]:truncate [&_a]:text-primary-main [&_a]:no-underline [&_a]:hover:underline">
           <a
             href={sanitizeUrl(normalizeUrl(linkUrl))}
             target="_blank"
@@ -568,7 +453,7 @@ function FloatingLinkEditor({
             {linkUrl}
           </a>
           <button
-            className={classes.linkAction}
+            className={LINK_ACTION_CLASSES}
             type="button"
             tabIndex={0}
             onMouseDown={preventDefault}
@@ -579,10 +464,10 @@ function FloatingLinkEditor({
               setIsLinkEditMode(true);
             }}
             aria-label="Edit link">
-            <PencilFillIcon className={classes.linkIcon} />
+            <PencilFillIcon className="block size-4" />
           </button>
           <button
-            className={classes.linkAction}
+            className={LINK_ACTION_CLASSES}
             type="button"
             tabIndex={0}
             onMouseDown={preventDefault}
@@ -600,7 +485,7 @@ function FloatingLinkEditor({
               }
             }}
             aria-label="Remove link">
-            <Trash3Icon className={classes.linkIcon} />
+            <Trash3Icon className="block size-4" />
           </button>
         </div>
       )}

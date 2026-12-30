@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationPermissionButtons from './ModerationPermissionButtons';
 import ModerationActionButtons from './ModerationActionButtons';
 import CollapsibleSectionHeader from './CollapsibleSectionHeader';
@@ -15,36 +14,6 @@ import classNames from 'classnames';
 import ModerationSidebarSection from './ModerationSidebarSection';
 import { useModeratedUserContents } from '@/components/hooks/useModeratedUserContents';
 
-const styles = defineStyles('SupermodModeratorActions', (theme: ThemeType) => ({
-  modActionsColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-    marginTop: 16,
-    '&:empty': {
-      display: 'none',
-    },
-  },
-  modActionItem: {},
-  rateLimitSection: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 10,
-    alignItems: 'flex-start',
-  },
-  rateLimitButton: {
-    border: theme.palette.border.slightlyFaint,
-    borderRadius: 3,
-    padding: '4px 8px',
-    minHeight: 'unset',
-    lineHeight: 'inherit',
-    cursor: 'pointer',
-  },
-  rateLimitForm: {
-    padding: 10
-  }
-}));
-
 const NO_HIGHLIGHTED_ACTIONS: HighlightedModeratorActions = new Map();
 
 const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedActions, inboxThread, onToggle, addToUndoQueue, dispatch}: {
@@ -57,7 +26,6 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
   addToUndoQueue: (actionLabel: string, executeAction: () => Promise<void>) => void,
   dispatch: React.ActionDispatch<[action: InboxAction]>,
 }) => {
-  const classes = useStyles(styles);
   const activeModeratorActions = user.moderatorActions?.filter(action => action.active && persistentDisplayedModeratorActions.has(action.type)) ?? [];
   const [showRateLimitForm, setShowRateLimitForm] = useState(false);
   const { posts, comments, loading: contentsLoading } = useModeratedUserContents(user._id);
@@ -84,18 +52,18 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
       )}
       {expanded && <>
         <ModerationActionButtons user={user} currentUser={currentUser} addToUndoQueue={addToUndoQueue} dispatch={dispatch} highlightedActions={highlightedActions} />
-        <div className={classes.rateLimitSection}>
+        <div className="flex flex-col items-start gap-2.5">
           <ModerationPermissionButtons user={user} dispatch={dispatch} highlightedActions={highlightedActions} />
           <div
-            className={classes.rateLimitButton}
+            className="min-h-auto cursor-pointer rounded-sm border border-grey-alpha/15 px-2 py-1 [line-height:inherit]"
             onClick={() => setShowRateLimitForm(!showRateLimitForm)}
           >
             Limits
           </div>
         </div>
-        <div className={classes.modActionsColumn}>
+        <div className="mt-4 flex flex-col gap-2 empty:hidden">
           {activeModeratorActions.map(action => (
-            <div key={action._id} className={classes.modActionItem}>
+            <div key={action._id}>
               <ModeratorActionItem user={user} moderatorAction={action} comments={[]} posts={[]} />
             </div>
           ))}
@@ -107,7 +75,7 @@ const SupermodModeratorActions = ({user, currentUser, expanded, showCollapsedAct
           For now, we're only showing the options for it when we've toggled the button here.
           (but, still rendering the list of existing rate limits whether you've expanded it or not)
         */}
-        <div className={classNames({ [classes.rateLimitForm]: showRateLimitForm })}>
+        <div className={classNames(showRateLimitForm && "p-2.5")}>
           <UserRateLimitItem
             userId={user._id}
             showForm={showRateLimitForm}

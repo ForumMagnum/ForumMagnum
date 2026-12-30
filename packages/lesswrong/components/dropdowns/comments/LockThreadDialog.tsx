@@ -8,19 +8,11 @@ import { gql } from "@/lib/generated/gql-codegen";
 import moment from 'moment';
 import LWDialog from "../../common/LWDialog";
 import { DatePicker } from "../../form-components/FormComponentDateTime";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LockThreadDialog', (theme: ThemeType) => ({
-  message: {
-  },
-}));
 
 const LockThreadDialog = ({commentId, onClose}: {
   commentId: string,
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
   const farFuture: Date = moment().add(1000,'years').toDate();
   const [until,setUntil] = useState<Date>(farFuture);
 
@@ -46,7 +38,7 @@ const LockThreadDialog = ({commentId, onClose}: {
     <LWDialog open={true} onClose={onClose}>
       <DialogTitle>Lock Comment Thread</DialogTitle>
       <DialogContent>
-        <p className={classes.message}>
+        <p>
           Prevent replies to this comment and all comments descended from it
         </p>
 

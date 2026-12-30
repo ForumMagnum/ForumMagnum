@@ -5,99 +5,12 @@ import { SUGGESTION_SUMMARY_KIND } from '@/components/editor/lexicalPlugins/sugg
 import { formatSuggestionSummary } from '@/components/editor/lexicalPlugins/suggestedEdits/suggestionSummaryUtils';
 import { CommentsComposer, SuggestionStatusOrActions, acceptSuggestionThread, rejectSuggestionThread } from '@/components/lexical/plugins/CommentPlugin/CommentPluginComponents';
 import ForumIcon from '@/components/common/ForumIcon';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import moment from 'moment';
 
-const styles = defineStyles('CommentThreadCard', (theme: ThemeType) => ({
-  root: {
-    '&:hover $resolveButton, &:hover $threadActions': {
-      opacity: 1,
-    },
-  },
-  alwaysShowActions: {
-    '& $resolveButton, & $threadActions': {
-      opacity: 1,
-    },
-  },
-  suggestionContent: {
-    margin: 0,
-    fontSize: 13,
-    lineHeight: 1.5,
-    color: theme.palette.grey[800],
-    whiteSpace: 'pre-wrap',
-    fontStyle: 'italic',
-  },
-  commentsList: {
-    listStyleType: 'none',
-    padding: 0,
-    margin: 0,
-  },
-  comment: {
-    padding: '8px 12px',
-  },
-  commentHeader: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 6,
-    marginBottom: 2,
-  },
-  commentAuthor: {
-    fontWeight: 600,
-    fontSize: 12,
-    color: theme.palette.grey[900],
-  },
-  commentTime: {
-    fontSize: 11,
-    color: theme.palette.grey[500],
-  },
-  commentContent: {
-    margin: 0,
-    fontSize: 13,
-    lineHeight: 1.5,
-    color: theme.palette.grey[800],
-    whiteSpace: 'pre-wrap',
-  },
-  commentHeaderWithActions: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 6,
-  },
-  commentHeaderLeft: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 6,
-    minWidth: 0,
-  },
-  threadActions: {
-    opacity: 0,
-    transition: 'opacity 0.15s ease-in-out',
-    flexShrink: 0,
-  },
-  resolveButton: {
-    padding: 0,
-    height: 16,
-    width: 16,
-    cursor: 'pointer',
-    background: 'unset',
-    opacity: 0,
-    transition: 'opacity 0.15s ease-in-out',
-    color: theme.palette.grey[500],
-    flexShrink: 0,
-    '&:hover': {
-      color: theme.palette.grey[800],
-    },
-  },
-  resolveIcon: {
-    height: 16,
-    width: 16,
-  },
-  replyComposer: {
-    position: 'relative',
-    borderTop: theme.palette.greyBorder('1px', 0.08),
-  },
-}));
+const COMMENT_AUTHOR_CLASSES = "text-[12px] font-semibold text-grey-900";
+const COMMENT_HEADER_WITH_ACTIONS_CLASSES = "flex items-center justify-between gap-1.5";
+const COMMENT_HEADER_LEFT_CLASSES = "flex min-w-0 items-baseline gap-1.5";
 
 /**
  * The contents of a single comment or suggestion thread: the suggestion
@@ -121,7 +34,6 @@ export const CommentThreadCard = ({
   onResolve: () => void;
   commentsListClassName?: string;
 }) => {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const isSuggestion = thread.threadType === 'suggestion';
 
@@ -140,18 +52,21 @@ export const CommentThreadCard = ({
   const suggestionStatus = thread.status ?? 'open';
 
   return (
-    <div className={classNames("type-comment", classes.root, alwaysShowActions && classes.alwaysShowActions)}>
+    <div className="group/comment-thread-card type-comment">
       <div className={commentsListClassName}>
         {isSuggestion && summaryComment && (
-          <div className={classes.comment}>
-            <div className={classes.commentHeaderWithActions}>
-              <div className={classes.commentHeaderLeft}>
-                <span className={classes.commentAuthor}>{summaryComment.author}</span>
-                <span className={classes.commentTime}>
+          <div className="px-3 py-2">
+            <div className={COMMENT_HEADER_WITH_ACTIONS_CLASSES}>
+              <div className={COMMENT_HEADER_LEFT_CLASSES}>
+                <span className={COMMENT_AUTHOR_CLASSES}>{summaryComment.author}</span>
+                <span className="text-[11px] text-grey-500">
                   {moment(summaryComment.timeStamp).fromNow()}
                 </span>
               </div>
-              <div className={classes.threadActions} onClick={(e) => e.stopPropagation()}>
+              <div className={classNames(
+                "shrink-0 transition-opacity duration-150 ease-in-out group-hover/comment-thread-card:opacity-100",
+                alwaysShowActions ? "opacity-100" : "opacity-0",
+              )} onClick={(e) => e.stopPropagation()}>
                 <SuggestionStatusOrActions
                   status={suggestionStatus}
                   suggestionAuthorId={summaryComment.authorId}
@@ -161,42 +76,45 @@ export const CommentThreadCard = ({
               </div>
             </div>
             {summaryText && (
-              <p className={classes.suggestionContent}>{summaryText}</p>
+              <p className="m-0 text-[13px] leading-[1.5] whitespace-pre-wrap text-grey-800 italic">{summaryText}</p>
             )}
           </div>
         )}
-        <ul className={classes.commentsList}>
+        <ul className="m-0 list-none p-0">
           {visibleComments.map((comment, index) => (
-            <li key={comment.id} className={classes.comment}>
+            <li key={comment.id} className="px-3 py-2">
               {index === 0 && !isSuggestion ? (
-                <div className={classes.commentHeaderWithActions}>
-                  <div className={classes.commentHeaderLeft}>
-                    <span className={classes.commentAuthor}>{comment.author}</span>
-                    <span className={classes.commentTime}>
+                <div className={COMMENT_HEADER_WITH_ACTIONS_CLASSES}>
+                  <div className={COMMENT_HEADER_LEFT_CLASSES}>
+                    <span className={COMMENT_AUTHOR_CLASSES}>{comment.author}</span>
+                    <span className="text-[11px] text-grey-500">
                       {moment(comment.timeStamp).fromNow()}
                     </span>
                   </div>
                   <button
                     type="button"
-                    className={classes.resolveButton}
+                    className={classNames(
+                      "size-4 shrink-0 cursor-pointer bg-transparent p-0 text-grey-500 transition-opacity duration-150 ease-in-out group-hover/comment-thread-card:opacity-100 hover:text-grey-800",
+                      alwaysShowActions ? "opacity-100" : "opacity-0",
+                    )}
                     onClick={(e) => {
                       e.stopPropagation();
                       onResolve();
                     }}
                     title="Resolve thread"
                   >
-                    <ForumIcon icon="Check" className={classes.resolveIcon} />
+                    <ForumIcon icon="Check" className="[--icon-size:16px]" />
                   </button>
                 </div>
               ) : (
-                <div className={classes.commentHeader}>
-                  <span className={classes.commentAuthor}>{comment.author}</span>
-                  <span className={classes.commentTime}>
+                <div className="mb-0.5 flex items-baseline gap-1.5">
+                  <span className={COMMENT_AUTHOR_CLASSES}>{comment.author}</span>
+                  <span className="text-[11px] text-grey-500">
                     {moment(comment.timeStamp).fromNow()}
                   </span>
                 </div>
               )}
-              <p className={classes.commentContent}>
+              <p className="m-0 text-[13px] leading-[1.5] whitespace-pre-wrap text-grey-800">
                 {comment.content}
               </p>
             </li>
@@ -204,7 +122,7 @@ export const CommentThreadCard = ({
         </ul>
       </div>
       {showReplyComposer && (
-        <div className={classes.replyComposer} onClick={(e) => e.stopPropagation()}>
+        <div className="relative border-t border-grey-alpha/8" onClick={(e) => e.stopPropagation()}>
           <CommentsComposer
             submitAddComment={submitAddComment}
             thread={thread}

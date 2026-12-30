@@ -9,35 +9,10 @@ import SectionFooter from "../common/SectionFooter";
 import RecommendationsList from "../recommendations/RecommendationsList";
 import HoverPreviewLink from "../linkPreview/HoverPreviewLink";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('FrontpageVotingPhase', (theme: ThemeType) => ({
-  timeRemaining: {
-    marginTop: 6,
-    marginBottom: 4
-  },
-  learnMore: {
-    color: theme.palette.primary.main
-  },
-  cta: {
-    background: theme.palette.primary.main,
-    opacity: .7,
-    color: theme.palette.text.invertedBackgroundText,
-    paddingTop: 6,
-    paddingBottom: 6,
-    paddingLeft: 12,
-    paddingRight: 12,
-    borderRadius: 3,
-    textTransform: "uppercase",
-    fontSize: "1rem"
-  }
-}))
 
 const FrontpageVotingPhase = ({settings}: {
   settings: DefaultRecommendationsAlgorithm,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const reviewTooltip = <div>
     <div>The LessWrong community is reflecting on the best posts from 2018, in three phases</div>
@@ -60,8 +35,8 @@ const FrontpageVotingPhase = ({settings}: {
             <Link to={"/reviews"}>
               2018 Review Voting Phase
             </Link>
-            {(currentUser && currentUser.karma >= 1000) && <div className={classes.timeRemaining}>
-              <em>Deadline for voting, reviewing and editing posts is Jan 19th (<span className={classes.learnMore}>
+            {(currentUser && currentUser.karma >= 1000) && <div className="mt-1.5 mb-1">
+              <em>Deadline for voting, reviewing and editing posts is Jan 19th (<span className="text-primary-main">
                 <HoverPreviewLink href="/posts/qXwmMkEBLL59NkvYR/the-lesswrong-2018-review">
                   {"learn more"}
                 </HoverPreviewLink>
@@ -80,7 +55,7 @@ const FrontpageVotingPhase = ({settings}: {
         {currentUser && <Link to={`/users/${currentUser.slug}/reviews`}>
           My Reviews
         </Link>}
-        {(currentUser && currentUser.karma >= 1000) && <Link to={`/reviewVoting`} className={classes.cta}>
+        {(currentUser && currentUser.karma >= 1000) && <Link to={`/reviewVoting`} className="rounded-sm bg-primary-main px-3 py-1.5 text-[1rem] text-inverted-background-text uppercase opacity-70">
           Vote Ends Sunday
         </Link>}
       </SectionFooter>

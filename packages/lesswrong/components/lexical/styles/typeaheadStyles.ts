@@ -1,85 +1,20 @@
-import { defineStyles } from '@/components/hooks/defineStyles';
+import classNames from 'classnames';
 
 // Shared by the menus that pop up while typing in Lexical editors
-export const typeaheadStyles = defineStyles("LexicalTypeahead", (theme: ThemeType) => ({
-  popover: {
-    // Popovers are portaled outside the page's styled content, so they don't
-    // inherit the site font
-    fontFamily: "var(--lw-font-sans)",
-    background: theme.palette.grey[0],
-    boxShadow: `0px 5px 10px ${theme.palette.greyAlpha(0.3)}`,
-    borderRadius: 8,
-    position: 'relative',
-    zIndex: theme.zIndexes.commandPalette,
-  },
-  list: {
-    padding: 0,
-    listStyle: 'none',
-    margin: 0,
-    borderRadius: 8,
-    // Items are 36px tall (8px padding top and bottom, 20px line height).
-    // The scrollbar is hidden, so cut the last visible item in half to make
-    // it visibly scrollable.
-    maxHeight: 36 * 5.5,
-    overflowY: 'scroll',
-    // Hide scrollbar
-    '&::-webkit-scrollbar': {
-      display: 'none',
-    },
-    msOverflowStyle: 'none',
-    scrollbarWidth: 'none',
-  },
-  listItem: {
-    margin: 0,
-    minWidth: 180,
-    fontSize: 14,
-    outline: 'none',
-    cursor: 'pointer',
-    borderRadius: 8,
-    '&.selected': {
-      background: theme.palette.grey[200],
-    },
-  },
-  item: {
-    margin: 0,
-    padding: 8,
-    color: theme.palette.grey[1000],
-    cursor: 'pointer',
-    lineHeight: '16px',
-    fontSize: 15,
-    display: 'flex',
-    alignContent: 'center',
-    flexDirection: 'row',
-    flexShrink: 0,
-    backgroundColor: theme.palette.grey[0],
-    borderRadius: 8,
-    border: 0,
-    '&:first-child': {
-      borderRadius: '8px 8px 0 0',
-    },
-    '&:last-child': {
-      borderRadius: '0 0 8px 8px',
-    },
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-  itemText: {
-    display: 'flex',
-    lineHeight: '20px',
-    flexGrow: 1,
-    minWidth: 150,
-  },
-  itemIcon: {
-    display: 'flex',
-    width: 18,
-    height: 18,
-    userSelect: 'none',
-    marginRight: 8,
-    marginTop: 2,
-    lineHeight: '16px',
-    backgroundSize: 'contain',
-    backgroundRepeat: 'no-repeat',
-    backgroundPosition: 'center',
-  },
-}), { stylePriority: -1 });
+export const LEXICAL_TYPEAHEAD_POPOVER_CLASSES = classNames(
+  "relative z-command-palette rounded-[8px] bg-grey-0 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)]",
+  // Popovers are portaled outside the page's styled content, so they don't
+  // inherit the site font
+  "font-sans",
+);
+
+export const LEXICAL_TYPEAHEAD_LIST_CLASSES = classNames(
+  "m-0 scrollbar-none list-none overflow-y-scroll rounded-[8px] p-0 [&::-webkit-scrollbar]:hidden",
+  // Items are 36px tall (8px padding top and bottom, 20px line height).
+  // The scrollbar is hidden, so cut the last visible item in half to make
+  // it visibly scrollable.
+  "max-h-[198px]",
+);
+
+export const LEXICAL_TYPEAHEAD_LIST_ITEM_CLASSES = "m-0 min-w-[180px] cursor-pointer rounded-[8px] outline-none [&.selected]:bg-grey-200";
+export const LEXICAL_TYPEAHEAD_ITEM_CLASSES = "m-0 flex shrink-0 cursor-pointer flex-row content-center rounded-[8px] border-none bg-grey-0 p-2 text-[15px] leading-4 text-grey-1000 first:rounded-t-[8px] first:rounded-b-none last:rounded-t-none last:rounded-b-[8px] hover:bg-grey-200";

@@ -12,9 +12,6 @@ import Loading from "../vulcan-core/Loading";
 import TagFlagItem from "./TagFlagItem";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const TagRelFragmentMultiQuery = gql(`
   query multiTagRelTagsDetailsItemQuery($selector: TagRelSelector, $limit: Int, $enableTotal: Boolean) {
@@ -37,79 +34,12 @@ const TagEditFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles("TagsDetailsItem", (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.default,
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    borderBottom: theme.palette.border.faint,
-  },
-  description: {
-    maxWidth: 580,
-    paddingRight: 20,
-    paddingTop: 12,
-    paddingBottom: 10,
-    paddingLeft: 20,
-    verticalAlign: "top",
-    [breakpoints.down('xs')]: {
-      width: "100%",
-      maxWidth: "unset"
-    },
-  },
-  collapsedDescription: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    padding: 12,
-  },
-  edit: {
-    fontSize: "1rem",
-    color: theme.palette.grey[500],
-    marginTop: 10,
-  },
-  postCount: {
-    fontSize: "1rem",
-    color: theme.palette.grey[500],
-    marginBottom: 10,
-    display: "block"
-  },
-  posts: {
-    width: 410,
-    padding: 20,
-    paddingBottom: 10,
-    [breakpoints.down('sm')]: {
-      width: "100%",
-      paddingTop: 0
-    }
-  },
-  flags: {
-    width: 380
-  },
-  collapsedPosts: {
-    width: 630,
-    padding: 8
-  },
-  collapsedFlags: {
-    width: 630,
-    padding: 8
-  },
-  tagName: {
-    maxWidth: 270,
-    textOverflow: "ellipsis",
-    overflow: "hidden",
-    fontSize: "1.2rem",
-    whiteSpace: "nowrap"
-  }
-}));
-
 const TagsDetailsItem = ({tag, showFlags = false, flagId, collapse = false}: {
   tag: TagFragment | TagWithFlagsFragment,
   showFlags?: boolean,
   flagId?: string,
   collapse?: boolean
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [editing, setEditing] = useState(false)
   const { query } = useLocation();
@@ -146,7 +76,7 @@ const TagsDetailsItem = ({tag, showFlags = false, flagId, collapse = false}: {
     <LinkCard to={tagGetUrl(tag, currentUser ? { flagId, edit: true } : undefined)}>
       {collapse
         ? (
-        <div className={classes.tagName}>
+        <div className="max-w-[270px] truncate text-[1.2rem]">
           <strong>{tag.name}</strong>
         </div>
       )
@@ -154,20 +84,23 @@ const TagsDetailsItem = ({tag, showFlags = false, flagId, collapse = false}: {
     </LinkCard>
   );
 
-  return <div className={classNames("type-content-numerals", classes.root)}>
-    <div className={classNames(classes.description, { [classes.collapsedDescription]: collapse })}>
+  return <div className="flex flex-wrap justify-between border-b border-grey-alpha/10 bg-panel-default type-content-numerals">
+    <div className={classNames(
+      "max-w-[580px] pt-3 align-top max-sm:w-full max-sm:max-w-none",
+      collapse ? "flex items-center gap-2 p-3" : "px-5 pb-2.5",
+    )}>
       {editing ? editTagForm : linkCard}
       {currentUser && !collapse &&
         <div>
-          <a onClick={() => setEditing(true)} className={classes.edit}>
+          <a onClick={() => setEditing(true)} className="mt-2.5 text-[1rem] text-grey-500">
             Edit
           </a>
         </div>
       }
     </div>
-    {!showFlags && <div className={classNames(classes.posts, { [classes.collapsedPosts]: collapse })}>
+    {!showFlags && <div className={collapse ? "w-[630px] p-2" : "w-[410px] px-5 pt-5 pb-2.5 max-md:w-full max-md:pt-0"}>
       <div>
-        <Link to={tagGetUrl(tag)} className={classes.postCount}>
+        <Link to={tagGetUrl(tag)} className="mb-2.5 block text-[1rem] text-grey-500">
           {tag.postCount} posts tagged <em>{tag.name}</em>
         </Link>
         {!tagRels && loading && <Loading />}
@@ -176,7 +109,7 @@ const TagsDetailsItem = ({tag, showFlags = false, flagId, collapse = false}: {
         )}
       </div>
     </div>}
-    {showFlags && <div className={classNames(classes.posts, classes.flags, { [classes.collapsedFlags]: collapse })}>
+    {showFlags && <div className={collapse ? "w-[630px] p-2" : "w-[380px] px-5 pt-5 pb-2.5 max-md:pt-0"}>
       {(tag as TagWithFlagsFragment)?.tagFlags?.filter(tagFlag => !tagFlag.deleted).map(tagFlag => <span key={tagFlag._id}>
         <QueryLink query={query.focus === tagFlag?._id ? {} : { focus: tagFlag?._id }}>
           <TagFlagItem

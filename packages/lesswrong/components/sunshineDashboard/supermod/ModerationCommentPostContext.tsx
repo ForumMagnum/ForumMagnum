@@ -1,6 +1,4 @@
 import React from 'react';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { usePostForTooltip } from '@/components/hooks/usePostForTooltip';
 import { useForumType } from '@/components/hooks/useForumType';
 import { postGetKarma, postGetPageUrl } from '@/lib/collections/posts/helpers';
@@ -11,69 +9,18 @@ import PostsUserAndCoauthors from '@/components/posts/PostsUserAndCoauthors';
 import FormatDate from '@/components/common/FormatDate';
 import Loading from '@/components/vulcan-core/Loading';
 
-const styles = defineStyles('ModerationCommentPostContext', (theme: ThemeType) => ({
-  root: {
-    padding: '12px 16px',
-    borderBottom: theme.palette.border.normal,
-    background: theme.palette.panelBackground.darken02,
-  },
-  title: {
-    display: 'block',
-    color: theme.palette.grey[600],
-  },
-  metadata: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 4,
-    fontSize: 13,
-    color: theme.palette.grey[600],
-  },
-  highlight: {
-    marginTop: 10,
-    maxHeight: 240,
-    overflowY: 'auto',
-    paddingRight: 8,
-    wordBreak: 'break-word',
-    // Doubled `&` to beat the postHighlight ContentStyles sizes
-    '&&': {
-      fontSize: 14,
-      lineHeight: '20px',
-    },
-    '&&, && p, && li, && blockquote, && h1, && h2, && h3, && h4': {
-      fontFamily: "var(--lw-font-sans)",
-    },
-    '&& li': {
-      fontSize: 14,
-      lineHeight: '20px',
-    },
-    '&& h1, && h2, && h3': {
-      fontSize: 15,
-    },
-    '& img, & hr': {
-      display: 'none',
-    },
-  },
-  continueReading: {
-    display: 'block',
-    marginTop: 8,
-    fontSize: 13,
-    color: theme.palette.grey[600],
-  },
-}));
+const ROOT_CLASSES = "border-b border-grey-alpha/20 bg-panel-darken02 px-4 py-3";
 
 const ModerationCommentPostContext = ({ postId, showOpeningText }: {
   postId: string;
   showOpeningText: boolean;
 }) => {
-  const classes = useStyles(styles);
   const { forumType } = useForumType();
   const { loading, data } = usePostForTooltip(postId);
   const post = data?.post?.result;
 
   if (loading) {
-    return <div className={classes.root}><Loading /></div>;
+    return <div className={ROOT_CLASSES}><Loading /></div>;
   }
   if (!post) {
     return null;
@@ -82,22 +29,22 @@ const ModerationCommentPostContext = ({ postId, showOpeningText }: {
   const highlight = post.contentsExcerpt?.htmlHighlight;
 
   return (
-    <div className={classes.root}>
-      <Link to={postGetPageUrl(post)} className={classes.title}>
+    <div className={ROOT_CLASSES}>
+      <Link to={postGetPageUrl(post)} className="block text-grey-600">
         {post.title}
       </Link>
-      <div className={classes.metadata}>
+      <div className="mt-1 flex flex-wrap items-center gap-2.5 text-[13px] text-grey-600">
         <span>{postGetKarma(post, forumType)} karma</span>
         {post.user && <PostsUserAndCoauthors post={post} />}
         <FormatDate date={post.postedAt} />
       </div>
       {showOpeningText && highlight && (
-        <ContentStyles contentType="postHighlight" className={classes.highlight}>
+        <ContentStyles contentType="postHighlight" className="mt-2.5 max-h-60 overflow-y-auto pr-2 font-sans text-[14px] leading-5 wrap-anywhere [&_blockquote]:font-sans! [&_h1]:font-sans! [&_h1]:text-[15px] [&_h2]:font-sans! [&_h2]:text-[15px] [&_h3]:font-sans! [&_h3]:text-[15px] [&_h4]:font-sans! [&_hr]:hidden [&_img]:hidden [&_li]:font-sans! [&_li]:text-[14px]! [&_li]:leading-5! [&_p]:font-sans">
           <ContentItemBody
             dangerouslySetInnerHTML={{ __html: highlight }}
             description={`post ${post._id}`}
           />
-          <Link to={postGetPageUrl(post)} className={classNames("type-comment", classes.continueReading)}>
+          <Link to={postGetPageUrl(post)} className="mt-2 block type-comment text-[13px] text-grey-600">
             Continue reading
           </Link>
         </ContentStyles>

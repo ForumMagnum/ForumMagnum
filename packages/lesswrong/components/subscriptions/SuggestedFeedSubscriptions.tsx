@@ -1,6 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useEffect, useRef, useState } from 'react';
-import classNames from 'classnames';
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
 import { UserDisplayNameInfo } from '../../lib/collections/users/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -17,13 +16,11 @@ import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
 import UltraFeedSuggestedUserCard from "../ultraFeed/UltraFeedSuggestedUserCard";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_SUBSCRIBED_FEED_SUGGESTED_USERS } from '@/lib/cookies/cookies';
 import moment from 'moment';
 import LWTooltip from '../common/LWTooltip';
-import { breakpoints } from '@/lib/breakpoints';
 
 const INITIAL_USERS_TO_SHOW_DESKTOP = 4;
 const INITIAL_USERS_TO_SHOW_MOBILE = 2;
@@ -36,90 +33,7 @@ const UserFollowingCountQuery = gql(`
   }
 `);
 
-
-const styles = defineStyles("SuggestedFeedSubscriptions", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    width: "100%",
-    paddingTop: 16,
-    paddingBottom: 16,
-    marginBottom: 6,
-  },
-  titleRow: {
-    display: "flex",
-    flexDirection: "row-reverse",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 5,
-  },
-  titleAndManageLink: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexGrow: 1
-  },
-  sectionTitle: {
-    display: "block",
-    fontSize: "1.8rem",
-    flexGrow: 1,
-  },
-  userSubscribeCards: {
-    display: "grid",
-    gridTemplateColumns: "repeat(2, 1fr)",
-    gap: 4,
-    [breakpoints.down('xs')]: {
-      gridTemplateColumns: "1fr",
-      gap: 8,
-      justifyItems: "center",
-    },
-  },
-  icon: {
-    width: 20,
-    color: theme.palette.grey[600],
-    marginBottom: -3,
-    cursor: "pointer",
-    '&:hover': {
-      color: theme.palette.grey[500],
-    }
-  },
-  followUserSearchButton: {
-    color: theme.palette.grey[600],
-    display: "inline-block",
-    textAlign: "center",
-    "@media print": { display: "none" },
-  },
-  followUserSearchIcon: {
-    width: 18,
-    marginBottom: -4,
-    marginRight: 4,
-  },
-  hideOnSmallScreens: {
-    ['@media(max-width: 500px)']: {
-      display: "none",
-    }
-  },
-  bottomButtonsContainer: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 6,
-  },
-  manageButton: {
-    color: theme.palette.lwTertiary.main,
-    display: "inline-block",
-    minHeight: 20,
-  },
-  followingCount: {
-    fontWeight: 600,
-  },
-  refreshButton: {
-    color: theme.palette.lwTertiary.main,
-    display: "inline-block",
-    minHeight: 20,
-  }
-}));
+const FOLLOW_USER_SEARCH_BUTTON_CLASSES = "inline-block text-center text-grey-600 print:hidden";
 
 function useSuggestedUsers(skipFetch = false) {
   const { forumType } = useForumType();
@@ -158,13 +72,10 @@ function useSuggestedUsers(skipFetch = false) {
 }
 
 
-
-
 const FollowUserSearchButton = ({onUserSelected, tooltipPlacement = "bottom-end"}: {
   onUserSelected: (user: UsersMinimumInfo ) => void,
   tooltipPlacement?: PopperPlacementType,
 }) => {
-  const classes = useStyles(styles);
   const [isOpen, setIsOpen] = useState(false);
   const anchorEl = useRef<HTMLAnchorElement|null>(null);
   const currentUser = useCurrentUser();
@@ -178,11 +89,11 @@ const FollowUserSearchButton = ({onUserSelected, tooltipPlacement = "bottom-end"
       setIsOpen(true);
       captureEvent("followUserSearchClicked")
     }}
-    className={classes.followUserSearchButton}
+    className={FOLLOW_USER_SEARCH_BUTTON_CLASSES}
     ref={anchorEl}
   >
-      <span className={classes.followUserSearchButton}>
-        <ForumIcon icon="Search" className={classes.followUserSearchIcon}/>
+      <span className={FOLLOW_USER_SEARCH_BUTTON_CLASSES}>
+        <ForumIcon icon="Search" className="mr-1 -mb-1 w-[18px]"/>
       </span>
     <LWPopper
       open={isOpen}
@@ -213,7 +124,6 @@ export const SuggestedFeedSubscriptions = ({ suggestedUsers, settingsButton, ena
   settingsButton?: React.ReactNode,
   enableDismissButton?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const isMobile = !useIsAboveBreakpoint("sm");
   const currentUser = useCurrentUser();
   const [cookies, setCookie] = useCookiesWithConsent([HIDE_SUBSCRIBED_FEED_SUGGESTED_USERS]);
@@ -308,16 +218,16 @@ export const SuggestedFeedSubscriptions = ({ suggestedUsers, settingsButton, ena
   
   return (
     <AnalyticsContext pageFeedElementContext="suggestedFeedSubscriptions">
-      <div className={classes.root}>
-        <div className={classes.titleRow}>
-          <div className={classes.titleAndManageLink}>
-            <div className={classNames("type-post", classes.sectionTitle)}>
+      <div className="mb-1.5 flex w-full flex-col py-4">
+        <div className="mb-[5px] flex flex-row-reverse items-start justify-between">
+          <div className="flex grow flex-row items-center justify-between">
+            <div className="block grow type-post text-[1.8rem]">
               {currentUser ? "Suggested Users for You" : "Suggested Users"}
             </div>
             <FollowUserSearchButton onUserSelected={subscribeToUser} />
             {enableDismissButton && <LWTooltip title="Hide suggested users for 60 days">
               <div onClick={hideSuggestions}>
-                <ForumIcon icon="Close" className={classes.icon}/>
+                <ForumIcon icon="Close" className="-mb-[3px] w-5 cursor-pointer text-grey-600 hover:text-grey-500"/>
               </div>
             </LWTooltip>}
             {settingsButton}
@@ -325,7 +235,7 @@ export const SuggestedFeedSubscriptions = ({ suggestedUsers, settingsButton, ena
         </div>
         {showLoadingState && <Loading />}
         {!showLoadingState && (<>
-          <div className={classes.userSubscribeCards}>
+          <div className="grid grid-cols-[repeat(2,1fr)] gap-1 max-sm:grid-cols-[1fr] max-sm:justify-items-center max-sm:gap-2">
             {currentBatch.map((user) => (
               <UltraFeedSuggestedUserCard
                 key={user._id}
@@ -334,12 +244,12 @@ export const SuggestedFeedSubscriptions = ({ suggestedUsers, settingsButton, ena
               />
             ))}
           </div>
-          <div className={classes.bottomButtonsContainer}>
-            <Link to="/account?tab=subscriptions" className={classNames("type-body2", classes.manageButton)}>
-              <span className={classes.followingCount}>{followingCount}</span> following
+          <div className="mt-1.5 flex items-center justify-between">
+            <Link to="/account?tab=subscriptions" className="inline-block min-h-5 type-body2 text-lw-tertiary-main">
+              <span className="font-semibold">{followingCount}</span> following
             </Link>
             {availableUsers.length > usersToShow && (
-              <a className={classNames("type-body2", classes.refreshButton)} onClick={refreshSuggestions}>
+              <a className="inline-block min-h-5 type-body2 text-lw-tertiary-main" onClick={refreshSuggestions}>
                 Refresh
               </a>
             )}

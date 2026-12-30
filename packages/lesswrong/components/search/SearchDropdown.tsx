@@ -2,96 +2,8 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import classNames from 'classnames';
 import ChevronDownIcon from '@heroicons/react/20/solid/ChevronDownIcon';
 import CheckIcon from '@heroicons/react/20/solid/CheckIcon';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 type IconComponent = React.ComponentType<{className?: string}>;
-
-const styles = defineStyles("SearchDropdown", (theme: ThemeType) => ({
-  root: {
-    position: "relative",
-    display: "inline-flex",
-    minWidth: 0,
-  },
-  button: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 6,
-    minWidth: 0,
-    minHeight: 26,
-    padding: "3px 8px",
-    boxSizing: "border-box",
-    fontSize: 13,
-    fontWeight: 500,
-    lineHeight: "20px",
-    whiteSpace: "nowrap",
-    color: theme.palette.tab.inactive.text,
-    backgroundColor: theme.palette.greyAlpha(0.05),
-    border: "none",
-    borderRadius: 3,
-    cursor: "pointer",
-    "@media (pointer: coarse)": {minHeight: 40},
-    '&:hover, &[aria-expanded="true"]': {color: theme.palette.tab.inactive.hover.text},
-    "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`, outlineOffset: -1},
-  },
-  label: {overflow: "hidden", textOverflow: "ellipsis"},
-  icon: {width: 16, height: 16, flexShrink: 0},
-  chevron: {
-    width: 16, height: 16, flexShrink: 0, color: theme.palette.text.dim,
-    transition: "transform 150ms ease-out",
-    "@media (prefers-reduced-motion: reduce)": {transition: "none"},
-  },
-  chevronOpen: {transform: "rotate(180deg)"},
-  menu: {
-    position: "absolute",
-    top: "calc(100% + 4px)",
-    left: 0,
-    zIndex: theme.zIndexes.lwPopper,
-    minWidth: 180,
-    padding: "4px 0",
-    backgroundColor: theme.palette.background.paper,
-    border: `1px solid ${theme.palette.greyAlpha(0.15)}`,
-    borderRadius: 3,
-    boxShadow: `0 4px 16px ${theme.palette.boxShadowColor(0.2)}`,
-  },
-  item: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    width: "100%",
-    minHeight: 36,
-    padding: "4px 12px",
-    boxSizing: "border-box",
-    fontSize: 14,
-    fontWeight: 500,
-    textAlign: "left",
-    color: theme.palette.text.normal,
-    background: "transparent",
-    border: "none",
-    cursor: "pointer",
-    "@media (pointer: coarse)": {minHeight: 44},
-    "&:focus-visible": {backgroundColor: theme.palette.greyAlpha(0.05), outline: "none"},
-    "@media (hover: hover)": {"&:hover": {backgroundColor: theme.palette.greyAlpha(0.05)}},
-  },
-  itemIcon: {width: 16, height: 16, flexShrink: 0, color: theme.palette.text.dim},
-  itemLabel: {flex: 1},
-  checkbox: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: 14,
-    height: 14,
-    flexShrink: 0,
-    boxSizing: "border-box",
-    border: `1.5px solid ${theme.palette.greyAlpha(0.45)}`,
-    borderRadius: 2,
-  },
-  checkboxChecked: {
-    borderColor: theme.palette.primary.main,
-    backgroundColor: theme.palette.primary.main,
-  },
-  check: {width: 12, height: 12, color: theme.palette.text.alwaysWhite},
-}));
 
 export interface SearchDropdownOption {
   key: string,
@@ -113,7 +25,6 @@ const SearchDropdown = ({label, buttonLabel, ButtonIcon, options, multiple, clas
   multiple?: boolean,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -139,27 +50,33 @@ const SearchDropdown = ({label, buttonLabel, ButtonIcon, options, multiple, clas
     close();
   };
 
-  return <div ref={rootRef} className={classNames(classes.root, className)} onKeyDown={onKeyDown}>
-    <button ref={buttonRef} type="button" className={classNames("type-body2", classes.button)}
+  return <div ref={rootRef} className={classNames("relative inline-flex min-w-0", className)} onKeyDown={onKeyDown}>
+    <button ref={buttonRef} type="button" className="box-border inline-flex min-h-[26px] min-w-0 cursor-pointer items-center gap-1.5 rounded-sm border-none bg-grey-alpha/5 px-2 py-[3px] type-body2 text-[13px] leading-5 font-medium whitespace-nowrap text-tab-inactive hover:text-tab-inactive-hover focus-visible:outline focus-visible:-outline-offset-1 focus-visible:outline-grey-500 aria-expanded:text-tab-inactive-hover pointer-coarse:min-h-10"
       aria-expanded={open} aria-controls={menuId}
       aria-label={`${label}: ${buttonLabel}`}
       onClick={() => setOpen(!open)}>
-      <ButtonIcon aria-hidden="true" className={classes.icon} />
-      <span className={classes.label}>{buttonLabel}</span>
-      <ChevronDownIcon aria-hidden="true" className={classNames(classes.chevron, {[classes.chevronOpen]: open})} />
+      <ButtonIcon aria-hidden="true" className="size-4 shrink-0" />
+      <span className="overflow-hidden text-ellipsis">{buttonLabel}</span>
+      <ChevronDownIcon aria-hidden="true" className={classNames(
+        "size-4 shrink-0 text-dim transition-transform duration-150 ease-out motion-reduce:transition-none",
+        open && "rotate-180",
+      )} />
     </button>
-    {open && <div id={menuId} className={classes.menu} role={multiple ? "group" : "radiogroup"} aria-label={label}>
+    {open && <div id={menuId} className="absolute top-[calc(100%_+_4px)] left-0 z-lw-popper min-w-[180px] rounded-sm border border-grey-alpha/15 bg-paper px-0 py-1 shadow-[0_4px_16px_--alpha(var(--lw-color-grey-alpha)/20%)]" role={multiple ? "group" : "radiogroup"} aria-label={label}>
       {options.map(({key, label, Icon, checked, onSelect}) => <button key={key} type="button"
-        role={multiple ? "checkbox" : "radio"} aria-checked={checked} className={classNames("type-body2", classes.item)}
+        role={multiple ? "checkbox" : "radio"} aria-checked={checked} className="box-border flex min-h-9 w-full cursor-pointer items-center gap-2 border-none bg-transparent px-3 py-1 text-left type-body2 text-[14px] font-medium text-normal focus-visible:bg-grey-alpha/5 focus-visible:outline-none pointer-coarse:min-h-11 [@media_(hover:hover)]:hover:bg-grey-alpha/5"
         onClick={() => {
           onSelect();
           if (!multiple) close();
         }}>
-        <span aria-hidden="true" className={classNames(classes.checkbox, {[classes.checkboxChecked]: checked})}>
-          {checked && <CheckIcon className={classes.check} />}
+        <span aria-hidden="true" className={classNames(
+          "box-border inline-flex size-3.5 shrink-0 items-center justify-center rounded-[2px] border-[1.5px]",
+          checked ? "border-primary-main bg-primary-main" : "border-grey-alpha/45",
+        )}>
+          {checked && <CheckIcon className="size-3 text-always-white" />}
         </span>
-        {Icon && <Icon aria-hidden="true" className={classes.itemIcon} />}
-        <span className={classes.itemLabel}>{label}</span>
+        {Icon && <Icon aria-hidden="true" className="size-4 shrink-0 text-dim" />}
+        <span className="flex-1">{label}</span>
       </button>)}
     </div>}
   </div>;

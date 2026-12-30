@@ -27,19 +27,7 @@ const suggestionToGoogleMapsLocation = (suggestion: Suggest) => {
   return suggestion ? suggestion.gmaps : null
 }
 
-export const locationDialogStyles = defineStyles("LocationDialog", (theme: ThemeType) => ({
-  removeButton: {
-    color: theme.palette.error.main,
-    marginRight: 'auto',
-    marginLeft: -4
-  },
-  submitButton: {
-    color: theme.palette.secondary.main,
-    textTransform: 'uppercase'
-  },
-  actions: {
-    marginTop: 24
-  },
+export const locationDialogStyles = defineStyles("LocationDialog", () => ({
   geoSuggest: {
     marginTop: 16, 
     marginBottom: 16,
@@ -52,48 +40,10 @@ export const locationDialogStyles = defineStyles("LocationDialog", (theme: Theme
   },
 }));
 
-const styles = defineStyles("EventNotificationsDialog", (theme: ThemeType) => ({
-  distanceSection: {
-    marginTop: 30,
-    display: 'flex'
-  },
-  input: {
-    marginLeft: '5%',
-    position: 'relative',
-    top: -12
-  },
-  slider: {
-    width: '80%',
-  },
-  inputAdornment: {
-    marginLeft: 0,
-  },
-  distanceHeader: {
-    marginTop: 20
-  },
-  peopleThreshold: {
-    display: 'flex'
-  },
-  peopleThresholdText: {
-    alignSelf: 'center',
-    position: 'relative',
-    top: 2,
-    color: theme.palette.text.normal,
-    cursor: 'pointer',
-  },
-  peopleInput: {
-    width: 20
-  },
-  peopleThresholdCheckbox: {
-    marginLeft: -12
-  }
-}))
-
 const MAX_NOTIFICATION_RADIUS_STEPSIZE = 5
 const EventNotificationsDialog = ({ onClose }: {
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
   const geoSuggestClasses = useStyles(geoSuggestStyles);
   const locationDialogClasses = useStyles(locationDialogStyles);
   const currentUser = useCurrentUser();
@@ -109,7 +59,7 @@ const EventNotificationsDialog = ({ onClose }: {
   const updateCurrentUser = useUpdateCurrentUser()
 
   const peopleThresholdInput = <Input
-    className={classes.peopleInput}
+    className="w-5"
     value={notifyPeopleThreshold}
     margin="dense"
     onChange={(e) => setNotifyPeopleThreshold(parseFloat(e.target.value))}
@@ -140,10 +90,10 @@ const EventNotificationsDialog = ({ onClose }: {
           /> : <Loading/>}
           
         </div>
-        <FormLabel className={classes.distanceHeader} component={"legend" as any}>Notification Radius</FormLabel>
-        <div className={classes.distanceSection}>
+        <FormLabel className="mt-5" component={"legend" as any}>Notification Radius</FormLabel>
+        <div className="mt-[30px] flex">
           <Slider
-            className={classes.slider}
+            className="w-[80%]"
             value={distance}
             step={MAX_NOTIFICATION_RADIUS_STEPSIZE}
             min={0}
@@ -152,11 +102,11 @@ const EventNotificationsDialog = ({ onClose }: {
             aria-labelledby="input-slider"
           />
           <Input
-            className={classes.input}
+            className="relative -top-3 ml-[5%]"
             value={distance}
             margin="dense"
             onChange={(e) => setDistance(parseFloat(e.target.value))}
-            endAdornment={<InputAdornment disableTypography className={classes.inputAdornment} position="end">km</InputAdornment>}
+            endAdornment={<InputAdornment disableTypography className="ml-0" position="end">km</InputAdornment>}
             onBlur={() => setDistance(distance > MAX_NOTIFICATION_RADIUS ? MAX_NOTIFICATION_RADIUS : (distance < 0 ? 0 : distance))}
             inputProps={{
               step: MAX_NOTIFICATION_RADIUS_STEPSIZE,
@@ -167,18 +117,18 @@ const EventNotificationsDialog = ({ onClose }: {
             }}
           />
         </div>
-        <div className={classes.peopleThreshold}>
-          <InputLabel className={classes.peopleThresholdText}>
+        <div className="flex">
+          <InputLabel className="relative top-0.5 cursor-pointer self-center text-normal">
             <Checkbox
-              className={classes.peopleThresholdCheckbox}
+              className="-ml-3"
               checked={notifyPeopleCheckboxState}
               onChange={(e) => setNotifyPeopleCheckboxState(!!e.target.checked)}
             />
             Notify me when there are {peopleThresholdInput} or more people in my area
           </InputLabel>
         </div>
-        <DialogActions className={locationDialogClasses.actions}>
-          {currentUser?.nearbyEventsNotifications && <a className={locationDialogClasses.removeButton} onClick={()=>{
+        <DialogActions className="mt-6">
+          {currentUser?.nearbyEventsNotifications && <a className="mr-auto -ml-1 text-error-main" onClick={()=>{
             void updateCurrentUser({
               nearbyEventsNotifications: false,
               nearbyEventsNotificationsLocation: null, 
@@ -189,7 +139,7 @@ const EventNotificationsDialog = ({ onClose }: {
           }}>
             Stop notifying me
           </a>}
-          <a className={locationDialogClasses.submitButton} onClick={()=>{
+          <a className="text-secondary-main uppercase" onClick={()=>{
             void updateCurrentUser({
               nearbyEventsNotifications: true,
               nearbyEventsNotificationsLocation: location, 
@@ -207,6 +157,5 @@ const EventNotificationsDialog = ({ onClose }: {
 }
 
 export default EventNotificationsDialog;
-
 
 

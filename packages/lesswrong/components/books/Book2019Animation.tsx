@@ -17,7 +17,7 @@ const collapsedStyles = () => ({
       'opacity': '0',
     },
   },
-  '& $revealedContent': {
+  '& .Book2019Animation-revealedContent': {
     opacity: 1,
     transitionDelay: '0.7s',
     transition: 'opacity 0.7s ease'
@@ -28,9 +28,6 @@ const collapsedStyles = () => ({
 })
 
 const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
-  success: {
-    '& .parent-container': collapsedStyles()
-  },
   root: {
     '& .parent-container': {
       zIndex: '2',
@@ -199,14 +196,6 @@ const styles = defineStyles('Book2019Animation', (theme: ThemeType) => ({
       '--negative-half-spine-width': '-12.28px'
     }
   },
-  revealedContent: {
-    position: 'relative',
-    opacity: 0,
-    transition: 'opacity 0.5s ease',
-    [breakpoints.down('md')]: {
-      opacity: 1
-    }
-  }
 }), { allowNonThemeColors: true })
 
 const Book2019Animation = ({children, successContent}: {
@@ -217,7 +206,10 @@ const Book2019Animation = ({children, successContent}: {
   const { query } = useLocation();
   const success = !!query.success
   return (
-    <div className={classNames(classes.root, {[classes.success]: success})}>
+    <div className={classNames(
+      classes.root,
+      success && "[&_.parent-container_.Book2019Animation-revealedContent]:opacity-100 [&_.parent-container_.Book2019Animation-revealedContent]:transition-opacity [&_.parent-container_.Book2019Animation-revealedContent]:delay-700 [&_.parent-container_.Book2019Animation-revealedContent]:duration-700 lg:[&_.parent-container_.book]:transform-[rotateY(90deg)] lg:[&_.parent-container_.book]:after:opacity-0 lg:[&_.parent-container_.book-container]:left-[calc(var(--book-animation-left-offset,-100px)_+_var(--collapsed-position))]",
+    )}>
       <div className="parent-container">
         <div className="book-container trust">
           <div className="book">
@@ -247,7 +239,7 @@ const Book2019Animation = ({children, successContent}: {
             <img className="cover" src="https://res.cloudinary.com/lesswrong-2-0/image/upload/v1640068350/FAILURE-Cover_Jacket_copy_zvmvvh.jpg" />
           </div>
         </div>
-        <div className={classes.revealedContent}>
+        <div className="Book2019Animation-revealedContent relative opacity-0 transition-opacity duration-500 max-lg:opacity-100">
           { success ? (successContent || children) : children}
         </div>
       </div>

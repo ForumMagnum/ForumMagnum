@@ -13,41 +13,11 @@ import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {useCallback, useState} from 'react';
 import {ErrorBoundary} from 'react-error-boundary';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Button from '../ui/Button';
 import KatexRenderer from './KatexRenderer';
 
-const styles = defineStyles('LexicalKatexEquationAlterer', (theme: ThemeType) => ({
-  defaultRow: {
-    display: 'flex',
-    flexDirection: 'row',
-    marginTop: 10,
-    marginBottom: 10,
-    justifyContent: 'space-between',
-    overflow: 'hidden',
-  },
-  dialogActions: {
-    display: 'flex',
-    flexDirection: 'row',
-    overflow: 'hidden',
-    marginTop: 20,
-    marginBottom: 0,
-    justifyContent: 'right',
-  },
-  centerRow: {
-    display: 'flex',
-    flexDirection: 'row',
-    marginTop: 10,
-    marginBottom: 10,
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  textArea: {
-    width: '100%',
-    resize: 'none',
-    padding: 7,
-  },
-}));
+const DEFAULT_ROW_CLASSES = "my-2.5 flex flex-row justify-between overflow-hidden";
+const CENTER_ROW_CLASSES = "my-2.5 flex flex-row justify-center overflow-hidden";
 
 type Props = {
   initialEquation?: string;
@@ -58,7 +28,6 @@ export default function KatexEquationAlterer({
   onConfirm,
   initialEquation = '',
 }: Props): JSX.Element {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const [equation, setEquation] = useState<string>(initialEquation);
   const [inline, setInline] = useState<boolean>(true);
@@ -73,19 +42,19 @@ export default function KatexEquationAlterer({
 
   return (
     <>
-      <div className={classes.defaultRow}>
+      <div className={DEFAULT_ROW_CLASSES}>
         {'Inline '}
         <input type="checkbox" checked={inline} onChange={onCheckboxChange} />
       </div>
-      <div className={classes.defaultRow}>Equation </div>
-      <div className={classes.centerRow}>
+      <div className={DEFAULT_ROW_CLASSES}>Equation </div>
+      <div className={CENTER_ROW_CLASSES}>
         {inline ? (
           <input
             onChange={(event) => {
               setEquation(event.target.value);
             }}
             value={equation}
-            className={classes.textArea}
+            className="w-full resize-none p-[7px]"
           />
         ) : (
           <textarea
@@ -93,12 +62,12 @@ export default function KatexEquationAlterer({
               setEquation(event.target.value);
             }}
             value={equation}
-            className={classes.textArea}
+            className="w-full resize-none p-[7px]"
           />
         )}
       </div>
-      <div className={classes.defaultRow}>Visualization </div>
-      <div className={classes.centerRow}>
+      <div className={DEFAULT_ROW_CLASSES}>Visualization </div>
+      <div className={CENTER_ROW_CLASSES}>
         <ErrorBoundary onError={(e) => editor._onError(e as Error)} fallback={null}>
           <KatexRenderer
             equation={equation}
@@ -107,7 +76,7 @@ export default function KatexEquationAlterer({
           />
         </ErrorBoundary>
       </div>
-      <div className={classes.dialogActions}>
+      <div className="mt-5 mb-0 flex flex-row justify-end overflow-hidden">
         <Button onClick={onClick}>Confirm</Button>
       </div>
     </>

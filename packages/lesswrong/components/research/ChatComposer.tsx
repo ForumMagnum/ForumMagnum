@@ -2,16 +2,15 @@
 
 import React, { useCallback, useRef } from 'react';
 import classNames from 'classnames';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import { $getRoot, type LexicalEditor } from 'lexical';
 import { $generateHtmlFromNodes } from '@lexical/html';
 import { EditorRefPlugin } from '@lexical/react/LexicalEditorRefPlugin';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useFormSubmitOnCmdEnter } from '@/components/hooks/useFormSubmitOnCmdEnter';
 import ForumIcon from '@/components/common/ForumIcon';
 import LexicalEditorRoot from '@/components/editor/LexicalEditor';
 import { chatComposerNodes } from './lexical/chatComposerNodes';
 import { MentionTypeaheadPlugin } from './lexical/MentionTypeaheadPlugin';
-import { researchAccentTint, researchChatSans, researchTransition, researchWarmAlpha, researchInputBackground, researchRadius } from './researchStyleUtils';
 
 interface ChatComposerProps {
   projectId: string;
@@ -21,81 +20,6 @@ interface ChatComposerProps {
   extraActions?: React.ReactNode;
 }
 
-const styles = defineStyles('ChatComposer', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    gap: 8,
-    borderTop: `1px solid ${researchWarmAlpha(0.07)}`,
-    paddingTop: 10,
-  },
-  editorShell: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 34,
-    boxSizing: 'border-box',
-    padding: '7px 12px',
-    background: researchInputBackground(theme),
-    border: `1px solid ${researchWarmAlpha(0.12)}`,
-    borderRadius: researchRadius.sm,
-    cornerShape: 'squircle',
-    fontFamily: researchChatSans,
-    fontSize: 14,
-    lineHeight: 1.45,
-    color: theme.palette.text.primary,
-    cursor: 'text',
-    transition: `border-color ${researchTransition}, box-shadow ${researchTransition}`,
-    '&:hover': {
-      borderColor: researchWarmAlpha(0.2),
-    },
-    '&:focus-within': {
-      borderColor: theme.palette.primary.main,
-      boxShadow: `0 0 0 3px ${researchAccentTint(0.12)}`,
-    },
-    '& [contenteditable="true"]': {
-      outline: 'none',
-      minHeight: 20,
-      maxHeight: 160,
-      overflowY: 'auto',
-    },
-  },
-  editorShellDisabled: {
-    opacity: 0.6,
-    pointerEvents: 'none',
-  },
-  actions: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    paddingBottom: 4,
-  },
-  sendButton: {
-    flex: 'none',
-    width: 26,
-    height: 26,
-    padding: 0,
-    border: 'none',
-    borderRadius: '50%',
-    background: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transition: `background ${researchTransition}, opacity ${researchTransition}`,
-    '&:hover': {
-      background: theme.palette.primary.dark,
-    },
-    '&:disabled': {
-      opacity: 0.4,
-      cursor: 'not-allowed',
-    },
-  },
-  sendIcon: {
-    '--icon-size': '14px',
-  },
-}));
-
 const ChatComposer = ({
   projectId,
   placeholder = 'Reply… (⌘↵ to send)',
@@ -103,7 +27,6 @@ const ChatComposer = ({
   onSubmit,
   extraActions,
 }: ChatComposerProps) => {
-  const classes = useStyles(styles);
   const editorRef = useRef<LexicalEditor | null>(null);
 
   const handleSend = useCallback(async () => {
@@ -130,12 +53,16 @@ const ChatComposer = ({
   const rootRef = useFormSubmitOnCmdEnter<HTMLDivElement>(handleSend);
 
   return (
-    <div className={classes.root} ref={rootRef}>
+    <div className="flex items-end gap-2 border-t border-research-warm/7 pt-2.5" ref={rootRef}>
       {/* The extra global class opts this nested editor out of the
           researchDocument content styles (full-height reading column), which
           otherwise match any descendant contenteditable of the document
           editor — see ContentStylesValues.ts. */}
-      <div className={classNames('research-chat-composer', classes.editorShell, disabled && classes.editorShellDisabled)}>
+      <div className={classNames(
+        "research-chat-composer box-border min-h-[34px] min-w-0 flex-1 cursor-text rounded-[8px] border border-research-warm/12 bg-research-input-background px-3 py-[7px] font-research-sans text-[14px] leading-[1.45] text-primary transition-[border-color,box-shadow] duration-120 ease-standard [corner-shape:squircle] focus-within:border-primary-main! hover:border-research-warm/20 [&_[contenteditable='true']]:max-h-40 [&_[contenteditable='true']]:min-h-5 [&_[contenteditable='true']]:overflow-y-auto [&_[contenteditable='true']]:outline-none",
+        safeForDarkMode("focus-within:shadow-[0_0_0_3px_rgba(95,155,101,0.12)]"),
+        disabled && "pointer-events-none opacity-60",
+      )}>
         <LexicalEditorRoot
           data=""
           placeholder={placeholder}
@@ -150,17 +77,17 @@ const ChatComposer = ({
           <MentionTypeaheadPlugin projectId={projectId} />
         </LexicalEditorRoot>
       </div>
-      <div className={classes.actions}>
+      <div className="flex items-center gap-1.5 pb-1">
         {extraActions}
         <button
           type="button"
-          className={classes.sendButton}
+          className="flex size-[26px] flex-none cursor-pointer items-center justify-center rounded-full border-none bg-primary-main p-0 text-primary-contrast-text transition-[background-color,opacity] duration-120 ease-standard hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-40"
           onClick={handleSend}
           disabled={disabled}
           title="Send (⌘↵)"
           aria-label="Send"
         >
-          <ForumIcon icon="ArrowRightOutline" className={classes.sendIcon} />
+          <ForumIcon icon="ArrowRightOutline" className="[--icon-size:14px]" />
         </button>
       </div>
     </div>

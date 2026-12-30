@@ -10,20 +10,6 @@ import { Typography } from "../common/Typography";
 import { NetworkStatus } from '@apollo/client';
 import { useQuery } from "@/lib/crud/useQuery";
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("ReadHistoryTab", (theme: ThemeType) => ({
-  loadMore: {
-    marginTop: 10
-  },
-  loadMoreSpinner: {
-    textAlign: 'left',
-    paddingTop: 6,
-    paddingLeft: 10,
-    margin: 0
-  }
-}))
 
 export interface FilterPostsForReview {
   startDate?: Date
@@ -73,7 +59,6 @@ const ReadHistoryTab = ({groupByDate = true, filter, sort}: {
     karma?: boolean,
   },
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const defaultLimit = 30;
   const pageSize = 30;
@@ -115,7 +100,7 @@ const ReadHistoryTab = ({groupByDate = true, filter, sort}: {
     ) : (
       readHistory.map(post => <PostsItem key={post._id} post={post}/>)
     )}
-    {!!readHistory.length && <div className={classes.loadMore}>
+    {!!readHistory.length && <div className="mt-2.5">
       <LoadMore
         loading={networkStatus === NetworkStatus.fetchMore}
         loadMore={() => {
@@ -131,7 +116,7 @@ const ReadHistoryTab = ({groupByDate = true, filter, sort}: {
           })
           setLimit(newLimit);
         }}
-        loadingClassName={classes.loadMoreSpinner}
+        loadingClassName="m-0! pt-1.5 pl-2.5 text-left"
       />
     </div>}
   </AnalyticsContext>

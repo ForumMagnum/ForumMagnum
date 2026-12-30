@@ -5,19 +5,10 @@ import { CommentVotingComponentProps } from '@/lib/voting/votingSystemTypes';
 import { useVote } from './withVote';
 import OverallVoteAxis from "./OverallVoteAxis";
 import AgreementVoteAxis from "./AgreementVoteAxis";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('TwoAxisVoteOnComment', (theme: ThemeType) => ({
-  root: {
-    whiteSpace: "nowrap",
-  },
-}));
 
 const TwoAxisVoteOnComment = ({document, collectionName, votingSystem}: CommentVotingComponentProps) => {
-  const classes = useStyles(styles);
   const voteProps = useVote(document, collectionName, votingSystem);
-  return <span className={classes.root}>
+  return <span className="whitespace-nowrap">
     <OverallVoteAxis
       document={document}
       voteProps={voteProps}

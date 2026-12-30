@@ -2,32 +2,19 @@ import React from 'react';
 import classNames from 'classnames';
 import { Typography } from "../common/Typography";
 import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("PostsItem2MetaInfo", (theme: ThemeType) => ({
-  metaInfo: {
-    color: theme.palette.grey[600],
-    ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.grey[1000],
-    }),
-    fontSize: "1.1rem",
-    textAlign: "center",
-    flexShrink: 0,
-    flexGrow: 0,
-  }
-}));
 
 const PostsItem2MetaInfo = ({children, className}: {
   children?: React.ReactNode,
   className?: string,
   read?: boolean,
 }) => {
-  const classes = useStyles(styles);
-
   return <Typography
     component='span'
-    className={classNames(classes.metaInfo, className)}
+    className={classNames(
+      "shrink-0 grow-0 text-center text-[1.1rem] text-grey-600",
+      isIfAnyoneBuildsItFrontPage("text-grey-1000"),
+      className,
+    )}
     variant='body2'>
       {children}
   </Typography>

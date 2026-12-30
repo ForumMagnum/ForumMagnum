@@ -8,8 +8,6 @@ import ActionButtonSection from "./ActionButtonSection";
 import FormatDate from "../../common/FormatDate";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const UsersEditUpdateMutation = gql(`
   mutation updateUserDeleteAccountSection($selector: SelectorInput!, $data: UpdateUserDataInput!) {
@@ -21,21 +19,9 @@ const UsersEditUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('DeleteAccountSection', (theme: ThemeType) => ({
-  warningButton: {
-    border: `1px solid ${theme.palette.error.main} !important`,
-    color: theme.palette.error.main
-  },
-  warningMessage: {
-    fontWeight: 600,
-    color: theme.palette.error.main
-  }
-}));
-
 const DeleteAccountSection = ({user}: {
   user: UsersEdit,
 }) => {
-  const classes = useStyles(styles);
   const [rawUpdateUser, { loading }] = useMutation(UsersEditUpdateMutation);
   const updateUser = useFlashErrors(rawUpdateUser);
   const { openDialog } = useDialog();
@@ -45,7 +31,7 @@ const DeleteAccountSection = ({user}: {
 
     const deletionDate = moment(user.permanentDeletionRequestedAt).add(ACCOUNT_DELETION_COOLING_OFF_DAYS, 'days').toDate();
     return (
-      <p className={classes.warningMessage}>
+      <p className="font-semibold text-error-main">
         Your account will be permanently deleted{" "}
         {deletionDate > new Date() ? (
           <span>
@@ -101,7 +87,7 @@ const DeleteAccountSection = ({user}: {
     <ActionButtonSection
       description={description}
       buttonText={user.permanentDeletionRequestedAt ? "Revoke deletion request" : "Delete account"}
-      buttonProps={{ variant: "outlined", className: classes.warningButton }}
+      buttonProps={{ variant: "outlined", className: "border! border-error-main! text-error-main" }}
       loading={loading}
       onClick={onClick}
     />
@@ -109,7 +95,5 @@ const DeleteAccountSection = ({user}: {
 };
 
 export default DeleteAccountSection;
-
-
 
 

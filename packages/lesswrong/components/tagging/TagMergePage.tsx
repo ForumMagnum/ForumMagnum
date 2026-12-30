@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
+import classNames from 'classnames';
 import { userIsAdminOrMod } from "../../lib/vulcan-users/permissions";
 import { useCurrentUser } from "../common/withUser";
 import Checkbox from "@/lib/vendor/@material-ui/core/src/Checkbox";
@@ -16,8 +17,6 @@ import SingleColumnSection from "../common/SingleColumnSection";
 import Loading from "../vulcan-core/Loading";
 import EAButton from "../ea-forum/EAButton";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const TagFragmentQuery = gql(`
   query TagMergePage($documentId: String) {
@@ -29,55 +28,7 @@ const TagFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles("TagMergePage", (theme: ThemeType) => ({
-  root: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-  },
-  title: {
-    marginBottom: 8,
-  },
-  section: {
-    background: theme.palette.background.pageActiveAreaBackground,
-    padding: 12,
-  },
-  selectTagRow: {
-    display: "flex",
-    minHeight: 280, // Stop layout shift when there is nothing selected
-    "& > *": {
-      // This targets all direct children of the element with class `selectTagRow`
-      flex: 1,
-    },
-  },
-  tagSection: {},
-  tagSearch: {
-    position: "relative",
-    marginBottom: 8,
-  },
-  tagSummary: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 4,
-  },
-  checkboxRow: {
-    marginRight: 12,
-    marginTop: 5,
-    display: "flex",
-    alignItems: "center",
-  },
-  checkbox: {
-    width: 36,
-    height: 0,
-  },
-  submitRow: {
-    display: "flex",
-    justifyContent: "flex-end",
-    marginTop: 8,
-  },
-}));
-
 const TagMergePage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { flash } = useMessages();
 
@@ -138,18 +89,23 @@ const TagMergePage = () => {
   }
 
   return (
-    <SingleColumnSection className={classes.root}>
-      <Typography className={classes.title} variant="title">
+    <SingleColumnSection className="font-sans text-[14px]">
+      <Typography className="mb-2" variant="title">
         Wikitag merging tool
       </Typography>
-      <div className={classes.section}>
-        <div className={classes.selectTagRow}>
-          <div className={classes.tagSection}>
-            <div className={classes.tagSearch}>
+      <div className="bg-page-active-area-background p-3">
+        <div className={classNames(
+          // `*:` applies to all direct children
+          "flex *:flex-1",
+          // Stop layout shift when there is nothing selected
+          "min-h-[280px]",
+        )}>
+          <div>
+            <div className="relative mb-2">
               <TagsSearchAutoComplete clickAction={setSourceTagId} placeholder={`Source wikitag`} />
             </div>
             {sourceTag ? (
-              <div className={classes.tagSummary}>
+              <div className="flex flex-col gap-1">
                 <Link to={tagGetUrl(sourceTag)} target="_blank" rel="noopener noreferrer">
                   {sourceTag.name}
                 </Link>
@@ -162,12 +118,12 @@ const TagMergePage = () => {
               sourceTagId && sourceTagLoading && <Loading />
             )}
           </div>
-          <div className={classes.tagSection}>
-            <div className={classes.tagSearch}>
+          <div>
+            <div className="relative mb-2">
               <TagsSearchAutoComplete clickAction={setTargetTagId} placeholder={`Target wikitag`} />
             </div>
             {targetTag ? (
-              <div className={classes.tagSummary}>
+              <div className="flex flex-col gap-1">
                 <Link to={tagGetUrl(targetTag)} target="_blank" rel="noopener noreferrer">
                   {targetTag.name}
                 </Link>
@@ -181,10 +137,10 @@ const TagMergePage = () => {
             )}
           </div>
         </div>
-        <div className={classes.checkboxRow}>
+        <div className="mt-[5px] mr-3 flex items-center">
           <LWTooltip title="Disabling this not implemented">
             <Checkbox
-              className={classes.checkbox}
+              className="h-0 w-9"
               checked={transferPosts}
               onChange={(_, checked) => setTransferPosts(checked)}
               disabled={true}
@@ -194,10 +150,10 @@ const TagMergePage = () => {
             Transfer posts
           </Typography>
         </div>
-        <div className={classes.checkboxRow}>
+        <div className="mt-[5px] mr-3 flex items-center">
           <LWTooltip title="Disabling this not implemented">
             <Checkbox
-              className={classes.checkbox}
+              className="h-0 w-9"
               checked={removePosts}
               onChange={(_, checked) => setRemovePosts(checked)}
               disabled={true}
@@ -207,9 +163,9 @@ const TagMergePage = () => {
             {`Remove posts from source wikitag`}
           </Typography>
         </div>
-        <div className={classes.checkboxRow}>
+        <div className="mt-[5px] mr-3 flex items-center">
           <Checkbox
-            className={classes.checkbox}
+            className="h-0 w-9"
             checked={transferSubtags}
             onChange={(_, checked) => setTransferSubtags(checked)}
           />
@@ -217,9 +173,9 @@ const TagMergePage = () => {
             Transfer subtags (also removes them from source wikitag)
           </Typography>
         </div>
-        <div className={classes.checkboxRow}>
+        <div className="mt-[5px] mr-3 flex items-center">
           <Checkbox
-            className={classes.checkbox}
+            className="h-0 w-9"
             checked={redirectSource}
             onChange={(_, checked) => setDeleteSource(checked)}
           />
@@ -229,7 +185,7 @@ const TagMergePage = () => {
             checked, and then do this as a final step.)
           </Typography>
         </div>
-        <div className={classes.submitRow}>
+        <div className="mt-2 flex justify-end">
           {!mutationLoading ? <EAButton onClick={onSubmit}>Submit</EAButton> : <Loading />}
         </div>
       </div>

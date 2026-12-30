@@ -1,24 +1,2 @@
-import { defineStyles } from '@/components/hooks/defineStyles';
-
-export const formButtonStyles = defineStyles("FormButtons", (theme: ThemeType) => ({
-  submitButton: {
-    fontFamily: "var(--lw-font-sans)",
-    marginLeft: "5px",
-    paddingBottom: 2,
-    fontSize: 16,
-    color: theme.palette.secondary.main,
-    "&:hover": {
-      background: theme.palette.panelBackground.darken05,
-    },
-  },
-  cancelButton: {
-    color: theme.palette.text.dim40,
-    fontFamily: "var(--lw-font-sans)",
-    marginLeft: "5px",
-    "&:hover": {
-      background: theme.palette.panelBackground.darken05,
-    },
-    paddingBottom: 2,
-    fontSize: 16,
-  },
-}), { stylePriority: -1 });
+export const FORM_BUTTONS_SUBMIT_BUTTON_CLASSES = "ml-[5px] pb-0.5 font-sans text-[16px] text-secondary-main hover:bg-panel-darken05";
+export const FORM_BUTTONS_CANCEL_BUTTON_CLASSES = "pb-0.5 font-sans text-[16px] text-dim40 hover:bg-panel-darken05";

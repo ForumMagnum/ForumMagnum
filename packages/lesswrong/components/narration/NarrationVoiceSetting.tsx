@@ -2,7 +2,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { useMessages } from "@/components/common/withMessages";
 import ForumIcon from "@/components/common/ForumIcon";
 import SettingsButton from "../users/account/SettingsButton";
@@ -28,19 +27,6 @@ const playbackRateOptions = narrationPlaybackRates.map(playbackRate => ({
   label: formatNarrationPlaybackRate(playbackRate),
 }));
 
-const styles = defineStyles("NarrationVoiceSetting", () => ({
-  sample: {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: 8,
-    marginTop: 8,
-  },
-  sampleButtonIcon: {
-    width: 14,
-    height: 14,
-  },
-}));
-
 /** Stopping a sample before it has loaded makes its play() fail, which isn't a failure to report */
 function isInterruptedPlayback(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
@@ -53,7 +39,6 @@ const NarrationVoiceSample = ({ voiceName, previewUrl, playbackRate, setPlayback
   playbackRate: number
   setPlaybackRate: (playbackRate: number) => void
 }) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const audioRef = useRef<HTMLAudioElement|null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -90,7 +75,7 @@ const NarrationVoiceSample = ({ voiceName, previewUrl, playbackRate, setPlayback
     }
   };
 
-  return <div className={classes.sample}>
+  return <div className="mt-2 flex justify-end gap-2">
     <audio
       ref={audioRef}
       src={previewUrl}
@@ -108,7 +93,7 @@ const NarrationVoiceSample = ({ voiceName, previewUrl, playbackRate, setPlayback
       onClick={isPlaying ? stop : play}
       ariaLabel={isPlaying ? "Stop the sample" : `Play a sample of ${voiceName}`}
     >
-      <ForumIcon icon={isPlaying ? "Stop" : "Play"} className={classes.sampleButtonIcon} />
+      <ForumIcon icon={isPlaying ? "Stop" : "Play"} className="[--icon-size:14px]" />
       {isPlaying ? "Stop" : "Play"}
     </SettingsButton>
   </div>;

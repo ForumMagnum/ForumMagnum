@@ -1,25 +1,7 @@
 import React, { useMemo } from 'react';
 import moment from 'moment';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from '../common/LWTooltip';
 import { ExpandedDate } from '../common/FormatDate';
-
-const styles = defineStyles('FeedMarker', (theme: ThemeType) => ({
-  root: {
-    width: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: 12,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[600],
-    textTransform: 'none',
-    letterSpacing: 0,
-  },
-}));
 
 interface FeedMarkerProps {
   timestamp: string;
@@ -27,7 +9,6 @@ interface FeedMarkerProps {
 }
 
 const FeedMarker = ({ timestamp, markerType }: FeedMarkerProps) => {
-  const classes = useStyles(styles);
   const formattedLabel = useMemo(() => {
     const m = moment(timestamp);
     if (markerType === 'day') {
@@ -37,9 +18,9 @@ const FeedMarker = ({ timestamp, markerType }: FeedMarkerProps) => {
   }, [timestamp, markerType]);
 
   return (
-    <div className={classes.root}>
+    <div className="flex w-full items-center justify-center pb-3">
       <LWTooltip title={<ExpandedDate date={timestamp} />}>
-        <div className={classes.label}>{formattedLabel}</div>
+        <div className="text-[14px] font-medium tracking-[0] text-grey-600 normal-case">{formattedLabel}</div>
       </LWTooltip>
     </div>
   );

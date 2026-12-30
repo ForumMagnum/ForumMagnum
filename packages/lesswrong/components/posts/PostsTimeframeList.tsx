@@ -8,17 +8,6 @@ import { useTimezone } from '../common/withTimezone';
 import PostsTimeBlock, { PostsTimeBlockShortformOption } from './PostsTimeBlock';
 import { useOnPropsChanged } from '../hooks/useOnPropsChanged';
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PostsTimeframeList', (theme: ThemeType) => ({
-  loading: {
-    opacity: .4,
-  },
-  loadMore: {
-    color: theme.palette.primary.main
-  }
-}))
 
 // Returns a reference-stable copy of `value` that only changes when `value`
 // changes by deep equality, so it can be used as a hook dependency without
@@ -42,7 +31,6 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
   shortform: PostsTimeBlockShortformOption,
   includeTags: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { timezone } = useTimezone();
   const [dim,setDim] = useState(dimWhenLoading);
   const [displayedNumTimeBlocks,setDisplayedNumTimeBlocks] = useState(numTimeBlocks ?? 10);
@@ -100,7 +88,7 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
   const renderLoadMoreTimeBlocks = dates.length && dates.length > 1
   
   return (
-    <div className={classNames({[classes.loading]: dim})}>
+    <div className={classNames(dim && "opacity-40")}>
       {orderedDates.slice(0, displayedNumTimeBlocks).map((date, index) => {
         const startDate = moment.tz(date, timezone);
         const { before, after } = timeframeToRange({startDate, timeBlock, timezone});
@@ -124,7 +112,7 @@ const PostsTimeframeList = ({after, before, timeframe, numTimeBlocks, postListPa
       {renderLoadMoreTimeBlocks &&
         <Typography
           variant="body1"
-          className={classNames("type-post", classes.loadMore)}
+          className="type-post text-primary-main"
           onClick={loadMoreTimeBlocks}
         >
           <a>{loadMoreTimeframeMessages[timeframe]}</a>

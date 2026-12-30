@@ -2,43 +2,12 @@ import React, { FC, memo } from "react";
 import classNames from "classnames";
 import rng from "../../lib/seedrandom";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
-import { defineStyles, useStyles } from "../hooks/useStyles";
+
+// allowNonThemeColors
 
 export type ProfileImageFallback = "initials";
 
-const styles = defineStyles("UsersProfileImage", (theme: ThemeType) => ({
-  root: {
-    borderRadius: "50%",
-  },
-  wrapper: {
-    display: "flex",
-    alignItems: "center",
-  },
-  "@keyframes profile-image-loader": {
-    "0%": {
-      backgroundPosition: "right",
-    },
-  },
-  loadingPlaceholder: {
-    background: `linear-gradient(
-      90deg,
-      rgba(0,0,0,0) 33%,
-      rgba(255,255,255,0.25) 50%,
-      rgba(0,0,0,0) 66%
-    ) ${theme.palette.grey[500]}`,
-    backgroundSize: "300% 100%",
-    animation: "profile-image-loader 1s infinite",
-  },
-  initalText: {
-    color: theme.palette.text.alwaysWhite, // For both light and dark mode
-    fill: theme.palette.text.alwaysWhite,
-    lineHeight: 1,
-    fontFamily: "var(--lw-font-sans)",
-  },
-}), {
-  stylePriority: -1,
-  allowNonThemeColors: true,
-});
+const LOADING_PLACEHOLDER_CLASSES = "animate-[profile-image-loader_1s_infinite] bg-grey-500 bg-[linear-gradient(90deg,rgba(0,0,0,0)_33%,rgba(255,255,255,0.25)_50%,rgba(0,0,0,0)_66%)] bg-size-[300%_100%]";
 
 const MIN_HUE = 100;
 const MAX_HUE = 360;
@@ -72,7 +41,6 @@ const InitialFallback: FC<{
   className?: string,
 }> = memo(({displayName, size, className}) => {
   displayName ??= "";
-  const classes = useStyles(styles);
   const initials = displayName
     .split(/[\s-_.()]/)
     .map((s) => s?.[0]?.toUpperCase())
@@ -86,7 +54,7 @@ const InitialFallback: FC<{
       width={`${size}px`}
       height={`${size}px`}
       viewBox={`0 0 ${size} ${size}`}
-      className={classNames(classes.root, className)}
+      className={classNames("rounded-[50%]", className)}
     >
       <rect
         fill={background}
@@ -97,7 +65,7 @@ const InitialFallback: FC<{
         r={size / 2}
       />
       <text
-        className={classes.initalText}
+        className="fill-always-white font-sans leading-none text-always-white"
         x="50%"
         y="50%"
         alignmentBaseline="middle"
@@ -124,16 +92,11 @@ const UsersProfileImage = ({user, size, fallback="initials", className}: {
   fallback?: ProfileImageFallback,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   if (!user?.displayName) {
     return (
-      <picture className={classes.wrapper}>
+      <picture className="flex items-center">
         <div
-          className={classNames(
-            classes.root,
-            classes.loadingPlaceholder,
-            className,
-          )}
+          className={classNames(LOADING_PLACEHOLDER_CLASSES, "rounded-[50%]", className)}
           style={{width: size, height: size}}
         />
       </picture>
@@ -147,19 +110,15 @@ const UsersProfileImage = ({user, size, fallback="initials", className}: {
         height={size}
         imgProps={{q: "100", dpr: "2"}}
         publicId={user.profileImageId}
-        className={classNames(
-          classes.root,
-          classes.loadingPlaceholder,
-          className,
-        )}
-        wrapperClassName={classes.wrapper}
+        className={classNames(LOADING_PLACEHOLDER_CLASSES, "rounded-[50%]", className)}
+        wrapperClassName="flex items-center"
       />
     );
   }
 
   if (fallback === "initials") {
     return (
-      <picture className={classes.wrapper}>
+      <picture className="flex items-center">
         <InitialFallback
           displayName={user.displayName}
           size={size}

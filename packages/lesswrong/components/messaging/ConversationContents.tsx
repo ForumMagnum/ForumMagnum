@@ -15,9 +15,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { SideItemsContainer } from "../contents/SideItems.tsx";
 import { Link } from "../../lib/reactRouterWrapper";
 import ConversationDetails from "./ConversationDetails";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const messageListFragmentMultiQuery = gql(`
   query multiMessageConversationContentsQuery($selector: MessageSelector, $limit: Int, $enableTotal: Boolean) {
@@ -29,62 +26,6 @@ const messageListFragmentMultiQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles("ConversationContents", (theme: ThemeType) => ({
-  root: {
-    flex: "1 1 auto",
-    minHeight: 0,
-    display: "flex",
-    flexDirection: "column",
-  },
-  // The scrolling region. The editor sits below it as a separate flex item, so
-  // a taller editor shrinks this region rather than covering part of it.
-  scrollArea: {
-    flex: "1 1 auto",
-    minHeight: 0,
-    overflowY: "auto",
-    padding: "0px 16px",
-    [breakpoints.down('xs')]: {
-      padding: "0px 24px",
-    },
-  },
-  backButton: {
-    color: theme.palette.lwTertiary.main,
-    width: 'fit-content',
-    padding: "12px 0 0 0",
-    fontWeight: 600,
-    display: "none",
-    // Only show on mobile
-    [breakpoints.down('xs')]: {
-      display: "block",
-    }
-  },
-  messages: {
-    [breakpoints.down("xs")]: {
-      width: "calc(100% - 5px)",
-    },
-  },
-  editor: {
-    flex: "0 0 auto",
-    '& .form-submit': {
-      // form-submit has display: block by default, which for some reason makes it take up 0 height
-      // on mobile. This fixes that.
-      display: "flex",
-    },
-    // Cap the height of the text area (but not the send button next to it) so
-    // that a very long unsent message scrolls inside the input box rather than
-    // pushing the message history off-screen entirely.
-    '& .form-component-EditorFormComponent': {
-      maxHeight: "50vh",
-      overflowY: "auto",
-    },
-    padding: '8px 16px',
-    backgroundColor: theme.palette.background.paper,
-    [breakpoints.down('xs')]: {
-      padding: "8px 24px",
-    },
-  },
-}));
 
 /**
  * Keep the messages that are visible just above the editor in place when the
@@ -116,7 +57,6 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
   editorAccessory?: React.ReactNode;
   showFullWidthMessages?: boolean;
 }) => {
-  const classes = useStyles(styles);
   const scrollRef = useRef<HTMLDivElement|null>(null);
   const editorRef = useRef<HTMLDivElement|null>(null);
 
@@ -200,7 +140,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
     if (!results?.length) return null;
 
     return (
-      <div data-testid="conversation-messages" className={classes.messages}>
+      <div data-testid="conversation-messages" className="max-sm:w-[calc(100%_-_5px)]">
         {results.map((message, idx) => (
           <SideItemsContainer key={message._id} hideBlockSideItems>
             <MessageItem message={message} showFullWidth={showFullWidthMessages} />
@@ -214,15 +154,29 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
   if (!conversation) return <Error404 />;
 
   return (
-    <div className={classes.root}>
-      <div className={classes.scrollArea} ref={scrollRef}>
-        <Link to="/inbox" className={classNames("type-body2", classes.backButton)}>
+    <div className="flex min-h-0 flex-auto flex-col">
+      <div
+        // The scrolling region. The editor sits below it as a separate flex item, so
+        // a taller editor shrinks this region rather than covering part of it.
+        className="min-h-0 flex-auto overflow-y-auto px-4 py-0 max-sm:px-6"
+        ref={scrollRef}
+      >
+        <Link to="/inbox" className="hidden w-fit px-0 pt-3 pb-0 type-body2 font-semibold text-lw-tertiary-main max-sm:block">
           Go back to Inbox
         </Link>
         <ConversationDetails conversation={conversation} hideOptions />
         {renderMessages()}
       </div>
-      <div className={classes.editor} ref={editorRef}>
+      <div className={classNames(
+        "flex-none bg-paper px-4 py-2 max-sm:px-6",
+        // form-submit has display: block by default, which for some reason makes it take up 0 height
+        // on mobile. This fixes that.
+        "[&_.form-submit]:flex",
+        // Cap the height of the text area (but not the send button next to it) so
+        // that a very long unsent message scrolls inside the input box rather than
+        // pushing the message history off-screen entirely.
+        "[&_.form-component-EditorFormComponent]:max-h-[50vh] [&_.form-component-EditorFormComponent]:overflow-y-auto",
+      )} ref={editorRef}>
         <MessagesNewForm
           key={`sendMessage-${conversation._id}-${messageSentCount}`}
           conversationId={conversation._id}

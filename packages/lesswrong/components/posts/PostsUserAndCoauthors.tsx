@@ -7,47 +7,6 @@ import UsersName from "../users/UsersName";
 import UsersNameWithModal from "../ultraFeed/UsersNameWithModal";
 import UserNameDeleted from "../users/UserNameDeleted";
 import UserCommentMarkers from "../users/UserCommentMarkers";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("PostsUserAndCoauthors", (theme: ThemeType) => ({
-  lengthLimited: {
-    maxWidth: 310,
-    textOverflow: "ellipsis",
-    overflowX: "clip",
-    overflowY: 'clip',
-    textAlign: "right",
-    [breakpoints.down('xs')]: {
-      maxWidth: 160
-    },
-  },
-  lengthLimitedCompact: {
-    maxWidth: 200,
-  },
-  userMarkers: {
-    marginLeft: 4,
-  },
-  lengthUnlimited: {
-    display: "inline",
-  },
-  topCommentAuthor: {
-    color: theme.palette.grey[500],
-    fontSize: ".95rem"
-  },
-  topAuthorIcon: {
-    width: 12,
-    height: 12,
-    color: theme.palette.grey[340],
-    position: "relative",
-    top: 2,
-    marginRight: 4,
-    marginLeft: 2,
-  },
-  new: {
-    color: theme.palette.primary.main
-  },
-}));
 
 const PostsUserAndCoauthors = ({post, abbreviateIfLong=false, simple=false, tooltipPlacement="left", newPromotedComments, showMarkers, useUltraFeedModal=false, compact=false, showSubscribedIcon=false}: {
   post: PostsList | SunshinePostsList,
@@ -60,17 +19,15 @@ const PostsUserAndCoauthors = ({post, abbreviateIfLong=false, simple=false, tool
   compact?: boolean,
   showSubscribedIcon?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const {isAnon, topCommentAuthor, authors} = usePostsUserAndCoauthors(post);
   const UserNameComponent = useUltraFeedModal ? UsersNameWithModal : UsersName;
   if (isAnon)
     return <UserNameDeleted/>;
 
-  return <div className={classNames({
-    [classes.lengthLimited]: abbreviateIfLong,
-    [classes.lengthLimitedCompact]: abbreviateIfLong && compact,
-    [classes.lengthUnlimited]: !abbreviateIfLong,
-  })}>
+  return <div className={classNames(
+    abbreviateIfLong ? "overflow-clip text-right text-ellipsis" : "inline",
+    abbreviateIfLong && (compact ? "max-w-[200px]" : "max-w-[310px] max-sm:max-w-40"),
+  )}>
     {authors.map((author, i) =>
       <React.Fragment key={author._id}>
         {i > 0 ? ", " : ""}
@@ -81,13 +38,19 @@ const PostsUserAndCoauthors = ({post, abbreviateIfLong=false, simple=false, tool
           {...(useUltraFeedModal && { showSubscribedIcon })}
         />
         {showMarkers &&
-          <UserCommentMarkers user={author} className={classes.userMarkers} />
+          <UserCommentMarkers user={author} className="ml-1" />
         }
       </React.Fragment>
     )
     }
-    {topCommentAuthor && <span className={classNames(classes.topCommentAuthor, {[classes.new]: newPromotedComments})}>
-      {", "}<ModeCommentIcon className={classNames(classes.topAuthorIcon, {[classes.new]: newPromotedComments})}/>
+    {topCommentAuthor && <span className={classNames(
+      "text-[0.95rem]",
+      newPromotedComments ? "text-primary-main" : "text-grey-500",
+    )}>
+      {", "}<ModeCommentIcon className={classNames(
+        "relative top-0.5 mr-1 ml-0.5 size-3",
+        newPromotedComments ? "text-primary-main" : "text-grey-340",
+      )}/>
       <UserNameComponent 
         user={topCommentAuthor || undefined} 
         simple={simple} 

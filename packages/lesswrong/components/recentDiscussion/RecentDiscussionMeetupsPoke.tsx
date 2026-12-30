@@ -11,58 +11,9 @@ import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import Geosuggest from 'react-geosuggest';
 import { pickBestReverseGeocodingResult } from '../../lib/geocoding';
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('RecentDiscussionMeetupsPoke', (theme: ThemeType) => ({
-  root: {
-    marginBottom: 32,
-    position: "relative",
-    minHeight: 58,
-    backgroundColor: theme.palette.panelBackground.recentDiscussionThread,
-    
-    padding: 16,
-    
-    border: `1px solid ${theme.palette.grey["A200"]}`,
-    borderRadius: 10,
-    boxShadow: `5px 5px 5px ${theme.palette.boxShadowColor(.2)}`,
-    
-    marginLeft: "auto",
-    marginRight: "auto",
-    maxWidth: 500,
-  },
-  
-  locationInputWrapper: {
-    display: "flex",
-  },
-  locationInput: {
-    display: "inline-block",
-    borderBottom: `1px solid ${theme.palette.text.normal}`,
-    flexGrow: 1,
-    marginTop: 40,
-    marginBottom: 40,
-    position: "relative",
-  },
-  
-  geolocateButton: {
-  },
-  
-  checkbox: {
-    padding: 4,
-  },
-  
-  radiusInput: {
-    maxWidth: 35,
-  },
-  
-  buttons: {
-    marginTop: 16,
-    textAlign: "right",
-  },
-}));
-
 const RecentDiscussionMeetupsPoke = () => {
-  const classes = useStyles(styles);
   const geoSuggestClasses = useStyles(geoSuggestStyles);
   const [mapsLoaded, googleMaps] = useGoogleMaps()
   const [geolocationLoading, setGeolocationLoading] = useState(false);
@@ -164,15 +115,19 @@ const RecentDiscussionMeetupsPoke = () => {
   if (hidden)
     return null;
   
-  return <div className={classNames("type-body2", classes.root)}>
+  return <div className="relative mx-auto mb-8 min-h-[58px] max-w-[500px] rounded-[10px] border border-grey-A200 bg-panel-recent-discussion-thread p-4 type-body2 shadow-[5px_5px_5px_--alpha(var(--lw-color-grey-alpha)/20%)]">
     <div>Did you know that there are LessWrong meetups? To get email notification
     of meetups near you, enter your location:</div>
     
-    <div className={classes.locationInputWrapper}>
+    <div className="flex">
       {mapsLoaded ? <Geosuggest
         ref={geosuggestElement}
         placeholder="My Location"
-        className={classNames(geoSuggestClasses.dropdown, geoSuggestClasses.input, classes.locationInput)}
+        className={classNames(
+          geoSuggestClasses.dropdown,
+          geoSuggestClasses.input,
+          "relative my-10 inline-block grow border-b border-grey-alpha/87",
+        )}
         onSuggestSelect={(suggestion) => {
           onSetLocation(suggestion?.gmaps)
           setLabel(suggestion?.label)
@@ -182,28 +137,28 @@ const RecentDiscussionMeetupsPoke = () => {
       
       {geolocationLoading
         ? <Loading/>
-        : <Button className={classes.geolocateButton} onClick={requestGeolocation}>Geolocate</Button>
+        : <Button onClick={requestGeolocation}>Geolocate</Button>
       }
     </div>
     
     <div>
-      <Checkbox className={classes.checkbox}
+      <Checkbox className="p-1"
         checked={enableNotificationsChecked}
         onChange={(ev) => onSetEnableNotificationsChecked(ev.target.checked)}
       />
       Notify me of events within{" "}
-      <Input type="number" className={classes.radiusInput} value={notificationRadius} onChange={(ev) => changeNotificationRadius(ev.target.value)}/>
+      <Input type="number" className="max-w-[35px]" value={notificationRadius} onChange={(ev) => changeNotificationRadius(ev.target.value)}/>
       {" "}miles
     </div>
     <div>
-      <Checkbox className={classes.checkbox}
+      <Checkbox className="p-1"
         checked={locationOnPublicProfileChecked}
         onChange={(e) => onSetLocationOnPublicProfileChecked(e.target.checked)}
       />
       Show this location on my public profile
     </div>
     
-    <div className={classes.buttons}>
+    <div className="mt-4 text-right">
       <Button onClick={() => setHidden(true)}>Maybe Later</Button>
       <Button onClick={() => dontAskAgain()}>Don't Ask Again</Button>
     </div>

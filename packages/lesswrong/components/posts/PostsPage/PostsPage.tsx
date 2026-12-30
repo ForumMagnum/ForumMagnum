@@ -65,9 +65,8 @@ import PostsPageDate from "./PostsPageDate";
 import PostPageReviewButton from "./PostPageReviewButton";
 import HoveredReactionContextProvider from "../../votes/lwReactions/HoveredReactionContextProvider";
 import FixedPositionToCHeading from '../TableOfContents/PostFixedPositionToCHeading';
-import { CENTRAL_COLUMN_WIDTH, MAX_COLUMN_WIDTH, RECOMBEE_RECOMM_ID_QUERY_PARAM, RIGHT_COLUMN_WIDTH_WITH_SIDENOTES, RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES, RIGHT_COLUMN_WIDTH_XS, SHARE_POPUP_QUERY_PARAM, sidenotesHiddenBreakpoint } from './constants';
+import { RECOMBEE_RECOMM_ID_QUERY_PARAM, SHARE_POPUP_QUERY_PARAM } from './constants';
 import { getPostDescription, getStructuredData } from './structuredData';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { StructuredData } from '@/components/common/StructuredData';
 import { LWCommentCount } from '../TableOfContents/LWCommentCount';
 import { NetworkStatus } from "@apollo/client";
@@ -75,7 +74,6 @@ import { useQuery } from "@/lib/crud/useQuery"
 import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
 import { useQueryWithLoadMore } from '@/components/hooks/useQueryWithLoadMore';
 import { CommentsListMultiQuery, postCommentsThreadQuery } from '../queries';
-import { breakpoints } from '@/lib/breakpoints';
 import dynamic from 'next/dynamic';
 
 const NarrationPlayer = dynamic(() => import("../../narration/NarrationPlayer"), { loading: () => null });
@@ -86,150 +84,7 @@ const MAX_ANSWERS_AND_REPLIES_QUERIED = 10000
 const emptyArray: readonly any[] = [];
 
 // Also used in PostsCompareRevisions
-export const styles = defineStyles("PostsPage", (theme: ThemeType) => ({
-  title: {
-    marginBottom: 32,
-    [breakpoints.down('sm')]: {
-      marginBottom: 20,
-    }
-  },
-  titleWithMarket: {
-    [breakpoints.down('sm')]: {
-      marginBottom: 35,
-    }
-  },
-  centralColumn: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    maxWidth: CENTRAL_COLUMN_WIDTH, // this necessary in both friendly and non-friendly UI to prevent Comment Permalinks from overflowing the page
-  },
-  postBody: {
-  },
-  audioPlayerHidden: {
-    // Only show the play button next to headings if the audio player is visible
-    '& .t3a-heading-play-button': {
-      display: 'none !important'
-    },
-  },
-  postContent: {
-  },
-  betweenPostAndComments: {
-    minHeight: 24,
-  },
-  recommendations: {
-    maxWidth: MAX_COLUMN_WIDTH,
-    margin: "0 auto 40px",
-  },
-  commentsSection: {
-    minHeight: 'calc(70vh - 100px)',
-    [breakpoints.down('sm')]: {
-      paddingRight: 0,
-      marginLeft: 0
-    },
-    // TODO: This is to prevent the Table of Contents from overlapping with the comments section. Could probably fine-tune the breakpoints and spacing to avoid needing this.
-    background: theme.palette.background.pageActiveAreaBackground,
-    position: "relative",
-  },
-  noCommentsPlaceholder: {
-    marginTop: 60,
-    color: theme.palette.grey[600],
-    textAlign: "center",
-    fontFamily: "var(--lw-font-sans)",
-    fontWeight: 500,
-    fontSize: 14,
-    lineHeight: "1.6em",
-  },
-  // these marginTops are necessary to make sure the image is flush with the header,
-  // since the page layout has different paddingTop values for different widths
-  headerImageContainer: {
-    paddingBottom: 15,
-    [breakpoints.up('md')]: {
-      marginTop: -theme.spacing.mainLayoutPaddingTop,
-    },
-    [breakpoints.down('sm')]: {
-      marginTop: -12,
-      marginLeft: -8,
-      marginRight: -8,
-    },
-    [breakpoints.down('xs')]: {
-      marginTop: -10,
-    }
-  },
-  // if there is a comment above the image,
-  // then we DON'T want to account for those paddingTop values
-  headerImageContainerWithComment: {
-    [breakpoints.up('md')]: {
-      marginTop: 10,
-    },
-    [breakpoints.down('sm')]: {
-      marginTop: 10,
-    },
-    [breakpoints.down('xs')]: {
-      marginTop: 10,
-    }
-  },
-  headerImage: {
-    width: '100vw',
-    maxWidth: 682,
-  },
-  embeddedPlayer: {
-    marginBottom: "30px"
-  },
-  hideEmbeddedPlayer: {
-    display: "none"
-  },
-  bottomOfPostSubscribe: {
-    marginBottom: 40,
-    marginTop: 40,
-    border: theme.palette.border.commentBorder,
-    borderRadius: 5,
-    display: "flex",
-    justifyContent: "center",
-  },
-  splashHeaderImage: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '100vh',
-    width: '100%',
-    
-    "@media print": {
-      display: "none",
-    },
-  },
-  reserveSpaceForSidenotes: {
-    width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint]: {
-      width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-      [breakpoints.down('xs')]: {
-        width: RIGHT_COLUMN_WIDTH_XS,
-      },
-    },
-  },
-  reserveSpaceForIcons: {
-    width: 0,
-    [breakpoints.up('xs')]: {
-      width: RIGHT_COLUMN_WIDTH_XS,
-      [breakpoints.up('sm')]: {
-        width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-      },
-    },
-  },
-  subscribeToGroup: {
-    padding: '8px 16px',
-  },
-  dateAtBottom: {
-    color: theme.palette.grey[600],
-    fontSize: theme.typography.body2.fontSize,
-    cursor: 'default'
-  },
-  reviewVoting: {
-    marginTop: 60,
-    marginBottom: -20 // to account or voting UI padding
-  },
-}));
+const BOTTOM_OF_POST_SUBSCRIBE_CLASSES = "my-10 flex justify-center rounded-[5px] border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]";
 
 const getDebateResponseBlocks = (responses: readonly CommentsList[], replies: readonly CommentsList[]) => responses.map(debateResponse => ({
   comment: debateResponse,
@@ -275,7 +130,6 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   | { fullPost: undefined, postPreload: PostsListWithVotes }
 )) => {
   const { isAF, forumType } = useForumType();
-  const classes = useStyles(styles);
   const post = fullPost ?? postPreload;
   const location = useLocation();
   const urlState = useSubscribedLocation(({ query, params, hash }) => ({
@@ -562,7 +416,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
       />
     : null;
 
-  const splashHeaderImage = fullPost && showSplashPageHeader && <div className={classes.splashHeaderImage}>
+  const splashHeaderImage = fullPost && showSplashPageHeader && <div className="absolute inset-0 h-screen w-full print:hidden">
     <ImageProvider>
       <BestOfLWPostsPageSplashImage post={fullPost} />
     </ImageProvider>
@@ -576,8 +430,8 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     </>}
     {/* Header/Title */}
     <AnalyticsContext pageSectionContext="postHeader">
-      <div className={classNames(classes.title, {[classes.titleWithMarket] : highlightMarket(marketInfo, forumType)})}>
-        <div className={classes.centralColumn}>
+      <div className={classNames("mb-8", highlightMarket(marketInfo, forumType) ? "max-md:mb-[35px]" : "max-md:mb-5")}>
+        <div className="mx-auto max-w-post-column">
           <PermalinkedCommentAndEventImage
             post={postPreload ?? fullPost}
             isPreload={!fullPost}
@@ -615,7 +469,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   </>;
 
   const rightColumnChildren = <>
-    <div className={classes.reserveSpaceForSidenotes}/>
+    <div className="w-[300px] max-lg:w-[50px] max-sm:w-[5px]"/>
     <SideItemsSidebar/>
   </>;
 
@@ -639,16 +493,16 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
 
   const postBodySection =
     <div id="postBody" className={classNames(
-      classes.centralColumn,
-      classes.postBody,
-      !showEmbeddedPlayer && classes.audioPlayerHidden
+      "mx-auto max-w-post-column",
+      // Only show the play button next to headings if the audio player is visible
+      !showEmbeddedPlayer && "[&_.t3a-heading-play-button]:hidden!",
     )}>
       {header}
       {/* Body */}
       {fullPost && post.isEvent && fullPost.activateRSVPs &&  <RSVPs post={fullPost} />}
       {!post.debate && <ContentStyles
         contentType="post"
-        className={classNames(classes.postContent, "instapaper_body")}
+        className="instapaper_body"
       >
         <PostBodyPrefix post={post} revision={urlState.revision}/>
         <AnalyticsContext pageSectionContext="postBody">
@@ -661,7 +515,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
                 html={htmlWithAnchors}
                 voteProps={voteProps}
               />
-              {post.isEvent && <p className={classes.dateAtBottom}>
+              {post.isEvent && <p className="cursor-default text-[15.08px] text-grey-600">
                 Posted on: <PostsPageDate post={post} hasMajorRevision={false} />
               </p>}
             </>}
@@ -672,7 +526,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
       </ContentStyles>}
 
       {showSubscribeToDialogueButton && <Row justifyContent="center">
-        <div className={classes.bottomOfPostSubscribe}>
+        <div className={BOTTOM_OF_POST_SUBSCRIBE_CLASSES}>
           <NotifyMeDropdownItem
             document={post}
             enabled={!!post.collabEditorDialogue}
@@ -686,14 +540,14 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
 
       {post.isEvent && post.group &&
           <Row justifyContent="center">
-            <div className={classes.bottomOfPostSubscribe}>
+            <div className={BOTTOM_OF_POST_SUBSCRIBE_CLASSES}>
               <LWTooltip title={<div>Subscribed users get emails for future events by<div>{post.group?.name}</div></div>} placement='bottom'>
                 <NotifyMeButton
                     showIcon
                     document={post.group}
                     subscribeMessage="Subscribe to group"
                     unsubscribeMessage="Unsubscribe from group"
-                    className={classNames("type-body2", classes.subscribeToGroup)}
+                    className="px-4 py-2 type-body2"
                 />
               </LWTooltip>
             </div>
@@ -708,9 +562,13 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
 
     </div>
 
-  const betweenPostAndCommentsSection = <div className={classNames(classes.centralColumn, classes.betweenPostAndComments)}>
+  const betweenPostAndCommentsSection = <div className="mx-auto min-h-6 max-w-post-column">
     <Suspense>
-      {reviewIsActive() && postEligibleForReview(post) && getReviewPhase() !== "RESULTS" && <div className={classes.reviewVoting}>
+      {reviewIsActive() && postEligibleForReview(post) && getReviewPhase() !== "RESULTS" && <div className={classNames(
+        "mt-[60px]",
+        // to account or voting UI padding
+        "-mb-5",
+      )}>
         <PostPageReviewButton post={post} />
       </div>}
       <PostsPagePostFooter post={post} sequenceId={sequenceId} />
@@ -721,14 +579,18 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     <AnalyticsInViewTracker eventProps={{inViewType: "commentsSection"}}>
       <AttributionInViewTracker eventProps={{ post, portion: 1, recommId }}>
         {/* Answers Section */}
-        {post.question && <div className={classes.centralColumn}>
+        {post.question && <div className="mx-auto max-w-post-column">
           <div id="answers"/>
           {fullPost && <AnalyticsContext pageSectionContext="answersSection">
             <PostsPageQuestionContent post={fullPost} answersTree={answersTree ?? []} refetch={refetch}/>
           </AnalyticsContext>}
         </div>}
         {/* Comments Section */}
-        <div className={classes.commentsSection}>
+        <div className={classNames(
+          "relative min-h-[calc(70vh_-_100px)] max-md:ml-0 max-md:pr-0",
+          // TODO: This is to prevent the Table of Contents from overlapping with the comments section. Could probably fine-tune the breakpoints and spacing to avoid needing this.
+          "bg-page-active-area-background",
+        )}>
           <AnalyticsContext pageSectionContext="commentsSection">
           <Suspense>
             {fullPost && <CommentsListSection
@@ -822,7 +684,6 @@ const PermalinkedCommentAndEventImage = ({post, isPreload, answersAndReplies, li
   hashCommentId: string,
   isDebateResponseLink: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { entriesById, isLoading } = useCommentPoolComments();
   const [permalinkedCommentId, setPermalinkedCommentId] = useState((isPreload || isDebateResponseLink) ? null : (linkedCommentId ?? null));
   const isHashCommentOnPage = entriesById.has(hashCommentId) || !!answersAndReplies?.some(({ _id }) => _id === hashCommentId);
@@ -845,11 +706,18 @@ const PermalinkedCommentAndEventImage = ({post, isPreload, answersAndReplies, li
       // Don't show a loading state if the ID is from the hash, because it might be the ID of something other than a comment
       silentLoading={permalinkedCommentId === hashCommentId}
     />}
-    {post.eventImageId && <div className={classNames(classes.headerImageContainer, {[classes.headerImageContainerWithComment]: permalinkedCommentId})}>
+    {post.eventImageId && <div className={classNames(
+      // these marginTops are necessary to make sure the image is flush with the header,
+      // since the page layout has different paddingTop values for different widths
+      "pb-[15px] max-md:-mx-2",
+      // if there is a comment above the image,
+      // then we DON'T want to account for those paddingTop values
+      permalinkedCommentId ? "mt-2.5" : "-mt-[50px] max-md:-mt-3 max-sm:-mt-2.5",
+    )}>
       <CloudinaryImage2
         publicId={post.eventImageId}
         imgProps={{ar: '191:100', w: '682', q: '100'}}
-        className={classes.headerImage}
+        className="w-screen max-w-post-column"
       />
     </div>}
   </>

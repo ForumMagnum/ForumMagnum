@@ -2,22 +2,12 @@ import React from 'react';
 import MetaInfo from "../common/MetaInfo";
 import FormatDate from "../common/FormatDate";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('UsersAutoCompleteHit', (theme: ThemeType) => ({
-  root: {
-    cursor: "pointer"
-  }
-}));
 
 const UsersAutoCompleteHit = ({document}: {
   document: SearchUser
 }) => {
-  const classes = useStyles(styles);
-
   if (document) {
-    return <div className={classes.root}>
+    return <div className="cursor-pointer">
       <MetaInfo>
         {document.displayName}
       </MetaInfo>
@@ -34,6 +24,5 @@ const UsersAutoCompleteHit = ({document}: {
 };
 
 export default UsersAutoCompleteHit;
-
 
 

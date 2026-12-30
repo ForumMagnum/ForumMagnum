@@ -37,7 +37,11 @@ export const styles = defineStyles("MuiInputAdornment", theme => ({
     marginLeft: 8,
   },
   typography: {
-    color: theme.palette.text.secondary,
+    // Doubled to override the `type-body1` class that Typography adds, because
+    // Tailwind's stylesheet comes after this one
+    '&&': {
+      color: theme.palette.text.secondary,
+    },
   },
 }), {stylePriority: -10});
 

@@ -2,30 +2,6 @@ import React from 'react';
 import classNames from 'classnames';
 import LWTooltip from "../LWTooltip";
 import { MenuItemLink } from "../Menus";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const compressedIconSize = 23
-
-const styles = defineStyles("TabNavigationCompressedItem", (theme: ThemeType) => ({
-  icon: {
-    display: "block",
-    opacity: .6,
-    width: compressedIconSize,
-    height: compressedIconSize,
-    '& svg': {
-      fill: "currentColor",
-      width: compressedIconSize,
-      height: compressedIconSize,
-    }
-  },
-  homeIcon: {
-    '& svg': {
-      position: "relative",
-      top: -1,
-    }
-  },
-}))
 
 const TabNavigationCompressedItem = ({id, link, icon, tooltip, onClick}: {
   id: string,
@@ -34,14 +10,16 @@ const TabNavigationCompressedItem = ({id, link, icon, tooltip, onClick}: {
   tooltip?: React.ReactNode,
   onClick: (event: React.MouseEvent) => void,
 }) => {
-  const classes = useStyles(styles);
   return <LWTooltip placement='right-start' title={tooltip || ''}>
     <MenuItemLink
       onClick={onClick}
       to={link}
     >
       <span
-        className={classNames(classes.icon, {[classes.homeIcon]: id === 'home'})}
+        className={classNames(
+          "block size-[23px] opacity-60 [&_svg]:size-[23px] [&_svg]:fill-current",
+          id === 'home' && "[&_svg]:relative [&_svg]:-top-px",
+        )}
       >
         {icon}
       </span>

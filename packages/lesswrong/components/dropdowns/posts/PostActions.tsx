@@ -27,8 +27,6 @@ import DislikeRecommendationDropdownItem from "./DislikeRecommendationDropdownIt
 import HideFrontPageButton from './HideFrontpagePostDropdownItem';
 import LLMScoreDropdownItem from "./LLMScoreDropdownItem";
 import LlmPolicyViolationDropdownItem from "./LlmPolicyViolationDropdownItem";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { canUserEditPostMetadataWithoutModeratorPowers } from '@/lib/collections/posts/helpers';
 import ModeratorActionsSubmenu from "../ModeratorActionsSubmenu";
@@ -40,20 +38,12 @@ export const AllowHidingFrontPagePostsContext = React.createContext<boolean>(fal
 // Same as above context provider but for whether a post is being served as a recommendation
 export const IsRecommendationContext = React.createContext<boolean>(false);
 
-const styles = defineStyles("PostActions", (theme: ThemeType) => ({
-  root: {
-    minWidth: 300,
-    maxWidth: "calc(100vw - 100px)",
-  },
-}))
-
 const PostActions = ({post, closeMenu, includeBookmark=true}: {
   post: PostsList|SunshinePostsList,
   closeMenu: () => void,
   includeBookmark?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   if (!post) return null;
@@ -99,7 +89,7 @@ const PostActions = ({post, closeMenu, includeBookmark=true}: {
   </>;
 
   return (
-    <DropdownMenu className={classes.root} >
+    <DropdownMenu className="max-w-[calc(100vw_-_100px)] min-w-[300px]" >
       {!editActionsAreModeratorOnly && editItems}
       <PostAnalyticsDropdownItem post={post} />
       <PostSubscriptionsDropdownItem post={post} />

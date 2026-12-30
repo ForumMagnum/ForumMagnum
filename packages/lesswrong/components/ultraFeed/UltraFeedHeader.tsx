@@ -1,6 +1,5 @@
 import React, { useCallback } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import HideReadToggleIcon from './HideReadToggleIcon';
 import { UltraFeedSettingsType } from './ultraFeedSettingsTypes';
 import { useTracking } from '@/lib/analyticsEvents';
@@ -8,72 +7,6 @@ import { FeedType } from './ultraFeedTypes';
 import TabButton from '../common/TabButton';
 import { useCurrentUser } from '../common/withUser';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
-import { breakpoints } from '@/lib/breakpoints';
-import classNames from 'classnames';
-
-const styles = defineStyles('UltraFeedHeader', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    paddingBottom: 8,
-    rowGap: 8,
-    overflow: 'visible',
-    [breakpoints.down('sm')]: {
-      flexWrap: 'wrap',
-    },
-  },
-  title: {
-    whiteSpace: 'nowrap',
-    flex: '1 1 0',
-    minWidth: 0,
-    [breakpoints.down('sm')]: {
-      flex: '1 1 100%',
-    },
-  },
-  tabsAndControls: {
-    flex: '1 1 auto',
-    minWidth: 0,
-    display: 'contents',
-    [breakpoints.down('sm')]: {
-      display: 'flex',
-      alignItems: 'center',
-      flex: '1 1 100%',
-    },
-  },
-  tabs: {
-    display: 'flex',
-    gap: 8,
-    flexWrap: 'nowrap',
-    minWidth: 0,
-    flex: '1 1 auto',
-    justifyContent: 'center',
-    [breakpoints.down('sm')]: {
-      flex: '1 1 auto',
-      flexWrap: 'wrap',
-      justifyContent: 'flex-start',
-    },
-  },
-  controlsContainer: {
-    flex: '1 1 0',
-    display: 'flex',
-    justifyContent: 'flex-end',
-    minWidth: 0,
-    [breakpoints.down('sm')]: {
-      flex: '0 0 auto',
-      marginLeft: 'auto',
-    },
-  },
-  controls: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    flex: '0 0 auto',
-  },
-  leftSpacer: {
-    flex: '1 1 0',
-    minWidth: 0,
-  },
-}));
 
 export type UltraFeedHeaderProps = {
   title?: string;
@@ -96,7 +29,6 @@ const UltraFeedHeader = ({
   feedSettings,
   updateFeedSettings,
 }: UltraFeedHeaderProps) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   const currentUser = useCurrentUser();
   const debugTabVisible = !!feedSettings?.resolverSettings.enableDebug && userIsAdminOrMod(currentUser);
@@ -120,13 +52,13 @@ const UltraFeedHeader = ({
   const hideRead = feedSettings?.resolverSettings?.subscriptionsFeedSettings?.hideRead ?? false;
 
   return (
-    <div className={classes.root}>
-      {hideTitle && <div className={classes.leftSpacer} />}
-      {!hideTitle && <div className={classNames("font-header text-[2.3rem]", classes.title)}>
+    <div className="flex items-center gap-y-2 overflow-visible pb-2 max-md:flex-wrap">
+      {hideTitle && <div className="min-w-0 flex-1" />}
+      {!hideTitle && <div className="min-w-0 flex-1 font-header text-[2.3rem] whitespace-nowrap max-md:flex-[1_1_100%]">
         {titleHref ? <Link to={titleHref}>{title}</Link> : title}
         </div>}
-      <div className={classes.tabsAndControls}>
-        <div className={classes.tabs}>
+      <div className="contents min-w-0 flex-auto max-md:flex max-md:flex-[1_1_100%] max-md:items-center">
+        <div className="flex min-w-0 flex-auto flex-nowrap justify-center gap-2 max-md:flex-wrap max-md:justify-start">
           <TabButton
             label="For You"
             isActive={activeTab === 'ultraFeed'}
@@ -148,8 +80,8 @@ const UltraFeedHeader = ({
             />
           )}
         </div>
-        <div className={classes.controlsContainer}>
-          <div className={classes.controls}>
+        <div className="flex min-w-0 flex-1 justify-end max-md:ml-auto max-md:flex-none">
+          <div className="flex flex-none items-center gap-2">
             <HideReadToggleIcon
               checked={hideRead}
               onChange={handleHideReadToggle}
@@ -164,6 +96,5 @@ const UltraFeedHeader = ({
 };
 
 export default UltraFeedHeader;
-
 
 

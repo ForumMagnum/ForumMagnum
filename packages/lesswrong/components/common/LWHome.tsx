@@ -21,38 +21,15 @@ import UltraFeed from "../ultraFeed/UltraFeed";
 import { StructuredData } from './StructuredData';
 import { SuspenseWrapper } from './SuspenseWrapper';
 import DeferRender from './DeferRender';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import ErrorBoundary from './ErrorBoundary';
 import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
-import { RIGHT_COLUMN_WIDTH_WITH_SIDENOTES, RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES, RIGHT_COLUMN_WIDTH_XS, sidenotesHiddenBreakpoint } from '../posts/PostsPage/constants';
 
 import dynamic from 'next/dynamic';
 import { IsReturningVisitorContextProvider } from '@/components/layout/IsReturningVisitorContextProvider';
 import PetrovStoryMobileBanner from '../seasonal/petrovDay/petrov-day-story/PetrovStoryMobileBanner';
 import { useIsPetrovDayRitualActive } from '../seasonal/petrovDay/petrov-day-story/useIsPetrovDayRitualActive';
-import { breakpoints } from '@/lib/breakpoints';
 const RecentDiscussionFeed = dynamic(() => import("../recentDiscussion/RecentDiscussionFeed"), { ssr: false });
-
-const styles = defineStyles("LWHome", (theme: ThemeType) => ({
-  feedSections: {
-    position: "relative",
-  },
-  sideItems: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: "100%",
-    pointerEvents: "none",
-    width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint]: {
-      width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-    },
-    [breakpoints.down('xs')]: {
-      width: RIGHT_COLUMN_WIDTH_XS,
-    },
-  },
-}));
 
 const getStructuredData = (forumType: ForumTypeString) => ({
   "@context": "http://schema.org",
@@ -86,7 +63,6 @@ const LWHome = ({ spotlight }: {
   spotlight: React.ReactNode,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const petrovDayRitualActive = useIsPetrovDayRitualActive();
 
   return (
@@ -111,8 +87,8 @@ const LWHome = ({ spotlight }: {
           <IsReturningVisitorContextProvider>
             <LWHomePosts>
               <SideItemsContainer>
-                <div className={classes.feedSections}>
-                  <div className={classes.sideItems}>
+                <div className="relative">
+                  <div className="pointer-events-none absolute inset-y-0 left-full w-[300px] max-lg:w-[50px] max-sm:w-[5px]">
                     <SideItemsSidebar />
                   </div>
                   <QuickTakesSection />

@@ -1,12 +1,11 @@
 import { useCurrentUser } from "@/components/common/withUser";
 import { useFormSubmitOnCmdEnter } from "@/components/hooks/useFormSubmitOnCmdEnter";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 // import { useWarnAboutUnsavedChanges } from "@/components/hooks/useWarnAboutUnsavedChanges";
 import { useFormErrors } from "@/components/tanstack-form-components/BaseAppForm";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { EditorFormComponent, useEditorFormCallbacks } from "@/components/editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/TanStackSubmit";
 import { userCanDeleteMultiDocument } from "@/lib/collections/multiDocuments/helpers";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
@@ -40,13 +39,6 @@ const MultiDocumentEditMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('MultiDocumentsForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 export const LensForm = ({
   initialData,
   parentDocumentId,
@@ -60,8 +52,6 @@ export const LensForm = ({
   onCancel: () => void;
   onChange?: () => void;
 }) => {
-  const classes = useStyles(formStyles);
-  const formButtonClasses = useStyles(formButtonStyles);
   const currentUser = useCurrentUser();
 
   const formType = initialData ? 'edit' : 'new';
@@ -149,7 +139,7 @@ export const LensForm = ({
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      <div className={classNames('input-title', 'form-input', classes.fieldWrapper)}>
+      <div className="input-title form-input">
         <form.Field name="title">
           {(field) => (
             <MuiTextField
@@ -160,7 +150,7 @@ export const LensForm = ({
         </form.Field>
       </div>
 
-      <div className={classNames('input-tabTitle', 'form-input', classes.fieldWrapper)}>
+      <div className="input-tabTitle form-input">
         <form.Field name="tabTitle">
           {(field) => (
             <MuiTextField
@@ -171,7 +161,7 @@ export const LensForm = ({
         </form.Field>
       </div>
 
-      <div className={classNames('input-tabSubtitle', 'form-input', classes.fieldWrapper)}>
+      <div className="input-tabSubtitle form-input">
         <form.Field name="tabSubtitle">
           {(field) => (
             <MuiTextField
@@ -182,7 +172,7 @@ export const LensForm = ({
         </form.Field>
       </div>
 
-      {userIsAdmin(currentUser) && <div className={classNames('input-slug', 'form-input', classes.fieldWrapper)}>
+      {userIsAdmin(currentUser) && <div className="input-slug form-input">
         <form.Field name="slug">
           {(field) => (
             <MuiTextField
@@ -193,7 +183,7 @@ export const LensForm = ({
         </form.Field>
       </div>}
 
-      <div className={classNames("form-component-EditorFormComponent", 'form-input', classes.fieldWrapper)}>
+      <div className="form-component-EditorFormComponent form-input">
         <form.Field name="contents" listeners={{ onChange }}>
           {(field) => (
             <EditorFormComponent
@@ -222,7 +212,7 @@ export const LensForm = ({
         </form.Field>
       </div>
 
-      {initialData && userCanDeleteMultiDocument(currentUser, initialData) && <div className={classNames('input-deleted', 'form-input', classes.fieldWrapper)}>
+      {initialData && userCanDeleteMultiDocument(currentUser, initialData) && <div className="input-deleted form-input">
         <form.Field name="deleted">
           {(field) => (
             <FormComponentCheckbox
@@ -247,7 +237,7 @@ export const LensForm = ({
 
       <div className="form-submit">
         <Button
-          className={classNames("form-cancel", formButtonClasses.cancelButton)}
+          className={classNames(FORM_BUTTONS_CANCEL_BUTTON_CLASSES, "form-cancel")}
           onClick={(e) => {
             e.preventDefault();
             onCancel();
@@ -261,7 +251,7 @@ export const LensForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+              className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
             >
               Submit
             </Button>

@@ -9,26 +9,8 @@ import SectionFooterCheckbox from "../form-components/SectionFooterCheckbox";
 import RecentComments from "../comments/RecentComments";
 import LWTooltip from "../common/LWTooltip";
 import { MenuItem } from "../common/Menus";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('Reviews2018', (theme: ThemeType) => ({
-  settings: {
-    marginLeft: 16,
-    marginRight: 16,
-    marginBottom: 16,
-    display: "flex",
-    justifyContent: "space-between",
-    [breakpoints.down('xs')]: {
-      flexDirection: "column",
-      alignItems: "flex-end"
-    }
-  }
-}))
 
 const Reviews2018 = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   const [expandUnread, setExpandUnread] = useState(!!(currentUser ? !currentUser.noExpandUnreadCommentsReview : true));
@@ -46,7 +28,7 @@ const Reviews2018 = () => {
     <div>
       <SingleColumnSection>
         <SectionTitle title="Nominated Posts for the 2018 Review"/>
-        <div className={classes.settings}>
+        <div className="mx-4 mb-4 flex justify-between max-sm:flex-col max-sm:items-end">
           <LWTooltip title="If checked, posts with unread comments will be sorted first" placement="top">
             <SectionFooterCheckbox
               onClick={handleSetExpandUnread}
@@ -108,6 +90,5 @@ const Reviews2018 = () => {
 }
 
 export default Reviews2018;
-
 
 

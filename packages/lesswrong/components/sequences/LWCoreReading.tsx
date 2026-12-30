@@ -1,16 +1,6 @@
 import React from 'react';
 import SingleColumnSection from "../common/SingleColumnSection";
 import CollectionsItem from "./CollectionsItem";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("LWCoreReading", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "space-between"
-  },
-}));
 
 export interface CoreReadingCollection {
   title: string,
@@ -99,9 +89,7 @@ const coreReadingCollections: Array<CoreReadingCollection> =
 const LWCoreReading = ({minimal}: {
   minimal?: boolean,
 }) => {
-  const classes = useStyles(styles);
-
-  return <SingleColumnSection className={classes.root}>
+  return <SingleColumnSection className="flex flex-wrap justify-between">
     {coreReadingCollections.map(collection => <CollectionsItem key={collection.id} collection={collection}/>)}
   </SingleColumnSection>
 }

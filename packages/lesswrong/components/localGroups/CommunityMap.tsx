@@ -12,14 +12,10 @@ import { useMapStyle } from '../hooks/useMapStyle';
 import CommunityMapFilter from "./CommunityMapFilter";
 import LocalEventMarker from "./LocalEventMarker";
 import LocalGroupMarker from "./LocalGroupMarker";
-import StyledMapPopup, { type StyledMapPopupStyles } from "./StyledMapPopup";
+import StyledMapPopup from "./StyledMapPopup";
 import { MapboxViewport, WrappedReactMapGL } from '../community/WrappedReactMapGL';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
 
 const UsersMapEntryMultiQuery = gql(`
   query multiUserCommunityMapQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -56,55 +52,7 @@ const PostsListMultiQuery = gql(`
 
 const Marker = componentWithChildren(BadlyTypedMarker);
 
-const styles = defineStyles("CommunityMap", (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-    height: 440,
-    // We give this a negative margin to make sure that the map is flush with the top
-    marginTop: -50,
-    [breakpoints.down('sm')]: {
-      marginTop: 0,
-      marginLeft: -8
-    },
-    position: "relative",
-    boxShadow: theme.palette.boxShadow.default,
-    
-    "& .mapboxgl-popup-content": {
-      background: theme.palette.panelBackground.default,
-    },
-    [`& .${getClassName<StyledMapPopupStyles>("StyledMapPopup", "markerPageLink")}`]: {
-      color: theme.palette.text.normal,
-    },
-  },
-  communityMap: {},
-  mapButton: {
-    padding: 10,
-    display: "flex",
-    alignItems: "center",
-    cursor: "pointer",
-    borderRadius: 2,
-    width: 120,
-    marginBottom: 8
-  },
-  hideMap: {
-    width: 34,
-    padding: 5
-  },
-  mapButtons: {
-    alignItems: "flex-end",
-    position: "absolute",
-    top: 10,
-    right: 10,
-    display: "flex",
-    flexDirection: "column",
-    [breakpoints.down('md')]: {
-      top: 24
-    }
-  },
-  filters: {
-    width: 100
-  }
-}));
+const MAP_BUTTONS_CLASSES = "absolute top-2.5 right-2.5 flex flex-col items-end max-lg:top-6";
 
 // Make these variables have file-scope references to avoid rerending the scripts or map
 export const defaultCenter = {lat: 39.5, lng: -43.636047}
@@ -122,7 +70,6 @@ const CommunityMap = ({ groupTerms, eventTerms, keywordSearch, initialOpenWindow
   hideLegend?: boolean,
   petrovButton?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { query } = useLocation()
   const groupQueryTerms: LocalgroupsViewTerms = groupTerms || {view: "all", filters: query?.filters || [], includeInactive: query?.includeInactive === 'true'}
 
@@ -209,7 +156,7 @@ const CommunityMap = ({ groupTerms, eventTerms, keywordSearch, initialOpenWindow
       {showEvents && <LocalEventsMapMarkers events={events} handleClick={handleClick} handleClose={handleClose} openWindows={openWindows} />}
       {showGroups && <LocalGroupsMapMarkers groups={visibleGroups} handleClick={handleClick} handleClose={handleClose} openWindows={openWindows} />}
       {showUsers && <PersonalMapLocationMarkersTypes users={users} handleClick={handleClick} handleClose={handleClose} openWindows={openWindows} />}
-      {!hideLegend && <div className={classes.mapButtons}>
+      {!hideLegend && <div className={MAP_BUTTONS_CLASSES}>
         <CommunityMapFilter 
           showHideMap={showHideMap} 
           toggleEvents={() => setShowEvents(!showEvents)} showEvents={showEvents}
@@ -220,11 +167,16 @@ const CommunityMap = ({ groupTerms, eventTerms, keywordSearch, initialOpenWindow
         />
       </div>}
     </React.Fragment>
-  }, [showEvents, events, handleClick, handleClose, openWindows, showGroups, visibleGroups, showUsers, users, classes.mapButtons, showHideMap, hideLegend])
+  }, [showEvents, events, handleClick, handleClose, openWindows, showGroups, visibleGroups, showUsers, users, showHideMap, hideLegend])
 
   if (!showMap) return null
 
-  return <div className={classNames(classes.root, {[className]: className})}>
+  return <div className={classNames(
+    "relative h-[440px] w-full shadow-default max-md:mt-0 max-md:-ml-2 [&_.StyledMapPopup-markerPageLink]:text-normal [&_.mapboxgl-popup-content]:bg-panel-default",
+    // We give this a negative margin to make sure that the map is flush with the top
+    "-mt-[50px]",
+    className && className,
+  )}>
       <WrappedReactMapGL
         {...viewport}
         width="100%"
@@ -237,15 +189,6 @@ const CommunityMap = ({ groupTerms, eventTerms, keywordSearch, initialOpenWindow
   </div>
 }
 
-const personalMapMarkerStyles = defineStyles("PersonalMapLocationMarkers", (theme: ThemeType) => ({
-  icon: {
-    height: 20,
-    width: 20,
-    fill: theme.palette.individual,
-    opacity: 0.8
-  }
-}))
-
 const PersonalMapLocationMarkersInner = ({users, handleClick, handleClose, openWindows}: {
   users: Array<UsersMapEntry>,
   handleClick: (userId: string) => void,
@@ -253,7 +196,6 @@ const PersonalMapLocationMarkersInner = ({users, handleClick, handleClose, openW
   openWindows: any,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(personalMapMarkerStyles);
   const mapLocations = filterNonnull(users.map(user => {
     const location = user.mapLocationLatLng
     if (!location) return null
@@ -280,7 +222,7 @@ const PersonalMapLocationMarkersInner = ({users, handleClick, handleClose, openW
           offsetTop={-20}
         >
           <span onClick={() => handleClick(user._id)}>
-            <PersonIcon className={classes.icon}/>
+            <PersonIcon className="size-5 fill-map-individual opacity-80"/>
           </span>
         </Marker>
         {openWindows.includes(user._id) && 

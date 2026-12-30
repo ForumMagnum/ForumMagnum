@@ -8,8 +8,6 @@ import SectionFooterCheckbox from "../form-components/SectionFooterCheckbox";
 import LWTooltip from "../common/LWTooltip";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PostsListWithVotesMultiQuery = gql(`
   query multiPostLWPostsByVoteQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -22,14 +20,6 @@ const PostsListWithVotesMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("LWPostsByVote", (theme: ThemeType) => ({
-  checkboxRow: {
-    display: 'flex',
-    justifyContent: 'space-around',
-    marginBottom: 24
-  }
-}))
-
 const LWPostsByVote = ({postIds, year, limit, showMostValuableCheckbox=false, hideEmptyStateText=false, postItemClassName}: {
   postIds: Array<string>,
   year: number | '≤2020',
@@ -38,7 +28,6 @@ const LWPostsByVote = ({postIds, year, limit, showMostValuableCheckbox=false, hi
   hideEmptyStateText?: boolean,
   postItemClassName?: string,
 }) => {
-  const classes = useStyles(styles);
   const [requiredUnnominated, setRequiredUnnominated] = useState(true)
   const [requiredFrontpage, setRequiredFrontpage] = useState(true)
 
@@ -65,7 +54,7 @@ const LWPostsByVote = ({postIds, year, limit, showMostValuableCheckbox=false, hi
 
   return <ErrorBoundary>
     <div>
-      <div className={classes.checkboxRow}>
+      <div className="mb-6 flex justify-around">
         <LWTooltip title="Only show posts that don't have 2+ nomination votes yet.">
           <SectionFooterCheckbox value={requiredUnnominated} onClick={() => setRequiredUnnominated(!requiredUnnominated)} label="Required unnominated" />
         </LWTooltip>

@@ -5,63 +5,36 @@ import { CommentsLink } from '../PostsPage/CommentsLink';
 import ForumIcon from "../../common/ForumIcon";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("LWCommentCount", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    color: theme.palette.grey[600],
-  },
-  comments: {
-    color: theme.palette.grey[500],
-    display: "flex",
-    alignItems: "center",
-    marginRight: 16,
-  },
-  commentsIcon: {
-    fontSize: 20,
-    marginRight: 8,
-    color: theme.palette.grey[500],
-    position: 'relative',
-    top: 1
-  },
+const styles = defineStyles("LWCommentCount", () => ({
   '@font-face': {
     fontFamily: "ETBookBold",
     src: "url('https://res.cloudinary.com/lesswrong-2-0/raw/upload/v1504470690/et-book-bold-line-figures_piiabg.woff') format('woff')",  
   },
-  answerIcon: {
-    fontSize: 24,
-    fontFamily: "ETBookBold",
-    fontWeight: 900,
-    marginRight: 7,
-    color: theme.palette.grey[600],
-  },
-  commentsLabel: {
-    marginLeft: 6
-  },
-  wideClickTarget: {
-    width: '100%',
-  },
-  rowOpacity: {
-    opacity: 0,
-    transition: 'opacity 0.3s ease-in-out',
-  }
 }));
+
+const COMMENTS_CLASSES = "mr-4 flex items-center text-grey-500";
 
 export const LWCommentCount = ({answerCount, commentCount, label=true}: {
   answerCount?: number,
   commentCount?: number,
   label?: boolean,
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.root}>
-    {typeof answerCount === 'number' && <CommentsLink anchor="#answers" className={classNames("type-body2 type-content-numerals", classes.comments)}>
-      <div className={classes.answerIcon}>A</div>
+  useStyles(styles);
+  return <div className="flex items-center text-grey-600">
+    {typeof answerCount === 'number' && <CommentsLink anchor="#answers" className={classNames(
+      COMMENTS_CLASSES,
+      "type-body2 type-content-numerals",
+    )}>
+      <div className="mr-[7px] font-[family-name:ETBookBold] text-[24px] font-[900] text-grey-600">A</div>
       {answerCount}
     </CommentsLink>}
-    <CommentsLink anchor="#comments" className={classNames("type-body2 type-content-numerals", classes.comments, classes.wideClickTarget)}>
-      <ForumIcon icon="Comment" className={classes.commentsIcon} />
+    <CommentsLink anchor="#comments" className={classNames(COMMENTS_CLASSES, "w-full type-body2 type-content-numerals")}>
+      <ForumIcon icon="Comment" className="relative top-px mr-2 text-grey-500 [--icon-size:20px]" />
       {commentCount}
-      {typeof answerCount !== 'number' && label && <span className={classNames(classes.commentsLabel, HOVER_CLASSNAME, classes.rowOpacity)}>{commentCount === 1 ? 'Comment' : 'Comments'}</span>}
+      {typeof answerCount !== 'number' && label && <span className={classNames(
+        "ml-1.5 opacity-0 transition-opacity duration-300 ease-in-out",
+        HOVER_CLASSNAME,
+      )}>{commentCount === 1 ? 'Comment' : 'Comments'}</span>}
     </CommentsLink>
   </div>
 }

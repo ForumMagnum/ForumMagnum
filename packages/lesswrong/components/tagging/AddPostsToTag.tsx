@@ -16,92 +16,10 @@ import { Hits, InstantSearch } from '../../lib/utils/componentsWithChildren';
 import LoginPopup from "../users/LoginPopup";
 import SearchPagination from "../search/SearchPagination";
 import PostsListEditorSearchHit from "../search/PostsListEditorSearchHit";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("AddPostsToTag", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    '& input': {
-      width: 70,
-      cursor: "pointer"
-    },
-    "@media print": {
-      display: "none",
-    },
-  },
-  open: {
-    width: "100%",
-    '& input': {
-      width: "calc(100% - 15px)",
-      cursor: "unset"
-    },
-    backgroundColor: theme.palette.panelBackground.default,
-    padding: 8
-  },
-  icon: {
-    height: 18,
-    marginTop: 2,
-    marginRight: 3,
-    color: theme.palette.grey[500]
-  },
-  searchBar: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    paddingLeft: 8
-  },
-  search: {
-    display: 'flex',
-    flexDirection: 'column',
-    width: "100%"
-  },
-  searchHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    // For some reason the pagination current page item is misaligned when we don't do it. 
-    // Maybe worth looking into why this is the case some other time.
-    '& .ais-Pagination-item--selected.ais-Pagination-item--page': {
-      position: 'relative',
-      bottom: 3
-    }
-  },
-  searchBox: {
-    "& form": {
-      display: "flex",
-      gap: "6px",
-    },
-    "& svg": {
-      fill: theme.palette.grey[1000],
-    },
-    "& input": {
-      background: theme.palette.grey[55],
-      borderRadius: 3,
-      padding: 6,
-    },
-  },
-  closeIcon: {
-    fontSize: '16px',
-    color: theme.palette.text.maxIntensity,
-    cursor: 'pointer'
-  },
-  addButton: {
-    cursor: 'pointer',
-    alignItems: 'center',
-    color: theme.palette.text.dim60,
-    display: 'flex'
-  },
-  postHit: {
-    cursor: "pointer"
-  }
-}));
-
-
 
 const AddPostsToTag = ({tag}: {
   tag: TagPreviewFragment
 }) => {
-  const classes = useStyles(styles);
   const [isAwaiting, setIsAwaiting] = useState(false);
   const { captureEvent } = useTracking()
   const { flash } = useMessages()
@@ -145,26 +63,34 @@ const AddPostsToTag = ({tag}: {
     captureEvent("tagAddedToItem", {tagId: tag._id, tagName: tag.name})
   }, [mutate, flash, tag._id, tag.name, captureEvent, captureResultSelected, openDialog, currentUser, indexName]);
   return <AnalyticsContext pageElementContext="addPostsToTag">
-  <div className={classNames(classes.root, {[classes.open]: searchOpen})}>
+  <div className={classNames(
+    "flex print:hidden",
+    searchOpen ? "w-full bg-panel-default p-2 [&_input]:w-[calc(100%_-_15px)] [&_input]:cursor-[unset]" : "[&_input]:w-[70px] [&_input]:cursor-pointer",
+  )}>
     {!searchOpen && !isAwaiting && <span
       onClick={() => setSearchOpen(true)}
-      className={classes.addButton}
+      className="flex cursor-pointer items-center text-dim60"
     >
-      <AddBoxIcon className={classes.icon}/> {"Add Posts"}
+      <AddBoxIcon className="mt-0.5 mr-[3px] h-[18px] text-grey-500"/> {"Add Posts"}
     </span> }
-    {searchOpen && <div className={classes.search}>
+    {searchOpen && <div className="flex w-full flex-col">
       <InstantSearch
         indexName={indexName}
         searchClient={getSearchClient()}
         onSearchStateChange={captureSearchState}
       >
-        <div className={classes.searchHeader}>
-          <div className={classes.searchBar}>
+        <div className={classNames(
+          "flex justify-between",
+          // For some reason the pagination current page item is misaligned when we don't do it.
+          // Maybe worth looking into why this is the case some other time.
+          "[&_.ais-Pagination-item--selected.ais-Pagination-item--page]:relative [&_.ais-Pagination-item--selected.ais-Pagination-item--page]:bottom-[3px]",
+        )}>
+          <div className="flex items-center gap-2.5 pl-2">
             {/* Ignored because SearchBox is incorrectly annotated as not taking null for its reset prop, when
               * null is the only option that actually suppresses the extra X button.
             // @ts-ignore */}
-            <SearchBox focusShortcuts={[]} autoFocus={true} reset={null} className={classes.searchBox} />
-            <CloseIcon className={classes.closeIcon} onClick={() => setSearchOpen(false)}/>
+            <SearchBox focusShortcuts={[]} autoFocus={true} reset={null} className="[&_form]:flex [&_form]:gap-1.5 [&_input]:rounded-sm [&_input]:bg-grey-55 [&_input]:p-1.5 [&_svg]:fill-grey-1000" />
+            <CloseIcon className="cursor-pointer text-[16px] text-max-intensity" onClick={() => setSearchOpen(false)}/>
           </div>
           <SearchPagination />
         </div>
@@ -172,7 +98,7 @@ const AddPostsToTag = ({tag}: {
           facetFilters={formatFacetFilters({tags: `-${tag._id}`})}
           hitsPerPage={10}
         />
-        <Hits hitComponent={({hit}: {hit: any}) => <span className={classes.postHit} onClick={() => onPostSelected(hit._id)}>
+        <Hits hitComponent={({hit}: {hit: any}) => <span className="cursor-pointer" onClick={() => onPostSelected(hit._id)}>
           <PostsListEditorSearchHit hit={hit} />
         </span>} />
       </InstantSearch>

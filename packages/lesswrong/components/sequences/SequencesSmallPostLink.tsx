@@ -5,30 +5,6 @@ import classNames from 'classnames';
 import type { Placement as PopperPlacementType } from "popper.js"
 import PostsTooltip from "../posts/PostsPreviewTooltip/PostsTooltip";
 import PostReadCheckbox from "../posts/PostReadCheckbox";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("SequencesSmallPostLink", (theme: ThemeType) => ({
-  title: {
-    position: "relative",
-    flexGrow: 1,
-    color: theme.palette.grey[900],
-    display: "flex",
-    alignItems: "center",
-    marginBottom: 6,
-    marginTop: 6
-  },
-  large: {
-    fontSize: theme.typography.postsItemTitle.fontSize,
-    marginBottom: 10,
-    marginTop: 10
-  },
-  checkbox: {
-    position: "relative",
-    top: 1,
-    marginRight: 10
-  }
-}));
 
 const SequencesSmallPostLink = ({post, sequenceId, large, placement="left-start"}: {
   post: ChapterPostSlim,
@@ -36,10 +12,11 @@ const SequencesSmallPostLink = ({post, sequenceId, large, placement="left-start"
   large?: boolean,
   placement?: PopperPlacementType,
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classNames("type-body2 type-post", classes.title, {[classes.large]: large})}>
-    <span className={classes.checkbox}>
+  return <div className={classNames(
+    "relative flex grow items-center type-body2 type-post text-grey-900",
+    large ? "my-2.5 text-[16.9px]" : "my-1.5",
+  )}>
+    <span className="relative top-px mr-2.5">
       <PostReadCheckbox post={post} />
     </span>
     <PostsTooltip

@@ -10,8 +10,6 @@ import UserMetaInfo from "./UserMetaInfo";
 import { useRecentPostsByUser } from "./useRecentPostsByUser";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { userGetProfileUrl } from '@/lib/collections/users/helpers';
 import { Link } from '@/lib/reactRouterWrapper';
 
@@ -28,117 +26,12 @@ const UserTooltipProfileQuery = gql(`
 `);
 
 const BIO_MAX_HEIGHT = 200;
-export const USER_TOOLTIP_WIDTH = 350;
-
-const styles = defineStyles('LWUserTooltipContent', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    width: USER_TOOLTIP_WIDTH,
-    maxWidth: "unset",
-    fontSize: 14,
-    fontWeight: 450,
-    lineHeight: "19.5px",
-    padding: 16,
-    // Allow room for the tooltip's padding and a gap at the viewport edges.
-    maxHeight: "calc(100vh - 64px)",
-    overflowY: "auto",
-    '& > *': {
-      flexShrink: 0,
-    },
-    color: theme.palette.text.primary,
-    background: theme.palette.panelBackground.default,
-    boxShadow: theme.palette.boxShadow.lwTagHoverOver,
-  },
-  header: {
-    display: "flex",
-    flexDirection: "column",
-    maxWidth: 400,
-  },
-  name: {
-    marginTop: 4,
-    fontSize: "1.7rem",
-    fontWeight: 400,
-    color: theme.palette.grey["A400"],
-  },
-  metaRow: {
-    marginTop: 8,
-    display: "flex",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 4,
-    justifyContent: "space-between",
-    alignItems: "center",
-    color: theme.palette.grey["600"],
-    fontSize: "1.1rem",
-  },
-  userMetaInfo: {
-    minWidth: 0,
-    flexWrap: "wrap",
-    rowGap: 4,
-  },
-  bio: {
-    marginTop: 8,
-    lineHeight: "1.3rem",
-  },
-  bioText: {
-    marginTop: 0,
-    display: "flow-root",
-  },
-  bioCollapsed: {
-    maxHeight: BIO_MAX_HEIGHT,
-    overflow: "hidden",
-  },
-  bioExpand: {
-    display: "block",
-    marginTop: 4,
-    padding: 0,
-    border: "none",
-    background: "none",
-    color: theme.palette.text.dim,
-    fontSize: 13,
-    cursor: "pointer",
-    '&:hover': {
-      color: theme.palette.text.primary,
-    },
-  },
-  posts: {
-    marginTop: 8,
-    paddingTop: 8,
-    borderTop: theme.palette.border.extraFaint,
-    overflow: "hidden",
-  },
-  postPlaceholder: {
-    // Match SmallPostRow's line height and its 2px top/bottom margins.
-    height: `calc(${theme.typography.body2.lineHeight} + 4px)`,
-    display: "flex",
-    alignItems: "center",
-    '&::before': {
-      content: '""',
-      width: "100%",
-      height: 14,
-      borderRadius: 3,
-      background: theme.palette.greyAlpha(0.08),
-      animation: '$postPlaceholderPulse 1.8s ease-in-out infinite',
-      '@media (prefers-reduced-motion: reduce)': {
-        animation: "none",
-      },
-    },
-  },
-  '@keyframes postPlaceholderPulse': {
-    '0%, 100%': { opacity: 1 },
-    '50%': { opacity: 0.5 },
-  },
-}));
-
-export type LWUserTooltipContentStyles = typeof styles;
 
 export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
   hideFollowButton?: boolean,
   user: UsersMinimumInfo,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser();
 
@@ -179,26 +72,30 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
   const showPosts = posts ? posts.some(post => !!post) : loading && placeholderPostCount > 0;
 
   return (
-    <div className={classNames("type-post", classes.root)}>
-      <div className={classes.header}>
-        <div className={classes.name}>
+    <div className={classNames(
+      "LWUserTooltipContent-root flex w-[350px] max-w-none flex-col overflow-y-auto bg-panel-default p-4 type-post text-[14px] leading-[19.5px] font-[450] text-primary shadow-lw-tag-hover-over *:shrink-0",
+      // Allow room for the tooltip's padding and a gap at the viewport edges.
+      "max-h-[calc(100vh_-_64px)]",
+    )}>
+      <div className="flex max-w-[400px] flex-col">
+        <div className="mt-1 text-[1.7rem] font-normal text-grey-A400">
           <Link to={userGetProfileUrl(user)}>{displayName}</Link>
         </div>
-        <div className={classes.metaRow}>
-          <UserMetaInfo user={enrichedUser} className={classes.userMetaInfo} />
+        <div className="mt-2 flex flex-row flex-wrap items-center justify-between gap-1 text-[1.1rem] text-grey-600">
+          <UserMetaInfo user={enrichedUser} className="min-w-0 flex-wrap gap-y-1" />
           {!hideFollowButton && userHasSubscribeTabFeed(currentUser, forumType) && <FollowUserButton user={user} />}
         </div>
       </div>
 
-      {htmlBio && <div className={classes.bio}>
-        <div id={bioId} className={classNames({[classes.bioCollapsed]: !bioExpanded})}>
+      {htmlBio && <div className="mt-2 leading-[1.3rem]">
+        <div id={bioId} className={classNames(!bioExpanded && "max-h-[200px] overflow-hidden")}>
           <ContentStyles contentType='postHighlight'>
-            <div ref={bioRef} className={classNames(commentBodyClassName, classes.bioText)} dangerouslySetInnerHTML={{__html: htmlBio}} />
+            <div ref={bioRef} className={classNames("mt-0 flow-root", commentBodyClassName)} dangerouslySetInnerHTML={{__html: htmlBio}} />
           </ContentStyles>
         </div>
         {bioNeedsExpansion && <button
           type="button"
-          className={classNames("type-comment", classes.bioExpand)}
+          className="mt-1 block cursor-pointer border-none bg-transparent p-0 type-comment text-[13px] text-dim hover:text-primary"
           aria-expanded={bioExpanded}
           aria-controls={bioId}
           onClick={() => setBioExpanded(!bioExpanded)}
@@ -206,10 +103,14 @@ export const LWUserTooltipContent = ({hideFollowButton=false, user}: {
           {bioExpanded ? "Show less" : "Show more"}
         </button>}
       </div>}
-      {showPosts && <div className={classes.posts}>
+      {showPosts && <div className="mt-2 overflow-hidden border-t border-grey-alpha/8 pt-2">
         {posts ? posts.map((post) => post && <SmallPostRow key={post._id} post={post} />
         ) : Array.from({length: placeholderPostCount}, (_, index) =>
-          <div key={index} className={classes.postPlaceholder} aria-hidden="true" />
+          <div key={index} className={classNames(
+            "flex items-center before:h-3.5 before:w-full before:animate-[postPlaceholderPulse_1.8s_ease-in-out_infinite] before:rounded-sm before:bg-grey-alpha/8 motion-reduce:before:animate-none",
+            // Match SmallPostRow's line height and its 2px top/bottom margins.
+            "h-[calc(19.8px_+_4px)]",
+          )} aria-hidden="true" />
         )}
       </div>}
     </div>

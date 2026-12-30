@@ -1,5 +1,4 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import PostsPageWrapper from '@/components/posts/PostsPage/PostsPageWrapper';
 import { CurationNoticesForm } from '@/components/admin/CurationNoticesForm';
 import { CurationNoticesItem } from '@/components/admin/CurationNoticesItem';
@@ -8,57 +7,12 @@ import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen/gql';
 import Loading from '@/components/vulcan-core/Loading';
 
-const styles = defineStyles('CurationPostView', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    overflow: 'hidden',
-  },
-  curationNotices: {
-    width: 680,
-    maxWidth: '100%',
-    margin: '0 auto',
-  },
-  curationSection: {
-    paddingTop: 14,
-    paddingBottom: 10,
-    paddingLeft: 16,
-    paddingRight: 16,
-    borderBottom: theme.palette.border.normal,
-    backgroundColor: theme.palette.background.paper,
-    flexShrink: 0,
-    overflow: 'auto',
-    maxHeight: '50%',
-  },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    color: theme.palette.grey[600],
-    marginBottom: 0,
-  },
-  postWrapper: {
-    flex: 1,
-    overflow: 'auto',
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    paddingTop: 48,
-  },
-  empty: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: 14,
-  },
-}));
-
+const ROOT_CLASSES = "flex h-full flex-col overflow-hidden";
 
 const CurationPostView = ({post, currentUser}: {
   post: SunshineCurationPostsListItem | null;
   currentUser: UsersCurrent;
 }) => {
-  const classes = useStyles(styles);
-
   const {data, loading, refetch} = useQuery(gql(`
     query CurationPostViewQuery($postId: String!) {
       curationNotices(selector: { curationNoticesPostView: { postId: $postId } }) {
@@ -74,8 +28,8 @@ const CurationPostView = ({post, currentUser}: {
 
   if (!post) {
     return (
-      <div className={classes.root}>
-        <div className={classes.empty}>Select a post to review</div>
+      <div className={ROOT_CLASSES}>
+        <div className="p-10 text-center text-[14px] text-grey-600">Select a post to review</div>
       </div>
     );
   }
@@ -83,14 +37,14 @@ const CurationPostView = ({post, currentUser}: {
   const curationNotices = data?.curationNotices?.results ?? [];
 
   return (
-    <div className={classes.root}>
-      <div className={classes.curationSection}>
-        <div className={classes.curationNotices}>
+    <div className={ROOT_CLASSES}>
+      <div className="max-h-1/2 shrink-0 overflow-auto border-b border-grey-alpha/20 bg-paper px-4 pt-3.5 pb-2.5">
+        <div className="mx-auto my-0 w-[680px] max-w-full">
           {loading && <Loading/>}
           {curationNotices.map(notice => (
             <CurationNoticesItem key={notice._id} curationNotice={notice} />
           ))}
-          <div className={classes.sectionLabel}>
+          <div className="mb-0 text-[12px] font-semibold text-grey-600 uppercase">
             {curationNotices.length > 0 ? 'New Curation Notice' : 'Write Curation Notice'}
           </div>
           <BasicFormStyles>
@@ -100,7 +54,7 @@ const CurationPostView = ({post, currentUser}: {
           </BasicFormStyles>
         </div>
       </div>
-      <div className={classes.postWrapper} key={post._id}>
+      <div className="flex-1 overflow-auto bg-page-active-area-background pt-12" key={post._id}>
         {/* Paging through posts to moderate them is not reading them: don't mark them read for the moderator. */}
         <PostsPageWrapper documentId={post._id} sequenceId={null} embedded recordView={false} />
       </div>

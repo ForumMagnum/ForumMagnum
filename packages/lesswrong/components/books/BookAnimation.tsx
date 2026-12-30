@@ -17,7 +17,7 @@ const collapsedStyles = () => ({
       'opacity': '0',
     },
   },
-  '& $revealedContent': {
+  '& .BookAnimation-revealedContent': {
     opacity: 1,
     transitionDelay: '1s',
     transition: 'opacity 1s ease'
@@ -28,9 +28,6 @@ const collapsedStyles = () => ({
 })
 
 const styles = defineStyles('BookAnimation', (theme: ThemeType) => ({
-  success: {
-    '& .parent-container': collapsedStyles()
-  },
   root: {
     '& .parent-container': {
       zIndex: '2',
@@ -207,14 +204,6 @@ const styles = defineStyles('BookAnimation', (theme: ThemeType) => ({
       '--negative-half-spine-width': '-10.583px',
     },
   },
-  revealedContent: {
-    position: 'relative',
-    opacity: 0,
-    transition: 'opacity 0.5s ease',
-    [breakpoints.down('md')]: {
-      opacity: 1
-    }
-  }
 }), { allowNonThemeColors: true })
 
 const BookAnimation = ({children, successContent}: {
@@ -225,7 +214,10 @@ const BookAnimation = ({children, successContent}: {
   const { query } = useLocation();
   const success = !!query.success
   return (
-    <div className={classNames(classes.root, {[classes.success]: success})}>
+    <div className={classNames(
+      classes.root,
+      success && "[&_.parent-container_.BookAnimation-revealedContent]:opacity-100 [&_.parent-container_.BookAnimation-revealedContent]:transition-opacity [&_.parent-container_.BookAnimation-revealedContent]:delay-1000 [&_.parent-container_.BookAnimation-revealedContent]:duration-1000 lg:[&_.parent-container_.book]:transform-[rotateY(90deg)] lg:[&_.parent-container_.book]:after:opacity-0 lg:[&_.parent-container_.book-container]:left-[calc(var(--book-animation-left-offset,-100px)_+_var(--collapsed-position))]",
+    )}>
       <div className="parent-container">
         <div className="book-container epistemology">
           <div className="book">
@@ -262,7 +254,7 @@ const BookAnimation = ({children, successContent}: {
             <img className="cover" src="https://res.cloudinary.com/lesswrong-2-0/image/upload/v1606792630/v1.1_Alignment_cover_bberdl.jpg" />
           </div>
         </div>
-        <div className={classes.revealedContent}>
+        <div className="BookAnimation-revealedContent relative opacity-0 transition-opacity duration-500 max-lg:opacity-100">
           { success ? (successContent || children) : children}
         </div>
       </div>

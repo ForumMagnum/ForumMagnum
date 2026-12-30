@@ -9,45 +9,6 @@ import Row from "../common/Row";
 import MetaInfo from "../common/MetaInfo";
 import LWTooltip from "../common/LWTooltip";
 import CommentPool from "../comments/CommentPool/CommentPool";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ReviewsLeaderboard', (theme: ThemeType) => ({
-  root: {
-    color: theme.palette.grey[600],
-    background: theme.palette.background.pageActiveAreaBackground,
-    padding: 16,
-    paddingBottom: 10,
-    border: theme.palette.border.commentBorder,
-    marginBottom: 16
-  },
-  username: {
-    width: 160,
-  },
-  karma: {
-    width: 45,
-  },
-  card: {
-    width: 400,
-    maxHeight: 400
-  },
-  showAll: {
-    color: theme.palette.primary.main,
-    marginTop: 12,
-    marginBottom: 12,
-    display: "block"
-  },
-  reviews: {
-    width: 510 
-  },
-  row: {
-    marginTop: 4
-  },
-  currentUser: {
-    fontWeight: 600,
-    color: theme.palette.grey[900]
-  }
-}));
 
 type ReviewLeaderboardRow = {
   user: UsersMinimumInfo,
@@ -59,7 +20,6 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
   reviews?: CommentsListWithParentMetadata[],
   reviewYear?: ReviewYear
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const [truncated, setTruncated] = useState<boolean>(true)
   // TODO find the place in the code where this is normally set
@@ -95,18 +55,16 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
     if (!reviewUser) {
       return null
     }
-    return <div className={classes.row} key={reviewUser.user?._id} >
+    return <div className="mt-1" key={reviewUser.user?._id} >
       <Row justifyContent="flex-start">
-        <div className={classNames(classes.username, {
-          [classes.currentUser]: reviewUser.user?._id === currentUser?._id
-        })}>
+        <div className={classNames("w-40", reviewUser.user?._id === currentUser?._id && "font-semibold text-grey-900")}>
           <UsersNameDisplay user={reviewUser.user}/>
         </div>
-        <div className={classes.karma}>
+        <div className="w-[45px]">
           {reviewUser.totalKarma}
         </div>
-        <div className={classes.reviews}>{reviewUser.reviews.map(review => {
-          return <LWTooltip placement="bottom-start" title={<div className={classes.card}>
+        <div className="w-[510px]">{reviewUser.reviews.map(review => {
+          return <LWTooltip placement="bottom-start" title={<div className="max-h-[400px] w-[400px]">
             <CommentPool treeOptions={{showPostTitle: true}} comments={[review]}/></div>} tooltip={false} key={review._id}>
             <a href={`/reviews/${reviewYear ?? "all"}#${review._id}`} onClick={() => setTruncated(true)}>
               <MetaInfo>{(review.baseScore ?? 0) - getSelfUpvotePower(review.user)}</MetaInfo>
@@ -120,7 +78,7 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
   const currentUserInfo = sortedUserRows.find(userRow => userRow.user?._id === currentUser?._id)
   const currentUserRow = currentUserInfo && truncated && !truncatedRows.find(row => row.user?._id === currentUser?._id) && reviewLeaderboardRow(currentUserInfo)
 
-  return <div className={classNames("type-body2", classes.root)}>
+  return <div className="mb-4 border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-page-active-area-background px-4 pt-4 pb-2.5 type-body2 text-grey-600">
     <Row>
       <h3>Leaderboard</h3>
       {reviews && <div>
@@ -131,12 +89,11 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
     {truncatedRows.map(reviewUser => {
       return reviewUser && reviewLeaderboardRow(reviewUser)
     })}
-    {sortedUserRows.length > NUM_DEFAULT_REVIEWS && <a className={classes.showAll} onClick={() => setTruncated(!truncated)}>{truncated ? <>Show All Reviewers ({NUM_DEFAULT_REVIEWS}/{sortedUserRows.length})</> : "Show Fewer"}</a>}
+    {sortedUserRows.length > NUM_DEFAULT_REVIEWS && <a className="my-3 block text-primary-main" onClick={() => setTruncated(!truncated)}>{truncated ? <>Show All Reviewers ({NUM_DEFAULT_REVIEWS}/{sortedUserRows.length})</> : "Show Fewer"}</a>}
     {currentUserRow}
   </div>
 }
 
 export default ReviewsLeaderboard
-
 
 

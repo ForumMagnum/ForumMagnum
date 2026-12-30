@@ -4,7 +4,6 @@ import { EditableUser, getUserEmail, userCanEditUser, userCanSeeAdminSettingsTab
 import { useCurrentUser } from '@/components/common/withUser';
 import { useMutation } from '@apollo/client/react';
 import { useQuery } from "@/lib/crud/useQuery"
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import Loading from "../../vulcan-core/Loading";
 import ErrorAccessDenied from "../../common/ErrorAccessDenied";
@@ -127,41 +126,6 @@ export function getSettingsTabForField(fieldName: string | null | undefined): Se
   return FIELD_TO_TAB[fieldName] ?? null;
 }
 
-const styles = defineStyles('UsersEditForm', (theme: ThemeType) => ({
-  root: {
-  },
-  fieldWrapper: {
-    marginTop: 14,
-    marginBottom: 14,
-  },
-  tabPanel: {
-    display: 'none',
-  },
-  tabPanelActive: {
-    display: 'block',
-  },
-  saveStatus: {
-    position: 'fixed',
-    bottom: 24,
-    left: '50%',
-    transform: 'translateX(-50%)',
-    padding: '6px 14px',
-    borderRadius: 16,
-    fontSize: 13,
-    color: theme.palette.grey[700],
-    background: theme.palette.panelBackground.default,
-    border: `1px solid ${theme.palette.greyAlpha(0.15)}`,
-    boxShadow: theme.palette.boxShadow.eaCard,
-    pointerEvents: 'none',
-    opacity: 0,
-    transition: 'opacity 0.2s ease',
-    zIndex: theme.zIndexes.intercomButton,
-  },
-  saveStatusVisible: {
-    opacity: 1,
-  },
-}));
-
 const UsersSettingsForm = ({
   initialData,
   currentUser,
@@ -179,7 +143,6 @@ const UsersSettingsForm = ({
   activeTab: SettingsTabId;
   refetchUser: () => Promise<UsersEdit | null | undefined>;
 }) => {
-  const classes = useStyles(styles);
   const { settings, updateSettings, bind, saveStatus } = useAutoSavedUserSettings(initialData, refetchUser);
 
   const showAdminTab = userCanSeeAdminSettingsTab(currentUser);
@@ -190,16 +153,19 @@ const UsersSettingsForm = ({
     bind,
     currentUser,
     isCurrentUser,
-    fieldWrapperClass: classes.fieldWrapper,
+    fieldWrapperClass: "my-3.5",
   };
 
   return (
     <div>
-      <div className={classNames(classes.saveStatus, saveStatus !== 'idle' && classes.saveStatusVisible)}>
+      <div className={classNames(
+        "pointer-events-none fixed bottom-6 left-1/2 z-intercom-button -translate-x-1/2 rounded-[16px] border border-grey-alpha/15 bg-panel-default px-3.5 py-1.5 text-[13px] text-grey-700 shadow-ea-card transition-opacity duration-200",
+        saveStatus === 'idle' ? "opacity-0" : "opacity-100",
+      )}>
         {saveStatus === 'saving' ? 'Saving…' : 'Saved'}
       </div>
 
-      <div className={classNames(classes.tabPanel, activeTab === 'account' && classes.tabPanelActive)}>
+      <div className={activeTab === 'account' ? "block" : "hidden"}>
         <AccountSettingsTab
           {...tabProps}
           requestPasswordReset={requestPasswordReset}
@@ -207,24 +173,24 @@ const UsersSettingsForm = ({
         />
       </div>
 
-      <div className={classNames(classes.tabPanel, activeTab === 'profile' && classes.tabPanelActive)}>
+      <div className={activeTab === 'profile' ? "block" : "hidden"}>
         <ProfileSettingsTab {...tabProps} />
       </div>
 
-      <div className={classNames(classes.tabPanel, activeTab === 'preferences' && classes.tabPanelActive)}>
+      <div className={activeTab === 'preferences' ? "block" : "hidden"}>
         <PreferencesSettingsTab {...tabProps} />
       </div>
 
-      <div className={classNames(classes.tabPanel, activeTab === 'notifications' && classes.tabPanelActive)}>
+      <div className={activeTab === 'notifications' ? "block" : "hidden"}>
         <NotificationsSettingsTab {...tabProps} />
       </div>
 
-      <div className={classNames(classes.tabPanel, activeTab === 'moderation' && classes.tabPanelActive)}>
+      <div className={activeTab === 'moderation' ? "block" : "hidden"}>
         <ModerationSettingsTab {...tabProps} />
       </div>
 
       {showAdminTab && (
-        <div className={classNames(classes.tabPanel, activeTab === 'admin' && classes.tabPanelActive)}>
+        <div className={activeTab === 'admin' ? "block" : "hidden"}>
           <AdminSettingsTab {...tabProps} />
         </div>
       )}
@@ -237,7 +203,6 @@ const UsersEditForm = ({ terms, accountManagement, activeSettingsTab }: {
   accountManagement?: React.ReactNode | null,
   activeSettingsTab: SettingsTabId,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { flash } = useMessages();
   const [mutate] = useMutation(gql(`
@@ -274,7 +239,7 @@ const UsersEditForm = ({ terms, accountManagement, activeSettingsTab }: {
   }
 
   return (
-    <div className={classes.root}>
+    <div>
       {loadingUser && !userBySlug && <Loading />}
       {userBySlug && (
         <UsersSettingsForm

@@ -4,28 +4,13 @@ import moment from 'moment';
 import { useCurrentTime } from '../../../lib/utils/timeUtil';
 import PostsRevisionSelector from "./PostsRevisionSelector";
 import LWTooltip from "../../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("PostsPageDate", (theme: ThemeType) => ({
-  date: {
-    color: 'inherit',
-    fontSize: 'inherit',
-    cursor: 'default'
-  },
-  mobileDate: {
-    [breakpoints.up('md')]: {
-      display:"none"
-    }
-  }
-}));
+const DATE_CLASSES = "cursor-default [font-size:inherit] text-inherit";
 
 const PostsPageDate = ({ post, hasMajorRevision }: {
   post: PostsBase,
   hasMajorRevision: boolean,
 }) => {
-  const classes = useStyles(styles);
   const now = moment(useCurrentTime())
   const tooltip = (<div>
     <div>Posted on <ExpandedDate date={post.postedAt}/></div>
@@ -37,14 +22,14 @@ const PostsPageDate = ({ post, hasMajorRevision }: {
 
   if (hasMajorRevision) {
     return (
-      <span className={classes.date}>
+      <span className={DATE_CLASSES}>
         <PostsRevisionSelector format="Do MMM YYYY" post={post}/>
       </span>
     )
   }
   
   return <LWTooltip title={tooltip} placement="bottom">
-    <span className={classes.date}>
+    <span className={DATE_CLASSES}>
       <FormatDate date={post.postedAt} format={"Do MMM YYYY"} tooltip={false} />
     </span>
   </LWTooltip>

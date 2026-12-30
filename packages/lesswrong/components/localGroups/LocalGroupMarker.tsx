@@ -4,19 +4,8 @@ import { Marker as BadlyTypedMarker } from 'react-map-gl';
 import { componentWithChildren } from '../../lib/utils/componentsWithChildren';
 import StyledMapPopup from "./StyledMapPopup";
 import GroupLinks from "./GroupLinks";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 const Marker = componentWithChildren(BadlyTypedMarker);
-
-const styles = defineStyles("LocalGroupMarker", (theme: ThemeType) => ({
-  icon: {
-    height: 15, 
-    width: 15,
-    fill: theme.palette.group,
-    opacity: 0.8
-  },
-}));
 
 const LocalGroupMarker = ({ group, handleMarkerClick, handleInfoWindowClose, infoOpen, location }: {
   group: any,
@@ -25,14 +14,13 @@ const LocalGroupMarker = ({ group, handleMarkerClick, handleInfoWindowClose, inf
   infoOpen: boolean,
   location: any,
 }) => {
-  const classes = useStyles(styles);
   if (!location?.geometry?.location?.lat || !location?.geometry?.location?.lng) return null
   const { geometry: {location: {lat, lng}}} = location
 
   const { html = "" } = group.contents || {}
   const htmlBody = {__html: html};
 
-  const groupIcon = <GroupIconSVG className={classes.icon}/>;
+  const groupIcon = <GroupIconSVG className="size-[15px] fill-map-group opacity-80"/>;
 
   return <React.Fragment>
     <Marker

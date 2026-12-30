@@ -12,8 +12,6 @@ import Error404 from "../common/Error404";
 import { Typography } from "../common/Typography";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { useStyles } from '@/components/hooks/useStyles';
-import { defineStyles } from '@/components/hooks/defineStyles';
 
 const reviewAdminDashboardMultiQuery = gql(`
   query multiReviewVoteReviewAdminDashboardQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {
@@ -26,35 +24,8 @@ const reviewAdminDashboardMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("ReviewAdminDashboard", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    justifyContent: "space-around"
-  },
-  voteItem: {
-    display: "flex"
-  },
-  author: {
-    width: 200
-  },
-  count: {
-    width: 50,
-    color: theme.palette.grey[400]
-  },
-  karma: {
-    width: 100
-  },
-  date: {
-    width: 40
-  },
-  voteCount: {
-    width: 75
-  }
-}));
-
 const ReviewAdminDashboard = ({year}: {year: string}) => {
   const currentUser = useCurrentUser()
-  const classes = useStyles(styles);
   
   const [sortField, setSortField] = useState('votes');
 
@@ -101,38 +72,38 @@ const ReviewAdminDashboard = ({year}: {year: string}) => {
     }
   ) 
 
-  return <div className={classes.root}>
+  return <div className="flex justify-around">
     <div>
       <Typography variant="display1">Users ({userRows.length})</Typography>
       <br/>
-      <div className={classes.voteItem} >
-        <PostsItemMetaInfo className={classes.count}>
+      <div className="flex" >
+        <PostsItemMetaInfo className="w-[50px] text-grey-400!">
           <b>Count</b>
         </PostsItemMetaInfo>
-        <PostsItemMetaInfo className={classes.karma}>
+        <PostsItemMetaInfo className="w-[100px]">
           <b onClick={() => setSortField('votes')}><a>Votes</a></b>
         </PostsItemMetaInfo>
-        <PostsItemMetaInfo className={classes.karma}>
+        <PostsItemMetaInfo className="w-[100px]">
           <b onClick={() => setSortField('karma')}><a>Karma</a></b>
         </PostsItemMetaInfo>
-        <PostsItemMetaInfo className={classes.author}>
+        <PostsItemMetaInfo className="w-[200px]">
           <b>Username</b>
         </PostsItemMetaInfo>
       </div>
       <p><i>Users with at least 1 vote</i></p>
       {votes && userRows.map((userRow, i) => {
         // eslint-disable-next-line no-console
-        return <div key={userRow[0]} className={classes.voteItem} onClick={()=> console.log(userRow)}>
-          <PostsItemMetaInfo className={classes.count}>
+        return <div key={userRow[0]} className="flex" onClick={()=> console.log(userRow)}>
+          <PostsItemMetaInfo className="w-[50px] text-grey-400!">
             {i+1}
           </PostsItemMetaInfo>
-          <PostsItemMetaInfo className={classes.karma}>
+          <PostsItemMetaInfo className="w-[100px]">
             {userRow[1].length}
           </PostsItemMetaInfo>
-          <PostsItemMetaInfo className={classes.karma}>
+          <PostsItemMetaInfo className="w-[100px]">
             {userRow[1][0].user?.karma}
           </PostsItemMetaInfo>
-          <PostsItemMetaInfo className={classes.author}>
+          <PostsItemMetaInfo className="w-[200px]">
             {userRow[1][0].user?.displayName}
           </PostsItemMetaInfo>
         </div>
@@ -162,26 +133,26 @@ const ReviewAdminDashboard = ({year}: {year: string}) => {
       {totalCount && totalCount > 5000 && <p><em>Only showing first 5000</em></p>}
       <br/>
       {votesLoading && <Loading/>}
-      <div className={classes.voteItem} >
-        <PostsItemMetaInfo className={classes.date}>
+      <div className="flex" >
+        <PostsItemMetaInfo className="w-10">
           <b>Date</b>
         </PostsItemMetaInfo>
-        <PostsItemMetaInfo className={classes.karma}>
+        <PostsItemMetaInfo className="w-[100px]">
           <b>Karma</b>
         </PostsItemMetaInfo>
-        <PostsItemMetaInfo className={classes.author}>
+        <PostsItemMetaInfo className="w-[200px]">
           <b>Username</b>
         </PostsItemMetaInfo>
       </div>
       {/* eslint-disable-next-line no-console */}
-      {votes && votes.map(vote=><div className={classes.voteItem} key={vote._id} onClick={() => console.log(vote)}>
-        <PostsItemMetaInfo className={classes.date}>
+      {votes && votes.map(vote=><div className="flex" key={vote._id} onClick={() => console.log(vote)}>
+        <PostsItemMetaInfo className="w-10">
           <FormatDate date={vote.createdAt}/>
         </PostsItemMetaInfo>
-        <PostsItemMetaInfo className={classes.karma}>
+        <PostsItemMetaInfo className="w-[100px]">
           {vote.user?.karma}
         </PostsItemMetaInfo>
-        <PostsItemMetaInfo className={classes.author}>
+        <PostsItemMetaInfo className="w-[200px]">
           {vote.user?.displayName}
         </PostsItemMetaInfo>
       </div>)}

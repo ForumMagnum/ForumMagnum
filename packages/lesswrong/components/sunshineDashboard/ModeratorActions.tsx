@@ -14,7 +14,6 @@ import moment from 'moment';
 import FlagIcon from '@/lib/vendor/@material-ui/icons/src/Flag';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import { getCurrentContentCount, UserContentCountPartial } from '../../lib/collections/moderatorActions/helpers';
-import { hideScrollBars } from '../../themes/styleUtils';
 import { getSignature } from '../../lib/collections/users/helpers';
 import { hideUnreviewedAuthorCommentsSettings } from '@/lib/instanceSettings';
 import { useDialog } from '../common/withDialog';
@@ -25,8 +24,6 @@ import UserRateLimitItem from "./UserRateLimitItem";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { MANUAL_NEEDS_REVIEW } from '@/lib/collections/moderatorActions/constants';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { useStabilizedCallback } from '@/components/hooks/useDebouncedCallback';
 import { getOptimisticNotes, useAddModeratorNote } from './useAddModeratorNote';
 
@@ -50,58 +47,8 @@ const ModeratorActionsCreateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('ModeratorActions', (theme: ThemeType) => ({
-  row: {
-    display: "flex",
-    alignItems: "center",
-    marginTop: 8,
-    marginBottom: 8
-  },
-  modButton:{
-    marginTop: 6,
-    marginRight: 16,
-    cursor: "pointer",
-    '&:hover': {
-      opacity: .5
-    }
-  },
-  warningButton: {
-    color: theme.palette.error.light,
-  },
-  snooze10: {
-    color: theme.palette.primary.main,
-    fontSize: 34,
-    marginTop: 4
-  },
-  permissionsButton: {
-    padding: 6,
-    paddingTop: 3,
-    paddingBottom: 3,
-    border: theme.palette.border.normal,
-    borderRadius: 2,
-    cursor: "pointer",
-    whiteSpace: "nowrap",
-    marginRight: 8
-  },
-  permissionDisabled: {
-    border: "none"
-  },
-  disabledButton: {
-    opacity: .5,
-    cursor: "default"
-  },
-  notes: {
-    border: theme.palette.border.faint,
-    borderRadius: 2,
-    paddingLeft: 8,
-    paddingRight: 8,
-    paddingTop: 4,
-    paddingBottom: 4,
-    marginTop: 8,
-    marginBottom: 8,
-    '&, & *': hideScrollBars,
-  },
-}));
+const MOD_BUTTON_CLASSES = "mt-1.5 mr-4 cursor-pointer hover:opacity-50";
+const PERMISSIONS_BUTTON_CLASSES = "mr-2 cursor-pointer rounded-[2px] border-grey-alpha/20 px-1.5 py-[3px] whitespace-nowrap";
 
 export function getNewSnoozeUntilContentCount(user: UserContentCountPartial, contentCount: number) {
   return getCurrentContentCount(user) + contentCount
@@ -115,7 +62,6 @@ export const ModeratorActions = ({user, currentUser, refetch, comments, posts}: 
   posts: Array<SunshinePostsList>|undefined,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [notes, setNotes] = useState(user.sunshineNotes || "")
   // Only the moderator's own edits to the textarea are saved as the whole notes;
   // notes from the action buttons are added by the server.
@@ -294,42 +240,43 @@ export const ModeratorActions = ({user, currentUser, refetch, comments, posts}: 
 
   const userCommentsWarning = user.commentCount && hideUnreviewedAuthorCommentsSettings.get(forumType);
 
-  const actionRow = <div className={classes.row}>
+  const actionRow = <div className="my-2 flex items-center">
     <LWTooltip title="Snooze and Approve 10 (Appear in sidebar after 10 posts and/or comments. User's future posts are autoapproved)" placement="top">
-      <AddAlarmIcon className={classNames(classes.snooze10, classes.modButton)} onClick={() => handleSnooze(10)}/>
+      <AddAlarmIcon className="mt-1 mr-4 cursor-pointer text-[34px] text-primary-main hover:opacity-50" onClick={() => handleSnooze(10)}/>
     </LWTooltip>
     <LWTooltip title="Snooze and Approve 1 (Appear in sidebar on next post or comment. User's future posts are autoapproved)" placement="top">
-      <SnoozeIcon className={classes.modButton} onClick={() => handleSnooze(1)}/>
+      <SnoozeIcon className={MOD_BUTTON_CLASSES} onClick={() => handleSnooze(1)}/>
     </LWTooltip>
     <LWTooltip
       title={`${userCommentsWarning ? "Warning: user has made a comment! " : ""}Remove from queue (i.e. snooze without approving posts)`}
     >
-      <AlarmOffIcon className={classNames(classes.modButton, {
-        [classes.warningButton]: userCommentsWarning,
-      })} onClick={handleRemoveNeedsReview}/>
+      <AlarmOffIcon className={classNames(MOD_BUTTON_CLASSES, userCommentsWarning && "text-error-light")} onClick={handleRemoveNeedsReview}/>
     </LWTooltip>
     <LWTooltip title="Approve" placement="top">
-      <DoneIcon onClick={handleReview} className={classes.modButton}/>
+      <DoneIcon onClick={handleReview} className={MOD_BUTTON_CLASSES}/>
     </LWTooltip>
     <LWTooltip title="Ban for 3 months" placement="top">
-      <RemoveCircleOutlineIcon className={classes.modButton} onClick={handleBan} />
+      <RemoveCircleOutlineIcon className={MOD_BUTTON_CLASSES} onClick={handleBan} />
     </LWTooltip>
     <LWTooltip title="Purge (delete and ban)" placement="top">
-      <DeleteForeverIcon className={classes.modButton} onClick={handlePurge} />
+      <DeleteForeverIcon className={MOD_BUTTON_CLASSES} onClick={handlePurge} />
     </LWTooltip>
     <LWTooltip title={user.sunshineFlagged ? "Unflag this user" : <div>
       <div>Flag this user for more in-depth review</div>
       <div><em>(This will not remove them from sidebar)</em></div>
     </div>} placement="top">
-      <div onClick={handleFlag} className={classes.modButton} >
+      <div onClick={handleFlag} className={MOD_BUTTON_CLASSES} >
         {user.sunshineFlagged ? <FlagIcon /> : <OutlinedFlagIcon />}
       </div>
     </LWTooltip>
     <LWTooltip title="Return this user to the review queue">
-      <VisibilityOutlinedIcon className={classNames(classes.modButton, {[classes.disabledButton]: user.needsReview})} onClick={handleNeedsReview}/>
+      <VisibilityOutlinedIcon className={classNames(
+        "mt-1.5 mr-4 hover:opacity-50",
+        user.needsReview ? "cursor-default opacity-50" : "cursor-pointer",
+      )} onClick={handleNeedsReview}/>
     </LWTooltip>
     <LWTooltip title="Create a new moderator action for this user">
-      <ReportProblemIcon className={classes.modButton} onClick={() => openDialog({
+      <ReportProblemIcon className={MOD_BUTTON_CLASSES} onClick={() => openDialog({
         name: 'NewModeratorActionDialog',
         contents: ({onClose}) => <NewModeratorActionDialog
           onClose={onClose}
@@ -339,24 +286,27 @@ export const ModeratorActions = ({user, currentUser, refetch, comments, posts}: 
     </LWTooltip>
   </div>
 
-  const permissionsRow = <div className={classes.row}>
+  const permissionsRow = <div className="my-2 flex items-center">
     <LWTooltip title={`${user.postingDisabled ? "Enable" : "Disable"} this user's ability to create posts`}>
-      <div className={classNames(classes.permissionsButton, {[classes.permissionDisabled]: user.postingDisabled})} onClick={handleDisablePosting}>
+      <div className={classNames(PERMISSIONS_BUTTON_CLASSES, user.postingDisabled ? "border-none" : "border")} onClick={handleDisablePosting}>
         Posts
       </div>
     </LWTooltip>
     <LWTooltip title={`${user.allCommentingDisabled ? "Enable" : "Disable"} this user's to comment (including their own quick takes)`}>
-      <div className={classNames(classes.permissionsButton, {[classes.permissionDisabled]: user.allCommentingDisabled})} onClick={handleDisableAllCommenting}>
+      <div className={classNames(PERMISSIONS_BUTTON_CLASSES, user.allCommentingDisabled ? "border-none" : "border")} onClick={handleDisableAllCommenting}>
         All Comments
       </div>
     </LWTooltip>
     <LWTooltip title={`${user.commentingOnOtherUsersDisabled ? "Enable" : "Disable"} this user's ability to comment on other people's posts`}>
-      <div className={classNames(classes.permissionsButton, {[classes.permissionDisabled]: user.commentingOnOtherUsersDisabled})} onClick={handleDisableCommentingOnOtherUsers}>
+      <div className={classNames(
+        PERMISSIONS_BUTTON_CLASSES,
+        user.commentingOnOtherUsersDisabled ? "border-none" : "border",
+      )} onClick={handleDisableCommentingOnOtherUsers}>
         Other Comments
       </div>
     </LWTooltip>
     <LWTooltip title={`${user.conversationsDisabled ? "Enable" : "Disable"} this user's ability to start new private conversations`}>
-      <div className={classNames(classes.permissionsButton, {[classes.permissionDisabled]: user.conversationsDisabled})}onClick={handleDisableConversations}>
+      <div className={classNames(PERMISSIONS_BUTTON_CLASSES, user.conversationsDisabled ? "border-none" : "border")}onClick={handleDisableConversations}>
         Conversations
       </div>
     </LWTooltip>
@@ -366,7 +316,7 @@ export const ModeratorActions = ({user, currentUser, refetch, comments, posts}: 
     {actionRow}
     {permissionsRow}
     <UserRateLimitItem userId={user._id} />
-    <div className={classes.notes}>
+    <div className="my-2 scrollbar-none rounded-[2px] border border-grey-alpha/10 px-2 py-1 **:scrollbar-none [&::-webkit-scrollbar]:hidden **:[&::-webkit-scrollbar]:hidden">
       <Input
         value={notes}
         fullWidth
@@ -399,6 +349,5 @@ export const ModeratorActions = ({user, currentUser, refetch, comments, posts}: 
 }
 
 export default ModeratorActions;
-
 
 

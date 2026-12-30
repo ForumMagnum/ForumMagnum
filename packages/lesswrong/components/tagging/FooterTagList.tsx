@@ -24,108 +24,14 @@ import AddTagButton from "./AddTagButton";
 import CoreTagsChecklist from "./CoreTagsChecklist";
 import PostsAnnualReviewMarketTag from "../posts/PostsAnnualReviewMarketTag";
 import ForumIcon from '../common/ForumIcon';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
-import { tagChipStyles } from '@/components/tagging/tagChipStyles';
-
-const styles = defineStyles('FooterTagList', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    gap: 4,
-    flexWrap: 'wrap',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-  },
-  alignRight: {
-    justifyContent: 'flex-end'
-  },
-  allowTruncate: {
-    display: "inline-flex",
-    // Truncate to 1 row (webkit-line-clamp would be ideal here but it adds an ellipsis
-    // which can't be removed)
-    maxHeight: 33,
-    overflow: "hidden",
-  },
-  overrideMargins: {
-    marginTop: 0,
-    marginBottom: 0,
-  },
-  postTypeLink: {
-    "&:hover": {},
-  },
-  frontpageOrPersonal: {
-    backgroundColor: theme.palette.panelBackground.default,
-    paddingTop: 4.5,
-    paddingBottom: 4.5,
-    border: theme.palette.border.slightlyFaint,
-    color: theme.palette.grey[600],
-  },
-  smallText: {
-    paddingTop: 1,
-    paddingBottom: 2,
-  },
-  neverCoreStyling: {
-    color: theme.palette.text.slightlyIntense2,
-  },
-  noBackground: {
-    '&&&': {
-      backgroundColor: 'transparent',
-      border: 'none',
-    }
-  },
-  card: {
-    padding: 16,
-    width: 450,
-    paddingTop: 8,
-  },
-  showAll: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    fontWeight: 600,
-    color: theme.palette.grey[500],
-    cursor: "pointer",
-    width: 'fit-content',
-  },
-  altAddTagButton: {
-    backgroundColor: theme.palette.panelBackground.default,
-    display: "inline-block",
-    paddingLeft: 8,
-    paddingTop: 4.5,
-    paddingBottom: 4.5,
-    paddingRight: 8,
-    borderRadius: 3,
-    fontWeight: 700,
-    gap: 4,
-    cursor: "pointer",
-    border: theme.palette.border.grey200
-  },
-}));
 
 type FooterTagListPost = Pick<PostsList, '_id'|'tags'|'curatedDate'|'frontpageDate'|'reviewedByUserId'|'isEvent'|'postCategory'> & {
   postedAt?: string
 }
 
-const autoClassifiedIconStyles = defineStyles('AutoClassifiedIcon', () => ({
-  robotIcon: {
-    marginLeft: 4,
-    height: 12,
-    opacity: 0.7,
-    position: 'relative',
-    top: 1,
-  },
-  tooltipRobotIcon: {
-    marginRight: 6,
-    height: 12,
-    opacity: 0.7,
-    position: 'relative',
-    top: 1,
-  },
-}));
-
 const AutoClassifiedIcon = () => {
-  const classes = useStyles(autoClassifiedIconStyles);
-  return <ForumIcon icon="Robot" className={classes.robotIcon} />;
+  return <ForumIcon icon="Robot" className="relative top-px ml-1 h-3 opacity-70" />;
 }
 
 const FooterTagList = ({
@@ -167,9 +73,6 @@ const FooterTagList = ({
   tagRight?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
-  const tagChipClasses = useStyles(tagChipStyles);
-  const autoClassifiedClasses = useStyles(autoClassifiedIconStyles);
   const [isAwaiting, setIsAwaiting] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
   const [showAll, setShowAll] = useState(!allowTruncate);
@@ -279,11 +182,11 @@ const FooterTagList = ({
     return (
       <HoverOver
         title={
-          <Card className={classes.card}>
+          <Card className="w-[450px] px-4 pt-2 pb-4">
             <ContentStyles contentType="comment">
               {tooltipBody}
               {showAutoClassifiedIcon && <p>
-                <ForumIcon icon="Robot" className={autoClassifiedClasses.tooltipRobotIcon} />
+                <ForumIcon icon="Robot" className="relative top-px mr-1.5 h-3 opacity-70" />
                 Classified as “{label}” by our experimental auto-classifier (not an LLM). It will be reviewed by an admin within ~24 hours.
               </p>}
             </ContentStyles>
@@ -291,17 +194,18 @@ const FooterTagList = ({
         }
         tooltip={false}
       >
-        <div className={classNames(tagChipClasses.tag, classes.frontpageOrPersonal, {
-          [classNames(tagChipClasses.smallText, classes.smallText)]: smallText,
-          [classes.noBackground]: noBackground,
-          [classes.neverCoreStyling]: neverCoreStyling,
-        })}>
+        <div className={classNames(
+          "cursor-pointer rounded-sm px-1.5 py-[4.5px] font-normal type-content-numerals",
+          neverCoreStyling ? "text-slightly-intense2" : "text-grey-600",
+          smallText && "mb-0 pt-px pb-0.5 text-[12px]",
+          !noBackground && "border border-grey-alpha/15 bg-panel-default",
+        )}>
           {label}
           {showAutoClassifiedIcon && <AutoClassifiedIcon />}
         </div>
       </HoverOver>
     );
-  }, [classes, tagChipClasses, autoClassifiedClasses, smallText, noBackground]);
+  }, [smallText, noBackground]);
 
   // Post type is either Curated, Frontpage, Personal, or uncategorized (in which case
   // we don't show any indicator). It's uncategorized if it's not frontpaged and doesn't
@@ -309,22 +213,22 @@ const FooterTagList = ({
   const showAutoClassifiedIcon = !post.curatedDate && !!post.reviewedByUserId && post.reviewedByUserId === adminAccountSetting.get(forumType)?._id;
 
   let postType = post.curatedDate
-    ? <MaybeLink to={contentTypeInfo.curated.linkTarget} className={classes.postTypeLink}>
+    ? <MaybeLink to={contentTypeInfo.curated.linkTarget}>
         <PostTypeTag label="Curated" tooltipBody={contentTypeInfo.curated.tooltipBody} neverCoreStyling={neverCoreStyling}/>
       </MaybeLink>
     : (post.frontpageDate
-      ? <MaybeLink to={contentTypeInfo.frontpage.linkTarget} className={classes.postTypeLink}>
+      ? <MaybeLink to={contentTypeInfo.frontpage.linkTarget}>
           <PostTypeTag label="Frontpage" tooltipBody={contentTypeInfo.frontpage.tooltipBody} neverCoreStyling={neverCoreStyling} showAutoClassifiedIcon={showAutoClassifiedIcon}/>
         </MaybeLink>
       : (post.reviewedByUserId
-        ? <MaybeLink to={contentTypeInfo.personal.linkTarget} className={classes.postTypeLink}>
+        ? <MaybeLink to={contentTypeInfo.personal.linkTarget}>
             <PostTypeTag label="Personal Blog" tooltipBody={contentTypeInfo.personal.tooltipBody} neverCoreStyling={neverCoreStyling} showAutoClassifiedIcon={showAutoClassifiedIcon}/>
           </MaybeLink>
         : null
       )
     )
 
-  const eventTag = contentTypeInfo.event && post.isEvent ? <MaybeLink to={contentTypeInfo.event.linkTarget} className={classes.postTypeLink}>
+  const eventTag = contentTypeInfo.event && post.isEvent ? <MaybeLink to={contentTypeInfo.event.linkTarget}>
     <PostTypeTag label="Event" tooltipBody={contentTypeInfo.event.tooltipBody} neverCoreStyling={neverCoreStyling}/>
   </MaybeLink> : null
 
@@ -336,7 +240,10 @@ const FooterTagList = ({
   const menuPlacement = useAltAddTagButton ? "bottom-end" : undefined;
 
   const addTagButton = <AddTagButton onTagSelected={onTagSelected} isVotingContext menuPlacement={menuPlacement}>
-    {useAltAddTagButton && <span className={classNames(classes.altAddTagButton, noBackground && classes.noBackground)}>+</span>}
+    {useAltAddTagButton && <span className={classNames(
+      "inline-block cursor-pointer gap-1 rounded-sm px-2 py-[4.5px] font-bold",
+      !noBackground && "border border-grey-200 bg-panel-default",
+    )}>+</span>}
   </AddTagButton>
 
   const postYear = post.postedAt ? new Date(post.postedAt).getFullYear() : null; // 2023
@@ -382,12 +289,19 @@ const FooterTagList = ({
   return <>
     <span
       ref={rootRef}
-      className={classNames(classes.root, {[classes.allowTruncate]: !showAll}, {[classes.overrideMargins] : overrideMargins, [classes.alignRight]: align === "right"})}
+      className={classNames(
+        "flex-wrap items-center gap-1",
+        align === "right" ? "justify-end" : "justify-start",
+        // Truncate to 1 row (webkit-line-clamp would be ideal here but it adds an ellipsis
+        // which can't be removed)
+        showAll ? "flex" : "inline-flex max-h-[33px] overflow-hidden",
+        overrideMargins && "my-0",
+      )}
     >
       {innerContent}
       {appendElement}
     </span>
-    {displayShowAllButton && <div className={classes.showAll} onClick={onClickShowAll}>Show all wikitags</div>}
+    {displayShowAllButton && <div className="w-fit cursor-pointer font-sans text-[14px] font-semibold text-grey-500" onClick={onClickShowAll}>Show all wikitags</div>}
   </>
 };
 

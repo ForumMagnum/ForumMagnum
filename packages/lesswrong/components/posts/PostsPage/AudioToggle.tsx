@@ -2,35 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import LWTooltip from "../../common/LWTooltip";
 import ForumIcon from "../../common/ForumIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
-
-const podcastIconSize = 24;
-// some padding around the icon to make it look like a stateful toggle button
-const podcastIconPadding = 2;
-
-const styles = defineStyles("AudioToggle", (theme: ThemeType) => ({
-  togglePodcastContainer: {
-    alignSelf: 'center',
-    color: theme.palette.grey[600],
-    height: podcastIconSize,
-  },
-  audioIcon: {
-    width: podcastIconSize + (podcastIconPadding * 2),
-    height: podcastIconSize + (podcastIconPadding * 2),
-    padding: podcastIconPadding,
-    transform: `translateY(-${podcastIconPadding}px)`,
-  },
-  audioIconOn: {
-    background: theme.palette.greyAlpha(0.08),
-    borderRadius: 3
-  },
-  audioIconDisabled: {
-    opacity: 0.5,
-    cursor: 'not-allowed'
-  }
-}));
 
 const TOOLTIP = 'Listen to this post';
 
@@ -46,15 +18,17 @@ const AudioToggle = ({toggleEmbeddedPlayer, showEmbeddedPlayer, peekHandlers}: {
   showEmbeddedPlayer?: boolean,
   peekHandlers?: NarrationPlayerPeekButtonHandlers|null,
 }) => {
-  const classes = useStyles(styles);
-
   if (!toggleEmbeddedPlayer) {
     return null;
   }
 
-  return <LWTooltip title={TOOLTIP} disabled={!!peekHandlers} className={classes.togglePodcastContainer}>
+  return <LWTooltip title={TOOLTIP} disabled={!!peekHandlers} className="h-6 self-center text-grey-600">
     <a href="#" onClick={toggleEmbeddedPlayer} aria-label={TOOLTIP} {...peekHandlers}>
-      <ForumIcon icon="VolumeUp" className={classNames(classes.audioIcon, {[classes.audioIconOn]: showEmbeddedPlayer})} />
+      <ForumIcon icon="VolumeUp" className={classNames(
+        // some padding around the icon to make it look like a stateful toggle button
+        "-translate-y-0.5 p-0.5 [--icon-size:28px]",
+        showEmbeddedPlayer && "rounded-sm bg-grey-alpha/8",
+      )} />
     </a>
   </LWTooltip>
 }

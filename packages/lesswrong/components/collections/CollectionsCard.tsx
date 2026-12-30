@@ -6,108 +6,43 @@ import LinkCard from "../common/LinkCard";
 import CloudinaryImage from "../common/CloudinaryImage";
 import UsersName from "../users/UsersName";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("CollectionsCard", (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-    maxWidth: 347,
-    marginRight: 12,
-    background: theme.palette.panelBackground.default,
-    marginBottom: 12,
-    "&:hover": {
-      boxShadow: theme.palette.boxShadow.collectionsCardHover,
-    },
-  },
-  card: {
-    padding: 20,
-    display: "flex",
-    height: 315,
-    [breakpoints.down('sm')]: {
-      height: "auto",
-    },
-    [breakpoints.down('xs')]: {
-      height: "auto",
-      padding: 10,
-    },
-    flexWrap: "wrap",
-    flexDirection: "column",
-    justifyContent: "space-between",
-  },
-  content: {
-    borderTop: `solid 4px ${theme.palette.text.maxIntensity}`, // This gets overwritten by a color from the DB
-    paddingTop: 12
-  },
-  title: {},
-  mergeTitle: {
-    display: "inline",
-    marginRight: 10,
-  },
-  author: {
-    marginBottom:8,
-    display: "inline-block"
-  },
-  media: {
-    '& img':{
-      width:307,
-      [breakpoints.down('sm')]: {
-        width: "100%",
-        maxWidth:307,
-        overflow: "hidden"
-      },
-    },
-    
-    [breakpoints.down('xs')]: {
-      display: "none",
-    },
-  },
-  thumbnailImage: { // Used only on XS screens
-    float: "left",
-    position: "relative",
-    marginRight: 15,
-
-    '& img': {
-      width: 50,
-      height: 41,
-    },
-    
-    [breakpoints.up("sm")]: {
-      display: "none",
-    },
-  },
-}))
 
 const CollectionsCard = ({ collection, url, mergeTitle=false }: {
   collection: CoreReadingCollection,
   url: string,
   mergeTitle?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const cardContentStyle = {borderTopColor: collection.color}
 
-  return <LinkCard className={classes.root} to={url}>
-    <div className={classes.card}>
-      <div className={classes.content} style={cardContentStyle}>
-        {collection.imageId && <div className={classes.thumbnailImage}>
+  return <LinkCard className="mr-3 mb-3 w-full max-w-[347px] bg-panel-default hover:shadow-collections-card-hover" to={url}>
+    <div className="flex h-[315px] flex-col flex-wrap justify-between p-5 max-md:h-auto max-sm:h-auto max-sm:p-2.5">
+      <div className={classNames(
+        "pt-3",
+        // This gets overwritten by a color from the DB
+        "border-t-4 border-grey-alpha",
+      )} style={cardContentStyle}>
+        {collection.imageId && <div className={classNames(
+          "relative mr-[15px] sm:hidden [&_img]:h-[41px] [&_img]:w-[50px]",
+          // Used only on XS screens
+          "float-left",
+        )}>
           <CloudinaryImage
             publicId={collection.imageId}
             width={50}
             height={41}
           />
         </div>}
-        <Typography variant="title" className={classNames(classes.title, {[classes.mergeTitle]: mergeTitle})}>
+        <Typography variant="title" className={classNames(mergeTitle && "mr-2.5 inline")}>
           <Link to={url}>{collection.title}</Link>
         </Typography>
-        <Typography variant="subheading" className={classNames("type-post", classes.author)}>
+        <Typography variant="subheading" className="mb-2 inline-block type-post">
           by <UsersName documentId={collection.userId}/>
         </Typography>
         <Typography variant="body2" className="type-post">
           {collection.summary}
         </Typography>
       </div>
-      {collection.imageId && <div className={classes.media}>
+      {collection.imageId && <div className="max-sm:hidden [&_img]:w-[307px] max-md:[&_img]:w-full max-md:[&_img]:max-w-[307px] max-md:[&_img]:overflow-hidden">
         <CloudinaryImage publicId={collection.imageId} width={307} height={86} />
       </div>}
     </div>

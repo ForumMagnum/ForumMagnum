@@ -1,22 +1,13 @@
 "use client";
 import React from 'react';
 import SingleColumnSection from "./SingleColumnSection";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { canonicalizePath } from '@/lib/generated/routeManifest';
 import PermanentRedirect from './PermanentRedirect';
 import { useLocation } from '@/lib/routeUtil';
 import qs from 'qs';
 
-const styles = defineStyles('Error404', () => ({
-  root: {
-    fontFamily: "var(--lw-font-serif)",
-  },
-}));
-
 const Error404 = () => {
-  const classes = useStyles(styles);
-
   // Before NextJS, we were using react-router, which wasn't case-sensitive by default.
   // To solve the problem of any existing links going to non-canonically-capitalized paths,
   // we have a codegen step that generates a trie which we use to find a matching canonical
@@ -32,7 +23,7 @@ const Error404 = () => {
   }
 
   return (
-    <SingleColumnSection className={classes.root}>
+    <SingleColumnSection className="font-serif">
       <StatusCodeSetter status={404}/>
       <h2>404 Not Found</h2>
       <h3>Sorry, we couldn't find what you were looking for.</h3>

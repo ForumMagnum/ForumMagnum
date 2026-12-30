@@ -1,21 +1,9 @@
 import React, { useState } from 'react';
-import classNames from 'classnames';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import type { CommentTreeOptions } from './commentTree';
 import withErrorBoundary from '../common/withErrorBoundary';
 import CommentPool from './CommentPool/CommentPool';
 import { standardInitialStates } from './CommentPool/standardInitialStates';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("CommentWithReplies", (theme: ThemeType) => ({
-  showChildren: {
-    padding: 4,
-    paddingLeft: 12,
-    color: theme.palette.lwTertiary.main,
-    display: "block",
-    fontSize: 14,
-  },
-}))
 
 export interface CommentWithRepliesProps {
   comment: CommentWithRepliesFragment;
@@ -34,7 +22,6 @@ const CommentWithReplies = ({
   forceUnTruncated,
   forceUnCollapsed,
 }: CommentWithRepliesProps) => {
-  const classes = useStyles(styles);
   const [maxChildren, setMaxChildren] = useState(initialMaxChildren);
 
   if (!comment) return null;
@@ -44,7 +31,7 @@ const CommentWithReplies = ({
 
   const showExtraChildrenButton =
     extraChildrenCount > 0 ? (
-      <a className={classNames("type-body2", classes.showChildren)} onClick={() => setMaxChildren(maxChildren + 500)}>
+      <a className="block py-1 pr-1 pl-3 type-body2 text-[14px] text-lw-tertiary-main" onClick={() => setMaxChildren(maxChildren + 500)}>
         Showing {maxChildren} of {comment.latestChildren.length} replies (Click to show all)
       </a>
     ) : null;

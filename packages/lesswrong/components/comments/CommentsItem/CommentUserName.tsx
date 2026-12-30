@@ -14,25 +14,6 @@ const styles = defineStyles("CommentUserName", () => ({
   author: {
     fontWeight: 600,
   },
-  llmAuthor: {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 4,
-    fontFamily: '"cronos-pro", serif',
-    fontVariant: "small-caps",
-  },
-  llmIcon: {
-    "--icon-size": "1em",
-    flexShrink: 0,
-  },
-  authorAnswer: {
-    fontFamily: "var(--lw-font-serif)",
-    fontWeight: 600,
-    '& a, & a:hover': {
-      textShadow:"none",
-      backgroundImage: "none"
-    }
-  },
 }), {stylePriority: 100});
 
 export type CommentUserNameStyles = typeof styles;
@@ -63,7 +44,10 @@ const CommentUserName = ({
     </span>
   } else if (comment.answer) {
     return (
-      <span className={classNames(className, "type-body2", classes.authorAnswer)}>
+      <span className={classNames(
+        "type-body2 font-serif font-semibold [&_a]:bg-none [&_a]:text-shadow-none",
+        className,
+      )}>
         Answer by <UserNameComponent 
           user={author} 
           simple={simple}
@@ -75,8 +59,12 @@ const CommentUserName = ({
 
   if (comment.llmRunId) {
     return (
-      <span className={classNames(className, "type-body2", classes.author, classes.llmAuthor)}>
-        <ForumIcon icon="Sparkles" className={classes.llmIcon} />
+      <span className={classNames(
+        classes.author,
+        "inline-flex items-center gap-1 type-body2 font-[family-name:'cronos-pro',serif] [font-variant:small-caps]",
+        className,
+      )}>
+        <ForumIcon icon="Sparkles" className="shrink-0 [--icon-size:1em]" />
         <UserNameComponent
           user={author}
           simple={simple}

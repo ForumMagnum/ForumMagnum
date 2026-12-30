@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { getCloudinaryThumbnail } from '@/components/common/cloudinaryHelpers';
 import groupBy from "lodash/groupBy";
 import { useImageContext } from "../ImageContext";
@@ -28,92 +27,9 @@ const UpscaleReviewWinnerArtMutation = gql(`
   }
 `);
 
-const artRowStyles = defineStyles("PostWithArtGrid", (theme: ThemeType) => ({
-  row: {
-    maxWidth: "100%",
-    borderTop: theme.palette.border.normal,
-    paddingTop: 10,
-    marginTop: 3,
-  },
-  postWrapper: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '10px',
-    width: '100%',
-  },
-  image: {
-    width: '100%',
-    height: 200,
-    objectFit: 'cover',
-    cursor: 'pointer',
-    display: 'block',
-  },
-  imageTooltipContainer: {
-    width: 800,
-    height: 'fit-content',
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    position: 'relative',
-    boxShadow: theme.palette.boxShadow.lwCard,
-  },
-  expandButton: {
-    cursor: 'pointer',
-    marginBottom: 10,
-    color: theme.palette.primary.main,
-    '&:hover': {
-      opacity: 0.5
-    }
-  },
-  imageWrapper: {
-    position: 'relative',
-    width: 400,
-    transition: 'opacity 0.15s',
-  },
-  imageWrapperFaded: {
-    opacity: 0.25,
-  },
-  imageId: {
-    color: theme.palette.grey[400],
-    fontSize: 10,
-  },
-  content: {
-    marginLeft: 10,
-  },
-  selectedImage: {
-    border: `2px solid ${theme.palette.grey[900]}`,
-  },
-  imageActions: {
-    display: 'flex',
-    gap: 6,
-    marginTop: 3,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  upscaleBadge: {
-    fontSize: 11,
-    fontWeight: 600,
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-    padding: '1px 6px',
-    borderRadius: 3,
-  },
-  upscaleButton: {
-    fontSize: 11,
-    cursor: 'pointer',
-    color: theme.palette.primary.main,
-    backgroundColor: theme.palette.greyAlpha(0.08),
-    padding: '2px 8px',
-    borderRadius: 3,
-    border: 'none',
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.18),
-    },
-  },
-}));
-
 type Post = {_id: string, slug: string, title: string}
 
 export const PostWithArtGrid = ({post, images, defaultExpanded = false, fadeNonUpscaled = false, refetchImages}: {post: Post, images: ReviewWinnerArtImages[], defaultExpanded?: boolean, fadeNonUpscaled?: boolean, refetchImages?: () => void}) => {
-  const classes = useStyles(artRowStyles);
   const imagesByPrompt = groupBy(images, (image) => image.splashArtImagePrompt);
   const [expanded, setExpanded] = useState(defaultExpanded);
   const { selectedImageInfo, setImageInfo } = useImageContext();
@@ -175,43 +91,49 @@ export const PostWithArtGrid = ({post, images, defaultExpanded = false, fadeNonU
   }, [selectedImageInfo, setImageInfo, images]);
 
   return <div>
-    {!defaultExpanded && <div className={classes.expandButton} onClick={() => setExpanded(!expanded)}>{expanded ? 'Collapse' : `Expand (${images.length})`}</div>}
+    {!defaultExpanded && <div className="mb-2.5 cursor-pointer text-primary-main hover:opacity-50" onClick={() => setExpanded(!expanded)}>{expanded ? 'Collapse' : `Expand (${images.length})`}</div>}
 
     {expanded && Object.entries(imagesByPrompt).map(([prompt, promptImages]) => {
       const corePrompt = cleanPromptForDisplay(prompt)
-      return <div key={prompt} className={classes.row}>
+      return <div key={prompt} className="mt-[3px] max-w-full border-t border-grey-alpha/20 pt-2.5">
         <h3>{corePrompt}</h3>
-        <div className={classes.content}>
+        <div className="ml-2.5">
           <GenerateImagesButton 
             postId={post._id}
             prompt={prompt}
             allowCustomPrompt={false}
             buttonText="Generate More With This Prompt"
           />
-          <div className={classNames("type-body2", classes.postWrapper)} >
+          <div className="flex w-full flex-wrap gap-2.5 type-body2" >
             {promptImages.map((image) => {
               const smallUrl = getCloudinaryThumbnail(image.splashArtImageUrl, 400);
               const tooltipImageUrl = image.upscaledImageUrl
                 ? getCloudinaryThumbnail(image.upscaledImageUrl, 800)
                 : getCloudinaryThumbnail(image.splashArtImageUrl, 800);
 
-              const tooltip = <img src={tooltipImageUrl} className={classes.imageTooltipContainer} />
+              const tooltip = <img src={tooltipImageUrl} className="relative h-fit w-[800px] bg-page-active-area-background shadow-lw-card" />
 
               const canUpscale = image.midjourneyJobId && !image.upscaledImageUrl;
               const isUpscaling = upscalingImageId === image._id;
 
               return <LWTooltip key={image._id} title={tooltip} tooltip={false}>
-                <div className={classNames(classes.imageWrapper, fadeNonUpscaled && !image.upscaledImageUrl && classes.imageWrapperFaded)}>
-                  <img className={classNames(classes.image, selectedImageInfo?._id === image._id && classes.selectedImage)} src={smallUrl} onClick={() => handleSaveCoordinates(image)} />
-                  <div className={classes.imageActions}>
-                    <span className={classNames("type-body2", classes.imageId)}>{image._id}</span>
+                <div className={classNames(
+                  "relative w-[400px] transition-opacity duration-150",
+                  fadeNonUpscaled && !image.upscaledImageUrl && "opacity-25",
+                )}>
+                  <img className={classNames(
+                    "block h-[200px] w-full cursor-pointer object-cover",
+                    selectedImageInfo?._id === image._id && "border-2 border-grey-900",
+                  )} src={smallUrl} onClick={() => handleSaveCoordinates(image)} />
+                  <div className="mt-[3px] flex items-center justify-between gap-1.5">
+                    <span className="type-body2 text-[10px] text-grey-400">{image._id}</span>
                     <span>
                       {image.upscaledImageUrl && (
-                        <span className={classNames("type-body2", classes.upscaleBadge)}>2x</span>
+                        <span className="rounded-sm bg-primary-main px-1.5 py-px type-body2 text-[11px] font-semibold text-always-white">2x</span>
                       )}
                       {canUpscale && (
                         <button
-                          className={classNames("type-body2", classes.upscaleButton)}
+                          className="cursor-pointer rounded-sm border-none bg-grey-alpha/8 px-2 py-0.5 type-body2 text-[11px] text-primary-main hover:bg-grey-alpha/18"
                           onClick={(e) => handleUpscale(e, image)}
                         >
                           {isUpscaling ? 'Upscaling...' : 'Upscale'}

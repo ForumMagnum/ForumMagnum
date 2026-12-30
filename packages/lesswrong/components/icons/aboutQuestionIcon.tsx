@@ -1,21 +1,13 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
-
-const styles = defineStyles('AboutQuestionIcon', (theme: ThemeType) => ({
-  root: {
-    filter: theme.dark ? 'brightness(10)' : 'none',
-  },
-}));
 
 export const AboutQuestionIcon = ({ className }: {
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   return <img
     src="/icons/question.png"
     alt=""
-    className={classNames(classes.root, className)}
+    className={classNames("filter-none dark:brightness-1000", className)}
     width={24}
     height={24}
   />;

@@ -14,7 +14,6 @@ import {
   useFloating,
   type VirtualElement,
 } from '@floating-ui/react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {useLexicalEditable} from '@lexical/react/useLexicalEditable';
 import {
@@ -41,54 +40,7 @@ import {getThemeSelector} from '../../utils/getThemeSelector';
 import { PlusIcon } from '../../icons/PlusIcon';
 import { FilterLeftIcon } from '../../icons/FilterLeftIcon';
 
-const styles = defineStyles('LexicalTableHoverActionsV2', (theme: ThemeType) => ({
-  indicator: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.palette.grey[0],
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 2,
-    boxShadow: `0 1px 3px ${theme.palette.greyAlpha(0.12)}`,
-    boxSizing: 'border-box',
-    height: 18,
-    padding: 0,
-    pointerEvents: 'auto',
-    transition: 'opacity 80ms ease',
-    width: 18,
-    zIndex: 10,
-    cursor: 'pointer',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[100],
-    },
-  },
-  indicatorIcon: {
-    width: 12,
-    height: 12,
-  },
-  topActions: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    position: 'relative',
-  },
-  filterContainer: {
-    position: 'relative',
-  },
-  sortMenuItem: {
-    width: '100%',
-    padding: '6px 12px',
-    background: 'transparent',
-    border: 'none',
-    textAlign: 'left',
-    fontSize: 12,
-    color: theme.palette.grey[900],
-    cursor: 'pointer',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[100],
-    },
-  },
-}));
+const INDICATOR_CLASSES = "pointer-events-auto z-10 box-border inline-flex size-[18px] cursor-pointer items-center justify-center rounded-[2px] border border-grey-300 bg-grey-0 p-0 shadow-[0_1px_3px_--alpha(var(--lw-color-grey-alpha)/12%)] transition-opacity duration-80 hover:bg-grey-100";
 
 const INDICATOR_SIZE_PX = 18;
 const SIDE_INDICATOR_SIZE_PX = 18;
@@ -183,7 +135,6 @@ function TableHoverActionsV2({
 }: {
   anchorElem: HTMLElement;
 }): JSX.Element | null {
-  const classes = useStyles(styles);
   const [editor, {getTheme}] = useLexicalComposerContext();
   const isEditable = useLexicalEditable();
   const [isVisible, setIsVisible] = useState(false);
@@ -462,11 +413,11 @@ function TableHoverActionsV2({
           ...floatingStyles,
           opacity: isVisible ? 1 : 0,
         }}
-        className={classes.topActions}>
+        className="relative flex items-center gap-1">
         <DropDown
           buttonAriaLabel="Sort column"
-          buttonClassName={classes.indicator}
-          buttonIcon={<FilterLeftIcon className={classes.indicatorIcon} />}
+          buttonClassName={INDICATOR_CLASSES}
+          buttonIcon={<FilterLeftIcon className="size-3" />}
           hideChevron={true}>
           <DropDownItem
             onClick={() => handleSortColumn('desc')}>
@@ -478,11 +429,11 @@ function TableHoverActionsV2({
           </DropDownItem>
         </DropDown>
         <button
-          className={classes.indicator}
+          className={INDICATOR_CLASSES}
           aria-label="Add column"
           type="button"
           onClick={handleAddColumn}>
-          <PlusIcon className={classes.indicatorIcon} />
+          <PlusIcon className="size-3" />
         </button>
       </div>
       <button
@@ -494,11 +445,11 @@ function TableHoverActionsV2({
           ...leftFloatingStyles,
           opacity: isLeftVisible ? 1 : 0,
         }}
-        className={classes.indicator}
+        className={INDICATOR_CLASSES}
         aria-label="Add row"
         type="button"
         onClick={handleAddRow}>
-        <PlusIcon className={classes.indicatorIcon} />
+        <PlusIcon className="size-3" />
       </button>
     </>
   );

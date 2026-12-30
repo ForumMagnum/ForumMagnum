@@ -3,8 +3,6 @@ import { PROFILE_TAB_SETTINGS_COOKIE, SELECTED_PROFILE_TAB_COOKIE } from "@/lib/
 import { useCookiesWithConsent } from "@/components/hooks/useCookiesWithConsent";
 import ForumIcon from "@/components/common/ForumIcon";
 import classNames from 'classnames';
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import { profileStyles } from "./profileStyles";
 import {
   defaultProfilePageAllPostsTabSettings,
   ProfilePageAllPostsTabContents,
@@ -48,152 +46,6 @@ import {
   profilePageQuickTakesTabSettingsSchema,
 } from "./ProfilePageQuickTakesTab";
 import { z } from "zod";
-
-const profilePageTabbedSectionUnsharedStyles = defineStyles("ProfilePageTabbedSectionUnshared", (theme: ThemeType) => ({
-  allPostsLeftColumn: {
-    flex: "1 1 0%",
-    minWidth: 0,
-    minHeight: "100vh",
-    "@media (max-width: 630px)": {
-      flex: "1 1 auto",
-    },
-  },
-  allPostsHeader: {
-    marginBottom: 6,
-    display: "flex",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    "@media (max-width: 630px)": {
-      display: "flex",
-      flexDirection: "column",
-      gap: 0,
-    },
-  },
-  allPostsLeftHeader: {
-    display: "flex",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    width: "100%",
-    "@media (max-width: 630px)": {
-      width: "100%",
-      marginBottom: 16,
-    },
-  },
-  profileTabs: {
-    display: "flex",
-    gap: 22,
-    margin: 0,
-  },
-  profileTab: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 13,
-    fontWeight: 400,
-    background: "none",
-    border: "none",
-    padding: 0,
-    cursor: "pointer",
-    color: theme.palette.text.dim,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    transition: "color 0.2s",
-    "&:hover": {
-      color: theme.palette.text.normal,
-    },
-  },
-  profileTabActive: {
-    color: theme.palette.text.normal,
-    fontWeight: 600,
-  },
-  sortControl: {
-    display: "flex",
-    alignItems: "start",
-    gap: 8,
-    fontSize: 14,
-    color: theme.palette.text.dim60,
-    position: "relative",
-  },
-  sortIconButton: {
-    background: "none",
-    border: "none",
-    padding: 0,
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "start",
-    lineHeight: 1,
-    color: "inherit",
-  },
-  sortIconDisabled: {
-    opacity: 0.35,
-    cursor: "default",
-  },
-  sortIcon: {
-    fontSize: 16,
-    lineHeight: 1,
-  },
-  allPostsContainer: {
-    "@media (max-width: 630px)": {
-      display: "flex",
-      flexDirection: "column",
-      gap: 30,
-    },
-  },
-  mobileFullWidthContent: {
-    "@media (max-width: 630px)": {
-      // Cancel profileMain's padding, leaving the page's standard mobile gutter.
-      marginLeft: -20,
-      marginRight: -20,
-    },
-  },
-  sortPanel: {
-    background: theme.palette.greyAlpha(0.03),
-    padding: "20px 24px",
-    marginBottom: 20,
-    borderRadius: 4,
-    overflow: "hidden",
-    transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-    animation: "$panelOpen 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-  },
-  sortPanelClosing: {
-    animation: "$panelClose 0.3s cubic-bezier(0.4, 0, 1, 1)",
-    animationFillMode: "forwards",
-  },
-  sortPanelMulti: {
-    display: "flex",
-    gap: 40,
-  },
-  "@keyframes panelOpen": {
-    from: {
-      opacity: 0,
-      maxHeight: 0,
-      paddingTop: 0,
-      paddingBottom: 0,
-      marginBottom: 0,
-    },
-    to: {
-      opacity: 1,
-      maxHeight: 500,
-      paddingTop: 20,
-      paddingBottom: 20,
-      marginBottom: 20,
-    },
-  },
-  "@keyframes panelClose": {
-    from: {
-      opacity: 1,
-      maxHeight: 500,
-      paddingTop: 20,
-      paddingBottom: 20,
-      marginBottom: 20,
-    },
-    to: {
-      opacity: 0,
-      maxHeight: 0,
-      paddingTop: 0,
-      paddingBottom: 0,
-      marginBottom: 0,
-    },
-  },
-}));
 
 type ProfileTab = "posts" | "comments" | "wikiEdits" | "sequences" | "quickTakes" | "feed";
 const SORT_PANEL_CLOSE_MS = 300;
@@ -417,9 +269,6 @@ export function ProfilePageTabbedSection({user}: {
   };
   const handleSettingsPanelToggle = () => toggleSettingsPanel(settingsPanelOpen, setSettingsPanelOpen, setSettingsPanelClosing);
 
-  const sharedClasses = useStyles(profileStyles);
-  const classes = useStyles(profilePageTabbedSectionUnsharedStyles);
-
   const updateTabSettings = <T extends ProfileTab>(tab: T, settings: ProfilePageTabSettingsByTab[T]) => {
     setTabSettingsByTab((currentSettings) => ({
       ...currentSettings,
@@ -479,14 +328,17 @@ export function ProfilePageTabbedSection({user}: {
     }
   };
 
-  return <div className={classes.allPostsLeftColumn}>
-    <div className={classes.allPostsHeader} ref={tabsRef}>
-      <div className={classes.allPostsLeftHeader}>
-        <div className={classes.profileTabs}>
+  return <div className="min-h-screen min-w-0 flex-1 max-[631px]:flex-auto">
+    <div className="mb-1.5 flex items-baseline justify-between max-[631px]:flex-col max-[631px]:gap-0" ref={tabsRef}>
+      <div className="flex w-full items-baseline justify-between max-[631px]:mb-4">
+        <div className="m-0 flex gap-[22px]">
           {allTabs.map((tab) => availableTabIds.includes(tab.id) && (
             <button
               key={tab.id}
-              className={classNames(classes.profileTab, activeTab === tab.id && classes.profileTabActive)}
+              className={classNames(
+                "cursor-pointer border-none bg-transparent p-0 font-sans text-[13px] tracking-[0.8px] uppercase transition-[color] duration-200 hover:text-normal",
+                activeTab === tab.id ? "font-semibold text-normal" : "font-normal text-dim",
+              )}
               data-tab={tab.id}
               type="button"
               onClick={() => handleTabSwitch(tab.id)}
@@ -496,14 +348,17 @@ export function ProfilePageTabbedSection({user}: {
           ))}
         </div>
         {showSettingsButton && (
-          <div className={classes.sortControl}>
+          <div className="relative flex items-start gap-2 text-[14px] text-dim60">
             <button 
-              className={classNames(classes.sortIconButton, settingsButtonDisabled && classes.sortIconDisabled)}
+              className={classNames(
+                "flex items-start border-none bg-transparent p-0 leading-none text-inherit",
+                settingsButtonDisabled ? "cursor-default opacity-35" : "cursor-pointer",
+              )}
               onClick={!settingsButtonDisabled ? handleSettingsPanelToggle : undefined}
               type="button"
               aria-label="Settings"
             >
-              <ForumIcon icon="Settings" className={classes.sortIcon} />
+              <ForumIcon icon="Settings" className="leading-none [--icon-size:16px]" />
             </button>
           </div>
         )}
@@ -512,9 +367,9 @@ export function ProfilePageTabbedSection({user}: {
 
     {showSettingsPanel && (
       <div className={classNames(
-        classes.sortPanel,
-        activeTabDefinition.useMultiColumnSettingsPanel && classes.sortPanelMulti,
-        settingsPanelClosing && classes.sortPanelClosing,
+        "mb-5 overflow-hidden rounded-[4px] bg-grey-alpha/3 px-6 py-5 transition-all duration-300 ease-standard",
+        settingsPanelClosing ? "animate-[profilePanelClose_0.3s_cubic-bezier(0.4,0,1,1)] [animation-fill-mode:forwards]" : "animate-[profilePanelOpen_0.3s_cubic-bezier(0.4,0,0.2,1)]",
+        activeTabDefinition.useMultiColumnSettingsPanel && "flex gap-10",
       )}>
         {renderActiveTabSettingsForm()}
       </div>
@@ -522,8 +377,9 @@ export function ProfilePageTabbedSection({user}: {
 
     <Suspense>
       <div className={classNames(
-        classes.allPostsContainer,
-        activeTab !== "posts" && activeTab !== "sequences" && classes.mobileFullWidthContent,
+        "max-[631px]:flex max-[631px]:flex-col max-[631px]:gap-[30px]",
+        // Cancel profileMain's padding, leaving the page's standard mobile gutter.
+        activeTab !== "posts" && activeTab !== "sequences" && "max-[631px]:-mx-5",
       )}>
         {renderActiveTabContents()}
       </div>

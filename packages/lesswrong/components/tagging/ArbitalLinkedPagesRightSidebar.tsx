@@ -1,6 +1,5 @@
 import React, { useState, FC } from 'react';
 import type { TagLens } from '@/lib/arbital/useTagLenses';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 import { tagGetUrl } from '@/lib/collections/tags/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
@@ -8,140 +7,11 @@ import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { SideItemsSidebar } from "../contents/SideItems";
 import ContentStyles from "../common/ContentStyles";
 import TagsTooltip from "./TagsTooltip";
-import { breakpoints } from "@/lib/breakpoints";
 
-const styles = defineStyles("ArbitalLinkedPages", (theme: ThemeType) => ({
-  rightColumn: {
-    [breakpoints.down('md')]: {
-      display: 'none',
-    },
-    width: 300,
-    '&:hover': {
-      '& $rightColumnOverflowFade': {
-        opacity: 0,
-        pointerEvents: 'none',
-      },
-    },
-    paddingRight: 30,
-  },
-  rightColumnContent: {},
-  rightColumnOverflowFade: {
-    position: "relative",
-    zIndex: 2,
-    height: 140,
-    width: "100%",
-    opacity: 1,
-  },
-
-  linkedTagsHeader: {
-    position: 'relative',
-    fontSize: '1.0rem',
-    marginBottom: 4,
-    color: theme.palette.grey[600],
-    display: 'block',
-    cursor: 'pointer',
-    '&:hover': {
-      '& $linkedTagsList': {
-        display: 'block',
-      },
-    },
-    marginTop: -8,
-  },
-  linkedTagsList: {},
-  linkedTagsSection: {
-    marginBottom: 20,
-  },
-  linkedTagsSectionTitle: {
-    fontWeight: 400,
-    fontSize: '1.0rem',
-    fontVariant: 'all-petite-caps',
-    marginBottom: 2,
-    whiteSpace: 'nowrap',
-  },
-  linkedTag: {
-    display: 'block',
-    fontSize: '1.0rem',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    width: '100%',
-    // marginBottom: 4,
-    // color: theme.palette.primary.main,
-  },
-  mobileRelationships: {
-    [breakpoints.up('lg')]: {
-      display: 'none',
-    },
-    marginTop: 8,
-    display: 'flex',
-    flexWrap: 'wrap',
-    columnGap: '8px',
-    rowGap: 0,
-    '& > div > span:first-child': {
-      color: theme.palette.grey[600],
-    },
-    '& .break': {
-      flexBasis: '100%',
-      height: 0,
-    },
-  },
-  relationshipRow: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    width: 'fit-content',
-    flex: '0 1 auto',
-    minWidth: 'min-content',
-    '& > span:first-child': {
-      fontWeight: 550,
-    },
-  },
-  spaceAfterWord: {
-    marginRight: 3,
-  },
-  parentsAndChildrenSmallScreensRoot: {
-    [breakpoints.up('md')]: {
-      display: 'none',
-    },
-  },
-  parentChildRelationships: {
-    color: theme.palette.grey[600],
-    display: 'flex',
-    flexDirection: 'column',
-    lineHeight: 'inherit',
-    marginTop: 32,
-    paddingTop: 20,
-    gap: '4px',
-  },
-  parentsOrChildrensSection: {
-    display: 'flex',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  parentsOrChildrensSectionTitle: {
-    fontWeight: 550,
-    marginRight: 4,
-    color: theme.palette.grey[600],
-    whiteSpace: 'nowrap',
-  },
-  parentOrChild: {
-    fontSize: 'unset',
-    fontWeight: 400,
-    whiteSpace: 'nowrap',
-    display: 'inline-flex',
-    alignItems: 'center',
-    '&:not(:last-child)::after': {
-      content: '", "',
-      marginRight: '4px',
-    },
-  },
-  linkedTagMore: {
-    color: theme.palette.grey[550],
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.7,
-    },
-  },
-}));
+const RELATIONSHIP_ROW_CLASSES = "flex w-fit min-w-min flex-initial flex-wrap [&>span]:first:font-[550]";
+const RELATIONSHIPS_TITLE_CLASSES = "mr-1 font-[550] whitespace-nowrap text-grey-600";
+const PARENT_OR_CHILD_CLASSES = "inline-flex items-center [font-size:unset]! font-normal whitespace-nowrap not-last:after:mr-1 not-last:after:content-[',_']";
+const LINKED_TAG_MORE_CLASSES = "cursor-pointer text-grey-550 hover:opacity-70";
 
 interface ArbitalLinkedPage {
   _id: string,
@@ -153,10 +23,8 @@ export const LWTagPageRightColumn = ({tag, selectedLens}: {
   tag: TagPageFragment
   selectedLens: TagLens|undefined,
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classes.rightColumn}>
-    <div className={classes.rightColumnContent}>
+  return <div className="w-[300px] pr-[30px] max-lg:hidden">
+    <div>
       <SideItemsSidebar/>
     </div>
   </div>
@@ -167,7 +35,6 @@ export const ArbitalLinkedPagesRightSidebar = ({ tag, selectedLens, arbitalLinke
   selectedLens?: TagLens,
   arbitalLinkedPages?: ArbitalLinkedPagesFragment,
 }) => {
-  const classes = useStyles(styles);
   const [isChildrenExpanded, setIsChildrenExpanded] = useState(false);
 
   if (!arbitalLinkedPages) {
@@ -181,8 +48,8 @@ export const ArbitalLinkedPagesRightSidebar = ({ tag, selectedLens, arbitalLinke
 
   return <AnalyticsContext pageSectionContext="wikitagRelationshipsRightSidebar">
     <ContentStyles contentType="tag">
-      <div className={classes.linkedTagsHeader}>
-        <div className={classes.linkedTagsList}>
+      <div className="group/linked-tags-header relative -mt-2 mb-1 block cursor-pointer text-[1rem] text-grey-600">
+        <div className="group-hover/linked-tags-header:block">
           <LinkedPageListSection title="Relies on" linkedPages={requirements} />
           <LinkedPageListSection title="Teaches" linkedPages={teachesFiltered} />
           <LinkedPageListSection title="Slower alternatives" linkedPages={slower} />
@@ -197,7 +64,7 @@ export const ArbitalLinkedPagesRightSidebar = ({ tag, selectedLens, arbitalLinke
           >
             {!isChildrenExpanded && children?.length > childrenDefaultLimitToShow && (
               <div 
-                className={classes.linkedTagMore} 
+                className={LINKED_TAG_MORE_CLASSES}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -220,22 +87,19 @@ const LinkedPageListSection = ({ title, linkedPages, children, limit }: {
   children?: React.ReactNode,
   limit?: number,
 }) => {
-  const classes = useStyles(styles);
-
   if (!hasList(linkedPages)) {
     return null;
   }
 
-  return <div className={classes.linkedTagsSection}>
-    <div className={classNames("type-subtitle", classes.linkedTagsSectionTitle)}>{title}</div>
+  return <div className="mb-5">
+    <div className="type-subtitle mb-0.5 text-[1rem] font-normal whitespace-nowrap [font-variant:all-petite-caps]">{title}</div>
     {linkedPages.slice(0, limit).map((linkedPage) => <LinkedPageDisplay key={linkedPage.slug} linkedPage={linkedPage} />)}
     {children}
   </div>
 }
 
 const LinkedPageDisplay = ({linkedPage, className}: {linkedPage: ArbitalLinkedPage, className?: string}) => {
-  const classes = useStyles(styles);
-  return <div key={linkedPage.slug} className={classNames(classes.linkedTag, className)}>
+  return <div key={linkedPage.slug} className={classNames("block w-full truncate text-[1rem]", className)}>
     <TagsTooltip placement="left" tagSlug={linkedPage.slug}>
       <Link to={tagGetUrl(linkedPage)}>{linkedPage.name}</Link>
     </TagsTooltip>
@@ -247,8 +111,6 @@ export const ArbitalRelationshipsSmallScreen = ({arbitalLinkedPages, selectedLen
   selectedLens?: TagLens,
   tag: TagPageFragment,
 }) => {
-  const classes = useStyles(styles);
-
   if (!arbitalLinkedPages) {
     return null;
   }
@@ -258,12 +120,12 @@ export const ArbitalRelationshipsSmallScreen = ({arbitalLinkedPages, selectedLen
   return (
     <AnalyticsContext pageSectionContext="wikitagRelationshipsSmallScreen">
       <ContentStyles contentType="tag">
-        <div className={classNames("type-body2", classes.mobileRelationships)}>
+        <div className="mt-2 flex flex-wrap gap-x-2 gap-y-0 type-body2 lg:hidden [&_.break]:h-0 [&_.break]:basis-full [&>div>span]:first:text-grey-600">
           {requirements.length > 0 && (
-            <div className={classes.relationshipRow}>
-              <span className={classes.spaceAfterWord}>{'Requires: '}</span>
+            <div className={RELATIONSHIP_ROW_CLASSES}>
+              <span className="mr-[3px]">{'Requires: '}</span>
               {requirements.map((req: ArbitalLinkedPage, i: number) => (
-                <span key={req.slug} className={classes.spaceAfterWord}>
+                <span key={req.slug} className="mr-[3px]">
                   <TagsTooltip tagSlug={req.slug}>
                     <Link to={tagGetUrl(req)}>{req.name}</Link>
                   </TagsTooltip>
@@ -273,10 +135,10 @@ export const ArbitalRelationshipsSmallScreen = ({arbitalLinkedPages, selectedLen
             </div>
           )}
           {teachesFiltered.length > 0 && (
-            <div className={classes.relationshipRow}>
-              <span className={classes.spaceAfterWord}>{'Teaches: '}</span>
+            <div className={RELATIONSHIP_ROW_CLASSES}>
+              <span className="mr-[3px]">{'Teaches: '}</span>
               {teachesFiltered.map((subject: ArbitalLinkedPage, i: number) => (
-                <span key={subject.slug} className={classes.spaceAfterWord}>
+                <span key={subject.slug} className="mr-[3px]">
                   <TagsTooltip tagSlug={subject.slug}>
                     <Link to={tagGetUrl(subject)}>{subject.name}</Link>
                   </TagsTooltip>
@@ -292,7 +154,6 @@ export const ArbitalRelationshipsSmallScreen = ({arbitalLinkedPages, selectedLen
 }
 
 export const ParentsAndChildrenSmallScreen: FC<{ arbitalLinkedPages?: ArbitalLinkedPagesFragment, tagOrLensName: string }> = ({ arbitalLinkedPages, tagOrLensName }) => {
-  const classes = useStyles(styles);
   const parents: ArbitalLinkedPage[] = arbitalLinkedPages?.parents ?? [];
   const children: ArbitalLinkedPage[] = arbitalLinkedPages?.children ?? [];
   const [isChildrenExpanded, setIsChildrenExpanded] = useState(false);
@@ -300,22 +161,22 @@ export const ParentsAndChildrenSmallScreen: FC<{ arbitalLinkedPages?: ArbitalLin
 
   return (
     <AnalyticsContext pageSectionContext="wikitagParentsAndChildrenSmallScreens">
-      <ContentStyles contentType="tag" className={classes.parentsAndChildrenSmallScreensRoot}>
-        <div className={classNames("type-body2", classes.parentChildRelationships)}>
-          {parents.length > 0 && <div className={classes.parentsOrChildrensSection}>
-            <div className={classes.parentsOrChildrensSectionTitle}>Parents:</div>
+      <ContentStyles contentType="tag" className="md:hidden">
+        <div className="mt-8 flex flex-col gap-1 pt-5 type-body2 [line-height:inherit] text-grey-600">
+          {parents.length > 0 && <div className="flex flex-row flex-wrap">
+            <div className={RELATIONSHIPS_TITLE_CLASSES}>Parents:</div>
             {parents.map((parent: ArbitalLinkedPage) => (
-              <LinkedPageDisplay key={parent.slug} linkedPage={parent} className={classes.parentOrChild} />
+              <LinkedPageDisplay key={parent.slug} linkedPage={parent} className={PARENT_OR_CHILD_CLASSES} />
             ))}
           </div>}
-          {children.length > 0 && <div className={classes.parentsOrChildrensSection}>
-            <div className={classes.parentsOrChildrensSectionTitle}>Children:</div>
+          {children.length > 0 && <div className="flex flex-row flex-wrap">
+            <div className={RELATIONSHIPS_TITLE_CLASSES}>Children:</div>
             {children.slice(0, isChildrenExpanded ? undefined : 2).map((child: ArbitalLinkedPage) => (
-              <LinkedPageDisplay key={child.slug} linkedPage={child} className={classes.parentOrChild} />
+              <LinkedPageDisplay key={child.slug} linkedPage={child} className={PARENT_OR_CHILD_CLASSES} />
             ))}
             {!isChildrenExpanded && children.length > 2 && (
               <div 
-                className={classes.linkedTagMore}
+                className={LINKED_TAG_MORE_CLASSES}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();

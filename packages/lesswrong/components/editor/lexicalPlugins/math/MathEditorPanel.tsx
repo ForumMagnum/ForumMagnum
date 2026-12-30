@@ -3,71 +3,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { autoUpdate, flip, offset, shift, size, useFloating } from '@floating-ui/react';
-import { defineStyles, useStyles } from '../../../hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import LWTooltip from '@/components/common/LWTooltip';
-
-const styles = defineStyles('MathEditorPanel', (theme: ThemeType) => ({
-  panel: {
-    zIndex: 1001,
-    display: 'flex',
-    flexDirection: 'column',
-    maxWidth: 'calc(100% - 16px)',
-    maxHeight: 'calc(100vh - 16px)',
-    overflowY: 'auto',
-    backgroundColor: theme.palette.panelBackground.tooltipBackground2,
-    borderRadius: '4px',
-    boxShadow: `0 10px 20px ${theme.palette.greyAlpha(0.19)}, 0 6px 6px ${theme.palette.greyAlpha(0.23)}`,
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '8px 12px 0',
-    color: theme.palette.text.alwaysWhite,
-    fontSize: 13,
-    lineHeight: '20px',
-  },
-  helpButton: {
-    display: 'flex',
-    padding: 0,
-    border: 'none',
-    background: 'transparent',
-    color: 'inherit',
-    cursor: 'help',
-  },
-  helpIcon: {
-    width: 16,
-    height: 16,
-  },
-  helpText: {
-    whiteSpace: 'pre-line',
-  },
-  input: {
-    minWidth: 0,
-    maxWidth: '100%',
-    maxHeight: '50vh',
-    boxSizing: 'border-box',
-    padding: '8px 12px',
-    fontFamily: 'monospace',
-    fontSize: '14px',
-    '&&': {
-      color: theme.palette.text.alwaysLightGrey,
-    },
-    backgroundColor: 'transparent',
-    border: 'none',
-    outline: 'none',
-    resize: 'none',
-    overflow: 'auto',
-    '&:focus': {
-      outline: 'none',
-    },
-    '&::placeholder': {
-      color: theme.palette.text.alwaysLightGrey,
-      opacity: 0.25,
-    },
-  },
-}));
 
 function resizeTextareaHeight(textarea: HTMLTextAreaElement) {
   // A scrollbar during measurement can narrow the input and add a spurious line.
@@ -109,7 +46,6 @@ function MathEditorPanel({
   onSubmit,
   onCancel,
 }: MathEditorPanelProps): React.ReactElement | null {
-  const classes = useStyles(styles);
   const [equation, setEquation] = useState(initialEquation);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { refs, floatingStyles, isPositioned, update } = useFloating({
@@ -219,25 +155,25 @@ function MathEditorPanel({
   return createPortal(
     <div
       ref={refs.setFloating}
-      className={classes.panel}
+      className="z-1001 flex max-h-[calc(100vh_-_16px)] max-w-[calc(100%_-_16px)] flex-col overflow-y-auto rounded-[4px] bg-panel-tooltip-background2 shadow-[0_10px_20px_--alpha(var(--lw-color-grey-alpha)/19%),0_6px_6px_--alpha(var(--lw-color-grey-alpha)/23%)]"
       style={{ ...floatingStyles, visibility: isPositioned ? 'visible' : 'hidden' }}
     >
-      <div className={classes.header}>
+      <div className="flex items-center justify-between px-3 pt-2 pb-0 text-[13px] leading-5 text-always-white">
         <span>LaTeX</span>
         <LWTooltip
           title={'Type your equation in LaTeX.\nEnter to submit, Esc to cancel, Shift+Enter for newline'}
-          titleClassName={classes.helpText}
+          titleClassName="whitespace-pre-line"
           placement="top"
         >
-          <button type="button" className={classes.helpButton} aria-label="LaTeX help">
-            <ForumIcon icon="InfoCircle" className={classes.helpIcon} />
+          <button type="button" className="flex cursor-help border-none bg-transparent p-0 text-inherit" aria-label="LaTeX help">
+            <ForumIcon icon="InfoCircle" className="[--icon-size:16px]" />
           </button>
         </LWTooltip>
       </div>
       <textarea
         ref={inputRef}
         aria-label={isInline ? "Inline equation" : "Display equation"}
-        className={classes.input}
+        className="box-border max-h-[50vh] max-w-full min-w-0 resize-none overflow-auto border-none bg-transparent px-3 py-2 font-[family-name:monospace] text-[14px] text-always-light-grey! outline-none placeholder:text-always-light-grey placeholder:opacity-25"
         value={equation}
         onChange={(e) => {
           setEquation(e.target.value);

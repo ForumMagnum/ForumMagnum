@@ -2,14 +2,6 @@ import React, { MouseEvent, ReactNode } from 'react';
 import { Paper } from '@/components/widgets/Paper';
 import LWTooltip from "../common/LWTooltip";
 import DropdownItem from "./DropdownItem";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("ModeratorActionsSubmenu", (_theme: ThemeType) => ({
-  submenu: {
-    minWidth: 250,
-  },
-}));
 
 // Some menus close when anything inside them is clicked. Clicking or tapping
 // this item is a way of opening the submenu, so it shouldn't count.
@@ -23,9 +15,8 @@ const keepParentMenuOpen = (event: MouseEvent) => event.stopPropagation();
 const ModeratorActionsSubmenu = ({children}: {
   children: ReactNode,
 }) => {
-  const classes = useStyles(styles);
   return <LWTooltip
-    title={<Paper className={classes.submenu}>{children}</Paper>}
+    title={<Paper className="min-w-[250px]">{children}</Paper>}
     tooltip={false}
     clickable
     inlineBlock={false}

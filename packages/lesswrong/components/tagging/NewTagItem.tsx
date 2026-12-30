@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { tagPostTerms } from './TagPageUtils';
@@ -11,37 +10,10 @@ import PostsList2 from "../posts/PostsList2";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import TagDiscussionButton from "./TagDiscussionButton";
 import ContentStyles from "../common/ContentStyles";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("NewTagItem", (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.default,
-    border: theme.palette.border.commentBorder,
-    padding: 12,
-    borderRadius:3,
-    marginBottom: 16,
-  },
-  title: {
-    marginTop: 0,
-    marginBottom: 8,
-    display: "block",
-    fontSize: "1.75rem",
-  },
-  metadata: {
-    color: theme.palette.grey[800],
-    fontSize: "1.1rem",
-    marginBottom: 24,
-  },
-  discussionButtonPositioning: {
-    display: "flex",
-  }
-}));
 
 const NewTagItem = ({tag}: {
   tag: TagCreationHistoryFragment,
 }) => {
-  const classes = useStyles(styles);
   const tagUrl = tagGetUrl(tag);
   const [truncated, setTruncated] = useState(true);
   const { captureEvent } =  useTracking()
@@ -61,12 +33,12 @@ const NewTagItem = ({tag}: {
     ? truncate(tag.description?.html, tag.descriptionTruncationCount || 4, "paragraphs", suffix)
     : tag.description?.html;
 
-  return <div className={classes.root}>
-    <Link to={tagUrl} className={classNames("type-display2 type-post", classes.title)}>
+  return <div className="mb-4 rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-default p-3">
+    <Link to={tagUrl} className="type-display2 mt-0 mb-2 block type-post text-[1.75rem]">
       {tag.name}
     </Link>
     
-    <div className={classNames("type-content-numerals", classes.metadata)}>
+    <div className="mb-6 text-[1.1rem] text-grey-800 type-content-numerals">
       New {tag.wikiOnly ? "wiki page" : "tag"} created by <UsersName user={tag.user}/>
       {" "}at <FormatDate date={tag.createdAt}/>
     </div>
@@ -87,7 +59,7 @@ const NewTagItem = ({tag}: {
       itemsPerPage={20}
     />}
     
-    <div className={classes.discussionButtonPositioning}>
+    <div className="flex">
       <TagDiscussionButton tag={tag} text={`Discuss this ${tag.wikiOnly ? "wiki" : "tag"}`}/>
     </div>
   </div>;

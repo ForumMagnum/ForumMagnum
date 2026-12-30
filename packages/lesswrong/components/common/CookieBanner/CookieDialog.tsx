@@ -10,79 +10,8 @@ import { Typography } from "../Typography";
 import ForumIcon from "../ForumIcon";
 import CookieTable from "./CookieTable";
 import LWDialog from "../LWDialog";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("CookieDialog", (theme: ThemeType) => ({
-  dialog: {
-    margin: 24,
-  },
-  title: {
-    marginLeft: 4,
-    padding: "24px 24px 10px",
-    "& .MuiTypography-title": {
-      color: theme.palette.grey[1000],
-    },
-  },
-  content: {
-    minWidth: 280,
-  },
-  blurb: {
-    marginLeft: 4,
-    marginRight: 4,
-    marginBottom: 12,
-    "& a": {
-      textDecoration: "underline",
-      fontWeight: 600,
-      "&:hover": {
-        textDecoration: "underline",
-      },
-    },
-  },
-  categoryWrapper: {
-    marginBottom: 8,
-  },
-  category: {
-    height: 48,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: theme.palette.grey[100],
-  },
-  categoryLabel: {
-    paddingLeft: 6,
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    cursor: "pointer",
-  },
-  checkboxOrLabel: {
-    padding: 12,
-  },
-  explanationContainer: {
-    maxHeight: 0,
-    overflow: "hidden",
-    transition: "max-height 0.3s ease-in-out",
-  },
-  explanation: {
-    padding: "8px 0px",
-    fontWeight: 400,
-  },
-  open: {
-    maxHeight: "200px",
-    overflow: "auto",
-  },
-  button: {
-    marginTop: 12,
-    marginLeft: "auto",
-    color: theme.palette.text.alwaysWhite,
-    textTransform: "none",
-    whiteSpace: "nowrap",
-    fontSize: 14,
-    display: "block",
-    boxShadow: "none",
-  },
-}));
+const BLURB_CLASSES = "mx-1 mb-3 [&_a]:font-semibold [&_a]:underline [&_a]:hover:underline";
 
 const CookieCategory = ({
   title,
@@ -99,7 +28,6 @@ const CookieCategory = ({
   alwaysEnabled?: boolean;
   className?: string;
 }) => {
-  const classes = useStyles(styles);
   const [open, setOpen] = useState(false);
 
   const checked = useMemo(() => allowedCookies.includes(cookieType), [allowedCookies, cookieType]);
@@ -134,27 +62,28 @@ const CookieCategory = ({
 
   return (
     <div className={className}>
-      <div className={classes.category}>
-        <div className={classes.categoryLabel} onClick={() => setOpen(!open)}>
+      <div className="flex h-12 items-center justify-between bg-grey-100">
+        <div className="flex cursor-pointer flex-row items-center pl-1.5" onClick={() => setOpen(!open)}>
           <ForumIcon icon={open ? "ThickChevronDown" : "ThickChevronRight"} />
           <Typography variant="body2">
             {title}
           </Typography>
         </div>
         {alwaysEnabled ? (
-          <Typography variant="body2" className={classes.checkboxOrLabel}>
+          <Typography variant="body2" className="p-3">
             <i>always enabled</i>
           </Typography>
         ) : (
-          <Checkbox className={classes.checkboxOrLabel} checked={checked} onChange={toggleCookie} />
+          <Checkbox className="p-3" checked={checked} onChange={toggleCookie} />
         )}
       </div>
       <div
-        className={classNames(classes.explanationContainer, {
-          [classes.open]: open,
-        })}
+        className={classNames(
+          "transition-[max-height] duration-300 ease-in-out",
+          open ? "max-h-[200px] overflow-auto" : "max-h-0 overflow-hidden",
+        )}
       >
-        <Typography variant="body2" className={classes.explanation}>
+        <Typography variant="body2" className="px-0 py-2 font-normal">
           {explanation}
         </Typography>
         {uniqueThirdPartyNames.map((name) => (
@@ -166,7 +95,6 @@ const CookieCategory = ({
 };
 
 const CookieDialog = ({ onClose }: { onClose?: () => void }) => {
-  const classes = useStyles(styles);
   const { cookiePreferences, updateCookiePreferences } = useCookiePreferences();
   const [allowedCookies, setAllowedCookies] = useState<CookieType[]>(cookiePreferences);
 
@@ -179,18 +107,18 @@ const CookieDialog = ({ onClose }: { onClose?: () => void }) => {
     <LWDialog
       open
       onClose={onClose}
-      paperClassName={classes.dialog}
+      paperClassName="m-6!"
     >
-      <DialogTitle className={classes.title}>Cookie Settings</DialogTitle>
-      <DialogContent className={classes.content}>
-        <Typography variant="body2" className={classes.blurb}>
+      <DialogTitle className="ml-1 px-6 pt-6 pb-2.5! [&_.MuiTypography-title]:text-grey-1000">Cookie Settings</DialogTitle>
+      <DialogContent className="min-w-[280px]">
+        <Typography variant="body2" className={BLURB_CLASSES}>
           We use cookies to improve your experience while you navigate through the website. Necessary cookies are always
           stored in your browser as they are essential for the basic functionality of the website. We also use cookies
           for non-essential purposes such as remembering your preferences between visits, or for analytics. These
           cookies will be stored in your browser only with your consent. Read our full cookie policy{" "}
           <a target="_blank" rel="noreferrer" href="/cookiePolicy">here</a>.
         </Typography>
-        <Typography variant="body2" className={classes.blurb}>
+        <Typography variant="body2" className={BLURB_CLASSES}>
           If you have previously accepted cookies and are now rejecting them, you are responsible for removing any that
           have already been set. You can do so by refreshing the page and then following the instructions{" "}
           <a target="_blank" rel="noreferrer" href="https://support.google.com/chrome/answer/95647">here</a>.
@@ -201,23 +129,23 @@ const CookieDialog = ({ onClose }: { onClose?: () => void }) => {
           allowedCookies={allowedCookies}
           setAllowedCookies={setAllowedCookies}
           alwaysEnabled
-          className={classes.categoryWrapper}
+          className="mb-2"
         />
         <CookieCategory
           title="Functional"
           cookieType="functional"
           allowedCookies={allowedCookies}
           setAllowedCookies={setAllowedCookies}
-          className={classes.categoryWrapper}
+          className="mb-2"
         />
         <CookieCategory
           title="Analytics"
           cookieType="analytics"
           allowedCookies={allowedCookies}
           setAllowedCookies={setAllowedCookies}
-          className={classes.categoryWrapper}
+          className="mb-2"
         />
-        <Button className={classes.button} variant="contained" color="primary" onClick={saveAndClose}>
+        <Button className="mt-3 ml-auto block text-[14px] whitespace-nowrap text-always-white normal-case shadow-none" variant="contained" color="primary" onClick={saveAndClose}>
           Save preferences
         </Button>
       </DialogContent>

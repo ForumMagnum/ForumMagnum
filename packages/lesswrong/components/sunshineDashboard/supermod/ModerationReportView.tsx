@@ -1,5 +1,4 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import DoneIcon from '@/lib/vendor/@material-ui/icons/src/Done';
 import DeleteIcon from '@/lib/vendor/@material-ui/icons/src/Delete';
@@ -16,100 +15,14 @@ import type { InboxAction } from './inboxReducer';
 import { getReportSubject } from './reports';
 import { useReportActions } from './useReportActions';
 
-const styles = defineStyles('ModerationReportView', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    overflow: 'hidden',
-  },
-  actionsSection: {
-    padding: 16,
-    borderBottom: theme.palette.border.normal,
-    backgroundColor: theme.palette.background.paper,
-    flexShrink: 0,
-  },
-  subject: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    fontSize: 16,
-    fontWeight: 500,
-    marginBottom: 8,
-  },
-  kind: {
-    fontSize: 11,
-    fontWeight: 400,
-    padding: '1px 6px',
-    backgroundColor: theme.palette.greyAlpha(0.08),
-    color: theme.palette.greyAlpha(0.6),
-  },
-  description: {
-    fontSize: 15,
-    fontStyle: 'italic',
-    whiteSpace: 'pre-wrap',
-    margin: '12px 0 8px',
-  },
-  meta: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginBottom: 4,
-  },
-  spam: {
-    color: theme.palette.error.main,
-    fontWeight: 500,
-  },
-  buttonRow: {
-    display: 'flex',
-    gap: 8,
-    flexWrap: 'wrap',
-    marginTop: 12,
-  },
-  button: {
-    fontSize: 13,
-    padding: '6px 12px',
-    minWidth: 'auto',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-  },
-  buttonIcon: {
-    width: 14,
-    marginRight: 4,
-  },
-  contentSection: {
-    flex: 1,
-    overflow: 'auto',
-    backgroundColor: theme.palette.background.paper,
-  },
-  postWrapper: {
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    paddingTop: 48,
-  },
-  commentsNode: {
-    '& .comments-node': {
-      borderTop: 'unset',
-      borderLeft: 'unset',
-      borderRight: 'unset',
-    },
-  },
-  userSection: {
-    padding: 16,
-  },
-  empty: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: 14,
-  },
-}));
+const ROOT_CLASSES = "flex h-full flex-col overflow-hidden";
+const BUTTON_CLASSES = "flex min-w-auto items-center gap-1 px-3 py-1.5 text-[13px]";
 
 const ReportedContent = ({ report }: { report: UnclaimedReportsList }) => {
-  const classes = useStyles(styles);
   const { comment, post, reportedUser } = report;
 
   if (comment) {
-    return <div className={classes.commentsNode}>
+    return <div className="[&_.comments-node]:border-t-0 [&_.comments-node]:border-r-0 [&_.comments-node]:border-l-0">
       {comment.postId && <ModerationCommentPostContext postId={comment.postId} showOpeningText={!comment.parentCommentId} />}
       <CommentPool
         treeOptions={{
@@ -124,12 +37,12 @@ const ReportedContent = ({ report }: { report: UnclaimedReportsList }) => {
     </div>;
   }
   if (post) {
-    return <div className={classes.postWrapper}>
+    return <div className="bg-page-active-area-background pt-12">
       <PostsPageWrapper documentId={post._id} sequenceId={null} embedded />
     </div>;
   }
   if (reportedUser) {
-    return <div className={classes.userSection}>
+    return <div className="p-4">
       <ModerationUserBioColumn user={reportedUser} />
     </div>;
   }
@@ -145,13 +58,12 @@ const ModerationReportView = ({
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
-  const classes = useStyles(styles);
   const { markAsReviewed, deleteContent } = useReportActions(report, currentUser, dispatch);
 
   if (!report) {
     return (
-      <div className={classes.root}>
-        <div className={classes.empty}>
+      <div className={ROOT_CLASSES}>
+        <div className="p-10 text-center text-[14px] text-grey-600">
           Select a report to review
         </div>
       </div>
@@ -161,37 +73,37 @@ const ModerationReportView = ({
   const subject = getReportSubject(report);
 
   return (
-    <div className={classes.root}>
-      <div className={classes.actionsSection}>
-        <div className={classes.subject}>
-          <span className={classes.kind}>{subject.kind}</span>
+    <div className={ROOT_CLASSES}>
+      <div className="shrink-0 border-b border-grey-alpha/20 bg-paper p-4">
+        <div className="mb-2 flex items-center gap-2 text-[16px] font-medium">
+          <span className="bg-grey-alpha/8 px-1.5 py-px text-[11px] font-normal text-grey-alpha/60">{subject.kind}</span>
           <Link to={subject.url}>{subject.title}</Link>
         </div>
-        {subject.author && <div className={classes.meta}>
+        {subject.author && <div className="mb-1 text-[13px] text-grey-600">
           {subject.kind === 'User' ? 'User' : 'Author'}: <UsersName user={subject.author} />
           {' · '}
           {/* Opens in a new tab, since the inbox only reads the user param when it first loads */}
           <Link to={`/admin/supermod?user=${subject.author._id}`} target="_blank">Review user in Supermod</Link>
         </div>}
-        {report.description && <div className={classes.description}>"{report.description}"</div>}
-        <div className={classes.meta}>
+        {report.description && <div className="mx-0 mt-3 mb-2 text-[15px] whitespace-pre-wrap italic">"{report.description}"</div>}
+        <div className="mb-1 text-[13px] text-grey-600">
           Reported by <UsersName user={report.user} />, <FormatDate date={report.createdAt} /> ago
-          {report.reportedAsSpam && <span className={classes.spam}> · Reported as spam</span>}
+          {report.reportedAsSpam && <span className="font-medium text-error-main"> · Reported as spam</span>}
         </div>
-        <div className={classes.buttonRow}>
-          <Button onClick={markAsReviewed} className={classes.button}>
-            <DoneIcon className={classes.buttonIcon} />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button onClick={markAsReviewed} className={BUTTON_CLASSES}>
+            <DoneIcon className="mr-1 w-3.5" />
             Mark Reviewed
             <KeystrokeDisplay keystroke="R" withMargin />
           </Button>
-          {(report.comment || report.post) && <Button onClick={deleteContent} className={classes.button}>
-            <DeleteIcon className={classes.buttonIcon} />
+          {(report.comment || report.post) && <Button onClick={deleteContent} className={BUTTON_CLASSES}>
+            <DeleteIcon className="mr-1 w-3.5" />
             Delete {report.comment ? 'Comment' : 'Post'} (Spam)
             <KeystrokeDisplay keystroke="D" withMargin />
           </Button>}
         </div>
       </div>
-      <div className={classes.contentSection} key={report._id}>
+      <div className="flex-1 overflow-auto bg-paper" key={report._id}>
         <ReportedContent report={report} />
       </div>
     </div>

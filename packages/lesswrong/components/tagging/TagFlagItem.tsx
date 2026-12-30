@@ -9,8 +9,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import LWPopper from "../common/LWPopper";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const TagWithFlagsFragmentMultiQuery = gql(`
   query multiTagTagFlagItemQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -33,29 +31,6 @@ const TagFlagFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles('TagFlagItem', (theme: ThemeType) => ({
-  root: {
-    padding: 4,
-    margin: 4,
-    borderRadius: 5,
-    backgroundColor: theme.palette.greyAlpha(.1),
-    display: 'inline-block'
-  },
-  black: {
-    color: theme.palette.text.invertedBackgroundText,
-    backgroundColor: theme.palette.greyAlpha(0.8),
-  },
-  white: {
-    backgroundColor: theme.palette.panelBackground.default,
-    border: theme.palette.border.slightlyIntense3,
-    color: theme.palette.text.dim60,
-  },
-  hoverCard: {
-    maxWidth: 350,
-    padding: 8,
-  }
-}))
-
 type ItemTypeName = "tagFlagId"|"allPages"|"userPages"
 
 const TagFlagItem = ({documentId, itemType = "tagFlagId", style = "grey"}: {
@@ -63,7 +38,6 @@ const TagFlagItem = ({documentId, itemType = "tagFlagId", style = "grey"}: {
   itemType?: ItemTypeName,
   style?: "white"|"grey"|"black",
 }) => {
-  const classes = useStyles(styles);
   const {eventHandlers, hover, anchorEl } = useHover();
   const currentUser = useCurrentUser();
   const { data } = useQuery(TagFlagFragmentQuery, {
@@ -82,7 +56,12 @@ const TagFlagItem = ({documentId, itemType = "tagFlagId", style = "grey"}: {
   
   const { view, limit, ...selectorTerms } = TagFlagItemTerms[itemType];
   
-  const rootStyles = classNames(classes.root, {[classes.black]: style === "black", [classes.white]: style === "white"});
+  const rootStyles = classNames(
+    "m-1 inline-block rounded-[5px] p-1",
+    style === "grey" && "bg-grey-alpha/10",
+    style === "black" && "bg-grey-alpha/80 text-inverted-background-text",
+    style === "white" && "border border-grey-alpha/40 bg-panel-default text-dim60",
+  );
   
   const tagsNameAlt = "Wikitags";
   
@@ -109,7 +88,7 @@ const TagFlagItem = ({documentId, itemType = "tagFlagId", style = "grey"}: {
       placement="bottom-start"
     >
         {(["allPages", "userPages"].includes(itemType) || tagFlag) && <AnalyticsContext pageElementContext="hoverPreview">
-          <Card className={classes.hoverCard}>
+          <Card className="max-w-[350px] p-2">
             <ContentStyles contentType="comment">
               <ContentItemBody
                 dangerouslySetInnerHTML={{__html: hoverText[itemType]}}

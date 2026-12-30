@@ -3,9 +3,8 @@ import { DialogContent } from "@/components/widgets/DialogContent";
 import { useForm } from '@tanstack/react-form';
 import classNames from 'classnames';
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import LWDialog from "../common/LWDialog";
 import { useMutation } from "@apollo/client/react";
@@ -21,13 +20,6 @@ const UnclaimedReportsListMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('ReportsForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, title, link }: {
   postId?: string,
   commentId?: string,
@@ -37,9 +29,6 @@ const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, titl
   title?: string,
   link: string,
 }) => {
-  const classes = useStyles(formStyles);
-  const formButtonClasses = useStyles(formButtonStyles);
-
   const handleSubmit = () => {
     onSubmit?.();
     onClose?.();
@@ -89,7 +78,7 @@ const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, titl
           void form.handleSubmit();
         }}>
           {displayedErrorComponent}
-          <div className={classes.fieldWrapper}>
+          <div className="my-4">
             <form.Field name="description">
               {(field) => (
                 <MuiTextField<string>
@@ -107,7 +96,7 @@ const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, titl
                 <Button
                   type="submit"
                   disabled={!canSubmit || isSubmitting}
-                  className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+                  className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
                 >
                   Submit
                 </Button>
@@ -121,6 +110,5 @@ const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, titl
 }
 
 export default ReportForm;
-
 
 

@@ -1,5 +1,4 @@
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { tagGetUrl } from '@/lib/collections/tags/helpers';
 import { type ErrorLike } from '@apollo/client';
@@ -34,18 +33,6 @@ const TagBasicInfoMultiQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles("RedlinkTagPage", theme => ({
-  title: {
-    marginBottom: 16,
-  },
-  pingbacksList: {
-    marginBottom: "32px",
-  },
-  createButton: {
-    padding: 8,
-  },
-}));
 
 interface RedLinkPingback {
   _id: string
@@ -123,7 +110,6 @@ const RedlinkTagPage = ({tag, slug}: {
   tag: TagPageFragment|TagPageWithRevisionFragment|null
   slug?: string
 }) => {
-  const classes = useStyles(styles);
   const { results: pingbacks, loading: pingbacksLoading, error: pingbacksError } = useRedLinkPingbacks(tag?._id);
   const navigate = useNavigate();
   const title = capitalizeFirstLetter(inferRedLinkTitle(tag, slug??null) ?? "Unnamed");
@@ -143,7 +129,7 @@ const RedlinkTagPage = ({tag, slug}: {
   return <SingleColumnSection>
     <StatusCodeSetter status={404}/>
     <Typography variant="display3">
-      <Link className={classes.title} to={tagGetUrl({slug: tagSlug})}>{title}</Link>
+      <Link className="mb-4" to={tagGetUrl({slug: tagSlug})}>{title}</Link>
     </Typography>
 
     <ContentStyles contentType="tag">
@@ -152,7 +138,7 @@ const RedlinkTagPage = ({tag, slug}: {
       {pingbacks && <>
         <p>These wiki pages link to this page:</p>
         
-        <ul className={classes.pingbacksList}>
+        <ul className="mb-8">
           {pingbacks?.map(t => <li key={t._id}>
             <Link to={tagGetUrl({slug: t.slug})}>{t.name}</Link>
           </li>)}
@@ -164,7 +150,7 @@ const RedlinkTagPage = ({tag, slug}: {
     </ContentStyles>
     
     <Link to={createPageUrl}>
-      <Button className={classes.createButton} variant="contained" color="primary">
+      <Button className="p-2" variant="contained" color="primary">
         Create Page
       </Button>
     </Link>
@@ -172,6 +158,5 @@ const RedlinkTagPage = ({tag, slug}: {
 }
 
 export default RedlinkTagPage;
-
 
 

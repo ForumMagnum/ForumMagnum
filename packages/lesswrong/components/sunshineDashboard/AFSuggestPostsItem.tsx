@@ -23,8 +23,6 @@ import OmegaIcon from "../icons/OmegaIcon";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen/gql";
 import { SetPostSuggestedForAlignmentMutation } from '../alignment-forum/alignmentSuggestionMutations';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ReviewPostForAlignmentMutation = gql(`
   mutation reviewPostForAlignment($postId: String!, $approved: Boolean!) {
@@ -34,21 +32,9 @@ const ReviewPostForAlignmentMutation = gql(`
   }
 `);
 
-const styles = defineStyles('AFSuggestPostsItem', (theme: ThemeType) => ({
-  afSubmissionHeader: {
-    marginBottom: 24,
-    display: "flex",
-    flex: "flex-start",
-    alignContent: "center",
-    justifyContent: "space-between",
-  },
-}))
-
-
 const AFSuggestPostsItem = ({post}: {
   post: SuggestAlignmentPost,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { hover, anchorEl, eventHandlers } = useHover();
   
@@ -76,7 +62,7 @@ const AFSuggestPostsItem = ({post}: {
     <span {...eventHandlers}>
       <SunshineListItem hover={hover}>
         <SidebarHoverOver hover={hover} anchorEl={anchorEl} >
-          { userHasSelfSuggested && <ContentStyles contentType="comment" className={classes.afSubmissionHeader}>
+          { userHasSelfSuggested && <ContentStyles contentType="comment" className="mb-6 flex content-center justify-between">
             <ContentStyles contentType="comment" className="italic">
               AF Submission
             </ContentStyles>

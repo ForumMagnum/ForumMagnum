@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, {FC, useCallback, useState} from 'react';
 import { useDialog } from '../common/withDialog';
@@ -12,72 +13,11 @@ import PersonAddIcon from '@/lib/vendor/@material-ui/icons/src/PersonAdd';
 import { moderationEmail } from '@/lib/instanceSettings';
 import { EditablePost, PostSubmitMeta, postGetAbsoluteEditUrl } from '../../lib/collections/posts/helpers';
 import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from "../common/LWTooltip";
 import EAButton from "../ea-forum/EAButton";
 import { EditableUsersList } from "./EditableUsersList";
 import LWDialog from "../common/LWDialog";
 import { MenuItem } from "../common/Menus";
-
-const styles = defineStyles('PostSharingSettings', (theme: ThemeType) => ({
-  linkSharingPreview: {
-    fontFamily: "var(--lw-font-sans)",
-  },
-  sharingSettingsDialog: {
-    width: 500,
-    padding: 16,
-    color: theme.palette.text.normal,
-  },
-  sharingPermissionsRow: {
-  },
-  sharingPermissionsLabel: {
-    display: "inline-block",
-    minWidth: 150,
-  },
-  sharingPermissionsDropdown: {
-    minWidth: 100,
-  },
-  buttonRow: {
-    marginTop: 16,
-    marginLeft: "auto",
-    display: "flex",
-  },
-  buttonIcon: {
-    cursor: "pointer"
-  },
-  friendlyButton: {
-      color: theme.palette.grey[900],
-      backgroundColor: "transparent",
-      padding: "2px 12px",
-      '&:hover': {
-        backgroundColor: theme.palette.grey[200],
-      },
-      '&:disabled': {
-        color: theme.palette.grey[900],
-        backgroundColor: "transparent",
-        opacity: 0.5
-      },
-  },
-  buttonInternalIcon: {
-    width: "20px",
-    marginRight: 6
-  },
-  disabledIcon: {
-    opacity: .35,
-  },
-  spacer: {
-    flexGrow: 1,
-  },
-  linkSharingDescriptionPart: {
-    display: "block",
-  },
-  warning: {
-    color: theme.palette.error.main
-  },
-  tooltipWrapped: {
-    marginRight: 16
-  }
-}));
 
 const PostSharingIcon: FC<{
   className?: string,
@@ -97,8 +37,6 @@ interface PostSharingSettingsProps {
 }
 
 export const PostSharingSettings = ({ field, post, formType, editorType, iconOnly }: PostSharingSettingsProps) => {
-  const classes = useStyles(styles);
-
   const value = field.state.value;
 
   const {openDialog, closeDialog} = useDialog();
@@ -168,11 +106,11 @@ export const PostSharingSettings = ({ field, post, formType, editorType, iconOnl
 
   return <LWTooltip title={tooltipTitle}>
       <EAButton
-        className={classes.friendlyButton}
+        className="bg-transparent px-3 py-0.5! text-grey-900 hover:bg-grey-200! disabled:bg-transparent disabled:text-grey-900 disabled:opacity-50"
         onClick={userCanUseSharing(currentUser) ? onClickShare : undefined}
         disabled={!canUseSharing}
       >
-        <PostSharingIcon className={iconOnly ? undefined : classes.buttonInternalIcon} />
+        <PostSharingIcon className={classNames(!iconOnly && "mr-1.5 w-5")} />
         {!iconOnly && <>Share {post.draft ? " this draft" : ""}</>}
       </EAButton>
     </LWTooltip>
@@ -188,7 +126,6 @@ const PostSharingSettingsDialog = ({post, linkSharingKey, initialSharingSettings
   onConfirm: (newSharingSettings: SharingSettings, newSharedUsers: string[], isChanged: boolean) => void
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [sharingSettings, setSharingSettingsState] = useState({...initialSharingSettings});
   const [shareWithUsers, setShareWithUsersState] = useState(initialShareWithUsers);
   const [isChanged, setIsChanged] = useState(false);
@@ -208,7 +145,7 @@ const PostSharingSettingsDialog = ({post, linkSharingKey, initialSharingSettings
   const commentingTooltip = "(suggest changes requires edit permission)"
 
   return <LWDialog open={true}>
-    <div className={classes.sharingSettingsDialog}>
+    <div className="w-[500px] p-4 text-normal">
       <h2>Sharing Settings</h2>
 
       
@@ -221,10 +158,10 @@ const PostSharingSettingsDialog = ({post, linkSharingKey, initialSharingSettings
         label="Shared with these users"
       />
       
-      <div className={classes.sharingPermissionsRow}>
-        <span className={classes.sharingPermissionsLabel}>Explicitly shared users can:</span>
+      <div>
+        <span className="inline-block min-w-[150px]">Explicitly shared users can:</span>
         <Select
-          className={classes.sharingPermissionsDropdown}
+          className="min-w-[100px]"
           value={sharingSettings.explicitlySharedUsersCan}
           onChange={(e) => {
             updateSharingSettings({...sharingSettings, explicitlySharedUsersCan: e.target.value as any});
@@ -235,17 +172,17 @@ const PostSharingSettingsDialog = ({post, linkSharingKey, initialSharingSettings
           {/* TODO: Figure out how to wrap a menu item in a tooltip without breaking the Select dropdown */}
           <MenuItem value="comment">
             <LWTooltip placement="right" title={commentingTooltip}>
-              <div className={classes.tooltipWrapped}>Comment</div> 
+              <div className="mr-4">Comment</div>
             </LWTooltip>
           </MenuItem>
           <MenuItem value="edit">Edit</MenuItem>
         </Select>
       </div>
       
-      <div className={classes.sharingPermissionsRow}>
-        <span className={classes.sharingPermissionsLabel}>Anyone with the link can:</span>
+      <div>
+        <span className="inline-block min-w-[150px]">Anyone with the link can:</span>
         <Select
-          className={classes.sharingPermissionsDropdown}
+          className="min-w-[100px]"
           value={sharingSettings.anyoneWithLinkCan}
           onChange={(e) => {
             updateSharingSettings({...sharingSettings, anyoneWithLinkCan: e.target.value as any});
@@ -255,19 +192,19 @@ const PostSharingSettingsDialog = ({post, linkSharingKey, initialSharingSettings
           <MenuItem  value="read">Read</MenuItem>
           <MenuItem value="comment">
             <LWTooltip placement="right" title={commentingTooltip}>
-              <div className={classes.tooltipWrapped}>Comment</div>
+              <div className="mr-4">Comment</div>
             </LWTooltip>
           </MenuItem>
           <MenuItem value="edit">Edit</MenuItem>
         </Select>
       </div>
       
-      <p className={classes.warning}>
+      <p className="text-error-main">
         Collaborative Editing features are in beta. Message us on Intercom or email us at{' '}
         {moderationEmail.get(forumType)} if you experience issues
       </p>
 
-      <div className={classes.buttonRow}>
+      <div className="mt-4 ml-auto flex">
         {(sharingSettings.anyoneWithLinkCan!=="none" && post._id)
           ? <CopyToClipboard
               text={collabEditorLink}
@@ -282,7 +219,7 @@ const PostSharingSettingsDialog = ({post, linkSharingKey, initialSharingSettings
             </LWTooltip>
         }
         
-        <span className={classes.spacer}/>
+        <span className="grow"/>
         
         <Button
           onClick={()=>onClose()}

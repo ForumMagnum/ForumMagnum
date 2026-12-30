@@ -1,17 +1,16 @@
+import classNames from 'classnames';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import debounce from 'lodash/debounce';
 import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { EditablePost } from '@/lib/collections/posts/helpers';
 import Loading from "../vulcan-core/Loading";
 import { MenuItem } from "../common/Menus";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
-import { breakpoints } from "@/lib/breakpoints";
 
 const PodcastEpisodeFullMultiQuery = gql(`
   query multiPodcastEpisodePodcastEpisodeInputQuery($selector: PodcastEpisodeSelector, $limit: Int, $enableTotal: Boolean) {
@@ -45,22 +44,16 @@ const PodcastEpisodeCreateFragmentMutation = gql(`
   }
 `);
 
-const styles = defineStyles('PodcastEpisodeInput', (theme: ThemeType) => ({
-  podcastEpisodeName: {
-    fontSize: "15px",
-    width: 350,
-    [breakpoints.down('sm')]: {
-      width: "calc(100% - 30px)", // leaving 30px so that the "clear" button for select forms has room
-    },
-  }
-}));
+const PODCAST_EPISODE_NAME_CLASSES = classNames(
+  "w-[350px] text-[15px]",
+  // leaving 30px so that the "clear" button for select forms has room
+  "max-md:w-[calc(100%_-_30px)]",
+);
 
 export const PodcastEpisodeInput = ({ field, document }: {
   field: TypedFieldApi<string | null | undefined>;
   document: EditablePost;
 }) => {
-  const classes = useStyles(styles);
-
   const value = field.state.value ?? '';
   const { title: postTitle } = document;
 
@@ -201,7 +194,7 @@ export const PodcastEpisodeInput = ({ field, document }: {
         </div>
         <div>
           <Input
-            className={classes.podcastEpisodeName}
+            className={PODCAST_EPISODE_NAME_CLASSES}
             placeholder={'Podcast episode player script URL'}
             onChange={(e) => updateEpisodeLink(e.target.value)}
             error={!validEpisodeLink}
@@ -213,7 +206,7 @@ export const PodcastEpisodeInput = ({ field, document }: {
         : <>
             <div>
               <Input
-                className={classes.podcastEpisodeName}
+                className={PODCAST_EPISODE_NAME_CLASSES}
                 placeholder={'Podcast episode Buzzsprout ID'}
                 onChange={(e) => setExternalEpisodeId(e.target.value)}
                 value={externalEpisodeId}
@@ -222,7 +215,7 @@ export const PodcastEpisodeInput = ({ field, document }: {
             </div>
             <div>
               <Input
-                className={classes.podcastEpisodeName}
+                className={PODCAST_EPISODE_NAME_CLASSES}
                 placeholder={'Podcast episode title'}
                 onChange={(e) => setEpisodeTitle(e.target.value)}
                 { ...episodeTitleProps }
@@ -230,7 +223,7 @@ export const PodcastEpisodeInput = ({ field, document }: {
             </div>
             <div>
               <Input
-                className={classes.podcastEpisodeName}
+                className={PODCAST_EPISODE_NAME_CLASSES}
                 placeholder={'Podcast episode internal ID'}
                 onChange={(e) => syncPodcastEpisodeId(e.target.value)}
                 value={podcastEpisodeId}

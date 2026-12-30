@@ -1,28 +1,10 @@
 import React from 'react';
-import classNames from 'classnames';
 import sortBy from 'lodash/sortBy';
 import { flattenCommentBranch, unflattenComments } from '../../lib/utils/unflatten';
 import { CommentTreeOptions } from '../comments/commentTree';
 import Loading from "../vulcan-core/Loading";
 import CommentPool from "../comments/CommentPool/CommentPool";
 import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PostsItemNewCommentsListNode', (theme: ThemeType) => ({
-  title: {
-    fontSize: 10,
-    color: theme.palette.grey[700],
-    marginBottom: 4
-  },
-  loading: {
-    display: "flex",
-    alignItems: "center",
-    height: 32,
-    marginLeft: 0,
-    paddingLeft: 8,
-  },
-}))
 
 const PostsItemNewCommentsListNode = ({commentsList, loadingState, title, reverseOrder, post, treeOptions}: {
   commentsList?: CommentsList[],
@@ -32,14 +14,13 @@ const PostsItemNewCommentsListNode = ({commentsList, loadingState, title, revers
   post: PostsList,
   treeOptions: CommentTreeOptions,
 }) => {
-  const classes = useStyles(styles);
   const orderedComments = (commentsList && reverseOrder)
     ? sortBy(unflattenComments(commentsList), thread => new Date(thread.item.postedAt)).flatMap(flattenCommentBranch)
     : commentsList;
 
   return (
     <div>
-      {title && <div className={classNames("type-content-numerals", classes.title)}>{title}</div>}
+      {title && <div className="mb-1 text-[10px] text-grey-700 type-content-numerals">{title}</div>}
       {orderedComments && <CommentPool
         treeOptions={{
           ...treeOptions,
@@ -53,7 +34,7 @@ const PostsItemNewCommentsListNode = ({commentsList, loadingState, title, revers
         comments={orderedComments}
         expandAllOnSearch
       />}
-      {loadingState && <Loading className={classes.loading}/>}
+      {loadingState && <Loading className="ml-0 flex h-8 items-center pl-2"/>}
     </div>
   );
 };

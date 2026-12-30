@@ -1,30 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles('SubscribedHideReadCheckbox', (theme: ThemeType) => ({
-  container: {
-    display: 'flex',
-    alignItems: 'center',
-    color: theme.palette.grey[600],
-    transition: 'opacity 0.3s ease, visibility 0.3s ease',
-  },
-  containerHidden: {
-    opacity: 0,
-    visibility: 'hidden',
-    pointerEvents: 'none',
-  },
-  checkboxInput: {
-    padding: 4,
-    color: theme.palette.grey[500],
-  },
-  checkboxLabel: {
-    cursor: 'pointer',
-    fontSize: '1.15rem',
-    textWrap: 'nowrap',
-  },
-}));
 
 export type SubscribedHideReadCheckboxProps = {
   checked: boolean;
@@ -43,16 +19,19 @@ const SubscribedHideReadCheckbox = ({
   label = 'Hide Read',
   className,
 }: SubscribedHideReadCheckboxProps) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classNames(classes.container, !visible && classes.containerHidden, className)}>
+    <div className={classNames(
+      "flex items-center text-grey-600 transition-[opacity,visibility] duration-300",
+      !visible && "pointer-events-none invisible opacity-0",
+      className,
+    )}>
       <Checkbox
-        className={classes.checkboxInput}
+        className="p-1 text-grey-500"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         disabled={disabled || !visible}
       />
-      <span className={classes.checkboxLabel}>
+      <span className="cursor-pointer text-[1.15rem] text-nowrap">
         {label}
       </span>
     </div>

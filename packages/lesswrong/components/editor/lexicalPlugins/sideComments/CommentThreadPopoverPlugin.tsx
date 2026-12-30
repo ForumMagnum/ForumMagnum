@@ -10,24 +10,8 @@ import type { Comments, Comment, Thread } from '@/components/lexical/commenting'
 import { RESOLVE_THREAD_COMMAND, getThreadMarkId } from '@/components/lexical/plugins/CommentPlugin/CommentPluginComponents';
 import { InlineCommentsPanelContext } from '@/components/common/sharedContexts';
 import LWPopper from '@/components/common/LWPopper';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useHasSideComments } from './SideCommentsPlugin';
 import { CommentThreadCard } from './CommentThreadCard';
-
-const styles = defineStyles('CommentThreadPopoverPlugin', (theme: ThemeType) => ({
-  popover: {
-    width: 'min(340px, calc(100vw - 16px))',
-    backgroundColor: theme.palette.panelBackground.default,
-    border: theme.palette.greyBorder('1px', 0.14),
-    borderRadius: 8,
-    boxShadow: `0 4px 16px ${theme.palette.boxShadowColor(0.15)}`,
-    overflow: 'hidden',
-  },
-  commentsList: {
-    maxHeight: 'min(260px, 40vh)',
-    overflowY: 'auto',
-  },
-}));
 
 /**
  * If the commented range is taller than this fraction of the viewport, anchor
@@ -125,7 +109,6 @@ function createThreadAnchor(editor: LexicalEditor, markNodeMap: MarkNodeMap, mar
  * all-comments panel is open, and can be dismissed with Escape.
  */
 export const CommentThreadPopoverPlugin = () => {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const { markNodeMap, activeIDs } = useMarkNodesContext();
   const { commentStore } = useCommentStoreContext();
@@ -205,7 +188,7 @@ export const CommentThreadPopoverPlugin = () => {
       overflowPadding={8}
       updateRef={updatePopperRef}
     >
-      <div className={classes.popover}>
+      <div className="w-[min(340px,calc(100vw_-_16px))] overflow-hidden rounded-[8px] border border-grey-alpha/14 bg-panel-default shadow-[0_4px_16px_--alpha(var(--lw-color-grey-alpha)/15%)]">
         <CommentThreadCard
           key={activeThread.id}
           thread={activeThread}
@@ -213,7 +196,7 @@ export const CommentThreadPopoverPlugin = () => {
           alwaysShowActions
           submitAddComment={submitAddComment}
           onResolve={handleResolve}
-          commentsListClassName={classes.commentsList}
+          commentsListClassName="max-h-[min(260px,40vh)] overflow-y-auto"
         />
       </div>
     </LWPopper>

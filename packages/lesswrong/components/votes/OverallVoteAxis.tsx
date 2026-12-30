@@ -7,70 +7,11 @@ import { useVoteButtonsDisabled } from './useVoteButtonsDisabled';
 import type { VotingProps } from './votingProps';
 import OverallVoteButton from './OverallVoteButton';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import UsersName from "../users/UsersName";
-import LWTooltip, { type LWTooltipStyles } from "../common/LWTooltip";
-import { getClassName } from '@/lib/jssStyles';
+import LWTooltip from "../common/LWTooltip";
 import { useMatchSSR } from "../common/DeferRender";
-import { largeVoteArrowSize } from "./constants";
 
-const styles = defineStyles('OverallVoteAxis', theme => ({
-  overallSection: {
-    display: 'inline-block',
-    height: 24,
-    paddingTop: 0
-  },
-  overallSectionBox: {
-    marginLeft: 8,
-    outline: theme.palette.border.commentBorder,
-    borderRadius: 2,
-    textAlign: 'center',
-    minWidth: 60
-  },
-  vote: {
-    fontSize: 25,
-    lineHeight: 0.6,
-    whiteSpace: "nowrap",
-    display: "inline-block",
-  },
-  voteScore: { 
-    lineHeight: 1,
-    fontSize: '1.1rem',
-    margin: '0 4px',
-    verticalAlign: 'baseline',
-  },
-  secondarySymbol: {
-    fontFamily: "var(--lw-font-sans)",
-  },
-  secondaryScore: {
-    marginLeft: 2,
-    marginRight: 14,
-    fontSize: '1.1rem',
-    display: 'initial',
-  },
-  secondaryScoreNumber: {
-    marginLeft: 3,
-  },
-  tooltipHelp: {
-    fontSize: '1rem',
-    fontStyle: "italic"
-  },
-  tooltip: {
-    transform: "translateY(-10px)",
-  },
-  lwTooltip: {
-    transform: "translateY(-3px)",
-  },
-  pendingButtons: {
-    paddingInline: largeVoteArrowSize,
-  },
-  verticalArrows: {
-    [`& .${getClassName<LWTooltipStyles>("LWTooltip", "root")}`]: {},
-    "& $voteScore": {
-      display: "block",
-    },
-  },
-}));
+const SECONDARY_SCORE_CLASSES = "mr-3.5 ml-0.5 inline text-[1.1rem]";
 
 const getKarmaQuestion = () => 'How much do you like this overall?'
 
@@ -96,7 +37,6 @@ const OverallVoteAxis = ({
   secondaryScoreClassName?: string,
 }) => {
   const { isAF } = useForumType();
-  const classes = useStyles(styles);
   const collectionName = voteProps.collectionName;
   const deferButtons = useMatchSSR() && collectionName === "Comments" && verticalArrows && largeArrows;
   const extendedScore = voteProps.document?.extendedScore
@@ -126,7 +66,7 @@ const OverallVoteAxis = ({
     ? ({children}: {children: React.ReactNode}) => <>{children}</>
     : ({children}: {children: React.ReactNode}) => <LWTooltip
       placement="top"
-      popperClassName={classes.tooltip}
+      popperClassName="-translate-y-2.5"
       title={<>
         <div>{whyYouCantVote}</div>
         <div>{karmaTooltipTitle}</div>
@@ -134,16 +74,15 @@ const OverallVoteAxis = ({
     >
       {children}
     </LWTooltip>
-  , [canVote, karmaTooltipTitle, whyYouCantVote, classes.tooltip])
+  , [canVote, karmaTooltipTitle, whyYouCantVote])
   
   const TooltipIfEnabled = React.useMemo(() => canVote
     ? ({children, ...props}: React.ComponentProps<typeof LWTooltip>) =>
-      <LWTooltip {...props} popperClassName={classes.tooltip}>
+      <LWTooltip {...props} popperClassName="-translate-y-2.5">
         {children}
       </LWTooltip>
     : ({children}: {children: React.ReactNode}) => <>{children}</>
-  , [canVote, classes.tooltip])
-
+  , [canVote])
 
   // Moved down here to allow for useMemo hooks
   if (!document) return null;
@@ -151,11 +90,11 @@ const OverallVoteAxis = ({
   const tooltipPlacement = "top"
 
   return <TooltipIfDisabled>
-    <span className={classes.vote}>
+    <span className="inline-block text-[25px] leading-[0.6] whitespace-nowrap">
       {!!af && !isAF && !hideAfScore &&
         <LWTooltip
           placement={tooltipPlacement}
-          popperClassName={classes.tooltip}
+          popperClassName="-translate-y-2.5"
           title={
             <div>
               <p>AI Alignment Forum Karma</p>
@@ -163,9 +102,9 @@ const OverallVoteAxis = ({
             </div>
           }
         >
-          <span className={classNames(classes.secondaryScore, secondaryScoreClassName)}>
-            <span className={classes.secondarySymbol}>Ω</span>
-            <span className={classes.secondaryScoreNumber}>{afBaseScore || 0}</span>
+          <span className={classNames(SECONDARY_SCORE_CLASSES, secondaryScoreClassName)}>
+            <span className="font-sans">Ω</span>
+            <span className="ml-[3px]">{afBaseScore || 0}</span>
           </span>
         </LWTooltip>
       }
@@ -173,20 +112,21 @@ const OverallVoteAxis = ({
         <LWTooltip
           title="LessWrong Karma"
           placement={tooltipPlacement}
-          className={classes.lwTooltip}
+          className="-translate-y-[3px]"
         >
-          <span className={classNames(classes.secondaryScore, secondaryScoreClassName)}>
-            <span className={classes.secondarySymbol}>LW</span>
-            <span className={classes.secondaryScoreNumber}>{document.baseScore || 0}</span>
+          <span className={classNames(SECONDARY_SCORE_CLASSES, secondaryScoreClassName)}>
+            <span className="font-sans">LW</span>
+            <span className="ml-[3px]">{document.baseScore || 0}</span>
           </span>
         </LWTooltip>
       }
       {(!isAF || !!af) &&
-        <span className={classNames(classes.overallSection, className, {
-          [classes.overallSectionBox]: showBox,
-          [classes.verticalArrows]: verticalArrows,
-          [classes.pendingButtons]: deferButtons,
-        })}>
+        <span className={classNames(
+          "inline-block h-6 pt-0",
+          className,
+          showBox && "ml-2 min-w-[60px] rounded-[2px] text-center outline outline-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]",
+          deferButtons && "px-3.5",
+        )}>
           {!deferButtons && <TooltipIfEnabled
             title={<div><b>Overall Karma: Downvote</b><br />{getKarmaQuestion()}<br /><em>For strong downvote, click-and-hold<br />(Click twice on mobile)</em></div>}
             placement={tooltipPlacement}
@@ -204,7 +144,11 @@ const OverallVoteAxis = ({
             />
           </TooltipIfEnabled>}
           <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
-            <span className={classNames(classes.voteScore, voteScoreClassName)}>
+            <span className={classNames(
+              "mx-1 my-0 align-baseline text-[1.1rem] leading-none",
+              verticalArrows && "block",
+              voteScoreClassName,
+            )}>
               {karma}
             </span>
           </TooltipIfEnabled>
@@ -234,7 +178,6 @@ const MoveToAFInfo = ({collectionName, document}: {
   collectionName: CollectionNameString,
   document: VoteableTypeClient,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   let moveToAlignnmentUserId: string | null = "";
@@ -246,7 +189,7 @@ const MoveToAFInfo = ({collectionName, document}: {
   const afDate = (document as any).afDate;
 
   return userIsAdmin(currentUser) && !!moveToAlignnmentUserId && (
-    <div className={classes.tooltipHelp}>
+    <div className="text-[1rem] italic">
       <span>Moved to AF by <UsersName documentId={moveToAlignnmentUserId }/> on { afDate && moment(new Date(afDate)).format('YYYY-MM-DD') }</span>
     </div>
   )

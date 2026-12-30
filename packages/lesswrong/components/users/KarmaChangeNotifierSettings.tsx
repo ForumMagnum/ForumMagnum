@@ -12,53 +12,10 @@ import moment from '../../lib/moment-timezone';
 import { convertTimeOfWeekTimezone } from '../../lib/utils/timeUtil';
 import { karmaChangeNotifierDefaultSettings, KarmaChangeUpdateFrequency, type KarmaChangeSettingsType } from '../../lib/collections/users/helpers';
 import { FieldValueBinding } from '@/components/tanstack-form-components/BaseAppForm';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
 import { MenuItem } from "../common/Menus";
 
-const styles = defineStyles('KarmaChangeNotifierSettings', (theme: ThemeType) => ({
-  heading: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[800],
-  },
-  description: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    lineHeight: 1.5,
-    marginTop: 4,
-  },
-  radioGroup: {
-    display: "flex",
-    flexDirection: 'column',
-    flexWrap: 'wrap',
-    marginTop: 8,
-    gap: 2,
-  },
-  radioButton: {
-    padding: 4,
-  },
-  radioLabel: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 13,
-    color: theme.palette.grey[700],
-  },
-  inline: {
-    display: "inline",
-  },
-  checkbox: {
-    paddingRight: 4,
-  },
-  showNegative: {
-    marginTop: 4,
-  },
-  warningText: {
-    fontSize: 12,
-    color: theme.palette.grey[500],
-    fontStyle: 'italic',
-    marginTop: 4,
-  },
-}));
+const RADIO_LABEL_CLASSES = "font-sans text-[13px] text-grey-700";
 
 type KarmaNotificationTimingStrings = {
   label: string
@@ -111,7 +68,6 @@ const KarmaChangeNotifierSettings = ({
   field: FieldValueBinding<KarmaChangeSettingsType | null, KarmaChangeSettingsType>;
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { timezone } = useTimezone();
   const settings = field.state.value;
 
@@ -188,15 +144,15 @@ const KarmaChangeNotifierSettings = ({
   </span>
   
   return <div>
-    <div className={classes.heading}>
+    <div className="text-[14px] font-medium text-grey-800">
       Vote and Reaction Notifications
     </div>
-    <div className={classes.description}>
+    <div className="mt-1 text-[13px] leading-[1.5] text-grey-600">
       Shows reactions, upvotes and downvotes on your posts and comments on top of the
       page. By default, this is on but only updates once per day, to avoid
       creating a distracting temptation to frequently recheck it.
     </div>
-    <div className={classes.radioGroup}>
+    <div className="mt-2 flex flex-col flex-wrap gap-0.5">
       {Object.entries(getKarmaNotificationTimingChoices(forumType)).map(([key, timingChoice]) =>
         <FormControlLabel
           key={key}
@@ -204,12 +160,12 @@ const KarmaChangeNotifierSettings = ({
             <Radio
               checked={key===settings.updateFrequency}
               onChange={(ev) => modifyValue({updateFrequency: key as KarmaChangeUpdateFrequency})}
-              className={classes.radioButton}
+              className="p-1"
               value={key}
             />
           }
           label={
-            <span className={classes.radioLabel}>
+            <span className={RADIO_LABEL_CLASSES}>
               {timingChoice.label}
               {(settings.updateFrequency === key) ? batchTimingChoices : null}
             </span>
@@ -222,7 +178,7 @@ const KarmaChangeNotifierSettings = ({
     </div>
 
     {(settings.updateFrequency==="realtime") && (
-      <div className={classes.warningText}>
+      <div className="mt-1 text-[12px] text-grey-500 italic">
         Warning: Immediate karma updates may lead to over-updating on tiny amounts
         of feedback, and to checking the site frequently when you'd rather be
         doing something else.
@@ -231,16 +187,16 @@ const KarmaChangeNotifierSettings = ({
     <FormControlLabel
       control={<Checkbox
         id="showNegativeCheckbox"
-        classes={{root: classes.checkbox}}
+        classes={{root: "pr-1"}}
         checked={settings.showNegativeKarma}
         onChange={(event, checked) => modifyValue({showNegativeKarma: checked})}
       />}
       label={
-        <span className={classes.radioLabel}>
+        <span className={RADIO_LABEL_CLASSES}>
           Show negative karma notifications
         </span>
       }
-      className={classes.showNegative}
+      className="mt-1"
     />
   </div>
 };

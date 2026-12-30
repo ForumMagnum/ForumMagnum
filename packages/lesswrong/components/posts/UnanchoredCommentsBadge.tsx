@@ -1,29 +1,5 @@
 import React, { useContext } from "react";
-import classNames from 'classnames';
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { InlineCommentsPanelContext } from "../common/sharedContexts";
-
-const BADGE_SIZE = 16;
-
-const styles = defineStyles("UnanchoredCommentsBadge", (theme: ThemeType) => ({
-  badge: {
-    position: "absolute",
-    top: -5,
-    right: -5,
-    minWidth: BADGE_SIZE,
-    height: BADGE_SIZE,
-    padding: "0 4px",
-    borderRadius: BADGE_SIZE / 2,
-    fontSize: 10,
-    fontWeight: 600,
-    lineHeight: `${BADGE_SIZE}px`,
-    textAlign: "center",
-    background: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-    boxShadow: `0 0 0 2px ${theme.palette.panelBackground.default}`,
-    pointerEvents: "none",
-  },
-}));
 
 /**
  * Badge for the editor's comments-panel toggle, showing how many comment
@@ -31,12 +7,11 @@ const styles = defineStyles("UnanchoredCommentsBadge", (theme: ThemeType) => ({
  * seen by opening the panel). The containing button must be position:relative.
  */
 const UnanchoredCommentsBadge = () => {
-  const classes = useStyles(styles);
   const { unanchoredCommentCount } = useContext(InlineCommentsPanelContext);
   if (unanchoredCommentCount <= 0) {
     return null;
   }
-  return <span className={classNames("type-comment", classes.badge)}>
+  return <span className="pointer-events-none absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-[8px] bg-primary-main px-1 py-0 text-center type-comment text-[10px] leading-4 font-semibold text-always-white shadow-[0_0_0_2px_var(--lw-background-color-panel-default)]">
     {unanchoredCommentCount}
   </span>;
 }

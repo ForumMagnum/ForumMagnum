@@ -4,17 +4,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import classNames from 'classnames';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useMutation } from '@apollo/client/react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useMessages } from '@/components/common/withMessages';
-import {
-  researchChatSans,
-  researchChatSurface,
-  researchInputBackground,
-  researchMono,
-  researchRadius,
-  researchTransition,
-  researchWarmAlpha,
-} from './researchStyleUtils';
 import type { AskUserQuestionItem, AskUserQuestionPrompt } from './researchAskUserQuestion';
 
 const AnswerResearchQuestionMutation = gql(`
@@ -28,152 +18,11 @@ const AnswerResearchQuestionMutation = gql(`
 
 const OTHER = '__other__';
 
-const styles = defineStyles('ResearchQuestionCard', (theme: ThemeType) => ({
-  root: {
-    margin: '8px 0',
-    padding: '12px 14px 14px',
-    background: researchChatSurface(theme),
-    border: `1px solid ${researchWarmAlpha(0.14)}`,
-    borderRadius: researchRadius.lg,
-    cornerShape: 'squircle',
-    fontFamily: researchChatSans,
-  },
-  headerRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 7,
-    marginBottom: 10,
-  },
-  headerGlyph: {
-    fontFamily: researchMono,
-    fontSize: 12,
-    color: theme.palette.primary.main,
-    userSelect: 'none',
-  },
-  headerLabel: {
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
-    color: researchWarmAlpha(0.5),
-  },
-  question: {
-    marginBottom: 12,
-    '&:last-of-type': { marginBottom: 0 },
-  },
-  questionText: {
-    fontSize: 14,
-    lineHeight: 1.45,
-    color: theme.palette.text.primary,
-    marginBottom: 8,
-  },
-  options: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 5,
-  },
-  option: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: 8,
-    width: '100%',
-    textAlign: 'left',
-    padding: '7px 10px',
-    border: `1px solid ${researchWarmAlpha(0.14)}`,
-    borderRadius: researchRadius.sm,
-    cornerShape: 'squircle',
-    background: researchInputBackground(theme),
-    color: theme.palette.text.primary,
-    cursor: 'pointer',
-    fontFamily: researchChatSans,
-    fontSize: 13,
-    lineHeight: 1.4,
-    transition: `border-color ${researchTransition}, background ${researchTransition}`,
-    '&:hover': {
-      borderColor: researchWarmAlpha(0.3),
-    },
-  },
-  optionSelected: {
-    borderColor: theme.palette.primary.main,
-    background: researchWarmAlpha(0.04),
-  },
-  optionDisabled: {
-    cursor: 'default',
-    opacity: 0.75,
-    '&:hover': { borderColor: researchWarmAlpha(0.14) },
-  },
-  optionMark: {
-    flex: 'none',
-    marginTop: 1,
-    width: 14,
-    height: 14,
-    fontFamily: researchMono,
-    fontSize: 11,
-    lineHeight: '14px',
-    textAlign: 'center',
-    color: theme.palette.primary.main,
-    userSelect: 'none',
-  },
-  optionBody: {
-    minWidth: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1,
-  },
-  optionLabel: {
-    fontWeight: 600,
-  },
-  optionDescription: {
-    color: theme.palette.text.dim,
-    fontSize: 12,
-  },
-  otherInput: {
-    marginTop: 5,
-    width: '100%',
-    boxSizing: 'border-box',
-    border: `1px solid ${researchWarmAlpha(0.16)}`,
-    borderRadius: researchRadius.sm,
-    background: researchInputBackground(theme),
-    color: theme.palette.text.primary,
-    fontFamily: researchChatSans,
-    fontSize: 13,
-    padding: '6px 9px',
-    outline: 'none',
-    '&:focus': { borderColor: theme.palette.primary.main },
-  },
-  footer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 12,
-  },
-  submit: {
-    border: 'none',
-    borderRadius: researchRadius.sm,
-    cornerShape: 'squircle',
-    background: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite ?? '#fff',
-    fontFamily: researchChatSans,
-    fontSize: 13,
-    fontWeight: 600,
-    padding: '6px 16px',
-    cursor: 'pointer',
-    transition: `opacity ${researchTransition}`,
-    '&:hover': { opacity: 0.9 },
-    '&:disabled': { opacity: 0.45, cursor: 'default' },
-  },
-  note: {
-    fontFamily: researchMono,
-    fontSize: 11,
-    color: theme.palette.text.dim,
-  },
-  noteExpired: {
-    fontStyle: 'italic',
-  },
-  answeredValue: {
-    color: theme.palette.text.dim,
-  },
-}));
+const OPTION_CLASSES = "flex w-full items-start gap-2 rounded-[8px] border px-2.5 py-[7px] text-left font-research-sans text-[13px] leading-[1.4] text-primary transition-[border-color,background-color] duration-120 ease-standard [corner-shape:squircle]";
+const OPTION_SELECTED_CLASSES = "border-primary-main bg-research-warm/4";
+const OPTION_DISABLED_CLASSES = "cursor-default opacity-75 hover:border-research-warm/14";
+const OPTION_MARK_CLASSES = "mt-px size-3.5 flex-none text-center font-research-mono text-[11px] leading-3.5 text-primary-main select-none";
+const NOTE_CLASSES = "font-research-mono text-[11px] text-dim";
 
 type Selection = {
   labels: Set<string>;
@@ -199,7 +48,6 @@ interface ResearchQuestionCardProps {
 }
 
 export const ResearchQuestionCard = ({ conversationId, prompt, answers, actionable }: ResearchQuestionCardProps) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const [answerQuestion] = useMutation(AnswerResearchQuestionMutation);
   const [selections, setSelections] = useState<Record<number, Selection>>({});
@@ -279,24 +127,24 @@ export const ResearchQuestionCard = ({ conversationId, prompt, answers, actionab
   const interactive = actionable && !answered && !submitted;
 
   return (
-    <div className={classes.root}>
-      <div className={classes.headerRow}>
-        <span className={classes.headerGlyph}>?</span>
-        <span className={classes.headerLabel}>Question{prompt.questions.length > 1 ? 's' : ''} for you</span>
+    <div className="mx-0 my-2 rounded-[12px] border border-research-warm/14 bg-research-chat-surface px-3.5 pt-3 pb-3.5 font-research-sans [corner-shape:squircle]">
+      <div className="mb-2.5 flex items-center gap-[7px]">
+        <span className="font-research-mono text-[12px] text-primary-main select-none">?</span>
+        <span className="font-research-mono text-[10.5px] tracking-[0.06em] text-research-warm/50 uppercase">Question{prompt.questions.length > 1 ? 's' : ''} for you</span>
       </div>
 
       {prompt.questions.map((q, qi) => {
         const sel = getSel(qi);
         const answeredValue = answers?.[q.question];
         return (
-          <div key={qi} className={classes.question}>
-            <div className={classes.questionText}>{q.question}</div>
+          <div key={qi} className="mb-3 last-of-type:mb-0">
+            <div className="mb-2 text-[14px] leading-[1.45] text-primary">{q.question}</div>
             {answered ? (
-              <div className={classes.note}>
-                <span className={classes.answeredValue}>{answeredValue ?? '—'}</span>
+              <div className={NOTE_CLASSES}>
+                <span className="text-dim">{answeredValue ?? '—'}</span>
               </div>
             ) : (
-              <div className={classes.options}>
+              <div className="flex flex-col gap-[5px]">
                 {q.options.map((opt) => {
                   const selected = sel.labels.has(opt.label);
                   return (
@@ -304,18 +152,19 @@ export const ResearchQuestionCard = ({ conversationId, prompt, answers, actionab
                       key={opt.label}
                       type="button"
                       disabled={!interactive}
-                      className={classNames(classes.option, {
-                        [classes.optionSelected]: selected,
-                        [classes.optionDisabled]: !interactive,
-                      })}
+                      className={classNames(
+                        OPTION_CLASSES,
+                        selected ? OPTION_SELECTED_CLASSES : "border-research-warm/14 bg-research-input-background",
+                        interactive ? "cursor-pointer hover:border-research-warm/30" : OPTION_DISABLED_CLASSES,
+                      )}
                       onClick={() => toggleOption(qi, q, opt.label)}
                     >
-                      <span className={classes.optionMark}>
+                      <span className={OPTION_MARK_CLASSES}>
                         {selected ? (q.multiSelect ? '☑' : '●') : (q.multiSelect ? '☐' : '○')}
                       </span>
-                      <span className={classes.optionBody}>
-                        <span className={classes.optionLabel}>{opt.label}</span>
-                        {opt.description ? <span className={classes.optionDescription}>{opt.description}</span> : null}
+                      <span className="flex min-w-0 flex-col gap-px">
+                        <span className="font-semibold">{opt.label}</span>
+                        {opt.description ? <span className="text-[12px] text-dim">{opt.description}</span> : null}
                       </span>
                     </button>
                   );
@@ -323,23 +172,24 @@ export const ResearchQuestionCard = ({ conversationId, prompt, answers, actionab
                 <button
                   type="button"
                   disabled={!interactive}
-                  className={classNames(classes.option, {
-                    [classes.optionSelected]: sel.otherChosen,
-                    [classes.optionDisabled]: !interactive,
-                  })}
+                  className={classNames(
+                    OPTION_CLASSES,
+                    sel.otherChosen ? OPTION_SELECTED_CLASSES : "border-research-warm/14 bg-research-input-background",
+                    interactive ? "cursor-pointer hover:border-research-warm/30" : OPTION_DISABLED_CLASSES,
+                  )}
                   onClick={() => toggleOther(qi, q)}
                 >
-                  <span className={classes.optionMark}>
+                  <span className={OPTION_MARK_CLASSES}>
                     {sel.otherChosen ? (q.multiSelect ? '☑' : '●') : (q.multiSelect ? '☐' : '○')}
                   </span>
-                  <span className={classes.optionBody}>
-                    <span className={classes.optionLabel}>Other</span>
+                  <span className="flex min-w-0 flex-col gap-px">
+                    <span className="font-semibold">Other</span>
                   </span>
                 </button>
                 {sel.otherChosen && interactive ? (
                   <input
                     type="text"
-                    className={classes.otherInput}
+                    className="mt-[5px] box-border w-full rounded-[8px] border border-research-warm/16 bg-research-input-background px-[9px] py-1.5 font-research-sans text-[13px] text-primary outline-none focus:border-primary-main"
                     placeholder="Type your answer…"
                     value={sel.otherText}
                     onChange={(e) => setOtherText(qi, e.target.value)}
@@ -353,22 +203,22 @@ export const ResearchQuestionCard = ({ conversationId, prompt, answers, actionab
       })}
 
       {!answered ? (
-        <div className={classes.footer}>
+        <div className="mt-3 flex items-center gap-2.5">
           {expired ? (
-            <span className={classNames(classes.note, classes.noteExpired)}>
+            <span className={classNames(NOTE_CLASSES, "italic")}>
               This question expired — reply normally to continue.
             </span>
           ) : (
             <>
               <button
                 type="button"
-                className={classes.submit}
+                className="cursor-pointer rounded-[8px] border-none bg-primary-main px-4 py-1.5 font-research-sans text-[13px] font-semibold text-always-white transition-opacity duration-120 ease-standard [corner-shape:squircle] hover:opacity-90 disabled:cursor-default disabled:opacity-45"
                 disabled={!interactive || !allAnswered || submitting}
                 onClick={handleSubmit}
               >
                 {submitting ? 'Sending…' : 'Submit'}
               </button>
-              {submitted ? <span className={classes.note}>Sent — continuing…</span> : null}
+              {submitted ? <span className={NOTE_CLASSES}>Sent — continuing…</span> : null}
             </>
           )}
         </div>

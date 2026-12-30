@@ -1,26 +1,15 @@
 import React, { useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { tagHistoryStyles } from './TagHistoryPage';
 import SingleLineFeedEvent from "../../common/SingleLineFeedEvent";
 import CompareRevisions from "../../revisions/CompareRevisions";
 import ContentStyles from "../../common/ContentStyles";
 import ForumIcon from "../../common/ForumIcon";
 import TagRevisionItemShortMetadata from "../TagRevisionItemShortMetadata";
 
-const styles = defineStyles("SummaryRevisionItem", (theme: ThemeType) => ({
-  container: {
-  },
-  username: {
-  },
-}));
-
 const SummaryRevisionItem = ({tag, collapsed, revision}: {
   tag: TagBasicInfo,
   collapsed: boolean,
   revision: RevisionHistorySummaryEdit,
 }) => {
-  const classes = useStyles(styles);
-  const tagHistoryClasses = useStyles(tagHistoryStyles);
   const [expanded, setExpanded] = useState(false);
   const documentId = revision.documentId ?? '';
 
@@ -52,7 +41,7 @@ const SummaryRevisionItem = ({tag, collapsed, revision}: {
   </ContentStyles>
 
   return <SingleLineFeedEvent
-    icon={<ForumIcon className={tagHistoryClasses.feedIcon} icon="Edit"/>}
+    icon={<ForumIcon className="opacity-50 [--icon-size:16px]" icon="Edit"/>}
     frame expands expanded={expanded || !collapsed} setExpanded={setExpanded}
     tooltip={(collapsed && !expanded) && diffBody}
   >

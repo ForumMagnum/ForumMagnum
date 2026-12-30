@@ -15,13 +15,9 @@ import { HOVER_CLASSNAME } from './MultiToCLayout';
 import { getOffsetChainTop } from '@/lib/utils/domUtil';
 import { ScrollHighlightLandmark } from '@/lib/scrollUtils';
 import { useLocation, useNavigate } from "../../../lib/routeUtil";
-import { useStyles } from '@/components/hooks/useStyles';
-import { getClassName } from '@/lib/jssStyles';
-import TableOfContentsRow, { type TableOfContentsRowStyles } from './TableOfContentsRow';
-import type { TableOfContentsDividerStyles } from './TableOfContentsDivider';
+import TableOfContentsRow from './TableOfContentsRow';
 import AnswerTocRow from "./AnswerTocRow";
 import { useTocProgressLine } from './useTocProgressLine';
-import { defineStyles } from '@/components/hooks/defineStyles';
 
 function normalizeToCScale({containerPosition, sections}: {
   sections: ToCSection[]
@@ -123,113 +119,7 @@ function getSectionsWithOffsets(postContents: HTMLElement, sections: ToCSection[
   });
 }
 
-const styles = defineStyles("FixedPositionToC", (theme: ThemeType) => ({
-  root: {
-    left: 0,
-    top: 0,
-    maxHeight: '100vh',
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    paddingTop: 22,
-    //Override bottom border of title row for FixedToC but not in other uses of TableOfContentsRow
-    [`& .${getClassName<TableOfContentsRowStyles>("TableOfContentsRow", "title")}`]: {
-      borderBottom: "none",
-    },
-    wordBreak: 'break-word',
-    transition: 'opacity .25s ease-in-out 0.5s, transform .5s ease-in-out 0.5s, height 0.4s ease-in-out, max-height 0.4s ease-in-out',
-  },
-  hover: {
-    '& $rowOpacity': {
-      opacity: 1,
-    },
-    '& $headingOpacity': {
-      opacity: 1,
-    },
-    '& $tocTitle': {
-      opacity: 1,
-    }
-  },
-  rowWrapper: {
-    position: "relative",
-    zIndex: 1,
-    display: "flex",
-    flexDirection: "column",
-  },
-  rowOpacity: {
-    transition: '.25s',
-    opacity: 0,
-  },
-  headingOpacity: {
-    transition: '.25s',
-    opacity: 0,
-  },
-  rowDotContainer: {
-    display: "flex",
-    alignItems: "center"
-  },
-  rowDot: {
-    fontSize: 9,
-    height: 9,
-    lineHeight: '9px',
-    background: theme.palette.background.pageActiveAreaBackground,
-    marginLeft: 2,
-    marginRight: 8,
-    zIndex: 1,
-    color: theme.palette.grey[700],
-  },
-  tocWrapper: {
-    marginLeft: 13,
-  },
-  //Use our PostTitle styling with small caps
-  tocTitle: {
-    fontSize: "1.3rem",
-  },
-  wrapper: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    flexGrow: 1,
-  },
-  progressBarContainer: {
-    position: 'relative',
-    marginRight: -4,
-    width: 1,
-    background: theme.palette.grey[400],
-  },
-  // The segment of the progress bar corresponding to the part of the post that's
-  // in the viewport. Positioned by useTocProgressLine, via CSS variables set on
-  // the container.
-  progressBar: {
-    position: 'absolute',
-    left: -0.5,
-    width: 2,
-    top: 'var(--windowTop, 0px)',
-    height: 'var(--windowHeight, 0px)',
-    background: theme.palette.grey[600],
-  },
-  // The place that narration is reading, while a post is being narrated. Shown
-  // and positioned by useTocProgressLine, via CSS variables set on the container.
-  narrationMark: {
-    display: 'var(--narrationMarkDisplay, none)',
-    position: 'absolute',
-    left: -4,
-    width: 9,
-    height: 3,
-    marginTop: -1.5,
-    top: 'var(--narrationMarkTop, 0px)',
-    borderRadius: 1.5,
-    background: theme.palette.primary.main,
-  },
-  rows: {
-    display: 'flex',
-    flexDirection: 'column',
-    flexGrow: 1,
-    [`& .${getClassName<TableOfContentsDividerStyles>("TableOfContentsDivider", "divider")}`]: {
-      marginLeft: 4,
-    },
-  },
-}));
+const ROW_OPACITY_CLASSES = "FixedPositionToC-rowOpacity opacity-0 transition-all duration-250";
 
 function getNewSearchParams(query: Record<string, string>) {
   const { commentId, ...restQuery } = query;
@@ -244,7 +134,6 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
   displayOptions?: ToCDisplayOptions,
   hover?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const location = useLocation();
   const { query } = location;
@@ -341,9 +230,9 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
   }, [filteredSections, normalizedSections, hasLoaded]);
 
   const titleRow = (
-    <div className={classes.rowWrapper} key={"#"}>
-      <div className={classes.rowDotContainer}>
-        <span className={classNames(HOVER_CLASSNAME, classes.rowOpacity, classes.tocWrapper)}>
+    <div className="relative z-1 flex flex-col" key={"#"}>
+      <div className="flex items-center">
+        <span className={classNames(ROW_OPACITY_CLASSES, "ml-[13px]", HOVER_CLASSNAME)}>
           <TableOfContentsRow
             indentLevel={1}
             key="postTitle"
@@ -365,7 +254,11 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
               }
             }}
           >
-            <div className={classNames("type-post type-small-caps", classes.tocTitle)}>
+            <div className={classNames(
+              "type-post type-small-caps",
+              //Use our PostTitle styling with small caps
+              "FixedPositionToC-tocTitle text-[1.3rem]",
+            )}>
               {title?.trim()}
             </div>
           </TableOfContentsRow>
@@ -382,7 +275,7 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
     // If this is just a spacer, render only the space without a dot or label
     if (section.spacer) {
       return (
-        <div className={classes.rowWrapper} style={scaleStyling} key={section.anchor}>
+        <div className="relative z-1 flex flex-col" style={scaleStyling} key={section.anchor}>
           {/* Empty div for spacing */}
         </div>
       );
@@ -402,7 +295,6 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
             });
           }
         }}
-        answer={!!section.answer}
         fullHeight
       >
         {section.answer
@@ -413,10 +305,10 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
     )
 
     return (
-      <div className={classes.rowWrapper} style={scaleStyling} key={section.anchor}>
-        <div className={classes.rowDotContainer}>
-          <div className={classes.rowDot} data-toc-anchor={section.anchor}>•</div>
-          <span className={classNames(classes.rowOpacity, HOVER_CLASSNAME)}>
+      <div className="relative z-1 flex flex-col" style={scaleStyling} key={section.anchor}>
+        <div className="flex items-center">
+          <div className="z-1 mr-2 ml-0.5 h-[9px] bg-page-active-area-background text-[9px] leading-[9px] text-grey-700" data-toc-anchor={section.anchor}>•</div>
+          <span className={classNames(ROW_OPACITY_CLASSES, HOVER_CLASSNAME)}>
             {tocRow}
           </span>
         </div>
@@ -427,15 +319,28 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
   if (!tocSections || !hasLoaded)
     return <div/>
 
-  return <div className={classNames(classes.root, { [classes.hover]: hover })}>
-    <div className={classes.wrapper}>
-      <div className={classes.progressBarContainer} ref={progressBarRef}>
-        <div className={classes.progressBar} />
-        <div className={classes.narrationMark} />
+  return <div className={classNames(
+    //Override bottom border of title row for FixedToC but not in other uses of TableOfContentsRow
+    "top-0 left-0 flex h-full max-h-screen flex-col pt-[22px] wrap-anywhere [transition:opacity_.25s_ease-in-out_0.5s,transform_.5s_ease-in-out_0.5s,height_0.4s_ease-in-out,max-height_0.4s_ease-in-out] [&_.TableOfContentsRow-title]:border-b-0",
+    hover && "[&_.FixedPositionToC-rowOpacity]:opacity-100 [&_.FixedPositionToC-tocTitle]:opacity-100",
+  )}>
+    <div className="flex grow flex-row justify-evenly">
+      <div className="relative -mr-1 w-px bg-grey-400" ref={progressBarRef}>
+        <div
+          // The segment of the progress bar corresponding to the part of the post that's
+          // in the viewport. Positioned by useTocProgressLine, via CSS variables set on
+          // the container.
+          className="absolute top-[var(--windowTop,0px)] -left-[0.5px] h-[var(--windowHeight,0px)] w-0.5 bg-grey-600"
+        />
+        <div
+          // The place that narration is reading, while a post is being narrated. Shown
+          // and positioned by useTocProgressLine, via CSS variables set on the container.
+          className="absolute top-[var(--narrationMarkTop,0px)] -left-1 -mt-[1.5px] [display:var(--narrationMarkDisplay,none)] h-[3px] w-[9px] rounded-[1.5px] bg-primary-main"
+        />
       </div>
-      <div className={classes.rows} ref={rowsRef}>
+      <div className="flex grow flex-col [&_.TableOfContentsDivider-divider]:ml-1" ref={rowsRef}>
         {titleRow}
-        <div className={classNames(HOVER_CLASSNAME, classes.headingOpacity)}>
+        <div className={classNames("transition-all duration-250", HOVER_CLASSNAME, hover ? "opacity-100" : "opacity-0")}>
           {heading}
         </div>
         {rows}

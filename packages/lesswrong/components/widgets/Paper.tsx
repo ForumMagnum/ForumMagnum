@@ -1,32 +1,19 @@
 import React, { type CSSProperties } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 
-type PaperElevation = 0|1|2|6|8|16|24;
+type PaperElevation = 0|1|2|6|8|16|24|"lwCard";
 
-const elevationStyles = (theme: ThemeType, elevation: PaperElevation) => ({
-  boxShadow: theme.dark ? "none" : theme.shadows[elevation],
-});
-
-const styles = defineStyles("MuiPaper", (theme: ThemeType) => ({
-  /* Styles applied to the root element. */
-  root: {
-    backgroundColor: theme.palette.background.paper,
-  },
-  rounded: {
-    borderRadius: 4,
-  },
-  elevation0: elevationStyles(theme, 0),
-  elevation1: elevationStyles(theme, 1),
-  elevation2: elevationStyles(theme, 2),
-  elevation6: elevationStyles(theme, 6),
-  elevation8: elevationStyles(theme, 8),
-  elevation16: elevationStyles(theme, 16),
-  elevation24: elevationStyles(theme, 24),
-}), {stylePriority: -1})
-
-export type MuiPaperStyles = typeof styles;
+const ELEVATION_CLASSES: Record<PaperElevation, string> = {
+  0: "shadow-none",
+  1: "shadow-[0_1px_3px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_1px_1px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_2px_1px_-1px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
+  2: "MuiPaper-elevation2 shadow-[0_1px_5px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_2px_2px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_1px_-2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
+  6: "shadow-[0_3px_5px_-1px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_6px_10px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_1px_18px_0_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
+  8: "shadow-[0_5px_5px_-3px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_8px_10px_1px_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_14px_2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
+  16: "shadow-[0_8px_10px_-5px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_16px_24px_2px_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_6px_30px_5px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
+  24: "shadow-[0_11px_15px_-7px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_24px_38px_3px_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_9px_46px_8px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
+  lwCard: "shadow-lw-card",
+};
 
 /**
  * A card with a border and a drop shadow. Based on the material-UI <Paper>
@@ -40,29 +27,13 @@ export const Paper = ({elevation=2, square=false, className, nodeRef, style, chi
   style?: CSSProperties,
   children?: React.ReactNode
 }) => {
-  const classes = useStyles(styles);
   return <div
-    className={classNames(
-      classes.root,
-      !square && classes.rounded,
-      classes[`elevation${elevation}`],
-      className,
-    )} style={style}
+    className={classNames(ELEVATION_CLASSES[elevation], "bg-paper", !square && "rounded-[4px]", className)} style={style}
     ref={nodeRef}
   >
     {children}
   </div>
 }
-
-const cardStyles = defineStyles("Card", (theme) => ({
-  root: {
-    overflow: "hidden",
-  },
-  lw: {
-    borderRadius: 1,
-    boxShadow: theme.palette.boxShadow.lwCard,
-  },
-}));
 
 /**
  * A simple wrapper around <Paper>, with a different default elevation. Based
@@ -75,10 +46,11 @@ export const Card = ({raised=false, className, style, children}: {
   children?: React.ReactNode
 }) => {
   const { isLW } = useForumType();
-  const classes = useStyles(cardStyles);
+  const defaultElevation = raised ? 8 : 1;
   return <Paper
-    elevation={raised ? 8 : 1}
-    className={classNames(classes.root, { [classes.lw]: isLW }, className)}
+    elevation={isLW ? "lwCard" : defaultElevation}
+    square={isLW}
+    className={classNames("overflow-hidden", isLW && "rounded-[1px]", className)}
     style={style}
   >
     {children}

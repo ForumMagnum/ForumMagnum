@@ -1,45 +1,24 @@
+import classNames from 'classnames';
 import { postGetPageUrl } from '../../lib/collections/posts/helpers';
 import IconButton from '@/lib/vendor/@material-ui/core/src/IconButton'
 import NavigateBefore from '@/lib/vendor/@material-ui/icons/src/NavigateBefore'
 import NavigateNext from '@/lib/vendor/@material-ui/icons/src/NavigateNext'
 import React from 'react';
 import { useUpdateContinueReading } from './useUpdateContinueReading';
-import classnames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { TooltipSpan } from '../common/FMTooltip';
-import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
-
-// Shared with SequencesNavigationLinkDisabled
-export const styles = defineStyles("SequencesNavigationLink", (theme: ThemeType) => ({
-  root: {
-    padding: 0,
-    margin: 12,
-  },
-  normal: {
-    "& svg": {
-      color: `${theme.palette.greyAlpha(0.5)} !important`,
-    }
-  },
-  disabled: {
-    "& svg": {
-      color: `${theme.palette.greyAlpha(0.2)} !important`,
-    }
-  },
-}));
 
 const SequencesNavigationLink = ({ post, direction }: {
   post: PostSequenceNavigation['nextPost'] | PostSequenceNavigation['prevPost'] | null,
   direction: "left"|"right",
 }) => {
-  const classes = useStyles(styles);
   const updateContinueReading = useUpdateContinueReading(post?._id, post?.sequence?._id);
   
   const icon = (
-    <IconButton classes={{root: classnames(classes.root, {
-      [classes.disabled]: !post,
-      [classes.normal]: !!post,
-    })}}>
+    <IconButton classes={{root: classNames(
+      "m-3 p-0",
+      post ? "[&_svg]:text-grey-alpha/50!" : "[&_svg]:text-grey-alpha/20!",
+    )}}>
       { (direction === "left") ? <NavigateBefore/> : <NavigateNext/> }
     </IconButton>
   );

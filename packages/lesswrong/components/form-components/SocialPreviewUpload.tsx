@@ -14,85 +14,8 @@ import Input from "@/lib/vendor/@material-ui/core/src/Input";
 import { sanitize } from "@/lib/utils/sanitize";
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
 import type { EditablePost } from '../../lib/collections/posts/helpers';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import ImageUpload2, { type ImageUpload2Styles } from "./ImageUpload2";
+import ImageUpload2 from "./ImageUpload2";
 import { getMarkdownIt, getMarkdownItNoMathjax } from "@/lib/utils/markdownItPlugins";
-import { getClassName } from '@/lib/jssStyles';
-
-const DESCRIPTION_HEIGHT = 56; // 3 lines
-
-const styles = defineStyles('SocialPreviewUpload', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 10,
-  },
-
-  // ── Card: mimics a Twitter/X "Summary Card with Large Image" ──
-  card: {
-    borderRadius: 16,
-    border: theme.palette.greyBorder("1px", 0.15),
-    overflow: "hidden",
-    // Force image to always fill the card width at 16:9
-    [`& .${getClassName<ImageUpload2Styles>("ImageUpload2", "imageBackground")}`]: {
-      width: "100%",
-      aspectRatio: "16 / 9",
-    },
-  },
-  cardTextArea: {
-    padding: "8px 12px 10px",
-    backgroundColor: theme.palette.panelBackground.default,
-  },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: 700,
-    lineHeight: "1.3",
-    overflowWrap: "anywhere",
-    overflow: "hidden",
-    display: "-webkit-box",
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: "vertical",
-    marginBottom: 2,
-  },
-
-  // ── Description editor ──
-  descriptionWrapper: {
-    minHeight: DESCRIPTION_HEIGHT,
-    marginBottom: 2,
-  },
-  description: {
-    fontSize: 13,
-    fontWeight: 400,
-    color: theme.palette.greyAlpha(0.55),
-    overflowWrap: "anywhere",
-    whiteSpace: "pre-line",
-    paddingTop: 0,
-    paddingBottom: 2,
-    maxHeight: DESCRIPTION_HEIGHT + 16,
-    alignItems: "baseline",
-    width: "100%",
-    borderBottom: "none",
-    overflow: "auto",
-  },
-
-  // ── Below-card revert link ──
-  revertRow: {
-    display: "flex",
-    justifyContent: "flex-end",
-  },
-  revertButton: {
-    fontSize: 12,
-    fontWeight: 600,
-    fontStyle: "italic",
-    color: theme.palette.greyAlpha(0.5),
-    cursor: "pointer",
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.8),
-    },
-  },
-}));
-
-export type SocialPreviewUploadStyles = typeof styles;
 
 /**
  * Build the preview description and extract the first image in the document to use as a fallback. This is duplicating
@@ -184,8 +107,6 @@ const SocialPreviewTextEdit = ({
   value: string;
   updateValue: (value: string) => void;
 }) => {
-  const classes = useStyles(styles);
-
   // This handling here is a workaround for a bug in the Input component, you can ignore it
   // and just assume `value` is the source of truth here
   //
@@ -207,9 +128,9 @@ const SocialPreviewTextEdit = ({
   }, [value, displayedValue]);
 
   return (
-    <div className={classes.descriptionWrapper}>
+    <div className="SocialPreviewUpload-descriptionWrapper mb-0.5 min-h-14">
       <Input
-        className={classes.description}
+        className="SocialPreviewUpload-description max-h-[72px] w-full items-baseline overflow-auto border-b-0 pt-0 pb-0.5 text-[13px] font-normal wrap-anywhere whitespace-pre-line text-grey-alpha/55"
         placeholder={"Write a preview subtitle..."}
         value={displayedValue}
         onChange={(event) => {
@@ -235,7 +156,6 @@ export const SocialPreviewUpload = ({
   croppingAspectRatio,
 }: SocialPreviewUploadProps) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const value = field.state.value;
 
   const docWithValue = { ...post, socialPreviewData: value };
@@ -263,8 +183,11 @@ export const SocialPreviewUpload = ({
   }, [field, value]);
 
   return (
-    <div className={classes.root}>
-      <div className={classes.card}>
+    <div className="flex flex-col gap-2.5">
+      <div
+        // Force image to always fill the card width at 16:9
+        className="overflow-hidden rounded-[16px] border border-grey-alpha/15 [&_.ImageUpload2-imageBackground]:aspect-16/9 [&_.ImageUpload2-imageBackground]:w-full"
+      >
         <ImageUpload2
           name={"socialPreviewImageId"}
           value={post.socialPreviewData?.imageId}
@@ -274,8 +197,8 @@ export const SocialPreviewUpload = ({
           croppingAspectRatio={croppingAspectRatio}
           placeholderUrl={fallbackImageUrl || siteImageSetting.get(forumType)}
         />
-        <div className={classes.cardTextArea}>
-          <div className={classes.cardTitle}>
+        <div className="bg-panel-default px-3 pt-2 pb-2.5">
+          <div className="SocialPreviewUpload-cardTitle mb-0.5 line-clamp-2 text-[15px] leading-[1.3] font-bold wrap-anywhere">
             {post.title || "Title"}
           </div>
           <SocialPreviewTextEdit value={description ?? ""} updateValue={updateText} />
@@ -283,8 +206,8 @@ export const SocialPreviewUpload = ({
       </div>
 
       {textValue !== undefined && (
-        <div className={classes.revertRow}>
-          <div className={classes.revertButton} onClick={() => updateText(undefined)}>
+        <div className="flex justify-end">
+          <div className="SocialPreviewUpload-revertButton cursor-pointer text-[12px] font-semibold text-grey-alpha/50 italic hover:text-grey-alpha/80" onClick={() => updateText(undefined)}>
             use default text
           </div>
         </div>

@@ -40,126 +40,6 @@ import ReactionQuotesHoverInfo from "./ReactionQuotesHoverInfo";
 import PopperCard from "../../common/PopperCard";
 import LWClickAwayListener from "../../common/LWClickAwayListener";
 import ReactionsPalette from "../ReactionsPalette";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("NamesAttachedReactionsVoteOnComment", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    whiteSpace: "nowrap",
-  },
-  footerReactions: {
-    display: "inline-block",
-    fontSize: 25,
-    lineHeight: 0.6,
-    height: 26,
-    textAlign: 'center',
-    whiteSpace: "nowrap",
-    zIndex: theme.zIndexes.reactionsFooter,
-    marginRight: 6,
-  },
-  footerReactionsRow: {
-    display: "flex",
-    alignItems: "center",
-    marginLeft: 8,
-  },
-  footerReaction: {
-    height: 26,
-    display: "inline-block",
-    borderRadius: 8,
-    paddingLeft: 7,
-    paddingRight: 7,
-    "&:hover": {
-      background: theme.palette.panelBackground.darken04,
-    },
-  },
-  footerReactionSpacer: {
-    display: "inline-block",
-    width: 2,
-  },
-  mouseHoverTrap: {
-    position: "absolute",
-    right: 0,
-    height: 50,
-  },
-  footerReactionHover: {
-    width: 300,
-  },
-  reactionCount: {
-    fontSize: 13,
-    fontFamily: "var(--lw-font-sans)",
-    color: theme.palette.text.dim60,
-    marginLeft: 3,
-    paddingBottom: 2,
-    verticalAlign: "middle",
-  },
-  addReactionButton: {
-    verticalAlign: "bottom",
-    filter: theme.dark ? "opacity(0.35)" : "opacity(0.15)",
-    cursor: "pointer",
-    "& svg": {
-      width: 20,
-      height: 20,
-      position: "relative",
-      top: 2
-    },
-    "&:hover": {
-      filter: "opacity(0.8)",
-    },
-    "@media print": {
-      display: "none",
-    },
-  },
-  hoverBallot: {
-    paddingTop: 12,
-    maxWidth: 350,
-  },
-  reactOverview: {
-    background: theme.palette.background.pageActiveAreaBackground,
-    paddingTop: 12,
-    maxWidth: 350,
-    borderRadius: 2,
-    padding: 12
-  },
-  alreadyUsedReactions: {
-    padding: 8
-  },
-
-  overviewSummaryRow: {
-    paddingBottom: 2
-  },
-  footerSelected: {
-    background: theme.palette.panelBackground.darken10,
-  },
-  footerSelectedInverted: {
-    background: theme.palette.grey[600],
-  },
-  footerSelectedAnti: {
-    background: theme.palette.namesAttachedReactions.selectedAnti,
-  },
-  overviewButton: {
-    opacity: .35,
-    marginTop: 2,
-    marginRight: 8,
-    cursor: "pointer",
-    height: 18,
-    width: 18
-  },
-  reactionQuotes: {
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingLeft: 12,
-    paddingRight: 8,
-    borderTop: theme.palette.border.faint,
-    fontFamily: "var(--lw-font-sans)",
-  },
-  hasQuotes: {
-    border: `dashed 1px ${theme.palette.grey[500]}`,
-  },
-  invertColors: {
-    filter: "invert(1)",
-  }
-}))
 
 //DEBUG: make the reaction-overview button always visible for testing access
 const alwaysShowReactionOverviewButton = false;
@@ -313,9 +193,8 @@ export function reactionVoteIsMatch(react: UserVoteOnSingleReaction, name: Emoji
 
 
 const NamesAttachedReactionsVoteOnCommentInner = ({document, collectionName, votingSystem}: CommentVotingComponentProps) => {
-  const classes = useStyles(styles);
   const voteProps = useVote(document, collectionName, votingSystem);
-  return <span className={classes.root}>
+  return <span className="flex items-center whitespace-nowrap">
     <OverallVoteAxis
       document={document}
       voteProps={voteProps}
@@ -332,7 +211,6 @@ const NamesAttachedReactionsVoteOnCommentInner = ({document, collectionName, vot
 const NamesAttachedReactionsCommentBottomInner = ({
   document, commentBodyRef, voteProps, post, invertColors=false
 }: NamesAttachedReactionsCommentBottomProps) => {
-  const classes = useStyles(styles);
   const anchorEl = useRef<HTMLElement|null>(null);
   const currentUserId = useCurrentUserId();
 
@@ -351,8 +229,8 @@ const NamesAttachedReactionsCommentBottomInner = ({
   const userIsDebateParticipant = !!currentUserId && canReactUserIds.includes(currentUserId)
   const showReactButton = !isDebateComment || userIsDebateParticipant
 
-  return <span className={classes.footerReactionsRow} ref={anchorEl}>
-    {visibleReactionsDisplay.length > 0 && <span className={classes.footerReactions}>
+  return <span className="ml-2 flex items-center" ref={anchorEl}>
+    {visibleReactionsDisplay.length > 0 && <span className="z-reactions-footer mr-1.5 inline-block h-[26px] text-center text-[25px] leading-[0.6] whitespace-nowrap">
       {visibleReactionsDisplay.map(({react, numberShown}) =>
         <span key={react} >
           <HoverableReactionIcon
@@ -386,7 +264,6 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
   style?: 'default' | 'message',
   footerReactionClassName?: string,
 }) => {
-  const classes = useStyles(styles);
   const { getCurrentUserReaction, getCurrentUserReactionVote, toggleReaction } = useNamesAttachedReactionsVoting(voteProps);
   const currentUserReactionVote = getCurrentUserReactionVote(react, quote);
   const currentUserReaction = getCurrentUserReaction(react, quote)
@@ -417,22 +294,21 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
   return <span onMouseEnter={onMouseOver} onMouseLeave={onMouseLeave}>
     <span
       className={classNames(
-        classes.footerReaction,
-        {
-          [classes.footerSelected]: !reactionOnMessage && showDefaultBackground,
-          [classes.footerSelectedInverted]: !reactionOnMessage && showInvertedBackground,
-          [classes.footerSelectedAnti]: !reactionOnMessage && currentUserReactionVote==="disagreed",
-          [classes.hasQuotes]: quotesWithUndefinedRemoved.length > 0,
-        },
+        "inline-block h-[26px] rounded-[8px] px-[7px] hover:bg-panel-darken04",
+        !reactionOnMessage && showDefaultBackground && !showInvertedBackground && "bg-panel-darken10",
+        !reactionOnMessage && showInvertedBackground && "bg-grey-600",
+        !reactionOnMessage && currentUserReactionVote==="disagreed" && "bg-selected-anti-reaction",
+        quotesWithUndefinedRemoved.length > 0 && "border border-dashed border-grey-500",
         footerReactionClassName,
       )}
     >
       <span onMouseDown={()=>{reactionClicked(react)}}>
         <ReactionIcon react={react} inverted={invertColors} />
       </span>
-      {(!reactionOnMessage || numberShown > 1) && <span className={classNames(classes.reactionCount, {
-        [classes.invertColors]: invertColors,
-      })}>
+      {(!reactionOnMessage || numberShown > 1) && <span className={classNames(
+        "ml-[3px] pb-0.5 align-middle font-sans text-[13px] text-dim60",
+        invertColors && "invert",
+      )}>
         {numberShown}
       </span>}
   
@@ -446,7 +322,7 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
           so that the mouse has somewhere hoverable to cross when going from the
           leftmost reactions to the hover form.
         */}
-        <div className={classes.mouseHoverTrap} style={{width: reactionRowRef.current.clientWidth}}/>
+        <div className="absolute right-0 h-[50px]" style={{width: reactionRowRef.current.clientWidth}}/>
         <Card>
           <NamesAttachedReactionsHoverSingleReaction
             react={react} voteProps={voteProps}
@@ -461,27 +337,26 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
       * close-and-open flash as you move the mouse horizontally across the
       * reactions row.
       */}
-    {!reactionOnMessage && <span className={classes.footerReactionSpacer}/>}
+    {!reactionOnMessage && <span className="inline-block w-0.5"/>}
   </span>
 }
 
 const ReactionOverview = ({voteProps}: {
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
   const { getCurrentUserReactionVote, setCurrentUserReaction, getAlreadyUsedReactTypesByKarma, getAlreadyUsedReacts } = useNamesAttachedReactionsVoting(voteProps);
   const alreadyUsedReactionTypesByKarma = getAlreadyUsedReactTypesByKarma();
   const alreadyUsedReactions = getAlreadyUsedReacts();
   
   return <Card>
-    <div className={classes.reactOverview}>
+    <div className="max-w-[350px] rounded-[2px] bg-page-active-area-background p-3">
       <h3>Reacts Overview</h3>
-      <div className={classes.alreadyUsedReactions}>
+      <div className="p-2">
         {alreadyUsedReactionTypesByKarma.map(r => {
           const reactions = alreadyUsedReactions[r]!;
           const netReactionCount = sumBy(reactions, r=>r.reactType==="disagreed"?-1:1);
           const reactionDetails = getNamesAttachedReactionsByName(r)
-          return <div key={`${r}`} className={classes.overviewSummaryRow}>
+          return <div key={`${r}`} className="pb-0.5">
             <Row justifyContent="flex-start">
               <LWTooltip title={<>{
                 reactionDetails.label}{" – "}<ReactionDescription reaction={reactionDetails}/>
@@ -509,7 +384,6 @@ const NamesAttachedReactionsHoverSingleReaction = ({react, voteProps, commentBod
   voteProps: VotingProps<VoteableTypeClient>,
   commentBodyRef?: React.RefObject<ContentItemBodyImperative|null>|null
 }) => {
-  const classes = useStyles(styles);
   const normalizedReactions = getNormalizedReactionsListFromVoteProps(voteProps);
   const alreadyUsedReactions: NamesAttachedReactionsList = normalizedReactions?.reacts ?? {};
   const relevantReactions = alreadyUsedReactions[react] ?? [];
@@ -519,7 +393,7 @@ const NamesAttachedReactionsHoverSingleReaction = ({react, voteProps, commentBod
 
   const allQuotes = filterNonnull(uniq(relevantReactions?.flatMap(r => r.quotes)))
 
-  return <div className={classes.footerReactionHover}>
+  return <div className="w-[300px]">
     <ReactionHoverTopRow
       reactionName={react}
       userReactions={relevantReactions}
@@ -540,7 +414,6 @@ export const AddReactionButton = ({title, voteProps}: {
   title?: string,
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
   const [open,setOpen] = useState(false);
   const buttonRef = useRef<HTMLElement|null>(null);
   const { captureEvent } = useTracking();
@@ -563,7 +436,7 @@ export const AddReactionButton = ({title, voteProps}: {
         setOpen(true)
         !open && captureEvent("reactPaletteStateChanged", {open: true})
       }}
-      className={classNames(classes.addReactionButton, "react-hover-style")}
+      className="react-hover-style cursor-pointer align-bottom filter-[opacity(0.15)] hover:filter-[opacity(0.8)] dark:filter-[opacity(0.35)] print:hidden [&_svg]:relative [&_svg]:top-0.5 [&_svg]:size-5"
     >
       <AddReactionIcon />
       <PopperCard
@@ -575,7 +448,7 @@ export const AddReactionButton = ({title, voteProps}: {
           setOpen(false)
           captureEvent("reactPaletteStateChanged", {open: false})
         }}>
-          <div className={classes.hoverBallot}>
+          <div className="max-w-[350px] pt-3">
             <ReactionsPalette
               quote={null}
               getCurrentUserReactionVote={getCurrentUserReactionVote}
@@ -591,14 +464,13 @@ export const AddReactionButton = ({title, voteProps}: {
 const ReactionOverviewButton = ({voteProps}: {
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
   return <LWTooltip
     inlineBlock={false}
     clickable={true}
     tooltip={false}
     title={<ReactionOverview voteProps={voteProps}/>}
   >
-    <FormatListBulletedIcon className={classes.overviewButton}/>
+    <FormatListBulletedIcon className="mt-0.5 mr-2 size-[18px] cursor-pointer opacity-35"/>
   </LWTooltip>
 }
 
@@ -610,6 +482,5 @@ export const NamesAttachedReactionsVoteOnComment = registerComponent('NamesAttac
 export const NamesAttachedReactionsCommentBottom = registerComponent('NamesAttachedReactionsCommentBottom', NamesAttachedReactionsCommentBottomInner, {
   hocs: [withErrorBoundary]
 });
-
 
 

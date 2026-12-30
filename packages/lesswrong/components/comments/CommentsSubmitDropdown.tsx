@@ -10,51 +10,10 @@ import { Paper } from '../widgets/Paper';
 import { useCurrentUser } from '../common/withUser';
 import { useDialog } from '../common/withDialog';
 import LoginPopup from '../users/LoginPopup';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('CommentsSubmitDropdown', (theme: ThemeType) => ({
-  buttonWrapper: {
-    display: 'flex',
-  },
-  divider: {
-    opacity: 0.9,
-    flex: 1,
-    marginTop: 'auto',
-    marginBottom: 'auto',
-    height: "calc(100% - 12px)"
-  },
-  button: {
-    borderRadius: 0,
-    borderTopLeftRadius: 0,
-    borderBottomLeftRadius: 0,
-    padding: '6px 2px',
-    minWidth: 0,
-    boxShadow: 'none',
-    color: theme.palette.lwTertiary.main,
-    "&:hover": {
-      opacity: 0.5,
-    },
-  },
-  dropdownIcon: {
-    transform: 'translateY(1px)'
-  },
-  popper: {
-    marginTop: 6
-  },
-  dropdownMenu: {
-    backgroundColor: theme.dark ? theme.palette.grey[100] : theme.palette.grey[0],
-    borderRadius: 3,
-  },
-  dropdownItem: {
-    padding: '4px 8px'
-  }
-}));
 
 export const CommentsSubmitDropdown = ({handleSubmit}: {
   handleSubmit: (meta: {draft: boolean}) => Promise<void>,
 }) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
@@ -69,27 +28,27 @@ export const CommentsSubmitDropdown = ({handleSubmit}: {
 
   return (
     <AnalyticsContext pageElementContext="CommentsSubmitDropdown">
-      <div ref={dropdownRef} className={classes.buttonWrapper}>
-        <div className={classes.divider} />
+      <div ref={dropdownRef} className="flex">
+        <div className="my-auto h-[calc(100%_-_12px)] flex-1 opacity-90" />
         <Button
-          className={classes.button}
+          className="CommentsSubmitDropdown-button min-w-0 rounded-none px-0.5 py-1.5 text-lw-tertiary-main shadow-none hover:opacity-50"
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          <ForumIcon className={classes.dropdownIcon} icon="ThickChevronDown" />
+          <ForumIcon className="translate-y-px" icon="ThickChevronDown" />
         </Button>
       </div>
       <LWPopper
         open={menuOpen}
         anchorEl={dropdownRef.current}
         placement="bottom-end"
-        className={classes.popper}
+        className="mt-1.5"
       >
         <LWClickAwayListener onClickAway={() => setMenuOpen(false)}>
           <Paper>
-            <DropdownMenu className={classes.dropdownMenu}>
+            <DropdownMenu className="rounded-sm bg-grey-0 dark:bg-grey-100">
               <DropdownItem
                 title={"Save As Draft"}
-                menuItemClassName={classes.dropdownItem}
+                menuItemClassName="px-2! py-1!"
                 onClick={() => {
                   if (!currentUser) {
                     openDialog({

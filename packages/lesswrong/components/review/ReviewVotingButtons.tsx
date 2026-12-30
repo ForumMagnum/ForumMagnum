@@ -6,54 +6,19 @@ import { useCurrentUser } from '../common/withUser';
 import { eligibleToNominate, getCostData, reviewIsActive } from '../../lib/reviewUtils';
 import { SyntheticQualitativeVote } from './ReviewVotingPage';
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
-const styles = defineStyles("ReviewVotingButtons", (theme: ThemeType) => {
-  const downvoteColor = safeForDarkMode("rgba(125,70,70, .87)");
-  const upvoteColor = safeForDarkMode("rgba(70,125,70, .87)");
-  
-  return {
-    root: { 
-      whiteSpace: "pre",
-    },
-    button: {
-      paddingTop: 3,
-      paddingBottom: 3,
-      marginRight: 2,
-      display: "inline-block",
-      border: theme.palette.border.faint,
-      borderRadius: 3,
-      width: 26,
-      textAlign: "center",
-      cursor: "pointer",
-      background: theme.palette.panelBackground.default,
-      '&:hover': {
-        backgroundColor: theme.palette.greyAlpha(.075),
-      }
-    },
-    selectionHighlight: {
-      backgroundColor: theme.palette.greyAlpha(.5),
-      color: theme.palette.text.invertedBackgroundText,
-      borderRadius: 3
-    },
-    defaultHighlight: {
-      backgroundColor: theme.palette.greyAlpha(.075),
-      borderRadius: 3
-    },
-    0: {},
-    1: { color: downvoteColor},
-    2: { color: downvoteColor},
-    3: { color: downvoteColor},
-    4: { color: theme.palette.grey[700]},
-    5: { color: upvoteColor},
-    6: { color: upvoteColor},
-    7: { color: upvoteColor},
-  }
-})
+const VOTE_CLASSES: Record<number, string> = {
+  1: safeForDarkMode("text-[rgba(125,70,70,0.87)]"),
+  2: safeForDarkMode("text-[rgba(125,70,70,0.87)]"),
+  3: safeForDarkMode("text-[rgba(125,70,70,0.87)]"),
+  4: "text-grey-700",
+  5: safeForDarkMode("text-[rgba(70,125,70,0.87)]"),
+  6: safeForDarkMode("text-[rgba(70,125,70,0.87)]"),
+  7: safeForDarkMode("text-[rgba(70,125,70,0.87)]"),
+};
 
 const ReviewVotingButtons = ({post, dispatch, currentUserVote, costTotal}: {post: PostsMinimumInfo, dispatch: any, currentUserVote: SyntheticQualitativeVote|null, costTotal?: number}) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
 
   const [selection, setSelection] = useState(currentUserVote?.score || DEFAULT_QUALITATIVE_VOTE)
@@ -78,22 +43,24 @@ const ReviewVotingButtons = ({post, dispatch, currentUserVote, costTotal}: {post
     }
   }, [currentUserVote?.score])
 
-  if (!reviewIsActive()) return <div className={classes.root}>Voting period is over.</div>
+  if (!reviewIsActive()) return <div className="whitespace-pre">Voting period is over.</div>
 
-  if (currentUser?._id === post.userId) return <div className={classes.root}>You can't vote on your own posts</div>
+  if (currentUser?._id === post.userId) return <div className="whitespace-pre">You can't vote on your own posts</div>
 
-  if (!eligibleToNominate(currentUser)) return <div className={classes.root}>You aren't eligible to vote</div>
+  if (!eligibleToNominate(currentUser)) return <div className="whitespace-pre">You aren't eligible to vote</div>
 
   return <AnalyticsContext pageElementContext="reviewVotingButtons">
-    <div className={classes.root}>
+    <div className="whitespace-pre">
         {([1,2,3,4,5,6,7] as const).map((i) => {
           return <LWTooltip title={getCostData({costTotal})[i].tooltip} 
           key={`${getCostData({costTotal})[i]}-${i}`}>
             <span
-                className={classNames("type-small-text", classes.button, classes[i], {
-                  [classes.selectionHighlight]:selection === i && !isDefaultVote,
-                  [classes.defaultHighlight]: selection === i && isDefaultVote
-                })}
+                className={classNames(
+                  "mr-0.5 inline-block w-[26px] cursor-pointer rounded-sm border border-grey-alpha/10 py-[3px] text-center type-small-text hover:bg-grey-alpha/7.5",
+                  selection !== i && "bg-panel-default",
+                  selection === i && isDefaultVote && "bg-grey-alpha/7.5",
+                  (selection === i && !isDefaultVote) ? "bg-grey-alpha/50 text-inverted-background-text" : VOTE_CLASSES[i],
+                )}
                 onClick={createClickHandler(i)}
               >
               {getCostData({costTotal})[i].value}

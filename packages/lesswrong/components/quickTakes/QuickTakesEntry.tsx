@@ -4,42 +4,18 @@ import CommentsNewForm, {
   CommentSuccessCallback } from "../comments/CommentsNewForm";
 import classNames from "classnames";
 import { useDialog } from "../common/withDialog";
-import { COMMENTS_NEW_FORM_PADDING } from "@/lib/collections/comments/constants";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { useNavigate } from "@/lib/routeUtil";
 import LoginPopup from "../users/LoginPopup";
 import { focusLexicalEditorWhenReady } from "../editor/focusLexicalEditor";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { getClassName } from '@/lib/jssStyles';
-import type { CommentSubmitStyles } from '@/components/comments/CommentForm';
-import type { EditorFormComponentStyles } from '@/components/editor/EditorFormComponent';
-import type { EditorTypeSelectStyles } from '@/components/editor/EditorTypeSelect';
-import type { LocalStorageCheckStyles } from '@/components/editor/LocalStorageCheck';
 
-const commentEditorHeightClass = getClassName<EditorFormComponentStyles>("EditorFormComponent", "commentEditorHeight");
+const commentEditorHeightClass = "EditorFormComponent-commentEditorHeight";
 
 const COLLAPSED_HEIGHT = 40;
 
-const styles = defineStyles("QuickTakesEntry", (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.bannerAdTranslucentStrong,
-    border: "none",
-    borderRadius: 3,
-  },
-  commentEditor: {
-    "& .ck-placeholder": {
-      "&::before": {
-        fontFamily: "var(--lw-font-sans)",
-        fontSize: 14,
-        fontWeight: 500,
-      },
-    },
-  },
-  collapsed: {
-    height: COLLAPSED_HEIGHT + (2 * COMMENTS_NEW_FORM_PADDING),
-    overflow: "hidden",
-  },
+const styles = defineStyles("QuickTakesEntry", () => ({
   commentForm: {
     '& .form-input': {
       margin: 0,
@@ -52,7 +28,7 @@ const styles = defineStyles("QuickTakesEntry", (theme: ThemeType) => ({
     '& [contenteditable="true"]': {
       border: "none",
     },
-    [`& .${getClassName<EditorTypeSelectStyles>("EditorTypeSelect", "select")}`]: {
+    '& .EditorTypeSelect-select': {
       display: 'none',
     },
   },
@@ -76,23 +52,15 @@ const styles = defineStyles("QuickTakesEntry", (theme: ThemeType) => ({
       maxHeight: COLLAPSED_HEIGHT,
       overflow: 'hidden',
     },
-    [`& .${getClassName<LocalStorageCheckStyles>("LocalStorageCheck", "root")}`]: {
+    '& .LocalStorageCheck-root': {
       display: 'none',
     },
     '& .ck .ck-placeholder': {
       position: 'unset'
     },
-    [`& .${getClassName<CommentSubmitStyles>("CommentSubmit", "submit")}`]: {
+    '& .CommentSubmit-submit': {
       display: 'none'
     }
-  },
-  userNotApprovedMessage: {
-    background: 'none',
-    border: 'none',
-    padding: '10px 10px 0 10px',
-    fontSize: 14,
-    color: theme.palette.grey[600],
-    fontStyle: 'italic',
   },
 }));
 
@@ -164,11 +132,14 @@ const QuickTakesEntry = ({currentUser, defaultExpanded = false, defaultFocus = f
 
   // is true when user is logged out or has not been reviewed yet, i.e. has made no contributions yet
   const showNewUserMessage = !currentUser?.reviewedByUserId;
-  return <div className={classNames(classes.root, className)} ref={ref}>
+  return <div className={classNames("rounded-sm border-none bg-panel-banner-ad-translucent-strong", className)} ref={ref}>
     {/* TODO: Write a better message for new users */}
-    {expanded && showNewUserMessage && <div className={classes.userNotApprovedMessage}>Quick Takes is an excellent place for your first contribution!</div>}
+    {expanded && showNewUserMessage && <div className="border-none bg-transparent px-2.5 pt-2.5 pb-0 text-[14px] text-grey-600 italic">Quick Takes is an excellent place for your first contribution!</div>}
     <div
-      className={classNames(classes.commentEditor, {[classes.collapsed]: !expanded})}
+      className={classNames(
+        "[&_.ck-placeholder]:before:font-sans [&_.ck-placeholder]:before:text-[14px] [&_.ck-placeholder]:before:font-medium",
+        !expanded && "h-[60px] overflow-hidden",
+      )}
       onFocus={onFocus}
       onClick={handleLoggedOut}
     >

@@ -2,7 +2,6 @@ import React, { useRef } from 'react';
 import { useCurrentUser } from '../common/withUser';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import classNames from 'classnames';
-import { sidenotesHiddenBreakpoint } from '../posts/PostsPage/constants';
 import { useJargonCounts } from '@/components/hooks/useJargonCounts';
 import JargonTooltip, { jargonTermsToTextReplacements } from './JargonTooltip';
 import { useTracking } from '@/lib/analyticsEvents';
@@ -11,156 +10,9 @@ import { useHover } from '../common/withHover';
 import { SideItem } from "../contents/SideItems";
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const lowOpacity = .4;
-const highOpacity = .85;
-const hoverOpacity = .7;
-const pinnedOpacity = .5;
-
-const styles = defineStyles("GlossarySidebar", (theme: ThemeType) => ({
-  glossaryAnchor: {
-    // HACK: If there is a footnote on the first line, because the footnote
-    // anchor is in superscripted text, its position, for purposes of sidenote
-    // ordering, will be above the top of the post body; but we want the
-    // glossary side-item to be above the footnote side-item in this case.
-    // So put the anchor for the glossary sidebar higher than the supercript
-    // would be, and cancel it out with marginTop on glossaryContainer.
-    position: "relative",
-    top: -30,
-  },
-  jargonTerm: {
-    paddingTop: 2,
-    fontSize: "1.1rem",
-    color: theme.palette.grey[800],
-    cursor: 'pointer',
-    textTransform: 'capitalize',
-  },
-  glossaryContainer: {
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-    padding: 12,
-    borderRadius: 3,
-    maxHeight: 170,
-    width: 'fit-content',
-    overflow: 'hidden',
-    '--jargon-dot-display': 'none',
-    "&:hover": {
-      maxHeight: 'unset',
-      // Show the pin icon when hovering over the glossary container
-      "& $pinIcon, & $pinnedPinIcon, & $showAllTermsButton": {
-        opacity: hoverOpacity
-      },
-      "& $pinIcon": {
-        color: theme.palette.text.jargonTerm,
-      },
-      "& $pinnedPinIcon": {
-        color: theme.palette.text.jargonTerm,
-        filter: 'brightness(.93)',
-        opacity: 1
-      },
-    },
-
-    // Hide the overflow fade when hovering over the glossary container
-    // This only works if the overflow fade is a sibling to the glossary container, and comes after it
-    "&:hover + $overflowFade": {
-      opacity: 0,
-    },
-  },
-  glossaryContainerClickTarget: {
-    cursor: 'pointer',
-  },
-  outerContainer: {
-    height: 0,
-  },
-  innerContainer: {
-    height: 'var(--sidebar-column-remaining-height)',
-  },
-  displayedHeightGlossaryContainer: {
-    [sidenotesHiddenBreakpoint]: {
-      display: "none",
-    },
-    paddingTop: 30,
-    paddingBottom: 20,
-    // Hide other side items behind the glossary sidebar when it's pinned and we're scrolling down
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    zIndex: 1,
-  },
-  pinnedGlossaryContainer: {
-    position: 'sticky',
-    top: 100,
-    '& $pinIcon': {
-      opacity: pinnedOpacity
-    },
-    '& $pinnedPinIcon': {
-      opacity: highOpacity, 
-    },
-  },
-  titleRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    marginBottom: 12,
-  },
-  titleRowTooltipPopper: {
-    marginBottom: 12,
-  },
-  title: {
-    fontWeight: 600,
-    marginRight: 6,
-    marginBottom: 0,
-    marginTop: 0,
-  },
-  pinIcon: {
-    fontSize: 18,
-    marginRight: 8,
-    marginTop: -1,
-    cursor: 'pointer',
-    color: theme.palette.grey[600],
-    // icon should be semi-transparent by default, escalatingly visible when hovering over the glossary container or over itself, directly
-    opacity: 0,
-    '&:hover': {
-      opacity: hoverOpacity,
-    }
-  },
-  unapprovedPinIcon: {
-    opacity: lowOpacity,
-  },
-  pinnedPinIcon: {
-    display: 'block',
-    color: theme.palette.grey[900],
-    opacity: pinnedOpacity,
-    '&:hover': {
-      opacity: hoverOpacity,
-    }
-  },
-  termTooltip: {
-    marginRight: 5,
-  },
-  overflowFade: {
-    position: "absolute",
-    top: 160,
-    height: 40,
-    width: "100%",
-    background: "linear-gradient(0deg,var(--page-background),transparent)",
-    opacity: 1,
-    pointerEvents: 'none',
-  },
-  unapproved: {
-    color: theme.palette.grey[400],
-  },
-  showAllTermsButton: {
-    cursor: 'pointer',
-    fontSize: '1rem',
-    paddingTop: 8,
-    paddingBottom: 8,
-    color: theme.palette.grey[400],
-  },
-  showAllTermsTooltipPopper: {
-    maxWidth: 200,
-  },
-}))
+const JARGON_TERM_CLASSES = "cursor-pointer pt-0.5 text-[1.1rem] capitalize";
+const PINNED_PIN_ICON_CLASSES = "GlossarySidebar-pinnedPinIcon block text-grey-900 opacity-50 group-hover/glossary-container:text-jargon-term group-hover/glossary-container:opacity-100! group-hover/glossary-container:brightness-93";
 
 const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCount, unapprovedTermsCount}: {
   post: PostsWithNavigationAndRevision | PostsWithNavigation,
@@ -169,7 +21,6 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
   approvedTermsCount: number,
   unapprovedTermsCount: number,
 }) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   const { postGlossariesPinned, togglePin } = useGlossaryPinnedState();
 
@@ -212,12 +63,16 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
         approved={jargonTerm.approved}
         deleted={jargonTerm.deleted}
         placement="left-start"
-        tooltipTitleClassName={classes.termTooltip}
+        tooltipTitleClassName="mr-[5px]"
         replacedSubstrings={replacedSubstrings}
         // The terms in the glossary should always have tooltips
         isFirstOccurrence
       >
-        <div className={classNames("type-body2 type-post", classes.jargonTerm, !jargonTerm.approved && classes.unapproved)}>{jargonTerm.term}</div>
+        <div className={classNames(
+          JARGON_TERM_CLASSES,
+          "type-body2 type-post",
+          jargonTerm.approved ? "text-grey-800" : "text-grey-400",
+        )}>{jargonTerm.term}</div>
       </JargonTooltip>
     </div>);
   });
@@ -232,12 +87,16 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
         approved={jargonTerm.approved}
         deleted={jargonTerm.deleted}
         placement="left-start"
-        tooltipTitleClassName={classes.termTooltip}
+        tooltipTitleClassName="mr-[5px]"
         // The terms in the glossary should always have tooltips
         isFirstOccurrence
         replacedSubstrings={replacedSubstrings}
       >
-        <div className={classNames("type-body2 type-post", classes.jargonTerm, !jargonTerm.approved && classes.unapproved)}>{jargonTerm.term}</div>
+        <div className={classNames(
+          JARGON_TERM_CLASSES,
+          "type-body2 type-post",
+          jargonTerm.approved ? "text-grey-800" : "text-grey-400",
+        )}>{jargonTerm.term}</div>
       </JargonTooltip>
     </div>);
   }) : null;
@@ -250,9 +109,9 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
     title={showAllTermsTooltip}
     inlineBlock={false}
     placement='right-end'
-    popperClassName={classes.showAllTermsTooltipPopper}
+    popperClassName="max-w-[200px]"
   >
-    <div className={classes.showAllTermsButton} onClick={(e) => setShowAllTerms(e, !showAllTerms, 'showAllTermsButton')}>
+    <div className="cursor-pointer py-2 text-[1rem] text-grey-400 group-hover/glossary-container:opacity-70" onClick={(e) => setShowAllTerms(e, !showAllTerms, 'showAllTermsButton')}>
       {showAllTerms ? 'Hide Unapproved' : 'Show Unapproved'}
     </div>
   </LWTooltip>;
@@ -262,39 +121,64 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
       title={tooltip}
       inlineBlock={false}
       placement='top-end'
-      popperClassName={classes.titleRowTooltipPopper}
+      popperClassName="mb-3"
     >
-      <div className={classes.titleRow} onClick={() => togglePin('clickGlossaryContainer')}>
-        <h3 className={classNames("type-body2 type-post", classes.title)}>
+      <div className="mb-3 flex items-start" onClick={() => togglePin('clickGlossaryContainer')}>
+        <h3 className="my-0 mr-1.5 type-body2 type-post font-semibold">
           Glossary
         </h3> 
-        <ForumIcon icon="Dictionary" className={classNames(classes.pinIcon, displayAsPinned && classes.pinnedPinIcon)} />
+        <ForumIcon icon="Dictionary" className={classNames(
+          // icon should be semi-transparent by default, escalatingly visible when hovering over the glossary container or over itself, directly
+          "GlossarySidebar-pinIcon -mt-px mr-2 cursor-pointer [--icon-size:18px] group-hover/glossary-container:text-jargon-term",
+          displayAsPinned ? PINNED_PIN_ICON_CLASSES : "text-grey-600 opacity-0 group-hover/glossary-container:opacity-70! hover:opacity-70!",
+        )} />
       </div>
     </LWTooltip>
   )
 
   const unapprovedTitleRow = (
-    <LWTooltip title={<div>Pin to {displayAsPinned ? 'hide' : 'show'} a hacky AI generated glossary<br/> that the author doesn't endorse<div><em>(Opt/Alt + Shift + G)</em></div></div>} inlineBlock={false} placement='top-end' popperClassName={classes.titleRowTooltipPopper}>
-      <div className={classes.titleRow} onClick={(e) => setShowAllTerms(e, !showAllTerms, 'unapprovedGlossaryClick')}  {...unapprovedHoverHandlers}>
-        <ForumIcon icon="Dictionary" className={classNames(classes.pinIcon, classes.unapprovedPinIcon, displayAsPinned && classes.pinnedPinIcon)} /> 
-        {displayAsPinned && <p className={classNames("type-body2 type-post", classes.title)}>Glossary (Auto)</p>}
+    <LWTooltip title={<div>Pin to {displayAsPinned ? 'hide' : 'show'} a hacky AI generated glossary<br/> that the author doesn't endorse<div><em>(Opt/Alt + Shift + G)</em></div></div>} inlineBlock={false} placement='top-end' popperClassName="mb-3">
+      <div className="mb-3 flex items-start" onClick={(e) => setShowAllTerms(e, !showAllTerms, 'unapprovedGlossaryClick')}  {...unapprovedHoverHandlers}>
+        <ForumIcon icon="Dictionary" className={classNames(
+          "GlossarySidebar-pinIcon -mt-px mr-2 cursor-pointer [--icon-size:18px] group-hover/glossary-container:text-jargon-term",
+          displayAsPinned ? PINNED_PIN_ICON_CLASSES : "text-grey-600 opacity-40 group-hover/glossary-container:opacity-70! hover:opacity-70!",
+        )} />
+        {displayAsPinned && <p className="my-0 mr-1.5 type-body2 type-post font-semibold">Glossary (Auto)</p>}
       </div>
     </LWTooltip>
   )
 
   const titleRow = !onlyUnapprovedTerms ? approvedTitleRow : unapprovedTitleRow;
 
-  return <div className={classes.glossaryAnchor}><SideItem options={{ format: 'block', offsetTop: -10, measuredElement: glossaryContainerRef }}>
-    <div className={classNames(displayAsPinned && classes.outerContainer)}>
-      <div className={classNames(displayAsPinned && classes.innerContainer)}>
-        <div className={classNames(classes.displayedHeightGlossaryContainer, displayAsPinned && classes.pinnedGlossaryContainer)} ref={glossaryContainerRef}>
-          <div className={classNames(classes.glossaryContainer, currentUser && classes.glossaryContainerClickTarget)}>
+  return <div
+    // HACK: If there is a footnote on the first line, because the footnote
+    // anchor is in superscripted text, its position, for purposes of sidenote
+    // ordering, will be above the top of the post body; but we want the
+    // glossary side-item to be above the footnote side-item in this case.
+    // So put the anchor for the glossary sidebar higher than the supercript
+    // would be, and cancel it out with padding on the container inside it.
+    className="relative -top-[30px]"
+  ><SideItem options={{ format: 'block', offsetTop: -10, measuredElement: glossaryContainerRef }}>
+    <div className={classNames(displayAsPinned && "h-0")}>
+      <div className={classNames(displayAsPinned && "h-(--sidebar-column-remaining-height)")}>
+        <div className={classNames(
+          "z-1 pt-[30px] pb-5 max-lg:hidden",
+          // Hide other side items behind the glossary sidebar when it's pinned and we're scrolling down
+          "bg-page-active-area-background",
+          displayAsPinned && "sticky top-[100px] [&_.GlossarySidebar-pinIcon]:opacity-50 [&_.GlossarySidebar-pinnedPinIcon]:opacity-85",
+        )} ref={glossaryContainerRef}>
+          <div className={classNames(
+            // Hide the overflow fade when hovering over the glossary container
+            // This only works if the overflow fade is a sibling to the glossary container, and comes after it
+            "group/glossary-container max-h-[170px] w-fit overflow-hidden rounded-sm p-3 [--jargon-dot-display:none] hover:max-h-none max-md:hidden hover:[&+.GlossarySidebar-overflowFade]:opacity-0",
+            currentUser && "cursor-pointer",
+          )}>
             {titleRow}  
             {approvedGlossaryItems}
             {!onlyUnapprovedTerms && showAllTermsButton}
             {otherGlossaryItems}
           </div>
-          <div className={classes.overflowFade} />
+          <div className="GlossarySidebar-overflowFade pointer-events-none absolute top-40 h-10 w-full bg-[linear-gradient(0deg,var(--page-background),transparent)] opacity-100" />
         </div>
       </div>
     </div>

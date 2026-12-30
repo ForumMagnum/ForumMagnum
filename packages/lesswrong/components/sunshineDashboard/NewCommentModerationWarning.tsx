@@ -6,8 +6,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListQuery = gql(`
   query NewCommentModerationWarning($documentId: String) {
@@ -19,17 +17,8 @@ const CommentsListQuery = gql(`
   }
 `);
 
-const styles = defineStyles('NewCommentModerationWarning', (theme: ThemeType) => ({
-  root: {
-    borderBottom: theme.palette.border.commentBorder,
-    padding: 12,
-    paddingRight: 28
-  }
-}));
-
 export const NewCommentModerationWarning = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const documentId = commentModerationWarningCommentIdSetting.get(forumType)
   
   const { loading, data } = useQuery(CommentsListQuery, {
@@ -40,7 +29,7 @@ export const NewCommentModerationWarning = () => {
 
   const { html = "" } = document?.contents || {}
 
-  return <div className={classes.root}>
+  return <div className="border-b border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] py-3 pr-7 pl-3">
     <ContentStyles contentType="comment">
       {loading && <Loading/>}
       {html &&  <ContentItemBody dangerouslySetInnerHTML={{__html: html }} />}
@@ -50,6 +39,5 @@ export const NewCommentModerationWarning = () => {
 }
 
 export default NewCommentModerationWarning;
-
 
 

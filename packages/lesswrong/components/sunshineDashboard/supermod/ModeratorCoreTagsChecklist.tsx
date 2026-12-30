@@ -7,49 +7,10 @@ import { useCoreTags } from '@/components/tagging/useCoreTags';
 import AddTagButton from '@/components/tagging/AddTagButton';
 import { useCoreTagsKeyboard } from '@/components/tagging/CoreTagsKeyboardContext';
 import { useMessages } from '@/components/common/withMessages';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { randomId } from '@/lib/random';
 import { getPostTagIds } from './helpers';
 import { InboxAction } from './inboxReducer';
-import TagsChecklist, { type TagsChecklistStyles } from '@/components/tagging/TagsChecklist';
-import { getClassName } from '@/lib/jssStyles';
-
-const checklistSelectedTagClass = getClassName<TagsChecklistStyles>("TagsChecklist", "selectedTag");
-const checklistTagClass = getClassName<TagsChecklistStyles>("TagsChecklist", "tag");
-
-const styles = defineStyles('ModeratorCoreTagsChecklist', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    gap: 4,
-    flexWrap: 'wrap',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-  },
-  compact: {
-    [`& .${getClassName<TagsChecklistStyles>("TagsChecklist", "finalTag")}`]: { marginRight: 0 },
-    flexWrap: 'nowrap',
-    gap: 3,
-    [`& .${checklistTagClass}, & .${checklistSelectedTagClass}`]: { padding: '4px 5px' },
-    '& > *': { flexShrink: 0 },
-    '& $addTagButton': {
-      position: 'sticky',
-      right: 0,
-      backgroundColor: theme.palette.background.paper,
-    },
-  },
-  plus: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: 2,
-    background: 'transparent',
-    color: theme.palette.grey[500],
-    cursor: 'pointer',
-    '& svg': { width: 20, height: 20 },
-  },
-  addTagButton: {
-    display: 'inline-block',
-  },
-}));
+import TagsChecklist from '@/components/tagging/TagsChecklist';
 
 const ModeratorCoreTagsChecklist = ({
   post,
@@ -60,7 +21,6 @@ const ModeratorCoreTagsChecklist = ({
   compact: boolean;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
-  const classes = useStyles(styles);
   const { data, loading } = useCoreTags();
   const context = useCoreTagsKeyboard();
   const { flash } = useMessages();
@@ -201,7 +161,10 @@ const ModeratorCoreTagsChecklist = ({
   }, [onTagSelected, existingTagIds]);
 
   return (
-    <div className={classNames(classes.root, { [classes.compact]: compact })}>
+    <div className={classNames(
+      "flex items-center justify-start",
+      compact ? "flex-nowrap gap-[3px] *:shrink-0 [&_.TagsChecklist-finalTag]:mr-0 [&_.TagsChecklist-selectedTag]:px-[5px] [&_.TagsChecklist-selectedTag]:py-1 [&_.TagsChecklist-tag]:px-[5px] [&_.TagsChecklist-tag]:py-1" : "flex-wrap gap-1",
+    )}>
       <TagsChecklist
         tags={compact ? coreTags.map(tag => tag.name === 'World Optimization'
           ? { ...tag, shortName: 'World Optim…' }
@@ -213,9 +176,9 @@ const ModeratorCoreTagsChecklist = ({
         keyboardShortcuts={keyboardShortcuts}
         displaySelected="highlight"
       />
-      <div className={classes.addTagButton}>
+      <div className={classNames("inline-block", compact && "sticky right-0 bg-paper")}>
         <AddTagButton onTagSelected={handleAddTag} isVotingContext>
-          {compact && <button type="button" aria-label="Add Wikitag" className={classes.plus}>
+          {compact && <button type="button" aria-label="Add Wikitag" className="flex cursor-pointer items-center bg-transparent p-0.5 text-grey-500 [&_svg]:size-5">
             <PlusCircleIcon />
           </button>}
         </AddTagButton>

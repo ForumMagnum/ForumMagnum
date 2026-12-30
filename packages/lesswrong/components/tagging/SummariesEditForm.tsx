@@ -18,7 +18,6 @@ import type { CommentContentStylesDefinition } from '@/components/common/Content
 import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
 import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
 import type { styles as muiInputLabelStyles } from '@/lib/vendor/@material-ui/core/src/InputLabel/InputLabel';
-import type { MuiTextFieldStyles } from '@/components/form-components/MuiTextField';
 
 const MultiDocumentContentDisplayMultiQuery = gql(`
   query multiMultiDocumentSummariesEditFormQuery($selector: MultiDocumentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -32,18 +31,6 @@ const MultiDocumentContentDisplayMultiQuery = gql(`
 `);
 
 const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  },
-  topRow: {
-    display: 'flex',
-    gap: '28px',
-  },
-  topRowText: {
-    color: theme.palette.grey[500],
-  },
   summaryRowFormStyles: {
     '& .form-section-default > div': {
       display: "flex",
@@ -57,7 +44,7 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       marginTop: 0,
       width: '100%',
     },
-    [`& .input-tabTitle, & .${getClassName<MuiTextFieldStyles>("MuiTextField", "textField")}`]: {
+    '& .input-tabTitle, & .MuiTextField-textField': {
       marginBottom: 0,
       marginTop: 0,
       width: 150,
@@ -78,107 +65,6 @@ const styles = defineStyles("SummariesEditForm", (theme: ThemeType) => ({
       paddingTop: 0,
     }
   },
-  summaryEditorRow: {
-    flex: 1,
-    minWidth: 0,
-    // On hover, make the edit icon darker
-    '&:hover $editIcon': {
-      color: theme.palette.grey[900],
-    },
-    // When editing, hide the summary title label
-    [`& .${getClassName<typeof muiInputLabelStyles>("MuiInputLabel", "shrink")}`]: {
-      display: 'none',
-    },
-  },
-  editing: {},
-  summaryContentStylesWrapper: {
-    maxWidth: '100%',
-    marginTop: 4,
-    marginBottom: 0,
-  },
-  summaryContent: {
-    height: 32,
-    fontSize: 14.3,
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    textOverflow: 'ellipsis',
-    paddingLeft: 1,
-    paddingRight: 8,
-    minWidth: 100,
-    maxWidth: '100%',
-    color: theme.palette.grey[500],
-    marginTop: 0,
-    marginBottom: 0,
-    '& strong, & b': {
-      color: theme.palette.grey[900],
-      marginRight: 8,
-    },
-    '& p': {
-      display: 'inline',
-    },
-  },
-  deletedSummary: {
-    textDecoration: 'line-through',
-  },
-  summaryTooltipWrapperElement: {
-    maxWidth: '100%',
-  },
-  summaryTitle: {
-    minWidth: 65,
-    display: 'flex',
-    alignItems: 'center',
-  },
-  deleteButton: {
-    color: theme.palette.error.main,
-  },
-  hide: {
-    display: 'none',
-  },
-  newSummaryButtonTooltip: {
-    width: 'min-content',
-    height: 'min-content',
-  },
-  newSummaryButton: {
-    cursor: 'pointer',
-    background: theme.palette.panelBackground.darken05,
-    borderRadius: 4,
-    fontSize: 25,
-    fontWeight: 900,
-    marginRight: 10,
-    width: 24,
-    height: 24,
-  },
-  sortableListItem: {
-    listStyleType: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    width: '100%',
-  },
-  dragIndicatorIcon: {
-    width: 16,
-    height: 16,
-    transform: 'rotate(-90deg)',
-  },
-  editIcon: {
-    width: 14,
-    height: 14,
-    marginLeft: 6,
-    color: theme.palette.grey[500],
-  },
-  dragHandle: {
-    cursor: 'grab',
-    transform: 'rotate(-90deg)',
-    flexShrink: 0,
-    alignSelf: 'start',
-    marginRight: 8,
-    '& svg': {
-      pointerEvents: 'none',
-    },
-  },
-  list: {
-    display: "flex",
-    flexDirection: "column",
-  },
 }));
 
 const NO_SUMMARIES_TEXT = "There are no custom summaries written for this page, so users will see an excerpt from the beginning of the page when hovering over links to this page.  You can create up to 3 custom summaries; by default you should avoid creating more than one summary unless the subject matter benefits substantially from multiple kinds of explanation.";
@@ -194,22 +80,28 @@ const SummaryEditorRow = ({ summary, refetch }: {
   const [edit, setEdit] = useState(false);
   const [mountKey, setMountKey] = useState(0);
 
-  const summaryContent = <ContentItemBody className={classNames(classes.summaryContent, summary.deleted && classes.deletedSummary)} dangerouslySetInnerHTML={{ __html: summary.contents?.html ?? '' }} />;
+  const summaryContent = <ContentItemBody className={classNames(
+    "my-0 h-8 max-w-full min-w-[100px] truncate pr-2 pl-px text-[14.3px] text-grey-500 [&_b]:mr-2 [&_b]:text-grey-900 [&_p]:inline [&_strong]:mr-2 [&_strong]:text-grey-900",
+    summary.deleted && "line-through",
+  )} dangerouslySetInnerHTML={{ __html: summary.contents?.html ?? '' }} />;
   const tooltipContent = summary.deleted
     ? <span>This summary is deleted and will not be displayed to users.  You can undelete it by editing it and unchecking the "Deleted" checkbox.</span>
     : <ContentItemBody dangerouslySetInnerHTML={{ __html: summary.contents?.html ?? '' }} />;
 
-  return (<span className={classNames(classes.summaryEditorRow, edit && classes.editing)}>
-    <div className={classNames(edit && classes.hide)} onClick={() => setEdit(true)}>
-      <LWTooltip title={tooltipContent} placement="bottom-end" className={classes.summaryTooltipWrapperElement}>
-        <div className={classNames("type-body2", classes.summaryTitle, summary.deleted && classes.deletedSummary)}>
+  return (<span
+    // When editing, hide the summary title label
+    className="group/summary-editor-row min-w-0 flex-1 [&_.MuiInputLabel-shrink]:hidden"
+  >
+    <div className={classNames(edit && "hidden")} onClick={() => setEdit(true)}>
+      <LWTooltip title={tooltipContent} placement="bottom-end" className="max-w-full">
+        <div className={classNames("flex min-w-[65px] items-center type-body2", summary.deleted && "line-through")}>
           {summary.tabTitle}
-          <ForumIcon icon="Edit" className={classes.editIcon} />
+          <ForumIcon icon="Edit" className="ml-1.5 text-grey-500 [--icon-size:14px] group-hover/summary-editor-row:text-grey-900" />
         </div>
-        <ContentStyles contentType='comment' className={classes.summaryContentStylesWrapper}>{summaryContent}</ContentStyles>
+        <ContentStyles contentType='comment' className="mt-1 mb-0 max-w-full">{summaryContent}</ContentStyles>
       </LWTooltip>
     </div>
-    <div className={classNames(classes.summaryRowFormStyles, !edit && classes.hide)}>
+    <div className={classNames(classes.summaryRowFormStyles, !edit && "hidden")}>
       <SummaryForm
         key={mountKey}
         initialData={withDateFields(summary, ['createdAt'])}
@@ -252,16 +144,14 @@ const NewSummaryEditor = ({ parentDocumentId, collectionName, refetchSummaries, 
 }
 
 export const SortableRowHandle = ({ dragHandleProps }: { dragHandleProps: DragHandleProps }) => {
-  const classes = useStyles(styles);
-
   return <span
     ref={dragHandleProps.ref}
     {...dragHandleProps.attributes}
     {...dragHandleProps.listeners}
-    className={classes.dragHandle}
+    className="mr-2 shrink-0 -rotate-90 cursor-grab self-start [&_svg]:pointer-events-none"
   >
     <LWTooltip title="Drag to reorder" placement='left'>
-      <ForumIcon icon="DragIndicator" className={classes.dragIndicatorIcon} />
+      <ForumIcon icon="DragIndicator" className="-rotate-90 [--icon-size:16px]" />
     </LWTooltip>
   </span>;
 };
@@ -283,7 +173,6 @@ interface SummariesEditFormProps {
 }
 
 const SummariesEditForm = ({ parentDocumentId, collectionName }: SummariesEditFormProps) => {
-  const classes = useStyles(styles);
   const [newSummaryEditorOpen, setNewSummaryEditorOpen] = useState(false);
   const [reorderedSummaries, setReorderedSummaries] = useState<string[]>();
   const mouseSensor = useSensor(MouseSensor, { activationConstraint: { distance: 5 } });
@@ -311,9 +200,9 @@ const SummariesEditForm = ({ parentDocumentId, collectionName }: SummariesEditFo
 
   const showNewSummaryButton = results && results.length < 3;
   const newSummaryButton = showNewSummaryButton && (
-    <LWTooltip title="Add a new summary" placement="right" className={classes.newSummaryButtonTooltip}>
+    <LWTooltip title="Add a new summary" placement="right" className="size-min">
       <a onClick={() => setNewSummaryEditorOpen(!newSummaryEditorOpen)}>
-        <ForumIcon icon={icon} className={classes.newSummaryButton} />
+        <ForumIcon icon={icon} className="mr-2.5 size-6 cursor-pointer rounded-[4px] bg-panel-darken05 text-[25px] font-[900]" />
       </a>
     </LWTooltip>
   );
@@ -325,8 +214,7 @@ const SummariesEditForm = ({ parentDocumentId, collectionName }: SummariesEditFo
   const SortableSummaryRowList = makeSortableListComponent({
     customDragHandle: true,
     RenderItem: ({ contents, dragHandleProps }) => {
-      const classes = useStyles(styles);
-      return <li className={classes.sortableListItem}>
+      return <li className="flex w-full list-none items-center">
         <SortableRowHandle dragHandleProps={dragHandleProps} />
         <SummaryEditorRow summary={summariesById[contents]} refetch={refetch} />
       </li>
@@ -338,11 +226,11 @@ const SummariesEditForm = ({ parentDocumentId, collectionName }: SummariesEditFo
   }
 
   if (!results) {
-    return <span className={classes.root} />;
+    return <span className="flex flex-col gap-5" />;
   }
 
-  const topRow = <div className={classes.topRow}>
-    <span className={classNames("type-comment", classes.topRowText)}>
+  const topRow = <div className="flex gap-7">
+    <span className="type-comment text-grey-500">
       {getSummariesHelpText(results)}
     </span>
     {newSummaryButton}
@@ -352,7 +240,7 @@ const SummariesEditForm = ({ parentDocumentId, collectionName }: SummariesEditFo
     ? reorderedSummaries.map((summaryId) => summariesById[summaryId])
     : results;
 
-  return <span className={classes.root}>
+  return <span className="flex flex-col gap-5">
     {topRow}
     {newSummaryEditorOpen && <NewSummaryEditor
       parentDocumentId={parentDocumentId}
@@ -363,7 +251,7 @@ const SummariesEditForm = ({ parentDocumentId, collectionName }: SummariesEditFo
     <SortableSummaryRowList
       value={displayedSummaries.map((summary) => summary._id)}
       axis="xy"
-      className={classes.list}
+      className="flex flex-col"
       sensors={sortableSensors}
       setValue={(newValue: string[]) => {
         void reorderSummaries({

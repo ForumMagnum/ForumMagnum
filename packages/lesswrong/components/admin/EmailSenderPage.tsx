@@ -1,197 +1,28 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import classNames from 'classnames';
 import { useCurrentUser } from "@/components/common/withUser";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
 import { useMutation } from "@apollo/client/react";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { extractGoogleDocId } from "@/lib/collections/posts/helpers";
-import { breakpoints } from "@/lib/breakpoints";
 
 type MailgunRiskLevel = "low" | "medium" | "high";
 
-const styles = defineStyles("EmailSenderPage", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 16,
-  },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "baseline",
-    gap: 12,
-  },
-  intro: {
-    color: theme.palette.grey[700],
-    marginTop: 4,
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "minmax(420px, 1fr) minmax(360px, 520px)",
-    gap: 16,
-    [breakpoints.down("md")]: {
-      gridTemplateColumns: "1fr",
-    },
-  },
-  section: {
-    paddingTop: 16,
-    paddingBottom: 16,
-    paddingLeft: 0,
-    paddingRight: 8,
-    borderTop: theme.palette.border.faint,
-  },
-  sectionTitle: {
-    margin: 0,
-    marginBottom: 8,
-  },
-  sectionHint: {
-    color: theme.palette.grey[700],
-    marginBottom: 12,
-  },
-  row: {
-    display: "flex",
-    gap: 12,
-    alignItems: "center",
-    flexWrap: "wrap",
-  },
-  grow: { flexGrow: 1 },
-  textarea: {
-    fontFamily: "var(--lw-font-sans)",
-  },
-  previewPane: {
-    border: theme.palette.border.faint,
-    overflow: "hidden",
-  },
-  iframe: {
-    border: "none",
-    width: "100%",
-    height: 420,
-    display: "block",
-    background: theme.palette.background.paper,
-  },
-  mono: {
-    whiteSpace: "pre-wrap",
-    fontSize: 12,
-    marginTop: 12,
-    background: theme.palette.grey[50],
-    border: theme.palette.border.faint,
-    padding: 12,
-  },
-  label: {
-    display: "block",
-    fontSize: 12,
-    color: theme.palette.grey[700],
-    marginBottom: 6,
-  },
-  input: {
-    width: "100%",
-    border: theme.palette.border.faint,
-    borderRadius: 0,
-    padding: "10px 12px",
-    fontSize: 14,
-    background: theme.palette.background.paper,
-    color: theme.palette.text.normal,
-    outline: "none",
-  },
-  textareaEl: {
-    width: "100%",
-    border: theme.palette.border.faint,
-    borderRadius: 0,
-    padding: "10px 12px",
-    fontSize: 14,
-    background: theme.palette.background.paper,
-    color: theme.palette.text.normal,
-    outline: "none",
-    fontFamily: "var(--lw-font-sans)",
-  },
-  select: {
-    border: theme.palette.border.faint,
-    borderRadius: 0,
-    padding: "10px 12px",
-    fontSize: 14,
-    background: theme.palette.background.paper,
-    color: theme.palette.text.normal,
-    outline: "none",
-  },
-  checkboxRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    userSelect: "none",
-    cursor: "pointer",
-  },
-  checkbox: {
-    width: 16,
-    height: 16,
-  },
-  button: {
-    border: theme.palette.border.faint,
-    background: theme.palette.greyAlpha(0.08),
-    color: theme.palette.text.normal,
-    padding: "10px 14px",
-    borderRadius: 0,
-    cursor: "pointer",
-    fontSize: 14,
-    fontWeight: 600,
-  },
-  primaryButton: {
-    background: theme.palette.primary.main,
-    border: `1px solid ${theme.palette.primary.main}`,
-    color: theme.palette.primary.contrastText,
-  },
-  secondaryButton: {
-    background: theme.palette.secondary.main,
-    border: `1px solid ${theme.palette.secondary.main}`,
-    color: theme.palette.secondary.contrastText,
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-    cursor: "not-allowed",
-  },
-  tabRow: {
-    display: "flex",
-    gap: 8,
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  tab: {
-    border: theme.palette.border.faint,
-    background: theme.palette.greyAlpha(0.06),
-    color: theme.palette.text.normal,
-    padding: "8px 10px",
-    borderRadius: 0,
-    cursor: "pointer",
-    fontSize: 13,
-    fontWeight: 600,
-  },
-  tabActive: {
-    background: theme.palette.greyAlpha(0.14),
-    border: theme.palette.border.normal,
-  },
-  divider: {
-    height: 1,
-    background: theme.palette.border.faint,
-    marginTop: 12,
-    marginBottom: 12,
-  },
-  errorBox: {
-    color: theme.palette.error.dark,
-    background: theme.palette.greyAlpha(0.15),
-    border: `1px solid ${theme.palette.error.main}`,
-    padding: 12,
-    marginTop: 12,
-  },
-  dangerBox: {
-    background: theme.palette.greyAlpha(0.12),
-    border: `1px solid ${theme.palette.warning.main}`,
-    padding: 12,
-    marginTop: 12,
-  },
-}));
+const SECTION_CLASSES = "border-t border-grey-alpha/10 py-4 pr-2 pl-0";
+const MONO_CLASSES = "mt-3 border border-grey-alpha/10 bg-grey-50 p-3 text-[12px] whitespace-pre-wrap";
+const LABEL_CLASSES = "mb-1.5 block text-[12px] text-grey-700";
+const INPUT_CLASSES = "w-full rounded-none border border-grey-alpha/10 bg-paper px-3 py-2.5 text-[14px] text-normal outline-none";
+const TEXTAREA_EL_CLASSES = "w-full rounded-none border border-grey-alpha/10 bg-paper px-3 py-2.5 font-sans text-[14px] text-normal outline-none";
+const CHECKBOX_ROW_CLASSES = "flex cursor-pointer items-center gap-2 select-none";
+const BUTTON_CLASSES = "rounded-none border px-3.5 py-2.5 text-[14px] font-semibold";
+const PRIMARY_BUTTON_CLASSES = "border border-primary-main bg-primary-main text-primary-contrast-text";
+const TAB_CLASSES = "cursor-pointer rounded-none border px-2.5 py-2 text-[13px] font-semibold text-normal";
+const TAB_ACTIVE_CLASSES = "border border-grey-alpha/20 bg-grey-alpha/14";
+const ERROR_BOX_CLASSES = "mt-3 border border-error-main bg-grey-alpha/15 p-3 text-error-dark";
 
 const PREVIEW_QUERY = gql(`
   query AdminEmailPreviewAudience($input: AdminEmailPreviewAudienceInput!) {
@@ -305,7 +136,6 @@ function parseGoogleDocExportHtml(exportHtml: string): { html: string; text: str
 }
 
 const EmailSenderPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [subject, setSubject] = useState("Test Email");
   const [from, setFrom] = useState("");
@@ -379,32 +209,32 @@ const EmailSenderPage = () => {
   const bulkEnabled = !!subject.trim() && !!maxRecipientsN && !!batchSizeN && !!concurrencyN && confirmBulk;
 
   return <SingleColumnSection>
-    <div className={classes.root}>
-      <div className={classes.header}>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-baseline justify-between gap-3">
         <div>
           <h2 style={{ margin: 0 }}>Email Sender</h2>
-          <div className={classes.intro}>
+          <div className="mt-1 text-grey-700">
             Admin-only Mailgun sender with per-recipient unsubscribe links. Use <code>{"{{unsubscribeUrl}}"}</code> in HTML/Text.
           </div>
         </div>
       </div>
 
-      <div className={classes.grid}>
-        <div className={classes.section}>
-          <h3 className={classes.sectionTitle}>Compose</h3>
-          <div className={classes.sectionHint}>
+      <div className="grid grid-cols-[minmax(420px,1fr)_minmax(360px,520px)] gap-4 max-lg:grid-cols-[1fr]">
+        <div className={SECTION_CLASSES}>
+          <h3 className="mx-0 mt-0 mb-2">Compose</h3>
+          <div className="mb-3 text-grey-700">
             HTML is sent as-is; for bulk sends we substitute <code>%recipient.unsubscribeUrl%</code> via Mailgun recipient variables.
           </div>
-          <label className={classes.label}>Subject</label>
-          <input className={classes.input} value={subject} onChange={(e) => setSubject(e.target.value)} />
+          <label className={LABEL_CLASSES}>Subject</label>
+          <input className={INPUT_CLASSES} value={subject} onChange={(e) => setSubject(e.target.value)} />
           <div style={{ height: 12 }} />
-          <label className={classes.label}>From (optional; defaults to no-reply@lesserwrong.com)</label>
-          <input className={classes.input} value={from} onChange={(e) => setFrom(e.target.value)} />
+          <label className={LABEL_CLASSES}>From (optional; defaults to no-reply@lesserwrong.com)</label>
+          <input className={INPUT_CLASSES} value={from} onChange={(e) => setFrom(e.target.value)} />
           <div style={{ height: 12 }} />
-          <label className={classes.label}>Import from Google Doc (share link)</label>
-          <div className={classes.row}>
+          <label className={LABEL_CLASSES}>Import from Google Doc (share link)</label>
+          <div className="flex flex-wrap items-center gap-3">
             <input
-              className={classes.input}
+              className={INPUT_CLASSES}
               style={{ flex: "1 1 420px" }}
               placeholder="https://docs.google.com/document/d/…/edit?usp=sharing"
               value={googleDocUrl}
@@ -412,7 +242,11 @@ const EmailSenderPage = () => {
             />
             <button
               type="button"
-              className={`${classes.button} ${classes.primaryButton} ${googleDocImportLoading ? classes.buttonDisabled : ""}`}
+              className={classNames(
+                BUTTON_CLASSES,
+                PRIMARY_BUTTON_CLASSES,
+                googleDocImportLoading ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+              )}
               disabled={googleDocImportLoading}
               onClick={async () => {
                 setGoogleDocImportError(null);
@@ -449,84 +283,90 @@ const EmailSenderPage = () => {
               {googleDocImportLoading ? "Importing…" : "Import"}
             </button>
           </div>
-          {googleDocImportError ? <div className={classes.errorBox}>{googleDocImportError}</div> : null}
+          {googleDocImportError ? <div className={ERROR_BOX_CLASSES}>{googleDocImportError}</div> : null}
           <div style={{ height: 12 }} />
-          <label className={classes.label}>HTML</label>
-          <textarea className={classes.textareaEl} rows={10} value={html} onChange={(e) => setHtml(e.target.value)} />
+          <label className={LABEL_CLASSES}>HTML</label>
+          <textarea className={TEXTAREA_EL_CLASSES} rows={10} value={html} onChange={(e) => setHtml(e.target.value)} />
           <div style={{ height: 12 }} />
-          <label className={classes.label}>Text</label>
-          <textarea className={classes.textareaEl} rows={6} value={text} onChange={(e) => setText(e.target.value)} />
+          <label className={LABEL_CLASSES}>Text</label>
+          <textarea className={TEXTAREA_EL_CLASSES} rows={6} value={text} onChange={(e) => setText(e.target.value)} />
 
           {missingUnsub ? (
-            <div className={classes.dangerBox}>
+            <div className="mt-3 border border-warning-main bg-grey-alpha/12 p-3">
               <strong>Warning:</strong> neither HTML nor Text includes <code>{"{{unsubscribeUrl}}"}</code>. We should always include an unsubscribe link.
             </div>
           ) : null}
         </div>
 
-        <div className={classes.section}>
-          <h3 className={classes.sectionTitle}>Preview</h3>
-          <div className={classes.sectionHint}>
+        <div className={SECTION_CLASSES}>
+          <h3 className="mx-0 mt-0 mb-2">Preview</h3>
+          <div className="mb-3 text-grey-700">
             Preview uses a sample unsubscribe URL: <code>{SAMPLE_UNSUBSCRIBE_URL}</code>
           </div>
-          <div className={classes.tabRow}>
+          <div className="my-2 flex gap-2">
             <button
               type="button"
-              className={`${classes.tab} ${previewTab === "html" ? classes.tabActive : ""}`}
+              className={classNames(
+                TAB_CLASSES,
+                previewTab === "html" ? TAB_ACTIVE_CLASSES : "border-grey-alpha/10 bg-grey-alpha/6",
+              )}
               onClick={() => setPreviewTab("html")}
             >
               HTML
             </button>
             <button
               type="button"
-              className={`${classes.tab} ${previewTab === "text" ? classes.tabActive : ""}`}
+              className={classNames(
+                TAB_CLASSES,
+                previewTab === "text" ? TAB_ACTIVE_CLASSES : "border-grey-alpha/10 bg-grey-alpha/6",
+              )}
               onClick={() => setPreviewTab("text")}
             >
               Text
             </button>
           </div>
-          <div className={classes.previewPane}>
+          <div className="overflow-hidden border border-grey-alpha/10">
             {previewTab === "html" ? (
-              <iframe className={classes.iframe} srcDoc={renderPreviewHtml(htmlPreview)} />
+              <iframe className="block h-[420px] w-full border-none bg-paper" srcDoc={renderPreviewHtml(htmlPreview)} />
             ) : (
-              <div className={classes.mono}>{textPreview}</div>
+              <div className={MONO_CLASSES}>{textPreview}</div>
             )}
           </div>
         </div>
       </div>
 
-      <div className={classes.section}>
-        <h3 className={classes.sectionTitle}>Audience</h3>
-        <div className={classes.sectionHint}>
+      <div className={SECTION_CLASSES}>
+        <h3 className="mx-0 mt-0 mb-2">Audience</h3>
+        <div className="mb-3 text-grey-700">
           These filters affect both preview counts and bulk send. (The “Max risk” filter uses Mailgun validation rows.)
         </div>
-        <div className={classes.row}>
-          <label className={classes.checkboxRow}>
-            <input className={classes.checkbox} type="checkbox" checked={verifiedEmailOnly} onChange={(e) => setVerifiedEmailOnly(e.target.checked)} />{" "}
+        <div className="flex flex-wrap items-center gap-3">
+          <label className={CHECKBOX_ROW_CLASSES}>
+            <input className="size-4" type="checkbox" checked={verifiedEmailOnly} onChange={(e) => setVerifiedEmailOnly(e.target.checked)} />{" "}
             Verified primary email only
           </label>
-          <label className={classes.checkboxRow}>
-            <input className={classes.checkbox} type="checkbox" checked={requireMailgunValid} onChange={(e) => setRequireMailgunValid(e.target.checked)} />{" "}
+          <label className={CHECKBOX_ROW_CLASSES}>
+            <input className="size-4" type="checkbox" checked={requireMailgunValid} onChange={(e) => setRequireMailgunValid(e.target.checked)} />{" "}
             Require Mailgun isValid=true
           </label>
-          <label className={classes.checkboxRow}>
-            <input className={classes.checkbox} type="checkbox" checked={excludeUnsubscribed} onChange={(e) => setExcludeUnsubscribed(e.target.checked)} />{" "}
+          <label className={CHECKBOX_ROW_CLASSES}>
+            <input className="size-4" type="checkbox" checked={excludeUnsubscribed} onChange={(e) => setExcludeUnsubscribed(e.target.checked)} />{" "}
             Exclude unsubscribeFromAll
           </label>
-          <label className={classes.checkboxRow}>
-            <input className={classes.checkbox} type="checkbox" checked={excludeDeleted} onChange={(e) => setExcludeDeleted(e.target.checked)} />{" "}
+          <label className={CHECKBOX_ROW_CLASSES}>
+            <input className="size-4" type="checkbox" checked={excludeDeleted} onChange={(e) => setExcludeDeleted(e.target.checked)} />{" "}
             Exclude deleted
           </label>
-          <label className={classes.checkboxRow}>
-            <input className={classes.checkbox} type="checkbox" checked={onlyAdmins} onChange={(e) => setOnlyAdmins(e.target.checked)} />{" "}
+          <label className={CHECKBOX_ROW_CLASSES}>
+            <input className="size-4" type="checkbox" checked={onlyAdmins} onChange={(e) => setOnlyAdmins(e.target.checked)} />{" "}
             Only admins
           </label>
         </div>
-        <div className={classes.row} style={{ marginTop: 12 }}>
+        <div className="flex flex-wrap items-center gap-3" style={{ marginTop: 12 }}>
           <div>
             <div style={{ fontSize: 12, color: "#666" }}>Max Mailgun risk</div>
             <select
-              className={classes.select}
+              className="rounded-none border border-grey-alpha/10 bg-paper px-3 py-2.5 text-[14px] text-normal outline-none"
               value={maxMailgunRisk}
               onChange={(e) => setMaxMailgunRisk(e.target.value as any)}
             >
@@ -536,14 +376,18 @@ const EmailSenderPage = () => {
               <option value="high">Low + Medium + High</option>
             </select>
           </div>
-          <label className={classes.checkboxRow}>
-            <input className={classes.checkbox} type="checkbox" checked={includeUnknownRisk} onChange={(e) => setIncludeUnknownRisk(e.target.checked)} />{" "}
+          <label className={CHECKBOX_ROW_CLASSES}>
+            <input className="size-4" type="checkbox" checked={includeUnknownRisk} onChange={(e) => setIncludeUnknownRisk(e.target.checked)} />{" "}
             Include risk=unknown / missing Mailgun validation
           </label>
-          <div className={classes.grow} />
+          <div className="grow" />
           <button
             type="button"
-            className={`${classes.button} ${classes.primaryButton} ${previewLoading ? classes.buttonDisabled : ""}`}
+            className={classNames(
+              BUTTON_CLASSES,
+              PRIMARY_BUTTON_CLASSES,
+              previewLoading ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+            )}
             onClick={async () => {
               setPreviewEnabled(true);
               await refetchPreview();
@@ -553,18 +397,22 @@ const EmailSenderPage = () => {
             Preview audience
           </button>
         </div>
-        {preview ? <pre className={classes.mono}>{JSON.stringify(preview, null, 2)}</pre> : null}
+        {preview ? <pre className={MONO_CLASSES}>{JSON.stringify(preview, null, 2)}</pre> : null}
       </div>
 
-      <div className={classes.section}>
-        <h3 className={classes.sectionTitle}>Send</h3>
-        <div className={classes.sectionHint}>
+      <div className={SECTION_CLASSES}>
+        <h3 className="mx-0 mt-0 mb-2">Send</h3>
+        <div className="mb-3 text-grey-700">
           Test sends go to a single user and always include a real unsubscribe token. Bulk sends generate unsubscribe tokens in batches.
         </div>
-        <div className={classes.row}>
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className={`${classes.button} ${classes.primaryButton} ${sendTestLoading ? classes.buttonDisabled : ""}`}
+            className={classNames(
+              BUTTON_CLASSES,
+              PRIMARY_BUTTON_CLASSES,
+              sendTestLoading ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+            )}
             onClick={async () => {
               await sendTest({
                 variables: {
@@ -582,38 +430,42 @@ const EmailSenderPage = () => {
           >
             Send test to me
           </button>
-          {sendTestError ? <div className={classes.errorBox}>{String(sendTestError.message)}</div> : null}
+          {sendTestError ? <div className={ERROR_BOX_CLASSES}>{String(sendTestError.message)}</div> : null}
         </div>
-        {testResult ? <pre className={classes.mono}>{JSON.stringify(testResult, null, 2)}</pre> : null}
+        {testResult ? <pre className={MONO_CLASSES}>{JSON.stringify(testResult, null, 2)}</pre> : null}
 
-        <div className={classes.divider} />
+        <div className="my-3 h-px" />
         <h4 style={{ margin: 0 }}>Bulk send</h4>
-        <div className={classes.row} style={{ marginTop: 8 }}>
+        <div className="flex flex-wrap items-center gap-3" style={{ marginTop: 8 }}>
           <div>
-            <label className={classes.label}>Run ID (optional, for resume)</label>
-            <input className={classes.input} value={runId} onChange={(e) => setRunId(e.target.value)} />
+            <label className={LABEL_CLASSES}>Run ID (optional, for resume)</label>
+            <input className={INPUT_CLASSES} value={runId} onChange={(e) => setRunId(e.target.value)} />
           </div>
           <div>
-            <label className={classes.label}>Max recipients (safety)</label>
-            <input className={classes.input} value={maxRecipients} onChange={(e) => setMaxRecipients(e.target.value)} />
+            <label className={LABEL_CLASSES}>Max recipients (safety)</label>
+            <input className={INPUT_CLASSES} value={maxRecipients} onChange={(e) => setMaxRecipients(e.target.value)} />
           </div>
           <div>
-            <label className={classes.label}>Batch size</label>
-            <input className={classes.input} value={batchSize} onChange={(e) => setBatchSize(e.target.value)} />
+            <label className={LABEL_CLASSES}>Batch size</label>
+            <input className={INPUT_CLASSES} value={batchSize} onChange={(e) => setBatchSize(e.target.value)} />
           </div>
           <div>
-            <label className={classes.label}>Concurrency</label>
-            <input className={classes.input} value={concurrency} onChange={(e) => setConcurrency(e.target.value)} />
+            <label className={LABEL_CLASSES}>Concurrency</label>
+            <input className={INPUT_CLASSES} value={concurrency} onChange={(e) => setConcurrency(e.target.value)} />
           </div>
         </div>
-        <label className={classes.checkboxRow} style={{ marginTop: 10 }}>
-          <input className={classes.checkbox} type="checkbox" checked={confirmBulk} onChange={(e) => setConfirmBulk(e.target.checked)} />{" "}
+        <label className={CHECKBOX_ROW_CLASSES} style={{ marginTop: 10 }}>
+          <input className="size-4" type="checkbox" checked={confirmBulk} onChange={(e) => setConfirmBulk(e.target.checked)} />{" "}
           I understand this can email many users
         </label>
-        <div className={classes.row}>
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className={`${classes.button} ${classes.secondaryButton} ${(sendBulkLoading || !bulkEnabled) ? classes.buttonDisabled : ""}`}
+            className={classNames(
+              BUTTON_CLASSES,
+              "border border-secondary-main bg-secondary-main text-secondary-contrast-text",
+              (sendBulkLoading || !bulkEnabled) ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+            )}
             onClick={async () => {
               await sendBulk({
                 variables: {
@@ -636,13 +488,13 @@ const EmailSenderPage = () => {
             Send bulk email
           </button>
           {!bulkEnabled ? (
-            <div className={classes.sectionHint}>
+            <div className="mb-3 text-grey-700">
               Provide valid numbers and check the confirmation box.
             </div>
           ) : null}
         </div>
-        {sendBulkError ? <div className={classes.errorBox}>{String(sendBulkError.message)}</div> : null}
-        {bulkResult ? <pre className={classes.mono}>{JSON.stringify(bulkResult, null, 2)}</pre> : null}
+        {sendBulkError ? <div className={ERROR_BOX_CLASSES}>{String(sendBulkError.message)}</div> : null}
+        {bulkResult ? <pre className={MONO_CLASSES}>{JSON.stringify(bulkResult, null, 2)}</pre> : null}
       </div>
     </div>
   </SingleColumnSection>;

@@ -1,7 +1,6 @@
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import React, { useState } from 'react';
-import classNames from 'classnames';
 import { useCurrentUser } from '../../common/withUser';
 import { useUpdateCurrentUser } from '../../hooks/useUpdateCurrentUser';
 import LWTooltip from "../../common/LWTooltip";
@@ -10,9 +9,6 @@ import { useMutation } from "@apollo/client/react";
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from "@/lib/generated/gql-codegen";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const PetrovDayActionInfoMultiQuery = gql(`
   query multiPetrovDayActionOptIntoPetrovButtonQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -35,136 +31,11 @@ const PetrovDayActionInfoMutation = gql(`
   }
 `);
 
-const styles = defineStyles('OptIntoPetrovButton', (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: theme.palette.grey[100],
-    paddingTop: 16,
-    paddingLeft: 24,
-    paddingRight: 24,
-    paddingBottom: 16,
-    borderRadius: "120px",
-    marginBottom: 50,
-    boxShadow: `0 0 10px ${theme.palette.grey[300]}`,
-    [breakpoints.up('md')]: {
-      width: "calc(100% + 50px)",
-      marginLeft: -25,
-    },
-    [breakpoints.down('xs')]: {
-      width: "100%",
-      flexDirection: "column",
-      textWrap: "balance"
-    },
-  },
-  karmaThreshold: {
-    marginTop: 8,
-    marginBottom: 16,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center'
-  },
-  usersAboveThreshold: {
-    marginTop: 12,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    fontSize: "1.6rem"
-  },
-  yourKarma: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    fontSize: "1.6rem"
-  },
-  timer: {
-    fontSize: '3rem',
-    marginTop: 10
-  },
-  button: {
-    height: 180,
-    width: 180,
-    '& img': {
-      marginTop: 15,
-      marginLeft: 15,
-      width: 150,
-      height: 150,
-    },
-    '&:hover': {
-      '& $buttonHover': {
-        display: "inline-block"
-      },
-      '& $buttonDefault': {
-        display: "none"
-      }
-    }
-  },
-  buttonHover: {
-    display: "none",
-    cursor: "pointer",
-  },
-  buttonDefault: {
-    cursor: "pointer"
-  },
-  launchButton: {
-    width: 174,
-  },
-  inputSection: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    marginLeft: "auto",
-    marginRight: "auto",
-  },
-  keyCode: {
-    marginTop: 16,
-    marginBottom: 8,
-    border: theme.palette.border.faint,
-    height: 50,
-    width: "100%",
-    borderRadius: 3,
-    boxShadow: `0 0 10px ${theme.palette.grey[200]}`,
-    padding: "12px"
-  },
-  incorrectCode: {
-    textAlign: "center",
-    marginTop: 8,
-    fontSize: 12,
-    color: theme.palette.grey[500]
-  },
-  info: {
-    textAlign: "center",
-    lineHeight: "1.1em",
-    color: theme.palette.grey[600],
-    fontSize: "1.1rem",
-    marginTop: 16,
-    marginBottom: 16,
-    maxWidth: 300
-  },
-  optedIn: {
-    marginLeft: "auto",
-    marginRight: "auto",
-  },
-  title: {
-    textAlign: "center",
-    color: theme.palette.grey[600],
-    fontSize: "2.5rem",
-  },
-  link: {
-    marginTop: 12,
-    color: theme.palette.primary.main
-  },
-  error: {
-    color: theme.palette.error.main,
-    marginTop: 16,
-    textAlign: "center"
-  }
-}))
+const BUTTON_CLASSES = "group/opt-into-petrov-button-button size-[180px] [&_img]:mt-[15px] [&_img]:ml-[15px] [&_img]:size-[150px]";
+const BUTTON_HOVER_CLASSES = "hidden cursor-pointer group-hover/opt-into-petrov-button-button:inline-block";
+const BUTTON_DEFAULT_CLASSES = "cursor-pointer group-hover/opt-into-petrov-button-button:hidden";
 
 const OptIntoPetrovButton = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const petrovPressedButtonDate = currentUser?.petrovPressedButtonDate
   const [pressed, setPressed] = useState(false) //petrovPressedButtonDate)
@@ -226,17 +97,16 @@ const OptIntoPetrovButton = () => {
 
   const renderButtonAsPressed = buttonPressedInLastWeek || pressed
     
-  const beforePressMessage = <div className={classes.title}>Opt into Petrov Day</div>
+  const beforePressMessage = <div className="text-center text-[2.5rem] text-grey-600">Opt into Petrov Day</div>
   
   const afterPressMessage = <div>
     <p>Type your display name and click "confirm" to register interest in the Petrov Day social deception game.</p>
     <p>A small number of people will be chosen as lead participants, the rest will be citizens.</p>
   </div>
 
-
-  return <div className={classNames("type-comment", classes.root)}>
+  return <div className="mb-[50px] flex w-full items-center justify-between rounded-full bg-grey-100 px-6 py-4 type-comment shadow-[0_0_10px_var(--lw-color-grey-300)] max-sm:flex-col max-sm:text-balance md:-ml-[25px] md:w-[calc(100%_+_50px)]">
           {currentUser ? 
-              <div className={classes.button}>
+              <div className={BUTTON_CLASSES}>
                 {renderButtonAsPressed ? 
                   <LWTooltip title={<div><div>You have pressed the button.</div><div>You cannot un-press it.</div></div>} placement="right">
                     <img src={"../petrovButtonPressedDark.png"}/> 
@@ -244,28 +114,28 @@ const OptIntoPetrovButton = () => {
                   :
                   <LWTooltip title="Are you sure?" placement="right">
                     <div onClick={pressButton}>
-                      <img className={classes.buttonDefault} src={"../petrovButtonUnpressedDefault.png"}/>
-                      <img className={classes.buttonHover} src={"../petrovButtonUnpressedHover.png"}/>
+                      <img className={BUTTON_DEFAULT_CLASSES} src={"../petrovButtonUnpressedDefault.png"}/>
+                      <img className={BUTTON_HOVER_CLASSES} src={"../petrovButtonUnpressedHover.png"}/>
                     </div>
                   </LWTooltip>
                 }
               </div>
             :
-            <div className={classes.button}>
+            <div className={BUTTON_CLASSES}>
               <LoginPopupButton title={"Log in if you'd like to push the button"}>
                 <div>
-                  <img className={classes.buttonDefault} src={"../petrovButtonUnpressedDefault.png"}/>
-                  <img className={classes.buttonHover} src={"../petrovButtonUnpressedHover.png"}/>
+                  <img className={BUTTON_DEFAULT_CLASSES} src={"../petrovButtonUnpressedDefault.png"}/>
+                  <img className={BUTTON_HOVER_CLASSES} src={"../petrovButtonUnpressedHover.png"}/>
                 </div>
               </LoginPopupButton>
             </div>
           }
           {optedIn ? 
-            <div className={classes.optedIn}>
+            <div className="mx-auto">
               You have opted into Petrov Day
             </div> 
             : 
-            <div className={classes.inputSection}>
+            <div className="mx-auto flex flex-col items-center">
               {renderButtonAsPressed && <TextField
                 onChange={updateConfirmationCode}
                 value={confirmationCode}
@@ -273,11 +143,11 @@ const OptIntoPetrovButton = () => {
                 margin="normal"
                 variant="outlined"
               />}
-              {!renderButtonAsPressed ? beforePressMessage : <div className={classes.info}>
+              {!renderButtonAsPressed ? beforePressMessage : <div className="my-4 max-w-[300px] text-center text-[1.1rem] leading-[1.1em] text-grey-600">
                 {afterPressMessage}
               </div>}
-              {error && <div className={classes.error}>{error}</div>}
-              {renderButtonAsPressed && <Button onClick={updateOptIn} className={classes.launchButton}>
+              {error && <div className="mt-4 text-center text-error-main">{error}</div>}
+              {renderButtonAsPressed && <Button onClick={updateOptIn} className="w-[174px]">
                 Confirm
               </Button>}
             </div>
@@ -286,6 +156,5 @@ const OptIntoPetrovButton = () => {
 }
 
 export default OptIntoPetrovButton;
-
 
 

@@ -15,31 +15,8 @@ import {$getNearestNodeFromDOMNode, LexicalEditor} from 'lexical';
 import {Options} from 'prettier';
 import React, {useState} from 'react';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { PrettierIcon } from '../../../../icons/PrettierIcon';
 import { PrettierErrorIcon } from '../../../../icons/PrettierErrorIcon';
-
-const styles = defineStyles('LexicalPrettierButton', (theme: ThemeType) => ({
-  wrapper: {
-    position: 'relative',
-  },
-  icon: {
-    display: 'flex',
-    width: 18,
-    height: 18,
-    opacity: 0.6,
-  },
-  errorTips: {
-    padding: 5,
-    borderRadius: 4,
-    color: theme.palette.grey[0],
-    background: theme.palette.grey[800],
-    marginTop: 4,
-    position: 'absolute',
-    top: 26,
-    right: 0,
-  },
-}));
 
 interface Props {
   lang: string;
@@ -103,7 +80,6 @@ function getPrettierOptions(lang: string): Options {
 }
 
 export function PrettierButton({lang, editor, getCodeDOMNode, menuItemClassName}: Props) {
-  const classes = useStyles(styles);
   const [syntaxError, setSyntaxError] = useState<string>('');
   const [tipsVisible, setTipsVisible] = useState<boolean>(false);
 
@@ -170,7 +146,7 @@ export function PrettierButton({lang, editor, getCodeDOMNode, menuItemClassName}
   }
 
   return (
-    <div className={classes.wrapper}>
+    <div className="relative">
       <button
         className={menuItemClassName}
         onClick={handleClick}
@@ -178,13 +154,13 @@ export function PrettierButton({lang, editor, getCodeDOMNode, menuItemClassName}
         onMouseLeave={handleMouseLeave}
         aria-label="prettier">
         {syntaxError ? (
-          <PrettierErrorIcon className={classes.icon} />
+          <PrettierErrorIcon className="flex size-[18px] opacity-60" />
         ) : (
-          <PrettierIcon className={classes.icon} />
+          <PrettierIcon className="flex size-[18px] opacity-60" />
         )}
       </button>
       {tipsVisible ? (
-        <pre className={classes.errorTips}>{syntaxError}</pre>
+        <pre className="absolute top-[26px] right-0 mt-1 rounded-[4px] bg-grey-800 p-[5px] text-grey-0">{syntaxError}</pre>
       ) : null}
     </div>
   );

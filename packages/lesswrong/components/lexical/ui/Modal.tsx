@@ -13,68 +13,7 @@ import {isDOMNode} from 'lexical';
 import {ReactNode, useEffect, useRef} from 'react';
 import {createPortal} from 'react-dom';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
-
-const styles = defineStyles('LexicalModal', (theme: ThemeType) => ({
-  overlay: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'fixed',
-    flexDirection: 'column',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: theme.palette.lexicalEditor.modalOverlay,
-    flexGrow: 0,
-    flexShrink: 1,
-    zIndex: 100,
-  },
-  modal: {
-    padding: 20,
-    minHeight: 100,
-    minWidth: 300,
-    display: 'flex',
-    flexGrow: 0,
-    backgroundColor: theme.palette.panelBackground.default,
-    flexDirection: 'column',
-    position: 'relative',
-    boxShadow: `0 0 20px 0 ${theme.palette.greyAlpha(0.2)}`,
-    borderRadius: 10,
-  },
-  title: {
-    color: theme.palette.grey[800],
-    margin: 0,
-    paddingBottom: 10,
-    borderBottom: `1px solid ${theme.palette.grey[310]}`,
-  },
-  closeButton: {
-    border: 0,
-    position: 'absolute',
-    right: 20,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    display: 'flex',
-    width: 24,
-    height: 24,
-    textAlign: 'center',
-    cursor: 'pointer',
-    backgroundColor: theme.palette.grey[200],
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-    },
-  },
-  closeButtonIcon: {
-    width: 20,
-    height: 20,
-  },
-  content: {
-    paddingTop: 20,
-  },
-}));
 
 function PortalImpl({
   onClose,
@@ -87,7 +26,6 @@ function PortalImpl({
   onClose: () => void;
   title: string;
 }) {
-  const classes = useStyles(styles);
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -133,17 +71,17 @@ function PortalImpl({
   }, [closeOnClickOutside, onClose]);
 
   return (
-    <div className={classes.overlay} role="dialog">
-      <div className={classes.modal} tabIndex={-1} ref={modalRef}>
-        <h2 className={classes.title}>{title}</h2>
+    <div className="fixed inset-0 z-100 flex shrink grow-0 flex-col items-center justify-center bg-editor-modal-overlay" role="dialog">
+      <div className="relative flex min-h-[100px] min-w-[300px] grow-0 flex-col rounded-[10px] bg-panel-default p-5 shadow-[0_0_20px_0_--alpha(var(--lw-color-grey-alpha)/20%)]" tabIndex={-1} ref={modalRef}>
+        <h2 className="m-0 border-b border-grey-310 pb-2.5 text-grey-800">{title}</h2>
         <button
-          className={classes.closeButton}
+          className="absolute right-5 flex size-6 cursor-pointer items-center justify-center rounded-[20px] border-none bg-grey-200 text-center hover:bg-grey-300"
           aria-label="Close modal"
           type="button"
           onClick={onClose}>
-          <ForumIcon icon="Close" className={classes.closeButtonIcon} />
+          <ForumIcon icon="Close" className="[--icon-size:20px]" />
         </button>
-        <div className={classes.content}>{children}</div>
+        <div className="pt-5">{children}</div>
       </div>
     </div>
   );

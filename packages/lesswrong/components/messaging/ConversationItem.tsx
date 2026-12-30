@@ -1,7 +1,7 @@
 import React from 'react';
 import { conversationGetTitle } from '../../lib/collections/conversations/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
-import { postsItemLikeStyles } from '../localGroups/LocalGroupsItem'
+import { POSTS_ITEM_LIKE_CLASSES, POSTS_ITEM_LIKE_TITLE_CLASSES } from '../localGroups/LocalGroupsItem'
 import ArchiveIcon from '@/lib/vendor/@material-ui/icons/src/Archive';
 import UnarchiveIcon from '@/lib/vendor/@material-ui/icons/src/Unarchive';
 import classNames from 'classnames'
@@ -12,8 +12,6 @@ import FormatDate from "../common/FormatDate";
 import ConversationPreview from "./ConversationPreview";
 import { useMutation } from "@apollo/client/react";
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ConversationsListUpdateMutation = gql(`
   mutation updateConversationInboxNavigation($selector: SelectorInput!, $data: UpdateConversationDataInput!) {
@@ -25,36 +23,11 @@ const ConversationsListUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('ConversationItem', (theme: ThemeType) => ({
-  wrap: {
-    flexWrap: "wrap",
-  },
-  titleLineHeight: {
-    lineHeight: "1.5em",
-  },
-  leftMargin: {
-    marginLeft: 16
-  },
-  archivedItem: {
-    opacity: 0.5
-  },
-  expanded: {
-    background: theme.palette.background.pageActiveAreaBackground,
-    marginBottom: 20,
-    padding: 16
-  },
-  boxShadow: {
-    boxShadow: `0 1px 5px ${theme.palette.boxShadowColor(.1)}`,
-  },
-}));
-
 const ConversationItem = ({conversation, currentUser, expanded}: {
   conversation: ConversationsList,
   currentUser: UsersCurrent,
   expanded?: boolean
 }) => {
-  const classes = useStyles(styles);
-  const rowClasses = useStyles(postsItemLikeStyles);
   const [updateConversation] = useMutation(ConversationsListUpdateMutation);
 
   const isArchived = conversation?.archivedByIds?.includes(currentUser._id)
@@ -74,25 +47,28 @@ const ConversationItem = ({conversation, currentUser, expanded}: {
   }
 
   return (
-    <div className={expanded ? classes.boxShadow : undefined}>
-      <div className={classNames(rowClasses.root, classes.wrap, {[classes.archivedItem]: isArchived})}>
-        <Link to={`/inbox?conversation=${conversation._id}`} className={classNames(rowClasses.title, classes.titleLineHeight, "type-comment")}>{conversationGetTitle(conversation, currentUser)}</Link>
+    <div className={classNames(expanded && "shadow-[0_1px_5px_--alpha(var(--lw-color-grey-alpha)/10%)]")}>
+      <div className={classNames(POSTS_ITEM_LIKE_CLASSES, "flex-wrap", isArchived && "opacity-50")}>
+        <Link to={`/inbox?conversation=${conversation._id}`} className={classNames(
+          POSTS_ITEM_LIKE_TITLE_CLASSES,
+          "type-comment leading-[1.5em]!",
+        )}>{conversationGetTitle(conversation, currentUser)}</Link>
         { conversation.participants
           ?.filter(user => user._id !== currentUser._id)
-          .map(user => <span key={user._id} className={classes.leftMargin}>
+          .map(user => <span key={user._id} className="ml-4">
             <PostsItem2MetaInfo> <UsersName user={user} /> </PostsItem2MetaInfo>
           </span>)
         }
-        {conversation.latestActivity && <span className={classes.leftMargin}><PostsItem2MetaInfo>
+        {conversation.latestActivity && <span className="ml-4"><PostsItem2MetaInfo>
           <FormatDate date={conversation.latestActivity} />
         </PostsItem2MetaInfo></span>}
-        {<div className={rowClasses.actions} onClick={archiveIconClick}>
-          <TooltipSpan title={isArchived ? "Restore this conversation" : "Archive this conversation"} className={classes.leftMargin}>
+        {<div className="absolute top-0 -right-[18px] flex h-full w-[18px] cursor-pointer items-center justify-center opacity-0 group-hover/posts-item-like:opacity-20 max-md:hidden" onClick={archiveIconClick}>
+          <TooltipSpan title={isArchived ? "Restore this conversation" : "Archive this conversation"} className="ml-4">
             {isArchived ? <UnarchiveIcon /> : <ArchiveIcon />}
           </TooltipSpan>
         </div>}
     </div>
-      {expanded && <div className={classes.expanded}>
+      {expanded && <div className="mb-5 bg-page-active-area-background p-4">
         <ConversationPreview count={3} key={conversation._id} conversationId={conversation._id} showTitle={false} />
       </div>}
     </div>
@@ -100,6 +76,5 @@ const ConversationItem = ({conversation, currentUser, expanded}: {
 }
 
 export default ConversationItem;
-
 
 

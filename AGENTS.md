@@ -449,85 +449,117 @@ Helper functions used on both the client and server:
 
 ## Component Styling
 
-We use jss for styling.  Define styles like so:
+Components are styled with Tailwind, with the classes written on the element:
 ```typescript
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-const styles = defineStyles('ComponentName', (theme: ThemeType) => {
-  root: {
-    width: '100%',
-    background: theme.palette.greyAlpha(0.1)
-  },
-});
-```
+import classNames from 'classnames';
 
-Then, inside the component:
-```typescript
-const TestComponent = () => {
-  const classes = useStyles(styles);
-  return <div className={classes.root}>Foobar!</div>;
+const LABEL_CLASSES = "text-[12px] text-dim";
+
+const TestComponent = ({selected, className}: {
+  selected: boolean
+  className?: string
+}) => {
+  return <div className={classNames(
+    "flex gap-2 rounded-sm p-4 hover:bg-grey-alpha/10",
+    selected ? "text-primary-main" : "text-normal",
+    className,
+  )}>
+    <span className={LABEL_CLASSES}>Foo</span>
+    <span className={LABEL_CLASSES}>Bar</span>
+  </div>;
 };
 ```
-If an element has multiple classes or conditional classes, combine them them with the `classNames` function.
+If an element has multiple classes or conditional classes, combine them with the `classNames` function.
+Write classes where they're used. If the same ones are used in several places, put them in a constant, and export it if other components share it (like `TAG_CHIP_CLASSES`).
+Where classes that set the same property depend on a condition, write them as alternatives, like the color above, rather than writing one that's meant to override the other (see "Which styles win").
+A comment about styles goes above the `className` attribute, or above the string that it's about in a call to `classNames`.
 If a component needs HoCs or memoization applied, use `export default registerComponent("TestComponent", TestComponent, {})`, but only wrap components this way if an HoC or memoization is used.
-The registerComponent wrapper can take a {styles} option, in which case it calls defineStyles and useStyles in an HoC and passes the result as a prop named `classes`. This method is deprecated; when writing new components you should use `defineStyles` and `useStyles` directly.
-Do not use inline the `style` attribute on JSX elements for styling purposes unless you need to do something dynamic that would be deeply impractical to implement with jss classes.
-
-Colors are defined as part of the theme, as `theme.palette.colorName`; see `@/themes/defaultPalette.ts`. If you use a palette color, it will be automatically inverted in dark mode.  Whenever possible, prefer to use existing colors defined in our palette.  For greyscale, use the methods defined in `defaultShadePalette`:
-```
-  const greyAlpha = (alpha: number) => `rgba(0,0,0,${alpha})`;
-  const inverseGreyAlpha = (alpha: number) => `rgba(255,255,255,${alpha})`;
-  return {
-    // ...
-    greyAlpha,
-    inverseGreyAlpha,
-    boxShadowColor: (alpha: number) => greyAlpha(alpha),
-    greyBorder: (thickness: string, alpha: number) => `${thickness} solid ${greyAlpha(alpha)}`,
-```
-Those are available via `theme.palette`.
-
-If you for some reason need to use a color that does not come from the palette, use either `light-dark(lightModeColor,darkModeColor)`, or, if the component is used in an always-light or always-dark component so that it doesn't need to be inverted, add `allowNonThemeColors:true` as an option in the second argument of `defineStyles`.
-
-Read a value from the theme if it varies by forum or color scheme, or if several components share it and its name says what it's for. Otherwise, write the value where it's used:
-- A color that only one component uses goes in that component, not in the palette: `light-dark(#e2f1f4,#28383e)`, or `safeForDarkMode("#c0a688")` if it's the same in both modes.
-- Shades that aren't for anything in particular are `theme.palette.grey[600]` and `theme.palette.greyAlpha(.3)`. Don't add numbered names for them (like `dim3`).
-- A value that's always the same (`borderRadius: 3`, `fontWeight: 400`) is written as a number.
-- Fonts are CSS variables: `fontFamily: "var(--lw-font-sans)"`, or `--lw-font-serif`, `--lw-font-header` or `--lw-font-mono`. Nothing checks these names, so a misspelled one silently leaves the element with the font it inherits.
-
-The default font (`theme.typography.commentStyle`) is set on `<body>` and inherited, so most components shouldn't set a font. Set one only where it wouldn't be inherited: inside something with a different font (like a post body), or on a form control (`<button>`, `<input>`, etc). Numerals are the exception: AF's lining numerals aren't on `<body>`, so where AF should have them (as in comments), add the class `type-content-numerals`, which does nothing on LW.
-
-Don't spread groups of properties into a component's styles (`...theme.typography.body2`, `...someSharedStyles(theme)`), which puts another copy of them in the stylesheet for each component. Put a shared class on the element instead, next to the component's own class:
-- For typography, use the `type-*` classes, which are generated from `theme.typography`: `classNames("type-body2 type-post", classes.root)`. They're Tailwind utilities, so anything in the component's own class overrides them. Where two set the same property, `type-comment` and `type-post` win over the ones that set a size (like `type-body2`), whatever order they're written in. On something that has its own JSS typography, like Material-UI's `Input`, add the important modifier: `type-body2!`.
-- For things styled like a post or comment, use `ContentStyles`, or the hooks in the same file if the element is rendered by something else.
-- For anything else that several components share, export a sheet from `defineStyles` with `stylePriority: -1`, so that each component's own styles override it, and call `useStyles` on it in each component. `tagChipStyles` and `formButtonStyles` are examples. If a component that uses it also has a negative `stylePriority`, the shared sheet's has to be lower.
-
-When a class can't go on the element, because the styles are in a nested selector:
-- To use the same properties under several selectors, list the selectors together (`'& img, & hr': {...}`), or assign a shared object directly (`'& hr': hrStyles(theme)`).
-- To vary something inside a component from outside of it, have the component read a CSS variable with a default (`--separator-bullet-spacing`, `--icon-size`).
-- For a property that depends on the theme, use `property: theme.dark ? a : b` instead of spreading a conditional object. Styles can't contain null or undefined (there's a test for this), so if there's no value that's right for one of the cases, spread `...(theme.dark && {...})`.
-
-The remaining spreads are in `stylePiping.ts`, `globalStyles.ts` and `ContentStylesValues.ts`, which put together the styles for HTML we don't put classes on. If you add to those, check that a selector isn't already a key in what you're spreading into: the later one replaces the whole rule, rather than being merged with it.
+Do not use inline the `style` attribute on JSX elements for styling purposes unless you need to do something dynamic that would be deeply impractical to implement with classes.
 
 ### Tailwind
-
-Tailwind is being introduced alongside JSS, on a few components so far. Don't convert other components unless asked. Unlike `useStyles`, it needs no hook, so it works in server components and in emails as well as in client components.
 
 - Classes are written the standard way, with no prefix: `flex hover:bg-grey-100 md:p-4`. Class names have to appear in full in the source; Tailwind can't see one assembled at runtime (`p-${n}`).
 - Tailwind's rules are global, so a utility restyles anything on the page that has a class of the same name, including markup we don't write: stored post HTML, CKEditor, Lexical's theme classes, Excalidraw and other libraries. (JSS classes are safe; `Component-key` is never a utility name.) The names known to be taken are in `tailwindTheme.ts`, and Tailwind never generates them: `table`, `table-cell`, `container`, `static`, `size-full` and `text-justify`. Each has an alias with a `tw-` prefix that does work (`tw-table`, `md:tw-static`); a lint rule flags the plain name and `--fix` rewrites it. Don't give markup that isn't styled by Tailwind a class name that's also a utility, and when adding a theme token, check that the utility it creates isn't already something's class name (`text-small` and `text-tiny` are CKEditor's).
 - The theme is in `@/themes/tailwindTheme.ts`, and replaces Tailwind's defaults rather than adding to them. A class that isn't in the theme generates nothing, without an error, so `rounded-lg` and `bg-red-500` do nothing. After changing the theme, run `npm run generate`.
-- Sizes are in px rather than rem: `--spacing` is 4px, so `p-4` is 16px. Breakpoints `sm` to `xl` are the same as in `@/lib/breakpoints`; there are no `tiny` or `smallish` variants. Use arbitrary values for sizes that aren't on a scale: `text-[14px]`. Font sizes are named after their keys in `theme.typography`: `text-body1`, `text-body2`, `text-small-text` and `text-tiny-text`.
-- Colors mirror the palette, and only a subset of it is exposed so far. If you need another color from the palette, add it to `getPaletteTokens` in `tailwindTheme.ts`:
-  - `theme.palette.text.dim` is `text-dim`
-  - `theme.palette.background.paper` is `bg-paper`
-  - `theme.palette.panelBackground.default` is `bg-panel-default`
-  - `theme.palette.primary.main` is `primary-main`, as in `text-primary-main` or `border-primary-main`. Note that `text-primary` is `theme.palette.text.primary`, which isn't the same thing.
-  - `theme.palette.grey[600]` is `grey-600`
-  - `theme.palette.greyAlpha(0.1)` is `grey-alpha/10`, as in `bg-grey-alpha/10`
-- Like in JSS, a color that's not from the palette has to work in dark mode, so write it with `light-dark`: `text-[light-dark(#123,#edf)]`. Use `dark:` for anything else that changes in dark mode, in place of `theme.dark ? ... : ...`, including a switch to a different palette color (`text-lw-tertiary-main dark:text-grey-1000`). It follows the user's theme setting, not just their OS. Where part of a page sets its own `color-scheme` (a message bubble, the email preview), palette colors follow that, but `dark:` and a `light-dark` written in a class go by the page's theme.
-- `hover:` means the same as `'&:hover'` in JSS: it also applies on touch devices, where an element stays hovered after it's tapped. (Tailwind's default is to leave touch devices out.) Links are dimmed on hover by a global rule that works this way, so `hover:opacity-100` has to as well in order to cancel it.
-- When a JSS class and a Tailwind class with the same specificity set the same property, **JSS wins**, because its styles come later in the page. A parent component's JSS `className` can still override a child that's been converted. In the other direction, a Tailwind class passed to a JSS component may be ignored; prefer setting a variable the component already uses (like `[--icon-size:16px]` on `ForumIcon`), or use the important modifier (`p-4!`). Use it as well for a Tailwind class passed to a converted component: there's no `stylePriority` between two utilities, and which one wins is decided by Tailwind's own ordering rather than by which component is the parent (a parent's `hidden` loses to the child's `inline-block`). JSS selectors reaching into a component by class name (`& .ToggleSwitch-handle`) stop working when it's converted, so check for those first.
-- There's no Preflight (Tailwind's CSS reset), since it would restyle every JSS component. Don't assume the defaults it would've set, like `display: block` on images.
-- In emails, the classes in an email component's markup are compiled when the email is rendered, into static CSS that gets inlined. A class that can't be expressed that way (eg `calc` mixing units) throws when rendering. Email clients still only support a limited subset of CSS, like with JSS. HTML from the database (a post's body, a comment) has to go in through `EmailContentItemBody` or `markEmbeddedHtml`, so that its classes aren't compiled.
+- Sizes are in px rather than rem: `--spacing` is 4px, so `p-4` is 16px. Breakpoints `sm` to `xl` are the same as in `@/lib/breakpoints`; there are no `tiny` or `smallish` variants. Use arbitrary values for sizes that aren't on a scale: `text-[14px]`. Font sizes are named after their keys in `theme.typography`: `text-body1`, `text-body2`, `text-small-text` and `text-tiny-text`. `max-w-section` is the width of the main column on most pages, and `max-w-post-column` is that of a post's text.
+- `hover:` also applies on touch devices, where an element stays hovered after it's tapped. (Tailwind's default is to leave touch devices out.) Links are dimmed on hover by a global rule that works this way, so `hover:opacity-100` has to as well in order to cancel it.
+- `after:` and `before:` create the pseudo-element. To restyle one that another class creates, use `[&::after]:`, which doesn't.
+- `translate-*`, `scale-*` and `rotate-*` set the CSS properties of those names, not `transform`. So a transition has to list them (`transition-transform` does), a `transitionend` event has their name, and a `transform` in an inline style or a keyframe is added to them instead of replacing them.
+- To style an element depending on the state of one of its ancestors, name the ancestor with `group/some-name`, and use `group-hover/some-name:` on the element.
+- Keyframes go in `@/themes/animations.css`, and are used like `animate-[name_1s_ease]`. Their names are global.
+- There's no Preflight (Tailwind's CSS reset). Don't assume the defaults it would've set, like `display: block` on images.
+- In emails, the classes in an email component's markup are compiled when the email is rendered, into static CSS that gets inlined. A class that can't be expressed that way (eg `calc` mixing units) throws when rendering. Email clients only support a limited subset of CSS. HTML from the database (a post's body, a comment) has to go in through `EmailContentItemBody` or `markEmbeddedHtml`, so that its classes aren't compiled.
 - User content must not be able to use utilities. Most tags in `sanitize` have a class allowlist; on the ones that accept any class (`a`, `figure`, `section`), it strips class names shaped like a utility, including the `tw-` aliases. Don't add a utility's name to an allowlist.
+
+### Class names that selectors refer to
+
+Some elements have a class name in the form `Component-part` (`Chip-label`) next to their utilities. It has no styles of its own; something else refers to it, such as a selector in another component (`[&_.Chip-label]:py-1`), the global styles, a playwright test, or saved HTML. Search for it before renaming or removing it. If you write a selector that refers to an element in another component, add a name like this to the element. It has to be written out in full, and there's a unit test that every name in a selector is on some element. (In JSS, the names are those of the style keys, so the elements have them already.)
+
+### Which styles win
+
+The order in which classes are written on an element makes no difference.
+- Between two utilities, Tailwind's own ordering decides. One with a variant (`hover:`, `md:`, `dark:`) wins over one without, and one for fewer properties (`pt-2`, `border-t`) wins over one for more (`p-4`, `border`), but don't rely on the order of two for the same properties (`hidden` and `inline-block`). That includes when one is passed to a component as its `className`, and the component sets the same property itself: use the important modifier there (`p-4!`).
+- Between a utility and a JSS class with the same specificity, **JSS wins**, because its styles come later in the page. The exception is sheets with a negative `stylePriority`, which come before Tailwind's stylesheet. Those are base styles, which are meant to be overridden, such as those of Material-UI components, `ContentStyles`, `ForumIcon` and `CommentFrame`.
+- Global rules for `a:hover`, `input:focus` and `textarea:focus` win over a utility without a variant. For a link to stay underlined it needs `hover:underline`, and for an input to keep its border it needs `focus:border`.
+- `ContentStyles` has rules for `a:hover` and `a:visited`, which win over `[&_a]:text-dim` in the same way. Inside of it, use `[&_a]:text-dim!`.
+- Some of the `type-*` classes set margins (`type-title`, `type-subtitle`, `type-display1` and others). `mt-0` and `mb-0` override those, but `m-0` doesn't.
+- To set the size of a `ForumIcon`, use `[--icon-size:16px]`. If a `size-*` or `w-*` applies to it as well, that one wins, so use `size-4!` in that case.
+- `outline-none` also affects an outline that's set by a variant. To replace the focus outline, write `outline-none focus-visible:outline-2 focus-visible:outline-solid`.
+
+### Colors
+
+Colors are defined as part of the theme, as `theme.palette.colorName`; see `@/themes/defaultPalette.ts`. If you use a palette color, it will be automatically inverted in dark mode.  Whenever possible, prefer to use existing colors defined in our palette.
+
+In Tailwind, colors mirror the palette, and only a subset of it is exposed. If you need another color from the palette, add it to `getPaletteTokens` in `tailwindTheme.ts`:
+- `theme.palette.text.dim` is `text-dim`
+- `theme.palette.background.paper` is `bg-paper`
+- `theme.palette.panelBackground.default` is `bg-panel-default`
+- `theme.palette.primary.main` is `primary-main`, as in `text-primary-main` or `border-primary-main`. Note that `text-primary` is `theme.palette.text.primary`, which isn't the same thing.
+- `theme.palette.grey[600]` is `grey-600`
+- `theme.palette.greyAlpha(0.1)` is `grey-alpha/10`, as in `bg-grey-alpha/10`
+
+Use `dark:` for anything that changes in dark mode other than by its palette color changing, including a switch to a different palette color (`text-lw-tertiary-main dark:text-grey-1000`). It follows the user's theme setting, not just their OS.
+
+A color that's not from the palette still has to work in dark mode:
+- If it's different in dark mode, write it with `light-dark`: `text-[light-dark(#123,#edf)]`.
+- If it's the same in both modes, put the class in a call to `safeForDarkMode`: `safeForDarkMode("bg-[#c0a688]")`. It doesn't do anything other than tell the unit test for this that it's intended.
+- If a component is always light or always dark, put a comment that starts with `// allowNonThemeColors` after its imports, which turns the test off for that file.
+
+Where part of a page has its own color scheme (a message bubble, the email preview), use `scheme-light` and `scheme-dark`. Palette colors and `light-dark` follow that, but `dark:` goes by the page's theme.
+
+Add something to the theme if it varies by forum, or if several components share it and its name says what it's for. Otherwise, write the value where it's used. Shades that aren't for anything in particular are `grey-600` and `grey-alpha/30`; don't add numbered names for them (like `dim3`).
+
+### Typography
+
+The default font (`theme.typography.commentStyle`) is set on `<body>` and inherited, so most components shouldn't set a font. Set one only where it wouldn't be inherited: inside something with a different font (like a post body), or on a form control (`<button>`, `<input>`, etc). Numerals are the exception: AF's lining numerals aren't on `<body>`, so where AF should have them (as in comments), add the class `type-content-numerals`, which does nothing on LW.
+
+For text styles, use the `type-*` classes, which are generated from `theme.typography`: `"type-body2 type-post"`. Utilities for a single property (`text-dim`, `font-medium`) override them. Where two of them set the same property, `type-comment` and `type-post` win over the ones that set a size (like `type-body2`), whatever order they're written in. The font families are `font-sans`, `font-serif`, `font-header` and `font-mono`.
+
+For things styled like a post or comment, use `ContentStyles`, or the hooks in the same file if the element is rendered by something else.
+
+### JSS
+
+Components used to be styled with JSS, and a few things still are: HTML that we don't put classes on (post bodies, the text editors, third-party widgets), global styles, and designs that Tailwind can't express or that would be too long to read as class names. Don't use it for anything else in new code. Define styles like so:
+```typescript
+import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+const styles = defineStyles('ComponentName', (theme: ThemeType) => ({
+  root: {
+    '& .third-party-widget': {
+      background: theme.palette.greyAlpha(0.1),
+    },
+  },
+}));
+```
+Then, inside the component, call `const classes = useStyles(styles);` and use `classes.root`.
+
+- Colors are `theme.palette.text.dim`, `theme.palette.greyAlpha(.3)` and so on, or `light-dark(#e2f1f4,#28383e)` or `safeForDarkMode("#c0a688")` if they're not from the palette. For a component that's always light or always dark, pass `allowNonThemeColors: true` in the options of `defineStyles`.
+- Fonts are CSS variables: `fontFamily: "var(--lw-font-sans)"`, or `--lw-font-serif`, `--lw-font-header` or `--lw-font-mono`. Nothing checks these names, so a misspelled one silently leaves the element with the font it inherits.
+- `$name` refers to another style key in the same sheet. For an element that's styled with Tailwind, use `.ComponentName-name` instead, and write that name on the element.
+- Don't spread groups of properties into a component's styles (`...theme.typography.body2`, `...someSharedStyles(theme)`), which puts another copy of them in the stylesheet for each component. Put a shared class on the element instead, next to the component's own class. In a nested selector, list the selectors together (`'& img, & hr': {...}`), or assign a shared object directly (`'& hr': hrStyles(theme)`).
+- To vary something inside a component from outside of it, have the component read a CSS variable with a default (`--separator-bullet-spacing`, `--icon-size`).
+- For a property that depends on the theme, use `property: theme.dark ? a : b` instead of spreading a conditional object. Styles can't contain null or undefined (there's a test for this), so if there's no value that's right for one of the cases, spread `...(theme.dark && {...})`.
+
+The remaining spreads are in `stylePiping.ts`, `globalStyles.ts` and `ContentStylesValues.ts`, which put together the styles for HTML we don't put classes on. If you add to those, check that a selector isn't already a key in what you're spreading into: the later one replaces the whole rule, rather than being merged with it.
 
 ---
 

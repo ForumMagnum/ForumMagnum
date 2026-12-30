@@ -3,41 +3,12 @@ import TabNavigationMenuItems from './TabNavigationMenuItems';
 import { TabNavigationMenuContext } from './TabNavigationMenuContext';
 import { AnalyticsContext, useTracking } from "../../../lib/analyticsEvents";
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-export const TAB_NAVIGATION_MENU_WIDTH = 250
-export const TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH = 64
-
-const styles = defineStyles("TabNavigationMenu", (theme: ThemeType) => ({
-    root: {
-      display: "flex",
-      flexDirection: "column",
-      maxWidth: TAB_NAVIGATION_MENU_WIDTH,
-      paddingTop: 15,
-      justifyContent: "space-around",
-    },
-    iconOnlyRoot: {
-      maxWidth: TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH,
-      width: TAB_NAVIGATION_MENU_ICON_ONLY_WIDTH,
-      paddingLeft: 0,
-      paddingRight: 0,
-      justifyContent: "flex-start",
-      alignItems: "center",
-    },
-    navSidebarTransparent: {
-      zIndex: 10,
-      background: theme.palette.panelBackground.bannerAdTranslucent,
-      backdropFilter: theme.palette.filters.bannerAdBlurMedium
-    },
-}));
 
 const TabNavigationMenu = ({ onClickSection, transparentBackground, iconOnlyNavigationEnabled }: {
   onClickSection?: () => void,
   transparentBackground?: boolean,
   iconOnlyNavigationEnabled?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking()
   const iconOnly = !!iconOnlyNavigationEnabled;
   const handleClick = (itemId: string) => {
@@ -47,10 +18,11 @@ const TabNavigationMenu = ({ onClickSection, transparentBackground, iconOnlyNavi
 
   return (
       <AnalyticsContext pageSectionContext="navigationMenu">
-        <div className={classNames(classes.root, {
-          [classes.iconOnlyRoot]: iconOnly,
-          [classes.navSidebarTransparent]: transparentBackground,
-        })}>
+        <div className={classNames(
+          "flex flex-col pt-[15px]",
+          iconOnly ? "w-16 max-w-16 items-center justify-start px-0" : "max-w-[250px] justify-around",
+          transparentBackground && "z-10 bg-panel-banner-ad-translucent backdrop-filter-none dark:backdrop-blur-[4px]",
+        )}>
           <TabNavigationMenuContext.Provider value={{
             variant: iconOnly ? 'iconOnly' : 'full',
             onClickItem: handleClick,
@@ -62,5 +34,3 @@ const TabNavigationMenu = ({ onClickSection, transparentBackground, iconOnlyNavi
 };
 
 export default TabNavigationMenu;
-
-

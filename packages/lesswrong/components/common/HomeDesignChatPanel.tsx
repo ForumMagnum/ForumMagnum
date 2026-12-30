@@ -4,7 +4,6 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, DynamicToolUIPart, UIMessage } from 'ai';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useHomeDesignChat } from './HomeDesignChatContext';
 import { wrapBodyInSrcdoc } from './SandboxedHomePageSrcdoc';
 import classNames from 'classnames';
@@ -29,7 +28,8 @@ import { canPublishHomeDesign, MARKETPLACE_POST_ID } from '@/lib/collections/hom
 import { useNavigate } from '@/lib/routeUtil';
 import { getSiteUrl } from '@/lib/vulcan-lib/utils';
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
-import { breakpoints } from '@/lib/breakpoints';
+
+// allowNonThemeColors
 
 const myHomePageDesignSummariesQuery = gql(`
   query MyHomePageDesignSummaries {
@@ -106,550 +106,18 @@ function getMarketplaceCommentUrl(commentId: string): string {
   return commentGetPageUrlFromIds({ postId: MARKETPLACE_POST_ID, commentId });
 }
 
-const styles = defineStyles('HomeDesignChatPanel', (theme: ThemeType) => ({
-  panel: {
-    width: 'clamp(360px, 30vw, 470px)',
-    minWidth: 0,
-    height: '100%',
-    zIndex: 2147483001,
-    display: 'flex',
-    flexDirection: 'column',
-    flexShrink: 0,
-    background: theme.palette.background.default,
-    borderLeft: '1px solid rgba(23, 20, 17, 0.18)',
-    boxShadow: 'inset 1px 0 0 rgba(255,255,255,0.35)',
-    overflow: 'hidden',
-    [breakpoints.down('md')]: {
-      width: '100%',
-      height: 'min(48dvh, 460px)',
-      borderLeft: 'none',
-      borderTop: '1px solid rgba(23, 20, 17, 0.18)',
-    },
-    colorScheme: "light",
-  },
-  header: {
-    padding: '16px 20px 14px',
-    borderBottom: '1px solid rgba(23, 20, 17, 0.18)',
-    flexShrink: 0,
-  },
-  headerKicker: {
-    marginBottom: 8,
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 9,
-    letterSpacing: '0.28em',
-    textTransform: 'uppercase' as const,
-    color: '#8f1d12',
-  },
-  headerRow: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  headerText: {
-    minWidth: 0,
-  },
-  tabBar: {
-    display: 'flex',
-    gap: 4,
-  },
-  tab: {
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: '0.14em',
-    textTransform: 'uppercase' as const,
-    padding: '6px 0',
-    marginRight: 14,
-    background: 'none',
-    border: 'none',
-    borderBottom: '2px solid transparent',
-    cursor: 'pointer',
-    color: '#85776c',
-    '&:hover': {
-      color: '#171411',
-    },
-  },
-  tabActive: {
-    color: '#171411',
-    borderBottomColor: '#8f1d12',
-  },
-  closeButton: {
-    padding: '7px 10px',
-    border: '1px solid rgba(23, 20, 17, 0.28)',
-    background: 'transparent',
-    cursor: 'pointer',
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: '0.16em',
-    textTransform: 'uppercase' as const,
-    color: '#4c433d',
-    flexShrink: 0,
-    '&:hover': {
-      color: '#171411',
-      borderColor: 'rgba(23, 20, 17, 0.42)',
-    },
-  },
-  messages: {
-    flex: 1,
-    overflowY: 'auto',
-    padding: '0 20px 18px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 14,
-  },
-  messageCard: {
-    paddingTop: 12,
-    borderTop: '1px solid rgba(23, 20, 17, 0.12)',
-  },
-  assistantMessageCard: {
-    marginRight: 18,
-  },
-  userMessageCard: {
-    marginLeft: 28,
-  },
-  messageMeta: {
-    marginBottom: 6,
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 9,
-    letterSpacing: '0.24em',
-    textTransform: 'uppercase' as const,
-    color: '#85776c',
-  },
-  userMessageMeta: {
-    color: theme.palette.primary.main,
-  },
-  assistantMessageMeta: {
-    color: '#8f1d12',
-  },
-  message: {
-    fontFamily: 'warnock-pro, "Iowan Old Style", Georgia, serif',
-    fontSize: 15,
-    lineHeight: 1.45,
-    color: '#171411',
-    whiteSpace: 'pre-wrap',
-  },
-  messageWithHint: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 10,
-    flexWrap: 'wrap',
-  },
-  messageHint: {
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 10,
-    color: '#85776c',
-    whiteSpace: 'normal' as const,
-  },
-  typingIndicator: {
-    display: 'flex',
-    gap: 4,
-    padding: '10px 0 0',
-    '& span': {
-      width: 6,
-      height: 6,
-      borderRadius: '50%',
-      background: '#8f1d12',
-      animation: '$bounce 1.2s infinite',
-    },
-    '& span:nth-child(2)': {
-      animationDelay: '0.2s',
-    },
-    '& span:nth-child(3)': {
-      animationDelay: '0.4s',
-    },
-  },
-  typingIndicatorWrap: {
-    paddingTop: 10,
-  },
-  '@keyframes bounce': {
-    '0%, 60%, 100%': { opacity: 0.3 },
-    '30%': { opacity: 1 },
-  },
-  toolApplied: {
-    marginTop: 6,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    flexWrap: 'wrap',
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 10,
-    color: theme.palette.primary.main,
-    letterSpacing: '0.16em',
-    textTransform: 'uppercase' as const,
-    padding: '4px 0',
-  },
-  toolAppliedWarning: {
-    color: '#85776c',
-    letterSpacing: '0.06em',
-    textTransform: 'none' as const,
-    fontSize: 9,
-  },
-  toolAppliedAction: {
-    padding: '4px 8px',
-    border: '1px solid rgba(23, 20, 17, 0.22)',
-    background: 'transparent',
-    color: '#4c433d',
-    cursor: 'pointer',
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 9,
-    fontWeight: 700,
-    letterSpacing: '0.14em',
-    textTransform: 'uppercase' as const,
-    '&:hover': {
-      color: '#171411',
-      borderColor: 'rgba(23, 20, 17, 0.42)',
-    },
-    '&:disabled': {
-      cursor: 'default',
-      color: '#8a7d72',
-      borderColor: 'rgba(23, 20, 17, 0.14)',
-    },
-  },
-  publishButton: {
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: '0.15em',
-    textTransform: 'uppercase' as const,
-    padding: '7px 12px',
-    background: 'rgba(95, 155, 101, 0.08)',
-    color: '#37623b',
-    border: '1px solid rgba(95, 155, 101, 0.45)',
-    cursor: 'pointer',
-    marginTop: 8,
-    '&:hover': {
-      background: 'rgba(95, 155, 101, 0.14)',
-    },
-  },
-  inputArea: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) auto',
-    alignItems: 'end',
-    gap: 10,
-    padding: '14px 20px 18px',
-    borderTop: '1px solid rgba(23, 20, 17, 0.18)',
-    flexShrink: 0,
-  },
-  inputLabel: {
-    gridColumn: '1 / -1',
-    marginBottom: -2,
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 9,
-    letterSpacing: '0.22em',
-    textTransform: 'uppercase' as const,
-    color: '#85776c',
-  },
-  sendColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 6,
-  },
-  modelLabel: {
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 9,
-    letterSpacing: '0.12em',
-    color: '#85776c',
-  },
-  input: {
-    flex: 1,
-    minHeight: 92,
-    resize: 'none' as const,
-    fontFamily: 'warnock-pro, "Iowan Old Style", Georgia, serif',
-    fontSize: 15,
-    lineHeight: 1.45,
-    padding: '10px 12px',
-    border: '1px solid rgba(23, 20, 17, 0.22)',
-    outline: 'none',
-    color: '#171411',
-    background: 'rgba(255,255,255,0.22)',
-    '&:focus': {
-      border: '1px solid rgba(95, 155, 101, 0.55)',
-    },
-  },
-  sendButton: {
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: '0.18em',
-    textTransform: 'uppercase' as const,
-    padding: '10px 14px',
-    background: 'rgba(95, 155, 101, 0.1)',
-    color: '#37623b',
-    border: '1px solid rgba(95, 155, 101, 0.5)',
-    cursor: 'pointer',
-    flexShrink: 0,
-    '&:hover': {
-      background: 'rgba(95, 155, 101, 0.16)',
-    },
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'default',
-    },
-  },
-  emptyState: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    padding: '22px 0 14px',
-    color: '#4c433d',
-  },
-  emptyKicker: {
-    marginBottom: 8,
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 9,
-    letterSpacing: '0.24em',
-    textTransform: 'uppercase' as const,
-    color: '#8f1d12',
-  },
-  emptyTitle: {
-    fontFamily: 'ETBookRoman, warnock-pro, "Iowan Old Style", Georgia, serif',
-    fontSize: 29,
-    lineHeight: 0.98,
-    color: '#171411',
-    maxWidth: 320,
-  },
-  emptyCopy: {
-    marginTop: 12,
-    maxWidth: 340,
-    fontFamily: 'warnock-pro, "Iowan Old Style", Georgia, serif',
-    fontSize: 15,
-    lineHeight: 1.45,
-    color: '#4c433d',
-  },
-  promptExamples: {
-    marginTop: 12,
-    display: 'grid',
-    gap: 6,
-    maxWidth: 360,
-  },
-  promptExample: {
-    fontFamily: 'warnock-pro, "Iowan Old Style", Georgia, serif',
-    fontSize: 14,
-    lineHeight: 1.35,
-    color: '#171411',
-  },
-  byoaLink: {
-    marginTop: 16,
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 10,
-    letterSpacing: '0.06em',
-    color: '#85776c',
-    '& a': {
-      color: '#8f1d12',
-      textDecoration: 'none',
-    },
-  },
-  copyIcon: {
-    fontSize: 12,
-    cursor: 'pointer',
-    color: '#85776c',
-    verticalAlign: 'middle',
-    marginLeft: 4,
-    '&:hover': {
-      color: '#171411',
-    },
-  },
-  headerActions: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-  },
-  historyButton: {
-    background: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    padding: 4,
-    display: 'flex',
-    alignItems: 'center',
-    color: theme.palette.grey[400],
-    '&:hover': {
-      color: theme.palette.text.normal,
-    },
-  },
-  historyIcon: {
-    fontSize: 20,
-  },
-  historyDropdownAnchor: {
-    position: 'relative',
-  },
-  historyDropdown: {
-    position: 'absolute',
-    top: '100%',
-    right: 0,
-    marginTop: 4,
-    width: 300,
-    maxHeight: 360,
-    overflowY: 'auto',
-    background: theme.palette.panelBackground.default,
-    border: theme.palette.border.normal,
-    borderRadius: 8,
-    boxShadow: `0 4px 16px ${theme.palette.boxShadowColor(0.15)}`,
-    zIndex: 10,
-  },
-  historyItem: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 2,
-    padding: '10px 14px',
-    cursor: 'pointer',
-    borderBottom: theme.palette.border.faint,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
-    '&:hover': {
-      background: theme.palette.panelBackground.hoverHighlightGrey,
-    },
-  },
-  historyItemActive: {
-    background: theme.palette.panelBackground.hoverHighlightGrey,
-  },
-  itemTitle: {
-    fontSize: 13,
-    fontWeight: 500,
-    color: theme.palette.text.normal,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  historyItemDate: {
-    fontSize: 11,
-    color: theme.palette.grey[600],
-  },
-  newConversationItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    padding: '10px 14px',
-    cursor: 'pointer',
-    borderBottom: theme.palette.border.normal,
-    fontSize: 13,
-    fontWeight: 500,
-    color: theme.palette.primary.main,
-    '&:hover': {
-      background: theme.palette.panelBackground.hoverHighlightGrey,
-    },
-  },
-  historyEmpty: {
-    padding: '16px 14px',
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    textAlign: 'center',
-  },
-  marketplaceLoading: {
-    marginTop: 32,
-    textAlign: 'center',
-  },
-  marketplaceList: {
-    flex: 1,
-    overflowY: 'auto',
-    padding: '8px 0',
-  },
-  marketplaceActions: {
-    display: 'grid',
-    gap: 8,
-    padding: '0 16px 12px',
-    borderBottom: theme.palette.border.faint,
-  },
-  marketplaceActionButton: {
-    width: '100%',
-    padding: '9px 12px',
-    background: 'transparent',
-    border: '1px solid rgba(23, 20, 17, 0.2)',
-    cursor: 'pointer',
-    textAlign: 'left' as const,
-    fontFamily: '"gill-sans-nova", "Gill Sans", "Helvetica Neue", sans-serif',
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: '0.12em',
-    textTransform: 'uppercase' as const,
-    color: '#4c433d',
-    '&:hover': {
-      color: '#171411',
-      borderColor: 'rgba(23, 20, 17, 0.34)',
-      background: 'rgba(255,255,255,0.35)',
-    },
-  },
-  marketplaceItem: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '10px 16px',
-    cursor: 'pointer',
-    borderBottom: theme.palette.border.faint,
-    '&:hover': {
-      background: theme.palette.panelBackground.hoverHighlightGrey,
-    },
-  },
-  marketplaceItemLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    minWidth: 0,
-    flex: 1,
-  },
-  verifiedIcon: {
-    fontSize: 16,
-    color: theme.palette.primary.main,
-    flexShrink: 0,
-  },
-  marketplaceItemActions: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    flexShrink: 0,
-    marginLeft: 8,
-  },
-  commentLink: {
-    color: theme.palette.greyAlpha(0.25),
-    padding: 4,
-    margin: -4,
-    "& svg": {
-      fontSize: 17,
-      verticalAlign: 'middle',
-    },
-    '&:hover': {
-      opacity: 1,
-      color: theme.palette.greyAlpha(0.5),
-    },
-  },
-  karmaScore: {
-    fontSize: 12,
-    color: theme.palette.grey[600],
-    flexShrink: 0,
-    marginLeft: 8,
-  },
-  sectionToggle: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    padding: '8px 16px',
-    cursor: 'pointer',
-    fontSize: 12,
-    fontWeight: 500,
-    color: theme.palette.grey[600],
-    borderTop: theme.palette.border.faint,
-    '&:hover': {
-      color: theme.palette.text.normal,
-    },
-  },
-  sectionToggleIcon: {
-    fontSize: 16,
-  },
-  marketplaceEmpty: {
-    padding: '32px 16px',
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    textAlign: 'center',
-  },
-}), { allowNonThemeColors: true });
+const TAB_CLASSES = "mr-3.5 cursor-pointer border-t-0 border-r-0 border-b-2 border-l-0 bg-transparent px-0 py-1.5 font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[10px] font-bold tracking-[0.14em] uppercase hover:text-[#171411]";
+const MESSAGE_CARD_CLASSES = "border-t border-[rgba(23,20,17,0.12)] pt-3";
+const ITEM_TITLE_CLASSES = "truncate text-[13px] font-medium text-normal";
+const MARKETPLACE_ACTION_BUTTON_CLASSES = "w-full cursor-pointer border border-[rgba(23,20,17,0.2)] bg-transparent px-3 py-[9px] text-left font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[10px] font-bold tracking-[0.12em] text-[#4c433d] uppercase hover:border-[rgba(23,20,17,0.34)] hover:bg-[rgba(255,255,255,0.35)] hover:text-[#171411]";
+const MARKETPLACE_ITEM_CLASSES = "flex cursor-pointer items-center justify-between border-b border-grey-alpha/10 px-4 py-2.5 hover:bg-panel-hover-highlight-grey";
+const MARKETPLACE_ITEM_LEFT_CLASSES = "flex min-w-0 flex-1 items-center gap-2";
+const MARKETPLACE_ITEM_ACTIONS_CLASSES = "ml-2 flex shrink-0 items-center gap-2.5";
+const COMMENT_LINK_CLASSES = "-m-1 p-1 text-grey-alpha/25 hover:text-grey-alpha/50 hover:opacity-100 [&_svg]:align-middle [&_svg]:text-[17px]";
+const KARMA_SCORE_CLASSES = "ml-2 shrink-0 text-[12px] text-grey-600";
 
 const HomeDesignChatPanel = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { isOpen, setIsOpen, applyDesign, useDefaultDesign, setUseDefaultDesign, publicId, setPublicId } = useHomeDesignChat();
   const { flash } = useMessages();
@@ -869,53 +337,60 @@ const HomeDesignChatPanel = () => {
   ));
 
   return (
-    <aside className={classes.panel}>
-      <div className={classes.header}>
-        <div className={classes.headerRow}>
-          <div className={classes.headerText}>
-            <div className={classes.tabBar}>
+    <aside className="z-2147483001 flex h-full w-[clamp(360px,30vw,470px)] min-w-0 shrink-0 flex-col overflow-hidden border-l border-l-[rgba(23,20,17,0.18)] bg-default scheme-light shadow-[inset_1px_0_0_rgba(255,255,255,0.35)] max-lg:h-[min(48dvh,460px)] max-lg:w-full max-lg:border-t max-lg:border-l-0 max-lg:border-t-[rgba(23,20,17,0.18)]">
+      <div className="shrink-0 border-b border-[rgba(23,20,17,0.18)] px-5 pt-4 pb-3.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex gap-1">
               <button
-                className={classNames(classes.tab, { [classes.tabActive]: activeTab === 'chat' })}
+                className={classNames(
+                  TAB_CLASSES,
+                  activeTab === 'chat' ? "border-b-[#8f1d12] text-[#171411]" : "border-transparent text-[#85776c]",
+                )}
                 onClick={() => setActiveTab('chat')}
               >
                 Chat
               </button>
               <button
-                className={classNames(classes.tab, { [classes.tabActive]: activeTab === 'marketplace' })}
+                className={classNames(
+                  TAB_CLASSES,
+                  activeTab === 'marketplace' ? "border-b-[#8f1d12] text-[#171411]" : "border-transparent text-[#85776c]",
+                )}
                 onClick={() => setActiveTab('marketplace')}
               >
                 Marketplace
               </button>
             </div>
           </div>
-          <div className={classes.headerActions}>
-            <div ref={historyAnchorRef} className={classes.historyDropdownAnchor}>
+          <div className="flex items-center gap-1">
+            <div ref={historyAnchorRef} className="relative">
               <button
-                className={classes.historyButton}
+                className="flex cursor-pointer items-center border-none bg-transparent p-1 text-grey-400 hover:text-normal"
                 onClick={() => setShowHistory(prev => !prev)}
                 title="Conversation history"
               >
-                <HistoryIcon className={classes.historyIcon} />
+                <HistoryIcon className="text-[20px]" />
               </button>
               {showHistory && (
-                <div className={classes.historyDropdown}>
-                  <div className={classes.newConversationItem} onClick={handleNewConversation}>
+                <div className="absolute top-full right-0 z-10 mt-1 max-h-[360px] w-[300px] overflow-y-auto rounded-[8px] border border-grey-alpha/20 bg-panel-default shadow-[0_4px_16px_--alpha(var(--lw-color-grey-alpha)/15%)]">
+                  <div className="flex cursor-pointer items-center gap-1.5 border-b border-grey-alpha/20 px-3.5 py-2.5 text-[13px] font-medium text-primary-main hover:bg-panel-hover-highlight-grey" onClick={handleNewConversation}>
                     + New conversation
                   </div>
                   {summaries.length === 0 ? (
-                    <div className={classes.historyEmpty}>No previous conversations</div>
+                    <div className="px-3.5 py-4 text-center text-[13px] text-grey-600">No previous conversations</div>
                   ) : (
                     summaries.map((summary) => (
                       <div
                         key={summary.publicId}
-                        className={classNames(classes.historyItem, {
-                          [classes.historyItemActive]: summary.publicId === publicId,
-                        })}
+                        className={classNames(
+                          "flex cursor-pointer flex-col gap-0.5 border-b border-grey-alpha/10 px-3.5 py-2.5 last:border-b-0 hover:bg-panel-hover-highlight-grey",
+                          summary.publicId === publicId && "bg-panel-hover-highlight-grey",
+                        )}
                         onClick={() => void handleLoadConversation(summary.publicId)}
                         onMouseEnter={() => handleHistoryItemHover(summary.publicId)}
                       >
-                        <span className={classes.itemTitle}>{summary.title}</span>
-                        <span className={classes.historyItemDate}>
+                        <span className={ITEM_TITLE_CLASSES}>{summary.title}</span>
+                        <span className="text-[11px] text-grey-600">
                           {moment(new Date(summary.createdAt)).fromNow()}
                         </span>
                       </div>
@@ -924,27 +399,27 @@ const HomeDesignChatPanel = () => {
                 </div>
               )}
             </div>
-            <button className={classes.closeButton} onClick={handleClose}>&times;</button>
+            <button className="shrink-0 cursor-pointer border border-[rgba(23,20,17,0.28)] bg-transparent px-2.5 py-[7px] font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[10px] font-bold tracking-[0.16em] text-[#4c433d] uppercase hover:border-[rgba(23,20,17,0.42)] hover:text-[#171411]" onClick={handleClose}>&times;</button>
           </div>
         </div>
       </div>
 
       {activeTab === 'chat' && (
         <>
-          <div className={classes.messages}>
+          <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto px-5 pt-0 pb-[18px]">
             {messages.length === 0 && (
-              <div className={classes.emptyState}>
-                <div className={classes.emptyTitle}>Describe your ideal LessWrong home page.</div>
-                <div className={classes.emptyCopy}>
+              <div className="flex flex-1 flex-col justify-center px-0 pt-[22px] pb-3.5 text-[#4c433d]">
+                <div className="max-w-80 font-[family-name:ETBookRoman,warnock-pro,'Iowan_Old_Style',Georgia,serif] text-[29px] leading-[0.98] text-[#171411]">Describe your ideal LessWrong home page.</div>
+                <div className="mt-3 max-w-[340px] font-[family-name:warnock-pro,'Iowan_Old_Style',Georgia,serif] text-[15px] leading-[1.45] text-[#4c433d]">
                   Try: "Make it look like Hacker News" or "Newspaper front page layout" or "Dark mode with cards"
                 </div>
-                <div className={classes.byoaLink}>
+                <div className="mt-4 font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[10px] tracking-[0.06em] text-[#85776c] [&_a]:text-[#8f1d12] [&_a]:no-underline">
                   Or, bring your own agent: give them a link to <a href="/api/homeDesigns/SKILL.md" target="_blank" rel="noopener noreferrer">this skill</a>
                   <CopyToClipboard
                     text={`${getSiteUrl(forumType)}api/homeDesigns/SKILL.md`}
                     onCopy={() => flash({ messageString: "Skill URL copied!" })}
                   >
-                    <CopyIcon className={classes.copyIcon} />
+                    <CopyIcon className="ml-1 cursor-pointer align-middle text-[12px] text-[#85776c] hover:text-[#171411]" />
                   </CopyToClipboard>
                   {' '}to get started.
                 </div>
@@ -958,17 +433,19 @@ const HomeDesignChatPanel = () => {
                     return (
                       <article
                         key={`${message.id}-${i}`}
-                        className={classNames(classes.messageCard, {
-                          [classes.userMessageCard]: message.role === 'user',
-                          [classes.assistantMessageCard]: message.role === 'assistant',
-                        })}
+                        className={classNames(
+                          MESSAGE_CARD_CLASSES,
+                          message.role === 'user' && "ml-7",
+                          message.role === 'assistant' && "mr-[18px]",
+                        )}
                       >
-                        <div className={classNames(classes.message, {
-                          [classes.messageWithHint]: showPendingHint,
-                        })}>
+                        <div className={classNames(
+                          "font-[family-name:warnock-pro,'Iowan_Old_Style',Georgia,serif] text-[15px] leading-[1.45] whitespace-pre-wrap text-[#171411]",
+                          showPendingHint && "flex flex-wrap items-baseline gap-2.5",
+                        )}>
                           <span>{part.text}</span>
                           {showPendingHint && (
-                            <span className={classes.messageHint}>This may take 1-3 minutes.</span>
+                            <span className="font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[10px] whitespace-normal text-[#85776c]">This may take 1-3 minutes.</span>
                           )}
                         </div>
                       </article>
@@ -982,19 +459,19 @@ const HomeDesignChatPanel = () => {
                     return (
                       <article
                         key={`${message.id}-${i}`}
-                        className={classNames(classes.messageCard, classes.assistantMessageCard)}
+                        className={classNames(MESSAGE_CARD_CLASSES, "mr-[18px]")}
                       >
-                        <div className={classes.toolApplied}>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2.5 px-0 py-1 font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[10px] tracking-[0.16em] text-primary-main uppercase">
                           {isApplied ? 'Design applied.' : 'Applying design...'}
                           {!isApplied && (
-                            <span className={classes.toolAppliedWarning}>
+                            <span className="text-[9px] tracking-[0.06em] text-[#85776c] normal-case">
                               This may take 1-3 minutes.
                             </span>
                           )}
                           {isApplied && toolPublicId && (
                             <button
                               type="button"
-                              className={classes.toolAppliedAction}
+                              className="cursor-pointer border border-[rgba(23,20,17,0.22)] bg-transparent px-2 py-1 font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[9px] font-bold tracking-[0.14em] text-[#4c433d] uppercase hover:border-[rgba(23,20,17,0.42)] hover:text-[#171411] disabled:cursor-default disabled:border-[rgba(23,20,17,0.14)] disabled:text-[#8a7d72]"
                               disabled={isDefaultDesign}
                               onClick={() => {
                                 setCookie(HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE, toolPublicId, {
@@ -1010,7 +487,7 @@ const HomeDesignChatPanel = () => {
                         {isApplied && publicId && part.toolCallId === lastAppliedToolCallId &&
                           canPublishHomeDesign(currentUser) && (
                           <button
-                            className={classes.publishButton}
+                            className="mt-2 cursor-pointer border border-[rgba(95,155,101,0.45)] bg-[rgba(95,155,101,0.08)] px-3 py-[7px] font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[10px] font-bold tracking-[0.15em] text-[#37623b] uppercase hover:bg-[rgba(95,155,101,0.14)]"
                             onClick={() => setShowPublishDialog(true)}
                           >
                             Publish to marketplace
@@ -1024,8 +501,8 @@ const HomeDesignChatPanel = () => {
               </div>
             ))}
             {showTypingIndicator && (
-              <div className={classes.typingIndicatorWrap}>
-                <div className={classes.typingIndicator}>
+              <div className="pt-2.5">
+                <div className="flex gap-1 px-0 pt-2.5 pb-0 [&_span]:size-1.5 [&_span]:animate-[chatTypingDot_1.2s_infinite] [&_span]:rounded-full [&_span]:bg-[#8f1d12] [&_span:nth-child(2)]:[animation-delay:0.2s] [&_span:nth-child(3)]:[animation-delay:0.4s]">
                   <span /><span /><span />
                 </div>
               </div>
@@ -1033,9 +510,9 @@ const HomeDesignChatPanel = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          <form className={classes.inputArea} onSubmit={handleSubmit}>
+          <form className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2.5 border-t border-[rgba(23,20,17,0.18)] px-5 pt-3.5 pb-[18px]" onSubmit={handleSubmit}>
             <textarea
-              className={classes.input}
+              className="min-h-[92px] flex-1 resize-none border border-[rgba(23,20,17,0.22)] bg-[rgba(255,255,255,0.22)] px-3 py-2.5 font-[family-name:warnock-pro,'Iowan_Old_Style',Georgia,serif] text-[15px] leading-[1.45] text-[#171411] outline-none focus:border focus:border-[rgba(95,155,101,0.55)]"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleComposerKeyDown}
@@ -1043,13 +520,13 @@ const HomeDesignChatPanel = () => {
               disabled={isLoading}
               rows={4}
             />
-            <div className={classes.sendColumn}>
-              <div className={classes.modelLabel}>
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[9px] tracking-[0.12em] text-[#85776c]">
                 {canPublishHomeDesign(currentUser) ? 'Sonnet 4.6' : 'Flash 3.0'}
               </div>
               <button
                 type="submit"
-                className={classes.sendButton}
+                className="shrink-0 cursor-pointer border border-[rgba(95,155,101,0.5)] bg-[rgba(95,155,101,0.1)] px-3.5 py-2.5 font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[10px] font-bold tracking-[0.18em] text-[#37623b] uppercase hover:bg-[rgba(95,155,101,0.16)] disabled:cursor-default disabled:opacity-50"
                 disabled={isLoading || !input.trim()}
               >
                 {isLoading ? '...' : 'Send'}
@@ -1060,47 +537,47 @@ const HomeDesignChatPanel = () => {
       )}
 
       {activeTab === 'marketplace' && (
-        <div className={classes.marketplaceList}>
-          <div className={classes.marketplaceActions}>
+        <div className="flex-1 overflow-y-auto px-0 py-2">
+          <div className="grid gap-2 border-b border-grey-alpha/10 px-4 pt-0 pb-3">
             <button
               type="button"
-              className={classes.marketplaceActionButton}
+              className={MARKETPLACE_ACTION_BUTTON_CLASSES}
               onClick={handleRevertToBuiltInDefault}
             >
               Go back to normal LessWrong
             </button>
             <button
               type="button"
-              className={classes.marketplaceActionButton}
+              className={MARKETPLACE_ACTION_BUTTON_CLASSES}
               onClick={handleSetBuiltInThemeAsDefault}
             >
               Set current built-in theme as default
             </button>
           </div>
           {marketplaceLoading ? (
-            <div className={classes.marketplaceLoading}>
+            <div className="mt-8 text-center">
               <Loading />
             </div>
           ) : allMarketplaceDesigns.length === 0 ? (
-            <div className={classes.marketplaceEmpty}>No published designs yet</div>
+            <div className="px-4 py-8 text-center text-[13px] text-grey-600">No published designs yet</div>
           ) : (
             <>
               {verifiedDesigns.map((design) => (
                 <div
                   key={design.publicId}
-                  className={classes.marketplaceItem}
+                  className={MARKETPLACE_ITEM_CLASSES}
                   onClick={() => handleApplyMarketplaceDesign(design)}
                 >
-                  <div className={classes.marketplaceItemLeft}>
-                    <CheckCircleOutlineIcon className={classes.verifiedIcon} />
-                    <span className={classes.itemTitle}>{design.title}</span>
+                  <div className={MARKETPLACE_ITEM_LEFT_CLASSES}>
+                    <CheckCircleOutlineIcon className="shrink-0 text-[16px] text-primary-main" />
+                    <span className={ITEM_TITLE_CLASSES}>{design.title}</span>
                   </div>
-                  <div className={classes.marketplaceItemActions}>
-                    <span className={classes.karmaScore}>{design.commentBaseScore}</span>
+                  <div className={MARKETPLACE_ITEM_ACTIONS_CLASSES}>
+                    <span className={KARMA_SCORE_CLASSES}>{design.commentBaseScore}</span>
                     {design.commentId && (
                       <a
                         href={getMarketplaceCommentUrl(design.commentId)}
-                        className={classes.commentLink}
+                        className={COMMENT_LINK_CLASSES}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(event) => event.stopPropagation()}
@@ -1114,30 +591,30 @@ const HomeDesignChatPanel = () => {
               {unverifiedDesigns.length > 0 && (
                 <>
                   <div
-                    className={classes.sectionToggle}
+                    className="flex cursor-pointer items-center gap-1 border-t border-grey-alpha/10 px-4 py-2 text-[12px] font-medium text-grey-600 hover:text-normal"
                     onClick={() => setShowUnverified(prev => !prev)}
                   >
                     {showUnverified
-                      ? <KeyboardArrowDownIcon className={classes.sectionToggleIcon} />
-                      : <KeyboardArrowRightIcon className={classes.sectionToggleIcon} />
+                      ? <KeyboardArrowDownIcon className="text-[16px]" />
+                      : <KeyboardArrowRightIcon className="text-[16px]" />
                     }
                     Unverified ({unverifiedDesigns.length})
                   </div>
                   {showUnverified && unverifiedDesigns.map((design) => (
                     <div
                       key={design.publicId}
-                      className={classes.marketplaceItem}
+                      className={MARKETPLACE_ITEM_CLASSES}
                       onClick={() => handleApplyMarketplaceDesign(design)}
                     >
-                      <div className={classes.marketplaceItemLeft}>
-                        <span className={classes.itemTitle}>{design.title}</span>
+                      <div className={MARKETPLACE_ITEM_LEFT_CLASSES}>
+                        <span className={ITEM_TITLE_CLASSES}>{design.title}</span>
                       </div>
-                      <div className={classes.marketplaceItemActions}>
-                        <span className={classes.karmaScore}>{design.commentBaseScore}</span>
+                      <div className={MARKETPLACE_ITEM_ACTIONS_CLASSES}>
+                        <span className={KARMA_SCORE_CLASSES}>{design.commentBaseScore}</span>
                         {design.commentId && (
                           <a
                             href={getMarketplaceCommentUrl(design.commentId)}
-                            className={classes.commentLink}
+                            className={COMMENT_LINK_CLASSES}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(event) => event.stopPropagation()}

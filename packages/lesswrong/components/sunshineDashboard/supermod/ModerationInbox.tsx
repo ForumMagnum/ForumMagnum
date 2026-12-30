@@ -46,9 +46,6 @@ import { breakpoints } from '@/lib/breakpoints';
 import ModerationPanelDivider, { getPanelWidthStyle, MIN_PANEL_WIDTH, usePersistedPanelWidth } from './ModerationPanelDivider';
 import ModerationUserSortSelect from './ModerationUserSortSelect';
 import { getStoredUserListSort, storeUserListSort, type UserListSort } from './userListSort';
-import { getClassName } from '@/lib/jssStyles';
-import type { HeaderStyles } from '@/components/layout/Header';
-import type { LLMScoreBadgeStyles } from '@/components/sunshineDashboard/supermod/LLMScoreBadge';
 
 const ModerationInboxQueueQuery = gql(`
   query ModerationInboxQueueQuery($userLimit: Int!, $reviewQueueLimit: Int!, $postLimit: Int!) {
@@ -167,7 +164,7 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
   fullscreen: {
     left: 0,
     top: 0,
-    '& $leftPanel': {
+    '& .ModerationInbox-leftPanel': {
       containerType: 'inline-size',
       containerName: 'classifiedQueue',
       [breakpoints.up('md')]: {
@@ -175,112 +172,13 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
         maxWidth: `calc(100% - ${MIN_PANEL_WIDTH}px)`,
       },
     },
-    [`& .${getClassName<LLMScoreBadgeStyles>("LLMScoreBadge", "prefix")}`]: { display: 'none' },
-    [`html:has(&) .${getClassName<HeaderStyles>("Header", "root")}`]: { display: 'none' },
-  },
-  mainContent: {
-    flex: 1,
-    display: 'flex',
-    overflow: 'hidden',
-    minHeight: 0,
-    [breakpoints.down('sm')]: {
-      flexDirection: 'column',
-      overflowY: 'auto',
-    },
-  },
-  leftPanel: {
-    flex: 'var(--supermod-list-panel-flex, 1)',
-    overflow: 'hidden',
-    borderRight: theme.palette.border.normal,
-    display: 'flex',
-    flexDirection: 'row',
-    [breakpoints.down('sm')]: {
-      flex: '0 0 100%',
-      flexDirection: 'column',
-      borderRight: 'none',
-    },
-  },
-  undoQueueSection: {
-    flex: 'var(--supermod-undo-queue-flex, 0 0 300px)',
-    borderRight: theme.palette.border.normal,
-    height: '100%',
-    overflow: 'auto',
-    [breakpoints.down('sm')]: {
-      order: 1,
-      flex: '0 0 auto',
-      height: 'auto',
-      maxHeight: '35%',
-      borderRight: 'none',
-    },
-  },
-  emptyUndoQueueSection: {
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  inboxListContainer: {
-    flex: 1,
-    overflow: 'hidden',
-    minWidth: 0,
-    minHeight: 0,
-  },
-  postDetailPanel: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-  detailPanel: {
-    [breakpoints.down('sm')]: {
-      flex: '0 0 100%',
-      minWidth: 0,
-      borderRight: 'none',
-      borderBottom: theme.palette.border.normal,
-    },
-  },
-  mobileListMode: {
-    [breakpoints.down('sm')]: {
-      overflowY: 'hidden',
-    },
-    '& > $detailPanel': {
-      [breakpoints.down('sm')]: {
-        display: 'none',
-      },
-    },
-  },
-  mobileDetailMode: {
-    '& > $leftPanel': {
-      [breakpoints.down('sm')]: {
-        display: 'none',
-      },
-    },
-  },
-  mobileBackBar: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8,
-      flexShrink: 0,
-      padding: '10px 12px',
-      fontSize: 14,
-      color: theme.palette.grey[800],
-      backgroundColor: theme.palette.background.paper,
-      borderBottom: theme.palette.border.normal,
-      cursor: 'pointer',
-    },
-  },
-  mobileBackIcon: {
-    height: 18,
-    width: 18,
-  },
-  loading: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100vh',
+    '& .LLMScoreBadge-prefix': { display: 'none' },
+    'html:has(&) .Header-root': { display: 'none' },
   },
 }));
+
+const DETAIL_PANEL_CLASSES = "ModerationInbox-detailPanel max-md:min-w-0 max-md:flex-[0_0_100%] max-md:border-r-0 max-md:border-b max-md:border-grey-alpha/20";
+const LOADING_CLASSES = "flex h-screen flex-col items-center justify-center gap-3";
 
 function getPanelFlexStyle(variableName: `--${string}`, width: number | null) {
   return getPanelWidthStyle(variableName, width, px => `0 0 ${px}`);
@@ -688,8 +586,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         />
       )}
       {showMobileDetail && !reading && (
-        <div className={classes.mobileBackBar} onClick={handleMobileBack}>
-          <ArrowBackIcon className={classes.mobileBackIcon} />
+        <div className="hidden max-md:flex max-md:shrink-0 max-md:cursor-pointer max-md:items-center max-md:gap-2 max-md:border-b max-md:border-grey-alpha/20 max-md:bg-paper max-md:px-3 max-md:py-2.5 max-md:text-[14px] max-md:text-grey-800" onClick={handleMobileBack}>
+          <ArrowBackIcon className="size-[18px]" />
           Back to queue
         </div>
       )}
@@ -701,16 +599,17 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           lastCuratedDate={lastCuratedDate}
         />
       )}
-      <div className={classNames(classes.mainContent, {
-        [classes.mobileListMode]: !showMobileDetail,
-        [classes.mobileDetailMode]: showMobileDetail && !state.openedUserId,
-      })}>
+      <div className={classNames(
+        "flex min-h-0 flex-1 overflow-hidden max-md:flex-col",
+        showMobileDetail ? "max-md:overflow-y-auto" : "max-md:overflow-y-hidden max-md:[&>.ModerationInbox-detailPanel]:hidden",
+        showMobileDetail && !state.openedUserId && "max-md:[&>.ModerationInbox-leftPanel]:hidden",
+      )}>
         <div
-          className={classes.leftPanel}
+          className="ModerationInbox-leftPanel flex flex-[var(--supermod-list-panel-flex,1)] flex-row overflow-hidden border-r border-grey-alpha/20 max-md:flex-[0_0_100%] max-md:flex-col max-md:border-r-0"
           style={showDetailPanel ? getPanelFlexStyle('--supermod-list-panel-flex', listPanelWidth.width) : undefined}
         >
           {needsDirectUser ? (
-            <div className={classes.loading}>
+            <div className={LOADING_CLASSES}>
               {directUserResult.loading || (directUser?._id === state.openedUserId) ? <Loading /> : <>
                 <ErrorMessage message={directUserResult.error && !isMissingDocumentError(directUserResult.error)
                   ? directUserResult.error.message
@@ -741,7 +640,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             <>
               {(isUserTab(state.activeTab) || isInboxTab) && <>
                 <div
-                  className={classNames(classes.undoQueueSection, { [classes.emptyUndoQueueSection]: state.undoQueue.length === 0 })}
+                  className={classNames(
+                    "h-full flex-[var(--supermod-undo-queue-flex,0_0_300px)] overflow-auto border-r border-grey-alpha/20 max-md:order-1 max-md:h-auto max-md:max-h-[35%] max-md:flex-none max-md:border-r-0",
+                    state.undoQueue.length === 0 && "max-md:hidden",
+                  )}
                   style={getPanelFlexStyle('--supermod-undo-queue-flex', undoQueuePanelWidth.width)}
                 >
                   {isUserTab(state.activeTab) && <ModerationUserSortSelect userSort={userSort} onChange={handleUserSortChange} />}
@@ -752,7 +654,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                 </div>
                 <ModerationPanelDivider panelWidth={undoQueuePanelWidth} resizes="previous" />
               </>}
-              <div className={classes.inboxListContainer}>
+              <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
                 <ModerationInboxList
                   userGroups={filteredGroups}
                   posts={posts}
@@ -786,7 +688,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         </div>
         {showDetailPanel && <ModerationPanelDivider key={reading ? "reader" : "normal"} panelWidth={listPanelWidth} resizes="previous" />}
         {isPostsTab && !openedUser && (
-          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
+          <div className={classNames(DETAIL_PANEL_CLASSES, "flex-1 overflow-hidden")}>
             <ModerationPostSidebar
               post={focusedPost}
               fullscreen={reading}
@@ -800,7 +702,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           </div>
         )}
         {isReportsTab && !openedUser && (
-          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
+          <div className={classNames(DETAIL_PANEL_CLASSES, "flex-1 overflow-hidden")}>
             <ModerationReportView
               report={focusedReport}
               currentUser={currentUser}
@@ -809,7 +711,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           </div>
         )}
         {isTagsTab && !openedUser && (
-          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
+          <div className={classNames(DETAIL_PANEL_CLASSES, "flex-1 overflow-hidden")}>
             <ModerationTagView
               tag={focusedTag}
               currentUser={currentUser}
@@ -818,7 +720,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           </div>
         )}
         {isCurationTab && !openedUser && (
-          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
+          <div className={classNames(DETAIL_PANEL_CLASSES, "flex-1 overflow-hidden")}>
             <CurationPostView
               post={focusedCurationPost}
               currentUser={currentUser}
@@ -864,7 +766,6 @@ const ModerationInboxReady = ({ currentUser, data, curationData, teamInboxData, 
 };
 
 const ModerationInboxLoader = ({ currentUser }: { currentUser: UsersCurrent }) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
 
   // This interactive inbox loads its queries in parallel on the client. Regular
@@ -905,7 +806,7 @@ const ModerationInboxLoader = ({ currentUser }: { currentUser: UsersCurrent }) =
   }, [hasData, queueError, curationError, teamInboxError, reportsAndTagsError, flash]);
 
   if (!data || !curationData || !teamInboxData || !reportsAndTagsData) {
-    return <div className={classes.loading}>
+    return <div className={LOADING_CLASSES}>
       {queueError && <ErrorMessage message={queueError.message} />}
       {curationError && <ErrorMessage message={curationError.message} />}
       {teamInboxError && <ErrorMessage message={teamInboxError.message} />}

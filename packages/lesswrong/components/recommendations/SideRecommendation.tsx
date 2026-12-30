@@ -6,54 +6,10 @@ import { Link } from "../../lib/reactRouterWrapper";
 import ForumIcon from "../common/ForumIcon";
 import KarmaDisplay from "../common/KarmaDisplay";
 import PostsItemTooltipWrapper from "../posts/PostsItemTooltipWrapper";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("SideRecommendation", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    fontWeight: 500,
-    lineHeight: "160%",
-    background: "transparent",
-    padding: "8px 8px 8px 0",
-    marginBottom: 4,
-    cursor: "pointer",
-    "& a": {
-      color: theme.palette.grey[1000],
-      "&:hover": {
-        opacity: 1,
-      },
-    },
-    "&:hover": {
-      background: theme.palette.grey[100],
-    },
-  },
-  karma: {
-    width: 50,
-    minWidth: 50,
-    display: "flex",
-    marginLeft: -6,
-    flexDirection: "column",
-    alignItems: "center",
-    color: theme.palette.grey[600],
-  },
-  voteArrow: {
-    color: theme.palette.grey[400],
-    margin: "-6px 0 2px 0",
-    height: 16,
-    "& svg": {
-      width: 10,
-    },
-  },
-}));
 
 const SideRecommendation = ({post}: {
   post: PostsListWithVotesAndSequence,
 }) => {
-  const classes = useStyles(styles);
   const href = postGetPageUrl(post);
   const {onClick: onClickCell} = useClickableCell({href});
   const {ref, onClick: onClickLink} = useRecommendationAnalytics(post._id);
@@ -63,12 +19,12 @@ const SideRecommendation = ({post}: {
   }, [onClickCell, onClickLink]);
   return (
     <div
-      className={classes.root}
+      className="mb-1 flex cursor-pointer items-center bg-transparent py-2 pr-2 pl-0 font-sans text-[14px] leading-[160%] font-medium hover:bg-grey-100 [&_a]:text-grey-1000 [&_a]:hover:opacity-100"
       onClick={onClick}
       ref={ref}
     >
-      <div className={classes.karma}>
-        <div className={classes.voteArrow}>
+      <div className="-ml-1.5 flex w-[50px] min-w-[50px] flex-col items-center text-grey-600">
+        <div className="mx-0 -mt-1.5 mb-0.5 h-4 text-grey-400 [&_svg]:w-2.5">
           <ForumIcon icon="SoftUpArrow" />
         </div>
         <KarmaDisplay document={post} />

@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { CollaborativeEditingAccessLevel, accessLevelCan } from '../../lib/collections/posts/collabEditingPermissions';
 import {useCurrentUser} from '../common/withUser';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
@@ -7,42 +8,6 @@ import type { ConnectedUserInfo } from './CKPostEditor';
 import PresenceList from "./PresenceList";
 import LWTooltip from "../common/LWTooltip";
 import { MenuItem } from "../common/Menus";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("EditorTopBar", (theme: ThemeType) => ({
-  editorTopBar: {
-    display: "flex",
-    width: "100%",
-    background: theme.palette.grey[60],
-    padding: 4,
-    paddingLeft: 16,
-    marginBottom: 16,
-    "@media print": { display: 'none' },
-  },
-  presenceList: {
-    flexGrow: 1,
-    display: "flex",
-    alignItems: "center",
-    //create stacking context
-    position: "relative",
-    zIndex: 1,
-  },
-  collabModeSelect: {
-  },
-  saveStatus: {
-    '&:hover': {
-      background: "unset"
-    },
-    [breakpoints.down('xs')]: {
-      display: "none"
-    }
-  },
-  tooltipWrapped: {
-    marginRight: 16
-  }
-}));
 
 export type CollaborationMode = "Viewing"|"Commenting"|"Editing"|"Editing (override)";
 
@@ -53,7 +18,6 @@ const EditorTopBar = ({accessLevel, collaborationMode, setCollaborationMode, pos
   post: PostsEdit,
   connectedUsers: ConnectedUserInfo[],
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   
   const isAdmin = !!currentUser && currentUser.isAdmin;
@@ -64,13 +28,16 @@ const EditorTopBar = ({accessLevel, collaborationMode, setCollaborationMode, pos
   const canEditOnlyBecauseAdmin = isAdmin && !accessLevelCan(accessLevel, "edit");
   const alwaysShownUserIds = [post.userId ?? '', ...post.coauthorUserIds]
 
-  return <div className={classes.editorTopBar}>
-    <div className={classes.presenceList}>
+  return <div className="mb-4 flex w-full bg-grey-60 py-1 pr-1 pl-4 print:hidden">
+    <div className={classNames(
+      "z-1 flex grow items-center",
+      //create stacking context
+      "relative",
+    )}>
       <PresenceList connectedUsers={connectedUsers} alwaysShownUserIds={alwaysShownUserIds}/>
     </div>
     <span>
-      <Select
-        className={classes.collabModeSelect} disableUnderline
+      <Select disableUnderline
         value={collaborationMode}
         onChange={(e) => {
           const newMode = e.target.value as CollaborationMode;
@@ -85,7 +52,7 @@ const EditorTopBar = ({accessLevel, collaborationMode, setCollaborationMode, pos
         >
           {/* TODO: Figure out how to wrap tooltip properly around MenuItem without breaking select */}
           <LWTooltip placement="right" title="To suggest changes, you must be in edit mode">
-            <div className={classes.tooltipWrapped}>
+            <div className="mr-4">
               Commenting
               {canCommentOnlyBecauseAdmin && " (admin override)"}
             </div>
@@ -105,7 +72,7 @@ const EditorTopBar = ({accessLevel, collaborationMode, setCollaborationMode, pos
         </MenuItem>}
       </Select>
       <LWTooltip title="Collaborative docs automatically save all changes">
-        <Button className={classes.saveStatus}>
+        <Button className="hover:bg-transparent max-sm:hidden">
           Auto-Saved
           {/*TODO: Make this track offline status etc*/}
         </Button>

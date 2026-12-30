@@ -1,5 +1,4 @@
 import React from 'react';
-import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useDialog } from '../common/withDialog';
 import { ArbitalLogo } from '../icons/ArbitalLogo';
@@ -11,31 +10,6 @@ import LWTooltip from "../common/LWTooltip";
 import ChangeMetricsDisplay from "./ChangeMetricsDisplay";
 import SmallSideVote from "../votes/SmallSideVote";
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TagRevisionItemShortMetadata", (theme: ThemeType) => ({
-  username: {
-    fontWeight: 600,
-    fontSize: "1.16rem",
-    color: theme.palette.text.normal,
-    marginRight: 12
-  },
-  arbitalLogo: {
-    fill: theme.palette.grey[600],
-    cursor: "pointer",
-    width: 12,
-    height: 12,
-    marginRight: 16,
-    verticalAlign: "baseline",
-  },
-  skippedIcon: {
-    cursor: "pointer",
-    "--icon-size": "20px",
-    verticalAlign: "middle",
-    marginRight: 16,
-  },
-}));
 
 const TagRevisionItemShortMetadata = ({tag, url, itemDescription, revision}: {
   tag: TagBasicInfo,
@@ -43,7 +17,6 @@ const TagRevisionItemShortMetadata = ({tag, url, itemDescription, revision}: {
   itemDescription?: React.ReactNode,
   revision: RevisionHistoryEntry,
 }) => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   
   function showArbitalImportDetails() {
@@ -58,7 +31,7 @@ const TagRevisionItemShortMetadata = ({tag, url, itemDescription, revision}: {
   
   return <>
     {itemDescription}
-    <span className={classNames("type-content-numerals", classes.username)}>
+    <span className="mr-3 text-[1.16rem] font-semibold text-normal type-content-numerals">
       <UsersNameDisplay user={revision.user}/>
     </span>
     {" "}
@@ -75,7 +48,7 @@ const TagRevisionItemShortMetadata = ({tag, url, itemDescription, revision}: {
     {" "}
     {revision.skipAttributions && <>
       <LWTooltip title="Excluded from author-attribution.">
-        <span className={classes.skippedIcon}>
+        <span className="mr-4 cursor-pointer align-middle [--icon-size:20px]">
           <ForumIcon icon="Clear"/>
         </span>
       </LWTooltip>
@@ -83,7 +56,7 @@ const TagRevisionItemShortMetadata = ({tag, url, itemDescription, revision}: {
     {revision.legacyData?.arbitalPageId && <>
       <LWTooltip title="Imported from Arbital. Click to view original Markdown.">
         <span onClick={showArbitalImportDetails}>
-          <ArbitalLogo className={classes.arbitalLogo} strokeWidth={0.7}/>
+          <ArbitalLogo className="mr-4 size-3 cursor-pointer fill-grey-600 align-baseline" strokeWidth={0.7}/>
         </span>
       </LWTooltip>
     </>}

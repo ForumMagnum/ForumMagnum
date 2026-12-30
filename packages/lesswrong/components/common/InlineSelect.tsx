@@ -1,17 +1,6 @@
 import React, { useState } from "react";
 import { Menu } from '@/components/widgets/Menu';
 import { MenuItem } from "./Menus";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("InlineSelect", (theme: ThemeType) => ({
-  root: {
-    display: "inline",
-  },
-  link: {
-    color: theme.palette.lwTertiary.main,
-  },
-}));
 
 export interface Option {
   value: string | number;
@@ -23,7 +12,6 @@ function InlineSelect({options, selected, handleSelect}: {
   selected: Option;
   handleSelect: (opt: Option) => void;
 }) {
-  const classes = useStyles(styles);
   const [anchorEl, setAnchorEl] = useState<any>(null);
   const handleClick = (event: React.MouseEvent) => {
     setAnchorEl(event.currentTarget);
@@ -34,8 +22,8 @@ function InlineSelect({options, selected, handleSelect}: {
   };
 
   return (
-    <div className={classes.root}>
-      <a className={classes.link} onClick={handleClick}>
+    <div className="inline">
+      <a className="text-lw-tertiary-main" onClick={handleClick}>
         {selected.label}
       </a>
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>

@@ -26,119 +26,10 @@ import { Typography } from "../common/Typography";
 import CommentBottom from "../comments/CommentsItem/CommentBottom";
 import CommentsNewForm from "../comments/CommentsNewForm";
 import HoveredReactionContextProvider from "../votes/lwReactions/HoveredReactionContextProvider";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('Answer', (theme: ThemeType) => ({
-  root: {
-    marginBottom: 32,
-    paddingTop: 20,
-    paddingLeft: 20,
-    paddingRight: 20,
-    border: `solid 2px ${theme.palette.grey[300]}`,
-    [breakpoints.down('md')]: {
-      marginLeft: "auto",
-      marginRight: "auto"
-    }
-  },
-  answer: {
-
-  },
-  answerHeader: {
-    display: "flex",
-    alignItems: "center",
-    marginBottom: 16,
-    flexWrap: "wrap",
-  },
-  author: {
-    display: 'inline-block',
-    fontWeight: 600,
-  },
-  date: {
-    display: 'inline-block',
-    marginLeft: 10,
-    flexGrow: 0,
-    flexShrink: 0,
-  },
-  vote: {
-    display: "flex",
-    marginLeft: 10,
-    color: theme.palette.grey[500],
-    flexShrink: 0,
-    flexGrow: 1,
-    position: "relative",
-    top: -4,
-  },
-  footer: {
-    marginTop: 5,
-    marginLeft: -13,
-    display:"flex",
-    alignItems:"center",
-  },
-  separator: {
-    borderColor: theme.palette.grey[200],
-    width: "25%",
-    marginTop: 32,
-    marginBottom: 64
-  },
-  linkIcon: {
-    fontSize: "1.2rem",
-    color: theme.palette.greyAlpha(0.5),
-    margin: "0 4px",
-    position: "relative",
-  },
-  linkIconHighlighted: {
-    strokeWidth: "0.7px",
-    stroke: "currentColor",
-    color: theme.palette.primary.main
-  },
-  menu: {
-    opacity:.5,
-    cursor: "pointer",
-    '&:hover': {
-      opacity:1
-    },
-  },
-  deletedSection: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingTop: 8,
-    paddingBottom: 8,
-    marginTop: 50
-  },
-  deleted: {
-    color: theme.palette.grey[500]
-  },
-  footerVote: {
-    fontSize: 42,
-    textAlign: "center",
-    marginRight: 8
-  },
-  footerRight: {
-    marginTop: 16
-  },
-  newComment: {
-    marginTop: 16,
-    color: theme.palette.grey[500]
-  },
-  metaData: {
-    textAlign: 'right'
-  },
-  promoted: {
-    border: `solid 2px ${theme.palette.lwTertiary.main}`,
-  },
-  metaNotice: {
-    marginTop: -12,
-    marginBottom: 10
-  },
-  retracted: {
-    textDecoration: "line-through",
-  },
-}))
-
-export type AnswerStyles = typeof styles;
+const LINK_ICON_CLASSES = "relative mx-1 my-0 [--icon-size:1.2rem]";
+const LINK_ICON_HIGHLIGHTED_CLASSES = "stroke-current stroke-[0.7px] text-primary-main";
+const MENU_CLASSES = "cursor-pointer opacity-50 hover:opacity-100";
 
 const Answer = ({comment, post, childComments}: {
   comment: CommentsList,
@@ -146,7 +37,6 @@ const Answer = ({comment, post, childComments}: {
   childComments: CommentTreeNode<CommentsList>[],
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [showEdit,setShowEdit] = useState(false);
   const [replyFormIsOpen, setReplyFormIsOpen] = useState(false);
   const commentBodyRef = useRef<ContentItemBodyImperative|null>(null); // passed into CommentsItemBody for use in InlineReactSelectionWrapper
@@ -184,19 +74,25 @@ const Answer = ({comment, post, childComments}: {
   const highlightLinkIcon = commentPermalinkStyleSetting.get(forumType) === 'in-context' && scrollToCommentId === comment._id
 
   return (
-    <div className={classNames(classes.root, {[classes.promoted]: comment.promoted})}>
+    <div className={classNames(
+      "mb-8 border-2 px-5 pt-5 max-lg:mx-auto",
+      comment.promoted ? "border-lw-tertiary-main" : "border-grey-300",
+    )}>
       { comment.deleted ?
-        <div className={classes.deletedSection} id={comment._id}>
-          <Typography variant="body2" className={classes.deleted}>
+        <div className="mt-[50px] flex items-center justify-between py-2" id={comment._id}>
+          <Typography variant="body2" className="text-grey-500">
             Answer was deleted
           </Typography>
           {isFriendlyUI() &&
             <CommentLinkWrapper comment={comment} post={post}>
-              <ForumIcon icon="Link" className={classNames(classes.linkIcon, {[classes.linkIconHighlighted]: highlightLinkIcon})} />
+              <ForumIcon icon="Link" className={classNames(
+                LINK_ICON_CLASSES,
+                highlightLinkIcon ? LINK_ICON_HIGHLIGHTED_CLASSES : "text-grey-alpha/50",
+              )} />
             </CommentLinkWrapper>
           }
           <CommentsMenu
-            className={classes.menu}
+            className={MENU_CLASSES}
             showEdit={setShowEditTrue}
             comment={comment}
             post={post}
@@ -207,31 +103,34 @@ const Answer = ({comment, post, childComments}: {
         <div>
           <AnalyticsContext pageElementContext="answerItem">
           <HoveredReactionContextProvider voteProps={voteProps}>
-            <div className={classes.answer} id={comment._id}>
-              <div className={classes.answerHeader}>
-                {comment.user && <Typography variant="body1" className={classNames("type-post", classes.author)}>
+            <div className="Answer-answer" id={comment._id}>
+              <div className="mb-4 flex flex-wrap items-center">
+                {comment.user && <Typography variant="body1" className="inline-block type-post font-semibold">
                   { <UsersName user={comment.user} />}
                 </Typography >}
-                <Typography variant="subheading" className={classes.date}>
+                <Typography variant="subheading" className="ml-2.5 inline-block shrink-0 grow-0">
                   <CommentsItemDate comment={comment} post={post}/>
                 </Typography>
-                <span className={classes.vote}>
+                <span className="relative -top-1 ml-2.5 flex shrink-0 grow text-grey-500">
                   <SmallSideVote document={comment} collectionName="Comments"/>
                 </span>
                 {isFriendlyUI() &&
                   <CommentLinkWrapper comment={comment} post={post}>
-                    <ForumIcon icon="Link" className={classNames(classes.linkIcon, {[classes.linkIconHighlighted]: highlightLinkIcon})} />
+                    <ForumIcon icon="Link" className={classNames(
+                      LINK_ICON_CLASSES,
+                      highlightLinkIcon ? LINK_ICON_HIGHLIGHTED_CLASSES : "text-grey-alpha/50",
+                    )} />
                   </CommentLinkWrapper>
                 }
                 <CommentsMenu
-                  className={classes.menu}
+                  className={MENU_CLASSES}
                   showEdit={setShowEditTrue}
                   comment={comment}
                   post={post}
                   icon={menuIcon}
                 />
               </div>
-              { comment.promotedByUser && <div className={classNames(metaNoticeClassName, classes.metaNotice)}>
+              { comment.promotedByUser && <div className={classNames("-mt-3 mb-2.5", metaNoticeClassName)}>
                 Pinned by {comment.promotedByUser.displayName}
               </div>}
               { showEdit
@@ -254,7 +153,7 @@ const Answer = ({comment, post, childComments}: {
                 voteProps={voteProps}
                 commentBodyRef={commentBodyRef}
                 replyButton={
-                  !replyFormIsOpen && <Typography variant="body2" onClick={()=>setReplyFormIsOpen(true)} className={classNames(classes.newComment)}>
+                  !replyFormIsOpen && <Typography variant="body2" onClick={()=>setReplyFormIsOpen(true)} className="mt-4 text-grey-500">
                     <a>Add Comment</a>
                   </Typography>
                 }

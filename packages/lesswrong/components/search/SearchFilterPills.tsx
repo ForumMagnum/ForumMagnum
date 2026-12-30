@@ -1,39 +1,16 @@
 import React from 'react';
 import { useQuery } from "@/lib/crud/useQuery";
-import { Chip, type ChipStyles } from '@/components/widgets/Chip';
+import { Chip } from '@/components/widgets/Chip';
 import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { UsersProfileQuery } from '../form-components/SingleUsersItem';
 import { TagBasicInfoQuery } from '../form-components/SingleTagItem';
 import { getClassName } from '@/lib/jssStyles';
 import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
 import type { styles as muiInputAdornmentStyles } from '@/lib/vendor/@material-ui/core/src/InputAdornment/InputAdornment';
 
-const styles = defineStyles("SearchFilterPills", (theme: ThemeType) => ({
-  pills: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: 6,
-    minWidth: 0,
-    maxWidth: "100%",
-  },
-  pill: {
-    maxWidth: "100%",
-    height: "auto",
-    minHeight: 32,
-    margin: 0,
-    borderRadius: 4,
-    backgroundColor: theme.palette.greyAlpha(0.06),
-    "@media (pointer: coarse)": {minHeight: 40},
-    "&:focus-visible": {outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2},
-    [`& .${getClassName<ChipStyles>("Chip", "label")}`]: {whiteSpace: "normal", overflowWrap: "anywhere", paddingTop: 3, paddingBottom: 3},
-  },
-}), { stylePriority: 1 });
-
 /** A chosen author or wikitag, removable with its ✕. */
 function SearchFilterPill({label, onRemove}: {label: string, onRemove: () => void}) {
-  const classes = useStyles(styles);
-  return <Chip className={classes.pill} label={label} onDelete={onRemove} />;
+  return <Chip className="m-0 h-auto min-h-8 max-w-full rounded-[4px]! bg-grey-alpha/6! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-main pointer-coarse:min-h-10 [&_.Chip-label]:py-[3px] [&_.Chip-label]:wrap-anywhere [&_.Chip-label]:whitespace-normal" label={label} onDelete={onRemove} />;
 }
 
 export function SearchAuthorPill({userId, onRemove}: {userId: string, onRemove: (userId: string) => void}) {
@@ -101,6 +78,5 @@ export const searchPickerFieldStyles = defineStyles("SearchPickerField", (theme:
 }), { stylePriority: -1 });
 
 export function SearchFilterPills({label, children}: {label: string, children: React.ReactNode}) {
-  const classes = useStyles(styles);
-  return <div className={classes.pills} role="group" aria-label={label}>{children}</div>;
+  return <div className="flex max-w-full min-w-0 flex-wrap gap-1.5" role="group" aria-label={label}>{children}</div>;
 }

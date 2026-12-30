@@ -3,186 +3,10 @@
 import React, { useCallback, useState, useRef, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../../../hooks/useStyles';
 import ToggleSwitch from '../../../common/ToggleSwitch';
 
-const styles = defineStyles('TableToolbarPanel', (theme: ThemeType) => ({
-  toolbar: {
-    position: 'fixed',
-    zIndex: 1001,
-    display: 'flex',
-    alignItems: 'center',
-    backgroundColor: theme.palette.panelBackground.default,
-    borderRadius: 4,
-    boxShadow: `0 2px 8px ${theme.palette.boxShadowColor(0.15)}`,
-    border: theme.palette.greyBorder('1px', 0.2),
-    padding: 4,
-    gap: 2,
-  },
-  toolbarButton: {
-    padding: '6px 8px',
-    border: 'none',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    borderRadius: 3,
-    fontSize: 14,
-    color: theme.palette.text.normal,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: 28,
-    height: 28,
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.1),
-    },
-    '&:disabled': {
-      opacity: 0.4,
-      cursor: 'not-allowed',
-    },
-  },
-  toolbarButtonActive: {
-    backgroundColor: theme.palette.greyAlpha(0.15),
-  },
-  toolbarButtonWithDropdown: {
-    gap: 2,
-    paddingRight: 4,
-  },
-  splitButton: {
-    display: 'flex',
-    alignItems: 'center',
-    borderRadius: 3,
-    // Shared hover effect for the whole button group
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.08),
-    },
-    '&:hover $splitButtonDivider': {
-      opacity: 1,
-    },
-  },
-  splitButtonMain: {
-    padding: '6px 8px',
-    border: 'none',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    borderTopLeftRadius: 3,
-    borderBottomLeftRadius: 3,
-    borderTopRightRadius: 0,
-    borderBottomRightRadius: 0,
-    fontSize: 14,
-    color: theme.palette.text.normal,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 28,
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.08),
-    },
-    '&:disabled': {
-      opacity: 0.4,
-      cursor: 'not-allowed',
-      '&:hover': {
-        backgroundColor: 'transparent',
-      },
-    },
-  },
-  splitButtonDivider: {
-    width: 1,
-    height: 16,
-    backgroundColor: theme.palette.greyAlpha(0.3),
-    opacity: 0,
-    transition: 'opacity 0.15s ease',
-  },
-  splitButtonDropdown: {
-    padding: '6px 4px',
-    border: 'none',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    borderTopLeftRadius: 0,
-    borderBottomLeftRadius: 0,
-    borderTopRightRadius: 3,
-    borderBottomRightRadius: 3,
-    fontSize: 8,
-    color: theme.palette.text.normal,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 28,
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.08),
-    },
-  },
-  splitButtonDropdownActive: {
-    backgroundColor: theme.palette.greyAlpha(0.15),
-  },
-  dropdownArrow: {
-    fontSize: 8,
-    marginLeft: 2,
-  },
-  divider: {
-    width: 1,
-    height: 20,
-    backgroundColor: theme.palette.greyAlpha(0.2),
-    margin: '0 4px',
-  },
-  dropdown: {
-    position: 'fixed',
-    zIndex: 1002,
-    backgroundColor: theme.palette.panelBackground.default,
-    borderRadius: 4,
-    boxShadow: `0 4px 12px ${theme.palette.boxShadowColor(0.2)}`,
-    border: theme.palette.greyBorder('1px', 0.2),
-    padding: 4,
-    minWidth: 160,
-  },
-  dropdownItem: {
-    padding: '8px 12px',
-    border: 'none',
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    borderRadius: 3,
-    fontSize: 13,
-    color: theme.palette.text.normal,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    width: '100%',
-    textAlign: 'left',
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.1),
-    },
-    '&:disabled': {
-      opacity: 0.4,
-      cursor: 'not-allowed',
-      '&:hover': {
-        backgroundColor: 'transparent',
-      },
-    },
-  },
-  dropdownItemDanger: {
-    color: theme.palette.error.main,
-  },
-  dropdownDivider: {
-    height: 1,
-    backgroundColor: theme.palette.greyAlpha(0.15),
-    margin: '4px 0',
-  },
-  icon: {
-    width: 16,
-    textAlign: 'center',
-    flexShrink: 0,
-  },
-  tableIcon: {
-    width: 16,
-    height: 16,
-    display: 'block',
-  },
-  dropdownItemText: {
-    flex: 1,
-  },
-  dropdownToggle: {
-    marginLeft: 'auto',
-  },
-}));
+const TOOLBAR_BUTTON_CLASSES = "flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-sm border-none px-2 py-1.5 text-[14px] text-normal hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40";
+const DROPDOWN_ITEM_CLASSES = "flex w-full cursor-pointer items-center gap-2 rounded-sm border-none bg-transparent px-3 py-2 text-left text-[13px] text-normal hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
 
 type TableIconHighlight = {
   x: number;
@@ -339,7 +163,6 @@ function TableToolbarPanel({
   hasHeaderRow,
   hasHeaderColumn,
 }: TableToolbarPanelProps): React.ReactElement | null {
-  const classes = useStyles(styles);
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
   const [position, setPosition] = useState<ToolbarPosition | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -486,17 +309,17 @@ function TableToolbarPanel({
     }
     
     return createPortal(
-      <div ref={dropdownRef} className={classes.dropdown} style={dropdownStyle}>
+      <div ref={dropdownRef} className="fixed z-1002 min-w-40 rounded-[4px] border border-grey-alpha/20 bg-panel-default p-1 shadow-[0_4px_12px_--alpha(var(--lw-color-grey-alpha)/20%)]" style={dropdownStyle}>
         {activeDropdown === 'column' && (
           <>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => actions.toggleHeaderColumn()}
             >
-              <span className={classes.dropdownItemText}>Header column</span>
+              <span className="flex-1">Header column</span>
               <span
-                className={classes.dropdownToggle}
+                className="ml-auto"
                 onClick={(event) => event.stopPropagation()}
                 onMouseDown={(event) => event.stopPropagation()}
               >
@@ -507,30 +330,30 @@ function TableToolbarPanel({
                 />
               </span>
             </button>
-            <div className={classes.dropdownDivider} />
+            <div className="mx-0 my-1 h-px bg-grey-alpha/15" />
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.insertColumnLeft)}
             >
-              <span className={classes.icon}>←</span>
-              <span className={classes.dropdownItemText}>Insert column left</span>
+              <span className="w-4 shrink-0 text-center">←</span>
+              <span className="flex-1">Insert column left</span>
             </button>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.insertColumnRight)}
             >
-              <span className={classes.icon}>→</span>
-              <span className={classes.dropdownItemText}>Insert column right</span>
+              <span className="w-4 shrink-0 text-center">→</span>
+              <span className="flex-1">Insert column right</span>
             </button>
             <button
               type="button"
-              className={classNames(classes.dropdownItem, classes.dropdownItemDanger)}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-sm border-none bg-transparent px-3 py-2 text-left text-[13px] text-error-main hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
               onClick={() => handleAction(actions.deleteColumn)}
             >
-              <span className={classes.icon}>×</span>
-              <span className={classes.dropdownItemText}>Delete column</span>
+              <span className="w-4 shrink-0 text-center">×</span>
+              <span className="flex-1">Delete column</span>
             </button>
           </>
         )}
@@ -538,12 +361,12 @@ function TableToolbarPanel({
           <>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => actions.toggleHeaderRow()}
             >
-              <span className={classes.dropdownItemText}>Header row</span>
+              <span className="flex-1">Header row</span>
               <span
-                className={classes.dropdownToggle}
+                className="ml-auto"
                 onClick={(event) => event.stopPropagation()}
                 onMouseDown={(event) => event.stopPropagation()}
               >
@@ -554,30 +377,30 @@ function TableToolbarPanel({
                 />
               </span>
             </button>
-            <div className={classes.dropdownDivider} />
+            <div className="mx-0 my-1 h-px bg-grey-alpha/15" />
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.insertRowAbove)}
             >
-              <span className={classes.icon}>↑</span>
-              <span className={classes.dropdownItemText}>Insert row above</span>
+              <span className="w-4 shrink-0 text-center">↑</span>
+              <span className="flex-1">Insert row above</span>
             </button>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.insertRowBelow)}
             >
-              <span className={classes.icon}>↓</span>
-              <span className={classes.dropdownItemText}>Insert row below</span>
+              <span className="w-4 shrink-0 text-center">↓</span>
+              <span className="flex-1">Insert row below</span>
             </button>
             <button
               type="button"
-              className={classNames(classes.dropdownItem, classes.dropdownItemDanger)}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-sm border-none bg-transparent px-3 py-2 text-left text-[13px] text-error-main hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
               onClick={() => handleAction(actions.deleteRow)}
             >
-              <span className={classes.icon}>×</span>
-              <span className={classes.dropdownItemText}>Delete row</span>
+              <span className="w-4 shrink-0 text-center">×</span>
+              <span className="flex-1">Delete row</span>
             </button>
           </>
         )}
@@ -585,56 +408,56 @@ function TableToolbarPanel({
           <>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.mergeCellUp)}
               disabled={!mergeCapabilities.canMergeUp}
             >
-              <span className={classes.icon}>⬆</span>
-              <span className={classes.dropdownItemText}>Merge cell up</span>
+              <span className="w-4 shrink-0 text-center">⬆</span>
+              <span className="flex-1">Merge cell up</span>
             </button>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.mergeCellRight)}
               disabled={!mergeCapabilities.canMergeRight}
             >
-              <span className={classes.icon}>➡</span>
-              <span className={classes.dropdownItemText}>Merge cell right</span>
+              <span className="w-4 shrink-0 text-center">➡</span>
+              <span className="flex-1">Merge cell right</span>
             </button>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.mergeCellDown)}
               disabled={!mergeCapabilities.canMergeDown}
             >
-              <span className={classes.icon}>⬇</span>
-              <span className={classes.dropdownItemText}>Merge cell down</span>
+              <span className="w-4 shrink-0 text-center">⬇</span>
+              <span className="flex-1">Merge cell down</span>
             </button>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.mergeCellLeft)}
               disabled={!mergeCapabilities.canMergeLeft}
             >
-              <span className={classes.icon}>⬅</span>
-              <span className={classes.dropdownItemText}>Merge cell left</span>
+              <span className="w-4 shrink-0 text-center">⬅</span>
+              <span className="flex-1">Merge cell left</span>
             </button>
-            <div className={classes.dropdownDivider} />
+            <div className="mx-0 my-1 h-px bg-grey-alpha/15" />
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.splitCellVertically)}
               disabled={!mergeCapabilities.canSplitVertically}
             >
-              <span className={classes.dropdownItemText}>Split cell vertically</span>
+              <span className="flex-1">Split cell vertically</span>
             </button>
             <button
               type="button"
-              className={classes.dropdownItem}
+              className={DROPDOWN_ITEM_CLASSES}
               onClick={() => handleAction(actions.splitCellHorizontally)}
               disabled={!mergeCapabilities.canSplitHorizontally}
             >
-              <span className={classes.dropdownItemText}>Split cell horizontally</span>
+              <span className="flex-1">Split cell horizontally</span>
             </button>
           </>
         )}
@@ -644,49 +467,58 @@ function TableToolbarPanel({
   }
 
   return createPortal(
-    <div ref={toolbarRef} className={classes.toolbar} style={toolbarStyle}>
+    <div ref={toolbarRef} className="fixed z-1001 flex items-center gap-0.5 rounded-[4px] border border-grey-alpha/20 bg-panel-default p-1 shadow-[0_2px_8px_--alpha(var(--lw-color-grey-alpha)/15%)]" style={toolbarStyle}>
       {/* Column operations */}
       <button
         type="button"
-        className={classNames(classes.toolbarButton, classes.toolbarButtonWithDropdown, {
-          [classes.toolbarButtonActive]: activeDropdown === 'column',
-        })}
+        className={classNames(
+          TOOLBAR_BUTTON_CLASSES,
+          "gap-0.5 pr-1",
+          activeDropdown === 'column' ? "bg-grey-alpha/15" : "bg-transparent",
+        )}
         onClick={() => toggleDropdown('column')}
         title="Column"
       >
-        <ColumnIcon className={classes.tableIcon} />
-        <span className={classes.dropdownArrow}>▼</span>
+        <ColumnIcon className="block size-4" />
+        <span className="ml-0.5 text-[8px]">▼</span>
       </button>
       
       {/* Row operations */}
       <button
         type="button"
-        className={classNames(classes.toolbarButton, classes.toolbarButtonWithDropdown, {
-          [classes.toolbarButtonActive]: activeDropdown === 'row',
-        })}
+        className={classNames(
+          TOOLBAR_BUTTON_CLASSES,
+          "gap-0.5 pr-1",
+          activeDropdown === 'row' ? "bg-grey-alpha/15" : "bg-transparent",
+        )}
         onClick={() => toggleDropdown('row')}
         title="Row"
       >
-        <RowIcon className={classes.tableIcon} />
-        <span className={classes.dropdownArrow}>▼</span>
+        <RowIcon className="block size-4" />
+        <span className="ml-0.5 text-[8px]">▼</span>
       </button>
       
       {/* Merge/Split operations - split button */}
-      <div ref={mergeButtonRef} className={classes.splitButton}>
+      <div ref={mergeButtonRef} className={classNames(
+        "group/split-button flex items-center rounded-sm",
+        // Shared hover effect for the whole button group
+        "hover:bg-grey-alpha/8",
+      )}>
         <button
           type="button"
-          className={classes.splitButtonMain}
+          className="flex h-7 cursor-pointer items-center justify-center rounded-l-sm rounded-r-none border-none bg-transparent px-2 py-1.5 text-[14px] text-normal hover:bg-grey-alpha/8 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
           onClick={handleMergeMainClick}
           title={hasMultipleCellsSelected ? "Merge selected cells" : "Merge cells"}
         >
-          <MergeIcon className={classes.tableIcon} />
+          <MergeIcon className="block size-4" />
         </button>
-        <div className={classes.splitButtonDivider} />
+        <div className="h-4 w-px bg-grey-alpha/30 opacity-0 transition-opacity duration-150 group-hover/split-button:opacity-100" />
         <button
           type="button"
-          className={classNames(classes.splitButtonDropdown, {
-            [classes.splitButtonDropdownActive]: activeDropdown === 'merge',
-          })}
+          className={classNames(
+            "flex h-7 cursor-pointer items-center justify-center rounded-l-none rounded-r-sm border-none px-1 py-1.5 text-[8px] text-normal hover:bg-grey-alpha/8",
+            activeDropdown === 'merge' ? "bg-grey-alpha/15" : "bg-transparent",
+          )}
           onClick={() => toggleDropdown('merge')}
           title="Merge/split options"
         >

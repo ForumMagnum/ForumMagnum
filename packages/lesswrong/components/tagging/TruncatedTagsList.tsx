@@ -1,35 +1,7 @@
 import React, { useRef, useEffect, RefObject } from "react";
-import { recalculateTruncation } from "../../lib/truncateUtils";
+import { recalculateTruncation, TRUNCATION_CLASSES } from "../../lib/truncateUtils";
 import classNames from "classnames";
 import FooterTag from "./FooterTag";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TruncatedTagsList", (theme: ThemeType) => ({
-  root: {
-    position: "relative",
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    maxWidth: "100%",
-    fontSize: 13,
-    fontWeight: 450,
-  },
-  item: {},
-  placeholder: {},
-  tooltip: {
-    display: "flex",
-    flexDirection: "column",
-  },
-  more: {
-    paddingLeft: 4,
-    color: theme.palette.grey[600],
-  },
-  scratch: {
-    position: "absolute",
-    opacity: 0,
-    pointerEvents: "none",
-  },
-}), { stylePriority: -1 });
 
 const reformatTagPlaceholder = (
   moreCount: number,
@@ -47,7 +19,6 @@ const TruncatedTagsList = ({post, expandContainer, className}: {
   expandContainer: RefObject<HTMLDivElement|null>,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const ref = useRef<HTMLDivElement>(null);
   const tags = post.tags;
 
@@ -58,27 +29,26 @@ const TruncatedTagsList = ({post, expandContainer, className}: {
     const handler = () => recalculateTruncation(
       ref,
       expandContainer,
-      classes,
       reformatTagPlaceholder,
     );
     handler();
     window.addEventListener("resize", handler);
     return () => window.removeEventListener("resize", handler);
-  }, [tags, ref, classes.item, expandContainer, classes]);
+  }, [tags, ref, expandContainer]);
 
   if (!tags?.length) {
     return null;
   }
   return (
-    <div className={classNames(classes.root, className)} ref={ref}>
-      <span className={classNames(classes.item, classes.placeholder)} />
-      <div className={classes.scratch} aria-hidden="true">
+    <div className={classNames("relative max-w-full overflow-hidden text-[13px] font-[450] whitespace-nowrap", className)} ref={ref}>
+      <span className={classNames(TRUNCATION_CLASSES.item, TRUNCATION_CLASSES.placeholder)} />
+      <div className={classNames(TRUNCATION_CLASSES.scratch, "pointer-events-none absolute opacity-0")} aria-hidden="true">
         {tags.map((tag) => tag &&
-          <span key={tag._id} className={classes.item}>
+          <span key={tag._id} className={TRUNCATION_CLASSES.item}>
             <FooterTag tag={tag} smallText hoverable={false} />
           </span>
         )}
-        <span className={classes.more}>
+        <span className={classNames(TRUNCATION_CLASSES.more, "pl-1 text-grey-600")}>
           0 more
         </span>
       </div>

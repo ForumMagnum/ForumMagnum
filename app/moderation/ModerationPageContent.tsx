@@ -143,98 +143,6 @@ export type GloballyBannedUser = {
 };
 
 const styles = defineStyles("ModerationPageContent", (theme: ThemeType) => ({
-  container: {
-    maxWidth: '1400px',
-    margin: '0 auto',
-    padding: '16px',
-    '@media (max-width: 768px)': {
-      padding: '8px'
-    }
-  },
-  header: {
-    marginBottom: '16px'
-  },
-  title: {
-    fontSize: '28px',
-    fontWeight: 600,
-    marginBottom: '12px',
-    color: theme.palette.text.primary
-  },
-  topSectionsContainer: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '16px',
-    marginBottom: '20px',
-    '@media (max-width: 900px)': {
-      gridTemplateColumns: '1fr'
-    }
-  },
-  essay: {
-    background: theme.palette.panelBackground.default,
-    border: `1px solid ${theme.palette.border.grey300}`,
-    borderRadius: '4px',
-    padding: '12px 16px',
-    lineHeight: '1.5',
-    fontSize: '13px',
-    '& p': {
-      marginBottom: '8px',
-      '&:last-child': {
-        marginBottom: 0
-      }
-    },
-    '& h2': {
-      marginTop: 0,
-    },
-    '& a': {
-      color: theme.palette.primary.main,
-      textDecoration: 'none',
-      '&:hover': {
-        textDecoration: 'underline'
-      }
-    }
-  },
-  essayTitle: {
-    fontSize: '16px',
-    fontWeight: 600,
-    marginBottom: '8px',
-    color: theme.palette.text.primary
-  },
-  moderatorFeed: {
-    background: theme.palette.background.pageActiveAreaBackground,
-    border: `1px solid ${theme.palette.border.grey300}`,
-    borderRadius: '4px',
-    overflow: 'hidden'
-  },
-  moderatorFeedTitle: {
-    fontSize: '14px',
-    fontWeight: 600,
-    padding: '12px',
-    background: theme.palette.panelBackground.default,
-    borderBottom: `1px solid ${theme.palette.border.grey300}`,
-    color: theme.palette.text.primary,
-    margin: 0
-  },
-  moderatorFeedContent: {
-    padding: '0 12px 12px 12px'
-  },
-  section: {
-    background: theme.palette.background.pageActiveAreaBackground,
-    border: `1px solid ${theme.palette.border.grey300}`,
-    borderRadius: '4px',
-    marginBottom: '20px',
-    overflow: 'hidden'
-  },
-  sectionHeader: {
-    padding: '8px 12px',
-    background: theme.palette.panelBackground.default,
-    borderBottom: `1px solid ${theme.palette.border.grey300}`,
-    fontSize: '14px',
-    fontWeight: 600,
-    color: theme.palette.text.primary,
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
   table: {
     width: '100%',
     borderCollapse: 'collapse',
@@ -276,390 +184,27 @@ const styles = defineStyles("ModerationPageContent", (theme: ThemeType) => ({
       }
     }
   },
-  th: {
-    padding: '6px 10px',
-    textAlign: 'left',
-    borderBottom: `1px solid ${theme.palette.border.grey300}`,
-    background: theme.palette.panelBackground.default,
-    fontSize: '12px',
-    fontWeight: 600,
-    color: theme.palette.text.dim,
-    whiteSpace: 'nowrap',
-    '@media (max-width: 768px)': {
-      padding: '4px 6px',
-      fontSize: '10px'
-    }
-  },
-  td: {
-    padding: '6px 10px',
-    borderBottom: `1px solid ${theme.palette.border.faint}`,
-    fontSize: '13px',
-    color: theme.palette.text.primary,
-    lineHeight: '1.4',
-    '@media (max-width: 768px)': {
-      padding: '4px 6px',
-      fontSize: '11px',
-      whiteSpace: 'normal'
-    }
-  },
-  tr: {
-    cursor: 'pointer',
-    transition: 'background 0.15s',
-    '&:hover': {
-      background: theme.palette.panelBackground.default
-    }
-  },
-  trNonExpandable: {
-    transition: 'background 0.15s',
-    '&:hover': {
-      background: theme.palette.panelBackground.default
-    }
-  },
-  trDimmed: {
-    cursor: 'pointer',
-    opacity: 0.5,
-    transition: 'opacity 0.2s, background 0.15s',
-    '&:hover': {
-      opacity: 1,
-      background: theme.palette.panelBackground.default
-    }
-  },
-  trNonExpandableDimmed: {
-    opacity: 0.5,
-    transition: 'opacity 0.2s, background 0.15s',
-    '&:hover': {
-      opacity: 1,
-      background: theme.palette.panelBackground.default
-    }
-  },
-  link: {
-    color: theme.palette.primary.main,
-    textDecoration: 'none',
-    '&:hover': {
-      textDecoration: 'underline'
-    }
-  },
-  titleLink: {
-    color: theme.palette.primary.main,
-    textDecoration: 'none',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    display: 'block',
-    maxWidth: '300px',
-    '@media (max-width: 768px)': {
-      whiteSpace: 'normal',
-      overflow: 'visible',
-      textOverflow: 'unset',
-      maxWidth: 'none'
-    },
-    '&:hover': {
-      textDecoration: 'underline'
-    }
-  },
-  date: {
-    color: theme.palette.text.dim,
-    fontSize: '12px',
-    whiteSpace: 'nowrap'
-  },
-  expandedContent: {
-    padding: '12px',
-    background: theme.palette.panelBackground.default,
-    borderTop: `1px solid ${theme.palette.border.grey300}`,
-    fontSize: '13px',
-    lineHeight: '1.5',
-    color: theme.palette.text.primary,
-    maxWidth: '800px',
-    '& ul, & ol': {
-      listStyle: 'none',
-      padding: 0,
-      margin: 0
-    },
-    '& li': {
-      marginBottom: '6px',
-      '&:last-child': {
-        marginBottom: 0
-      }
-    }
-  },
-  userList: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '6px'
-  },
-  userBadge: {
-    display: 'inline-block',
-    padding: '3px 6px',
-    background: theme.palette.primary.light,
-    borderRadius: '3px',
-    fontSize: '12px',
-    textDecoration: 'none',
-    color: theme.palette.text.alwaysWhite,
-    transition: 'background 0.15s',
-    whiteSpace: 'nowrap',
-    '&:hover': {
-      background: theme.palette.primary.main,
-      color: theme.palette.text.alwaysWhite
-    }
-  },
-  pagination: {
-    padding: '10px',
-    textAlign: 'center',
-    borderTop: `1px solid ${theme.palette.border.grey300}`,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: '6px'
-  },
-  pageButton: {
-    padding: '4px 8px',
-    background: theme.palette.background.pageActiveAreaBackground,
-    color: theme.palette.primary.main,
-    border: `1px solid ${theme.palette.border.grey300}`,
-    borderRadius: '3px',
-    fontSize: '12px',
-    cursor: 'pointer',
-    minWidth: '32px',
-    '&:hover': {
-      background: theme.palette.panelBackground.default
-    }
-  },
-  pageButtonDisabled: {
-    padding: '4px 8px',
-    background: theme.palette.grey[200],
-    color: theme.palette.grey[600],
-    border: `1px solid ${theme.palette.border.grey300}`,
-    borderRadius: '3px',
-    fontSize: '12px',
-    cursor: 'not-allowed',
-    minWidth: '32px'
-  },
-  pageInfo: {
-    color: theme.palette.text.dim,
-    fontSize: '12px',
-    margin: '0 6px'
-  },
-  empty: {
-    padding: '20px',
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: '13px'
-  },
-  reason: {
-    maxWidth: '600px',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    lineHeight: '1.4',
-    paddingRight: '12px',
-    '@media (max-width: 768px)': {
-      maxWidth: 'none',
-      whiteSpace: 'normal',
-      display: '-webkit-box',
-      WebkitLineClamp: 2,
-      WebkitBoxOrient: 'vertical',
-      overflow: 'hidden',
-    },
-    '@media (min-width: 769px)': {
-      '& *': {
-        display: 'inline',
-        margin: 0,
-        padding: 0,
-      }
-    },
-    '& br': {
-      display: 'none'
-    },
-    '& ul, & ol': {
-      listStyle: 'none'
-    },
-    '& p:not(:last-child)::after, & li:not(:last-child)::after': {
-      content: '" "',
-      whiteSpace: 'pre'
-    }
-  },
-  rateLimitTrigger: {
-    maxWidth: '200px',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    fontSize: '12px',
-    lineHeight: '1.4',
-    '@media (max-width: 768px)': {
-      maxWidth: 'none',
-      whiteSpace: 'normal',
-      display: '-webkit-box',
-      WebkitLineClamp: 2,
-      WebkitBoxOrient: 'vertical',
-      overflow: 'hidden'
-    },
-    '& *': {
-      display: 'inline',
-      margin: 0,
-      padding: 0
-    },
-    '& br': {
-      display: 'none'
-    },
-    '& ul, & ol': {
-      listStyle: 'none'
-    },
-    '& p:not(:last-child)::after, & li:not(:last-child)::after': {
-      content: '" "',
-      whiteSpace: 'pre'
-    }
-  },
-  commentsList: {
-    '& > *': {
-      marginBottom: '8px'
-    }
-  },
-  rateLimitCategoryTag: {
-    display: 'inline-block',
-    padding: '1px 4px',
-    borderRadius: '2px',
-    fontSize: '10px',
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    marginLeft: '4px',
-    verticalAlign: 'middle',
-    transition: 'background 0.2s ease, color 0.2s ease'
-  },
-  rollingTag: {
-    background: theme.palette.grey[300],
-    color: theme.palette.grey[800]
-  },
-  timedTag: {
-    background: theme.palette.grey[200],
-    color: theme.palette.grey[700]
-  },
-  staticTag: {
-    background: theme.palette.grey[100],
-    color: theme.palette.grey[600]
-  },
-  filterCheckbox: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-    fontSize: '12px',
-    cursor: 'pointer',
-    userSelect: 'none',
-    whiteSpace: 'nowrap',
-    '& input': {
-      cursor: 'pointer'
-    }
-  },
-  sectionCheckbox: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-    fontSize: '12px',
-    cursor: 'pointer',
-    userSelect: 'none',
-    whiteSpace: 'nowrap',
-    fontWeight: 400,
-    '& input': {
-      cursor: 'pointer'
-    }
-  },
-  expandedRejectionReason: {
-    '& ul, & ol': {
-      listStyle: 'none',
-      padding: 0,
-      margin: 0
-    },
-    '& li': {
-      marginBottom: '8px'
-    }
-  },
-  expandedGrid: {
-    '@media (max-width: 768px)': {
-      display: 'block !important',
-      '& > div': {
-        marginBottom: '16px',
-        '&:last-child': {
-          marginBottom: 0
-        }
-      }
-    }
-  },
-  moderatorPostsSection: {
-    marginTop: '16px'
-  },
-  moderatorPostsList: {
-    listStyle: 'none',
-    padding: 0,
-    margin: 0
-  },
-  moderatorPostItem: {
-    marginBottom: '8px'
-  },
-  postDate: {
-    color: theme.palette.text.dim,
-    fontSize: '12px',
-    marginLeft: '8px'
-  },
-  sectionHeaderFlex: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: '8px'
-  },
-  filterGroup: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px'
-  },
-  rateLimitsFlexContainer: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '8px',
-    alignItems: 'center'
-  },
-  rateLimitItemText: {
-    whiteSpace: 'nowrap'
-  },
-  deactivatedText: {
-    color: theme.palette.text.dim
-  },
-  rateLimitDetailsContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px'
-  },
-  rateLimitDetailItem: {
-    paddingLeft: '12px',
-    borderLeft: `3px solid ${theme.palette.primary.main}`
-  },
-  rateLimitDetailRow: {
-    marginBottom: '4px'
-  },
-  rateLimitMessage: {
-    fontSize: '13px',
-    color: theme.palette.text.dim,
-    marginBottom: '4px'
-  },
-  rateLimitTimestampText: {
-    fontSize: '12px',
-    color: theme.palette.text.dim,
-    fontStyle: 'italic'
-  },
-  rejectionGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '32px',
-    padding: '12px'
-  },
-  rejectionLabel: {
-    display: 'block',
-    marginBottom: '8px',
-    fontWeight: 600
-  },
-  noContentText: {
-    color: theme.palette.text.dim
-  }
 }));
+
+const ESSAY_CLASSES = "rounded-[4px] bg-panel-default px-4 py-3 text-[13px] leading-[1.5] [&_a]:text-primary-main [&_a]:no-underline [&_a]:hover:underline [&_h2]:mt-0 [&_p]:mb-2 [&_p]:last:mb-0";
+const ESSAY_TITLE_CLASSES = "mb-2 text-[16px] font-semibold text-primary";
+const SECTION_CLASSES = "mb-5 overflow-hidden rounded-[4px] bg-page-active-area-background";
+const SECTION_HEADER_CLASSES = "flex items-center justify-between bg-panel-default px-3 py-2 text-[14px] font-semibold text-primary";
+const TH_CLASSES = "bg-panel-default px-2.5 py-1.5 text-left text-[12px] font-semibold whitespace-nowrap text-dim max-[769px]:px-1.5 max-[769px]:py-1 max-[769px]:text-[10px]";
+const TD_CLASSES = "px-2.5 py-1.5 text-[13px] leading-[1.4] text-primary max-[769px]:px-1.5 max-[769px]:py-1 max-[769px]:text-[11px] max-[769px]:whitespace-normal";
+const TR_CLASSES = "cursor-pointer transition-[background-color] duration-150 hover:bg-panel-default";
+const TR_NON_EXPANDABLE_CLASSES = "transition-[background-color] duration-150 hover:bg-panel-default";
+const LINK_CLASSES = "text-primary-main no-underline hover:underline";
+const TITLE_LINK_CLASSES = "block max-w-[300px] truncate text-primary-main no-underline hover:underline max-[769px]:max-w-none max-[769px]:overflow-visible max-[769px]:text-clip max-[769px]:whitespace-normal";
+const DATE_CLASSES = "text-[12px] whitespace-nowrap text-dim";
+const EXPANDED_CONTENT_CLASSES = "max-w-[800px] bg-panel-default p-3 text-[13px] leading-[1.5] text-primary [&_li]:mb-1.5 [&_li]:last:mb-0 [&_ol]:m-0 [&_ol]:list-none [&_ol]:p-0 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0";
+const USER_BADGE_CLASSES = "inline-block rounded-sm bg-primary-light px-1.5 py-[3px] text-[12px] whitespace-nowrap text-always-white no-underline transition-[background-color] duration-150 hover:bg-primary-main";
+const PAGE_BUTTON_CLASSES = "min-w-8 cursor-pointer rounded-sm bg-page-active-area-background px-2 py-1 text-[12px] text-primary-main";
+const PAGE_BUTTON_DISABLED_CLASSES = "min-w-8 cursor-not-allowed rounded-sm bg-grey-200 px-2 py-1 text-[12px] text-grey-600";
+const EMPTY_CLASSES = "p-5 text-center text-[13px] text-grey-600";
+const REASON_CLASSES = "max-w-[600px] truncate pr-3 leading-[1.4] max-[769px]:line-clamp-2 max-[769px]:max-w-none max-[769px]:whitespace-normal min-[769px]:**:m-0 min-[769px]:**:inline min-[769px]:**:p-0 [&_br]:hidden [&_li]:not-last:after:whitespace-pre [&_li]:not-last:after:content-['_'] [&_ol]:list-none [&_p]:not-last:after:whitespace-pre [&_p]:not-last:after:content-['_'] [&_ul]:list-none";
+const FILTER_CHECKBOX_CLASSES = "flex cursor-pointer items-center gap-1 text-[12px] whitespace-nowrap select-none [&_input]:cursor-pointer";
+const SECTION_HEADER_FLEX_CLASSES = "flex flex-wrap items-center justify-between gap-2";
 
 interface Props {
   moderatorCommentIds: string[];
@@ -756,9 +301,9 @@ export default function ModerationPageContent(props: Props) {
 
 
   const getRateLimitCategoryTag = (category: "static" | "rolling" | "timed") => {
-    const tagClass = category === "rolling" ? classes.rollingTag :
-                     category === "timed" ? classes.timedTag :
-                     classes.staticTag;
+    const tagClass = category === "rolling" ? "bg-grey-300 text-grey-800" :
+                     category === "timed" ? "bg-grey-200 text-grey-700" :
+                     "bg-grey-100 text-grey-600";
 
     const tooltips = {
       rolling: "Based on last 20 posts/comments - never expires, updates as contributions change",
@@ -768,7 +313,10 @@ export default function ModerationPageContent(props: Props) {
 
     return (
       <span
-        className={`${classes.rateLimitCategoryTag} ${tagClass}`}
+        className={classNames(
+          "ml-1 inline-block rounded-[2px] px-1 py-px align-middle text-[10px] font-semibold uppercase transition-[background-color,color] duration-200",
+          tagClass,
+        )}
         title={tooltips[category]}
       >
         {category}
@@ -778,14 +326,14 @@ export default function ModerationPageContent(props: Props) {
 
   const renderContent = (contents: { html?: string }) => {
     if (!contents?.html) return null;
-    return <div className={classes.expandedContent} dangerouslySetInnerHTML={{ __html: contents.html }} />;
+    return <div className={EXPANDED_CONTENT_CLASSES} dangerouslySetInnerHTML={{ __html: contents.html }} />;
   };
 
   const renderReason = (reason: string | null | undefined) => {
     if (!reason) return '—';
     return (
       <div
-        className={classes.reason}
+        className={REASON_CLASSES}
         dangerouslySetInnerHTML={{ __html: reason }}
       />
     );
@@ -795,7 +343,7 @@ export default function ModerationPageContent(props: Props) {
   // since it's writable by ordinary members on their own comments.
   const renderPlainTextReason = (reason: string | null | undefined) => {
     if (!reason) return '—';
-    return <div className={classes.reason}>{reason}</div>;
+    return <div className={REASON_CLASSES}>{reason}</div>;
   };
 
   const renderPagination = (section: string, totalCount: number, currentOffset: number, options: Record<string, boolean> = {}) => {
@@ -806,35 +354,35 @@ export default function ModerationPageContent(props: Props) {
     const currentPage = Math.floor(currentOffset / limit) + 1;
 
     return (
-      <div className={classes.pagination}>
+      <div className="flex items-center justify-center gap-1.5 p-2.5 text-center">
         {currentPage === 1 ? (
-          <span className={classes.pageButtonDisabled}>First</span>
+          <span className={PAGE_BUTTON_DISABLED_CLASSES}>First</span>
         ) : (
-          <Link to={buildPaginationUrl(1)} className={classes.pageButton} scroll={false}>
+          <Link to={buildPaginationUrl(1)} className={PAGE_BUTTON_CLASSES} scroll={false}>
             First
           </Link>
         )}
         {currentPage === 1 ? (
-          <span className={classes.pageButtonDisabled}>Previous</span>
+          <span className={PAGE_BUTTON_DISABLED_CLASSES}>Previous</span>
         ) : (
-          <Link to={buildPaginationUrl(currentPage - 1)} className={classes.pageButton} scroll={false}>
+          <Link to={buildPaginationUrl(currentPage - 1)} className={PAGE_BUTTON_CLASSES} scroll={false}>
             Previous
           </Link>
         )}
-        <span className={classes.pageInfo}>
+        <span className="mx-1.5 my-0 text-[12px] text-dim">
           Page {currentPage} of {totalPages} ({totalCount} total)
         </span>
         {currentPage >= totalPages ? (
-          <span className={classes.pageButtonDisabled}>Next</span>
+          <span className={PAGE_BUTTON_DISABLED_CLASSES}>Next</span>
         ) : (
-          <Link to={buildPaginationUrl(currentPage + 1)} className={classes.pageButton} scroll={false}>
+          <Link to={buildPaginationUrl(currentPage + 1)} className={PAGE_BUTTON_CLASSES} scroll={false}>
             Next
           </Link>
         )}
         {currentPage >= totalPages ? (
-          <span className={classes.pageButtonDisabled}>Last</span>
+          <span className={PAGE_BUTTON_DISABLED_CLASSES}>Last</span>
         ) : (
-          <Link to={buildPaginationUrl(totalPages)} className={classes.pageButton} scroll={false}>
+          <Link to={buildPaginationUrl(totalPages)} className={PAGE_BUTTON_CLASSES} scroll={false}>
             Last
           </Link>
         )}
@@ -843,15 +391,15 @@ export default function ModerationPageContent(props: Props) {
   };
 
   return (
-    <div className={classes.container}>
-      <div className={classes.header}>
-        <h1 className={classes.title}>Moderation Log</h1>
+    <div className="mx-auto my-0 max-w-[1400px] p-4 max-[769px]:p-2">
+      <div className="mb-4">
+        <h1 className="mb-3 text-[28px] font-semibold text-primary">Moderation Log</h1>
       </div>
 
-      <div className={classes.topSectionsContainer}>
+      <div className="mb-5 grid grid-cols-[1fr_1fr] gap-4 max-[901px]:grid-cols-[1fr]">
         <div>
-          <div className={classes.essay}>
-            <h2 className={classes.essayTitle}>Moderation Principles and Process</h2>
+          <div className={ESSAY_CLASSES}>
+            <h2 className={ESSAY_TITLE_CLASSES}>Moderation Principles and Process</h2>
             <p>LessWrong is trying to cultivate a specific culture. The best pointers towards that culture are the <Link to="/rationality">LessWrong Sequences</Link> and the <Link to="/posts/LbbrnRvc9QwjJeics/new-user-s-guide-to-lesswrong">New User Guide</Link>.</p>
             <p>LessWrong operates under benevolent dictatorship of the Lightcone Infrastructure team, under its current CEO <Link to="/users/habryka4">habryka</Link>. It is not a democracy. For some insight into our moderation philosophy see <Link to="/posts/tscc3e5eujrsEeFN4/well-kept-gardens-die-by-pacifism">"Well Kept Gardens Die By Pacifism"</Link>.</p>
             <p>Norms on the site get developed largely by case-law. I.e. the moderators notice that something is going wrong on the site, then they take some moderation actions to fix this, and in doing so establish some precedent about what will cause future moderation action. There is no comprehensive set of rules you can follow that will guarantee we will not moderate your comments or content. Most of the time we "know it when we see it".</p>
@@ -863,16 +411,16 @@ export default function ModerationPageContent(props: Props) {
 
           {/* Moderator Posts */}
           {moderatorPosts.length > 0 && (
-            <div className={`${classes.essay} ${classes.moderatorPostsSection}`}>
-              <h2 className={classes.essayTitle}>Moderator Posts</h2>
-              <ul className={classes.moderatorPostsList}>
+            <div className={classNames(ESSAY_CLASSES, "mt-4")}>
+              <h2 className={ESSAY_TITLE_CLASSES}>Moderator Posts</h2>
+              <ul className="m-0 list-none p-0">
                 {moderatorPosts.map((post) => (
-                  <li key={post._id} className={classes.moderatorPostItem}>
-                    <a href={postGetPageUrl(post)} className={classes.link}>
+                  <li key={post._id} className="mb-2">
+                    <a href={postGetPageUrl(post)} className={LINK_CLASSES}>
                       {post.title}
                     </a>
                     {post.postedAt && (
-                      <span className={classes.postDate}>
+                      <span className="ml-2 text-[12px] text-dim">
                         {new Date(post.postedAt).toLocaleDateString()}
                       </span>
                     )}
@@ -884,10 +432,10 @@ export default function ModerationPageContent(props: Props) {
         </div>
 
         {/* Moderator Comments Feed */}
-        <div className={classes.moderatorFeed}>
-          <h2 className={classes.moderatorFeedTitle}>Moderator Comments ({moderatorCommentsCount})</h2>
-          <div className={classes.moderatorFeedContent}>
-            <div className={classes.commentsList}>
+        <div className="overflow-hidden rounded-[4px] bg-page-active-area-background">
+          <h2 className="m-0 bg-panel-default p-3 text-[14px] font-semibold text-primary">Moderator Comments ({moderatorCommentsCount})</h2>
+          <div className="px-3 pt-0 pb-3">
+            <div className="*:mb-2">
               {commentsLoading ? (
                 <Loading />
               ) : moderatorComments && moderatorComments.length > 0 ? (
@@ -903,7 +451,7 @@ export default function ModerationPageContent(props: Props) {
                   />
                 ))
               ) : (
-                <div className={classes.empty}>No moderator comments found</div>
+                <div className={EMPTY_CLASSES}>No moderator comments found</div>
               )}
             </div>
             {renderPagination('moderatorComments', moderatorCommentsCount, moderatorCommentsOffset)}
@@ -912,11 +460,11 @@ export default function ModerationPageContent(props: Props) {
       </div>
 
       {/* Auto Rate Limits Table - Can show active or expired */}
-      <div className={classes.section}>
-        <div className={`${classes.sectionHeader} ${classes.sectionHeaderFlex}`}>
+      <div className={SECTION_CLASSES}>
+        <div className={classNames(SECTION_HEADER_CLASSES, SECTION_HEADER_FLEX_CLASSES)}>
           <span>{showExpiredRateLimits ? 'Expired' : 'Active'} Auto Rate Limits ({activeRateLimitsCount} users)</span>
-          <div className={classes.filterGroup}>
-            <Link to={getModerationListUrl('activeRateLimits', 0, { ...rateLimitOptions, showNewUserRateLimits: !showNewUserRateLimits })} className={classes.filterCheckbox} scroll={false}>
+          <div className="flex items-center gap-2">
+            <Link to={getModerationListUrl('activeRateLimits', 0, { ...rateLimitOptions, showNewUserRateLimits: !showNewUserRateLimits })} className={FILTER_CHECKBOX_CLASSES} scroll={false}>
               <input
                 type="checkbox"
                 checked={showNewUserRateLimits}
@@ -926,7 +474,7 @@ export default function ModerationPageContent(props: Props) {
             </Link>
             <Link
               to={getModerationListUrl('activeRateLimits', 0, { ...rateLimitOptions, showExpiredRateLimits: !showExpiredRateLimits })}
-              className={classes.pageButton}
+              className={PAGE_BUTTON_CLASSES}
               title={showExpiredRateLimits ? "We only have up-to-date data on expired rate limits from October 1st 2025" : "Switch to view expired rate limits"}
               scroll={false}
             >
@@ -939,15 +487,15 @@ export default function ModerationPageContent(props: Props) {
             <table className={classes.table}>
               <thead>
                 <tr>
-                  <th className={classes.th}>User</th>
-                  <th className={classes.th}>Account Age</th>
-                  <th className={classes.th}>Karma</th>
-                  <th className={classes.th}>Posts</th>
-                  <th className={classes.th}>Comments</th>
-                  <th className={classes.th}>Rate Limits</th>
-                  <th className={classes.th}>Trigger Reason</th>
-                  <th className={classes.th}>Triggered</th>
-                  <th className={classes.th}>Condition to Lift</th>
+                  <th className={TH_CLASSES}>User</th>
+                  <th className={TH_CLASSES}>Account Age</th>
+                  <th className={TH_CLASSES}>Karma</th>
+                  <th className={TH_CLASSES}>Posts</th>
+                  <th className={TH_CLASSES}>Comments</th>
+                  <th className={TH_CLASSES}>Rate Limits</th>
+                  <th className={TH_CLASSES}>Trigger Reason</th>
+                  <th className={TH_CLASSES}>Triggered</th>
+                  <th className={TH_CLASSES}>Condition to Lift</th>
                 </tr>
               </thead>
               <tbody>
@@ -968,14 +516,14 @@ export default function ModerationPageContent(props: Props) {
                   return (
                     <React.Fragment key={userRateLimit.userId}>
                       <tr
-                        className={isNewUser && showNewUserRateLimits ? classes.trDimmed : classes.tr}
+                        className={isNewUser && showNewUserRateLimits ? "cursor-pointer opacity-50 [transition:opacity_0.2s,background_0.15s] hover:bg-panel-default hover:opacity-100" : TR_CLASSES}
                         onClick={() => toggleRowExpanded(userRateLimit.userId)}
                       >
-                        <td className={classes.td} data-label="User">
+                        <td className={TD_CLASSES} data-label="User">
                           {userRateLimit.user ? (
                             <a
                               href={userGetProfileUrl(userRateLimit.user)}
-                              className={classes.link}
+                              className={LINK_CLASSES}
                               onClick={(e) => e.stopPropagation()}
                             >
                               {userRateLimit.user.displayName || 'Anonymous'}
@@ -984,41 +532,41 @@ export default function ModerationPageContent(props: Props) {
                             'Unknown'
                           )}
                         </td>
-                        <td className={classes.td} data-label="Account Age">
-                          <span className={classes.date}>
+                        <td className={TD_CLASSES} data-label="Account Age">
+                          <span className={DATE_CLASSES}>
                             {userRateLimit.user?.createdAt ? new Date(userRateLimit.user.createdAt).toLocaleDateString() : '—'}
                           </span>
                         </td>
-                        <td className={classes.td} data-label="Karma">
+                        <td className={TD_CLASSES} data-label="Karma">
                           {userRateLimit.user?.karma ?? 'N/A'}
                         </td>
-                        <td className={classes.td} data-label="Posts">
+                        <td className={TD_CLASSES} data-label="Posts">
                           {userRateLimit.user?.postCount ?? 0}
                         </td>
-                        <td className={classes.td} data-label="Comments">
+                        <td className={TD_CLASSES} data-label="Comments">
                           {userRateLimit.user?.commentCount ?? 0}
                         </td>
-                        <td className={classes.td} data-label="Rate Limits">
-                          <div className={classes.rateLimitsFlexContainer}>
+                        <td className={TD_CLASSES} data-label="Rate Limits">
+                          <div className="flex flex-wrap items-center gap-2">
                             {Object.values(limitsByAction).map((limit, idx) => (
-                              <span key={idx} className={classes.rateLimitItemText}>
+                              <span key={idx} className="whitespace-nowrap">
                                 <strong>{limit.actionType}:</strong> {limit.itemsPerTimeframe}/{limit.timeframeLength}{limit.timeframeUnit[0]}
                                 {getRateLimitCategoryTag(limit.rateLimitCategory)}
                               </span>
                             ))}
                           </div>
                         </td>
-                        <td className={classes.td} data-label="Trigger Reason">
-                          <div className={classes.rateLimitTrigger} dangerouslySetInnerHTML={{ __html: primaryLimit.rateLimitMessage }} />
+                        <td className={TD_CLASSES} data-label="Trigger Reason">
+                          <div className="max-w-[200px] truncate text-[12px] leading-[1.4] **:m-0 **:inline **:p-0 max-[769px]:line-clamp-2 max-[769px]:max-w-none max-[769px]:whitespace-normal [&_br]:hidden [&_li]:not-last:after:whitespace-pre [&_li]:not-last:after:content-['_'] [&_ol]:list-none [&_p]:not-last:after:whitespace-pre [&_p]:not-last:after:content-['_'] [&_ul]:list-none" dangerouslySetInnerHTML={{ __html: primaryLimit.rateLimitMessage }} />
                         </td>
-                        <td className={classes.td} data-label="Triggered">
-                          <span className={classes.date}>
+                        <td className={TD_CLASSES} data-label="Triggered">
+                          <span className={DATE_CLASSES}>
                             {new Date(primaryLimit.activatedAt).toLocaleDateString()}
                           </span>
                         </td>
-                        <td className={classes.td} data-label="Condition to Lift">
+                        <td className={TD_CLASSES} data-label="Condition to Lift">
                           {showExpiredRateLimits ? (
-                            <span className={classes.deactivatedText}>Deactivated</span>
+                            <span className="text-dim">Deactivated</span>
                           ) : primaryLimit.rateLimitCategory === "rolling" ? (
                             <span>Until last 20 posts + comments improve</span>
                           ) : primaryLimit.rateLimitCategory === "timed" ? (
@@ -1030,20 +578,20 @@ export default function ModerationPageContent(props: Props) {
                       </tr>
                       {expandedRows.has(userRateLimit.userId) && (
                         <tr>
-                          <td colSpan={9} className={classes.expandedContent}>
-                            <div className={classes.rateLimitDetailsContainer}>
+                          <td colSpan={9} className={EXPANDED_CONTENT_CLASSES}>
+                            <div className="flex flex-col gap-3">
                               <strong>All Rate Limits:</strong>
                               {userRateLimit.rateLimits.map((limit, idx) => (
-                                <div key={idx} className={classes.rateLimitDetailItem}>
-                                  <div className={classes.rateLimitDetailRow}>
+                                <div key={idx} className="border-l-[3px] border-primary-main pl-3">
+                                  <div className="mb-1">
                                     <strong>{limit.actionType}</strong>: {limit.itemsPerTimeframe} per {limit.timeframeLength} {limit.timeframeUnit}
                                     {getRateLimitCategoryTag(limit.rateLimitCategory)}
                                   </div>
                                   <div
-                                    className={classes.rateLimitMessage}
+                                    className="mb-1 text-[13px] text-dim"
                                     dangerouslySetInnerHTML={{ __html: limit.rateLimitMessage }}
                                   />
-                                  <div className={classes.rateLimitTimestampText}>
+                                  <div className="text-[12px] text-dim italic">
                                     Triggered: {new Date(limit.activatedAt).toLocaleString()}
                                   </div>
                                 </div>
@@ -1060,7 +608,7 @@ export default function ModerationPageContent(props: Props) {
             {renderPagination('activeRateLimits', activeRateLimitsCount, activeRateLimitsOffset, rateLimitOptions)}
           </>
         ) : (
-          <div className={classes.empty}>
+          <div className={EMPTY_CLASSES}>
             No {showExpiredRateLimits ? 'expired' : 'active'} rate limits found
           </div>
         )}
@@ -1068,11 +616,11 @@ export default function ModerationPageContent(props: Props) {
 
       {/* Deleted Comments Table */}
       {(deletedComments.length > 0 || hideAdminDeletions || hideSelfDeletions) && (
-        <div className={classes.section}>
-          <div className={`${classes.sectionHeader} ${classes.sectionHeaderFlex}`}>
+        <div className={SECTION_CLASSES}>
+          <div className={classNames(SECTION_HEADER_CLASSES, SECTION_HEADER_FLEX_CLASSES)}>
             <span>Deleted Comments ({deletedCommentsCount})</span>
-            <div className={classes.filterGroup}>
-              <Link to={getModerationListUrl('deletedComments', 0, { ...deletedCommentOptions, hideAdminDeletions: !hideAdminDeletions })} className={classes.filterCheckbox} scroll={false}>
+            <div className="flex items-center gap-2">
+              <Link to={getModerationListUrl('deletedComments', 0, { ...deletedCommentOptions, hideAdminDeletions: !hideAdminDeletions })} className={FILTER_CHECKBOX_CLASSES} scroll={false}>
                 <input
                   type="checkbox"
                   checked={hideAdminDeletions}
@@ -1080,7 +628,7 @@ export default function ModerationPageContent(props: Props) {
                 />{' '}
                 Hide admin deletions
               </Link>
-              <Link to={getModerationListUrl('deletedComments', 0, { ...deletedCommentOptions, hideSelfDeletions: !hideSelfDeletions })} className={classes.filterCheckbox} scroll={false}>
+              <Link to={getModerationListUrl('deletedComments', 0, { ...deletedCommentOptions, hideSelfDeletions: !hideSelfDeletions })} className={FILTER_CHECKBOX_CLASSES} scroll={false}>
                 <input
                   type="checkbox"
                   checked={hideSelfDeletions}
@@ -1094,46 +642,46 @@ export default function ModerationPageContent(props: Props) {
           <table className={classes.table}>
             <thead>
               <tr>
-                <th className={classes.th}>Date</th>
-                <th className={classes.th}>Author</th>
-                <th className={classes.th}>Post</th>
-                <th className={classes.th}>Reason</th>
-                <th className={classes.th}>Deleted By</th>
-                <th className={classes.th}>Public</th>
+                <th className={TH_CLASSES}>Date</th>
+                <th className={TH_CLASSES}>Author</th>
+                <th className={TH_CLASSES}>Post</th>
+                <th className={TH_CLASSES}>Reason</th>
+                <th className={TH_CLASSES}>Deleted By</th>
+                <th className={TH_CLASSES}>Public</th>
               </tr>
             </thead>
             <tbody>
               {deletedComments.map((comment) => (
                 <React.Fragment key={comment._id}>
-                  <tr className={classes.tr} onClick={() => toggleRowExpanded(comment._id)}>
-                    <td className={classes.td} data-label="Date">
-                      <span className={classes.date}>
+                  <tr className={TR_CLASSES} onClick={() => toggleRowExpanded(comment._id)}>
+                    <td className={TD_CLASSES} data-label="Date">
+                      <span className={DATE_CLASSES}>
                         {comment.deletedDate ? new Date(comment.deletedDate).toLocaleDateString() : '—'}
                       </span>
                     </td>
-                    <td className={classes.td} data-label="Author">
+                    <td className={TD_CLASSES} data-label="Author">
                       {comment.user ? (
-                        <a href={userGetProfileUrl(comment.user)} className={classes.link}>
+                        <a href={userGetProfileUrl(comment.user)} className={LINK_CLASSES}>
                           {comment.user.displayName}
                         </a>
                       ) : '—'}
                     </td>
-                    <td className={classes.td} data-label="Post">
+                    <td className={TD_CLASSES} data-label="Post">
                       {comment.post ? (
-                        <a href={postGetPageUrl(comment.post)} className={classes.titleLink}>
+                        <a href={postGetPageUrl(comment.post)} className={TITLE_LINK_CLASSES}>
                           {comment.post.title}
                         </a>
                       ) : '—'}
                     </td>
-                    <td className={classes.td} data-label="Reason">{renderPlainTextReason(comment.deletedReason)}</td>
-                    <td className={classes.td} data-label="Deleted By">
+                    <td className={TD_CLASSES} data-label="Reason">{renderPlainTextReason(comment.deletedReason)}</td>
+                    <td className={TD_CLASSES} data-label="Deleted By">
                       {comment.deletedByUser ? (
-                        <a href={userGetProfileUrl(comment.deletedByUser)} className={classes.link}>
+                        <a href={userGetProfileUrl(comment.deletedByUser)} className={LINK_CLASSES}>
                           {comment.deletedByUser.displayName}
                         </a>
                       ) : '—'}
                     </td>
-                    <td className={classes.td} data-label="Public">
+                    <td className={TD_CLASSES} data-label="Public">
                       {comment.deletedPublic ? 'Yes' : 'No'}
                     </td>
                   </tr>
@@ -1147,7 +695,7 @@ export default function ModerationPageContent(props: Props) {
             </tbody>
           </table>
           ) : (
-            <div className={classes.empty}>No deleted comments match the current filters</div>
+            <div className={EMPTY_CLASSES}>No deleted comments match the current filters</div>
           )}
           {renderPagination('deletedComments', deletedCommentsCount, deletedCommentsOffset, deletedCommentOptions)}
         </div>
@@ -1155,44 +703,47 @@ export default function ModerationPageContent(props: Props) {
 
       {/* Rejected Posts Table */}
       {rejectedPosts.length > 0 && (
-        <div className={classes.section}>
-          <div className={classes.sectionHeader}>Rejected Posts ({rejectedPostsCount})</div>
+        <div className={SECTION_CLASSES}>
+          <div className={SECTION_HEADER_CLASSES}>Rejected Posts ({rejectedPostsCount})</div>
           <table className={classes.table}>
             <thead>
               <tr>
-                <th className={classes.th}>Date</th>
-                <th className={classes.th}>Title</th>
-                <th className={classes.th}>Author</th>
-                <th className={classes.th}>Reason</th>
+                <th className={TH_CLASSES}>Date</th>
+                <th className={TH_CLASSES}>Title</th>
+                <th className={TH_CLASSES}>Author</th>
+                <th className={TH_CLASSES}>Reason</th>
               </tr>
             </thead>
             <tbody>
               {rejectedPosts.map((post) => (
                 <React.Fragment key={post._id}>
-                  <tr className={classes.tr} onClick={() => toggleRowExpanded(post._id)}>
-                    <td className={classes.td} data-label="Date">
-                      <span className={classes.date}>
+                  <tr className={TR_CLASSES} onClick={() => toggleRowExpanded(post._id)}>
+                    <td className={TD_CLASSES} data-label="Date">
+                      <span className={DATE_CLASSES}>
                         {post.postedAt ? new Date(post.postedAt).toLocaleDateString() : '—'}
                       </span>
                     </td>
-                    <td className={classes.td} data-label="Title">
-                      <a href={postGetPageUrl(post)} className={classes.titleLink} onClick={(e) => e.stopPropagation()}>
+                    <td className={TD_CLASSES} data-label="Title">
+                      <a href={postGetPageUrl(post)} className={TITLE_LINK_CLASSES} onClick={(e) => e.stopPropagation()}>
                         {post.title}
                       </a>
                     </td>
-                    <td className={classes.td} data-label="Author">
+                    <td className={TD_CLASSES} data-label="Author">
                       {post.user ? (
-                        <a href={userGetProfileUrl(post.user)} className={classes.link} onClick={(e) => e.stopPropagation()}>
+                        <a href={userGetProfileUrl(post.user)} className={LINK_CLASSES} onClick={(e) => e.stopPropagation()}>
                           {post.user.displayName}
                         </a>
                       ) : '—'}
                     </td>
-                    <td className={classNames(classes.td, classes.reason)} data-label="Reason">{renderReason(post.rejectedReason)}</td>
+                    <td className={classNames(
+                      REASON_CLASSES,
+                      "px-2.5 py-1.5 text-[13px] leading-[1.4] text-primary max-[769px]:py-1 max-[769px]:pl-1.5 max-[769px]:text-[11px]",
+                    )} data-label="Reason">{renderReason(post.rejectedReason)}</td>
                   </tr>
                   {expandedRows.has(post._id) && post.rejectedReason && (
                     <tr>
                       <td colSpan={4}>
-                        <div className={classes.expandedContent} dangerouslySetInnerHTML={{ __html: post.rejectedReason }} />
+                        <div className={EXPANDED_CONTENT_CLASSES} dangerouslySetInnerHTML={{ __html: post.rejectedReason }} />
                       </td>
                     </tr>
                   )}
@@ -1206,63 +757,63 @@ export default function ModerationPageContent(props: Props) {
 
       {/* Rejected Comments Table */}
       {rejectedComments.length > 0 && (
-        <div className={classes.section}>
-          <div className={classes.sectionHeader}>Rejected Comments ({rejectedCommentsCount})</div>
+        <div className={SECTION_CLASSES}>
+          <div className={SECTION_HEADER_CLASSES}>Rejected Comments ({rejectedCommentsCount})</div>
           <table className={classes.table}>
             <thead>
               <tr>
-                <th className={classes.th}>Date</th>
-                <th className={classes.th}>User</th>
-                <th className={classes.th}>Post</th>
-                <th className={classes.th}>Reason</th>
+                <th className={TH_CLASSES}>Date</th>
+                <th className={TH_CLASSES}>User</th>
+                <th className={TH_CLASSES}>Post</th>
+                <th className={TH_CLASSES}>Reason</th>
               </tr>
             </thead>
             <tbody>
               {rejectedComments.map((comment) => (
                 <React.Fragment key={comment._id}>
-                  <tr className={classes.tr} onClick={() => toggleRowExpanded(comment._id)}>
-                    <td className={classes.td} data-label="Date">
-                      <span className={classes.date}>
+                  <tr className={TR_CLASSES} onClick={() => toggleRowExpanded(comment._id)}>
+                    <td className={TD_CLASSES} data-label="Date">
+                      <span className={DATE_CLASSES}>
                         {comment.postedAt ? new Date(comment.postedAt).toLocaleDateString() : '—'}
                       </span>
                     </td>
-                    <td className={classes.td} data-label="User">
+                    <td className={TD_CLASSES} data-label="User">
                       {comment.user ? (
-                        <a href={userGetProfileUrl(comment.user)} className={classes.link} onClick={(e) => e.stopPropagation()}>
+                        <a href={userGetProfileUrl(comment.user)} className={LINK_CLASSES} onClick={(e) => e.stopPropagation()}>
                           {comment.user.displayName}
                         </a>
                       ) : '—'}
                     </td>
-                    <td className={classes.td} data-label="Post">
+                    <td className={TD_CLASSES} data-label="Post">
                       {comment.post ? (
-                        <a href={postGetPageUrl(comment.post)} className={classes.titleLink} onClick={(e) => e.stopPropagation()}>
+                        <a href={postGetPageUrl(comment.post)} className={TITLE_LINK_CLASSES} onClick={(e) => e.stopPropagation()}>
                           {comment.post.title}
                         </a>
                       ) : '—'}
                     </td>
-                    <td className={classes.td} data-label="Reason">{renderReason(comment.rejectedReason)}</td>
+                    <td className={TD_CLASSES} data-label="Reason">{renderReason(comment.rejectedReason)}</td>
                   </tr>
                   {expandedRows.has(comment._id) && (
                     <tr>
                       <td colSpan={4}>
-                        <div className={`${classes.rejectionGrid} ${classes.expandedGrid}`}>
+                        <div className="grid grid-cols-[1fr_1fr] gap-8 p-3 max-[769px]:block! max-[769px]:[&>div]:mb-4 max-[769px]:[&>div]:last:mb-0">
                           <div>
-                            <strong className={classes.rejectionLabel}>Comment:</strong>
+                            <strong className="mb-2 block font-semibold">Comment:</strong>
                             {comment.contents?.html ? (
                               <div dangerouslySetInnerHTML={{ __html: comment.contents.html }} />
                             ) : (
-                              <span className={classes.noContentText}>No content available</span>
+                              <span className="text-dim">No content available</span>
                             )}
                           </div>
                           <div>
-                            <strong className={classes.rejectionLabel}>Rejection Reason:</strong>
+                            <strong className="mb-2 block font-semibold">Rejection Reason:</strong>
                             {comment.rejectedReason ? (
                               <div
-                                className={classes.expandedRejectionReason}
+                                className="[&_li]:mb-2 [&_ol]:m-0 [&_ol]:list-none [&_ol]:p-0 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0"
                                 dangerouslySetInnerHTML={{ __html: comment.rejectedReason }}
                               />
                             ) : (
-                              <span className={classes.noContentText}>No reason provided</span>
+                              <span className="text-dim">No reason provided</span>
                             )}
                           </div>
                         </div>
@@ -1279,41 +830,41 @@ export default function ModerationPageContent(props: Props) {
 
       {/* Posts with Banned Users Table */}
       {postsWithBannedUsers.length > 0 && (
-        <div className={classes.section}>
-          <div className={classes.sectionHeader}>Posts with Banned Users ({postsWithBannedUsersCount})</div>
+        <div className={SECTION_CLASSES}>
+          <div className={SECTION_HEADER_CLASSES}>Posts with Banned Users ({postsWithBannedUsersCount})</div>
           <table className={classes.table}>
             <thead>
               <tr>
-                <th className={classes.th}>Date</th>
-                <th className={classes.th}>Title</th>
-                <th className={classes.th}>Author</th>
-                <th className={classes.th}>Banned Users</th>
+                <th className={TH_CLASSES}>Date</th>
+                <th className={TH_CLASSES}>Title</th>
+                <th className={TH_CLASSES}>Author</th>
+                <th className={TH_CLASSES}>Banned Users</th>
               </tr>
             </thead>
             <tbody>
               {postsWithBannedUsers.map((post) => (
-                <tr key={post._id} className={classes.trNonExpandable}>
-                  <td className={classes.td} data-label="Date">
-                    <span className={classes.date}>
+                <tr key={post._id} className={TR_NON_EXPANDABLE_CLASSES}>
+                  <td className={TD_CLASSES} data-label="Date">
+                    <span className={DATE_CLASSES}>
                       {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : '—'}
                     </span>
                   </td>
-                  <td className={classes.td} data-label="Title">
-                    <a href={postGetPageUrl(post)} className={classes.titleLink}>
+                  <td className={TD_CLASSES} data-label="Title">
+                    <a href={postGetPageUrl(post)} className={TITLE_LINK_CLASSES}>
                       {post.title}
                     </a>
                   </td>
-                  <td className={classes.td} data-label="Author">
+                  <td className={TD_CLASSES} data-label="Author">
                     {post.user ? (
-                      <a href={userGetProfileUrl(post.user)} className={classes.link}>
+                      <a href={userGetProfileUrl(post.user)} className={LINK_CLASSES}>
                         {post.user.displayName}
                       </a>
                     ) : '—'}
                   </td>
-                  <td className={classes.td} data-label="Banned Users">
-                    <div className={classes.userList}>
+                  <td className={TD_CLASSES} data-label="Banned Users">
+                    <div className="flex flex-wrap gap-1.5">
                       {post.bannedUsers?.map((user) => (
-                        <a key={user._id} href={userGetProfileUrl(user)} className={classes.userBadge}>
+                        <a key={user._id} href={userGetProfileUrl(user)} className={USER_BADGE_CLASSES}>
                           {user.displayName}
                         </a>
                       ))}
@@ -1329,37 +880,37 @@ export default function ModerationPageContent(props: Props) {
 
       {/* Users with Banned Users Table */}
       {usersWithBannedUsers.length > 0 && (
-        <div className={classes.section}>
-          <div className={classes.sectionHeader}>Authors with Banned Users ({usersWithBannedUsersCount})</div>
+        <div className={SECTION_CLASSES}>
+          <div className={SECTION_HEADER_CLASSES}>Authors with Banned Users ({usersWithBannedUsersCount})</div>
           <table className={classes.table}>
             <thead>
               <tr>
-                <th className={classes.th}>Author</th>
-                <th className={classes.th}>Banned from Frontpage</th>
-                <th className={classes.th}>Banned from Personal Posts</th>
+                <th className={TH_CLASSES}>Author</th>
+                <th className={TH_CLASSES}>Banned from Frontpage</th>
+                <th className={TH_CLASSES}>Banned from Personal Posts</th>
               </tr>
             </thead>
             <tbody>
               {usersWithBannedUsers.map((user) => (
-                <tr key={user._id} className={classes.trNonExpandable}>
-                  <td className={classes.td} data-label="Author">
-                    <a href={userGetProfileUrl(user)} className={classes.link}>
+                <tr key={user._id} className={TR_NON_EXPANDABLE_CLASSES}>
+                  <td className={TD_CLASSES} data-label="Author">
+                    <a href={userGetProfileUrl(user)} className={LINK_CLASSES}>
                       {user.displayName}
                     </a>
                   </td>
-                  <td className={classes.td} data-label="Banned from Frontpage">
-                    <div className={classes.userList}>
+                  <td className={TD_CLASSES} data-label="Banned from Frontpage">
+                    <div className="flex flex-wrap gap-1.5">
                       {user.bannedFrontpageUsers?.map((bannedUser) => (
-                        <a key={bannedUser._id} href={userGetProfileUrl(bannedUser)} className={classes.userBadge}>
+                        <a key={bannedUser._id} href={userGetProfileUrl(bannedUser)} className={USER_BADGE_CLASSES}>
                           {bannedUser.displayName}
                         </a>
                       ))}
                     </div>
                   </td>
-                  <td className={classes.td} data-label="Banned from Personal Posts">
-                    <div className={classes.userList}>
+                  <td className={TD_CLASSES} data-label="Banned from Personal Posts">
+                    <div className="flex flex-wrap gap-1.5">
                       {user.bannedPersonalUsers?.map((bannedUser) => (
-                        <a key={bannedUser._id} href={userGetProfileUrl(bannedUser)} className={classes.userBadge}>
+                        <a key={bannedUser._id} href={userGetProfileUrl(bannedUser)} className={USER_BADGE_CLASSES}>
                           {bannedUser.displayName}
                         </a>
                       ))}
@@ -1375,10 +926,10 @@ export default function ModerationPageContent(props: Props) {
 
       {/* Globally Banned Users Table */}
       {globallyBannedUsers.length > 0 && (
-        <div className={classes.section}>
-          <div className={classes.sectionHeader}>
+        <div className={SECTION_CLASSES}>
+          <div className={SECTION_HEADER_CLASSES}>
             <span>Globally Banned Users ({globallyBannedUsersCount})</span>
-            <Link to={getModerationListUrl('globallyBannedUsers', 0, { showExpiredBans: !showExpiredBans })} className={classes.sectionCheckbox} scroll={false}>
+            <Link to={getModerationListUrl('globallyBannedUsers', 0, { showExpiredBans: !showExpiredBans })} className="flex cursor-pointer items-center gap-1 text-[12px] font-normal whitespace-nowrap select-none [&_input]:cursor-pointer" scroll={false}>
               <input
                 type="checkbox"
                 checked={showExpiredBans}
@@ -1390,12 +941,12 @@ export default function ModerationPageContent(props: Props) {
           <table className={classes.table}>
             <thead>
               <tr>
-                <th className={classes.th}>User</th>
-                <th className={classes.th}>Karma</th>
-                <th className={classes.th}>Posts</th>
-                <th className={classes.th}>Comments</th>
-                <th className={classes.th}>Account Creation</th>
-                <th className={classes.th}>Banned Until</th>
+                <th className={TH_CLASSES}>User</th>
+                <th className={TH_CLASSES}>Karma</th>
+                <th className={TH_CLASSES}>Posts</th>
+                <th className={TH_CLASSES}>Comments</th>
+                <th className={TH_CLASSES}>Account Creation</th>
+                <th className={TH_CLASSES}>Banned Until</th>
               </tr>
             </thead>
             <tbody>
@@ -1406,23 +957,23 @@ export default function ModerationPageContent(props: Props) {
                 return (
                   <tr
                     key={user._id}
-                    className={isExpired && showExpiredBans ? classes.trNonExpandableDimmed : classes.trNonExpandable}
+                    className={isExpired && showExpiredBans ? "opacity-50 [transition:opacity_0.2s,background_0.15s] hover:bg-panel-default hover:opacity-100" : TR_NON_EXPANDABLE_CLASSES}
                   >
-                    <td className={classes.td} data-label="User">
-                      <a href={userGetProfileUrl(user)} className={classes.link}>
+                    <td className={TD_CLASSES} data-label="User">
+                      <a href={userGetProfileUrl(user)} className={LINK_CLASSES}>
                         {user.displayName}
                       </a>
                     </td>
-                    <td className={classes.td} data-label="Karma">{user.karma ?? '—'}</td>
-                    <td className={classes.td} data-label="Posts">{user.postCount ?? 0}</td>
-                    <td className={classes.td} data-label="Comments">{user.commentCount ?? 0}</td>
-                    <td className={classes.td} data-label="Account Creation">
-                      <span className={classes.date}>
+                    <td className={TD_CLASSES} data-label="Karma">{user.karma ?? '—'}</td>
+                    <td className={TD_CLASSES} data-label="Posts">{user.postCount ?? 0}</td>
+                    <td className={TD_CLASSES} data-label="Comments">{user.commentCount ?? 0}</td>
+                    <td className={TD_CLASSES} data-label="Account Creation">
+                      <span className={DATE_CLASSES}>
                         {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}
                       </span>
                     </td>
-                    <td className={classes.td} data-label="Banned Until">
-                      <span className={classes.date}>
+                    <td className={TD_CLASSES} data-label="Banned Until">
+                      <span className={DATE_CLASSES}>
                         {user.banned ? new Date(user.banned).toLocaleDateString() : '—'}
                       </span>
                     </td>

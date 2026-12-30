@@ -7,8 +7,7 @@ import SunshineNewPostsItem from "./SunshineNewPostsItem";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const SunshinePostsListMultiQuery = gql(`
   query multiPostSunshineNewPostsListQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -21,17 +20,7 @@ const SunshinePostsListMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewPostsList', () => ({
-  root: {
-    backgroundColor: safeForDarkMode("rgba(0,80,0,.08)"),
-  },
-  loadMorePadding: {
-    paddingLeft: 16
-  }
-}))
-
 const SunshineNewPostsList = () => {
-  const classes = useStyles(styles);
   const { data, refetch, loadMoreProps } = useQueryWithLoadMore(SunshinePostsListMultiQuery, {
     variables: {
       selector: { sunshineNewPosts: {} },
@@ -48,7 +37,7 @@ const SunshineNewPostsList = () => {
   const currentUser = useCurrentUser();
   if (results && results.length && userCanDo(currentUser, "posts.moderate.all")) {
     return (
-      <div className={classes.root}>
+      <div className={safeForDarkMode("bg-[rgba(0,80,0,0.08)]")}>
         <SunshineListTitle>
           Unreviewed Posts <SunshineListCount count={totalCount}/>
         </SunshineListTitle>
@@ -58,7 +47,7 @@ const SunshineNewPostsList = () => {
           </div>
         )}
       
-      {showLoadMore && <div className={classes.loadMorePadding}>
+      {showLoadMore && <div className="pl-4">
         <LoadMore {...loadMoreProps}/>
       </div>}
       </div>
@@ -69,6 +58,5 @@ const SunshineNewPostsList = () => {
 }
 
 export default SunshineNewPostsList;
-
 
 

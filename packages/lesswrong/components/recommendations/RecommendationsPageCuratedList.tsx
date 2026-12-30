@@ -7,25 +7,9 @@ import PostsList2 from "../posts/PostsList2";
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
 import SunshineCuratedSuggestionsList from "../sunshineDashboard/SunshineCuratedSuggestionsList";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('RecommendationsPageCuratedList', (theme: ThemeType) => ({
-  curated: {
-    position: "absolute",
-    right: 0,
-    top: 65,
-    width: 210,
-    [breakpoints.down('md')]: {
-      display: "none"
-    }
-  }
-}));
 
 const RecommendationsPageCuratedList = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
 
   return (
@@ -42,7 +26,7 @@ const RecommendationsPageCuratedList = () => {
             />
           </AnalyticsContext>
         </SingleColumnSection>}
-        {hasCuratedPostsSetting.get(forumType) && currentUser?.isAdmin && <div className={classes.curated}>
+        {hasCuratedPostsSetting.get(forumType) && currentUser?.isAdmin && <div className="absolute top-[65px] right-0 w-[210px] max-lg:hidden">
           <SunshineCuratedSuggestionsList limit={50}/>
         </div>}
       </AnalyticsContext>

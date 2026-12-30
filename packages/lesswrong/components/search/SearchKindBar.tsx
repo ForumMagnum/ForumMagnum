@@ -1,8 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
 import { SearchIndexCollectionName } from '@/lib/search/searchUtil';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import SearchChip from './SearchChip';
 import GlobeAltIcon from '@heroicons/react/24/outline/GlobeAltIcon';
 import PersonIcon from '@/lib/vendor/@material-ui/icons/src/Person';
@@ -33,24 +31,13 @@ export function toggleSearchKind(kinds: SearchIndexCollectionName[], type: Searc
   return kinds.includes(type) ? kinds.filter(kind => kind !== type) : [...kinds, type];
 }
 
-const styles = defineStyles("SearchKindBar", () => ({
-  root: {
-    display: "flex",
-    justifyContent: "space-between",
-    gap: 4,
-    padding: 4,
-    overflowX: "auto",
-  },
-}));
-
 const SearchKindBar = ({enabled, onToggle, onClear, className}: {
   enabled: SearchIndexCollectionName[],
   onClear?: () => void,
   onToggle: (type: SearchIndexCollectionName) => void,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classNames(classes.root, className)} role="group" aria-label="Search content kinds">
+  return <div className={classNames("flex justify-between gap-1 overflow-x-auto p-1", className)} role="group" aria-label="Search content kinds">
     {onClear && <SearchChip Icon={GlobeAltIcon} selected={!enabled.length || enabled.length === searchKinds.length} onToggle={onClear}>All</SearchChip>}
     {searchKinds.map(({type, label, Icon}) => <SearchChip
       key={type}

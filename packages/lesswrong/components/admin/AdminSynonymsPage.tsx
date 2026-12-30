@@ -11,29 +11,8 @@ import Error404 from "../common/Error404";
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from "@/components/hooks/defineStyles";
-import { useStyles } from "@/components/hooks/useStyles";
-import { getClassName } from '@/lib/jssStyles';
-import type { styles as muiButtonStyles } from '@/lib/vendor/@material-ui/core/src/Button/Button';
-
-const styles = defineStyles("AdminSynonymsPage", () => ({
-  root: {
-    fontFamily: "var(--lw-font-sans)",
-    display: "flex",
-    flexDirection: "column",
-    gap: "6px",
-  },
-  buttons: {
-    display: "flex",
-    gap: "6px",
-    [`& ${getClassName<typeof muiButtonStyles>("MuiButton", "root")}`]: {
-      textTransform: "none",
-    },
-  },
-}));
 
 const AdminSynonymsEditor = () => {
-  const classes = useStyles(styles);
   const [synonyms, setSynonyms] = useState<string[]>([]);
   const {data, loading, error} = useQuery(gql(`
     query SearchSynonyms {
@@ -75,7 +54,7 @@ const AdminSynonymsEditor = () => {
 
   const isLoading = loading || updateLoading?.loading;
   return (
-    <SingleColumnSection className={classes.root}>
+    <SingleColumnSection className="flex flex-col gap-1.5 font-sans">
       <SectionTitle title="Search synonyms" />
       <p>
         Synonyms should be formatted as a comma-separated list of values which will be
@@ -97,7 +76,7 @@ const AdminSynonymsEditor = () => {
               fullWidth
             />
           )}
-          <div className={classes.buttons}>
+          <div className="flex gap-1.5 [&_MuiButton-root]:normal-case">
             <Button variant="outlined" onClick={onAddSynonym}>Add synonym</Button>
             <Button variant="contained" onClick={onSave}>Save</Button>
           </div>

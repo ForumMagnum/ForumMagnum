@@ -1,52 +1,5 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("SearchChip", (theme: ThemeType) => ({
-  chip: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    padding: "3px 8px",
-    flexShrink: 0,
-    whiteSpace: "nowrap",
-    fontSize: 13,
-    fontWeight: 500,
-    lineHeight: "20px",
-    color: theme.palette.tab.inactive.text,
-    backgroundColor: theme.palette.panelBackground.default,
-    border: "none",
-    borderRadius: 3,
-    minHeight: 26,
-    boxSizing: "border-box",
-    cursor: "pointer",
-    transition: "background-color 200ms, color 200ms",
-    "@media (prefers-reduced-motion: reduce)": {transition: "none"},
-    "@media (pointer: coarse)": {minHeight: 40},
-    "&:hover": {
-      color: theme.palette.tab.inactive.hover.text,
-    },
-    "&:focus-visible": {
-      outline: `1px solid ${theme.palette.grey[500]}`,
-      outlineOffset: -1,
-    },
-  },
-  selected: {
-    backgroundColor: theme.palette.tab.active.background,
-    color: theme.palette.text.alwaysWhite,
-    "&:hover": {
-      color: theme.palette.text.alwaysWhite,
-      backgroundColor: theme.palette.tab.active.hover.background,
-    },
-  },
-  icon: {
-    width: 16,
-    height: 16,
-    flexShrink: 0,
-  },
-}));
 
 const SearchChip = ({selected, onToggle, Icon, children, className}: {
   selected: boolean,
@@ -55,15 +8,18 @@ const SearchChip = ({selected, onToggle, Icon, children, className}: {
   children: React.ReactNode,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   return <button
     type="button"
     role="checkbox"
     aria-checked={selected}
-    className={classNames("type-body2", classes.chip, {[classes.selected]: selected}, className)}
+    className={classNames(
+      "box-border inline-flex min-h-[26px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm border-none px-2 py-[3px] type-body2 text-[13px] leading-5 font-medium whitespace-nowrap transition-[background-color,color] duration-200 focus-visible:outline focus-visible:-outline-offset-1 focus-visible:outline-grey-500 motion-reduce:transition-none pointer-coarse:min-h-10",
+      selected ? "bg-tab-active text-always-white hover:bg-tab-active-hover" : "bg-panel-default text-tab-inactive hover:text-tab-inactive-hover",
+      className,
+    )}
     onClick={onToggle}
   >
-    {Icon && <Icon className={classes.icon} />}
+    {Icon && <Icon className="size-4 shrink-0" />}
     {children}
   </button>;
 };

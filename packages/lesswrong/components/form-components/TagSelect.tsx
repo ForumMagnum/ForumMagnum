@@ -2,7 +2,6 @@ import React from 'react';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { Chip } from '@/components/widgets/Chip';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
 import ErrorBoundary from "../common/ErrorBoundary";
 import TagsSearchAutoComplete from "../search/TagsSearchAutoComplete";
@@ -17,25 +16,12 @@ const TagBasicInfoQuery = gql(`
   }
 `);
 
-const styles = defineStyles('TagSelect', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-  },
-  chip: {
-    marginLeft: 4,
-    marginRight: 4,
-    marginBottom: 4,
-    backgroundColor: theme.palette.greyAlpha(.05),
-  },
-}));
-
 interface TagSelectProps {
   field: TypedFieldApi<string | null | undefined>;
   label: string;
 }
 
 export const TagSelect = ({ field, label }: TagSelectProps) => {
-  const classes = useStyles(styles);
   const value = field.state.value;
 
   const { loading, data } = useQuery(TagBasicInfoQuery, {
@@ -46,7 +32,7 @@ export const TagSelect = ({ field, label }: TagSelectProps) => {
   const selectedTag = data?.tag?.result;
 
   return (
-    <div className={classes.root}>
+    <div className="flex">
       <ErrorBoundary>
         <TagsSearchAutoComplete
           clickAction={(id) => field.handleChange(id)}
@@ -56,7 +42,7 @@ export const TagSelect = ({ field, label }: TagSelectProps) => {
       {(!loading && selectedTag?.name) ?
         <Chip
           onDelete={() => field.handleChange(null)}
-          className={classes.chip}
+          className="mx-1 mb-1 bg-grey-alpha/5!"
           label={selectedTag?.name}
         />: <></>}
     </div>

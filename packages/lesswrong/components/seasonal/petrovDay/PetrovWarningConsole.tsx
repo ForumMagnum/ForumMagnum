@@ -6,8 +6,6 @@ import PastWarnings from "./PastWarnings";
 import { gql } from "@/lib/generated/gql-codegen";
 import { inWarningWindow } from '@/lib/collections/petrovDayActions/helpers';
 import { STARTING_MINUTE } from '@/lib/collections/petrovDayActions/constants';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PetrovDayActionInfoMultiQuery = gql(`
   query multiPetrovDayActionPetrovWarningConsoleQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -30,32 +28,12 @@ const PetrovDayActionInfoMutation = gql(`
   }
 `);
 
-const styles = defineStyles('PetrovWarningConsole', (theme: ThemeType) => ({
-  root: {
-
-  },
-  minutesRemaining: {
-    fontSize: '.9rem',
-    color: theme.palette.grey[600]
-  },
-  reportButton: {
-    border: theme.palette.border.answerBorder,
-    borderRadius: 6,
-    margin: 10,
-    padding: '10px 20px',
-    fontSize: '1rem',
-    cursor: 'pointer',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200]
-    }
-  }
-}));
+const REPORT_BUTTON_CLASSES = "m-2.5 cursor-pointer rounded-[6px] border-2 border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] px-5 py-2.5 text-[1rem] hover:bg-grey-200";
 
 export const PetrovWarningConsole = ({currentUser, side}: {
   currentUser: UsersCurrent,
   side: 'east' | 'west'
 }) => {
-  const classes = useStyles(styles);
   const { data: dataPetrovDayActionInfo, refetch: refetchPetrovDayActions } = useQuery(PetrovDayActionInfoMultiQuery, {
     variables: {
       selector: { warningConsole: { side: side } },
@@ -124,15 +102,15 @@ export const PetrovWarningConsole = ({currentUser, side}: {
       <h1>{count} detected missiles</h1>
       {createPetrovDayActionLoading && <div>Loading...</div>}
       {canSendNewReport && !createPetrovDayActionLoading && <div>
-        <button className={classes.reportButton} onClick={() => handleReport(false)}>Report "All Clear"</button>
-        <button className={classes.reportButton} onClick={() => handleReport(true)}>Report INCOMING NUKES</button>
+        <button className={REPORT_BUTTON_CLASSES} onClick={() => handleReport(false)}>Report "All Clear"</button>
+        <button className={REPORT_BUTTON_CLASSES} onClick={() => handleReport(true)}>Report INCOMING NUKES</button>
       </div>}
       <PastWarnings petrovDayActions={petrovDayActions} side={side} />
     </PetrovWorldmapWrapper>;
   } else {
     return <PetrovWorldmapWrapper>
       <h2>Scanning...</h2>
-      <div className={classes.minutesRemaining}>{minutesRemaining} minutes until next scan complete</div>
+      <div className="text-[0.9rem] text-grey-600">{minutesRemaining} minutes until next scan complete</div>
       <PastWarnings petrovDayActions={petrovDayActions} side={side} />
     </PetrovWorldmapWrapper>;
   }

@@ -1,44 +1,24 @@
 import React from "react"
 import classNames from 'classnames';
 import FormatDate from "../common/FormatDate";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import MetaInfo from "../common/MetaInfo";
 
-const styles = defineStyles("UserMentionHit", (theme: ThemeType) => ({
-  root: {
-    color: "inherit"
-  },
-  icon: {
-    width: 16,
-    height: 16,
-    marginRight: 6,
-    transform: "translateY(4px)",
-  },
-  userHitLabel: {
-    display: "inline",
-    color: theme.palette.grey[600],
-    marginRight: 8,
-    fontSize: "1rem",
-    marginLeft: 8,
-
-    // To properly switch color on item being selected
-    ".ck-on &": {
-      color: "inherit",
-    },
-  },
-}));
+const USER_HIT_LABEL_CLASSES = classNames(
+  "mx-2 inline text-[1rem] text-grey-600",
+  // To properly switch color on item being selected
+  "[.ck-on_&]:text-inherit",
+);
 
 const UserMentionHit = ({hit}: {
   hit: SearchUser,
 }) => {
-  const classes = useStyles(styles);
   const icon = "👤";
-  return <span className={classes.root}>
+  return <span className="text-inherit">
     {icon} <span>{hit.displayName}</span>
-    <MetaInfo className={classNames("type-body2", classes.userHitLabel)}>
+    <MetaInfo className={classNames(USER_HIT_LABEL_CLASSES, "type-body2")}>
       <FormatDate date={hit.createdAt} tooltip={false}/>
     </MetaInfo>
-    <MetaInfo className={classNames("type-body2", classes.userHitLabel)}>
+    <MetaInfo className={classNames(USER_HIT_LABEL_CLASSES, "type-body2")}>
       {hit.karma || 0} karma
     </MetaInfo>
   </span>

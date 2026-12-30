@@ -5,89 +5,33 @@ import FormatDate from "../common/FormatDate";
 import ForumIcon from "../common/ForumIcon";
 import SearchResultRow from "./SearchResultRow";
 import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("ExpandedUsersSearchHit", (theme: ThemeType) => ({
-  root: {
-    maxWidth: 600,
-    paddingRight: 44,
-    paddingTop: 2,
-    paddingBottom: 2,
-  },
-  link: {
-    display: "flex",
-    columnGap: 14,
-  },
-  profilePhotoCol: {
-    flex: 'none'
-  },
-  displayNameRow: {
-    display: "flex",
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: 16,
-    rowGap: '3px',
-    color: theme.palette.grey[600],
-    fontSize: 13,
-    fontFamily: "var(--lw-font-sans)",
-  },
-  metaInfo: {
-    display: "flex",
-    alignItems: 'center',
-    columnGap: 3
-  },
-  metaInfoIcon: {
-    fontSize: 12,
-    color: theme.palette.grey[500],
-  },
-  displayName: {
-    fontSize: 16,
-    color: theme.palette.grey[800],
-    fontWeight: 600,
-  },
-  role: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginTop: 3
-  },
-  snippet: {
-    overflowWrap: "break-word",
-    fontFamily: "var(--lw-font-sans)",
-    wordBreak: "break-word",
-    fontSize: 14,
-    lineHeight: '21px',
-    color: theme.palette.grey[700],
-    marginTop: 5
-  }
-}))
+const SNIPPET_CLASSES = "mt-[5px] font-sans text-[14px] leading-[21px] wrap-anywhere text-grey-700";
 
 const ExpandedUsersSearchHit = ({hit, icon, compact}: {
   hit: Hit<any>,
   icon?: React.ReactNode,
   compact?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const user = hit as SearchUser;
 
-  return <SearchResultRow href={userGetProfileUrl(user)} label={user.displayName} icon={icon} compact={compact} className={classes.root}>
-    <div className={classes.link}>
+  return <SearchResultRow href={userGetProfileUrl(user)} label={user.displayName} icon={icon} compact={compact} className="max-w-[600px] py-0.5 pr-11">
+    <div className="flex gap-x-3.5">
       <div>
-        <div className={classes.displayNameRow}>
-          <span className={classes.displayName}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-[3px] font-sans text-[13px] text-grey-600">
+          <span className="text-[16px] font-semibold text-grey-800">
             <SearchHighlight hit={hit} attribute="displayName">{user.displayName}</SearchHighlight>
           </span>
           <FormatDate date={user.createdAt} />
-          <span className={classes.metaInfo}>
-            <ForumIcon icon="Star" className={classes.metaInfoIcon} /> {user.karma}
+          <span className="flex items-center gap-x-[3px]">
+            <ForumIcon icon="Star" className="text-grey-500 [--icon-size:12px]" /> {user.karma}
           </span>
         </div>
-        {(user.jobTitle || user.organization) && <div className={classes.role}>
+        {(user.jobTitle || user.organization) && <div className="mt-[3px] font-sans text-[13px] text-grey-600">
           {user.jobTitle} {user.organization ? `@ ${user.organization}` : ''}
         </div>}
-        <div className={classes.snippet}>
-          <SearchSnippet className={classes.snippet} attribute="bio" hit={hit} />
+        <div className={SNIPPET_CLASSES}>
+          <SearchSnippet className={SNIPPET_CLASSES} attribute="bio" hit={hit} />
         </div>
       </div>
     </div>
@@ -95,6 +39,5 @@ const ExpandedUsersSearchHit = ({hit, icon, compact}: {
 }
 
 export default ExpandedUsersSearchHit
-
 
 

@@ -11,144 +11,11 @@ import { isFriendlyUI } from '@/themes/forumTheme';
 import { useRecentDiscussionThread } from './useRecentDiscussionThread';
 import { useRecentDiscussionViewTracking } from './useRecentDiscussionViewTracking';
 import PostsGroupDetails from "../posts/PostsGroupDetails";
-import PostsItemMeta, { type PostsItemMetaStyles } from "../posts/PostsItemMeta";
+import PostsItemMeta from "../posts/PostsItemMeta";
 import CommentPool from "../comments/CommentPool/CommentPool";
 import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import PostsHighlight from "../posts/PostsHighlight";
-import PostActionsButton, { type PostActionsButtonStyles } from "../dropdowns/posts/PostActionsButton";
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
-
-const styles = defineStyles("RecentDiscussionThread", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 32,
-    position: "relative",
-    minHeight: 58,
-    boxShadow: theme.palette.boxShadow.default,
-    borderRadius: 3,
-    backgroundColor: theme.palette.panelBackground.recentDiscussionThread,
-    backdropFilter: theme.palette.filters.bannerAdBlur,
-  },
-  cardStyle: {
-    border: theme.palette.border.commentBorder,
-  },
-  postItem: {
-    // position: "absolute",
-    // right: "100%",
-    paddingBottom:10,
-    // width: 300,
-    // marginTop: -2,
-    // textAlign: "right",
-    // marginRight: -8
-  },
-  continueReading: {
-    marginTop:16,
-    marginBottom:16,
-  },
-  postHighlight: {
-    overflow: "hidden",
-    '& a, & a:hover, & a:focus, & a:active, & a:visited': {
-      backgroundColor: "none"
-    }
-  },
-  noComments: {
-    paddingBottom: 16
-  },
-  threadMeta: {
-    cursor: "pointer",
-
-    "&:hover $showHighlight": {
-      opacity: 1
-    },
-  },
-  smallerMeta: {
-    [`& .${getClassName<PostsItemMetaStyles>("PostsItemMeta", "info")}`]: {
-      fontSize: '1rem'
-    }
-  },
-  showHighlight: {
-    opacity: 0,
-  },
-  content :{
-    marginLeft: 4,
-    marginRight: 4,
-    paddingBottom: 1,
-    "$cardStyle &": {
-      marginRight: 0,
-    },
-  },
-  commentsList: {
-    marginTop: 12,
-    marginLeft: 12,
-    marginBottom: 8,
-    "$cardStyle &": {
-      marginLeft: 8,
-      marginRight: 0,
-    },
-    [breakpoints.down('sm')]: {
-      marginLeft: 0,
-      marginRight: 0,
-      marginBottom: 0
-    }
-  },
-  post: {
-    paddingTop: 18,
-    paddingLeft: 16,
-    paddingRight: 16,
-    borderRadius: 3,
-    marginBottom: 4,
-    
-    "$cardStyle &": {
-      paddingLeft: 12,
-      paddingTop: 12,
-      paddingRight: 12,
-    },
-    [breakpoints.down('xs')]: {
-      paddingTop: 16,
-      paddingLeft: 14,
-      paddingRight: 14,
-    },
-  },
-  titleAndActions: {
-    display: "flex",
-  },
-  title: {
-    flexGrow: 1,
-    marginTop: 0,
-    marginBottom: 8,
-    display: "block",
-    fontSize: "2rem"
-  },
-  smallerTitle: {
-    fontSize: '1.5rem',
-    lineHeight: '1.5em'
-  },
-  actions: {
-    [`& .${getClassName<PostActionsButtonStyles>("PostActionsButton", "icon")}`]: {
-      fontSize: "1.5em",
-    },
-    opacity: 0.2,
-    "&:hover": {
-      opacity: 0.4,
-    },
-    marginRight: -8,
-    marginTop: -8,
-  },
-  closeButton: {
-    padding: 0,
-    margin: "-6px 4px 0em 0em",
-    width: 32,
-    height: 32,
-    minHeight: 'unset',
-    minWidth: 'unset',
-  },
-  closeIcon: {
-    width: '1em',
-    height: '1em',
-    color: theme.palette.greyAlpha(0.2),
-  },
-}))
+import PostActionsButton from "../dropdowns/posts/PostActionsButton";
 
 const RecentDiscussionThread = ({
   post,
@@ -171,7 +38,6 @@ const RecentDiscussionThread = ({
   commentTreeOptions?: CommentTreeOptions,
   dismissCallback?: () => void,
 }) => {
-  const classes = useStyles(styles);
   const {
     isSkippable,
     showHighlight,
@@ -195,26 +61,27 @@ const RecentDiscussionThread = ({
     return null
   }
 
-  const highlightClasses = classNames(classes.postHighlight, {
-    // TODO verify whether/how this should be interacting with afCommentCount
-    [classes.noComments]: post.commentCount === null
-  });
+  const highlightClasses = classNames("overflow-hidden", post.commentCount === null && "pb-4");
   return (
-    <div ref={viewTrackingRef} className={classNames(classes.root, {
-      [classes.cardStyle]: cardStyle,
-    })}>
-      <div className={classes.post}>
-        <div className={classNames("type-post", classes.postItem)}>
+    <div ref={viewTrackingRef} className={classNames(
+      "relative mb-8 min-h-[58px] rounded-sm bg-panel-recent-discussion-thread shadow-default backdrop-filter-none dark:backdrop-blur-[10px]",
+      cardStyle && "RecentDiscussionThread-cardStyle border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]",
+    )}>
+      <div className="mb-1 rounded-sm px-4 pt-[18px] max-sm:px-3.5 max-sm:pt-4 [.RecentDiscussionThread-cardStyle_&]:px-3 [.RecentDiscussionThread-cardStyle_&]:pt-3">
+        <div className="pb-2.5 type-post">
           {post.group && <PostsGroupDetails post={post} documentId={post.group._id} inRecentDiscussion={true} />}
-          <div className={classes.titleAndActions}>
-            <Link to={postGetPageUrl(post)} className={classNames("type-display2 type-post", classes.title, {[classes.smallerTitle]: smallerFonts})} eventProps={{intent: 'expandPost'}}>
+          <div className="flex">
+            <Link to={postGetPageUrl(post)} className={classNames(
+              "type-display2 mt-0 mb-2 block grow type-post",
+              smallerFonts ? "text-[1.5rem] leading-[1.5em]" : "text-[2rem]",
+            )} eventProps={{intent: 'expandPost'}}>
               {post.title}
             </Link>
-            <div className={classes.actions}>
+            <div className="-mt-2 -mr-2 opacity-20 hover:opacity-40 [&_.PostActionsButton-icon]:text-[1.5em]">
               <PostActionsButton post={post} autoPlace vertical />
             </div>
           </div>
-          <div className={classNames(classes.threadMeta, {[classes.smallerMeta]: smallerFonts})} onClick={showHighlight}>
+          <div className={classNames("cursor-pointer", smallerFonts && "[&_.PostsItemMeta-info]:text-[1rem]")} onClick={showHighlight}>
             <PostsItemMeta post={post} hideTags={!isFriendlyUI()}/>
           </div>
         </div>
@@ -222,8 +89,8 @@ const RecentDiscussionThread = ({
           <PostsHighlight post={post} maxLengthWords={maxLengthWords ?? lastVisitedAt ? 50 : 170} smallerFonts={smallerFonts} />
         </div>
       </div>
-      <div className={classes.content}>
-        <div className={classes.commentsList}>
+      <div className="mx-1 pb-px [.RecentDiscussionThread-cardStyle_&]:mr-0">
+        <div className="mt-3 mb-2 ml-3 max-md:mx-0 max-md:mb-0 [.RecentDiscussionThread-cardStyle_&]:mr-0 [.RecentDiscussionThread-cardStyle_&]:ml-2">
           <CommentPool
             comments={comments ?? undefined}
             treeOptions={treeOptions}

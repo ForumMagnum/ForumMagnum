@@ -15,48 +15,18 @@ import LoadMore from "../common/LoadMore";
 import Loading from "../vulcan-core/Loading";
 import ErrorAccessDenied from "../common/ErrorAccessDenied";
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("PostsWithApprovedJargonPage", (theme: ThemeType) => ({
-  post: {
-    marginBottom: 32,
-  },
-  jargonTerms: {
-    marginTop: 4,
-    display: 'flex',
-    flexWrap: 'wrap',
-  },
-  jargonTerm: {
-    margin: 4,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    padding: "4px 8px",
-    borderRadius: 3,
-  },
-  empty: {},
-  loadMore: {
-    marginTop: 10
-  },
-  loadMoreSpinner: {
-    textAlign: 'left',
-    paddingTop: 6,
-    paddingLeft: 10,
-    margin: 0
-  }
-}));
 
 const PostListItemWithJargon = ({ post, jargonTerms }: {
   post: PostsListWithVotes,
   jargonTerms: JargonTerms[],
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.post}>
+  return <div className="mb-8">
     <PostsItem post={post}/>
-    <div className={classes.jargonTerms}>
+    <div className="mt-1 flex flex-wrap">
       {jargonTerms.map(jargonTerm => {
         const { _id, postId, contents, ...rest } = jargonTerm;
         const definitionHTML = contents?.html ?? '';
-        return <JargonTooltip key={_id} forceTooltip definitionHTML={definitionHTML} tooltipClassName={classes.jargonTerm} {...rest}>
+        return <JargonTooltip key={_id} forceTooltip definitionHTML={definitionHTML} tooltipClassName="m-1 rounded-sm bg-page-active-area-background px-2 py-1" {...rest}>
           {jargonTerm.term}
           </JargonTooltip>;
         })}
@@ -65,7 +35,6 @@ const PostListItemWithJargon = ({ post, jargonTerms }: {
 };
 
 export const PostsWithApprovedJargonPage = () => {
-  const classes = useStyles(styles);
   const [limit, setLimit] = useState(15);
   const pageSize = 20;
 
@@ -102,7 +71,7 @@ export const PostsWithApprovedJargonPage = () => {
 
   if (!postsWithJargon?.length) {
     return <SingleColumnSection>
-      <div className={classes.empty}>No posts with approved jargon found.</div>
+      <div>No posts with approved jargon found.</div>
     </SingleColumnSection>;
   }
 
@@ -133,7 +102,7 @@ export const PostsWithApprovedJargonPage = () => {
         return <PostListItemWithJargon key={post._id} post={post} jargonTerms={jargonTerms} />
       })}
       
-      <div className={classes.loadMore}>
+      <div className="mt-2.5">
         <LoadMore
           loading={loading || networkStatus === NetworkStatus.fetchMore}
           loadMore={() => {

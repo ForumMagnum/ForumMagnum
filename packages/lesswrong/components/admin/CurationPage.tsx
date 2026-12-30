@@ -14,9 +14,6 @@ import CurationNoticesItem from "./CurationNoticesItem";
 import CommentPool from "../comments/CommentPool/CommentPool";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const CurationNoticesFragmentMultiQuery = gql(`
   query multiCurationNoticeCurationPageQuery($selector: CurationNoticeSelector, $limit: Int, $enableTotal: Boolean) {
@@ -29,20 +26,7 @@ const CurationNoticesFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("CurationPage", (theme: ThemeType) => ({
-  curated: {
-    position: "absolute",
-    right: 0,
-    top: 65,
-    width: 210,
-    [breakpoints.down('md')]: {
-      display: "none"
-    }
-  }
-}));
-
 export const CurationPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const [post, setPost] = useState<PostsList|null>(null)
 
@@ -94,7 +78,7 @@ export const CurationPage = () => {
             ))}
           </div>
     </SingleColumnSection>
-    {<div className={classes.curated}>
+    {<div className="absolute top-[65px] right-0 w-[210px] max-lg:hidden">
         <SunshineCuratedSuggestionsList limit={50} setCurationPost={setPost}/>
     </div>}
   </div>;

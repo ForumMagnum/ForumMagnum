@@ -4,10 +4,9 @@ import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useLocation } from '../../lib/routeUtil';
 import { getCollectionOrSequenceUrl } from '../../lib/collections/sequences/helpers';
-import { headerSubtitleStyles } from '../common/HeaderSubtitle';
+import { HEADER_SUBTITLE_CLASSES } from '../common/HeaderSubtitle';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { useStyles } from '../hooks/useStyles';
 
 const SequencesPageTitleFragmentQuery = gql(`
   query SequencesPageTitle($documentId: String) {
@@ -20,8 +19,6 @@ const SequencesPageTitleFragmentQuery = gql(`
 `);
 
 export const SequencesPageSubtitle = () => {
-  const classes = useStyles(headerSubtitleStyles);
-
   const { params: {_id} } = useLocation();
   
   const { loading, data } = useQuery(SequencesPageTitleFragmentQuery, {
@@ -31,7 +28,7 @@ export const SequencesPageSubtitle = () => {
   const sequence = data?.sequence?.result;
   
   if (!sequence || loading) return null;
-  return (<span className={classes.subtitle}>
+  return (<span className={HEADER_SUBTITLE_CLASSES}>
     <Link to={getCollectionOrSequenceUrl(sequence)}>
       {sequence.canonicalCollection?.title ?? sequence.title}
     </Link>

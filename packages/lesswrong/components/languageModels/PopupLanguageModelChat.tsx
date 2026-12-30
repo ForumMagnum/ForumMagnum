@@ -9,82 +9,14 @@ import classNames from 'classnames';
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 import { LanguageModelChat } from './LanguageModelChat';
-import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("PopupLanguageModelChat", (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.default,
-    width: 500,
-    maxHeight: "calc(100vh - 80px)",
-    position: "fixed",
-    right: 8,
-    bottom: 8,
-    zIndex: theme.zIndexes.languageModelChat,
-    [breakpoints.down('sm')]: {
-      display: "none"
-    }
-  },
-  expanded: {
-    width: 650,
-  },
-  title: {
-    fontWeight: 600,
-    marginTop: 4,
-    display: "flex",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    rowGap: 5,
-    columnGap: 10,
-    marginRight: 5
-  },
-  privacyWarning: {
-    color: theme.palette.error.main,
-    fontStyle: "italic",
-    fontWeight: 350,
-    fontSize: "0.9em"
-  },
-  icon: {
-    marginLeft: 2,
-    cursor: "pointer",
-    color: theme.palette.grey[400],
-    height: 20,
-    '&:hover': {
-      color: theme.palette.grey[600],
-    }
-  },
-  icons: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-  },
-  header: {
-    backgroundColor: theme.palette.grey[100],
-    paddingLeft: 20,
-    paddingRight: 20,
-    paddingTop: 8,
-    paddingBottom: 8,
-    position: "relative",
-    display: "flex",
-    justifyContent: "space-between",
-  },
-  editor: {
-    paddingLeft: 20,
-    paddingRight: 20,
-    paddingTop: 8,
-    paddingBottom: 12,
-  },
-}));
+const ICON_CLASSES = "ml-0.5 h-5 cursor-pointer text-grey-400 hover:text-grey-600";
 
 const PLACEHOLDER_TITLE = "LLM Chat: New Conversation"
 
 const PopupLanguageModelChat = ({onClose}: {
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { currentConversation } = useLlmChat();
   const [cookies, setCookie] = useCookiesWithConsent([SHOW_LLM_CHAT_COOKIE, LLM_CHAT_EXPANDED]);
   const expanded = cookies[LLM_CHAT_EXPANDED] === "true";
@@ -100,23 +32,26 @@ const PopupLanguageModelChat = ({onClose}: {
     setCookie(LLM_CHAT_EXPANDED, expanded ? "false" : "true", { path: "/"})
   }
 
-  return <Card className={classNames(classes.root, {[classes.expanded]: expanded})}>
+  return <Card className={classNames(
+    "fixed right-2 bottom-2 z-language-model-chat max-h-[calc(100vh_-_80px)] bg-panel-default max-md:hidden",
+    expanded ? "w-[650px]" : "w-[500px]",
+  )}>
     <AnalyticsContext pageSectionContext='llmChatPopup'>
-      <div className={classes.header}>
-        <div className={classNames("type-comment type-body2", classes.title)}>
+      <div className="relative flex justify-between bg-grey-100 px-5 py-2">
+        <div className="mt-1 mr-[5px] flex flex-row flex-wrap items-baseline gap-x-2.5 gap-y-[5px] type-body2 type-comment font-semibold">
           {title}
           <LWTooltip title="LLM chat is under development. Reviewing user conversations helps with product decisions.">
-            <div className={classes.privacyWarning}>
+            <div className="text-[0.9em] font-[350] text-error-main italic">
               Warning! Conversation may be viewed by the LW dev team
             </div>
           </LWTooltip>
         </div>
-        <div className={classes.icons}>
-          <ForumIcon icon={expanded ? "FullscreenExit" : "Fullscreen"} className={classes.icon} onClick={toggleExpanded} />
-          <CloseIcon className={classes.icon} onClick={handleClose} />
+        <div className="flex flex-row items-center justify-end">
+          <ForumIcon icon={expanded ? "FullscreenExit" : "Fullscreen"} className={ICON_CLASSES} onClick={toggleExpanded} />
+          <CloseIcon className={ICON_CLASSES} onClick={handleClose} />
         </div>
       </div>
-      <div className={classes.editor}>
+      <div className="px-5 pt-2 pb-3">
         <LanguageModelChat />
       </div>
     </AnalyticsContext>

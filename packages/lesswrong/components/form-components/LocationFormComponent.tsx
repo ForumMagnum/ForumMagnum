@@ -5,14 +5,13 @@ import Geosuggest from 'react-geosuggest'
 import type { GeosuggestProps, Suggest, QueryType } from 'react-geosuggest';
 import { isClient } from '../../lib/executionEnvironment';
 import { mapsAPIKey } from '@/lib/instanceSettings';
-import { greyInputStyles } from "./greyInputStyles";
+import { GREY_INPUT_CLASSES, GREY_INPUT_HIGHLIGHT_ON_HOVER_CLASSES } from "./greyInputStyles";
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField/TextField';
 import type { InputBaseComponentProps } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
 import classNames from 'classnames';
 import type { FieldValueBinding } from '@/components/tanstack-form-components/BaseAppForm';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import { safeForDarkMode } from '@/components/hooks/defineStyles';
-import { styles as muiTextFieldStyles } from './MuiTextField';
 import Loading from "../vulcan-core/Loading";
 import SectionTitle from "../common/SectionTitle";
 import { breakpoints } from "@/lib/breakpoints";
@@ -92,15 +91,6 @@ export const geoSuggestStyles = defineStyles('GeoSuggest', (theme: ThemeType) =>
   },
 }), { stylePriority: -1 });
 
-const styles = defineStyles('LocationFormComponent', () => ({
-  textFieldInput: {
-    width: "100%",
-  },
-  sectionTitle: {
-    fontSize: 12,
-  },
-}));
-
 let mapsLoadingState: "unloaded"|"loading"|"loaded" = "unloaded";
 let onMapsLoaded: Array<() => void> = [];
 
@@ -142,12 +132,11 @@ export const useGoogleMaps = (): [boolean, any] => {
 }
 
 const GeosuggestInput = ({ className, inputRef, placeholder, onFocus, onBlur, geosuggestProps }: InputBaseComponentProps) => {
-  const classes = useStyles(styles);
   const geoSuggestClasses = useStyles(geoSuggestStyles);
   const typedGeosuggestProps: GeosuggestProps = geosuggestProps;
 
   return (
-    <div className={classNames(geoSuggestClasses.dropdown, classes.textFieldInput)} onFocus={onFocus} onBlur={onBlur}>
+    <div className={classNames(geoSuggestClasses.dropdown, "w-full")} onFocus={onFocus} onBlur={onBlur}>
       <Geosuggest
         ref={inputRef}
         inputClassName={className}
@@ -175,10 +164,7 @@ export const LocationFormComponent = ({
   variant?: 'default' | 'grey';
   locationTypes?: QueryType[];
 }) => {
-  const classes = useStyles(styles);
-  const textFieldClasses = useStyles(muiTextFieldStyles);
   const geoSuggestClasses = useStyles(geoSuggestStyles);
-  const greyInputClasses = useStyles(greyInputStyles);
   const [mapsLoaded] = useGoogleMaps();
   const geosuggestEl = useRef<Geosuggest>(null);
 
@@ -232,10 +218,10 @@ export const LocationFormComponent = ({
   if (variant === 'grey') {
     return (
       <div className={geoSuggestClasses.dropdown}>
-        {label && <SectionTitle title={label} noTopMargin titleClassName={classes.sectionTitle} />}
+        {label && <SectionTitle title={label} noTopMargin titleClassName="text-[12px]" />}
         <Geosuggest
           ref={geosuggestEl}
-          inputClassName={classNames(greyInputClasses.root, greyInputClasses.highlightOnHover)}
+          inputClassName={classNames(GREY_INPUT_CLASSES, GREY_INPUT_HIGHLIGHT_ON_HOVER_CLASSES)}
           placeholder={label}
           {...geosuggestProps}
         />
@@ -245,7 +231,11 @@ export const LocationFormComponent = ({
 
   return (
     <TextField
-      className={textFieldClasses.textField}
+      className={classNames(
+        "MuiTextField-textField w-[350px] text-[15px]",
+        // leaving 30px so that the "clear" button for select forms has room
+        "max-md:w-[calc(100%_-_30px)]",
+      )}
       label={label}
       value={inputText}
       inputRef={geosuggestEl}

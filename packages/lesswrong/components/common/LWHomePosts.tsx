@@ -28,7 +28,6 @@ import RecombeePostsListSettings from "../posts/RecombeePostsListSettings";
 import BookmarksList from "../bookmarks/BookmarksList";
 import ContinueReadingList from "../recommendations/ContinueReadingList";
 import { SuspenseWrapper } from './SuspenseWrapper';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import AnalyticsInViewTracker from './AnalyticsInViewTracker';
 import UltraFeedSubscriptionsFeed from '../ultraFeed/UltraFeedSubscriptionsFeed';
@@ -47,148 +46,9 @@ import PostsListDebugSettings from '../posts/PostsListDebugSettings';
 import { PostsListDebugContext, getDebugScoringOverrides, hasCustomDebugOptions } from '../posts/postsListDebugContext';
 import { usePostsListDebugOptions } from '../posts/usePostsListDebugOptions';
 import { getFrontpageScoringDefaults } from '@/lib/scoring';
-import { breakpoints } from '@/lib/breakpoints';
-
-
 
 // Key is the algorithm/tab name
 type RecombeeCookieSettings = [string, RecombeeConfiguration][];
-
-const expandedTagFilterSettingsStyles = {
-  gridTemplateRows: "1fr",
-  transitionDelay: "0ms",
-  '& $tagFilterSettingsContent': {
-    opacity: 1,
-    visibility: "visible",
-    transitionDelay: "180ms, 0ms",
-  },
-};
-
-const styles = defineStyles("LWHomePost", (theme: ThemeType) => ({
-  hideOnMobile: {
-    [breakpoints.down('sm')]: {
-      display: "none"
-    },
-  },
-  hideOnDesktop: {
-    [breakpoints.up('md')]: {
-      display: "none"
-    },
-  },
-  settingsVisibilityControls: {
-    display: "flex",
-    marginBottom: "8px",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  tabPicker: {
-    minWidth: 0,
-    marginRight: 10,
-  },
-  tagFilterSettings: {
-    display: "grid",
-    gridTemplateRows: "0fr",
-    // Expand before fading in; fade out before collapsing.
-    transition: "grid-template-rows 180ms ease 120ms",
-    '@media (prefers-reduced-motion: reduce)': {
-      '&, & $tagFilterSettingsContent': {
-        transition: "none",
-      },
-    },
-  },
-  tagFilterSettingsContent: {
-    minHeight: 0,
-    overflow: "hidden",
-    opacity: 0,
-    visibility: "hidden",
-    transition: "opacity 120ms ease, visibility 0ms linear 120ms",
-  },
-  tagFilterSettingsExpandedDesktop: {
-    [breakpoints.up('md')]: expandedTagFilterSettingsStyles,
-  },
-  tagFilterSettingsExpandedMobile: {
-    [breakpoints.down('sm')]: expandedTagFilterSettingsStyles,
-  },
-  ultraFeedSettingsContainer: {
-    marginTop: 16,
-  },
-  ultraFeedFollowingSettingsContainer: {
-    marginTop: 16,
-  },
-  controlButtons: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  controlButton: {
-    position: "relative",
-    display: "flex",
-    opacity: 0.8,
-    border: theme.palette.greyBorder("1px", 0.07),
-    borderRadius: 3,
-    padding: "5.5px",
-    color: theme.palette.grey[600],
-    cursor: "pointer",
-    '&:hover': {
-      opacity: 1,
-      color: theme.palette.grey[1000],
-    },
-  },
-  controlButtonDesktop: {
-    background: theme.palette.panelBackground.bannerAdTranslucent,
-  },
-  controlButtonMobile: {
-    background: theme.palette.panelBackground.default,
-    [breakpoints.down('xs')]: {
-      padding: "4.5px",
-    },
-  },
-  controlIcon: {
-    fontSize: 18,
-  },
-  debugIconActive: {
-    color: theme.palette.primary.main,
-  },
-  debugCustomizedDot: {
-    position: "absolute",
-    top: -4,
-    right: -4,
-    width: 9,
-    height: 9,
-    borderRadius: "50%",
-    background: theme.palette.primary.main,
-  },
-  subscribedAnnouncementPost: {
-    marginBottom: 32,
-  },
-  checkboxContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    color: theme.palette.grey[600],
-  },
-  checkboxInput: {
-    padding: 4,
-    color: theme.palette.grey[500],
-  },
-  checkboxLabel: {
-    cursor: 'pointer',
-    fontSize: '1.15rem',
-    fontFamily: "var(--lw-font-sans)",
-    textWrap: 'nowrap',
-  },
-  enrichedTagFilterNotice: {
-    color: theme.palette.text.slightlyDim2,
-    marginBottom: 10,
-    marginTop: 10,
-    marginLeft: 3,
-  },
-  ultraFeedFollowingHeader: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    marginTop: -8,
-  },
-}));
 
 const advancedSortingText = "Advanced Sorting/Filtering";
 
@@ -361,7 +221,6 @@ const PostsListControlButton = ({ platform, tooltip, onClick, children }: {
   onClick: () => void,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const isDesktop = platform === 'desktop';
 
   return <LWTooltip
@@ -369,13 +228,16 @@ const PostsListControlButton = ({ platform, tooltip, onClick, children }: {
     placement="top-end"
     distance={8}
     hideOnTouchScreens
-    className={isDesktop ? classes.hideOnMobile : classes.hideOnDesktop}
+    className={isDesktop ? "max-md:hidden" : "md:hidden"}
   >
     <button
       type="button"
       aria-label={tooltip}
       onClick={onClick}
-      className={classNames(classes.controlButton, isDesktop ? classes.controlButtonDesktop : classes.controlButtonMobile)}
+      className={classNames(
+        "relative flex cursor-pointer rounded-sm border border-grey-alpha/7 p-[5.5px] text-grey-600 opacity-80 hover:text-grey-1000 hover:opacity-100",
+        isDesktop ? "bg-panel-banner-ad-translucent" : "bg-panel-default max-sm:p-[4.5px]",
+      )}
     >
       {children}
     </button>
@@ -395,9 +257,8 @@ const FrontpageSettingsButton = ({
   mobileSettingsVisible: boolean;
   filterSettings: FilterSettings;
 }) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
-  const icon = <ForumIcon icon="Settings" className={classes.controlIcon} />;
+  const icon = <ForumIcon icon="Settings" className="[--icon-size:18px]" />;
 
   return <>
     <PostsListControlButton platform="desktop" tooltip={settingsButtonTooltip} onClick={changeShowTagFilterSettingsDesktop}>
@@ -426,11 +287,10 @@ const PostsListDebugButton = ({ active, customized, onClick }: {
   customized: boolean,
   onClick: () => void,
 }) => {
-  const classes = useStyles(styles);
   const tooltip = customized ? "Scoring debug (ranking settings customized)" : "Scoring debug";
   const icon = <>
-    <ForumIcon icon="Insights" className={classNames(classes.controlIcon, { [classes.debugIconActive]: active })} />
-    {customized && <span className={classes.debugCustomizedDot} />}
+    <ForumIcon icon="Insights" className={classNames("[--icon-size:18px]", active && "text-primary-main")} />
+    {customized && <span className="absolute -top-1 -right-1 size-[9px] rounded-full bg-primary-main" />}
   </>;
 
   return <>
@@ -455,7 +315,6 @@ const LWHomePosts = ({ children, }: {
   children: React.ReactNode,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
 
   const currentUser = useCurrentUser();
@@ -508,11 +367,6 @@ const LWHomePosts = ({ children, }: {
   };
 
 
-
-
-
-
-
   /* Intended behavior for filter settings button visibility:
   - DESKTOP
   -- logged-out: no (default open)
@@ -544,10 +398,10 @@ const LWHomePosts = ({ children, }: {
   if (settingsPotentiallyVisible && !settingsHaveBeenVisible) {
     setSettingsHaveBeenVisible(true);
   }
-  const settingsVisibleClassName = classNames({
-    [classes.hideOnDesktop]: !desktopSettingsVisible,
-    [classes.hideOnMobile]: !mobileSettingsVisible,
-  });
+  const settingsVisibleClassName = classNames(
+    !desktopSettingsVisible && "md:hidden",
+    !mobileSettingsVisible && "max-md:hidden",
+  );
 
   // TODO: Make this also work for logged out users
   const currentFilterSettings = currentUser?.frontpageFilterSettings
@@ -555,11 +409,18 @@ const LWHomePosts = ({ children, }: {
 
   const filterSettingsElement = (
     <AnalyticsContext pageSectionContext="tagFilterSettings">
-      <div className={classNames(classes.tagFilterSettings, {
-        [classes.tagFilterSettingsExpandedDesktop]: desktopSettingsVisible,
-        [classes.tagFilterSettingsExpandedMobile]: mobileSettingsVisible,
-      })}>
-        <div className={classes.tagFilterSettingsContent}>
+      <div className={classNames(
+        "grid grid-rows-[0fr] motion-reduce:transition-none",
+        // Expand before fading in; fade out before collapsing.
+        "transition-[grid-template-rows] delay-120 duration-180",
+        desktopSettingsVisible && "md:grid-rows-[1fr] md:delay-0",
+        mobileSettingsVisible && "max-md:grid-rows-[1fr] max-md:delay-0",
+      )}>
+        <div className={classNames(
+          "invisible min-h-0 overflow-hidden opacity-0 [transition:opacity_120ms_ease,visibility_0ms_linear_120ms] motion-reduce:transition-none",
+          desktopSettingsVisible && "md:visible md:opacity-100 md:delay-[180ms,0ms]",
+          mobileSettingsVisible && "max-md:visible max-md:opacity-100 max-md:delay-[180ms,0ms]",
+        )}>
           {settingsHaveBeenVisible && <TagFilterSettings
             filterSettings={filterSettings}
             suggestedTagsQueryRef={suggestedTagsQueryRef}
@@ -568,7 +429,7 @@ const LWHomePosts = ({ children, }: {
             removeTagFilter={removeTagFilter}
             flexWrapEndGrow={false}
           />}
-          {selectedTab === 'recombee-hybrid' && hasSetAnyFilters && <div className={classes.enrichedTagFilterNotice}>
+          {selectedTab === 'recombee-hybrid' && hasSetAnyFilters && <div className="my-2.5 ml-[3px] text-slightly-dim2">
             In the Enriched tab, filters apply only to "Recent" posts, not "Recommended" posts.
           </div>}
         </div>
@@ -585,7 +446,7 @@ const LWHomePosts = ({ children, }: {
 
   const ultraFeedSettingsElement = (
     <>
-      {settingsPotentiallyVisible && <div className={classNames(settingsVisibleClassName, classes.ultraFeedSettingsContainer)}>
+      {settingsPotentiallyVisible && <div className={classNames("mt-4", settingsVisibleClassName)}>
         <UltraFeedSettings
           settings={ultraFeedSettings}
           updateSettings={updateUltraFeedSettings}
@@ -598,7 +459,7 @@ const LWHomePosts = ({ children, }: {
 
   const ultraFeedFollowingSettingsElement = (
     <>
-      {settingsPotentiallyVisible && <div className={classNames(settingsVisibleClassName, classes.ultraFeedFollowingSettingsContainer)}>
+      {settingsPotentiallyVisible && <div className={classNames("mt-4", settingsVisibleClassName)}>
         <UltraFeedFollowingSettings
           settings={ultraFeedSettings}
           updateSettings={updateUltraFeedSettings}
@@ -643,8 +504,8 @@ const LWHomePosts = ({ children, }: {
     >
     <AnalyticsContext pageSectionContext="postsFeed">
       <SingleColumnSection>
-        <div className={classes.settingsVisibilityControls}>
-          <div className={classes.tabPicker}>
+        <div className="mb-2 flex items-center justify-between">
+          <div className="mr-2.5 min-w-0">
             <TabPicker 
               sortedTabs={enabledTabs} 
               defaultTab={selectedTab} 
@@ -652,7 +513,7 @@ const LWHomePosts = ({ children, }: {
               showDescriptionOnHover
             />
           </div>
-          <div className={classes.controlButtons}>
+          <div className="flex items-center gap-2">
             {showPostsListDebugButton && <PostsListDebugButton
               active={postsListDebugVisible}
               customized={hasCustomDebugOptions(postsListDebugOptions)}
@@ -722,7 +583,7 @@ const LWHomePosts = ({ children, }: {
 
               {/* FOLLOWING */}
               {(selectedTab === 'following') && <ErrorBoundary fallback={<UltraFeedErrorFallback />}>
-                <div className={classes.ultraFeedFollowingHeader}>
+                <div className="-mt-2 flex items-center justify-end">
                   <SubscribedHideReadCheckbox
                     checked={ultraFeedSettings?.resolverSettings?.subscriptionsFeedSettings?.hideRead ?? false}
                     onChange={(checked) => updateUltraFeedSettings({

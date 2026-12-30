@@ -7,58 +7,6 @@ import type { VotingProps } from '../votingProps';
 import type { ContentItemBodyImperative } from '../../contents/contentBodyUtil';
 import ReactOrAntireactVote from "./ReactOrAntireactVote";
 import UsersWhoReacted from "./UsersWhoReacted";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("ReactionQuotesHoverInfo", (theme: ThemeType) => ({
-  quote: {
-    borderTop: theme.palette.border.faint,
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingLeft: 12,
-    paddingRight: 8,
-    '&:hover': {
-      background: theme.palette.panelBackground.darken04,
-    }
-  },
-  tinyQuoteRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    position: "relative",
-    '&:hover $tinyQuoteReactToggle': {
-      opacity: 1,
-      color: theme.palette.grey[900]
-    }
-  },
-  tinyQuoteWrapper: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-    maxWidth: 205,
-  },
-  tinyQuote: {
-    textOverflow: "ellipsis", 
-    marginBottom: 6,
-    overflow: "hidden",
-    maxHeight: "2em",
-  },
-  tinyQuoteReactToggle: {
-    position: "relative",
-    top: 2,
-    padding: 6,
-    cursor: "pointer",
-    opacity: .2,
-    fontWeight: 600,
-    '&&:hover': {
-      opacity: .5
-    }
-  },
-  usersWhoQuoted: {
-    fontSize: 12,
-    color: theme.palette.grey[500]
-  }
-}));
 
 const ReactionQuotesHoverInfo = ({react, quote, voteProps, commentBodyRef}: {
   react: EmojiReactName,
@@ -66,7 +14,6 @@ const ReactionQuotesHoverInfo = ({react, quote, voteProps, commentBodyRef}: {
   voteProps: VotingProps<VoteableTypeClient>,
   commentBodyRef?: React.RefObject<ContentItemBodyImperative|null>|null,
 }) => {
-  const classes = useStyles(styles);
   const normalizedReactions = getNormalizedReactionsListFromVoteProps(voteProps);
 
   const reactionsOfType: UserReactInfo[] = normalizedReactions?.reacts?.[react] ?? [];
@@ -88,13 +35,13 @@ const ReactionQuotesHoverInfo = ({react, quote, voteProps, commentBodyRef}: {
   const setCurrentUserQuoteReaction = (reactionName: EmojiReactName, reaction: VoteOnReactionType) => setCurrentUserReaction(reactionName, reaction, quote);
 
   return <div>
-    <div key={quote} className={classes.quote}>
-      <div className={classes.tinyQuoteRow} onMouseEnter={() => handleHoverQuote(quote)} onMouseLeave={() => handleLeaveQuote()}>
-        <div className={classes.tinyQuoteWrapper}>
-          <div className={classes.tinyQuote}>
+    <div key={quote} className="border-t border-grey-alpha/10 py-2 pr-2 pl-3 hover:bg-panel-darken04">
+      <div className="relative flex items-center justify-between" onMouseEnter={() => handleHoverQuote(quote)} onMouseLeave={() => handleLeaveQuote()}>
+        <div className="max-w-[205px] truncate">
+          <div className="mb-1.5 max-h-[2em] overflow-hidden text-ellipsis">
             {quote.trim()}
           </div>
-          <div className={classes.usersWhoQuoted}>
+          <div className="text-[12px] text-grey-500">
             <UsersWhoReacted reactions={reactionsToQuote} />
           </div>
         </div>
@@ -112,6 +59,5 @@ const ReactionQuotesHoverInfo = ({react, quote, voteProps, commentBodyRef}: {
 
 
 export default ReactionQuotesHoverInfo;
-
 
 

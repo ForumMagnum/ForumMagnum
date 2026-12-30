@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import React from 'react';
 import { getUserEmail , userGetProfileUrl} from '../../lib/collections/users/helpers';
@@ -12,56 +13,35 @@ import SunshineNewUsersInfo from "./SunshineNewUsersInfo";
 import MetaInfo from "../common/MetaInfo";
 import FormatDate from "../common/FormatDate";
 import FirstContentIcons from "./FirstContentIcons";
-import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
-const styles = defineStyles('SunshineNewUsersItem', (theme: ThemeType) => ({
-  negativeKarma: {
-     color: safeForDarkMode("#ff8a80"),
-  },
-  info: {
-    // Wrap between MetaInfo elements. Non-standard CSS which may not work in Firefox.
-    wordBreak: "break-word",
-    display: "inline-block"
-  },
-  icon: {
-    height: 13,
-    color: theme.palette.grey[500],
-    position: "relative",
-    top: 3
-  },
-  flagged: {
-    background: theme.palette.panelBackground.sunshineFlaggedUser,
-  }
-}))
 const SunshineNewUsersItem = ({user, refetch, currentUser}: {
   user: SunshineUsersList,
   refetch: () => void,
   currentUser: UsersCurrent,
 }) => {
-  const classes = useStyles(styles);
   const { eventHandlers, hover, anchorEl } = useHover();
   return (
-    <div {...eventHandlers} className={user.sunshineFlagged ? classes.flagged : undefined}>
+    <div {...eventHandlers} className={classNames(user.sunshineFlagged && "bg-panel-sunshine-flagged-user")}>
       <SunshineListItem hover={hover}>
         <SidebarHoverOver hover={hover} anchorEl={anchorEl}>
           <SunshineNewUsersInfo user={user} refetch={refetch} currentUser={currentUser}/>
         </SidebarHoverOver>
         <div>
-          <MetaInfo className={classes.info}>
+          <MetaInfo className="inline-block wrap-anywhere">
             { user.karma || 0 }
           </MetaInfo>
-          <MetaInfo className={classes.info}>
-            <Link className={user.karma < 0 ? classes.negativeKarma : ""} to={userGetProfileUrl(user)}>
+          <MetaInfo className="inline-block wrap-anywhere">
+            <Link className={classNames(user.karma < 0 && safeForDarkMode("text-[#ff8a80]"))} to={userGetProfileUrl(user)}>
                 {user.displayName}
             </Link>
           </MetaInfo>
-          <MetaInfo className={classes.info}>
+          <MetaInfo className="inline-block wrap-anywhere">
             <FormatDate date={user.createdAt}/>
           </MetaInfo>
           <FirstContentIcons user={user}/>
-          {user.sunshineFlagged && <FlagIcon className={classes.icon}/>}
-          {!user.reviewedByUserId && <MetaInfo className={classes.info}>
+          {user.sunshineFlagged && <FlagIcon className="relative top-[3px] h-[13px] text-grey-500"/>}
+          {!user.reviewedByUserId && <MetaInfo className="inline-block wrap-anywhere">
             { getUserEmail(user) || "This user has no email" }
           </MetaInfo>}
         </div>

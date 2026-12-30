@@ -3,7 +3,7 @@ import { registerComponent } from '../../lib/vulcan-lib/components';
 import classNames from 'classnames';
 import withErrorBoundary from '../common/withErrorBoundary';
 import { useCurrentUser } from '../common/withUser';
-import ProfilePhoto, { PROFILE_IMG_DIAMETER, PROFILE_IMG_DIAMETER_MOBILE } from './ProfilePhoto';
+import ProfilePhoto from './ProfilePhoto';
 import { isFriendlyUI } from '../../themes/forumTheme';
 import { Typography } from "../common/Typography";
 import UsersName from "../users/UsersName";
@@ -20,117 +20,6 @@ import { useHover } from '../common/withHover';
 import type { MessageVotingBottomComponent } from '@/lib/voting/votingSystemTypes';
 import { SideItemsSidebar } from '../contents/SideItems';
 import { useContentStylesClassName } from '@/components/common/ContentStyles';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { invertHexColor } from '@/themes/colorUtil';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
-import type { LWTooltipStyles } from '@/components/common/LWTooltip';
-
-// The current user's messages set the opposite color-scheme from the page, and
-// light-dark() resolves against the element's own color-scheme. So these
-// colors are written with the dark-scheme variant being the one shown in the
-// light theme.
-const oppositeSchemeColor = (lightThemeColor: string) => `light-dark(${invertHexColor(lightThemeColor)},${lightThemeColor})`;
-
-const styles = defineStyles('MessageItem', (theme: ThemeType) => ({
-  hoverWrapper: {
-    width: '100%',
-    display: 'flex',
-  },
-  root: {
-    marginBottom:12,
-  },
-  rootWithImages: {
-    maxWidth: '95%',
-    display: 'grid',
-    columnGap: 10,
-    gridTemplateColumns: `${PROFILE_IMG_DIAMETER}px minmax(100px, 100%)`,
-    gridTemplateAreas: '"image message"',
-    [breakpoints.down('xs')]: {
-      gridTemplateColumns: `${PROFILE_IMG_DIAMETER_MOBILE}px minmax(100px, 100%)`,
-    }
-  },
-  rootWithoutImages: {
-    maxWidth: '60%',
-    width: 'fit-content',
-    [breakpoints.down('xs')]: {
-      maxWidth: "80%",
-    },
-  },
-  rootCurrentUser: {
-    columnGap: 0,
-  },
-  fullWidth: {
-    maxWidth: '100%',
-  },
-  messageWrapper: {
-    position: 'relative',
-    gridArea: 'message',
-  },
-  message: {
-    backgroundColor: theme.palette.grey[200],
-    "&$highlighted": {
-      backgroundColor: theme.palette.grey[500],
-    },
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingLeft: 12,
-    paddingRight: 12,
-    borderRadius:5,
-    wordWrap: "break-word",
-    overflowWrap: "break-word",
-    whiteSpace: "normal",
-    flexGrow: 1,
-  },
-  highlighted: {},
-  backgroundIsCurrent: {
-    backgroundColor: oppositeSchemeColor('#616161'),
-    colorScheme: theme.dark ? "light" : "dark",
-    "&$highlighted": {
-      backgroundColor: oppositeSchemeColor('#9e9e9e'),
-    },
-    marginLeft:12,
-  },
-  meta: {
-    marginBottom: 4,
-  },
-  whiteMeta: {
-    color: theme.palette.greyAlpha(.93),
-  },
-  messageBody: {
-    '& a': {
-      wordWrap: "break-word",
-      overflowWrap: "break-word",
-      whiteSpace: "normal",
-    },
-    '& img': {
-      maxWidth: '100%',
-    },
-    // Workaround to make sure links don't overflow the message box
-    [`& .${getClassName<LWTooltipStyles>("LWTooltip", "root")}`]: {
-      display: 'inline',
-    },
-  },
-  profileImg: {
-    gridArea: 'image',
-    alignSelf: 'flex-end'
-  },
-  username: {
-    marginRight: 6,
-    fontWeight: 600
-  },
-  bottom: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-  },
-  currentUserHoverWrapper: {
-    justifyContent: 'flex-end',
-  },
-  currentUserMessageReactSidebar: {
-    marginRight: 20,
-  }
-}))
 
 /**
  * Display of a single message in the Conversation Wrapper
@@ -140,7 +29,6 @@ const MessageItem = ({message, highlight=false, showFullWidth=false}: {
   highlight?: boolean,
   showFullWidth?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const contentClassName = useContentStylesClassName("comment");
   const currentUser = useCurrentUser();
   const [selection, setSelection] = useState<{ text: string, disabled: boolean }>();
@@ -157,11 +45,11 @@ const MessageItem = ({message, highlight=false, showFullWidth=false}: {
   if (!message) return null;
   if (!html) return null
 
-  const colorClassName = classNames({[classes.whiteMeta]: isCurrentUser})
+  const colorClassName = classNames(isCurrentUser && "text-grey-alpha/93")
 
   let profilePhoto: React.ReactNode|null = null;
   if (!isCurrentUser && isFriendlyUI()) {
-    profilePhoto = <ProfilePhoto user={message.user} className={classes.profileImg} />
+    profilePhoto = <ProfilePhoto user={message.user} className="self-end [grid-area:image]" />
   }
 
   let highlights: ContentReplacedSubstringComponentInfo[]|undefined = undefined;
@@ -174,32 +62,44 @@ const MessageItem = ({message, highlight=false, showFullWidth=false}: {
   const bodyElement = <ContentItemBody
     ref={messageBodyRef}
     dangerouslySetInnerHTML={{__html: html}}
-    className={classNames(contentClassName, classes.messageBody)}
+    className={classNames(
+      // Workaround to make sure links don't overflow the message box
+      "[&_.LWTooltip-root]:inline [&_a]:wrap-break-word [&_a]:whitespace-normal [&_img]:max-w-full",
+      contentClassName,
+    )}
     description={`message ${message._id}`}
     replacedSubstrings={highlights}
     invertSubstitutionColors={!!isCurrentUser}
   />;
   
   return (
-    <span className={classNames(classes.hoverWrapper, isCurrentUser && classes.currentUserHoverWrapper)} {...eventHandlers}>
-    {isCurrentUser && <span className={classes.currentUserMessageReactSidebar}>
+    <span className={classNames("flex w-full", isCurrentUser && "justify-end")} {...eventHandlers}>
+    {isCurrentUser && <span className="mr-5">
       <SideItemsSidebar/>
     </span>}
     <div className={classNames(
-      classes.root,
-      isFriendlyUI() ? classes.rootWithImages : classes.rootWithoutImages,
-      isCurrentUser && classes.rootCurrentUser,
-      showFullWidth && classes.fullWidth,
+      "mb-3",
+      isFriendlyUI() ? "grid grid-cols-[36px_minmax(100px,100%)] [grid-template-areas:'image_message'] max-sm:grid-cols-[26px_minmax(100px,100%)]" : "w-fit",
+      isFriendlyUI() && !isCurrentUser && "gap-x-2.5",
+      showFullWidth && "max-w-full",
+      !showFullWidth && (isFriendlyUI() ? "max-w-[95%]" : "max-w-[60%] max-sm:max-w-[80%]"),
     )}>
       {profilePhoto}
       <HoveredReactionContextProvider voteProps={voteProps}>
-        <div className={classes.messageWrapper}>
-          <Typography variant="body2" className={classNames(classes.message, {
-            [classes.backgroundIsCurrent]: isCurrentUser,
-            [classes.highlighted]: highlight,
-          })}>
-            <div className={classes.meta}>
-              {message.user && <span className={classes.username}>
+        <div className="relative [grid-area:message]">
+          <Typography variant="body2" className={classNames(
+            "grow rounded-[5px] px-3 py-2 wrap-break-word whitespace-normal",
+            !isCurrentUser && !highlight && "bg-grey-200",
+            highlight && !isCurrentUser && "bg-grey-500",
+            isCurrentUser && "ml-3 scheme-dark dark:scheme-light",
+            // The current user's messages set the opposite color-scheme from the page, and
+            // light-dark() resolves against the element's own color-scheme. So these
+            // colors are written with the dark-scheme variant being the one shown in the
+            // light theme.
+            isCurrentUser && (highlight ? "bg-[light-dark(#a3a3a3,#9e9e9e)]" : "bg-[light-dark(#d5d5d5,#616161)]"),
+          )}>
+            <div className="mb-1">
+              {message.user && <span className="mr-1.5 font-semibold">
                 <span className={colorClassName}><UsersName user={message.user}/></span>
               </span>}
               <span>{" " /* Explicit space (rather than just padding/margin) for copy-paste purposes */}</span>

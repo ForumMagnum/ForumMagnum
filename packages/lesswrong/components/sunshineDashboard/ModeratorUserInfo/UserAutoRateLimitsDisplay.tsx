@@ -9,73 +9,8 @@ import MetaInfo from "../../common/MetaInfo";
 import LWTooltip from "../../common/LWTooltip";
 import ForumIcon from '@/components/common/ForumIcon';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('UserAutoRateLimitsDisplay', (theme: ThemeType) => ({
-  root: {
-    width: 'fit-content',
-  },
-  padding: {
-    marginTop: 8,
-  },
-  karmaMeta: {
-    display: "flex",
-    alignItems: "center",
-  },
-  karmaMetaItem: {
-    height: 24,
-    minWidth: 36,
-    display: "flex",
-    alignItems: "center",
-  },
-  icon: {
-    height: 16,
-    width: 16,
-    color: theme.palette.grey[500],
-    position: "relative",
-    top: 2,
-    marginRight: 4
-  }, 
-  downvoteIcon: {
-    height: 20,
-    width: 20,
-    color: theme.palette.grey[700],
-    top: 4,
-    position: 'unset',
-    marginRight: 0,
-  },
-  percentIcon: {
-    height: 15,
-    width: 15,
-    fontWeight: 600,
-    display: 'flex',
-    justifyContent: 'center',
-    marginRight: 2,
-  },
-  info: {
-    marginRight: 16,
-    height: 20,
-    display: "flex",
-  },
-  strictestRateLimits: {
-    margin: 0,
-    paddingLeft: 16,
-  },
-  absoluteRoot: {
-    position: 'relative',
-  },
-  absolute: {
-    position: 'absolute',
-    top: 20,
-    left: -36,
-    width: 'max-content',
-    listStyleType: 'none',
-  },
-  newUserDefault: {
-    opacity: 0.5,
-  },
-}));
+const ICON_CLASSES = "relative top-0.5 mr-1 size-4 text-grey-500";
 
 export const recentKarmaTooltip = (user: SunshineUsersList) => {
   return <div>
@@ -98,7 +33,6 @@ export const downvoterTooltip = (user: SunshineUsersList) => {
 }
 
 
-
 export const UserAutoRateLimitsDisplay = ({user, showKarmaMeta = false, absolute, hideIfNoVotes = true}: {
   user: SunshineUsersList,
   showKarmaMeta?: boolean,
@@ -106,7 +40,6 @@ export const UserAutoRateLimitsDisplay = ({user, showKarmaMeta = false, absolute
   hideIfNoVotes?: boolean
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const roundedDownvoteRatio = Math.round(getDownvoteRatio(user) * 100)
   const allRateLimits = [...forumSelect(autoPostRateLimits, forumType), ...forumSelect(autoCommentRateLimits, forumType)]
   const strictestRateLimits = getStrictestActiveRateLimits(user, allRateLimits);
@@ -122,21 +55,21 @@ export const UserAutoRateLimitsDisplay = ({user, showKarmaMeta = false, absolute
     return null;
   }
 
-  return <div className={classNames(classes.root, absolute && classes.absoluteRoot)}>
-    {showKarmaMeta && <div className={classes.karmaMeta}>
-      <LWTooltip title="total karma" className={classes.karmaMetaItem}>
-        <MetaInfo className={classes.info}>
-          <StarIcon className={classes.icon}/>{ user.karma || 0 }
+  return <div className={classNames("w-fit", absolute && "relative")}>
+    {showKarmaMeta && <div className="flex items-center">
+      <LWTooltip title="total karma" className="flex! h-6 min-w-9 items-center">
+        <MetaInfo className="mr-4 flex! h-5">
+          <StarIcon className={ICON_CLASSES}/>{ user.karma || 0 }
         </MetaInfo>
       </LWTooltip>
-      {totalReceivedVotes > 0 && <LWTooltip title={recentKarmaTooltip(user)} className={classes.karmaMetaItem}>
-        <MetaInfo className={classes.info}>
-          <StarBorderIcon className={classes.icon}/>{user.recentKarmaInfo.last20karma}
+      {totalReceivedVotes > 0 && <LWTooltip title={recentKarmaTooltip(user)} className="flex! h-6 min-w-9 items-center">
+        <MetaInfo className="mr-4 flex! h-5">
+          <StarBorderIcon className={ICON_CLASSES}/>{user.recentKarmaInfo.last20karma}
         </MetaInfo>
       </LWTooltip>}
-      <LWTooltip title={downvoterTooltip(user)} className={classes.karmaMetaItem}>
-        <MetaInfo className={classNames(classes.info, classes.karmaMetaItem)}>
-          <ForumIcon icon="ExpandMore" className={classNames(classes.icon, classes.downvoteIcon)}/> {user.recentKarmaInfo.downvoterCount ?? 0}
+      <LWTooltip title={downvoterTooltip(user)} className="flex! h-6 min-w-9 items-center">
+        <MetaInfo className="mr-4 flex! h-5 min-w-9 items-center">
+          <ForumIcon icon="ExpandMore" className="tw-static top-1 mr-0 text-grey-700 [--icon-size:20px]"/> {user.recentKarmaInfo.downvoterCount ?? 0}
         </MetaInfo>
       </LWTooltip>
       <LWTooltip title={<div><div>Total Downvote Ratio {roundedDownvoteRatio}</div>
@@ -144,19 +77,19 @@ export const UserAutoRateLimitsDisplay = ({user, showKarmaMeta = false, absolute
         <li>{user.bigUpvoteReceivedCount || 0} Big Upvotes</li>
         <li>{user.smallDownvoteReceivedCount || 0} Small Downvotes</li>
         <li>{user.bigDownvoteReceivedCount || 0} Big Downvotes</li>
-      </div>} className={classes.karmaMetaItem}>
-        <MetaInfo className={classes.info}>
-          <span className={classes.percentIcon}>%</span> {roundedDownvoteRatio}
+      </div>} className="flex! h-6 min-w-9 items-center">
+        <MetaInfo className="mr-4 flex! h-5">
+          <span className="mr-0.5 flex size-[15px] justify-center font-semibold">%</span> {roundedDownvoteRatio}
         </MetaInfo>
       </LWTooltip>
     </div>}
-    <ul className={classNames(classes.strictestRateLimits, absolute && classes.absolute)}>
+    <ul className={classNames("m-0 pl-4", absolute && "absolute top-5 -left-9 w-max list-none")}>
       {strictestRateLimits.map(({name, isActive, rateLimitType}) => {
         const isNewUserDefault = rateLimitType === 'newUserDefault';
         const tooltipTitle = isNewUserDefault ? 'New user default rate limit' : `Calculated via: ${isActive.toString()}`;
         return (
           <li key={`${user._id}rateLimitstrict${name}`}>
-            <div className={classNames(isNewUserDefault && classes.newUserDefault)}>
+            <div className={classNames(isNewUserDefault && "opacity-50")}>
               <LWTooltip title={tooltipTitle}><MetaInfo>{name}</MetaInfo></LWTooltip>
             </div>
           </li>

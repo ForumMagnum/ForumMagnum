@@ -6,7 +6,7 @@ import classNames from 'classnames';
 import { postGetLink, postGetLinkTarget, detectLinkpost, parseUnsafeUrl, postGetNarrationRecording, userCanListenToNarration, isPostAllowedGeneratedAudio } from '@/lib/collections/posts/helpers';
 import type { AnnualReviewMarketInfo } from '@/lib/collections/posts/annualReviewMarkets';
 import ReviewPillContainer from './BestOfLessWrong/ReviewPillContainer';
-import PostsTopSequencesNav, { postsTopSequencesNavStyles } from './PostsTopSequencesNav';
+import PostsTopSequencesNav from './PostsTopSequencesNav';
 import { Link } from '@/lib/reactRouterWrapper';
 import PostsPageTitle from "./PostsPageTitle";
 import PostsAuthors from "./PostsAuthors";
@@ -28,242 +28,9 @@ import ReadTime from "./ReadTime";
 import LWCommentCount from "../TableOfContents/LWCommentCount";
 import { SuspenseWrapper } from '@/components/common/SuspenseWrapper';
 import { BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD } from './constants';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { useForumType } from '@/components/hooks/useForumType';
 import { useCurrentUser } from '@/components/common/withUser';
-import { getNarrationPlayerMediaQueries } from '@/components/narration/narrationPlayerLayout';
-import { NARRATION_PLAYER_FLOATING_MARGIN } from '@/components/narration/narrationPlayerStyles';
 import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
-import { breakpoints } from '@/lib/breakpoints';
-
-export const LW_POST_PAGE_PADDING = 110;
-
-const styles = defineStyles('LWPostsPageHeader', (theme: ThemeType) => ({
-  root: {
-    paddingTop: LW_POST_PAGE_PADDING,
-    marginBottom: 96,
-    [breakpoints.down('xs')]: {
-      paddingTop: 16,
-      marginBottom: 38
-    },
-  },
-  rootWithAudioPlayer: {
-    [breakpoints.down('sm')]: {
-      paddingTop: LW_POST_PAGE_PADDING - 48,
-    },
-    [breakpoints.down('xs')]: {
-      paddingTop: 16,
-    },
-  },
-  eventHeader: {
-    marginBottom: 0,
-  },
-  authorAndSecondaryInfo: {
-    display: 'flex',
-    alignItems: 'baseline',
-    columnGap: 20,
-    fontSize: 16,
-    flexWrap: 'wrap',
-    color: theme.palette.grey[600],
-    marginTop: 12
-  },
-  authorInfo: {
-    maxWidth: "calc(100% - 60px)",
-    [breakpoints.down('xs')]: {
-      width: "100%",
-      marginBottom: 8,
-      fontSize: theme.typography.body2.fontSize,
-    },
-  },
-  feedName: {
-    fontSize: theme.typography.body2.fontSize,
-    [breakpoints.down('sm')]: {
-      display: "none"
-    }
-  },
-  desktopLinkpost: {
-    [breakpoints.down('xs')]: {
-      display: 'none',
-    },
-  },
-  rootWithMobileLinkpost: {
-    [breakpoints.down('xs')]: {
-      marginBottom: 20,
-    },
-  },
-  mobileLinkpost: {
-    marginTop: 32,
-    fontSize: 16,
-    fontStyle: 'italic',
-    color: theme.palette.grey[600],
-    [breakpoints.up('sm')]: {
-      display: 'none',
-    },
-  },
-  topRight: {
-    position: 'absolute',
-    right: 8, 
-    top: -48,
-    display: 'flex',
-    [breakpoints.down('sm')]: {
-      top: -16,
-      marginTop: 8,
-      marginBottom: 8
-    },
-    [breakpoints.down('xs')]: {
-      display: 'none'
-    }
-  },
-  // The narration player, on screens wide enough for it to go at the top
-  // right rather than at the bottom of the screen, is sticky within this: a
-  // strip down the right-hand edge of the page, from just below topRight
-  // (which is positioned against the same ancestor, the grid that lays out the
-  // page) to the end of the page.
-  narrationPlayerStrip: {
-    [getNarrationPlayerMediaQueries().topRight]: {
-      position: 'absolute',
-      top: 4,
-      right: NARRATION_PLAYER_FLOATING_MARGIN,
-      bottom: 0,
-      zIndex: theme.zIndexes.narrationPlayer,
-      pointerEvents: 'none',
-    },
-  },
-  audioPlayerWrapper: {
-    position: 'absolute',
-    right: 8, 
-    top: 15,
-    display: 'flex',
-    [breakpoints.down('sm')]: {
-      position: 'relative',
-      justifyContent: 'flex-end',
-      marginLeft: 8,
-      marginRight: -64,
-    },
-    [breakpoints.down('xs')]: {
-      justifyContent: 'flex-start',
-    },
-  },
-  sequenceNav: {
-    marginBottom: 8,
-    marginTop: -22
-  },
-  eventData: {
-    marginTop: 48
-  },
-  titleSection: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between'
-  },
-  title: {
-    [breakpoints.down('sm')]: {
-      marginBottom: 10
-    }
-  },
-  mobileHeaderVote: {
-    textAlign: 'center',
-    fontSize: 42,
-    marginTop: -55,
-    marginLeft: 12,
-    [breakpoints.up("sm")]: {
-      display: 'none'
-    }
-  },
-  metadataItem: {
-    marginTop: 8,
-    marginBottom: 8
-  },
-  mobileButtons: {
-    display: 'flex',
-    alignItems: 'center',
-    [breakpoints.up('sm')]: {
-      display: 'none'
-    }
-  },
-  audioToggle: {
-    marginRight: 12,
-    display: "flex",
-    opacity: 0.75,
-    "@media print": {
-      display: "none",
-    },
-  },
-  readTime: {
-    marginRight: 20,
-  },
-  bestOfLessWrong: {
-    marginBottom: 12,
-    color: theme.palette.greyAlpha(.7),
-  },
-  splashPageTitle: {
-    '&&': {
-      fontSize: '6rem',
-      marginRight: -100,
-      [breakpoints.down('lg')]: {
-        fontSize: '5rem',
-        marginRight: -50,
-      },
-      [breakpoints.down('md')]: {
-        fontSize: '4rem',
-        marginRight: -25,
-      },
-      [breakpoints.down('xs')]: {
-        fontSize: '3.75rem',
-        marginRight: 0
-      },
-    },
-  },
-  splashPageTitleLong: {
-    '&&': {
-      fontSize: '5rem',
-      marginRight: -100,
-      [breakpoints.down('lg')]: {
-        fontSize: '4.5rem',
-        marginRight: -50,
-      },
-      [breakpoints.down('md')]: {
-        fontSize: '4rem',
-        marginRight: -25,
-      },
-      [breakpoints.down('xs')]: {
-        fontSize: '3.5rem',
-        marginRight: 0
-      },
-    },
-  },
-  splashPageTitleLonger: {
-    '&&': {
-      fontSize: '4.5rem',
-      marginRight: -100,
-      [breakpoints.down('lg')]: {
-        fontSize: '4rem',
-        marginRight: -50,
-      },
-      [breakpoints.down('md')]: {
-        fontSize: '3.5rem',
-        marginRight: -25,
-      },
-      [breakpoints.down('xs')]: {
-        fontSize: '3.25rem',
-        marginRight: 0
-      },
-    },
-  },
-  titleSectionWithSplashPageHeader: {
-    marginBottom: 0,
-  },
-  rootWithSplashPageHeader: {
-    "@media screen": {
-      paddingTop: '44vh',
-      [breakpoints.down('xs')]: {
-        marginTop: '44vh',
-        paddingTop: 0,
-      },
-    },
-  }
-}));
 
 /// LWPostsPageHeader: The metadata block at the top of a post page, with
 /// title, author, voting, an actions menu, etc.
@@ -281,8 +48,6 @@ const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlaye
   annualReviewMarketInfo?: AnnualReviewMarketInfo,
   showSplashPageHeader?: boolean
 }) => {
-  const classes = useStyles(styles);
-  const sequencesNavClasses = useStyles(postsTopSequencesNavStyles);
   const currentUser = useCurrentUser();
   const { forumType } = useForumType();
   const rssFeedSource = ('feed' in post) ? post.feed : null;
@@ -309,76 +74,90 @@ const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlaye
     Linkpost for {linkpostDomain}
   </a>;
 
-  const splashPageTitleClass = post.title.length > 60 ? classes.splashPageTitleLong : classes.splashPageTitle;
+  const splashPageTitleClass = post.title.length > 60 ? "-mr-[100px] text-[5rem]! max-xl:-mr-[50px] max-xl:text-[4.5rem]! max-lg:-mr-[25px] max-lg:text-[4rem]! max-sm:mr-0 max-sm:text-[3.5rem]!" : "-mr-[100px] text-[6rem]! max-xl:-mr-[50px] max-xl:text-[5rem]! max-lg:-mr-[25px] max-lg:text-[4rem]! max-sm:mr-0 max-sm:text-[3.75rem]!";
 
   const reviewYear = 'reviewWinner' in post && post.reviewWinner?.reviewYear;
 
-  return <div className={classNames(classes.root, {[classes.eventHeader]: post.isEvent, [classes.rootWithAudioPlayer]: !!showEmbeddedPlayer && !hasNarrationPlayer}, {[classes.rootWithSplashPageHeader]: showSplashPageHeader, [classes.rootWithMobileLinkpost]: shouldShowLinkpostText})}>
+  return <div className={classNames(
+    "pt-[110px] max-sm:pt-4",
+    post.isEvent ? "mb-0" : "mb-24",
+    !post.isEvent && !shouldShowLinkpostText && "max-sm:mb-[38px]",
+    !!showEmbeddedPlayer && !hasNarrationPlayer && "max-md:pt-[62px]",
+    showSplashPageHeader && "not-print:pt-[44vh]! not-print:max-sm:mt-[44vh] not-print:max-sm:pt-0!",
+    shouldShowLinkpostText && "max-sm:mb-5",
+  )}>
     {post.group && <PostsGroupDetails post={post} documentId={post.group._id} />}
     <AnalyticsContext pageSectionContext="topSequenceNavigation">
-      {('sequence' in post) && !!post.sequence && <div className={classes.sequenceNav}>
+      {('sequence' in post) && !!post.sequence && <div className="-mt-[22px] mb-2">
         <PostsTopSequencesNav post={post} blackText={showSplashPageHeader}/>
       </div>}
     </AnalyticsContext>
-    {showSplashPageHeader && !('sequence' in post && !!post.sequence) && <Link to={`/bestoflesswrong?year=${reviewYear}&category=all`} className={classNames(sequencesNavClasses.title, classes.bestOfLessWrong)}>
+    {showSplashPageHeader && !('sequence' in post && !!post.sequence) && <Link to={`/bestoflesswrong?year=${reviewYear}&category=all`} className="mb-3 inline-block align-[-webkit-baseline-middle] font-serif text-[22px] leading-6 text-grey-alpha/70 type-small-caps">
       Best of LessWrong {reviewYear}
     </Link>}
     <div>
-      <span className={classes.topRight}>
+      <span className="absolute -top-12 right-2 flex max-md:-top-4 max-md:my-2 max-sm:hidden">
         <LWPostsPageHeaderTopRight post={post} toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} audioTogglePeekHandlers={audioTogglePeekHandlers} annualReviewMarketInfo={annualReviewMarketInfo} />
       </span>
-      {narrationPlayer && <div className={classes.narrationPlayerStrip}>{narrationPlayer}</div>}
-      {!hasNarrationPlayer && <span className={classes.audioPlayerWrapper}>
+      {narrationPlayer && <div
+        // The narration player, on screens wide enough for it to go at the top
+        // right rather than at the bottom of the screen, is sticky within this: a
+        // strip down the right-hand edge of the page, from just below the icons
+        // above (which are positioned against the same ancestor, the grid that
+        // lays out the page) to the end of the page.
+        className="lg:pointer-events-none lg:absolute lg:top-1 lg:right-3 lg:bottom-0 lg:z-narration-player"
+      >{narrationPlayer}</div>}
+      {!hasNarrationPlayer && <span className="absolute top-[15px] right-2 flex max-md:relative max-md:-mr-16 max-md:ml-2 max-md:justify-end max-sm:justify-start">
         <PostsAudioPlayerWrapper showEmbeddedPlayer={!!showEmbeddedPlayer} post={post}/>
       </span>}
       {hasNarrationPlayer && isPostAllowedGeneratedAudio(post, forumType) && <T3NarrationRequester />}
     </div>
-    <div className={classNames(classes.titleSection, {[classes.titleSectionWithSplashPageHeader]: showSplashPageHeader})}>
-      <div className={classes.title}>
+    <div className={classNames("flex items-center justify-between", showSplashPageHeader && "mb-0")}>
+      <div className="max-md:mb-2.5">
         <PostsPageTitle post={post} className={showSplashPageHeader ? splashPageTitleClass : undefined}/>
-        <div className={classNames("type-content-numerals", classes.authorAndSecondaryInfo)}>
-          <div className={classes.authorInfo}>
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-5 text-[16px] text-grey-600 type-content-numerals">
+          <div className="max-w-[calc(100%_-_60px)] max-sm:mb-2 max-sm:w-full max-sm:text-[15.08px]">
             <PostsAuthors post={post} />
           </div>
           {crosspostNode}
-          {!post.isEvent && <div className={classes.metadataItem}>
+          {!post.isEvent && <div className="my-2">
             <PostsPageDate post={post} hasMajorRevision={hasMajorRevision} />
           </div>}
-          {karma < 0 && <div className={classes.metadataItem}>{karma} karma</div>}
+          {karma < 0 && <div className="my-2">{karma} karma</div>}
           {rssFeedSource && rssFeedSource.user &&
-            <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className={classes.feedName}>
+            <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className="text-[15.08px] max-md:hidden">
               <a href={feedLink}>{rssFeedSource.nickname}</a>
             </LWTooltip>
           }
           <AlignmentCrosspostLink post={post} />
-          {shouldShowLinkpostText && <LWTooltip title={<div>View the original at:<br/>{post.url}</div>} className={classes.desktopLinkpost}>
+          {shouldShowLinkpostText && <LWTooltip title={<div>View the original at:<br/>{post.url}</div>} className="max-sm:hidden">
             {linkpostLink}
           </LWTooltip>}
           {post.isEvent && <GroupLinks document={post} noMargin />}
           <AddToCalendarButton post={post} label="Add to calendar" hideTooltip />
-          <div className={classes.mobileButtons}>
-            <div className={classes.readTime}>
+          <div className="flex items-center sm:hidden">
+            <div className="mr-5">
               <ReadTime post={post} dialogueResponses={dialogueResponses} />
             </div>
             <LWCommentCount answerCount={answerCount} commentCount={post.commentCount} label={false} />
-            <div className={classes.audioToggle}>
+            <div className="mr-3 flex opacity-75 print:hidden">
               <AudioToggle toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} />
             </div>
             <PostActionsButton post={post} flip />
           </div>
         </div>
       </div>
-      <div className={classes.mobileHeaderVote}>
+      <div className="-mt-[55px] ml-3 text-center text-[42px] sm:hidden">
         <PostsVote post={post} />
       </div>
     </div>
-    {post.isEvent && <div className={classes.eventData}>
+    {post.isEvent && <div className="mt-12">
       <PostsPageEventData post={post}/>
     </div>}
     <SuspenseWrapper name="ReviewPillContainer">
       <ReviewPillContainer postId={post._id} />
     </SuspenseWrapper>
-    {shouldShowLinkpostText && <div className={classNames("type-post", classes.mobileLinkpost)}>
+    {shouldShowLinkpostText && <div className="mt-8 type-post text-[16px] text-grey-600 italic sm:hidden">
       {linkpostLink}
     </div>}
   </div>
@@ -387,7 +166,3 @@ const LWPostsPageHeader = ({post, karma, showEmbeddedPlayer, toggleEmbeddedPlaye
 export default registerComponent('LWPostsPageHeader', LWPostsPageHeader, {
   areEqual: "auto"
 });
-
-
-
-

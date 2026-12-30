@@ -31,8 +31,6 @@ const styles = defineStyles("SearchAutoComplete", (theme: ThemeType) => ({
   }
 }));
 
-export type SearchAutoCompleteStyles = typeof styles;
-
 export const formatFacetFilters = (
   facetFilters?: Record<string, boolean | string>,
 ): string[][] | undefined =>
@@ -128,6 +126,3 @@ const AutocompleteTextbox = connectAutoComplete(
 );
 
 export default SearchAutoComplete;
-
-
-

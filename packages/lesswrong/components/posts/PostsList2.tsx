@@ -5,7 +5,6 @@ import classNames from 'classnames';
 import { PostsListConfig, usePostsList } from './usePostsList';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import FormattedMessage from '../../lib/vulcan-i18n/message';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import LoadMore from "../common/LoadMore";
 import PostsNoResults from "./PostsNoResults";
 import SectionFooter from "../common/SectionFooter";
@@ -17,28 +16,6 @@ import { useLoadMoreExpansion } from '../hooks/useLoadMoreExpansion';
 const Error = ({error}: any) => <div>
   <FormattedMessage id={error.id} values={{value: error.value}}/>{error.message}
 </div>;
-
-const styles = defineStyles("PostsList2", (theme: ThemeType) => ({
-  itemIsLoading: {
-    opacity: .4,
-  },
-  postsBoxShadow: {
-    boxShadow: theme.palette.boxShadow.default,
-  },
-  postsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, min-content) minmax(10px, 1fr)',
-    columnGap: '20px',
-  },
-  placement: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: 16,
-    fontWeight: 700,
-    letterSpacing: '1px',
-  },
-}));
 
 interface PostsList2Props extends PostsListConfig {
   animateLoadMore?: boolean,
@@ -87,7 +64,6 @@ const PostsListLoaded = ({...props}: PostsList2Props) => {
     showPlacement,
     header,
   } = usePostsList(props);
-  const classes = useStyles(styles);
   const { listRef, prepareForLoadMore } = useLoadMoreExpansion({
     loading,
     itemCount: orderedResults?.length ?? 0,
@@ -116,7 +92,7 @@ const PostsListLoaded = ({...props}: PostsList2Props) => {
   return (
     <>
       {header}
-      <div className={classNames({[classes.itemIsLoading]: loading && dimWhenLoading})}>
+      <div className={classNames(loading && dimWhenLoading && "opacity-40")}>
         {error && <Error error={decodeIntlError(error)}/>}
         {loading && showLoading && (topLoading || dimWhenLoading) &&
           <PostsLoading
@@ -129,11 +105,11 @@ const PostsListLoaded = ({...props}: PostsList2Props) => {
 
         <AnalyticsContext viewType={viewType}>
           <div ref={listRef} className={classNames(
-            boxShadow && classes.postsBoxShadow,
-            showPlacement && classes.postsGrid,
+            boxShadow && "shadow-default",
+            showPlacement && "grid grid-cols-[minmax(0,min-content)_minmax(10px,1fr)] gap-x-5",
           )}>
             {itemProps?.map((props) => <React.Fragment key={props.post._id}>
-              {showPlacement && props.index !== undefined && <div className={classes.placement}>
+              {showPlacement && props.index !== undefined && <div className="flex items-center justify-center text-[16px] font-bold tracking-[1px]">
                 #{props.index + 1}
               </div>}
               <PostsItem  {...props} />

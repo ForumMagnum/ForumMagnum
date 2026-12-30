@@ -7,41 +7,11 @@ import isEqual from 'lodash/isEqual';
 import { randomId } from '../../lib/random';
 import UserSelect from "../form-components/UserSelect";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('RecombeePostsListSettings', (theme: ThemeType) => ({
-  adminOverrides: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  adminOverridesRow: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'end',
-  },
-  adminOverrideItem: {
-    padding: 8,
-    width: 180,
-  },
-  userOverride: {
-    padding: 8,
-    width: 280,
-  },
-  boosterOverride: {
-    width: 600
-  },
-  refreshButton: {
-    alignSelf: 'center',
-    background: theme.palette.greyAlpha(0.1)
-  },
-}));
 
 export const RecombeePostsListSettings = ({settings, updateSettings}: {
   settings: RecombeeConfiguration,
   updateSettings: (settings: RecombeeConfiguration) => void,
 }) => {
-  const classes = useStyles(styles);
   const [userIdOverride, setUserIdOverride] = useState<string | null>(settings.userId ?? null);
   const [boosterOverride, setBoosterOverride] = useState<string | undefined>(settings.booster);
   const [rotationRateOverride, setRotationRateOverride] = useState<number|undefined>(settings.rotationRate);
@@ -96,33 +66,33 @@ export const RecombeePostsListSettings = ({settings, updateSettings}: {
   }, [settings]);
 
   return (
-    <div className={classes.adminOverrides}>
-      <div className={classes.adminOverridesRow}>
-        <div className={classes.userOverride}>
+    <div className="flex flex-col">
+      <div className="flex flex-row items-end">
+        <div className="w-[280px] p-2">
           <UserSelect value={userIdOverride} setValue={updateUserIdOverride} label='Override with user' />
         </div>
-        <div className={classes.adminOverrideItem}>
+        <div className="w-[180px] p-2">
           <LWTooltip title="You may penalize an item for being recommended in the near past. For the specific user, rotationRate=1 means maximal rotation, rotationRate=0 means absolutely no rotation. You may also use, for example, rotationRate=0.2 for only slight rotation of recommended items.">
             <label>Rotation Rate:</label>
           </LWTooltip>
           <Input type="number" id="rotationRate" value={rotationRateOverride} onChange={updateRotationRateOverride} onBlur={updateAdminOverrides} />
         </div>
-        <div className={classes.adminOverrideItem}>
+        <div className="w-[180px] p-2">
           <LWTooltip title="Taking Rotation Rate into account, specifies how long it takes for an item to recover from the penalization. For example, rotationTime=2 means that items recommended less than 2 hours ago are penalized.">
             <label>Rotation Time(hours):</label>
           </LWTooltip>
           <Input type="number" id="rotationTime" value={rotationTimeOverride} onChange={updateRotationTimeOverride} onBlur={updateAdminOverrides} />
         </div>
-        <Button className={classes.refreshButton} onClick={() => updateAdminOverrides(undefined, true)}>Refresh</Button>
+        <Button className="self-center bg-grey-alpha/10" onClick={() => updateAdminOverrides(undefined, true)}>Refresh</Button>
       </div>
 
-      <div className={classes.adminOverridesRow}>
-        <div className={classes.adminOverrideItem}>
+      <div className="flex flex-row items-end">
+        <div className="w-[180px] p-2">
           <LWTooltip title={`Number-returning “ReQL” expression, which allows you to boost the recommendation rate of some items based on the values of their attributes. e.g. "if ‘curated’ then 1.5 else 1"`}>
             <label>Booster ReQL:</label>
           </LWTooltip>
           {/* <Input type="text" id="booster" value={boosterOverride} onChange={updateBoosterOverride} onBlur={updateAdminOverrides} className={classes.boosterOverride} multiline /> */}
-          <TextField id="booster" value={boosterOverride} onChange={updateBoosterOverride} onBlur={updateAdminOverrides} className={classes.boosterOverride} multiline />
+          <TextField id="booster" value={boosterOverride} onChange={updateBoosterOverride} onBlur={updateAdminOverrides} className="w-[600px]" multiline />
         </div>
       </div>
     </div>

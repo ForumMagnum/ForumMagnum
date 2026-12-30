@@ -7,26 +7,12 @@ import { siteNameWithArticleSetting } from '../../lib/instanceSettings';
 import { Link } from '../../lib/reactRouterWrapper';
 import SingleColumnSection from "../common/SingleColumnSection";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('BannedNotice', (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.panelBackground.default,
-    width: '100%',
-    padding: 32,
-    '& a': {
-      color: theme.palette.primary.main,
-    },
-  },
-}));
 
 const BannedNotice = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
 
   return <SingleColumnSection>
-    <div className={classes.root}>
+    <div className="w-full bg-panel-default p-8 [&_a]:text-primary-main">
       <Typography variant='body2' gutterBottom>
         Sorry, but we have banned your account. You can still read{' '}
         {siteNameWithArticleSetting.get(forumType)} in logged-out mode, but you will not be able to post or

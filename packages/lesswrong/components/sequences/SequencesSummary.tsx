@@ -17,8 +17,6 @@ import ContentItemTruncated from "../common/ContentItemTruncated";
 import LWTooltip from "../common/LWTooltip";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ChaptersFragmentMultiQuery = gql(`
   query multiChapterSequencesSummaryQuery($selector: ChapterSelector, $limit: Int, $enableTotal: Boolean) {
@@ -31,65 +29,17 @@ const ChaptersFragmentMultiQuery = gql(`
   }
 `);
 
-export const SEQUENCES_SUMMARY_PADDING = 16;
-
-const styles = defineStyles('SequencesSummary', (theme: ThemeType) => ({
-  root: {
-    padding: SEQUENCES_SUMMARY_PADDING,
-    width: 450,
-  },
-  description: {
-    fontSize: theme.typography.body2.fontSize,
-    lineHeight: theme.typography.body2.lineHeight,
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  author: {
-    color: theme.palette.text.dim
-  },
-  wordcount: {
-    color: theme.palette.grey[500],
-    marginTop: 12,
-    fontSize: "1rem"
-  },
-  morePosts: {
-    color: theme.palette.grey[600],
-    fontFamily: "var(--lw-font-sans)",
-    fontWeight: 500,
-    size: 14,
-  },
-  chapter: {
-    '& + &': {
-      marginTop: 8,
-    },
-  },
-  post: {
-    display: "flex",
-    alignItems: "baseline",
-    color: theme.palette.grey[900],
-    marginTop: 2,
-    marginBottom: 2,
-  },
-  postRead: {
-    color: theme.palette.text.dim55,
-  },
-  postKarma: {
-    width: 30,
-    marginRight: 8,
-    textAlign: "center",
-    flexShrink: 0,
-  },
-}));
-
 const SequencePostLink = ({post, sequenceId}: {
   post: PostsListWithVotes,
   sequenceId: string,
 }) => {
-  const classes = useStyles(styles);
   const { isRead } = useRecordPostView(post);
 
-  return <div className={classNames("type-body2 type-post", classes.post, isRead && classes.postRead)}>
-    <MetaInfo className={classes.postKarma}>
+  return <div className={classNames(
+    "my-0.5 flex items-baseline type-body2 type-post",
+    isRead ? "text-dim55" : "text-grey-900",
+  )}>
+    <MetaInfo className="mr-2 w-[30px] shrink-0 text-center">
       <KarmaDisplay document={post} placement="left" />
     </MetaInfo>
     <PostsTooltip post={post} postsList placement="left-start" inlineBlock={false} clickable>
@@ -105,11 +55,9 @@ const SequenceMeta: FC<{
   postCount: number,
   wordCountNode: ReactNode,
 }> = ({user, postCount, wordCountNode}) => {
-  const classes = useStyles(styles);
-
   return isFriendlyUI()
     ? (
-      <div className={classes.author}>
+      <div className="text-dim">
         <UsersName user={user} />
         {" · "}
         {postCount} post{postCount === 1 ? "" : "s"}
@@ -118,7 +66,7 @@ const SequenceMeta: FC<{
       </div>
     )
     : (
-      <div className={classes.author}>
+      <div className="text-dim">
         by <UsersName user={user} />
       </div>
     );
@@ -130,14 +78,13 @@ const SequencePosts = ({sequence, chapters, maxPosts, totalPosts}: {
   maxPosts: number,
   totalPosts: number,
 }) => {
-  const classes = useStyles(styles);
   let postsRendered = 0;
   const nodes: ReactNode[] = [];
   for (let i = 0; i < chapters.length && postsRendered < maxPosts; i++) {
     const chapter = chapters[i];
     const posts = chapter.posts.slice(0, maxPosts - postsRendered);
     nodes.push(
-      <div key={chapter._id} className={classes.chapter}>
+      <div key={chapter._id} className="[&+&]:mt-2">
         {chapter.title && <ChapterTitle title={chapter.title}/>}
         {posts.map(post => (
           <SequencePostLink
@@ -151,7 +98,7 @@ const SequencePosts = ({sequence, chapters, maxPosts, totalPosts}: {
   }
   if (maxPosts < totalPosts) {
     nodes.push(
-      <div className={classes.morePosts}>
+      <div className="font-sans font-medium text-grey-600">
         +{totalPosts - maxPosts} more
       </div>
     );
@@ -174,7 +121,6 @@ export const SequencesSummary = ({sequence, showAuthor=true, maxPosts, header}: 
   /** Shown in place of the sequence's title and author. */
   header?: ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const { data, loading: chaptersLoading } = useQuery(ChaptersFragmentMultiQuery, {
     variables: {
       selector: { SequenceChapters: { sequenceId: sequence?._id } },
@@ -190,7 +136,7 @@ export const SequencesSummary = ({sequence, showAuthor=true, maxPosts, header}: 
 
   const wordCountNode = (
     <LWTooltip title={<div> ({totalWordcount.toLocaleString("en-US")} words)</div>}>
-      <div className={classNames("type-content-numerals", classes.wordcount)}>{Math.round(totalWordcount / 300)} min read</div>
+      <div className="mt-3 text-[1rem] text-grey-500 type-content-numerals">{Math.round(totalWordcount / 300)} min read</div>
     </LWTooltip>
   );
 
@@ -198,7 +144,7 @@ export const SequencesSummary = ({sequence, showAuthor=true, maxPosts, header}: 
     maxPosts = posts.length;
   }
 
-  return <Card className={classes.root}>
+  return <Card className="w-[450px] p-4">
     {header ?? <>
       {sequence && <Link to={getCollectionOrSequenceUrl(sequence)}>
         <div className="type-body1 type-post type-small-caps">{sequence.title}</div>
@@ -212,7 +158,7 @@ export const SequencesSummary = ({sequence, showAuthor=true, maxPosts, header}: 
       }
     </>}
     {!isFriendlyUI() &&
-      <ContentStyles contentType="postHighlight" className={classes.description}>
+      <ContentStyles contentType="postHighlight" className="py-2 text-body2">
         <ContentItemTruncated
           maxLengthWords={100}
           graceWords={20}
@@ -239,5 +185,3 @@ export const SequencesSummary = ({sequence, showAuthor=true, maxPosts, header}: 
 }
 
 export default SequencesSummary
-
-

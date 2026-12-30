@@ -14,8 +14,6 @@ import SequencesGrid from "./SequencesGrid";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const BookEditQuery = gql(`
   query BooksItem($documentId: String) {
@@ -27,36 +25,10 @@ const BookEditQuery = gql(`
   }
 `);
 
-const styles = defineStyles('BooksItem', (theme: ThemeType) => ({
-  description: {
-    marginTop: 8,
-    marginBottom: 20,
-  },
-  subtitle: {
-    fontSize: 20,
-    lineHeight: 1.1,
-    fontStyle: "italic",
-    marginBottom: 20,
-  },
-  posts: {
-    marginLeft: 20,
-    marginRight: 25,
-    marginBottom: 30,
-    "& .posts-item": { // UNUSED (.posts-item isn't a real clas)
-      "&:hover": {
-        boxShadow: `0 1px 6px ${theme.palette.boxShadowColor(0.12)}, 0 1px 4px ${theme.palette.boxShadowColor(0.12)}`,
-      },
-      boxShadow: `0 1px 6px ${theme.palette.boxShadowColor(0.06)}, 0 1px 4px ${theme.palette.boxShadowColor(0.12)}`,
-      textDecoration: "none",
-    }
-  },
-}));
-
 const BooksItem = ({book, canEdit}: {
   book: BookPageFragment,
   canEdit: boolean,
 }) => {
-  const classes = useStyles(styles);
   const [edit,setEdit] = useState(false);
 
   const { html = "" } = book.contents || {}
@@ -87,7 +59,7 @@ const BooksItem = ({book, canEdit}: {
         <SectionTitle title={book.title} anchor={getBookAnchor(book)}>
           {canEdit && <SectionButton><a onClick={showEdit}>Edit</a></SectionButton>}
         </SectionTitle>
-        {book.subtitle && <div className={classes.subtitle}>{book.subtitle}</div>}
+        {book.subtitle && <div className="mb-5 text-[20px] leading-[1.1] italic">{book.subtitle}</div>}
 
         <SuspenseWrapper name="BooksItemProgressBar">
           <AnalyticsContext pageElementContext="booksProgressBar">
@@ -95,14 +67,14 @@ const BooksItem = ({book, canEdit}: {
           </AnalyticsContext>
         </SuspenseWrapper>
 
-        {html  && <ContentStyles contentType="post" className={classes.description}>
+        {html  && <ContentStyles contentType="post" className="mt-2 mb-5">
           <ContentItemBody
             dangerouslySetInnerHTML={{__html: html}}
             description={`book ${book._id}`}
           />
         </ContentStyles>}
 
-        {book.posts && !!book.posts.length && <div className={classes.posts}>
+        {book.posts && !!book.posts.length && <div className="mr-[25px] mb-[30px] ml-5">
           <SequencesPostsList posts={book.posts} />
         </div>}
 
@@ -117,6 +89,5 @@ const BooksItem = ({book, canEdit}: {
 }
 
 export default BooksItem;
-
 
 

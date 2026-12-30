@@ -3,7 +3,6 @@ import SubscribedItem from "./SubscribedItem";
 import Loading from "../vulcan-core/Loading";
 import LoadMore from "../common/LoadMore";
 import { TypedDocumentNode } from '@graphql-typed-document-node/core';
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 
@@ -17,31 +16,6 @@ const SubscriptionStateMultiQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('SubscriptionsList', (theme: ThemeType) => ({
-  root: {
-    marginBottom: 24,
-  },
-  header: {
-    marginBottom: 8,
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: 600,
-    color: theme.palette.grey[800],
-    margin: 0,
-  },
-  subscriptionTypeDescription: {
-    fontSize: 12,
-    color: theme.palette.grey[500],
-    marginTop: 2,
-  },
-  itemList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 2,
-  },
-}));
 
 export default function SubscriptionsList<TQuery, TExtractResult>({
   userId,
@@ -66,8 +40,6 @@ export default function SubscriptionsList<TQuery, TExtractResult>({
   readOnly: boolean,
   onLoaded: (subscriptionType: string, hasItems: boolean) => void,
 }) {
-  const classes = useStyles(styles);
-
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(SubscriptionStateMultiQuery, {
     variables: {
       selector: { subscriptionsOfType: { userId, collectionName, subscriptionType } },
@@ -90,16 +62,16 @@ export default function SubscriptionsList<TQuery, TExtractResult>({
   if (!hasResults) return null;
 
   return (
-    <div className={classes.root}>
-      <div className={classes.header}>
-        <h3 className={classes.title}>{title}</h3>
+    <div className="mb-6">
+      <div className="mb-2">
+        <h3 className="m-0 text-[14px] font-semibold text-grey-800">{title}</h3>
         {subscriptionTypeDescription && (
-          <div className={classes.subscriptionTypeDescription}>
+          <div className="mt-0.5 text-[12px] text-grey-500">
             {subscriptionTypeDescription}
           </div>
         )}
       </div>
-      <div className={classes.itemList}>
+      <div className="flex flex-col gap-0.5">
         {results.map(result =>
           <SubscribedItem
             key={result._id}

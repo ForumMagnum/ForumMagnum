@@ -1,37 +1,15 @@
 import React from 'react';
 import classNames from 'classnames';
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const readPostStyle = (theme: ThemeType) => ({
-  background: theme.palette.grey[405],
-})
-
-const styles = defineStyles('PostInteractionStripe', (theme: ThemeType) => ({
-  root: {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    height: "100%",
-    width: 6,
-    background: theme.palette.grey[405],
-  },
-  bigUpvote: {
-    background: theme.palette.primary.dark
-  },
-  smallUpvote: {
-    background: theme.palette.primary.light
-  },
-  bigDownvote: {
-    background: theme.palette.error.dark
-  },
-  smallDownvote: {
-    background: theme.palette.error.light
-  },
-  readPost: readPostStyle(theme),
-  neutral: readPostStyle(theme),
-}));
+const INTERACTION_CLASSES: Record<keyof typeof interactionLabels, string> = {
+  bigUpvote: "bg-primary-dark",
+  smallUpvote: "bg-primary-light",
+  bigDownvote: "bg-error-dark",
+  smallDownvote: "bg-error-light",
+  readPost: "bg-grey-405",
+  neutral: "bg-grey-405",
+};
 
 const votePrefix = `You previously gave this post `
 const voteSuffix = <div><em>(This is different from a LessWrong Review vote)</em></div>
@@ -53,17 +31,15 @@ const isInteractionKey = (value: string | null): value is keyof typeof interacti
 export const PostInteractionStripe = ({post}: {
   post: PostsListWithVotes
 }) => {
-  const classes = useStyles(styles);
   const interaction = post.currentUserVote || (post.lastVisitedAt ? 'readPost' : null)
 
   if (!isInteractionKey(interaction)) return null
 
   return <LWTooltip title={interactionLabels[interaction]} placement="left" inlineBlock={false}>
-    <div className={classNames(classes.root, classes[interaction])}/>
+    <div className={classNames("absolute top-0 left-0 h-full w-1.5", INTERACTION_CLASSES[interaction])}/>
   </LWTooltip>
 }
 
 export default PostInteractionStripe;
-
 
 

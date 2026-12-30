@@ -6,7 +6,6 @@ import { useCurrentUser } from '../common/withUser';
 import type { ObservableQuery } from '@apollo/client';
 import { randomId } from '../../lib/random';
 import DeferRender from '../common/DeferRender';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { UltraFeedObserverProvider } from './UltraFeedObserver';
 import { OverflowNavObserverProvider } from './OverflowNavObserverContext';
 import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
@@ -33,176 +32,8 @@ import { ULTRA_FEED_ACTIVE_TAB_COOKIE } from '../../lib/cookies/cookies';
 import { FeedType } from './ultraFeedTypes';
 import ErrorBoundary from '../common/ErrorBoundary';
 import UltraFeedErrorFallback from './UltraFeedErrorFallback';
-import { breakpoints } from '@/lib/breakpoints';
 
 const FEED_MIN_HEIGHT = 1500;
-
-const styles = defineStyles("UltraFeed", (theme: ThemeType) => ({
-  root: {
-  },
-  feedComementItem: {
-    marginBottom: 16
-  },
-  sectionTitle: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    overflow: 'visible',
-  },
-  feedCheckboxAndSettingsContainer: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    marginLeft: 'auto',
-  },
-  settingsButtonContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    marginLeft: 'auto',
-  },
-  headerButtons: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  ultraFeedNewContentContainer: {
-    position: 'relative',
-    width: '100%',
-  },
-  returnToTopBar: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 12,
-    paddingBottom: 24,
-  },
-  tabsBar: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 0,
-    marginLeft: 24,
-    marginRight: 24,
-    flex: '1 1 auto',
-    paddingBottom: 0,
-  },
-  tabButton: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    lineHeight: '20px',
-    fontWeight: 600,
-    padding: '20px 12px',
-    cursor: 'pointer',
-    position: 'relative',
-    transition: 'color 0.2s',
-    flex: 1,
-    '&:hover': {
-      backgroundColor: theme.palette.background.hover,
-    },
-  },
-  tabButtonInactive: {
-    color: theme.palette.grey[500],
-  },
-  tabButtonActive: {
-    color: theme.palette.text.primary,
-  },
-  tabLabel: {
-    position: 'relative',
-    display: 'inline-flex',
-    flexDirection: 'column',
-  },
-  tabUnderline: {
-    position: 'absolute',
-    bottom: -16,
-    left: 0,
-    right: 0,
-    height: 2,
-    backgroundColor: theme.palette.primary.main,
-    borderRadius: '3px 3px 0 0',
-  },
-  settingsContainer: {
-    marginBottom: 16,
-  },
-  settingsContainerExternal: {
-    marginTop: 16,
-    marginBottom: 32,
-  },
-  settingsReveal: {
-    display: 'grid',
-    gridTemplateRows: '0fr',
-    transition: 'grid-template-rows 180ms ease 120ms',
-    '@media (prefers-reduced-motion: reduce)': {
-      '&, & $settingsRevealContent': {
-        transition: 'none',
-      },
-    },
-  },
-  settingsRevealContent: {
-    minHeight: 0,
-    overflow: 'hidden',
-    opacity: 0,
-    visibility: 'hidden',
-    transition: 'opacity 120ms ease, visibility 0ms linear 120ms',
-  },
-  settingsRevealExpanded: {
-    gridTemplateRows: '1fr',
-    transitionDelay: '0ms',
-    '& $settingsRevealContent': {
-      opacity: 1,
-      visibility: 'visible',
-      transitionDelay: '180ms, 0ms',
-    },
-  },
-  composerButton: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      display: 'flex',
-      position: 'fixed',
-      bottom: 18,
-      right: 18,
-      width: 42,
-      height: 42,
-      borderRadius: 8,
-      backgroundColor: theme.palette.primary.main,
-      color: theme.palette.text.alwaysWhite,
-      alignItems: 'center',
-      justifyContent: 'center',
-      boxShadow: theme.palette.boxShadow.default,
-      cursor: 'pointer',
-      zIndex: theme.zIndexes.intercomButton,
-      '&:hover': {
-        backgroundColor: theme.palette.primary.dark,
-      },
-      '&:active': {
-        transform: 'scale(0.95)',
-      },
-    },
-  },
-  composerIcon: {
-    fontSize: 24,
-  },
-  disabledMessage: {
-    textAlign: 'center',
-    padding: 40,
-    color: theme.palette.text.dim,
-  },
-  titleLink: {
-    color: 'inherit',
-    '&:hover': {
-      color: 'inherit',
-      opacity: 0.8,
-    },
-  },
-  refetchLoading: {
-    position: 'absolute',
-    top: 100,
-    left: '50%',
-    transform: 'translateX(-50%) scale(2)',
-    zIndex: 10,
-  },
-
-}));
 
 const UltraFeedContent = ({
   settings,
@@ -224,7 +55,6 @@ const UltraFeedContent = ({
   useExternalContainer?: boolean
   activeTab: FeedType
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const { openDialog } = useDialog();
@@ -282,7 +112,7 @@ const UltraFeedContent = ({
   return (
     <AnalyticsContext pageSectionContext="ultraFeed" ultraFeedContext={{ feedSessionId: sessionId }}>
       <AnalyticsInViewTracker eventProps={{inViewType: "ultraFeed"}}>
-      <div className={classes.root} ref={feedContainerRef}>
+      <div ref={feedContainerRef}>
         <UltraFeedObserverProvider incognitoMode={resolverSettings.incognitoMode}>
         <OverflowNavObserverProvider>
             <Transition
@@ -298,13 +128,17 @@ const UltraFeedContent = ({
             >
               {state => <div
                 ref={settingsRevealRef}
-                className={classNames(classes.settingsReveal, {
-                  [classes.settingsRevealExpanded]: state === 'entering' || state === 'entered',
-                })}
+                className={classNames(
+                  "grid transition-[grid-template-rows] duration-180 motion-reduce:transition-none",
+                  (state === 'entering' || state === 'entered') ? "grid-rows-[1fr] delay-0" : "grid-rows-[0fr] delay-120",
+                )}
                 inert={!settingsVisible}
               >
-                <div className={classes.settingsRevealContent}>
-                  <div className={useExternalContainer ? classes.settingsContainerExternal : classes.settingsContainer}>
+                <div className={classNames(
+                  "min-h-0 overflow-hidden transition-[opacity,visibility] duration-[120ms,0ms] ease-[ease,linear] motion-reduce:transition-none motion-reduce:duration-0 motion-reduce:ease-[ease]",
+                  (state === 'entering' || state === 'entered') ? "visible opacity-100 delay-[180ms,0ms]" : "invisible opacity-0 delay-[0ms,120ms] motion-reduce:delay-0",
+                )}>
+                  <div className={useExternalContainer ? "mt-4 mb-8" : "mb-4"}>
                     {settingsTab === 'following' ? (
                       <UltraFeedFollowingSettings
                         settings={settings}
@@ -325,12 +159,12 @@ const UltraFeedContent = ({
             </Transition>
 
             {infoVisible && activeTab === 'ultraFeed' && (
-              <div className={useExternalContainer ? classes.settingsContainerExternal : classes.settingsContainer}>
+              <div className={useExternalContainer ? "mt-4 mb-8" : "mb-4"}>
                 <UltraFeedInfo />
               </div>
             )}
             
-            <div className={classes.ultraFeedNewContentContainer} style={isTransitioning ? { minHeight: FEED_MIN_HEIGHT } : undefined}>
+            <div className="relative w-full" style={isTransitioning ? { minHeight: FEED_MIN_HEIGHT } : undefined}>
               {hasRenderedForYou && (
                 <div
                   ref={forYouWrapperRef}
@@ -387,8 +221,8 @@ const UltraFeedContent = ({
         </UltraFeedObserverProvider>
         
         {userIsAdminOrMod(currentUser) && (
-          <div className={classes.composerButton} onClick={handleOpenQuickTakeDialog}>
-            <ForumIcon icon="Plus" className={classes.composerIcon} />
+          <div className="hidden max-md:fixed max-md:right-[18px] max-md:bottom-[18px] max-md:z-intercom-button max-md:flex max-md:size-[42px] max-md:cursor-pointer max-md:items-center max-md:justify-center max-md:rounded-[8px] max-md:bg-primary-main max-md:text-always-white max-md:shadow-default max-md:hover:bg-primary-dark max-md:active:scale-95" onClick={handleOpenQuickTakeDialog}>
+            <ForumIcon icon="Plus" className="[--icon-size:24px]" />
           </div>
         )}
       </div>
@@ -409,7 +243,6 @@ const UltraFeed = ({
   onSettingsToggle?: () => void
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [cookies, setCookie] = useCookiesWithConsent([ULTRA_FEED_ACTIVE_TAB_COOKIE]);
   const [internalSettingsVisible, setInternalSettingsVisible] = useState(false);
@@ -447,7 +280,7 @@ const UltraFeed = ({
   if (!ultraFeedEnabledSetting.get(forumType)) {
     return (
       <SingleColumnSection>
-        <div className={classNames("type-body1", classes.disabledMessage)}>
+        <div className="p-10 text-center type-body1 text-dim">
           The New Feed is currently disabled.
         </div>
       </SingleColumnSection>
@@ -489,7 +322,7 @@ const UltraFeed = ({
           activeTab={activeTab}
           onTabChange={handleTabChange}
           settingsButton={!isControlled && activeTab !== 'following' ? (
-            <div className={classes.headerButtons}>
+            <div className="flex items-center">
               {activeTab === 'ultraFeed' && <InfoButton onClick={toggleInfo} isActive={internalInfoVisible} tooltip="What is the For You feed?" />}
               <SettingsButton showIcon={true} onClick={toggleSettings} />
             </div>

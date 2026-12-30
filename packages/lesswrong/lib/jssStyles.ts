@@ -21,6 +21,13 @@ export function getClassName<T extends StyleDefinition = never>(
   return `${stylesName}-${className}`;
 }
 
+/**
+ * Styles with a negative priority are base styles, like the ones for post
+ * bodies and Material-UI components, which are meant to be overridden. They go
+ * before Tailwind's stylesheet, and all other JSS styles go after it.
+ */
+export const isBaseStylePriority = (priority: number) => priority < 0;
+
 export function getJss() {
   return jssCreate({
     plugins: [
@@ -34,18 +41,24 @@ export function getJss() {
   });
 }
 
+const getStyleNodePriority = (styleNode: Element) => parseInt(styleNode.getAttribute('data-priority') || '0', 10);
+
 /**
  * Takes a detached style element, and inserts it into the DOM as a child of
  * the `head` element, at a position determined by the precedence-affecting
  * options in `styleDefinition`.
  *
  * Style elements are children of the `head` tag, in between a style tag with ID
- * "jss-insertion-start" and a style tag with ID "jss-insertion-end". They are
+ * "jss-insertion-start" and a style tag with ID "jss-insertion-end", except for
+ * base styles, which are before Tailwind's stylesheet. They are
  * sorted first by priority, which is both passed to this function as a number
  * and present on all style nodes as a string in the `data-priority` attribute.
  * Styles with the same priority are sorted by name, which is passed as the
  * `name` parameter and is present on the style nodes as the `data-name`
  * attribute.
+ *
+ * Styles from server rendering are inserted by the script in embedStyles.ts,
+ * which has to put them in the same order.
  */
 function insertStyleNodeAtCorrectPosition(styleNode: HTMLStyleElement, name: string, priority: number) {
   // TODO: maybe switch back to only scanning the head for the styles with data-priority
@@ -68,7 +81,7 @@ function insertStyleNodeAtCorrectPosition(styleNode: HTMLStyleElement, name: str
   while (left <= right) {
     const mid = Math.floor((left + right) / 2);
     const midNode = styleNodes[mid] as HTMLStyleElement;
-    const midPriority = parseInt(midNode.getAttribute('data-priority') || '0', 10);
+    const midPriority = getStyleNodePriority(midNode);
     const midName = midNode.getAttribute('data-name') || '';
   
     if (midPriority < priority || (midPriority === priority && midName < name)) {
@@ -83,15 +96,15 @@ function insertStyleNodeAtCorrectPosition(styleNode: HTMLStyleElement, name: str
   }
 
   // If we didn't find an exact match, insert at the position determined by 'left'
-  if (left === styleNodes.length) {
-    // Insert before the end marker
-    endNode.insertAdjacentElement('beforebegin', styleNode);
-  } else if (left === 0) {
-    // Insert after the start marker
-    startNode.insertAdjacentElement('afterend', styleNode);
+  const nextNode = left < styleNodes.length ? styleNodes[left] : null;
+  const nextIsBaseStyle = !!nextNode && isBaseStylePriority(getStyleNodePriority(nextNode));
+  if (isBaseStylePriority(priority) && !nextIsBaseStyle) {
+    const tailwindNode = document.querySelector('head [data-precedence]');
+    (tailwindNode ?? startNode).insertAdjacentElement('beforebegin', styleNode);
+  } else if (nextNode) {
+    nextNode.insertAdjacentElement('beforebegin', styleNode);
   } else {
-    // Insert before the node at the 'left' index
-    styleNodes[left].insertAdjacentElement('beforebegin', styleNode);
+    endNode.insertAdjacentElement('beforebegin', styleNode);
   }
 }
 

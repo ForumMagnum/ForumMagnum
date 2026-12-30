@@ -1,11 +1,9 @@
 "use client";
 import React from 'react';
-import classNames from 'classnames';
 import { useTagBySlug } from './useTag';
 import { useLocation } from '../../lib/routeUtil';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import SingleColumnSection from "../common/SingleColumnSection";
 import CompareRevisions from "../revisions/CompareRevisions";
 import RevisionComparisonNotice from "../revisions/RevisionComparisonNotice";
@@ -24,16 +22,7 @@ const RevisionHistoryEntryMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('TagCompareRevisions', (theme) => ({
-  title: {
-    marginTop: 0,
-    fontWeight: 600,
-  },
-  description: {},
-}));
-
 const TagCompareRevisions = ({slug}: {slug: string}) => {
-  const classes = useStyles(styles);
   const { query } = useLocation();
   const versionBefore = query.before;
   const versionAfter = query.after;
@@ -63,7 +52,7 @@ const TagCompareRevisions = ({slug}: {slug: string}) => {
   
   return <SingleColumnSection>
     <Link to={tagGetUrl(tag)}>
-      <div className={classNames("type-display3 type-comment type-small-caps", classes.title)}>
+      <div className="type-display3 mt-0 type-comment font-semibold type-small-caps">
         {tag.name}
       </div>
     </Link>
@@ -82,6 +71,5 @@ const TagCompareRevisions = ({slug}: {slug: string}) => {
 }
 
 export default TagCompareRevisions;
-
 
 

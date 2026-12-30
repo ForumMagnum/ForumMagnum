@@ -1,124 +1,12 @@
-import type { ForumTypeString } from '@/lib/instanceSettings';
 import React from 'react';
+import { useForumType } from '@/components/hooks/useForumType';
 import classNames from 'classnames';
 import { useLocation } from '../../../lib/routeUtil';
-import { forumSelect } from '../../../lib/forumTypeUtils';
 import TabNavigationSubItem from "./TabNavigationSubItem";
 import TabNavigationCompressedItem from "./TabNavigationCompressedItem";
 import { useTabNavigationMenuContext } from './TabNavigationMenuContext';
 import LWTooltip from "../LWTooltip";
 import { MenuItemLink } from "../Menus";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-export const iconWidth = 30
-
-const getIconTransform = (forumType: ForumTypeString) => forumSelect({
-  LessWrong: "scale(0.8)",
-  EAForum: "scale(0.7)",
-  default: undefined,
-}, forumType);
-
-const styles = defineStyles('TabNavigationItem', (theme: ThemeType) => ({
-  selected: {
-    '& $navText': {
-      fontWeight: 600,
-    },
-  },
-  menuItem: {
-    width: 190,
-    '&:hover': {
-      opacity: 1,
-    },
-    '&:hover, &$selected': {
-      '& $icon': {
-        opacity: 1,
-      },
-      '& $navText': {
-        color: theme.palette.grey[900],
-      },
-    },
-  },
-  navButton: {
-    '&:hover': {
-      backgroundColor: 'transparent'
-    },
-    color: theme.palette.grey[800],
-    padding: theme.isLW ? "7px 16px 8px" : "10px 16px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-start",
-    flexDirection: "row",
-  },
-  subItemOverride: {
-    paddingTop: 0,
-    paddingBottom: 0,
-    paddingLeft: 0,
-    paddingRight: 0,
-    '&:hover': {
-      backgroundColor: 'transparent'
-    }
-  },
-  icon: {
-    opacity: .3,
-    width: iconWidth,
-    height: 28,
-    marginRight: 16,
-    display: "inline",
-    "& svg": {
-      fill: "currentColor",
-      color: theme.palette.text.maxIntensity,
-      transform: getIconTransform(theme.forumType),
-    }
-  },
-  iconOnlyIcon: {
-    marginRight: 0,
-    marginLeft: 17,
-    width: "100%",
-    display: "flex",
-    justifyContent: "center",
-  },
-  iconOnlyMode: {
-    width: "100%",
-    minWidth: 0,
-    height: "auto",
-    whiteSpace: "normal",
-    overflow: "visible",
-    textOverflow: "unset",
-    justifyContent: "center",
-    paddingLeft: 0,
-    paddingRight: 0,
-    flexDirection: "column",
-    gap: 3,
-    textAlign: "center",
-    '&:hover': {
-      backgroundColor: 'transparent',
-    }
-  },
-  selectedIcon: {
-    "& svg": {
-},
-  },
-  navText: {
-    color: theme.dark ? theme.palette.grey[1000] : "inherit",
-    textTransform: "none !important",
-  },
-  iconOnlyNavText: {
-    fontSize: 10,
-    color: theme.palette.grey[600],
-    marginBottom: 8,
-    marginLeft: 17,
-    textAlign: "center",
-  },
-  homeIcon: {
-    '& svg': {
-      height: 29,
-      position: "relative",
-      top: -1,
-    }
-  },
-  tooltip: {
-},
-}));
 
 interface TabNavigationItemProps {
   id: string,
@@ -132,7 +20,7 @@ interface TabNavigationItemProps {
 }
 
 const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tooltip, subItem}: TabNavigationItemProps) => {
-  const classes = useStyles(styles);
+  const { isAF } = useForumType();
   const {pathname} = useLocation();
   const {variant, onClickItem} = useTabNavigationMenuContext();
 
@@ -170,7 +58,6 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
   return <LWTooltip
     placement='right-start'
     title={tooltip || navTitle}
-    className={classes.tooltip}
   >
     <MenuItemLink
       onClick={handleClick}
@@ -178,26 +65,34 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
       // MenuItem component] a function that return an a tag once. It made the
       // entire sidebar fail on iOS. True story.
       to={link}
-      className={classNames(classes.menuItem, {
-        [classes.navButton]: !subItem,
-        [classes.selected]: isSelected,
-        [classes.subItemOverride]: showAsSubItem,
-        [classes.iconOnlyMode]: iconOnlyMode,
-      })}
+      className={classNames(
+        "group/menu-item hover:opacity-100 [&.TabNavigationItem-selected]:[&_.TabNavigationItem-icon]:opacity-100 [&.TabNavigationItem-selected]:[&_.TabNavigationItem-navText]:text-grey-900",
+        iconOnlyMode ? "h-auto w-full min-w-0 flex-col justify-center! gap-[3px] overflow-visible px-0! text-center! text-clip whitespace-normal hover:bg-transparent" : "w-[190px]!",
+        !subItem && "flex items-center text-grey-800 hover:bg-transparent",
+        !subItem && !showAsSubItem && !iconOnlyMode && "px-4",
+        !subItem && !iconOnlyMode && "flex-row justify-start",
+        !subItem && !isAF && !showAsSubItem && "pt-[7px] pb-2",
+        !subItem && isAF && !showAsSubItem && "py-2.5!",
+        isSelected && "TabNavigationItem-selected",
+        showAsSubItem && "p-0! hover:bg-transparent",
+      )}
       disableTouchRipple
     >
-      {displayedIcon && <span className={classNames(classes.icon, {
-        [classes.iconOnlyIcon]: iconOnlyMode,
-        [classes.selectedIcon]: isSelected,
-        [classes.homeIcon]: id === 'home',
-      })}>
+      {displayedIcon && <span className={classNames(
+        "TabNavigationItem-icon h-7 opacity-30 group-hover/menu-item:opacity-100 [&_svg]:fill-current [&_svg]:text-max-intensity",
+        iconOnlyMode ? "mr-0 ml-[17px] flex w-full justify-center" : "mr-4 inline w-[30px]",
+        !isAF && "[&_svg]:scale-80",
+        id === 'home' && "[&_svg]:relative [&_svg]:-top-px [&_svg]:h-[29px]",
+      )}>
         {displayedIcon}
       </span>}
       {showAsSubItem
         ? <TabNavigationSubItem>{navTitle}</TabNavigationSubItem>
-        : <span className={classNames("type-body2", classes.navText, {
-          [classes.iconOnlyNavText]: iconOnlyMode,
-        })}>
+        : <span className={classNames(
+          "TabNavigationItem-navText type-body2 normal-case! group-hover/menu-item:text-grey-900",
+          iconOnlyMode ? "mb-2 ml-[17px] text-center text-[10px] text-grey-600" : "text-inherit dark:text-grey-1000",
+          isSelected && "font-semibold",
+        )}>
           {navTitle}
         </span>
       }
@@ -206,5 +101,3 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
 }
 
 export default TabNavigationItem;
-
-

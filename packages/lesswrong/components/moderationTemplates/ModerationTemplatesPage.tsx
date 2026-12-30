@@ -16,8 +16,6 @@ import ToCColumn from "../posts/TableOfContents/ToCColumn";
 import TableOfContents from "../posts/TableOfContents/TableOfContents";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ModerationTemplateFragmentMultiQuery = gql(`
   query multiModerationTemplateModerationTemplatesPageQuery($selector: ModerationTemplateSelector, $limit: Int, $enableTotal: Boolean) {
@@ -30,29 +28,8 @@ const ModerationTemplateFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ModerationTemplatesPage', (theme: ThemeType) => ({
-  form: {
-    border: theme.palette.border.commentBorder,
-    padding: 12,
-    paddingLeft: 16,
-    background: theme.palette.panelBackground.default,
-  },
-  filter: {
-    padding: 8,
-    border: theme.palette.border.commentBorder,
-    borderRadius: 2,
-    cursor: "pointer",
-    marginRight: 8,
-    background: theme.palette.panelBackground.default,
-  },
-  filterSelected: {
-    backgroundColor: theme.palette.grey[200]
-  }
-}));
-
 //a page for creating and viewing moderation templates
 export const ModerationTemplatesPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [showDeleted, setShowDeleted] = useState<boolean>(false);
   const [filter, setFilter] = useState<TemplateType|null>(null);
@@ -102,7 +79,7 @@ export const ModerationTemplatesPage = () => {
   />}>
     <SingleColumnSection>
       <SectionTitle title={'New Moderation Template'} />
-      <div className={classes.form}>
+      <div className="border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-default py-3 pr-3 pl-4">
         <BasicFormStyles>
           <ModerationTemplatesForm />
         </BasicFormStyles>
@@ -113,7 +90,10 @@ export const ModerationTemplatesPage = () => {
           <div 
             key={type} 
             onClick={() => handleFilter(type)} 
-            className={classNames("type-body2", classes.filter, {[classes.filterSelected]: type === filter})}
+            className={classNames(
+              "mr-2 cursor-pointer rounded-[2px] border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] p-2 type-body2",
+              type === filter ? "bg-grey-200" : "bg-panel-default",
+            )}
           >
             {type}
           </div>)}
@@ -138,6 +118,5 @@ export const ModerationTemplatesPage = () => {
   
 
 export default ModerationTemplatesPage;
-
 
 

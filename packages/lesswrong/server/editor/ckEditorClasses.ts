@@ -2,7 +2,6 @@ import classNames from 'classnames';
 import { getClassName } from '@/lib/jssStyles';
 import type { CommentUserNameStyles } from '@/components/comments/CommentsItem/CommentUserName';
 import type { ContentStylesDefinition } from '@/components/common/ContentStylesValues';
-import type { UsersMenuStyles } from '@/components/users/UsersMenu';
 import type { UsersNameDisplayStyles } from '@/components/users/UsersNameDisplay';
 import type { styles as muiButtonStyles } from '@/lib/vendor/@material-ui/core/src/Button/Button';
 import type { styles as muiButtonBaseStyles } from '@/lib/vendor/@material-ui/core/src/ButtonBase/ButtonBase';
@@ -25,5 +24,5 @@ export const ckEditorClasses = {
     getClassName<typeof muiButtonStyles>("MuiButton", "root"),
     getClassName<typeof muiButtonBaseStyles>("MuiButtonBase", "root"),
   ),
-  userButtonContents: getClassName<UsersMenuStyles>("UsersMenu", "userButtonContents"),
+  userButtonContents: "UsersMenu-userButtonContents",
 };

@@ -5,8 +5,6 @@ import classNames from 'classnames';
 import { useMutation } from '@apollo/client/react';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { useNavigate } from '@/lib/routeUtil';
 import { postGetEditUrl } from '@/lib/collections/posts/helpers';
 import Loading from '../vulcan-core/Loading';
@@ -37,86 +35,14 @@ const RejectTypoSuggestionMutation = gql(`
   }
 `);
 
-const styles = defineStyles('TypoSuggestionHover', (theme: ThemeType) => ({
-  root: {
-    padding: 16,
-    maxWidth: 480,
-  },
-  flaggedBy: {
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    marginBottom: 8,
-  },
-  diff: {
-    margin: '8px 0',
-    padding: 8,
-    background: theme.palette.panelBackground.darken02,
-    borderRadius: 4,
-    fontFamily: "var(--lw-font-mono)",
-    fontSize: 13,
-    lineHeight: '20px',
-    whiteSpace: 'pre-wrap',
-    wordBreak: 'break-word',
-  },
-  del: {
-    background: theme.palette.background.diffDeleted,
-    textDecoration: 'line-through',
-  },
-  ins: {
-    background: theme.palette.background.diffInserted,
-  },
-  arrow: {
-    margin: '0 6px',
-    color: theme.palette.text.dim,
-  },
-  explanation: {
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    fontStyle: 'italic',
-    marginBottom: 12,
-  },
-  buttons: {
-    display: 'flex',
-    gap: 8,
-    marginTop: 12,
-  },
-  button: {
-    padding: '6px 12px',
-    border: theme.palette.greyBorder('1px', 0.2),
-    borderRadius: 4,
-    cursor: 'pointer',
-    background: theme.palette.panelBackground.default,
-    fontFamily: 'inherit',
-    fontSize: 13,
-    '&:hover': {
-      background: theme.palette.panelBackground.darken02,
-    },
-    '&:disabled': {
-      cursor: 'default',
-      opacity: 0.6,
-    },
-  },
-  primaryButton: {
-    background: theme.palette.primary.main,
-    color: theme.palette.text.invertedBackgroundText,
-    borderColor: theme.palette.primary.main,
-    '&:hover': {
-      background: theme.palette.primary.dark,
-    },
-  },
-  status: {
-    marginTop: 12,
-    fontSize: 13,
-    color: theme.palette.text.dim,
-  },
-}));
+const BUTTON_CLASSES = "cursor-pointer rounded-[4px] border px-3 py-1.5 [font-family:inherit] text-[13px] disabled:cursor-default disabled:opacity-60";
+const SECONDARY_BUTTON_CLASSES = classNames(BUTTON_CLASSES, "border-grey-alpha/20 bg-panel-default hover:bg-panel-darken02");
 
 type ResolveAction = 'apply' | 'suggest' | 'reject';
 
 const TypoSuggestionHover = ({notification}: {
   notification: NotificationsList,
 }) => {
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const suggestionId = notification.documentId ?? undefined;
   const [actionError, setActionError] = useState<string | null>(null);
@@ -130,9 +56,9 @@ const TypoSuggestionHover = ({notification}: {
   const [reject] = useMutation(RejectTypoSuggestionMutation);
   const [pending, setPending] = useState(false);
 
-  if (loading) return <div className={classNames("type-content-numerals type-body2", classes.root)}><Loading /></div>;
+  if (loading) return <div className="max-w-[480px] p-4 type-body2 type-content-numerals"><Loading /></div>;
   const suggestion = data?.typoSuggestion?.result;
-  if (!suggestion) return <div className={classNames("type-content-numerals type-body2", classes.root)}>This typo suggestion is no longer available.</div>;
+  if (!suggestion) return <div className="max-w-[480px] p-4 type-body2 type-content-numerals">This typo suggestion is no longer available.</div>;
 
   const isPosts = suggestion.collectionName === 'Posts';
   const isResolved = suggestion.status !== 'pending';
@@ -201,34 +127,37 @@ const TypoSuggestionHover = ({notification}: {
   const buttonsDisabled = isResolved || pending;
 
   return (
-    <div className={classNames("type-content-numerals type-body2", classes.root)}>
-      <div className={classes.flaggedBy}>
+    <div className="max-w-[480px] p-4 type-body2 type-content-numerals">
+      <div className="mb-2 text-[13px] text-dim">
         Flagged by <strong>{reactorName}</strong>
       </div>
-      <div className={classes.diff}>
+      <div className="mx-0 my-2 rounded-[4px] bg-panel-darken02 p-2 font-mono text-[13px] leading-5 wrap-anywhere whitespace-pre-wrap">
         {isStrictSubSpan ? (
           <>
             {contextPrefix}
-            {narrowedQuote && <span className={classes.del}>{narrowedQuote}</span>}
-            {narrowedReplacement && <span className={classes.ins}>{narrowedReplacement}</span>}
+            {narrowedQuote && <span className="bg-diff-deleted line-through">{narrowedQuote}</span>}
+            {narrowedReplacement && <span className="bg-diff-inserted">{narrowedReplacement}</span>}
             {contextSuffix}
           </>
         ) : (
           <>
-            <span className={classes.del}>{fullQuote}</span>
-            <span className={classes.arrow}>→</span>
-            <span className={classes.ins}>{fullReplacement}</span>
+            <span className="bg-diff-deleted line-through">{fullQuote}</span>
+            <span className="mx-1.5 my-0 text-dim">→</span>
+            <span className="bg-diff-inserted">{fullReplacement}</span>
           </>
         )}
       </div>
       {suggestion.explanation && (
-        <div className={classes.explanation}>{suggestion.explanation}</div>
+        <div className="mb-3 text-[13px] text-dim italic">{suggestion.explanation}</div>
       )}
       {!isResolved && (
-        <div className={classes.buttons}>
+        <div className="mt-3 flex gap-2">
           <button
             type="button"
-            className={`${classes.button} ${classes.primaryButton}`}
+            className={classNames(
+              BUTTON_CLASSES,
+              "border-primary-main bg-primary-main text-inverted-background-text hover:bg-primary-dark",
+            )}
             onClick={() => handleAction('apply')}
             disabled={buttonsDisabled}
           >
@@ -237,7 +166,7 @@ const TypoSuggestionHover = ({notification}: {
           {isPosts && (
             <button
               type="button"
-              className={classes.button}
+              className={SECONDARY_BUTTON_CLASSES}
               onClick={() => handleAction('suggest')}
               disabled={buttonsDisabled}
             >
@@ -246,7 +175,7 @@ const TypoSuggestionHover = ({notification}: {
           )}
           <button
             type="button"
-            className={classes.button}
+            className={SECONDARY_BUTTON_CLASSES}
             onClick={() => handleAction('reject')}
             disabled={buttonsDisabled}
           >
@@ -254,9 +183,9 @@ const TypoSuggestionHover = ({notification}: {
           </button>
         </div>
       )}
-      {actionError && <div className={classes.status}>Failed: {actionError}</div>}
+      {actionError && <div className="mt-3 text-[13px] text-dim">Failed: {actionError}</div>}
       {isResolved && (
-        <div className={classes.status}>Status: {suggestion.status}</div>
+        <div className="mt-3 text-[13px] text-dim">Status: {suggestion.status}</div>
       )}
     </div>
   );

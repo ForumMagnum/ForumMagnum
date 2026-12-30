@@ -9,22 +9,9 @@ import SpoilerBlock, {
   removeSpoilerClassNames,
 } from "@/components/contents/SpoilerBlock";
 
-jest.mock("@/components/hooks/useStyles", () => ({
-  defineStyles: () => ({}),
-  useStyles: () => ({
-    root: "spoiler-root",
-    inlineRoot: "spoiler-inline-root",
-    wholeBlockRoot: "spoiler-whole-block-root",
-    revealed: "spoiler-revealed",
-    child: "spoiler-child",
-    overlay: "spoiler-overlay",
-    inlineHidden: "spoiler-inline-hidden",
-  }),
-}));
-
-jest.mock("@/themes/stylePiping", () => ({
-  hideSpoilers: () => ({}),
-}));
+const REVEALED_CLASS = "bg-panel-revealed-spoiler-block";
+const INLINE_HIDDEN_CLASS = "bg-panel-spoiler-block!";
+const OVERLAY_SELECTOR = '[aria-hidden="true"]';
 
 type PointerType = "mouse" | "touch";
 
@@ -64,13 +51,13 @@ function renderBlockSpoiler() {
       <p>third</p>
     </SpoilerBlock>,
   );
-  const root = container.querySelector(".spoiler-root")!;
-  const children = Array.from(container.querySelectorAll(".spoiler-child"));
+  const root = container.querySelector(".SpoilerBlock-root")!;
+  const children = Array.from(root.children);
   return { container, root, children };
 }
 
 // Hidden block content is covered by an overlay element inside its wrapper
-const isHidden = (element: Element) => !!element.querySelector(":scope > .spoiler-overlay");
+const isHidden = (element: Element) => !!element.querySelector(`:scope > ${OVERLAY_SELECTOR}`);
 
 describe("SpoilerBlock", () => {
   it("hides block-level children until the mouse enters, then reveals up to the hovered child", () => {
@@ -94,14 +81,14 @@ describe("SpoilerBlock", () => {
     // Leave the block entirely
     mouseLeave(screen.getByText("first"));
     expect(children.map(isHidden)).toEqual([true, true, true]);
-    expect(root).not.toHaveClass("spoiler-revealed");
+    expect(root).not.toHaveClass(REVEALED_CLASS);
   });
 
   it("reveals everything when hovering the block but not any particular child", () => {
     const { root, children } = renderBlockSpoiler();
     mouseEnter(root);
     expect(children.map(isHidden)).toEqual([false, false, false]);
-    expect(root).toHaveClass("spoiler-revealed");
+    expect(root).toHaveClass(REVEALED_CLASS);
   });
 
   it("ignores a cursor that started out inside the block until it leaves and re-enters", () => {
@@ -134,7 +121,7 @@ describe("SpoilerBlock", () => {
 
     tap(screen.getByText("first"));
     expect(children.map(isHidden)).toEqual([false, false, false]);
-    expect(root).toHaveClass("spoiler-revealed");
+    expect(root).toHaveClass(REVEALED_CLASS);
 
     tap(screen.getByText("third"));
     expect(children.map(isHidden)).toEqual([true, true, true]);
@@ -148,14 +135,15 @@ describe("SpoilerBlock", () => {
       </SpoilerBlock>,
     );
     const link = screen.getByText("secret link");
+    const linkBlock = link.closest(".SpoilerBlock-root > *")!;
 
     const clickWhileHidden = tap(link);
     expect(clickWhileHidden).toBe(false);
-    expect(isHidden(link.closest(".spoiler-child")!)).toBe(false);
+    expect(isHidden(linkBlock)).toBe(false);
 
     const clickWhileRevealed = tap(link);
     expect(clickWhileRevealed).toBe(true);
-    expect(isHidden(link.closest(".spoiler-child")!)).toBe(false);
+    expect(isHidden(linkBlock)).toBe(false);
   });
 
   it("hides and reveals a block with inline contents as a single unit", () => {
@@ -164,14 +152,13 @@ describe("SpoilerBlock", () => {
         just some text
       </SpoilerBlock>,
     );
-    const root = container.querySelector(".spoiler-root")!;
-    expect(root).toHaveClass("spoiler-whole-block-root");
+    const root = container.querySelector(".SpoilerBlock-root")!;
     expect(isHidden(root)).toBe(true);
-    expect(container.querySelector(".spoiler-child")).toBeNull();
+    expect(root.children).toHaveLength(1);
 
     mouseEnter(root);
     expect(isHidden(root)).toBe(false);
-    expect(root).toHaveClass("spoiler-revealed");
+    expect(root).toHaveClass(REVEALED_CLASS);
 
     mouseLeave(root);
     expect(isHidden(root)).toBe(true);
@@ -189,12 +176,11 @@ describe("SpoilerBlock", () => {
     );
     const root = screen.getByText("inline secret");
     expect(root.tagName).toBe("SPAN");
-    expect(root).toHaveClass("spoiler-inline-root");
-    expect(root).toHaveClass("spoiler-inline-hidden");
-    expect(root.querySelector(".spoiler-overlay")).toBeNull();
+    expect(root).toHaveClass(INLINE_HIDDEN_CLASS);
+    expect(root.querySelector(OVERLAY_SELECTOR)).toBeNull();
 
     tap(root);
-    expect(root).not.toHaveClass("spoiler-inline-hidden");
+    expect(root).not.toHaveClass(INLINE_HIDDEN_CLASS);
   });
 
   it("recognizes and removes current and legacy spoiler classes", () => {

@@ -1,18 +1,5 @@
 import React from 'react';
 import type { ChangeMetrics } from '../../server/collections/revisions/collection';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("ChangeMetricsDisplay", (theme: ThemeType) => ({
-  charsAdded: {
-    color: theme.palette.text.charsAdded,
-  },
-  charsRemoved: {
-    color: theme.palette.text.charsRemoved,
-  },
-}), {
-  stylePriority: -1,
-});
 
 const ChangeMetricsDisplay = ({changeMetrics, showCharacters, className}: {
   changeMetrics: ChangeMetrics,
@@ -21,15 +8,14 @@ const ChangeMetricsDisplay = ({changeMetrics, showCharacters, className}: {
 }) => {
   const {added, removed} = changeMetrics;
   const characters = showCharacters ? " characters" : "";
-  const classes = useStyles(styles);
 
   return <span className={className}>
     {(added>0 && removed>0)
-      && <>(<span className={classes.charsAdded}>+{added}</span>/<span className={classes.charsRemoved}>-{removed}</span>{characters})</>}
+      && <>(<span className="text-chars-added">+{added}</span>/<span className="text-chars-removed">-{removed}</span>{characters})</>}
     {(added>0 && removed===0)
-      && <span className={classes.charsAdded}>(+{added}{characters})</span>}
+      && <span className="text-chars-added">(+{added}{characters})</span>}
     {(added===0 && removed>0)
-      && <span className={classes.charsRemoved}>(-{removed}{characters})</span>}
+      && <span className="text-chars-removed">(-{removed}{characters})</span>}
   </span>
 }
 

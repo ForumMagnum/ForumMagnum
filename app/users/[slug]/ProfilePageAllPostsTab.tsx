@@ -6,242 +6,16 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import classNames from "classnames";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import LWTooltip from "@/components/common/LWTooltip";
 import { ExpandedDate } from "@/components/common/FormatDate";
 import { useTimezone } from "@/components/common/withTimezone";
 import { useCurrentTime } from "@/lib/utils/TimeProvider";
 import { Link } from "@/lib/reactRouterWrapper";
-import { profileStyles, TabPanel } from "./profileStyles";
+import { PROFILE_PAGE_SORT_PANEL_HEADER_CLASSES, PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES, PROFILE_PAGE_EMPTY_STATE_CONTAINER_CLASSES, PROFILE_PAGE_EMPTY_STATE_DESCRIPTION_CLASSES, PROFILE_PAGE_EMPTY_STATE_IMAGE_CLASSES, PROFILE_PAGE_ARTICLE_LINK_CLASSES, TabPanel } from "./profileStyles";
 import LoadMore from "@/components/common/LoadMore";
 import { cssUrl, formatReadableDate, getListPostImageUrl, getPostSummary } from "./userProfilePageUtil";
 import { gql } from "@/lib/generated/gql-codegen";
 import { z } from "zod";
-
-const profilePageAllPostsTabUnsharedStyles = defineStyles("ProfilePageAllPostsTabUnshared", (theme: ThemeType) => ({
-  postsList: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 8,
-    paddingTop: 12,
-    "@media (max-width: 630px)": {
-      width: "100%",
-    },
-  },
-  listArticle: {
-    padding: "14px 0 15px",
-    borderBottom: theme.dark
-      ? theme.palette.greyBorder("1px", 0.28)
-      : "1px solid rgba(140,110,70,.14)",
-    display: "block",
-    overflow: "visible",
-    "&:hover": {
-      opacity: 1,
-    },
-    "&:last-of-type": {
-      borderBottom: "none",
-    },
-    "@media (max-width: 630px)": {
-      padding: "12px 0",
-    },
-  },
-  listArticleContent: {
-    minWidth: 0,
-    display: "flex",
-    flexDirection: "column",
-    overflow: "visible",
-    "@media (max-width: 630px)": {
-      gap: 7,
-    },
-  },
-  listArticleBody: {
-    display: "flex",
-    alignItems: "stretch",
-    gap: 14,
-    minWidth: 0,
-    "@media (max-width: 750px)": {
-      gap: 10,
-    },
-  },
-  listArticleBodyNoImage: {
-    display: "block",
-  },
-  listArticleText: {
-    minWidth: 0,
-    flex: 1,
-    minHeight: 120,
-    height: 120,
-    display: "flex",
-    flexDirection: "column",
-    gap: 4,
-    overflow: "hidden",
-    "@media (max-width: 750px)": {
-      minHeight: 0,
-      height: "auto",
-      gap: 7,
-      overflow: "visible",
-    },
-  },
-  listArticleTextNoImage: {
-    minHeight: 0,
-    height: "auto",
-    gap: 7,
-    overflow: "visible",
-  },
-  listArticleTitle: {
-    fontFamily: "var(--lw-font-header)",
-    fontSize: 20,
-    fontWeight: 400,
-    margin: 0,
-    color: theme.palette.text.normal,
-    lineHeight: 1.2,
-    letterSpacing: "-.015em",
-    whiteSpace: "normal",
-    "@media (max-width: 630px)": {
-      fontSize: 18,
-      lineHeight: 1.28,
-      wordWrap: "break-word",
-      overflowWrap: "break-word",
-      whiteSpace: "normal",
-      overflow: "visible",
-      textOverflow: "clip",
-    },
-  },
-  listArticleTitleText: {
-    display: "-webkit-box",
-    WebkitBoxOrient: "vertical",
-    WebkitLineClamp: 2,
-    lineClamp: 2,
-    overflow: "hidden",
-    minWidth: 0,
-    position: "relative",
-    zIndex: 1,
-    textDecoration: "none",
-    transition: "opacity 0.15s ease",
-    "&:hover": {
-      opacity: 0.84,
-      textDecoration: "none",
-    },
-  },
-  listArticleAuthors: {
-    fontSize: 13,
-    lineHeight: 1.35,
-    color: theme.palette.text.dim,
-    marginTop: -1,
-  },
-  listArticleSummaryWrapper: {
-    flex: "1 1 0",
-    minHeight: 0,
-    marginTop: 1,
-    fontFamily: "var(--lw-font-serif)",
-    fontSize: 14,
-    lineHeight: 1.48,
-    color: theme.palette.text.slightlyDim2,
-    "@media (max-width: 750px)": {
-      flex: "none",
-      minHeight: "auto",
-    },
-  },
-  listArticleSummaryWrapperNoImage: {
-    flex: "none",
-    minHeight: "auto",
-  },
-  listArticleSummary: {
-    fontFamily: "var(--lw-font-serif)",
-    fontSize: 14,
-    fontWeight: 400,
-    lineHeight: 1.48,
-    color: theme.palette.text.slightlyDim2,
-    margin: 0,
-    whiteSpace: "pre-wrap",
-    maxHeight: "round(down, 100%, 1lh)",
-    overflow: "hidden",
-    position: "relative",
-    zIndex: 1,
-    transition: "opacity 0.15s ease",
-    "&::after": {
-      content: '""',
-      position: "absolute",
-      right: 0,
-      bottom: 0,
-      width: "5.2em",
-      height: "1lh",
-      backgroundColor: theme.palette.background.profilePageBackground,
-      WebkitMaskImage: "linear-gradient(to right, transparent, light-dark(black, white))",
-      maskImage: "linear-gradient(to right, transparent, light-dark(black, white))",
-      pointerEvents: "none",
-    },
-    "@media (max-width: 750px)": {
-      maxHeight: "none",
-      display: "-webkit-box",
-      WebkitBoxOrient: "vertical",
-      WebkitLineClamp: 2,
-      lineClamp: 2,
-      textOverflow: "ellipsis",
-      "&::after": {
-        display: "none",
-      },
-    },
-  },
-  listArticleSummaryNoImage: {
-    maxHeight: "none",
-    display: "-webkit-box",
-    WebkitBoxOrient: "vertical",
-    WebkitLineClamp: 3,
-    lineClamp: 3,
-    textOverflow: "ellipsis",
-    "&::after": {
-      display: "none",
-    },
-  },
-  listArticleMeta: {
-    display: "flex",
-    alignItems: "center",
-    gap: 9,
-    marginTop: "auto",
-    minHeight: 20,
-  },
-  listMetaDivider: {
-    fontSize: 12,
-    color: theme.palette.text.dim,
-    fontWeight: 500,
-    lineHeight: 1,
-  },
-  listKarma: {
-    fontSize: 12,
-    color: theme.palette.text.slightlyDim2,
-    fontWeight: 600,
-    letterSpacing: 0.2,
-    lineHeight: 1.35,
-    whiteSpace: "nowrap",
-  },
-  listDate: {
-    fontSize: 12,
-    color: theme.palette.text.dim,
-    fontWeight: 500,
-    letterSpacing: 0.45,
-    textTransform: "uppercase",
-    lineHeight: 1.35,
-    whiteSpace: "nowrap",
-  },
-  listArticleImage: {
-    display: "block",
-    width: 204,
-    height: "auto",
-    aspectRatio: "16 / 9",
-    borderRadius: 7,
-    flex: "0 0 204px",
-    alignSelf: "stretch",
-    backgroundColor: theme.palette.greyAlpha(0.07),
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    transition: "opacity 0.15s ease",
-    mixBlendMode: theme.dark ? "normal" : "multiply",
-    "@media (max-width: 750px)": {
-      display: "none",
-    },
-  },
-}));
 
 const ProfilePostsQuery = gql(`
   query ProfilePostsQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -297,47 +71,63 @@ export function ProfilePageAllPostsTabSettingsForm({
   settings: ProfilePageAllPostsTabSettings,
   onChange: (settings: ProfilePageAllPostsTabSettings) => void,
 }) {
-  const sharedClasses = useStyles(profileStyles);
-
-  return <div className={sharedClasses.sortPanelSection}>
-    <div className={sharedClasses.sortPanelHeader}>Sorted by:</div>
+  return <div className="flex flex-col gap-0.5">
+    <div className={PROFILE_PAGE_SORT_PANEL_HEADER_CLASSES}>Sorted by:</div>
     <button
-      className={classNames(sharedClasses.sortPanelOption, settings.sortBy === "new" && sharedClasses.sortPanelOptionSelected)}
+      className={classNames(
+        PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES,
+        settings.sortBy === "new" ? "text-normal" : "text-dim40",
+      )}
       onClick={() => onChange({ sortBy: "new" })}
       type="button"
     >
       New
     </button>
     <button
-      className={classNames(sharedClasses.sortPanelOption, settings.sortBy === "old" && sharedClasses.sortPanelOptionSelected)}
+      className={classNames(
+        PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES,
+        settings.sortBy === "old" ? "text-normal" : "text-dim40",
+      )}
       onClick={() => onChange({ sortBy: "old" })}
       type="button"
     >
       Old
     </button>
     <button
-      className={classNames(sharedClasses.sortPanelOption, settings.sortBy === "magic" && sharedClasses.sortPanelOptionSelected)}
+      className={classNames(
+        PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES,
+        settings.sortBy === "magic" ? "text-normal" : "text-dim40",
+      )}
       onClick={() => onChange({ sortBy: "magic" })}
       type="button"
     >
       Magic (New & Upvoted)
     </button>
     <button
-      className={classNames(sharedClasses.sortPanelOption, settings.sortBy === "top" && sharedClasses.sortPanelOptionSelected)}
+      className={classNames(
+        PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES,
+        settings.sortBy === "top" ? "text-normal" : "text-dim40",
+      )}
       onClick={() => onChange({ sortBy: "top" })}
       type="button"
     >
       Top
     </button>
     <button
-      className={classNames(sharedClasses.sortPanelOption, settings.sortBy === "topInflation" && sharedClasses.sortPanelOptionSelected)}
+      className={classNames(
+        PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES,
+        settings.sortBy === "topInflation" ? "text-normal" : "text-dim40",
+      )}
       onClick={() => onChange({ sortBy: "topInflation" })}
       type="button"
     >
       Top (Inflation Adjusted)
     </button>
     <button
-      className={classNames(sharedClasses.sortPanelOption, settings.sortBy === "recentComments" && sharedClasses.sortPanelOptionSelected)}
+      className={classNames(
+        PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES,
+        settings.sortBy === "recentComments" ? "text-normal" : "text-dim40",
+      )}
       onClick={() => onChange({ sortBy: "recentComments" })}
       type="button"
     >
@@ -351,8 +141,6 @@ export function ProfilePageAllPostsTabContents({user, settings}: {
   settings: ProfilePageAllPostsTabSettings
 }) {
   const { forumType } = useForumType();
-  const sharedClasses = useStyles(profileStyles);
-  const classes = useStyles(profilePageAllPostsTabUnsharedStyles);
   const { timezone } = useTimezone();
   const now = useCurrentTime();
   const userId = user._id;
@@ -370,11 +158,11 @@ export function ProfilePageAllPostsTabContents({user, settings}: {
   const recentPosts = recentPostsData?.posts?.results ?? [];
   const hasPosts = user.postCount + user.coauthoredPostCount > 0;
 
-  return <TabPanel className={classes.postsList}>
+  return <TabPanel className="flex flex-col gap-2 pt-3 max-[631px]:w-full">
     {!hasPosts && !recentPostsLoading && (
-      <div className={sharedClasses.emptyStateContainer}>
-        <p className={sharedClasses.emptyStateDescription}>{userGetDisplayName(user, forumType)} has not written or coauthored any posts yet.</p>
-        <div className={sharedClasses.emptyStateImage}>
+      <div className={PROFILE_PAGE_EMPTY_STATE_CONTAINER_CLASSES}>
+        <p className={PROFILE_PAGE_EMPTY_STATE_DESCRIPTION_CLASSES}>{userGetDisplayName(user, forumType)} has not written or coauthored any posts yet.</p>
+        <div className={PROFILE_PAGE_EMPTY_STATE_IMAGE_CLASSES}>
           <img src="/profile-placeholder-2.png" alt="" />
         </div>
       </div>
@@ -387,42 +175,48 @@ export function ProfilePageAllPostsTabContents({user, settings}: {
       const authorLine = isCoauthoredOnly ? getProfilePostAuthorLine(post, forumType) : null;
 
       return (
-        <article key={post._id} className={classes.listArticle}>
+        <article key={post._id} className="block overflow-visible border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] px-0 pt-3.5 pb-[15px] last-of-type:border-b-0 hover:opacity-100 max-[631px]:py-3">
           <Link
             to={postGetPageUrl(post)}
-            className={sharedClasses.articleLink}
+            className={PROFILE_PAGE_ARTICLE_LINK_CLASSES}
           >
-            <div className={classes.listArticleContent}>
-              <div className={classNames(classes.listArticleBody, !hasListImage && classes.listArticleBodyNoImage)}>
-                <div className={classNames(classes.listArticleText, !hasListImage && classes.listArticleTextNoImage)}>
-                  <h3 className={classes.listArticleTitle}>
-                    <span className={classes.listArticleTitleText}>{post.title}</span>
+            <div className="flex min-w-0 flex-col overflow-visible max-[631px]:gap-[7px]">
+              <div className={classNames(
+                "min-w-0 items-stretch gap-3.5 max-[751px]:gap-2.5",
+                hasListImage ? "flex" : "block",
+              )}>
+                <div className={classNames(
+                  "flex min-w-0 flex-1 flex-col max-[751px]:h-auto max-[751px]:min-h-0 max-[751px]:gap-[7px] max-[751px]:overflow-visible",
+                  hasListImage ? "h-[120px] min-h-[120px] gap-1 overflow-hidden" : "h-auto min-h-0 gap-[7px] overflow-visible",
+                )}>
+                  <h3 className="m-0 font-header text-[20px] leading-[1.2] font-normal -tracking-[0.015em] whitespace-normal text-normal max-[631px]:overflow-visible max-[631px]:text-[18px] max-[631px]:leading-[1.28] max-[631px]:wrap-break-word max-[631px]:text-clip">
+                    <span className="relative z-1 line-clamp-2 min-w-0 no-underline transition-opacity duration-150 hover:opacity-84">{post.title}</span>
                   </h3>
-                  {authorLine && <div className={classes.listArticleAuthors}>by {authorLine}</div>}
+                  {authorLine && <div className="-mt-px text-[13px] leading-[1.35] text-dim">by {authorLine}</div>}
                   {summary && (
                     <div className={classNames(
-                      classes.listArticleSummaryWrapper,
-                      !hasListImage && classes.listArticleSummaryWrapperNoImage,
+                      "mt-px font-serif text-[14px] leading-[1.48] text-slightly-dim2 max-[751px]:min-h-auto max-[751px]:flex-none",
+                      hasListImage ? "min-h-0 flex-[1_1_0]" : "min-h-auto flex-none",
                     )}>
                       <p className={classNames(
-                        classes.listArticleSummary,
-                        !hasListImage && classes.listArticleSummaryNoImage,
+                        "relative z-1 m-0 overflow-hidden font-serif text-[14px] leading-[1.48] font-normal whitespace-pre-wrap text-slightly-dim2 transition-opacity duration-150 after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-[1lh] after:w-[5.2em] after:bg-profile-page-background after:mask-[linear-gradient(to_right,transparent,light-dark(black,white))] max-[751px]:[display:-webkit-box] max-[751px]:max-h-none max-[751px]:text-ellipsis max-[751px]:[-webkit-box-orient:vertical] max-[751px]:after:hidden",
+                        hasListImage ? "max-h-[round(down,100%,1lh)] max-[751px]:[-webkit-line-clamp:2]" : "[display:-webkit-box] max-h-none text-ellipsis [-webkit-box-orient:vertical] [-webkit-line-clamp:3] after:hidden",
                       )}>{summary}</p>
                     </div>
                   )}
-                  <div className={classNames(classes.listArticleMeta)}>
+                  <div className="mt-auto flex min-h-5 items-center gap-[9px]">
                     <LWTooltip title={<ExpandedDate date={post.postedAt!} />}>
-                      <span className={classes.listDate}>{formatReadableDate(post.postedAt!, timezone, now)}</span>
+                      <span className="text-[12px] leading-[1.35] font-medium tracking-[0.45px] whitespace-nowrap text-dim uppercase">{formatReadableDate(post.postedAt!, timezone, now)}</span>
                     </LWTooltip>
-                    <span className={classes.listMetaDivider} aria-hidden="true">•</span>
+                    <span className="text-[12px] leading-none font-medium text-dim" aria-hidden="true">•</span>
                     <LWTooltip title="Karma score">
-                      <span className={classes.listKarma}>{post.baseScore ?? 0}</span>
+                      <span className="text-[12px] leading-[1.35] font-semibold tracking-[0.2px] whitespace-nowrap text-slightly-dim2">{post.baseScore ?? 0}</span>
                     </LWTooltip>
                   </div>
                 </div>
                 {hasListImage && (
                   <div
-                    className={classes.listArticleImage}
+                    className="block aspect-16/9 h-auto w-[204px] flex-[0_0_204px] self-stretch rounded-[7px] bg-grey-alpha/7 bg-cover bg-center mix-blend-multiply transition-opacity duration-150 max-[751px]:hidden dark:mix-blend-normal"
                     style={{
                       backgroundImage: cssUrl(imageUrl),
                     }}

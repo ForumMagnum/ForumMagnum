@@ -16,21 +16,8 @@ import SectionTitle from "../common/SectionTitle";
 import { MixedTypeFeed } from "../common/MixedTypeFeed";
 import AnalyticsInViewTracker from "../common/AnalyticsInViewTracker";
 import { RecentDiscussionFeedQuery } from '../common/feeds/feedQueries';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { randomId } from '../../lib/random';
 import { getBrowserSessionStorage, safeStorageGetItem, safeStorageSetItem } from '../editor/localStorageHandlers';
-
-const styles = defineStyles("RecentDiscussionFeed", (theme: ThemeType) => ({
-  titleRow: {
-    display: 'flex',
-    columnGap: 10,
-    alignItems: 'center',
-    width: '100%',
-    color: theme.palette.grey[1000],
-  },
-  titleText: {
-  },
-}));
 
 const recentDisucssionFeedComponents = () => ({
   ThreadComponent: RecentDiscussionThread,
@@ -52,7 +39,6 @@ const RecentDiscussionFeed = ({
   shortformButton?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [expandAllThreads, setExpandAllThreads] = useState(false);
   const [showShortformFeed, setShowShortformFeed] = useState(false);
   const refetchRef = useRef<null|ObservableQuery['refetch']>(null);
@@ -102,7 +88,7 @@ const RecentDiscussionFeed = ({
     <AnalyticsContext pageSectionContext="recentDiscussion" recentDiscussionContext={{ feedSessionId: sessionId }}>
       <AnalyticsInViewTracker eventProps={{inViewType: "recentDiscussion"}}>
         <SingleColumnSection>
-          <SectionTitle title={title} titleClassName={classes.titleText} />
+          <SectionTitle title={title} />
           <MixedTypeFeed
             query={RecentDiscussionFeedQuery}
             variables={{

@@ -7,20 +7,6 @@ import LoadMore from "../common/LoadMore";
 import { NetworkStatus } from "@apollo/client";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { CommentsListWithParentMetadataMultiQuery } from './queries';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("RecentComments", (theme: ThemeType) =>  ({
-  root: {
-    [breakpoints.up('sm')]: {
-      marginRight: 32,
-    }
-  },
-  verticalHeightSpacer: {
-    minHeight: "100vh",
-  },
-}))
 
 const RecentComments = ({selector, limit, truncated=false, showPinnedOnProfile=false, showParentDefault=false, noResultsMessage="No Comments Found"}: {
   selector: CommentSelector,
@@ -30,7 +16,6 @@ const RecentComments = ({selector, limit, truncated=false, showPinnedOnProfile=f
   showParentDefault?: boolean,
   noResultsMessage?: string,
 }) => {
-  const classes = useStyles(styles);
   const { data, networkStatus, loadMoreProps } = useQueryWithLoadMore(CommentsListWithParentMetadataMultiQuery, {
     variables: {
       selector,
@@ -49,12 +34,12 @@ const RecentComments = ({selector, limit, truncated=false, showPinnedOnProfile=f
     return (<Typography variant="body2">{noResultsMessage}</Typography>)
   }
   if (loadingInitial || !validResults) {
-    return <div className={classes.verticalHeightSpacer}>
+    return <div className="min-h-screen">
       <Loading />
     </div>
   }
   
-  return <div className={classes.root}>
+  return <div className="sm:mr-8">
     {validResults.map(comment =>
       <div key={comment._id}>
         <CommentPool
@@ -76,6 +61,5 @@ const RecentComments = ({selector, limit, truncated=false, showPinnedOnProfile=f
 }
 
 export default RecentComments;
-
 
 

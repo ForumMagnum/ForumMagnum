@@ -5,40 +5,8 @@ import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import InputAdornment from '@/lib/vendor/@material-ui/core/src/InputAdornment';
 import IconButton from '@/lib/vendor/@material-ui/core/src/IconButton';
 import CheckIcon from '@/lib/vendor/@material-ui/icons/src/Check';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("ReactionsButton", (theme: ThemeType) => ({
-  root: {
-    padding: '5px  8px',
-    borderRadius: 3,
-    backgroundColor: theme.palette.panelBackground.default,
-    marginRight: 4,
-    marginLeft: 4,
-    marginBottom: 4,
-    border: theme.palette.border.commentBorder,
-    cursor: 'pointer',
-    display: 'inline-block',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[140],
-    }
-  },
-  active: {
-    color: theme.palette.text.invertedBackgroundText,
-    backgroundColor: theme.palette.primary.dark,
-    '&:hover': {
-      backgroundColor: theme.palette.primary.main
-    }
-  },
-  textEntryOpen: {
-    padding: 0,
-    paddingLeft: 4
-  }
-}))
-
 
 const ReactionsButton = ({postId, vote, votes, reaction, freeEntry}: {postId: string, vote: any, votes: SyntheticReviewVote[], reaction: string, freeEntry: boolean}) => {
-  const classes = useStyles(styles);
   const voteForCurrentPost = votes.find(vote => vote.postId === postId)
   // TODO: This component is unused, except in ReviewVotingPage2019. Cast to any
   // here is a way to make a minimally invasive fix.
@@ -74,7 +42,11 @@ const ReactionsButton = ({postId, vote, votes, reaction, freeEntry}: {postId: st
   }
 
   return <span 
-    className={classNames("type-comment", classes.root, {[classes.active]: currentReactions.includes(reaction), [classes.textEntryOpen]: textFieldOpen })}
+    className={classNames(
+      "mx-1 mb-1 inline-block cursor-pointer rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] px-2 type-comment",
+      textFieldOpen ? "py-0 pr-0 pl-1" : "py-[5px]",
+      currentReactions.includes(reaction) ? "bg-primary-dark text-inverted-background-text hover:bg-primary-main" : "bg-panel-default hover:bg-grey-140",
+    )}
     onClick={createClickHandler(
       postId,
       currentReactions.includes(reaction)

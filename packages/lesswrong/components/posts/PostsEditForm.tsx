@@ -27,7 +27,7 @@ import { getPageTitleString } from '@/lib/pageTitle';
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { usePathname } from 'next/navigation';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
-import { CENTRAL_COLUMN_WIDTH, RIGHT_COLUMN_WIDTH_WITH_SIDENOTES, RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES, RIGHT_COLUMN_WIDTH_XS, sidenotesHiddenBreakpoint } from './PostsPage/constants';
+import { CENTRAL_COLUMN_WIDTH } from './PostsPage/constants';
 import { breakpoints } from '@/lib/breakpoints';
 
 const UsersCurrentPostRateLimitQuery = gql(`
@@ -49,7 +49,7 @@ const LinkSharingEditQuery = gql(`
   }
 `);
 
-const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
+const styles = defineStyles("PostsEditForm", () => ({
   postForm: {
     maxWidth: CENTRAL_COLUMN_WIDTH,
     margin: "0 auto",
@@ -121,31 +121,6 @@ const styles = defineStyles("PostsEditForm", (theme: ThemeType) => ({
     "& .form-input.input-contents": {
       marginTop: 0,
     },
-  },
-  formSubmit: {
-    display: "flex",
-    flexWrap: "wrap",
-    marginTop: 20
-  },
-  reserveSpaceForSidenotes: {
-    width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint]: {
-      width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-      [breakpoints.down('xs')]: {
-        width: RIGHT_COLUMN_WIDTH_XS,
-      },
-    },
-  },
-  collaborativeRedirectLink: {
-    color:  theme.palette.secondary.main
-  },
-  modNote: {
-    [breakpoints.down('xs')]: {
-      paddingTop: 20,
-    },
-    paddingLeft: 20,
-    paddingRight: 20,
-    paddingBottom: 20
   },
 }))
 
@@ -246,7 +221,7 @@ const PostsEditFormInner = ({ documentId, version }: {
     createPortal to render the EditorSettingsSidebar into this target, since it needs
     access to the TanStack form API which is created inside PostForm. */}
     <div id="editor-settings-portal" />
-    <div className={classes.reserveSpaceForSidenotes}/>
+    <div className="w-[300px] max-lg:w-[50px] max-sm:w-[5px]"/>
     <SideItemsSidebar />
   </>;
 

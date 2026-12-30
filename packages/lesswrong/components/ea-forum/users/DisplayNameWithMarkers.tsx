@@ -1,18 +1,9 @@
 import React from "react";
 import { registerComponent } from "../../../lib/vulcan-lib/components";
 import LWTooltip from "../../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 export const tenPercentPledgeDiamond = "🔸";
 export const trialPledgeDiamond = "🔹";
-
-const styles = defineStyles("DisplayNameWithMarkers", (_theme: ThemeType) => ({
-  tooltipPopper: {
-    maxWidth: 200,
-    textAlign: 'center'
-  },
-}));
 
 type Marker = {
   text: string;
@@ -29,7 +20,6 @@ const MARKERS: Marker[] = [
  * the one closest to the end of their name.
  */
 const DisplayNameWithMarkers = ({name}: { name: string; }) => {
-  const classes = useStyles(styles);
   const markerIndices = MARKERS.map(marker => name.lastIndexOf(marker.text)).filter(i => i !== -1);
 
   const lastMarkerIndex = Math.max(...markerIndices);
@@ -51,7 +41,7 @@ const DisplayNameWithMarkers = ({name}: { name: string; }) => {
     <span>
       {beforeMarker}
       {hasMarker && (
-        <LWTooltip placement="top" title={tooltipTitle} popperClassName={classes.tooltipPopper}>
+        <LWTooltip placement="top" title={tooltipTitle} popperClassName="max-w-[200px] text-center">
           {markerStr}
         </LWTooltip>
       )}

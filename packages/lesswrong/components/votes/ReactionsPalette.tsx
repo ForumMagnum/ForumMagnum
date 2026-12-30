@@ -8,7 +8,6 @@ import { useCurrentUser } from '../common/withUser';
 import { useTracking } from "../../lib/analyticsEvents";
 import debounce from "lodash/debounce";
 import type { Placement as PopperPlacementType } from "popper.js"
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import ReactionIcon from "./ReactionIcon";
 import LWTooltip from "../common/LWTooltip";
 import Row from "../common/Row";
@@ -40,153 +39,15 @@ const UsersCurrentUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('ReactionsPalette', (theme: ThemeType) => ({
-  moreReactions: {
-    paddingLeft: 12,
-    paddingRight: 12,
-  },
-  searchBox: {
-    border: theme.palette.border.faint,
-    borderRadius: 3,
-    width: "100%",
-    padding: 4,
-    background: theme.palette.panelBackground.default,
-
-    "&:focus": {
-      border: theme.palette.border.normal,
-    },
-  },
-  hoverBallotLabel: {
-    marginLeft: 10,
-    verticalAlign: "middle",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexGrow: 1,
-    whiteSpace: 'pre-wrap'
-  },
-  hoverBallotLabelSmall: {
-    fontSize: 11,
-  },
-  paletteEntry: {
-    cursor: "pointer",
-    width: 162,
-    marginBottom: 1,
-    display: "flex",
-    alignItems: "center",
-    "&:hover": {
-      background: theme.palette.panelBackground.darken04,
-    },
-  },
-  paletteIcon1: {
-    cursor: "pointer",
-    padding: 4,
-    margin: 2,
-    "&:hover": {
-      background: theme.palette.panelBackground.darken04,
-    },
-  },
-  paletteIcon2: {
-    padding: 3,
-    margin: 1
-  },
-  selected: {
-    background: theme.palette.panelBackground.darken10,
-    borderRadius: 6
-  },
-  selectedAnti: {
-    background: theme.palette.namesAttachedReactions.selectedAnti,
-    borderRadius: 6
-  },
-  reactionPaletteScrollRegion: {
-    width: 350,
-    maxHeight: 305,
-    overflowY: "scroll",
-    marginTop: 12,
-  },
-  tooltipIcon: {
-    marginRight: 12,
-    padding: 8,
-    minWidth: 55, // 40px icon + 16px padding
-    '& img': {
-      '--reaction-opacity': '1 !important',
-    }
-  },
-  showAll: {
-    maxHeight: "none",
-  },
-  showAllButton: {
-    display: "flex",
-    justifyContent: "center",
-  },
-  viewButton: {
-    cursor: "pointer",
-    width: 18,
-    height: 18,
-    marginLeft: 6,
-    color: theme.palette.grey[300],
-    '&:hover': {
-      opacity: .5
-    }
-  },
-  viewButtonSelected: {
-    color: theme.palette.grey[600],
-  },
-  reactPaletteFooter: {
-    textAlign: "center",
-    padding: 6,
-    paddingTop: 10
-  },
-  reactPaletteFooterFeedbackButton: {
-    display: "inline",
-    color: theme.palette.primary.light,
-    marginRight: 8,
-    fontSize: "1rem",
-    cursor: "pointer",
-    '&:hover, &:active, &:focus': {
-      color: theme.palette.grey[400],
-    },
-  },
-  tooltipLabel: {
-    fontSize: 15
-  },
-  primarySection: {
-    marginBottom: 13,
-  },
-  iconSection: {
-    borderBottom: theme.palette.border.faint,
-    paddingBottom: 6,
-    marginBottom: 6,
-    marginRight: 7,
-    display: "flex",
-    flexWrap: "wrap",
-  },
-  bottomSection: {
-    marginTop: 13,
-  },
-  tooltipRoot: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingRight: 8
-  },
-  tooltipRootMoloch: {
-    paddingRight: 0
-  },
-  paddedRow: {
-    marginTop: "1em",
-    marginBottom: "1em",
-  }
-}));
-
-export type ReactionsPaletteStyles = typeof styles;
+const SELECTED_ANTI_CLASSES = "rounded-[6px] bg-selected-anti-reaction";
+const VIEW_BUTTON_CLASSES = "ml-1.5 size-[18px] cursor-pointer hover:opacity-50";
+const ICON_SECTION_CLASSES = "mr-[7px] mb-1.5 flex flex-wrap border-b border-grey-alpha/10 pb-1.5";
 
 const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
   getCurrentUserReactionVote: (name: EmojiReactName, quote: QuoteLocator|null) => VoteOnReactionType|null,
   toggleReaction: (reactionName: string, quote: QuoteLocator|null) => void,
   quote: QuoteLocator|null,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { captureEvent } = useTracking()
   const reactPaletteStyle = currentUser?.reactPaletteStyle ?? "listView";
@@ -214,14 +75,19 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
   }
 
   function tooltip (reaction: NamesAttachedReactionType) {
-    return <div className={classNames(classes.tooltipRoot, {
-      [classes.tooltipRootMoloch]: reaction.name === 'moloch'
-    })}>
-     <div className={classes.tooltipIcon}>
+    return <div className={classNames(
+      "flex items-center justify-between",
+      reaction.name === 'moloch' ? "pr-0" : "pr-2",
+    )}>
+     <div className={classNames(
+       "mr-3 p-2 [&_img]:[--reaction-opacity:1]!",
+       // 40px icon + 16px padding
+       "min-w-[55px]",
+     )}>
         <ReactionIcon inverted={true} react={reaction.name} size={40}/>
       </div>
       <div>
-        <span className={classes.tooltipLabel}>{reaction.label}</span>
+        <span className="text-[15px]">{reaction.label}</span>
         <ReactionDescription reaction={reaction} />
       </div>
     </div>
@@ -244,10 +110,10 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
     const currentUserVote = getCurrentUserReactionVote(reaction.name, quote);
     return <LWTooltip title={tooltip(reaction)} key={`icon-${reaction.name}`}>
       <div className={classNames(
-        classes.paletteIcon1, {
-          [classes.selected]: (currentUserVote==="created" || currentUserVote==="seconded"),
-          [classes.selectedAnti]: currentUserVote==="disagreed"}
-        )}
+        "m-0.5 cursor-pointer p-1 hover:bg-panel-darken04",
+        (currentUserVote==="created" || currentUserVote==="seconded") && "rounded-[6px] bg-panel-darken10",
+        currentUserVote==="disagreed" && SELECTED_ANTI_CLASSES,
+      )}
         onClick={_ev => toggleReaction(reaction.name, quote)}
       >
         <ReactionIcon react={reaction.name} size={size}/>
@@ -260,30 +126,32 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
       key={reaction.name} placement={placement}
       title={tooltip(reaction)}
     >
-      <div className={classes.paletteEntry}
+      <div className="mb-px flex w-[162px] cursor-pointer items-center hover:bg-panel-darken04"
         onClick={_ev => toggleReaction(reaction.name, quote)}
         key={reaction.name}
       >
-        <span className={classNames(classes.paletteIcon2, {
-          [classes.selected]: (currentUserVote==="created" || currentUserVote==="seconded"),
-          [classes.selectedAnti]: currentUserVote==="disagreed"})
-        }>
+        <span className={classNames(
+          "m-px p-[3px]",
+          (currentUserVote==="created" || currentUserVote==="seconded") && "rounded-[6px] bg-panel-darken10",
+          currentUserVote==="disagreed" && SELECTED_ANTI_CLASSES,
+        )}>
           <ReactionIcon react={reaction.name} size={size}/>
         </span>
-        <span className={classNames(classes.hoverBallotLabel, {
-          [classes.hoverBallotLabelSmall]: reaction.name === 'addc'
-        })}>
+        <span className={classNames(
+          "ml-2.5 flex grow items-center justify-between align-middle whitespace-pre-wrap",
+          reaction.name === 'addc' && "text-[11px]",
+        )}>
           {reaction.label}
         </span>
       </div>
     </LWTooltip>
   }
 
-  return <div className={classes.moreReactions}>
+  return <div className="px-3">
     {quote && <p>Reacting to "{quote}"</p>}
     <Row justifyContent='space-between'>
       <input
-        type="text" className={classes.searchBox}
+        type="text" className="w-full rounded-sm border border-grey-alpha/10 bg-panel-default p-1 focus:border focus:border-grey-alpha/20"
         value={searchText}
         placeholder="Search"
         onChange={(ev) => {
@@ -294,46 +162,49 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
       <Row>
        <LWTooltip title="Switch to list view">
           <ViewListIcon 
-            className={classNames(classes.viewButton, {[classes.viewButtonSelected]: displayStyle === "listView"})}
+            className={classNames(VIEW_BUTTON_CLASSES, displayStyle === "listView" ? "text-grey-600" : "text-grey-300")}
             onClick={() => handleChangeView("listView")}
           />  
         </LWTooltip>
         <LWTooltip title="Switch to grid view">
           <AppsIcon 
-            className={classNames(classes.viewButton, {[classes.viewButtonSelected]: displayStyle === "gridView"})}
+            className={classNames(VIEW_BUTTON_CLASSES, displayStyle === "gridView" ? "text-grey-600" : "text-grey-300")}
             onClick={() => handleChangeView("gridView")} 
           />
         </LWTooltip>
       </Row>
     </Row>
-    <div className={classNames(classes.reactionPaletteScrollRegion, {[classes.showAll]: showAll})}>
+    <div className={classNames(
+      "ReactionsPalette-reactionPaletteScrollRegion mt-3 w-[350px] overflow-y-scroll",
+      showAll ? "max-h-none" : "max-h-[305px]",
+    )}>
       {displayStyle === "listView" && <div>
-        <div className={classes.primarySection}>
+        <div className="mb-[13px]">
           {listPrimary.map(react => react && gridReactButton(react, 24))}
         </div>
-        <div className={classes.iconSection}>
+        <div className={ICON_SECTION_CLASSES}>
           {listViewSectionB.map((react, i) => react && listReactButton(react, i%2 === 0 ? "left" : "right"))}
         </div>
-        <div className={classes.iconSection}>
+        <div className={ICON_SECTION_CLASSES}>
           {listViewSectionC.map((react, i) => react && listReactButton(react, i%2 === 0 ? "left" : "right"))}
         </div>
         <div>
           {listViewSectionD.map((react, i) => react && listReactButton(react, i%2 === 0 ? "left" : "right"))}
         </div>
-        <div className={classes.bottomSection}>
+        <div className="mt-[13px]">
           {likelihoods.map(react => react && gridReactButton(react, 24))}
           {listEmotions.map(react => react && gridReactButton(react, 24))}
         </div>
       </div>}
       {displayStyle === "gridView" && <div>
-        <div className={classes.iconSection}>
+        <div className={ICON_SECTION_CLASSES}>
           {gridPrimary.map(react => react && gridReactButton(react, 24))}
           {gridEmotions.map(react => react && gridReactButton(react, 24))}
         </div>
-        <div className={classes.iconSection}>
+        <div className={ICON_SECTION_CLASSES}>
           {gridSectionB.map(react => react && gridReactButton(react, 24))}
         </div>
-        <div className={classes.iconSection}>
+        <div className={ICON_SECTION_CLASSES}>
           {gridSectionC.map(react => react && gridReactButton(react, 24))}
         </div>
         <div >
@@ -342,8 +213,8 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
 
       </div>}
     </div>
-    <div className={classes.reactPaletteFooter}>
-      {displayStyle === "listView" && <a className={classes.showAllButton} onClick={() => {
+    <div className="px-1.5 pt-2.5 pb-1.5 text-center">
+      {displayStyle === "listView" && <a className="flex justify-center" onClick={() => {
         setShowAll(!showAll)
         captureEvent("reactPaletteShowMoreClicked", {showAll: !showAll})
       }} >

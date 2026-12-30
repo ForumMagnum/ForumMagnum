@@ -9,43 +9,7 @@
 import React, { type JSX } from 'react';
 
 
-
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LexicalSelect', (theme: ThemeType) => ({
-  wrapper: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  label: {
-    display: 'flex',
-    flex: 1,
-    marginTop: '-1em',
-    color: theme.palette.grey[680],
-  },
-  select: {
-    minWidth: 160,
-    maxWidth: 290,
-    border: `1px solid ${theme.palette.grey[800]}`,
-    borderRadius: '0.25em',
-    padding: '0.25em 0.5em',
-    fontSize: '1rem',
-    cursor: 'pointer',
-    lineHeight: 1.4,
-    background: `linear-gradient(to bottom, ${theme.palette.panelBackground.default} 0%, ${theme.palette.grey[250]} 100%)`,
-    appearance: 'none',
-    WebkitAppearance: 'none',
-    MozAppearance: 'none',
-    backgroundColor: 'transparent',
-    margin: 0,
-    fontFamily: 'inherit',
-    zIndex: 1,
-    outline: 'none',
-  },
-}));
 
 type SelectIntrinsicProps = JSX.IntrinsicElements['select'];
 interface SelectProps extends SelectIntrinsicProps {
@@ -58,13 +22,15 @@ export default function Select({
   className,
   ...other
 }: SelectProps): JSX.Element {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.wrapper}>
-      <label className={classes.label}>
+    <div className="mb-2.5 flex flex-row items-center">
+      <label className="-mt-[1em] flex flex-1 text-grey-680">
         {label}
       </label>
-      <select {...other} className={classNames(classes.select, className)}>
+      <select {...other} className={classNames(
+        "z-1 m-0 max-w-[290px] min-w-40 cursor-pointer appearance-none rounded-[0.25em] border border-grey-800 bg-transparent bg-[linear-gradient(to_bottom,var(--lw-background-color-panel-default)_0%,var(--lw-color-grey-250)_100%)] px-[0.5em] py-[0.25em] [font-family:inherit] text-[1rem] leading-[1.4] outline-none",
+        className,
+      )}>
         {children}
       </select>
     </div>

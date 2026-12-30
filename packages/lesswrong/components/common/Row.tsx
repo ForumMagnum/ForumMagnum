@@ -1,13 +1,4 @@
 import React from 'react';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles('Row', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-  }
-}));
 
 export const Row = ({justifyContent="space-between", alignItems="center", children, gap=0}: {
   alignItems?: "flex-start" | "flex-end" | "center" | "baseline" | "stretch",
@@ -15,13 +6,11 @@ export const Row = ({justifyContent="space-between", alignItems="center", childr
   children: React.ReactNode,
   gap?: number
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.root} style={{justifyContent, alignItems, gap}}>
+  return <div className="flex items-center" style={{justifyContent, alignItems, gap}}>
     {children}
   </div>;
 }
 
 export default Row;
-
 
 

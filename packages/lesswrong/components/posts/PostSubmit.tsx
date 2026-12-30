@@ -7,47 +7,13 @@ import { useTracking } from "../../lib/analyticsEvents";
 import { requestFeedbackKarmaLevelSetting } from '@/lib/instanceSettings.ts';
 import { postGetRejectionReviewUrl, shouldPublishGoToRejectionReview, type EditablePost, type PostSubmitMeta } from '@/lib/collections/posts/helpers.ts';
 import type { TypedFormApi } from '@/components/tanstack-form-components/BaseAppForm.tsx';
-import { defineStyles, useStyles } from '../hooks/useStyles.tsx';
 import LWTooltip from "../common/LWTooltip";
 import { useRapidPostingConfirmation } from './useRapidPostingConfirmation';
 import { useNavigate } from '@/lib/routeUtil';
 import { useRequestPostFeedback } from '@/components/hooks/useSupportChat';
 
-export const styles = defineStyles('PostSubmit', (theme: ThemeType) => ({
-  formButton: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 16,
-    marginLeft: 5,
-    paddingBottom: 4,
-    fontWeight: 500,
-    "&:hover": {
-      background: theme.palette.panelBackground.darken05,
-    }
-  },
-  secondaryButton: {
-    color: theme.palette.text.dim40,
-  },
-  submitButtons: {
-    marginLeft: 'auto'
-  },
-  submitButton: {
-    color: theme.palette.secondary.main
-  },
-  cancelButton: {
-  },
-  draft: {
-  },
-  feedback: {
-  },
-  feedbackRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 4,
-    width: "100%",
-  },
-}));
-
-export type PostSubmitStyles = typeof styles;
+const FORM_BUTTON_CLASSES = "PostSubmit-formButton ml-[5px] pb-1 font-sans text-[16px] font-medium hover:bg-panel-darken05";
+const SECONDARY_BUTTON_CLASSES = "PostSubmit-secondaryButton text-dim40";
 
 export type PostSubmitProps = {
   formApi: TypedFormApi<EditablePost, PostSubmitMeta>,
@@ -71,7 +37,6 @@ export const PostSubmit = ({
   cancelCallback,
 }: PostSubmitProps) => {
   const { isLW, forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { captureEvent } = useTracking();
   const navigate = useNavigate();
@@ -116,9 +81,12 @@ export const PostSubmit = ({
   return (
     <React.Fragment>
       {!!cancelCallback &&
-        <div className={classes.cancelButton}>
+        <div>
           <Button
-            className={classNames("form-cancel", classes.formButton, classes.secondaryButton)}
+            className={classNames(
+              SECONDARY_BUTTON_CLASSES,
+              "form-cancel PostSubmit-formButton ml-[5px]! pb-1 font-sans text-[16px] font-medium hover:bg-panel-darken05",
+            )}
             onClick={(e) => {
               e.preventDefault();
               cancelCallback(document)
@@ -128,21 +96,24 @@ export const PostSubmit = ({
           </Button>
         </div>
       }
-      <div className={classes.submitButtons}>
+      <div className="PostSubmit-submitButtons ml-auto">
         <Button
           type={isRejected ? "button" : "submit"}
           onClick={onSubmitClick}
           disabled={!isRejected && buttonsDisabled}
-          className={classNames("primary-form-submit-button", classes.formButton, classes.submitButton)}
+          className={classNames(
+            FORM_BUTTON_CLASSES,
+            "primary-form-submit-button PostSubmit-submitButton text-secondary-main",
+          )}
         >
           {isRejected ? "Request Review" : submitLabel}
         </Button>
         {(showFeedbackButton || claudeButton) && (
-          <div className={classes.feedbackRow}>
+          <div className="PostSubmit-feedbackRow flex w-full items-center gap-1">
             {showFeedbackButton && (
               <LWTooltip title={feedbackTitle}>
                 <Button type="submit"
-                  className={classNames(classes.formButton, classes.secondaryButton, classes.feedback)}
+                  className={classNames(FORM_BUTTON_CLASSES, SECONDARY_BUTTON_CLASSES)}
                   disabled={buttonsDisabled}
                   onClick={async () => {
                     captureEvent("feedbackRequestButtonClicked")
@@ -165,7 +136,7 @@ export const PostSubmit = ({
           </div>
         )}
         <Button type="submit"
-          className={classNames(classes.formButton, classes.secondaryButton, classes.draft)}
+          className={classNames(FORM_BUTTON_CLASSES, SECONDARY_BUTTON_CLASSES)}
           onClick={async () => {
             formApi.setFieldValue('draft', true);
             await formApi.handleSubmit();

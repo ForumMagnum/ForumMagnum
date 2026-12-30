@@ -6,50 +6,7 @@ import TagIcon from '@/lib/vendor/@material-ui/icons/src/LocalOffer';
 import classNames from 'classnames';
 import ForumIcon from "../common/ForumIcon";
 import FormatDate from "../common/FormatDate";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { TooltipSpan } from '../common/FMTooltip';
-
-const styles = defineStyles('UserMetaInfo', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-  },
-  icon: {
-    height: "1rem",
-    width: "1rem",
-    position: "relative",
-  },
-  omegaIcon: {
-    fontWeight: 600,
-    height: "1rem",
-    width: "1rem",
-    position: "relative",
-    fontFamily: ['Palatino',
-      '"Palatino Linotype"',
-      '"Palatino LT STD"',
-      '"Book Antiqua"',
-      'Georgia',
-      'serif'].join(','),
-  },
-  omegaIconLegacy: {
-    marginTop: -4,
-  },
-  info: {
-    display: "flex",
-    alignItems: "center",
-    marginRight: 8,
-    fontSize: "1.1rem",
-    textWrap: "nowrap",
-  },
-  hideOnSmallScreen: {
-    ['@media (max-width: 500px)']: {
-      display: "none",
-    }
-  }
-}));
-
-export type UserMetaInfoStyles = typeof styles;
 
 export const UserMetaInfo = ({user, hideAfKarma, hideWikiContribution, hidePostCount, hideCommentCount, omegaAlignment = "legacy", hideInfoOnSmallScreen, infoClassName, className}: {
   user: UsersMinimumInfo & { voteReceivedCount?: number | null },
@@ -62,44 +19,49 @@ export const UserMetaInfo = ({user, hideAfKarma, hideWikiContribution, hidePostC
   infoClassName?: string,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const { createdAt, karma, afKarma, postCount, commentCount, tagRevisionCount: wikiContributionCount } = user;
   const voteReceivedCount = user.voteReceivedCount;
 
-  const infoClasses = classNames(infoClassName, "type-comment", classes.info);
+  const infoClasses = classNames(
+    "UserMetaInfo-info mr-2 flex items-center type-comment text-[1.1rem] text-nowrap",
+    infoClassName,
+  );
 
   const karmaTooltip = voteReceivedCount != null
     ? `${karma} karma (${Math.round(voteReceivedCount)} votes)`
     : `${karma} karma`;
 
-  return <div className={classNames(classes.root, className)}>
+  return <div className={classNames("flex items-center", className)}>
       {(karma !== 0) && <TooltipSpan title={karmaTooltip}>
         <div className={infoClasses}>
-          <ForumIcon icon="Star" className={classes.icon} />
+          <ForumIcon icon="Star" className="relative [--icon-size:1rem]" />
           <div>{karma}</div>
         </div>
       </TooltipSpan>}
       {!hideAfKarma && afKarma > 0 && <TooltipSpan title={`${afKarma} alignment karma`}>
         <div className={infoClasses}>
-          <div className={classNames(classes.omegaIcon, omegaAlignment === "legacy" && classes.omegaIconLegacy)}>Ω</div>
+          <div className={classNames(
+            "relative size-[1rem] font-[family-name:Palatino,'Palatino_Linotype','Palatino_LT_STD','Book_Antiqua',Georgia,serif] font-semibold",
+            omegaAlignment === "legacy" && "-mt-1",
+          )}>Ω</div>
           <div>{afKarma}</div>
         </div>
       </TooltipSpan>}
       {!hidePostCount && (postCount > 0) && <TooltipSpan title={`${postCount} posts`}>
-        <div className={classNames(infoClasses, {[classes.hideOnSmallScreen]: hideInfoOnSmallScreen})}>
-          <DescriptionIcon className={classes.icon} />
+        <div className={classNames(infoClasses, hideInfoOnSmallScreen && "max-[501px]:hidden")}>
+          <DescriptionIcon className="relative size-[1rem]" />
           {postCount}
         </div>
       </TooltipSpan>}
       {!hideCommentCount && (commentCount > 0) && <TooltipSpan title={`${commentCount} comments`}>
-        <div className={classNames(infoClasses, {[classes.hideOnSmallScreen]: hideInfoOnSmallScreen})}>
-          <MessageIcon className={classes.icon} />
+        <div className={classNames(infoClasses, hideInfoOnSmallScreen && "max-[501px]:hidden")}>
+          <MessageIcon className="relative size-[1rem]" />
           {commentCount}
         </div>
       </TooltipSpan>}
       {!hideWikiContribution && !!wikiContributionCount && <TooltipSpan title={`${wikiContributionCount} wiki edits`}>
         <div className={infoClasses}>
-          <TagIcon className={classes.icon}  />
+          <TagIcon className="relative size-[1rem]"  />
           {wikiContributionCount}
         </div>
       </TooltipSpan>}

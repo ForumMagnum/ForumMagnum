@@ -5,301 +5,32 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useSuspenseQuery } from "@/lib/crud/useQuery";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import classNames from "classnames";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import LWTooltip from "@/components/common/LWTooltip";
 import { ExpandedDate } from "@/components/common/FormatDate";
 import { useTimezone } from "@/components/common/withTimezone";
 import { useCurrentTime } from "@/lib/utils/TimeProvider";
 import { Link } from "@/lib/reactRouterWrapper";
-import { profileStyles } from "./profileStyles";
+import { PROFILE_PAGE_ARTICLE_LINK_CLASSES } from "./profileStyles";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { cleanPostPreviewText, cssUrl, DEFAULT_PREVIEWS, formatReadableDate, getDefaultPreview } from "./userProfilePageUtil";
 import times from "lodash/times";
 import { seededShuffle } from "@/lib/random";
 
-const userProfileTopPostsSectionUnsharedStyles = defineStyles("UserProfileTopPostsSectionUnshared", (theme: ThemeType) => ({
-  topPostsIndicator: {
-    marginTop: 25,
-    marginBottom: 15,
-    marginLeft: 0,
-    paddingLeft: 0,
-  },
-  topPostsLabel: {
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    fontWeight: 400,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    display: "block",
-    margin: 0,
-    padding: 0,
-  },
-  topPostsLabelPlural: {
-    display: "block",
-    "@media (max-width: 630px)": {
-      display: "none",
-    },
-  },
-  topPostsLabelSingular: {
-    display: "none",
-    "@media (max-width: 630px)": {
-      display: "block",
-    },
-  },
-  postArticle: {
-    marginTop: 0,
-    display: "grid",
-    gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
-    gap: 25,
-    paddingBottom: 30,
-    borderBottom: theme.dark
-      ? theme.palette.greyBorder("1px", 0.28)
-      : "1px solid rgba(140,110,70,.14)",
-    overflow: "visible",
-    textDecoration: "none",
-    color: "inherit",
-    "&:hover": {
-      opacity: 1,
-    },
-    "@media (max-width: 750px)": {
-      display: "flex",
-      flexDirection: "column-reverse",
-      gap: 16,
-    },
-  },
-  postArticleTop: {
-    gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
-    "&:hover $postTitle": {
-      opacity: 0.84,
-    },
-  },
-  postContent: {
-    gridColumn: "1 / 4",
-    display: "flex",
-    flexDirection: "column",
-    minWidth: 0,
-    overflow: "hidden",
-    paddingLeft: 0,
-    marginLeft: 0,
-    aspectRatio: "3 / 2",
-    transition: "opacity 0.15s ease",
-    "@media (max-width: 750px)": {
-      height: "auto",
-      maxHeight: "none",
-      width: "100%",
-      aspectRatio: "auto",
-    },
-  },
-  postImage: {
-    gridColumn: "4 / 7",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    borderRadius: 4,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    color: "light-dark(rgba(255,255,255,.87),rgba(0,0,0,.92))",
-    fontSize: 14,
-    aspectRatio: "3 / 2",
-    transition: "opacity 0.15s ease",
-    mixBlendMode: theme.dark ? "normal" : "multiply",
-    "@media (max-width: 750px)": {
-      width: "100%",
-      height: 220,
-      aspectRatio: "auto",
-    },
-    "@media (max-width: 630px)": {
-      height: 200,
-    },
-  },
-  postTitle: {
-    fontFamily: "var(--lw-font-header)",
-    fontSize: "2rem",
-    fontWeight: 400,
-    margin: "0 0 18px 0",
-    color: theme.palette.text.normal,
-    lineHeight: 1.2,
-    letterSpacing: "-.02em",
-    wordWrap: "break-word",
-    overflowWrap: "break-word",
-    whiteSpace: "normal",
-    maxWidth: "100%",
-    paddingLeft: 0,
-    flexShrink: 0,
-    display: "-webkit-box",
-    WebkitBoxOrient: "vertical",
-    WebkitLineClamp: 4,
-    overflow: "hidden",
-    transition: "opacity 0.15s ease",
-  },
-  topPostTitle: {
-    fontSize: 44,
-    lineHeight: 1.1,
-  },
-  postSummaryWrapper: {
-    flex: "1 1 0",
-    minHeight: 0,
-    marginBottom: 10,
-    fontFamily: "var(--lw-font-serif)",
-    fontSize: 15,
-    lineHeight: 1.6,
-    color: theme.palette.text.slightlyDim2,
-    "@media (max-width: 750px)": {
-      flex: "none",
-      minHeight: "auto",
-      marginBottom: 16,
-    },
-  },
-  postSummary: {
-    fontFamily: "var(--lw-font-serif)",
-    fontSize: 16.8,
-    fontWeight: 400,
-    lineHeight: 1.6,
-    color: theme.palette.text.slightlyDim2,
-    margin: 0,
-    whiteSpace: "pre-line",
-    maxHeight: "round(down, 100%, 1lh)",
-    overflow: "hidden",
-    position: "relative",
-    "&::after": {
-      content: '""',
-      position: "absolute",
-      right: 0,
-      bottom: 0,
-      width: "6em",
-      height: "1lh",
-      backgroundColor: theme.palette.background.profilePageBackground,
-      WebkitMaskImage: theme.dark
-        ? "linear-gradient(to right, transparent, white)"
-        : "linear-gradient(to right, transparent, black)",
-      maskImage: theme.dark
-        ? "linear-gradient(to right, transparent, white)"
-        : "linear-gradient(to right, transparent, black)",
-      pointerEvents: "none",
-    },
-    "@media (max-width: 900px)": {
-      wordWrap: "break-word",
-      overflowWrap: "break-word",
-      whiteSpace: "pre-line",
-    },
-    "@media (max-width: 750px)": {
-      maxHeight: "none",
-      display: "-webkit-box",
-      WebkitBoxOrient: "vertical",
-      WebkitLineClamp: 4,
-      lineClamp: 4,
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-    },
-    "@media (max-width: 630px)": {
-      wordWrap: "break-word",
-      overflowWrap: "break-word",
-      whiteSpace: "pre-line",
-    },
-  },
-  postMetaBar: {
-    display: "flex",
-    alignItems: "baseline",
-    gap: 10,
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    flexShrink: 0,
-  },
-  karmaScore: {
-    fontSize: 13,
-    color: theme.palette.text.slightlyDim2,
-    fontWeight: 600,
-    letterSpacing: "-0.01em",
-  },
-  postDate: {
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    fontWeight: 400,
-    letterSpacing: 0,
-  },
-  smallArticlesGrid: {
-    marginTop: 30,
-    paddingBottom: 30,
-    borderBottom: theme.dark
-      ? theme.palette.greyBorder("1px", 0.28)
-      : "1px solid rgba(140,110,70,.14)",
-    display: "grid",
-    gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
-    gap: 25,
-    "@media (max-width: 630px)": {
-      display: "none",
-    },
-  },
-  smallArticle: {
-    gridColumn: "span 2",
-    display: "flex",
-    flexDirection: "column",
-    "&:hover $smallArticleTitle": {
-      opacity: 0.84,
-    },
-  },
-  smallArticleImage: {
-    width: "100%",
-    aspectRatio: "3 / 2",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    color: theme.dark ? "rgba(0,0,0,.92)" : "rgba(255,255,255,.87)",
-    fontSize: 12,
-    borderRadius: 4,
-    overflow: "hidden",
-    transition: "opacity 0.15s ease",
-    mixBlendMode: theme.dark ? "normal" : "multiply",
-  },
-  smallArticleContent: {
-    padding: "15px 0 0 0",
-    display: "flex",
-    flexDirection: "column",
-    gap: 16,
-    transition: "opacity 0.15s ease",
-  },
-  smallArticleTitle: {
-    fontFamily: "var(--lw-font-header)",
-    fontSize: 16,
-    fontWeight: 400,
-    margin: 0,
-    color: theme.palette.text.normal,
-    lineHeight: 1.3,
-    minHeight: 42,
-    letterSpacing: "-.02em",
-    display: "-webkit-box",
-    WebkitBoxOrient: "vertical",
-    WebkitLineClamp: 2,
-    lineClamp: 2,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    transition: "opacity 0.15s ease",
-    "@media (max-width: 630px)": {
-      wordWrap: "break-word",
-      overflowWrap: "break-word",
-      whiteSpace: "normal",
-    },
-  },
-  smallArticleMeta: {
-    display: "flex",
-    alignItems: "baseline",
-    gap: 10,
-  },
-  smallKarma: {
-    fontSize: 13,
-    color: theme.palette.text.slightlyDim2,
-    fontWeight: 600,
-    letterSpacing: "-0.01em",
-  },
-  smallDate: {
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    fontWeight: 400,
-    letterSpacing: 0,
-  },
-}));
+const TOP_POSTS_LABEL_CLASSES = "m-0 p-0 text-[13px] font-normal tracking-[0.8px] text-dim uppercase";
+const POST_ARTICLE_CLASSES = "mt-0 grid grid-cols-6 gap-[25px] overflow-visible border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] pb-[30px] text-inherit no-underline hover:opacity-100 max-[751px]:flex max-[751px]:flex-col-reverse max-[751px]:gap-4";
+const POST_ARTICLE_TOP_CLASSES = "group/post-article-top grid-cols-6";
+const POST_CONTENT_CLASSES = "col-[1/4] ml-0 flex aspect-3/2 min-w-0 flex-col overflow-hidden pl-0 transition-opacity duration-150 max-[751px]:aspect-auto max-[751px]:h-auto max-[751px]:max-h-none max-[751px]:w-full";
+const POST_IMAGE_CLASSES = "col-[4/7] flex aspect-3/2 items-center justify-center rounded-[4px] bg-cover bg-center text-[14px] text-[light-dark(rgba(255,255,255,.87),rgba(0,0,0,.92))] mix-blend-multiply transition-opacity duration-150 max-[751px]:aspect-auto max-[751px]:h-[220px] max-[751px]:w-full max-[631px]:h-[200px] dark:mix-blend-normal";
+const POST_TITLE_CLASSES = "mx-0 mt-0 mb-[18px] line-clamp-4 max-w-full shrink-0 pl-0 font-header font-normal -tracking-[0.02em] wrap-break-word whitespace-normal text-normal transition-opacity duration-150 group-hover/post-article-top:opacity-84";
+const POST_SUMMARY_WRAPPER_CLASSES = "mb-2.5 min-h-0 flex-[1_1_0] font-serif text-[15px] leading-[1.6] text-slightly-dim2 max-[751px]:mb-4 max-[751px]:min-h-auto max-[751px]:flex-none";
+const POST_SUMMARY_CLASSES = "relative m-0 max-h-[round(down,100%,1lh)] overflow-hidden font-serif text-[16.8px] leading-[1.6] font-normal whitespace-pre-line text-slightly-dim2 after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-[1lh] after:w-[6em] after:bg-profile-page-background after:mask-[linear-gradient(to_right,transparent,black)] max-[901px]:wrap-break-word max-[751px]:line-clamp-4 max-[751px]:max-h-none max-[751px]:text-ellipsis dark:after:mask-[linear-gradient(to_right,transparent,white)]";
+const POST_META_BAR_CLASSES = "flex shrink-0 items-baseline gap-2.5 text-[13px] text-dim";
+const SMALL_ARTICLE_CLASSES = "group/small-article col-span-2 flex flex-col";
+const SMALL_ARTICLE_IMAGE_CLASSES = "flex aspect-3/2 w-full items-center justify-center overflow-hidden rounded-[4px] bg-cover bg-center text-[12px] text-[light-dark(rgba(255,255,255,.87),rgba(0,0,0,.92))] mix-blend-multiply transition-opacity duration-150 dark:mix-blend-normal";
+const SMALL_ARTICLE_CONTENT_CLASSES = "flex flex-col gap-4 px-0 pt-[15px] pb-0 transition-opacity duration-150";
+const SMALL_ARTICLE_TITLE_CLASSES = "m-0 line-clamp-2 min-h-[42px] font-header text-[16px] leading-[1.3] font-normal -tracking-[0.02em] text-ellipsis text-normal transition-opacity duration-150 group-hover/small-article:opacity-84 max-[631px]:wrap-break-word max-[631px]:whitespace-normal";
+const SMALL_KARMA_CLASSES = "text-[13px] font-semibold -tracking-[0.01em] text-slightly-dim2";
+const SMALL_DATE_CLASSES = "text-[13px] font-normal tracking-[0] text-dim";
 
 const ProfileTopPostsQuery = gql(`
   query ProfileTopPostsQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -420,7 +151,6 @@ export function UserProfileTopPostsSectionInner({user, topPosts}: {
   user: UsersProfile,
   topPosts: (ProfileTopPost|null)[]
 }) {
-  const classes = useStyles(userProfileTopPostsSectionUnsharedStyles);
   const topPostsTooltipTitle = getTopPostsTooltipTitle(user);
 
   const topPost = topPosts[0];
@@ -432,16 +162,16 @@ export function UserProfileTopPostsSectionInner({user, topPosts}: {
 
   return (
     <>
-      <div className={classes.topPostsIndicator}>
+      <div className="mt-[25px] mb-[15px] ml-0 pl-0">
         <LWTooltip title={topPostsTooltipTitle} placement="bottom">
-          <span className={classNames(classes.topPostsLabel, classes.topPostsLabelPlural)}>Top posts</span>
-          <span className={classNames(classes.topPostsLabel, classes.topPostsLabelSingular)}>Top post</span>
+          <span className={classNames(TOP_POSTS_LABEL_CLASSES, "block max-[631px]:hidden")}>Top posts</span>
+          <span className={classNames(TOP_POSTS_LABEL_CLASSES, "hidden max-[631px]:block")}>Top post</span>
         </LWTooltip>
       </div>
 
       <TopPostBigArticle post={topPost} topPostDefaultImages={topPostDefaultImages} />
 
-      <div className={classes.smallArticlesGrid}>
+      <div className="mt-[30px] grid grid-cols-6 gap-[25px] border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] pb-[30px] max-[631px]:hidden">
         {smallArticles.map((post, idx) => <TopPostSmallArticle
           key={post ? post._id : idx}
           post={post}
@@ -457,45 +187,44 @@ function TopPostBigArticle({post, topPostDefaultImages}: {
   post: ProfileTopPost|null
   topPostDefaultImages: string[]
 }) {
-  const classes = useStyles(userProfileTopPostsSectionUnsharedStyles);
   const { timezone } = useTimezone();
   const now = useCurrentTime();
   if (post) {
     return <Link
       to={postGetPageUrl(post)}
-      className={classNames(classes.postArticle, classes.postArticleTop)}
+      className={classNames(POST_ARTICLE_CLASSES, POST_ARTICLE_TOP_CLASSES)}
     >
-      <div className={classes.postContent}>
-        <h2 className={classNames(classes.postTitle, classes.topPostTitle)}>
+      <div className={POST_CONTENT_CLASSES}>
+        <h2 className={classNames(POST_TITLE_CLASSES, "text-[44px] leading-[1.1]")}>
           {post.title}
         </h2>
-        <div className={classes.postSummaryWrapper}>
-          <p className={classes.postSummary}>{getTopPostSummary(post)}</p>
+        <div className={POST_SUMMARY_WRAPPER_CLASSES}>
+          <p className={POST_SUMMARY_CLASSES}>{getTopPostSummary(post)}</p>
         </div>
-        <div className={classes.postMetaBar}>
+        <div className={POST_META_BAR_CLASSES}>
           <LWTooltip title="Karma score">
-            <span className={classes.karmaScore}>{post.baseScore ?? 0}</span>
+            <span className="text-[13px] font-semibold -tracking-[0.01em] text-slightly-dim2">{post.baseScore ?? 0}</span>
           </LWTooltip>
           <LWTooltip title={<ExpandedDate date={post.postedAt!} />}>
-            <span className={classes.postDate}>{formatReadableDate(post.postedAt!, timezone, now)}</span>
+            <span className="text-[13px] font-normal tracking-[0] text-dim">{formatReadableDate(post.postedAt!, timezone, now)}</span>
           </LWTooltip>
         </div>
       </div>
       <div
-        className={classes.postImage}
+        className={POST_IMAGE_CLASSES}
         style={{ backgroundImage: getPostBackgroundImage(post, topPostDefaultImages, 0) }}
       ></div>
     </Link>
   } else {
-    return <div className={classNames(classes.postArticle, classes.postArticleTop)}>
-      <div className={classes.postContent}>
-        <h2 className={classNames(classes.postTitle, classes.topPostTitle)}>{" "}</h2>
-        <div className={classes.postSummaryWrapper}>
-          <p className={classes.postSummary} />
+    return <div className={classNames(POST_ARTICLE_CLASSES, POST_ARTICLE_TOP_CLASSES)}>
+      <div className={POST_CONTENT_CLASSES}>
+        <h2 className={classNames(POST_TITLE_CLASSES, "text-[44px] leading-[1.1]")}>{" "}</h2>
+        <div className={POST_SUMMARY_WRAPPER_CLASSES}>
+          <p className={POST_SUMMARY_CLASSES} />
         </div>
-        <div className={classes.postMetaBar} />
+        <div className={POST_META_BAR_CLASSES} />
       </div>
-      <div className={classes.postImage}/>
+      <div className={POST_IMAGE_CLASSES}/>
     </div>
   }
 }
@@ -505,45 +234,43 @@ function TopPostSmallArticle({post, topPostDefaultImages, idx}: {
   topPostDefaultImages: string[],
   idx: number
 }) {
-  const sharedClasses = useStyles(profileStyles);
-  const classes = useStyles(userProfileTopPostsSectionUnsharedStyles);
   const { timezone } = useTimezone();
   const now = useCurrentTime();
 
   if (post) {
     const imageBackground = getPostBackgroundImage(post, topPostDefaultImages, idx + 1);
-    return <article className={classes.smallArticle}>
+    return <article className={SMALL_ARTICLE_CLASSES}>
       <Link
         to={postGetPageUrl(post)}
-        className={sharedClasses.articleLink}
+        className={PROFILE_PAGE_ARTICLE_LINK_CLASSES}
       >
         <div
-          className={classes.smallArticleImage}
+          className={SMALL_ARTICLE_IMAGE_CLASSES}
           style={{ backgroundImage: imageBackground }}
         />
-        <div className={classes.smallArticleContent}>
-          <h3 className={classes.smallArticleTitle}>
+        <div className={SMALL_ARTICLE_CONTENT_CLASSES}>
+          <h3 className={SMALL_ARTICLE_TITLE_CLASSES}>
             {post.title}
           </h3>
-          <div className={classes.smallArticleMeta}>
+          <div className="flex items-baseline gap-2.5">
             <LWTooltip title="Karma score">
-              <span className={classes.smallKarma}>{post.baseScore ?? 0}</span>
+              <span className={SMALL_KARMA_CLASSES}>{post.baseScore ?? 0}</span>
             </LWTooltip>
             <LWTooltip title={<ExpandedDate date={post.postedAt!} />}>
-              <span className={classes.smallDate}>{formatReadableDate(post.postedAt!, timezone, now)}</span>
+              <span className={SMALL_DATE_CLASSES}>{formatReadableDate(post.postedAt!, timezone, now)}</span>
             </LWTooltip>
           </div>
         </div>
       </Link>
     </article>
   } else {
-    return <article className={classes.smallArticle}>
-      <div className={classes.smallArticleImage} />
-      <div className={classes.smallArticleContent}>
-        <h3 className={classes.smallArticleTitle}/>
-        <div className={classes.smallArticleMeta}>
-          <span className={classes.smallKarma}>&nbsp;</span>
-          <span className={classes.smallDate}>&nbsp;</span>
+    return <article className={SMALL_ARTICLE_CLASSES}>
+      <div className={SMALL_ARTICLE_IMAGE_CLASSES} />
+      <div className={SMALL_ARTICLE_CONTENT_CLASSES}>
+        <h3 className={SMALL_ARTICLE_TITLE_CLASSES}/>
+        <div className="flex items-baseline gap-2.5">
+          <span className={SMALL_KARMA_CLASSES}>&nbsp;</span>
+          <span className={SMALL_DATE_CLASSES}>&nbsp;</span>
         </div>
       </div>
     </article>

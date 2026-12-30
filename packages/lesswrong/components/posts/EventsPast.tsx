@@ -6,16 +6,8 @@ import { useTimezone } from '../common/withTimezone';
 import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
 import PostsTimeframeList from "./PostsTimeframeList";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("EventsPast", (theme: ThemeType) => ({
-  daily: {
-    padding: 8
-  }
-}))
 const EventsPast = () => {
-  const classes = useStyles(styles);
   const { timezone } = useTimezone();
   const numberOfDays = 10;
   const terms: PostsViewTerms = {
@@ -26,7 +18,7 @@ const EventsPast = () => {
   return (
     <SingleColumnSection>
       <SectionTitle title="Past Events by Day"/>
-      <div className={classes.daily}>
+      <div className="p-2">
         <PostsTimeframeList
           timeframe={'daily'}
           after={getAfterDefault({
@@ -46,6 +38,5 @@ const EventsPast = () => {
 }
 
 export default EventsPast;
-
 
 

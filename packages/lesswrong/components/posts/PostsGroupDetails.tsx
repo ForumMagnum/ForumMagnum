@@ -3,8 +3,6 @@ import { Link } from '../../lib/reactRouterWrapper';
 import classNames from 'classnames'
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const localGroupsHomeFragmentQuery = gql(`
   query PostsGroupDetails($documentId: String) {
@@ -16,34 +14,11 @@ const localGroupsHomeFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles('PostsGroupDetails', (theme: ThemeType) => ({
-  title: {
-    display: 'inline-block',
-    fontSize: 22,
-    verticalAlign: '-webkit-baseline-middle',
-    lineHeight: '24px',
-    color: theme.palette.text.dim,
-    marginTop: -10,
-  },
-  notRecentDiscussionTitle: {
-    fontFamily: "var(--lw-font-sans)",
-  },
-  recentDiscussionTitle: {
-    fontSize: 16,
-    fontFamily: "var(--lw-font-sans)"
-  },
-  root: {
-    marginBottom: 12, 
-    marginTop: 10
-  }
-}))
-
 const PostsGroupDetails = ({documentId, post, inRecentDiscussion}: {
   documentId: string,
   post: PostsBase,
   inRecentDiscussion?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { data } = useQuery(localGroupsHomeFragmentQuery, {
     variables: { documentId: documentId },
   });
@@ -58,11 +33,11 @@ const PostsGroupDetails = ({documentId, post, inRecentDiscussion}: {
     groupName = document.deleted ? document.name : <Link to={'/groups/' + post.group._id }>{ document.name }</Link>
   }
 
-  return <div className={inRecentDiscussion ? '' : classes.root}>
-    <div className={classNames("type-small-caps", classes.title, {
-      [classes.recentDiscussionTitle]: inRecentDiscussion,
-      [classes.notRecentDiscussionTitle]: !inRecentDiscussion,
-    })}>
+  return <div className={classNames(!inRecentDiscussion && "mt-2.5 mb-3")}>
+    <div className={classNames(
+      "-mt-2.5 inline-block align-[-webkit-baseline-middle] font-sans leading-6 text-dim type-small-caps",
+      inRecentDiscussion ? "text-[16px]" : "text-[22px]",
+    )}>
       {groupName}
     </div>
   </div>

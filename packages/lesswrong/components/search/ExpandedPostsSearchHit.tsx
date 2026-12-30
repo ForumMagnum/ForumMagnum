@@ -6,69 +6,24 @@ import UserNameDeleted from "../users/UserNameDeleted";
 import SearchResultRow from "./SearchResultRow";
 import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
 import { SearchAuthorName, SearchPostTitle } from "./SearchHoverLinks";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("ExpandedPostsSearchHit", (theme: ThemeType) => ({
-  root: {
-    maxWidth: 600,
-    paddingRight: 44,
-    [breakpoints.down('sm')]: {paddingRight: 0},
-    paddingTop: 2,
-    paddingBottom: 2,
-    cursor: 'pointer',
-  },
-  title: {
-    fontSize: theme.typography.postsItemTitle.fontSize,
-    lineHeight: '24px',
-    fontFamily: "var(--lw-font-serif)",
-    color: theme.palette.text.normal,
-    fontWeight: 400,
-    marginBottom: 2
-  },
-  metaInfoRow: {
-    display: "flex",
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: 16,
-    rowGap: '3px',
-    color: theme.palette.grey[600],
-    fontSize: 13,
-    fontFamily: "var(--lw-font-sans)",
-  },
-  metaInfo: {
-    display: "flex",
-    alignItems: 'center',
-    columnGap: 3
-  },
-  snippet: {
-    overflowWrap: "break-word",
-    fontFamily: "var(--lw-font-serif)",
-    wordBreak: "break-word",
-    fontSize: 14,
-    lineHeight: '22px',
-    color: theme.palette.grey[700],
-    marginTop: 4
-  }
-}))
+const SNIPPET_CLASSES = "mt-1 font-serif text-[14px] leading-[22px] wrap-anywhere text-grey-700";
 
 const ExpandedPostsSearchHit = ({hit, icon, compact}: {
   hit: Hit<any>,
   icon?: React.ReactNode,
   compact?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const post: SearchPost = hit
   const [hovered, setHovered] = useState(false);
 
-  return <SearchResultRow href={postGetPageUrl(post)} label={post.title ?? "Post"} icon={icon} compact={compact} className={classes.root} onPointerEnter={() => setHovered(true)}>
-    <div className={classes.title}>
+  return <SearchResultRow href={postGetPageUrl(post)} label={post.title ?? "Post"} icon={icon} compact={compact} className="max-w-[600px] cursor-pointer py-0.5 pr-11 max-md:pr-0" onPointerEnter={() => setHovered(true)}>
+    <div className="mb-0.5 font-serif text-[16.9px] leading-6 font-normal text-normal">
       <SearchPostTitle postId={post._id} href={postGetPageUrl(post)}>
         <SearchHighlight hit={hit} attribute="title">{post.title}</SearchHighlight>
       </SearchPostTitle>
     </div>
-    <div className={classes.metaInfoRow}>
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-[3px] font-sans text-[13px] text-grey-600">
       {post.authorSlug ? <SearchAuthorName userId={post.userId} slug={post.authorSlug} load={hovered}>
         <SearchHighlight hit={hit} attribute="authorDisplayName">{post.authorDisplayName}</SearchHighlight>
       </SearchAuthorName> : <UserNameDeleted />}
@@ -76,8 +31,8 @@ const ExpandedPostsSearchHit = ({hit, icon, compact}: {
       <span>{post.commentCount ?? 0} comment{post.commentCount === 1 ? "" : "s"}</span>
       <FormatDate date={post.postedAt} />
     </div>
-    <div className={classes.snippet}>
-      <SearchSnippet className={classes.snippet} attribute="body" hit={hit} />
+    <div className={SNIPPET_CLASSES}>
+      <SearchSnippet className={SNIPPET_CLASSES} attribute="body" hit={hit} />
     </div>
   </SearchResultRow>
 }

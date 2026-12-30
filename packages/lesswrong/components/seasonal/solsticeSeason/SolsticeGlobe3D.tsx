@@ -6,7 +6,6 @@ import { useEventListener } from '@/components/hooks/useEventListener';
 import { DEFAULT_DAY_IMAGE_URL, DEFAULT_NIGHT_IMAGE_URL, DEFAULT_LUMINOSITY_IMAGE_URL, DEFAULT_ALTITUDE_SCALE, DEFAULT_INITIAL_ALTITUDE_MULTIPLIER, DEFAULT_NIGHT_SKY_IMAGE_URL } from './solsticeSeasonConstants';
 import { type GlobeMethods } from 'react-globe.gl';
 import dynamic from 'next/dynamic';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 
 const Globe = dynamic(() => import('react-globe.gl').then(mod => mod.default), { ssr: false });
@@ -20,30 +19,6 @@ type GlobeMarkerData = {
   event?: unknown;
   _index: number;
 };
-
-const styles = defineStyles("SolsticeGlobe3D", (theme: ThemeType) => ({
-  root: {
-    width: '100%',
-    position: 'relative',
-    transition: 'opacity 0.8s ease-in-out',
-  },
-  rootCursorPointer: {
-    cursor: 'pointer',
-  },
-  rootCursorGrab: {
-    cursor: 'grab',
-  },
-  rootLoaded: {
-    opacity: 1,
-  },
-  rootNotLoaded: {
-    opacity: 0,
-  },
-  globeWrapper: {
-    transform: 'translateX(-35vw) scale(1)',
-    transformOrigin: 'center center',
-  },
-}));
 
 export const SolsticeGlobe3D = ({
   pointsData,
@@ -60,7 +35,6 @@ export const SolsticeGlobe3D = ({
   altitudeScale = DEFAULT_ALTITUDE_SCALE,
   initialAltitudeMultiplier = DEFAULT_INITIAL_ALTITUDE_MULTIPLIER,
 }: SolsticeGlobe3DProps) => {
-  const classes = useStyles(styles);
   const [isGlobeReady, setIsGlobeReady] = useState(false);
   const [isFullyLoaded, setIsFullyLoaded] = useState(false);
   const [screenHeight, setScreenHeight] = useState(typeof window !== 'undefined' ? window.innerHeight : 1000);
@@ -273,16 +247,16 @@ export const SolsticeGlobe3D = ({
   return (
     <div
       style={{ ...style, height: screenHeight }}
-      className={classNames(className, classes.root, {
-        [classes.rootCursorPointer]: isHoveringMarker,
-        [classes.rootCursorGrab]: !isHoveringMarker,
-        [classes.rootLoaded]: isFullyLoaded,
-        [classes.rootNotLoaded]: !isFullyLoaded,
-      })}
+      className={classNames(
+        "relative w-full transition-opacity duration-800 ease-in-out",
+        className,
+        isHoveringMarker ? "cursor-pointer" : "cursor-grab",
+        isFullyLoaded ? "opacity-100" : "opacity-0",
+      )}
       onMouseDown={handleMouseDown}
       onClick={handleClick}
     >
-      <div className={classes.globeWrapper}>
+      <div className="origin-center -translate-x-[35vw] scale-100">
         <Globe
           ref={globeRef}
           globeImageUrl={undefined}

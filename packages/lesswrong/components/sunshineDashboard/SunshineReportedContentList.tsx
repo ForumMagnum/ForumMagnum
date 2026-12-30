@@ -5,8 +5,7 @@ import SunshineListCount from "./SunshineListCount";
 import LoadMore from "../common/LoadMore";
 import { gql } from "@/lib/generated/gql-codegen/gql";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
-import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const UnclaimedReportsListMultiQuery = gql(`
   query multiReportSunshineReportedContentListQuery($selector: ReportSelector, $limit: Int, $enableTotal: Boolean) {
@@ -19,17 +18,9 @@ const UnclaimedReportsListMultiQuery = gql(`
   }
 `);
 
-
-const styles = defineStyles('SunshineReportedContentList', () => ({
-  root: {
-    backgroundColor: safeForDarkMode("rgba(60,0,0,.08)"),
-  }
-}))
-
 const SunshineReportedContentList = ({currentUser}: {
   currentUser: UsersCurrent,
 }) => {
-  const classes = useStyles(styles);
   const { data, refetch, loadMoreProps } = useQueryWithLoadMore(UnclaimedReportsListMultiQuery, {
     variables: {
       selector: { sunshineSidebarReports: {} },
@@ -43,7 +34,7 @@ const SunshineReportedContentList = ({currentUser}: {
   
   if (results && results.length) {
     return (
-      <div className={classes.root}>
+      <div className={safeForDarkMode("bg-[rgba(60,0,0,0.08)]")}>
         <SunshineListTitle>
           Flagged Content <SunshineListCount count={totalCount} />
         </SunshineListTitle>
@@ -65,6 +56,5 @@ const SunshineReportedContentList = ({currentUser}: {
 }
 
 export default SunshineReportedContentList
-
 
 

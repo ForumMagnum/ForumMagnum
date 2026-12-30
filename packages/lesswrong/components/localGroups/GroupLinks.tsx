@@ -4,8 +4,6 @@ import SvgIcon from '../icons/SvgIcon';
 import {isFriendlyUI} from '../../themes/forumTheme'
 import { TooltipSpan } from '../common/FMTooltip';
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 // just the "f", used for the FB Group link
 export const FacebookIcon = (props: any) => <SvgIcon viewBox="0 0 155.139 155.139" {...props}>
@@ -57,77 +55,7 @@ export const SlackIcon = (props: any) => <SvgIcon viewBox="70 70 130 130" {...pr
   </g>
 </SvgIcon>
 
-const styles = defineStyles("GroupLinks", (theme: ThemeType) => ({
-  root: {
-    display: 'inline-block'
-  },
-
-  groupTypes: {
-    marginLeft: 12,
-    display: 'inline-block',
-  },
-
-  groupType: {
-    display: 'inline-block',
-    width: 'initial',
-    height: '20px',
-    fontSize: '14px',
-    marginLeft: 8
-  },
-
-  groupLinks: {
-    display: 'inline-flex',
-    alignItems: 'baseline',
-    marginLeft: 6
-  },
-  
-  groupLink: {
-    marginLeft: 6,
-  },
-  
-  websiteLink: {
-    marginLeft: 6,
-    transform: "translateY(3px)",
-  },
-  
-  facebookGroupIcon: {
-    width: 14,
-    height: 14,
-    display: "inline-block",
-    color: theme.palette.greyAlpha(0.7),
-    paddingTop: "0px",
-  },
-
-  socialIcon: {
-    width: 16,
-    height: 16,
-    display: "inline-block",
-    color: theme.palette.greyAlpha(0.7),
-    paddingTop: "0px",
-    transform: "translateY(2px)",
-  },
-
-  linkIcon: {
-    height: 18,
-    width: 18,
-    paddingTop: "0px",
-    color: theme.palette.greyAlpha(0.7),
-  },
-
-  iconButton: {
-    padding: '0px',
-    width: '18px',
-    height: '18px',
-    verticalAlign: "baseline",
-  },
-  
-  noMargin: {
-    margin: 0,
-    '& :first-child': {
-      marginLeft: 0
-    }
-  }
-}));
+const SOCIAL_ICON_CLASSES = "inline-block size-4 translate-y-0.5 pt-0 text-grey-alpha/70";
 
 const tooltips: Partial<Record<string,string>> = {
   'LW': "This is a LessWrong group",
@@ -142,39 +70,40 @@ const GroupLinks = ({ document, noMargin }: {
   document: localGroupsBase|PostsBase,
   noMargin?: boolean,
 }) => {
-  const classes = useStyles(styles);
-
   // tooltip text differs between group and event
   const isEvent = 'isEvent' in document;
   const groupLinkProps = {
-    className: classes.groupLink,
+    className: "ml-1.5",
     target: "_blank",
     rel: "noreferrer",
   } 
   return(
-    <div className={classes.root}>
-      {!isFriendlyUI() && <div className={noMargin ? classNames(classes.groupTypes, classes.noMargin) : classes.groupTypes}>
+    <div className="inline-block">
+      {!isFriendlyUI() && <div className={classNames("inline-block", noMargin ? "m-0 **:first:ml-0" : "ml-3")}>
         {document.types && document.types.map(type => {
           return (
             <TooltipSpan
               title={tooltips[type]}
               placement="top-end"
               key={type}
-              className={classNames("font-header", classes.groupType)}
+              className="ml-2 inline-block h-5 w-auto font-header text-[14px]"
             >
               {type}
             </TooltipSpan>
           )
         })}
       </div>}
-      <div className={(noMargin && !document.types?.length) ? classNames(classes.groupLinks, classes.noMargin) : classes.groupLinks}>
+      <div className={classNames(
+        "inline-flex items-baseline",
+        noMargin && !document.types?.length ? "m-0 **:first:ml-0" : "ml-1.5",
+      )}>
         {document.facebookLink
           && <TooltipSpan
             title={`Link to Facebook ${isEvent ? 'Event' : 'Group'}`}
             placement="top-end"
           >
             <a href={document.facebookLink} {...groupLinkProps}>
-              <FacebookIcon className={classes.facebookGroupIcon}/>
+              <FacebookIcon className="inline-block size-3.5 pt-0 text-grey-alpha/70"/>
             </a>
           </TooltipSpan>}
         {'facebookPageLink' in document && document.facebookPageLink
@@ -183,25 +112,25 @@ const GroupLinks = ({ document, noMargin }: {
           placement="top-end"
         >
           <a href={document.facebookPageLink} {...groupLinkProps}>
-            <RoundFacebookIcon className={classes.socialIcon}/>
+            <RoundFacebookIcon className={SOCIAL_ICON_CLASSES}/>
           </a>
         </TooltipSpan>}
         {document.meetupLink
           && <TooltipSpan title={`Link to Meetup.com ${isEvent ? 'Event' : 'Group'}`} placement="top-end">
             <a href={document.meetupLink} {...groupLinkProps}>
-              <MeetupIcon className={classes.socialIcon}/>
+              <MeetupIcon className={SOCIAL_ICON_CLASSES}/>
             </a>
           </TooltipSpan>}
         {'slackLink' in document && document.slackLink
           && <TooltipSpan title={`Link to Slack Workspace`} placement="top-end">
           <a href={document.slackLink} {...groupLinkProps}>
-            <SlackIcon className={classes.socialIcon}/>
+            <SlackIcon className={SOCIAL_ICON_CLASSES}/>
           </a>
         </TooltipSpan>}
         {document.website
           && <TooltipSpan title={<span>Link to Group Website ({document.website})</span>} placement="top-end">
-            <a href={document.website} {...groupLinkProps} className={classes.websiteLink}>
-              <ForumIcon icon="Link" className={classes.linkIcon}/>
+            <a href={document.website} {...groupLinkProps} className="ml-1.5 translate-y-[3px]">
+              <ForumIcon icon="Link" className="pt-0 text-grey-alpha/70 [--icon-size:18px]"/>
             </a>
           </TooltipSpan>}
       </div>

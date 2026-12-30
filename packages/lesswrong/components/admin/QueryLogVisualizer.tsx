@@ -1,75 +1,12 @@
 "use client";
 import React, { useState, useCallback } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { parseQueryLog } from './queryLogParser';
 import QueryWaterfallChart from './QueryWaterfallChart';
 
-const styles = defineStyles('QueryLogVisualizer', (theme) => ({
-  container: {
-    padding: 20,
-    maxWidth: 1780,
-    margin: '0 auto',
-  },
-  uploadSection: {
-    marginBottom: 30,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 600,
-    marginBottom: 20,
-  },
-  instructions: {
-    marginBottom: 20,
-    padding: 16,
-    backgroundColor: theme.palette.grey[100],
-    borderRadius: 4,
-    fontSize: 14,
-  },
-  fileInput: {
-    marginBottom: 20,
-  },
-  textareaContainer: {
-    marginBottom: 20,
-  },
-  textarea: {
-    width: '100%',
-    height: 200,
-    fontFamily: 'monospace',
-    fontSize: 12,
-    padding: 12,
-    border: `1px solid ${theme.palette.grey[400]}`,
-    borderRadius: 4,
-    resize: 'vertical',
-  },
-  button: {
-    padding: '10px 20px',
-    fontSize: 14,
-    fontWeight: 600,
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.background.paper,
-    border: 'none',
-    borderRadius: 4,
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.9,
-    },
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'not-allowed',
-    },
-  },
-  error: {
-    padding: 16,
-    backgroundColor: theme.palette.error.light,
-    color: theme.palette.error.contrastText,
-    borderRadius: 4,
-    marginTop: 20,
-  },
-}));
+const BUTTON_CLASSES = "cursor-pointer rounded-[4px] border-none bg-primary-main px-5 py-2.5 text-[14px] font-semibold text-grey-0 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50";
 
 // This was mostly vibe-coded, along with the waterfall chart component
 export const QueryLogVisualizer = () => {
-  const classes = useStyles(styles);
   const [logContent, setLogContent] = useState('');
   const [parsedData, setParsedData] = useState<ReturnType<typeof parseQueryLog> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -122,11 +59,11 @@ export const QueryLogVisualizer = () => {
   }, []);
 
   return (
-    <div className={classes.container}>
-      <div className={classes.uploadSection}>
-        <h1 className={classes.title}>Query Log Waterfall Visualizer</h1>
+    <div className="mx-auto my-0 max-w-[1780px] p-5">
+      <div className="mb-[30px]">
+        <h1 className="mb-5 text-[28px] font-semibold">Query Log Waterfall Visualizer</h1>
         
-        <div className={classes.instructions}>
+        <div className="mb-5 rounded-[4px] bg-grey-100 p-4 text-[14px]">
           <strong>Instructions:</strong>
           <ul>
             <li>Upload a log file or paste log content below</li>
@@ -136,7 +73,7 @@ export const QueryLogVisualizer = () => {
           </ul>
         </div>
 
-        <div className={classes.fileInput}>
+        <div className="mb-5">
           <label>
             <strong>Upload Log File:</strong>
             <br />
@@ -148,12 +85,12 @@ export const QueryLogVisualizer = () => {
           </label>
         </div>
 
-        <div className={classes.textareaContainer}>
+        <div className="mb-5">
           <label>
             <strong>Or Paste Log Content:</strong>
             <br />
             <textarea
-              className={classes.textarea}
+              className="h-[200px] w-full resize-y rounded-[4px] border border-grey-400 p-3 font-[family-name:monospace] text-[12px]"
               value={logContent}
               onChange={handleTextChange}
               placeholder="Paste your query log here..."
@@ -162,7 +99,7 @@ export const QueryLogVisualizer = () => {
         </div>
 
         <button
-          className={classes.button}
+          className={BUTTON_CLASSES}
           onClick={handleParse}
           disabled={!logContent.trim()}
         >
@@ -170,14 +107,14 @@ export const QueryLogVisualizer = () => {
         </button>
         {' '}
         <button
-          className={classes.button}
+          className={BUTTON_CLASSES}
           onClick={handleClear}
         >
           Clear
         </button>
 
         {error && (
-          <div className={classes.error}>
+          <div className="mt-5 rounded-[4px] bg-error-light p-4 text-error-contrast-text">
             {error}
           </div>
         )}

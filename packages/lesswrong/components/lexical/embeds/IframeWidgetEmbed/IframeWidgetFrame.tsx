@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 import { useDisableBodyScroll } from '@/components/hooks/useDisableBodyScroll';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
 import ForumIcon from '@/components/common/ForumIcon';
@@ -12,50 +10,6 @@ import { isRecord, useIframeWidgetLinkedState } from './iframeWidgetLinkedState'
 const THEATER_MESSAGE_TYPE = 'iframe-widget-theater';
 const SET_THEATER_MESSAGE_TYPE = 'iframe-widget-theater-set';
 const COLOR_SCHEME_MESSAGE_TYPE = 'iframe-widget-color-scheme';
-
-const styles = defineStyles('IframeWidgetFrame', (theme: ThemeType) => ({
-  theater: {
-    position: 'fixed',
-    inset: 0,
-    width: 'auto',
-    height: 'auto',
-    margin: 0,
-    border: 'none',
-    padding: '48px 32px 32px',
-    boxSizing: 'border-box',
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-    background: 'light-dark(rgba(0,0,0,0.6),rgba(0,0,0,0.8))',
-    [breakpoints.down('sm')]: {
-      padding: '44px 0 0',
-    },
-  },
-  theaterIframe: {
-    flex: '1 1 0',
-    minHeight: 0,
-    background: theme.palette.background.pageActiveAreaBackground,
-  },
-  exitButton: {
-    position: 'absolute',
-    top: 8,
-    right: 32,
-    width: 32,
-    height: 32,
-    padding: 4,
-    border: 'none',
-    background: 'transparent',
-    color: theme.palette.text.alwaysWhite,
-    cursor: 'pointer',
-    [breakpoints.down('sm')]: {
-      right: 8,
-    },
-  },
-  exitIcon: {
-    width: 24,
-    height: 24,
-  },
-}));
 
 function isTheaterSupported(): boolean {
   return typeof HTMLElement.prototype.showPopover === 'function' && 'userActivation' in navigator;
@@ -156,7 +110,6 @@ function useIframeWidgetColorScheme(iframeRef: RefObject<HTMLIFrameElement|null>
 }
 
 function TheaterControls({ onExit }: { onExit: () => void }) {
-  const classes = useStyles(styles);
   useDisableBodyScroll();
   const handleKeydown = useCallback((event: KeyboardEvent) => {
     if (event.key === 'Escape') {
@@ -166,8 +119,8 @@ function TheaterControls({ onExit }: { onExit: () => void }) {
   useGlobalKeydown(handleKeydown);
 
   return (
-    <button type="button" className={classes.exitButton} onClick={onExit} aria-label="Exit theater mode" title="Exit theater mode (Esc)">
-      <ForumIcon icon="Close" className={classes.exitIcon} />
+    <button type="button" className="absolute top-2 right-8 size-8 cursor-pointer border-none bg-transparent p-1 text-always-white max-md:right-2" onClick={onExit} aria-label="Exit theater mode" title="Exit theater mode (Esc)">
+      <ForumIcon icon="Close" className="[--icon-size:24px]" />
     </button>
   );
 }
@@ -231,7 +184,6 @@ export function IframeWidgetFrame({ srcdoc, apiVersion, title, height, onResize,
   onFit?: (fit: IframeWidgetFit) => void,
   className?: string,
 }) {
-  const classes = useStyles(styles);
   const cssVariables = useIframeWidgetCssVariables();
   const iframeRef = useRef<HTMLIFrameElement|null>(null);
   const theaterRef = useRef<HTMLDivElement|null>(null);
@@ -284,7 +236,9 @@ export function IframeWidgetFrame({ srcdoc, apiVersion, title, height, onResize,
     <div
       ref={theaterRef}
       popover={theaterActive ? 'manual' : undefined}
-      className={theaterActive ? classes.theater : undefined}
+      className={classNames(
+        theaterActive && "fixed inset-0 m-0 box-border flex h-auto w-auto flex-col overflow-hidden border-none bg-[light-dark(rgba(0,0,0,0.6),rgba(0,0,0,0.8))] px-8 pt-12 pb-8 max-md:px-0 max-md:pt-11 max-md:pb-0",
+      )}
       onClick={handleBackdropClick}
     >
       {theaterActive && <TheaterControls onExit={exitTheater} />}
@@ -294,7 +248,7 @@ export function IframeWidgetFrame({ srcdoc, apiVersion, title, height, onResize,
         sandbox="allow-scripts"
         title={title}
         data-lexical-iframe-widget="true"
-        className={classNames(className, theaterActive && classes.theaterIframe)}
+        className={classNames(className, theaterActive && "min-h-0 flex-1 bg-page-active-area-background")}
         style={theaterActive ? undefined : {height}}
         onLoad={handleLoad}
       />

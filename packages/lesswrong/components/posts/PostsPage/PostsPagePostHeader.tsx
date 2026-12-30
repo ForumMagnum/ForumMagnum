@@ -25,131 +25,6 @@ import SharePostButton from "../SharePostButton";
 import AudioToggle from "./AudioToggle";
 import ReadTime from "./ReadTime";
 import { CommentsLink } from './CommentsLink';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const SECONDARY_SPACING = 20;
-
-const styles = defineStyles('PostsPagePostHeader', (theme: ThemeType) => ({
-  header: {
-    position: 'relative',
-    display:"flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  headerLeft: {
-    width: "100%"
-  },
-  headerVote: {
-    textAlign: 'center',
-    fontSize: 42,
-    position: "relative",
-    [breakpoints.down("sm")]: {
-      position: 'relative',
-      top: 'auto',
-      left: 'auto'
-    }
-  },
-  eventHeader: {
-    marginBottom: 0,
-  },
-  authorAndSecondaryInfo: {
-    display: 'flex',
-    alignItems: 'baseline',
-    columnGap: SECONDARY_SPACING,
-    flexWrap: 'wrap',
-    fontSize: '1.4rem',
-    fontFamily: "var(--lw-font-serif)",
-    color: theme.palette.grey[600]
-  },
-  secondaryInfo: {
-    flexGrow: 1,
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    columnGap: SECONDARY_SPACING,
-    rowGap: '10px',
-    flexWrap: 'wrap',
-    [breakpoints.down("sm")]: {
-      justifyContent: 'flex-start'
-    }
-  },
-  secondaryInfoLeft: {
-    display: 'flex',
-    alignItems: 'baseline',
-    columnGap: SECONDARY_SPACING,
-    flexWrap: 'wrap'
-  },
-  secondaryInfoRight: {
-    flex: 'none',
-    display: 'flex',
-    columnGap: SECONDARY_SPACING
-  },
-  secondaryInfoLink: {
-    fontSize: theme.typography.body2.fontSize,
-    "@media print": { display: "none" },
-  },
-  actions: {
-    color: theme.palette.grey[500],
-    "&:hover": {
-      opacity: 0.5,
-    },
-    '& svg': {
-      color: 'inherit' // this is needed for the EAF version of the icon
-    },
-    "@media print": { display: "none" },
-  },
-  authorInfo: {
-    display: 'flex',
-    alignItems: 'baseline',
-    columnGap: SECONDARY_SPACING,
-  },
-  authors: {
-    fontSize: theme.typography.body1.fontSize,
-  },
-  feedName: {
-    fontSize: theme.typography.body2.fontSize,
-    [breakpoints.down('sm')]: {
-      display: "none"
-    }
-  },
-  divider: {
-    marginTop: 16,
-    marginLeft:0,
-    borderTop: theme.palette.border.faint,
-    borderLeft: 'transparent'
-  },
-  commentIcon: {
-    fontSize: "1.4em",
-    marginRight: 1,
-    transform: "translateY(5px)",
-  },
-  bookmarkButton: {
-    marginBottom: -5,
-    height: 22,
-    color: theme.palette.grey[600],
-    "&:hover": {
-      opacity: 0.5,
-    },
-  },
-  headerFooter: { 
-    display: 'flex',
-    justifyContent: 'space-between',
-    [breakpoints.down('sm')]: {
-      flexDirection: 'column',
-    },
-    marginTop: 8,
-    marginBottom: 16,
-  },
-  tagSection: {
-    flex: 1,
-    display: "flex",
-    flexDirection: "row",
-    height: "100%",
-  }
-}));
 
 /// PostsPagePostHeader: The metadata block at the top of a post page, with
 /// title, author, voting, an actions menu, etc.
@@ -164,7 +39,6 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
   annualReviewMarketInfo?: AnnualReviewMarketInfo,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const hasMajorRevision = ('version' in post) && extractVersionsFromSemver(post.version).major > 1
   const rssFeedSource = ('feed' in post) ? post.feed : null;
   let feedLinkDomain;
@@ -187,25 +61,29 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
   const answersNode = !post.question || minimalSecondaryInfo
     ? null
     : (
-      <CommentsLink anchor="#answers" className={classes.secondaryInfoLink}>
+      <CommentsLink anchor="#answers" className="text-[15.08px] print:hidden">
         {postGetAnswerCountStr(answerCount)}
       </CommentsLink>
     );
 
-  const addToCalendarNode = post.startTime && <div className={classes.secondaryInfoLink}>
+  const addToCalendarNode = post.startTime && <div className="text-[15.08px] print:hidden">
     <AddToCalendarButton post={post} label="Add to calendar" hideTooltip />
   </div>
 
   const tripleDotMenuNode = !hideMenu &&
-    <span className={classes.actions}>
+    <span className={classNames(
+      "text-grey-500 hover:opacity-50 print:hidden",
+      // this is needed for the EAF version of the icon
+      "[&_svg]:text-inherit",
+    )}>
       <AnalyticsContext pageElementContext="tripleDotMenu">
         <PostActionsButton post={post} includeBookmark flip={true}/>
       </AnalyticsContext>
     </span>
 
   // EA Forum splits the info into two sections, plus has the info in a different order
-  const secondaryInfoNode = <div className={classes.secondaryInfo}>
-      <div className={classes.secondaryInfoLeft}>
+  const secondaryInfoNode = <div className="flex grow flex-wrap items-baseline justify-between gap-x-5 gap-y-2.5 max-md:justify-start">
+      <div className="flex flex-wrap items-baseline gap-x-5">
         {!minimalSecondaryInfo &&
           <>
             <PostsPageDate post={post} hasMajorRevision={hasMajorRevision} />
@@ -217,16 +95,16 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
         {answersNode}
         {!post.shortform &&
           <LWTooltip title={postGetCommentCountStr(post, forumType, commentCount)}>
-            <CommentsLink anchor="#comments" className={classes.secondaryInfoLink}>
-              <ForumIcon icon="Comment" className={classes.commentIcon} /> {commentCount}
+            <CommentsLink anchor="#comments" className="text-[15.08px] print:hidden">
+              <ForumIcon icon="Comment" className="mr-px translate-y-[5px] text-[1.4em]" /> {commentCount}
             </CommentsLink>
           </LWTooltip>
         }
         {addToCalendarNode}
         {crosspostNode}
       </div>
-      <div className={classes.secondaryInfoRight}>
-        <BookmarkButton documentId={post._id} collectionName="Posts" initial={post.isBookmarked} className={classes.bookmarkButton} placement='bottom-start' />
+      <div className="flex flex-none gap-x-5">
+        <BookmarkButton documentId={post._id} collectionName="Posts" initial={post.isBookmarked} className="-mb-[5px] h-[22px] text-grey-600 hover:opacity-50" placement='bottom-start' />
         <SharePostButton post={post} />
         {tripleDotMenuNode}
       </div>
@@ -240,16 +118,16 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
     <AnalyticsContext pageSectionContext="topSequenceNavigation">
       {('sequence' in post) && <PostsTopSequencesNav post={post} />}
     </AnalyticsContext>
-    <div className={classNames(classes.header, {[classes.eventHeader]: post.isEvent})}>
-      <div className={classes.headerLeft}>
+    <div className={classNames("relative flex items-center justify-between", post.isEvent ? "mb-0" : "mb-4")}>
+      <div className="w-full">
         <PostsPageTitle post={post} />
-        <div className={classes.authorAndSecondaryInfo}>
-          <div className={classes.authorInfo}>
-            <div className={classes.authors}>
+        <div className="flex flex-wrap items-baseline gap-x-5 font-serif text-[1.4rem] text-grey-600">
+          <div className="flex items-baseline gap-x-5">
+            <div className="text-[18.2px]">
               <PostsAuthors post={post} />
             </div>
             {rssFeedSource && rssFeedSource.user &&
-              <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className={classes.feedName}>
+              <LWTooltip title={`Crossposted from ${feedLinkDomain}`} className="text-[15.08px] max-md:hidden">
                 <a href={feedLink}>{rssFeedSource.nickname}</a>
               </LWTooltip>
             }
@@ -257,12 +135,12 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
           {secondaryInfoNode}
         </div>
       </div>
-      {!post.shortform && <div className={classes.headerVote}>
+      {!post.shortform && <div className="relative text-center text-[42px] max-md:top-auto max-md:left-auto">
         <PostsVote post={post} />
       </div>}
     </div>
-    <div className={classes.headerFooter}>
-      <div className={classes.tagSection}>
+    <div className="mt-2 mb-4 flex justify-between max-md:flex-col">
+      <div className="flex h-full flex-1 flex-row">
         {!post.shortform && !post.isEvent && !hideTags && 
         <AnalyticsContext pageSectionContext="tagHeader">
           <FooterTagList post={post} hideScore allowTruncate overrideMargins={true} annualReviewMarketInfo={annualReviewMarketInfo} />

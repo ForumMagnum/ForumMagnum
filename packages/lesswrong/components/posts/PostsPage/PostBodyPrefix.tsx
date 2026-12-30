@@ -1,6 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
-import classNames from 'classnames';
 import Info from '@/lib/vendor/@material-ui/icons/src/Info';
 import { siteNameWithArticleSetting } from '../../../lib/instanceSettings';
 import { useCurrentUser } from '../../common/withUser';
@@ -15,29 +14,10 @@ import LWTooltip from "../../common/LWTooltip";
 import PostPageReviewButton from "./PostPageReviewButton";
 import RejectionNotice from "./RejectionNotice";
 import { BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD } from '@/components/posts/PostsPage/constants';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const getShortformDraftMessage = () => isFriendlyUI()
   ? "This is a special post that holds your quick takes. Because it's marked as a draft, your quick takes will not be displayed. To un-draft it, pick Edit from the menu above, then click Publish."
   : "This is a special post that holds your short-form writing. Because it's marked as a draft, your short-form posts will not be displayed. To un-draft it, pick Edit from the menu above, then click Publish.";
-
-const styles = defineStyles('PostBodyPrefix', (theme: ThemeType) => ({
-  reviewInfo: {
-    textAlign: "center",
-    marginBottom: 32
-  },
-  contentNotice: {
-    maxWidth: 600
-  },
-  infoIcon: {
-    width: 16,
-    height: 16,
-    marginLeft: 8,
-    verticalAlign: "top",
-    color: theme.palette.greyAlpha(0.4),
-  },
-}));
 
 const newUserProcessingTimeHours = 72;
 
@@ -46,7 +26,6 @@ const PostBodyPrefix = ({post, revision}: {
   revision?: string,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   return <>
@@ -54,17 +33,17 @@ const PostBodyPrefix = ({post, revision}: {
 
     <AlignmentPendingApprovalMessage post={post} />
 
-    {post.shortform && post.draft && <div className={classNames("type-content-notice type-post", classes.contentNotice)}>
+    {post.shortform && post.draft && <div className="type-content-notice max-w-[600px] type-post">
       {getShortformDraftMessage()}
     </div>}
-    {post.shortform && !post.draft && <div className={classNames("type-content-notice type-post", classes.contentNotice)}>
+    {post.shortform && !post.draft && <div className="type-content-notice max-w-[600px] type-post">
       <>
         This is a special post for quick takes by <UsersNameDisplay user={post.user}/>. Only they can create top-level comments. Comments here also appear on the <Link to="/quicktakes">Quick Takes page</Link> and <Link to="/allPosts">All Posts page</Link>.
       </>
     </div>}
 
     {post.rejected && <RejectionNotice rejectedReason={post.rejectedReason}/>}
-    {!post.rejected && post.authorIsUnreviewed && !post.draft && <div className={classNames("type-content-notice type-post", classes.contentNotice)}>
+    {!post.rejected && post.authorIsUnreviewed && !post.draft && <div className="type-content-notice max-w-[600px] type-post">
       {currentUser?._id === post.userId
         ? "Because this is your first post, this post is awaiting moderator approval."
         : "This post is unlisted and is still awaiting moderation.\nUsers' first posts need to be approved by a moderator."
@@ -75,7 +54,7 @@ const PostBodyPrefix = ({post, revision}: {
         standards will be deleted. After you've had a post approved, future posts will appear
         immediately without waiting for review.
       </p>}>
-        <Info className={classes.infoIcon}/>
+        <Info className="ml-2 size-4 align-top text-grey-alpha/40"/>
       </LWTooltip>
     </div>}
     {(isFriendlyUI() || ((post.contentsExcerpt?.wordCount ?? 0) < BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD)) && <LinkPostMessage post={post} negativeTopMargin={isFriendlyUI()} />}

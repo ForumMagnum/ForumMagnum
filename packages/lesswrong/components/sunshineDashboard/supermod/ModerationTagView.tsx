@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import DoneIcon from '@/lib/vendor/@material-ui/icons/src/Done';
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear';
@@ -31,104 +29,18 @@ const TagPostsQuery = gql(`
 
 const TAG_POSTS_LIMIT = 20;
 
-const styles = defineStyles('ModerationTagView', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    overflow: 'hidden',
-  },
-  actionsSection: {
-    padding: 16,
-    borderBottom: theme.palette.border.normal,
-    backgroundColor: theme.palette.background.paper,
-    flexShrink: 0,
-  },
-  buttonRow: {
-    display: 'flex',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  button: {
-    fontSize: 13,
-    padding: '6px 12px',
-    minWidth: 'auto',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-  },
-  buttonIcon: {
-    width: 14,
-    marginRight: 4,
-  },
-  contentSection: {
-    flex: 1,
-    overflow: 'auto',
-    padding: 16,
-    backgroundColor: theme.palette.background.paper,
-  },
-  tagName: {
-    display: 'block',
-    fontSize: 32,
-    marginBottom: 8,
-  },
-  meta: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    color: theme.palette.grey[600],
-    marginTop: 24,
-    marginBottom: 8,
-  },
-  noDescription: {
-    fontSize: 14,
-    color: theme.palette.grey[600],
-  },
-  post: {
-    marginBottom: 4,
-    color: theme.palette.grey[700],
-  },
-  rejectedToggle: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 8,
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.7,
-    },
-  },
-  rejectedToggleIcon: {
-    height: 14,
-    width: 14,
-  },
-  empty: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: 14,
-  },
-}));
+const ROOT_CLASSES = "flex h-full flex-col overflow-hidden";
+const BUTTON_CLASSES = "flex min-w-auto items-center gap-1 px-3 py-1.5 text-[13px]";
 
 const TagPostsList = ({ tagRels }: { tagRels: TagRelFragment[] }) => {
-  const classes = useStyles(styles);
   return <>
-    {tagRels.map(tagRel => tagRel.post && <div key={tagRel._id} className={classNames("type-body2 type-post", classes.post)}>
+    {tagRels.map(tagRel => tagRel.post && <div key={tagRel._id} className="mb-1 type-body2 type-post text-grey-700">
       <TagSmallPostLink post={tagRel.post} />
     </div>)}
   </>;
 };
 
 const TagPosts = ({ tag }: { tag: SunshineTagFragment }) => {
-  const classes = useStyles(styles);
   const [showRejected, setShowRejected] = useState(false);
   const { data, loading } = useQuery(TagPostsQuery, {
     variables: {
@@ -139,7 +51,7 @@ const TagPosts = ({ tag }: { tag: SunshineTagFragment }) => {
   const tagRels = data?.tagRels?.results;
 
   if (!tagRels && loading) return <Loading />;
-  if (!tagRels?.length) return <div className={classes.noDescription}>No posts</div>;
+  if (!tagRels?.length) return <div className="text-[14px] text-grey-600">No posts</div>;
 
   const acceptedTagRels = tagRels.filter(tagRel => !tagRel.post?.rejected);
   const rejectedTagRels = tagRels.filter(tagRel => tagRel.post?.rejected);
@@ -147,9 +59,9 @@ const TagPosts = ({ tag }: { tag: SunshineTagFragment }) => {
   return <>
     <TagPostsList tagRels={acceptedTagRels} />
     {rejectedTagRels.length > 0 && <>
-      <div className={classes.rejectedToggle} onClick={() => setShowRejected(!showRejected)}>
+      <div className="mt-2 inline-flex cursor-pointer items-center gap-1 text-[13px] text-grey-600 hover:opacity-70" onClick={() => setShowRejected(!showRejected)}>
         {rejectedTagRels.length} rejected
-        <ForumIcon icon={showRejected ? 'ExpandLess' : 'ExpandMore'} className={classes.rejectedToggleIcon} />
+        <ForumIcon icon={showRejected ? 'ExpandLess' : 'ExpandMore'} className="[--icon-size:14px]" />
       </div>
       {showRejected && <TagPostsList tagRels={rejectedTagRels} />}
     </>}
@@ -165,13 +77,12 @@ const ModerationTagView = ({
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
-  const classes = useStyles(styles);
   const { approveTag, deleteTag } = useTagReviewActions(tag, currentUser, dispatch);
 
   if (!tag) {
     return (
-      <div className={classes.root}>
-        <div className={classes.empty}>
+      <div className={ROOT_CLASSES}>
+        <div className="p-10 text-center text-[14px] text-grey-600">
           Select a wikitag to review
         </div>
       </div>
@@ -179,35 +90,35 @@ const ModerationTagView = ({
   }
 
   return (
-    <div className={classes.root}>
-      <div className={classes.actionsSection}>
-        <div className={classes.buttonRow}>
-          <Button onClick={approveTag} className={classes.button}>
-            <DoneIcon className={classes.buttonIcon} />
+    <div className={ROOT_CLASSES}>
+      <div className="shrink-0 border-b border-grey-alpha/20 bg-paper p-4">
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={approveTag} className={BUTTON_CLASSES}>
+            <DoneIcon className="mr-1 w-3.5" />
             Approve
             <KeystrokeDisplay keystroke="A" withMargin />
           </Button>
-          <Button onClick={deleteTag} className={classes.button}>
-            <ClearIcon className={classes.buttonIcon} />
+          <Button onClick={deleteTag} className={BUTTON_CLASSES}>
+            <ClearIcon className="mr-1 w-3.5" />
             Delete
             <KeystrokeDisplay keystroke="D" withMargin />
           </Button>
         </div>
       </div>
-      <div className={classes.contentSection} key={tag._id}>
-        <Link to={tagGetUrl(tag)} className={classNames("font-header", classes.tagName)}>
+      <div className="flex-1 overflow-auto bg-paper p-4" key={tag._id}>
+        <Link to={tagGetUrl(tag)} className="mb-2 block font-header text-[32px]">
           {tag.name}
         </Link>
-        <div className={classes.meta}>
+        <div className="mb-4 text-[13px] text-grey-600">
           Created by <UsersName user={tag.user} />, <FormatDate date={tag.createdAt} /> ago
         </div>
         {tag.description?.html
           ? <ContentStyles contentType="tag">
             <ContentItemBody dangerouslySetInnerHTML={{ __html: tag.description.html }} description={`tag ${tag._id}`} />
           </ContentStyles>
-          : <div className={classes.noDescription}>No description</div>
+          : <div className="text-[14px] text-grey-600">No description</div>
         }
-        <div className={classes.sectionTitle}>
+        <div className="mt-6 mb-2 text-[12px] font-semibold tracking-[0.5px] text-grey-600 uppercase">
           {tag.postCount} {tag.postCount === 1 ? 'post' : 'posts'}
         </div>
         <TagPosts tag={tag} />

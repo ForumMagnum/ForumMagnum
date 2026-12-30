@@ -20,8 +20,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useQueryWithLoadMore } from '@/components/hooks/useQueryWithLoadMore';
 import { defaultExampleAltTerm, defaultExampleDefinition, defaultExamplePost, defaultExampleTerm, defaultGlossaryPrompt, JARGON_LLM_MODEL } from '@/lib/collections/jargonTerms/constants';
 import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const JargonTermsMultiQuery = gql(`
   query multiJargonTermGlossaryEditFormQuery($selector: JargonTermSelector, $limit: Int, $enableTotal: Boolean) {
@@ -74,205 +72,8 @@ export const defaultExampleGlossary: { glossaryItems: ExampleJargonGlossaryEntry
   ]
 };
 
-
-const styles = defineStyles("GlossaryEditForm", (theme: ThemeType) => ({
-  root: {
-    marginTop: -8,
-    marginBottom: -16,
-    position: 'relative',
-  },
-  window: {
-    maxHeight: 160,
-    overflowY: 'scroll',
-    display: 'flex',
-    justifyContent: 'space-between',
-    '--jargon-dot-display': 'none',
-  },
-  expanded: {
-    maxHeight: 'unset',
-  },
-  generateButton: {
-    background: theme.palette.panelBackground.darken05,
-    fontWeight: 500,
-    fontSize: 14,
-    fontFamily: "var(--lw-font-sans)",
-  },
-  term: {
-    padding: 4,
-    fontSize: '1rem',
-  },
-  headerButton: {
-    cursor: 'pointer',
-    padding: 12,
-    fontSize: '1.1rem',
-    color: theme.palette.primary.main,
-    gap: '8px',
-    '&:hover': {
-      opacity: 0.65  
-    }
-  },
-  button: {
-    cursor: 'pointer',
-    padding: 10,
-    fontSize: '1.1rem',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    opacity: 0.6,
-    '&:hover': {
-      opacity: 0.8
-    }
-  },
-  expandButton: {
-    cursor: 'pointer',
-    padding: 10,
-    fontSize: '1.1rem',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    opacity: 0.6,
-    '&:hover': {
-      opacity: 0.8
-    },
-    position: 'absolute',
-    bottom: 4,
-    right: 0
-  },
-  buttonRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 8
-  },
-
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderBottom: theme.palette.border.faint,
-    marginBottom: 10,
-  },
-  headerButtons: {
-    display: 'flex',
-    alignItems: 'center'
-  },
-  icon: {
-    color: theme.palette.grey[500],
-  },
-  expandedTermsList: {
-    position: 'sticky',
-    top: 0,
-    background: theme.palette.background.pageActiveAreaBackground,
-    marginLeft: -16,
-    marginRight: -16,
-    padding: 16,
-    zIndex: 1,
-  },
-  termsList: {
-    display: 'flex',
-    flexDirection: 'column',
-    flexWrap: 'wrap',
-    gap: '4px'
-  },
-  termsListColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px'
-  },
-  smallTerm: {
-    width: "calc(25% - 4px)",
-  },
-  mediumTerm: {
-    width: "calc(50% - 4px)",
-  },
-  approved: {
-    color: theme.palette.grey[800],
-  },
-  disabled: {
-    opacity: 0.3,
-    color: theme.palette.grey[500],
-    cursor: 'not-allowed',
-  },
-  promptTextField: {
-    marginTop: 12,
-    marginBottom: 12,
-  },
-  formStyles: {
-    border: theme.palette.border.faint,
-    borderRadius: 4,
-    paddingBottom: 10,
-    paddingTop: 16,
-    paddingLeft: 24,
-    paddingRight: 24,
-    marginTop: 16,
-
-  },
-  newTermButton: {
-    cursor: 'pointer',
-    background: theme.palette.panelBackground.darken05,
-    borderRadius: 4,
-    fontSize: 25,
-    fontWeight: 900,
-    padding: "0 12px 1px 12px",
-    marginRight: 10,
-  },
-  newTermButtonCancel: {
-    background: 'unset',
-    color: theme.palette.grey[500],
-    marginRight: 16,
-    transform: 'rotate(45deg)',
-    fontWeight: 600
-  },
-  expandCollapseIcon: {
-    cursor: 'pointer',
-  },
-  formSectionHeadingTitle: {
-    marginBottom: 5,
-    fontSize: "1.25rem"
-  },
-  promptEditorWarning: {
-    color: theme.palette.error.main,
-    marginTop: 16,
-  },
-  formCollapsed: {
-    display: 'none',
-  },
-  checkboxRow: {
-    display: 'flex',
-    alignItems: 'center',
-    marginTop: 8,
-    [breakpoints.down('xs')]: {
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-    }
-  },
-  checkboxContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    cursor: 'pointer',
-  },
-  generationFlagCheckbox: {
-    padding: 8,
-    marginRight: 2,
-  },
-  inline: {
-    display: 'inline',
-    cursor: 'pointer',
-  },
-  warningIcon: {
-    marginRight: 10,
-    opacity: 0.85,
-    height: 20,
-    width: 20,
-  },
-  editPromptIcon: {
-    height: 20,
-    width: 20,
-    marginLeft: 5,
-    marginTop: 1,
-    color: theme.palette.grey[500]
-  }
-}));
+const HEADER_BUTTON_CLASSES = "gap-2 p-3 text-[1.1rem] hover:opacity-65";
+const DISABLED_CLASSES = "cursor-not-allowed text-grey-500 opacity-30";
 
 /*
   Returns the number of rows that are effectively visible in the glossary, to determine whether to show the "Expand" button.
@@ -291,7 +92,6 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
   document: Pick<EditablePost, '_id' | 'generateDraftJargon' | 'contents' | 'userId' | 'draft'>,
   showTitle?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const jargonFormClasses = useStyles(jargonFormStyles);
   const [updatePost] = useMutation(PostsEditUpdateMutation);
 
@@ -449,7 +249,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
   }
   
   const promptEditor = <div>
-    <h3 className={classes.promptEditorWarning}>WARNING! Prompt edits are only saved in your browser's localStorage.  If you clear your browser's localStorage or switch devices, your prompt edits will be lost.</h3>
+    <h3 className="mt-4 text-error-main">WARNING! Prompt edits are only saved in your browser's localStorage.  If you clear your browser's localStorage or switch devices, your prompt edits will be lost.</h3>
     <TextField
       label="Prompt"
       value={glossaryPrompt}
@@ -457,7 +257,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
       multiline
       fullWidth
       variant="outlined"
-      className={classes.promptTextField}
+      className="my-3"
       InputProps={{
         style: { minHeight: '120px', resize: 'vertical' }
       }}
@@ -469,7 +269,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
       multiline
       fullWidth
       variant="outlined"
-      className={classes.promptTextField}
+      className="my-3"
       InputProps={{
         style: { minHeight: '100px', resize: 'vertical' }
       }}
@@ -479,7 +279,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
       value={exampleTerm}
       onChange={(e) => setExampleTerm(e.target.value)}
       fullWidth
-      className={classes.promptTextField}
+      className="my-3"
       variant="outlined"
     />
     <TextField
@@ -487,13 +287,13 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
       value={exampleAltTerm}
       onChange={(e) => setExampleAltTerm(e.target.value)}
       fullWidth
-      className={classes.promptTextField}
+      className="my-3"
       variant="outlined"
     />
     <TextField
       label="Example Definition"
       value={exampleDefinition}
-      className={classes.promptTextField}
+      className="my-3"
       onChange={(e) => setExampleDefinition(e.target.value)}
       multiline
       fullWidth
@@ -501,13 +301,13 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
     />
   </div>
 
-  const generateJargonFlagsRow = <div className={classes.checkboxRow}>
+  const generateJargonFlagsRow = <div className="mt-2 flex items-center max-sm:flex-col max-sm:items-start">
     <LWTooltip title={<div>
-        {document.draft && <Row><ForumIcon icon={"Warning"} className={classes.warningIcon} /> <div>Send this draft to {JARGON_LLM_MODEL_TITLE}, automatically generating glossary terms every 5 min. Review them before publishing.</div></Row>}
+        {document.draft && <Row><ForumIcon icon={"Warning"} className="mr-2.5 opacity-85 [--icon-size:20px]" /> <div>Send this draft to {JARGON_LLM_MODEL_TITLE}, automatically generating glossary terms every 5 min. Review them before publishing.</div></Row>}
       </div>}>
-      <div className={classes.checkboxContainer}>
+      <div className="flex cursor-pointer items-center">
         <Checkbox
-          className={classes.generationFlagCheckbox}
+          className="mr-0.5 p-2"
           checked={document?.generateDraftJargon ?? undefined}
           onChange={(e) => updatePostAutoGenerate(e.target.checked)}
         />
@@ -517,41 +317,62 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
     <EditUserJargonSettings />
   </div>
 
-  const header = (sortedTerms.length > 0) ? <div className={classNames(classes.header, formCollapsed && classes.formCollapsed)}>
+  const header = (sortedTerms.length > 0) ? <div className={classNames(
+    "mb-2.5 items-center justify-between border-b border-grey-alpha/10",
+    formCollapsed ? "hidden" : "flex",
+  )}>
     <LWTooltip title="Enable all glossary hoverovers for readers of this post">
-      <div className={classNames(classes.headerButton, sortedUnapprovedTerms.length === 0 && classes.disabled)} 
+      <div className={classNames(
+        HEADER_BUTTON_CLASSES,
+        sortedUnapprovedTerms.length === 0 ? DISABLED_CLASSES : "cursor-pointer text-primary-main",
+      )}
         onClick={() => handleSetApproveAll(true)}>
         ENABLE ALL{ sortedUnapprovedTerms.length > 0 ? ` (${sortedUnapprovedTerms.length})` : '' }
       </div>
     </LWTooltip>
     <LWTooltip title="Disable all glossary hoverovers for readers of this post">
-      <div className={classNames(classes.headerButton, sortedApprovedTerms.length === 0 && classes.disabled)} 
+      <div className={classNames(
+        HEADER_BUTTON_CLASSES,
+        sortedApprovedTerms.length === 0 ? DISABLED_CLASSES : "cursor-pointer text-primary-main",
+      )}
         onClick={() => handleSetApproveAll(false)}>
         DISABLE ALL{ sortedApprovedTerms.length > 0 ?  ` (${sortedApprovedTerms.length})` : '' }
       </div>
     </LWTooltip>
     <LWTooltip title={<div><p>Hide all terms that aren't currently enabled</p><p>(you can unhide them later)</p></div>}>
-      <div className={classNames(classes.headerButton, sortedUnapprovedTerms.length === 0 && classes.disabled)} onClick={handleDeleteUnused}>HIDE DISABLED TERMS</div>
+      <div className={classNames(
+        HEADER_BUTTON_CLASSES,
+        sortedUnapprovedTerms.length === 0 ? DISABLED_CLASSES : "cursor-pointer text-primary-main",
+      )} onClick={handleDeleteUnused}>HIDE DISABLED TERMS</div>
     </LWTooltip>
     <LWTooltip title="Unhide all hidden terms">
-      <div className={classNames(classes.headerButton, deletedTerms.length === 0 && classes.disabled)} onClick={handleUnhideAll}>
+      <div className={classNames(
+        HEADER_BUTTON_CLASSES,
+        deletedTerms.length === 0 ? DISABLED_CLASSES : "cursor-pointer text-primary-main",
+      )} onClick={handleUnhideAll}>
         UNHIDE ALL{ deletedTerms.length > 0 ? ` (${deletedTerms.length})` : '' }
       </div>
     </LWTooltip>
   </div> : null;
 
-  const footer = <div className={classNames(classes.buttonRow, formCollapsed && classes.formCollapsed)}>
-    <div className={classes.headerButtons}>
+  const footer = <div className={classNames("items-center justify-between pt-2", formCollapsed ? "hidden" : "flex")}>
+    <div className="flex items-center">
     <LWTooltip title={showNewJargonTermForm ? "Cancel adding a new term" : "Manually add a new term to the glossary"}>
-      <div className={classNames(classes.newTermButton, showNewJargonTermForm && classes.newTermButtonCancel)} onClick={() => setShowNewJargonTermForm(!showNewJargonTermForm)}>
+      <div className={classNames(
+        "cursor-pointer rounded-[4px] px-3 pt-0 pb-px text-[25px]",
+        showNewJargonTermForm ? "mr-4 rotate-45 bg-transparent font-semibold text-grey-500" : "mr-2.5 bg-panel-darken05 font-[900]",
+      )} onClick={() => setShowNewJargonTermForm(!showNewJargonTermForm)}>
         +
       </div>
       </LWTooltip>
       <LWTooltip title={<div>Send post to {JARGON_LLM_MODEL_TITLE},<br/>to generate new glossary terms/explanations</div>}>
-        <Button onClick={autogenerateJargonTerms} className={classNames(classes.generateButton, (mutationLoading || !glossaryPrompt) && classes.disabled)}>Autogenerate Glossary</Button>
+        <Button onClick={autogenerateJargonTerms} className={classNames(
+          "bg-panel-darken05 font-sans text-[14px] font-medium",
+          (mutationLoading || !glossaryPrompt) && DISABLED_CLASSES,
+        )}>Autogenerate Glossary</Button>
       </LWTooltip>
       <LWTooltip title="Edit the jargon generator LLM prompt">
-        <div className={classes.headerButton} onClick={() => setEditingPrompt(!editingPrompt)}>{editingPrompt ? "SAVE PROMPT" : <ForumIcon icon="Settings" className={classes.editPromptIcon} />}</div>
+        <div className="cursor-pointer gap-2 p-3 text-[1.1rem] text-primary-main hover:opacity-65" onClick={() => setEditingPrompt(!editingPrompt)}>{editingPrompt ? "SAVE PROMPT" : <ForumIcon icon="Settings" className="mt-px ml-[5px] text-grey-500 [--icon-size:20px]" />}</div>
       </LWTooltip>
     </div>
     {mutationLoading && <Loading/>}
@@ -560,9 +381,13 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
 
   const rowCount = getRowCount(showDeletedTerms, nonDeletedTerms, deletedTerms);
 
-  return <div className={classes.root}>
+  return <div className="relative -mt-2 -mb-4">
     {header}
-    <div className={classNames(classes.window, expanded && classes.expanded, formCollapsed && classes.formCollapsed)}>
+    <div className={classNames(
+      "justify-between overflow-y-scroll [--jargon-dot-display:none]",
+      expanded ? "max-h-none" : "max-h-40",
+      formCollapsed ? "hidden" : "flex",
+    )}>
       <div>
         {nonDeletedTerms.map((item) => {
           return <JargonEditorRow 
@@ -572,7 +397,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
             setShowMoreTerms={setExpanded}
           />;
         })}
-        {deletedTerms.length > 0 && <div className={classes.button} onClick={handleShowDeletedTerms}>
+        {deletedTerms.length > 0 && <div className="flex cursor-pointer items-center gap-2 p-2.5 text-[1.1rem] opacity-60 hover:opacity-80" onClick={handleShowDeletedTerms}>
           <LWTooltip title="Hidden terms are hidden from readers unless they explicitly opt into 'Show me hidden AI slop the author doesn't necessarily endorse'">
             {showDeletedTerms ? 
               <span>Hide hidden terms</span>
@@ -588,7 +413,10 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
       </div>
       <LoadMore {...loadMoreProps} />
     </div>
-    {showNewJargonTermForm && <div className={classNames(jargonFormClasses.form, classes.formStyles)}>
+    {showNewJargonTermForm && <div className={classNames(
+      jargonFormClasses.form,
+      "mt-4 rounded-[4px] border border-grey-alpha/10 px-6 pt-4 pb-2.5",
+    )}>
       <JargonTermForm
         postId={document._id}
         onSuccess={() => setShowNewJargonTermForm(false)}
@@ -599,7 +427,7 @@ export const GlossaryEditForm = ({ document, showTitle = true }: {
     {(generatedOnce || editingPrompt || sortedTerms.length > 0) && generateJargonFlagsRow}
     {editingPrompt && promptEditor}
     {/* if there are more than 5 terms, they overflow the default max-height, so show the expand button */}
-    {rowCount > 5 ? <div className={classes.expandButton} onClick={() => setExpanded(!expanded)}>
+    {rowCount > 5 ? <div className="absolute right-0 bottom-1 flex cursor-pointer items-center gap-2 p-2.5 text-[1.1rem] opacity-60 hover:opacity-80" onClick={() => setExpanded(!expanded)}>
       {expanded 
         ? <>COLLAPSE</>
         : <>EXPAND</>

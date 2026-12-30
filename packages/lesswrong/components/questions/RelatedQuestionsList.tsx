@@ -1,36 +1,8 @@
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import React from 'react';
-import classNames from 'classnames';
 import withErrorBoundary from '../common/withErrorBoundary';
 import PostsItem from "../posts/PostsItem";
 import SectionTitle from "../common/SectionTitle";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('RelatedQuestionsList', (theme: ThemeType) => ({
-  root: {
-    width: 650 + (32),
-    marginBottom: 100,
-    [breakpoints.down('md')]: {
-      width: "unset",
-      marginLeft: "auto",
-      marginRight: "auto"
-    }
-  },
-  header: {
-    marginTop: 16,
-    marginBottom: 4,
-    color: theme.palette.grey[700]
-  },
-  subQuestion: {
-    marginBottom: 8,
-  },
-  subSubQuestions: {
-    paddingLeft: 8,
-    borderLeft: theme.palette.border.slightlyFaint,
-  }
-}))
 
 export type PostWithRelations = {
   _id: string;
@@ -49,7 +21,6 @@ export type PostWithRelations = {
 const RelatedQuestionsList = ({post}: {
   post: PostWithRelations,
 }) => {
-  const classes = useStyles(styles);
   const sourcePostRelations = post.sourcePostRelations.filter(rel => !!rel.sourcePost)
   const targetPostRelations = post.targetPostRelations.filter(rel => (rel.sourcePostId === post._id && !!rel.targetPost))
 
@@ -61,11 +32,11 @@ const RelatedQuestionsList = ({post}: {
   if (!totalRelatedQuestionCount) return null
 
   return (
-    <div className={classes.root}>
+    <div className="mb-[100px] w-post-column max-lg:mx-auto max-lg:w-auto">
 
       {(totalRelatedQuestionCount > 0) && <SectionTitle title={`${totalRelatedQuestionCount} Related Questions`} />}
       
-      {showParentLabel && <div className={classNames("type-body2", classes.header)}>Parent Question{(sourcePostRelations.length > 1) && "s"}</div>}
+      {showParentLabel && <div className="mt-4 mb-1 type-body2 text-grey-700">Parent Question{(sourcePostRelations.length > 1) && "s"}</div>}
       {sourcePostRelations.map((rel, i) => rel.sourcePost && 
         <PostsItem
           key={rel._id}
@@ -73,14 +44,14 @@ const RelatedQuestionsList = ({post}: {
           index={i}
         />
       )}
-      {showSubQuestionLabel && <div className={classNames("type-body2", classes.header)}>Sub-Questions</div>}
+      {showSubQuestionLabel && <div className="mt-4 mb-1 type-body2 text-grey-700">Sub-Questions</div>}
       {targetPostRelations.map((rel, i) => {
         const parentQuestionId = rel.targetPostId;
         const subQuestionTargetPostRelations = post.targetPostRelations.filter(rel => rel.sourcePostId === parentQuestionId);
         const showSubQuestions = subQuestionTargetPostRelations.length >= 1;
         if (!rel.targetPost) return null
         return (
-          <div key={rel._id} className={classes.subQuestion} >
+          <div key={rel._id} className="mb-2" >
             <PostsItem 
               post={rel.targetPost} 
               index={i}
@@ -89,7 +60,7 @@ const RelatedQuestionsList = ({post}: {
               showBottomBorder={!showSubQuestions}
               defaultToShowComments={true}
             />
-            {showSubQuestions && <div className={classes.subSubQuestions}>
+            {showSubQuestions && <div className="border-l border-grey-alpha/15 pl-2">
               {subQuestionTargetPostRelations.map((rel, i) => rel.targetPost && <PostsItem 
                 key={rel._id}
                 post={rel.targetPost} 
@@ -109,6 +80,5 @@ const RelatedQuestionsList = ({post}: {
 export default registerComponent('RelatedQuestionsList', RelatedQuestionsList, {
   hocs: [withErrorBoundary]
 });
-
 
 

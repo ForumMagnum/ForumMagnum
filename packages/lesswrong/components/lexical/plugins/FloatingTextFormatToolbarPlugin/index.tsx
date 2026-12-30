@@ -9,7 +9,6 @@
 import React, { type JSX } from 'react';
 
 import {$isCodeNode} from '@lexical/code';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import {$isLinkNode, TOGGLE_LINK_COMMAND} from '@lexical/link';
 import { LINK_CHANGE_COMMAND } from '@/components/editor/lexicalPlugins/suggestions/linkChangeSuggestionCommand';
@@ -62,144 +61,10 @@ import {
   WRAP_SELECTION_IN_COLLAPSIBLE_SECTION_COMMAND,
 } from '@/components/editor/lexicalPlugins/collapsibleSections/CollapsibleSectionsPlugin';
 import { SHORTCUTS } from '../ShortcutsPlugin/shortcuts';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('LexicalFloatingTextFormatToolbar', (theme: ThemeType) => ({
-  popup: {
-    display: 'flex',
-    background: theme.palette.grey[0],
-    padding: 4,
-    verticalAlign: 'middle',
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    zIndex: 10,
-    opacity: 0,
-    boxShadow: `0px 5px 10px ${theme.palette.greyAlpha(0.3)}`,
-    borderRadius: 8,
-    transition: 'opacity 0.5s',
-    minHeight: 35,
-    height: 'auto',
-    width: 'max-content',
-    maxWidth: '100%',
-    flexWrap: 'wrap',
-    boxSizing: 'border-box',
-    willChange: 'transform',
-  },
-  popupItem: {
-    border: 0,
-    display: 'flex',
-    background: 'none',
-    borderRadius: 10,
-    padding: 5,
-    cursor: 'pointer',
-    verticalAlign: 'middle',
-    '&:disabled': {
-      cursor: 'not-allowed',
-    },
-    '&:hover:not([disabled])': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-  spaced: {
-    marginRight: 2,
-  },
-  format: {
-    backgroundSize: 'contain',
-    height: 18,
-    width: 18,
-    verticalAlign: '-0.25em',
-    display: 'flex',
-    opacity: 0.6,
-  },
-  formatDisabled: {
-    opacity: 0.2,
-  },
-  active: {
-    backgroundColor: theme.palette.greyAlpha(0.03),
-    '& $format': {
-      opacity: 1,
-    },
-  },
-  selectPopupItem: {
-    border: 0,
-    display: 'flex',
-    background: 'none',
-    borderRadius: 10,
-    padding: 5,
-    verticalAlign: 'middle',
-    width: 100,
-    fontSize: 12,
-    color: theme.palette.grey[600],
-    textOverflow: 'ellipsis',
-  },
-  codeLanguage: {
-    textTransform: 'capitalize',
-    width: 130,
-  },
-  text: {
-    display: 'flex',
-    lineHeight: '20px',
-    verticalAlign: 'middle',
-    fontSize: 14,
-    color: theme.palette.grey[600],
-    textOverflow: 'ellipsis',
-    width: 70,
-    overflow: 'hidden',
-    height: 20,
-    textAlign: 'left',
-  },
-  icon: {
-    display: 'flex',
-    width: 20,
-    height: 20,
-    userSelect: 'none',
-    marginRight: 8,
-    lineHeight: '16px',
-    backgroundSize: 'contain',
-  },
-  chevronDown: {
-    marginTop: 3,
-    width: 16,
-    height: 16,
-    display: 'flex',
-    userSelect: 'none',
-  },
-  chevronDownInside: {
-    width: 16,
-    height: 16,
-    display: 'flex',
-    marginLeft: -25,
-    marginTop: 11,
-    marginRight: 10,
-    pointerEvents: 'none',
-  },
-  divider: {
-    width: 1,
-    backgroundColor: theme.palette.grey[200],
-    margin: '0 4px',
-  },
-  insertComment: {
-    marginTop: 2,
-    minWidth: 'fit-content',
-  },
-  insertCommentText: {
-    color: theme.palette.grey[600],
-    fontSize: 12,
-    marginLeft: 4,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  shortcut: {
-    color: theme.palette.grey[400],
-    fontSize: 12,
-    marginLeft: 4,
-    [breakpoints.down('md')]: {
-      display: 'none',
-    },
-  },
-}));
+const POPUP_ITEM_CLASSES = "flex cursor-pointer rounded-[10px] border-none p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed";
+const FORMAT_CLASSES = "LexicalFloatingTextFormatToolbar-format flex size-[18px] bg-contain align-[-0.25em] opacity-60";
+const ACTIVE_CLASSES = "bg-grey-alpha/3 [&_.LexicalFloatingTextFormatToolbar-format]:opacity-100";
 
 type FloatingToolbarVariant = 'post' | 'comment';
 type HeadingOption = 'paragraph' | 'h1' | 'h2' | 'h3';
@@ -231,7 +96,6 @@ function TextFormatFloatingToolbar({
   showInlineCommentButton: boolean;
   isSuggestionMode: boolean;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const popupCharStylesEditorRef = useRef<HTMLDivElement | null>(null);
 
   const insertLink = useCallback(() => {
@@ -389,10 +253,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
       }}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: isBold })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isBold ? ACTIVE_CLASSES : "bg-transparent")}
       title="Bold"
       aria-label="Format text as bold">
-      <TypeBoldIcon className={classes.format} />
+      <TypeBoldIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -403,10 +267,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic');
       }}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: isItalic })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isItalic ? ACTIVE_CLASSES : "bg-transparent")}
       title="Italic"
       aria-label="Format text as italics">
-      <TypeItalicIcon className={classes.format} />
+      <TypeItalicIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -417,10 +281,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough');
       }}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: isStrikethrough })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isStrikethrough ? ACTIVE_CLASSES : "bg-transparent")}
       title="Strikethrough"
       aria-label="Format text with a strikethrough">
-      <TypeStrikethroughIcon className={classes.format} />
+      <TypeStrikethroughIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -429,10 +293,10 @@ function TextFormatFloatingToolbar({
       key="link"
       type="button"
       onClick={insertLink}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: isLink })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isLink ? ACTIVE_CLASSES : "bg-transparent")}
       title="Insert link"
       aria-label="Insert link">
-      <LinkIcon className={classes.format} />
+      <LinkIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -443,10 +307,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         formatQuote(editor, blockType);
       }}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: blockType === 'quote' })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", blockType === 'quote' ? ACTIVE_CLASSES : "bg-transparent")}
       title="Block quote"
       aria-label="Format selection as block quote">
-      <ChatSquareQuoteIcon className={classes.format} />
+      <ChatSquareQuoteIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -457,10 +321,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         formatBulletList(editor, blockType);
       }}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: blockType === 'bullet' })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", blockType === 'bullet' ? ACTIVE_CLASSES : "bg-transparent")}
       title="Bulleted list"
       aria-label="Format selection as bulleted list">
-      <ListUlIcon className={classes.format} />
+      <ListUlIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -471,10 +335,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         formatNumberedList(editor, blockType);
       }}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: blockType === 'number' })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", blockType === 'number' ? ACTIVE_CLASSES : "bg-transparent")}
       title="Numbered list"
       aria-label="Format selection as numbered list">
-      <ListOlIcon className={classes.format} />
+      <ListOlIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -485,10 +349,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         formatCode(editor, blockType);
       }}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: blockType === 'code' })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", blockType === 'code' ? ACTIVE_CLASSES : "bg-transparent")}
       title="Code block"
       aria-label="Format selection as code block">
-      <CodeIcon className={classes.format} />
+      <CodeIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -499,10 +363,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         editor.dispatchCommand(OPEN_MATH_EDITOR_COMMAND, { inline: true });
       }}
-      className={classNames(classes.popupItem, classes.spaced)}
+      className="mr-0.5 flex cursor-pointer rounded-[10px] border-none bg-transparent p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed"
       title="Insert equation"
       aria-label="Insert equation">
-      <CkMathIcon className={classes.format} />
+      <CkMathIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -513,10 +377,10 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         editor.dispatchCommand(INSERT_FOOTNOTE_COMMAND, {});
       }}
-      className={classNames(classes.popupItem, classes.spaced)}
+      className="mr-0.5 flex cursor-pointer rounded-[10px] border-none bg-transparent p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed"
       title="Insert footnote"
       aria-label="Insert footnote">
-      <CkFootnoteIcon className={classes.format} />
+      <CkFootnoteIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -525,12 +389,12 @@ function TextFormatFloatingToolbar({
       key="comment"
       type="button"
       onClick={insertComment}
-      className={classNames(classes.popupItem, classes.spaced, classes.insertComment)}
+      className="mt-0.5 mr-0.5 flex min-w-fit cursor-pointer rounded-[10px] border-none bg-transparent p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed"
       title="Insert comment"
       aria-label="Insert comment">
-      <ChatLeftTextIcon className={classes.format} />
-      <span className={classes.insertCommentText}>Comment</span>
-      <span className={classes.shortcut}>{SHORTCUTS.ADD_COMMENT}</span>
+      <ChatLeftTextIcon className={FORMAT_CLASSES} />
+      <span className="ml-1 text-[12px] text-grey-600 max-md:hidden">Comment</span>
+      <span className="ml-1 text-[12px] text-grey-400 max-lg:hidden">{SHORTCUTS.ADD_COMMENT}</span>
     </button>
   );
 
@@ -539,7 +403,7 @@ function TextFormatFloatingToolbar({
       key="heading"
       value={headingValue}
       onChange={handleHeadingChange}
-      className={classNames(classes.selectPopupItem, classes.spaced)}
+      className="mr-0.5 flex w-[100px] rounded-[10px] border-none bg-transparent p-[5px] align-middle text-[12px] text-ellipsis text-grey-600"
       aria-label="Block style">
       <option value="paragraph">Paragraph</option>
       <option value="h1">Heading 1</option>
@@ -555,12 +419,12 @@ function TextFormatFloatingToolbar({
       onClick={() => {
         editor.dispatchCommand(WRAP_SELECTION_IN_COLLAPSIBLE_SECTION_COMMAND, undefined);
       }}
-      className={classNames(classes.popupItem, classes.spaced, { [classes.active]: isInCollapsibleSection })}
+      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isInCollapsibleSection ? ACTIVE_CLASSES : "bg-transparent")}
       title={isInCollapsibleSection
         ? 'Remove collapsible section'
         : 'Collapsible section (first selected block becomes the summary)'}
       aria-label="Format selection as collapsible section">
-      <CaretRightFillIcon className={classes.format} />
+      <CaretRightFillIcon className={FORMAT_CLASSES} />
     </button>
   );
 
@@ -577,10 +441,10 @@ function TextFormatFloatingToolbar({
   const visibleGroups = groups.filter((group) => group.length > 0);
 
   return (
-    <div ref={popupCharStylesEditorRef} className={classes.popup}>
+    <div ref={popupCharStylesEditorRef} className="absolute top-0 left-0 z-10 box-border flex h-auto min-h-[35px] w-max max-w-full flex-wrap rounded-[8px] bg-grey-0 p-1 align-middle opacity-0 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] transition-opacity duration-500 will-change-transform">
       {editor.isEditable() && visibleGroups.map((group, index) => (
         <React.Fragment key={`group-${index}`}>
-          {index > 0 && <span className={classes.divider} />}
+          {index > 0 && <span className="mx-1 my-0 w-px bg-grey-200" />}
           {group}
         </React.Fragment>
       ))}

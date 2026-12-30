@@ -1,29 +1,9 @@
 'use client';
 
 import React from 'react';
-import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { truncateAiDigestText } from '@/lib/aiDigest/aiDigestDisplay';
 
 const AI_NOTE_PREVIEW_MAX_CHARS = 600;
-
-const styles = defineStyles('AiDigestReadyNotificationHover', (theme: ThemeType) => ({
-  root: {
-    padding: 16,
-    maxWidth: 480,
-  },
-  subject: {
-    fontWeight: 600,
-    marginBottom: 8,
-  },
-  paragraph: {
-    margin: 0,
-    '& + &': {
-      marginTop: 8,
-    },
-  },
-}));
 
 function aiNoteParagraphs(extraData: NotificationsList["extraData"]): string[] {
   const paragraphs: unknown = extraData?.aiNote;
@@ -49,15 +29,14 @@ function previewParagraphs(paragraphs: string[], maxChars: number): string[] {
 const AiDigestReadyNotificationHover = ({notification}: {
   notification: NotificationsList,
 }) => {
-  const classes = useStyles(styles);
   const subject: unknown = notification.extraData?.subject;
   const paragraphs = previewParagraphs(aiNoteParagraphs(notification.extraData), AI_NOTE_PREVIEW_MAX_CHARS);
-  return <div className={classNames("type-body2", classes.root)}>
-    <div className={classes.subject}>
+  return <div className="max-w-[480px] p-4 type-body2">
+    <div className="mb-2 font-semibold">
       {typeof subject === "string" && subject ? subject : "Your tailored recommendations are ready"}
     </div>
     {paragraphs.map((paragraph, index) => (
-      <p key={index} className={classes.paragraph}>{paragraph}</p>
+      <p key={index} className="m-0 [&+&]:mt-2">{paragraph}</p>
     ))}
   </div>;
 };

@@ -3,9 +3,8 @@ import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useForm } from "@tanstack/react-form";
 import classNames from "classnames";
 import React, { useState } from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { EditorFormComponent, useEditorFormCallbacks } from "../editor/EditorFormComponent";
-import { formButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/TanStackSubmit";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { useFormErrors } from "@/components/tanstack-form-components/BaseAppForm";
 import Error404 from "../common/Error404";
@@ -33,11 +32,6 @@ const CurationNoticesFragmentMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('CurationNoticesForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-  },
-}));
 interface CurationNoticesFormProps {
   initialData?: UpdateCurationNoticeDataInput & { _id: string; userId: string };
   currentUser: UsersCurrent;
@@ -46,8 +40,6 @@ interface CurationNoticesFormProps {
 }
 
 export const CurationNoticesFormInner = ({initialData, currentUser, postId, onSuccess}: CurationNoticesFormProps) => {
-  const classes = useStyles(formStyles);
-  const formButtonClasses = useStyles(formButtonStyles);
   const formType = initialData ? 'edit' : 'new';
 
   const {
@@ -116,7 +108,7 @@ export const CurationNoticesFormInner = ({initialData, currentUser, postId, onSu
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      <div className={classes.fieldWrapper}>
+      <div className="mt-4">
         <form.Field name="contents">
           {(field) => (
             <EditorFormComponent
@@ -137,7 +129,7 @@ export const CurationNoticesFormInner = ({initialData, currentUser, postId, onSu
         </form.Field>
       </div>
 
-      {formType === 'edit' && <div className={classes.fieldWrapper}>
+      {formType === 'edit' && <div className="mt-4">
         <form.Field name="deleted">
           {(field) => (
             <FormComponentCheckbox
@@ -154,7 +146,7 @@ export const CurationNoticesFormInner = ({initialData, currentUser, postId, onSu
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+              className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
             >
               Submit
             </Button>

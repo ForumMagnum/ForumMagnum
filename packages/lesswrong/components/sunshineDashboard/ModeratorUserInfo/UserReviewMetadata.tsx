@@ -1,28 +1,11 @@
 import React from 'react';
 import MetaInfo from "../../common/MetaInfo";
 import FormatDate from "../../common/FormatDate";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('UserReviewMetadata', (theme: ThemeType) => ({
-  root: {
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  lowRecentKarma: {
-    color: theme.palette.warning
-  },
-  negativeRecentKarma: {
-    color: theme.palette.error.dark
-  }
-}));
 
 export const UserReviewMetadata = ({user}: {
   user: SunshineUsersList
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classes.root}>
+  return <div className="py-2">
     <MetaInfo>
       {user.email}
     </MetaInfo>
@@ -36,6 +19,5 @@ export const UserReviewMetadata = ({user}: {
 }
 
 export default UserReviewMetadata
-
 
 

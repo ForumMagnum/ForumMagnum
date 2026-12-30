@@ -21,19 +21,6 @@ import {
   subscribedSequenceQuery,
 } from '../subscriptionQueries';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('DashboardSubscriptionsTab', (theme: ThemeType) => ({
-  noSubscriptions: {
-    marginTop: 24,
-    fontSize: 14,
-    color: theme.palette.grey[500],
-    '& a': {
-      fontWeight: 500,
-      color: theme.palette.primary.main,
-    },
-  },
-}));
 
 const notificationSettingsLink = (
   <Link to="/account?tab=settings-notifications">notification settings</Link>
@@ -41,7 +28,6 @@ const notificationSettingsLink = (
 
 const DashboardSubscriptionsTab = ({userId, isOwnAccount}: {userId: string, isOwnAccount: boolean}) => {
   const { isLW, forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [sectionResults, setSectionResults] = useState<Record<string, boolean>>({});
 
@@ -230,7 +216,7 @@ const DashboardSubscriptionsTab = ({userId, isOwnAccount}: {userId: string, isOw
       {sections}
 
       {allSectionsLoaded && !hasAnySubscriptions && (
-        <div className={classes.noSubscriptions}>
+        <div className="mt-6 text-[14px] text-grey-500 [&_a]:font-medium [&_a]:text-primary-main">
           {isOwnAccount
             ? <>
                 You have no active subscriptions. Subscribe to{' '}

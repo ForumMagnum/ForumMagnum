@@ -1,54 +1,15 @@
 import React from "react";
+import classNames from 'classnames';
 import { CookieSignature, CookieType, CookiesTable } from "../../../lib/cookies/utils";
 import { Typography } from "../Typography";
-import { useStyles } from "@/components/hooks/useStyles";
-import { defineStyles } from "@/components/hooks/defineStyles";
 
-const styles = defineStyles("CookieTable", (theme: ThemeType) => ({
-  root: {},
-  heading: {
-    padding: 0,
-    marginBottom: 8,
-    marginTop: 8,
-    fontWeight: 600,
-    fontSize: "1.2rem",
-  },
-  tableContainer: {
-    overflow: 'hidden',
-    marginBottom: 8,
-  },
-  table: {
-    width: "100%",
-    borderCollapse: "collapse",
-    fontWeight: 400,
-  },
-  th: {
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-    padding: 8,
-    borderBottom: `1px solid ${theme.palette.grey[800]}`,
-    borderRight: `1px solid ${theme.palette.primary.main}`, // hack to make borders line up
-    borderLeft: `1px solid ${theme.palette.primary.main}`, // hack to make borders line up
-    fontSize: "1rem",
-    textAlign: "left",
-  },
-  tr: {
-    border: `1px solid ${theme.palette.grey[300]}`,
-  },
-  td: {
-    padding: 8,
-    fontSize: "1rem",
-  },
-  tdName: {
-    width: "40%",
-    wordBreak: "break-all",
-  },
-  tdDescription: {
-    width: "60%",
-  },
-}));
-
-export type CookieTableStyles = typeof styles;
+const TH_CLASSES = classNames(
+  "border-b border-b-grey-800 bg-primary-main p-2 text-left text-[1rem] text-primary-contrast-text",
+  // hack to make borders line up
+  "border-r border-r-primary-main",
+  // hack to make borders line up
+  "border-l border-l-primary-main",
+);
 
 const CookieTable = ({
   type,
@@ -59,29 +20,28 @@ const CookieTable = ({
   thirdPartyName?: string;
   className?: string;
 }) => {
-  const classes = useStyles(styles);
   const filteredCookies = Object.values(CookiesTable).filter(
     (cookie: CookieSignature) => cookie.type === type && cookie.thirdPartyName === thirdPartyName
   );
 
   return (
     <div className={className}>
-      <Typography variant="body1" className={classes.heading}>
+      <Typography variant="body1" className="CookieTable-heading my-2 p-0 text-[1.2rem] font-semibold">
         Set by {thirdPartyName ?? "us"}
       </Typography>
-      <div className={classes.tableContainer}>
-        <table className={classes.table}>
+      <div className="mb-2 overflow-hidden">
+        <table className="w-full border-collapse font-normal">
           <thead>
             <tr>
-              <th className={classes.th}>Name</th>
-              <th className={classes.th}>Description</th>
+              <th className={TH_CLASSES}>Name</th>
+              <th className={TH_CLASSES}>Description</th>
             </tr>
           </thead>
           <tbody>
             {filteredCookies.map((cookie) => (
-              <tr key={cookie.name} className={classes.tr}>
-                <td className={`${classes.td} ${classes.tdName}`}>{cookie.name}</td>
-                <td className={`${classes.td} ${classes.tdDescription}`}>{cookie.description}</td>
+              <tr key={cookie.name} className="border border-grey-300">
+                <td className="w-[40%] p-2 text-[1rem] break-all">{cookie.name}</td>
+                <td className="w-[60%] p-2 text-[1rem]">{cookie.description}</td>
               </tr>
             ))}
           </tbody>

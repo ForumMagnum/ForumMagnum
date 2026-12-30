@@ -3,9 +3,8 @@ import { DialogContent } from "@/components/widgets/DialogContent";
 import { DialogTitle } from "@/components/widgets/DialogTitle";
 import { useForm } from '@tanstack/react-form';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
 import { FormUserMultiselect } from '@/components/form-components/UserMultiselect';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
@@ -27,13 +26,6 @@ const ConversationsListUpdateMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('ConversationTitleEditForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 /**
  * Form for editing the title of a private messages conversation and also for
  * adding additional participants.
@@ -42,8 +34,6 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
   onClose?: () => void,
   conversation: UpdateConversationDataInput & { _id: string },
 }) => {
-  const classes = useStyles(formStyles);
-  const formButtonClasses = useStyles(formButtonStyles);
   const currentUser = useCurrentUser();
 
   const [mutate] = useMutation(ConversationsListUpdateMutation);
@@ -93,7 +83,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
         void form.handleSubmit();
       }}>
         {displayedErrorComponent}
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="title">
             {(field) => (
               <MuiTextField
@@ -104,7 +94,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="participantIds">
             {(field) => (
               <FormUserMultiselect
@@ -115,7 +105,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
           </form.Field>
         </div>
 
-        {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+        {userIsAdmin(currentUser) && <div className="my-4">
           <form.Field name="af">
             {(field) => (
               <FormComponentCheckbox
@@ -126,7 +116,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
           </form.Field>
         </div>}
 
-        {userIsAdminOrMod(currentUser) && <div className={classes.fieldWrapper}>
+        {userIsAdminOrMod(currentUser) && <div className="my-4">
           <form.Field name="moderator">
             {(field) => (
               <FormComponentCheckbox
@@ -137,7 +127,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
           </form.Field>
         </div>}
 
-        {userIsAdminOrMod(currentUser) && <div className={classes.fieldWrapper}>
+        {userIsAdminOrMod(currentUser) && <div className="my-4">
           <form.Field name="archived">
             {(field) => (
               <FormComponentCheckbox
@@ -154,7 +144,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
               <Button
                 type="submit"
                 disabled={!canSubmit || isSubmitting}
-                className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+                className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
               >
                 Submit
               </Button>

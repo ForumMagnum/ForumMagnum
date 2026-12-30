@@ -15,8 +15,6 @@ import PostNominatedNotification from "../review/PostNominatedNotification";
 import TagRelNotificationItem from "./TagRelNotificationItem";
 import { onsiteHoverViewComponents } from '@/lib/notificationTypeComponents';
 import FormatDate from '../common/FormatDate';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import PostsIcon from '@/lib/vendor/@material-ui/icons/src/Description';
 import CommentsIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import EventIcon from '@/lib/vendor/@material-ui/icons/src/Event';
@@ -27,90 +25,6 @@ import DoneIcon from '@/lib/vendor/@material-ui/icons/src/Done';
 import DebateIcon from '@/lib/vendor/@material-ui/icons/src/Forum';
 import ForumIcon from '@/components/common/ForumIcon';
 import { GiftIcon } from '../icons/giftIcon';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('NotificationsPageItem', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    textDecoration: "none",
-    color: "inherit",
-    padding: '10px 16px 10px 0',
-    borderBottom: theme.palette.border.faint,
-    transition: "background-color 80ms ease",
-    "&:hover": {
-      backgroundColor: theme.palette.greyAlpha(0.07),
-    },
-  },
-  read: {
-    opacity: 0.7,
-    "&:hover": {
-      opacity: 1,
-    },
-  },
-  unread: {
-    opacity: 1,
-  },
-  iconWrapper: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-    width: 48,
-    color: theme.palette.grey[500],
-  },
-  unreadDot: {
-    position: "absolute",
-    left: 6,
-    top: "50%",
-    transform: "translateY(-50%)",
-    width: 6,
-    height: 6,
-    borderRadius: "50%",
-    backgroundColor: theme.palette.primary.main,
-  },
-  dotContainer: {
-    position: "relative",
-  },
-  content: {
-    flex: 1,
-    minWidth: 0,
-    display: "flex",
-    alignItems: "baseline",
-    gap: 12,
-  },
-  notificationLabel: {
-    fontSize: 14,
-    lineHeight: "20px",
-    color: theme.palette.text.normal,
-    flex: 1,
-    minWidth: 0,
-
-    // Two-line ellipsis hack. Webkit-specific (doesn't work in Firefox),
-    // inherited from old-Material-UI (where it also doesn't work in Firefox,
-    // the symptom being that the ellipses are missing but the layout is
-    // otherwise fine).
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    display: "-webkit-box",
-    "-webkit-line-clamp": 2,
-    "-webkit-box-orient": "vertical",
-  },
-  notificationLabelRead: {
-  },
-  timestamp: {
-    fontSize: 12,
-    lineHeight: "20px",
-    color: theme.palette.text.dim55,
-    flexShrink: 0,
-    whiteSpace: "nowrap",
-  },
-  preview: {
-    [breakpoints.down('xs')]: {
-      display: "none",
-    },
-  },
-}));
 
 const iconStyle = { fontSize: 20 };
 const flatIconStyle = { height: 20, width: 26 };
@@ -175,13 +89,12 @@ const TooltipWrapper: FC<{
   title: ReactNode,
   children: ReactNode,
 }> = ({title, children}) => {
-  const classes = useStyles(styles);
   return (
     <LWTooltip
       {...tooltipProps}
       tooltip={false}
       title={
-        <span className={classes.preview}>
+        <span className="max-sm:hidden">
           <Card>{title}</Card>
         </span>
       }
@@ -197,7 +110,6 @@ const NotificationsPageItem = ({notification, lastNotificationsCheck}: {
   lastNotificationsCheck: string,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [clicked, setClicked] = useState(false);
   const { captureEvent } = useTracking();
   const navigate = useNavigate();
@@ -292,17 +204,14 @@ const NotificationsPageItem = ({notification, lastNotificationsCheck}: {
   };
 
   return (
-    <li className={classes.dotContainer}>
-      {!isRead && <span className={classes.unreadDot} />}
+    <li className="relative">
+      {!isRead && <span className="absolute top-1/2 left-1.5 size-1.5 -translate-y-1/2 rounded-full bg-primary-main" />}
       <PreviewTooltip>
         <a
           href={notificationLink}
           className={classNames(
-            classes.root,
-            {
-              [classes.read]: isRead,
-              [classes.unread]: !isRead,
-            }
+            "flex items-center border-b border-grey-alpha/10 py-2.5 pr-4 pl-0 text-inherit no-underline transition-[background-color] duration-80 hover:bg-grey-alpha/7",
+            isRead ? "opacity-70 hover:opacity-100" : "opacity-100",
           )}
           onClick={(ev) => {
             if (ev.button > 0 || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.metaKey)
@@ -331,17 +240,22 @@ const NotificationsPageItem = ({notification, lastNotificationsCheck}: {
             }
           }}
         >
-          <span className={classes.iconWrapper}>
+          <span className="flex w-12 shrink-0 items-center justify-center text-grey-500">
             {notification.type ? getPageNotificationIcon(notification.type) : null}
           </span>
-          <div className={classes.content}>
-            <div className={classNames("type-body2", classes.notificationLabel, {
-              [classes.notificationLabelRead]: isRead,
-            })}>
+          <div className="flex min-w-0 flex-1 items-baseline gap-3">
+            <div className={classNames(
+              "min-w-0 flex-1 type-body2 text-[14px] leading-5 text-normal",
+              // Two-line ellipsis hack. Webkit-specific (doesn't work in Firefox),
+              // inherited from old-Material-UI (where it also doesn't work in Firefox,
+              // the symptom being that the ellipses are missing but the layout is
+              // otherwise fine).
+              "line-clamp-2 text-ellipsis",
+            )}>
               {renderMessage()}
             </div>
             {notification.createdAt && (
-              <span className={classNames("type-body2", classes.timestamp)}>
+              <span className="shrink-0 type-body2 text-[12px] leading-5 whitespace-nowrap text-dim55">
                 <FormatDate date={notification.createdAt} tooltip={true} />
               </span>
             )}

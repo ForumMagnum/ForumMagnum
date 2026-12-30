@@ -10,13 +10,10 @@ import classNames from 'classnames';
 import { componentWithChildren } from '../../../lib/utils/componentsWithChildren';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import StyledMapPopup, { type StyledMapPopupStyles } from "../../localGroups/StyledMapPopup";
+import StyledMapPopup from "../../localGroups/StyledMapPopup";
 import GroupLinks from "../../localGroups/GroupLinks";
 import HomepageMapFilter from "./HomepageMapFilter";
 import { MapboxViewport, WrappedReactMapGL } from '@/components/community/WrappedReactMapGL';
-import { defineStyles, useStyles } from '../../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
 
 const Popup = componentWithChildren(BadlyTypedPopup);
 
@@ -32,68 +29,12 @@ const PostsListQuery = gql(`
 
 const Marker = componentWithChildren(BadlyTypedMarker);
 
-const styles = defineStyles("HomepageCommunityMap", (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-    height: 440,
-    [breakpoints.down('sm')]: {
-      marginTop: 0,
-      marginLeft: -8
-    },
-    position: "relative",
-    boxShadow: theme.palette.boxShadow.default,
-    
-    "& .mapboxgl-popup-content": {
-      background: theme.palette.panelBackground.default,
-    },
-    [`& .${getClassName<StyledMapPopupStyles>("StyledMapPopup", "markerPageLink")}`]: {
-      color: theme.palette.text.normal,
-    },
-  },
-  mapButtons: {
-    alignItems: "flex-end",
-    position: "absolute",
-    top: 10,
-    right: 10,
-    display: "flex",
-    flexDirection: "column",
-    [breakpoints.down('md')]: {
-      top: 24
-    },
-  },
-}))
-
-
-const localEventWrapperPopUpStyles = defineStyles("localEventWrapperPopUpStyles", (theme: ThemeType) => ({
-  loading: {
-    padding: 10,
-    margin: -16,
-    width: 250,
-    height: 250,
-    background: theme.palette.panelBackground.default,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    animation: '$pulseBackground 1s ease-in-out infinite',
-  },
-  '@keyframes pulseBackground': {
-    '0%': {
-      background: theme.palette.grey[200],
-    },
-    '50%': {
-      background: theme.palette.panelBackground.default,
-    },
-    '100%': {
-      background: theme.palette.grey[200],
-    },
-  }
-}))
+const MAP_BUTTONS_CLASSES = "absolute top-2.5 right-2.5 flex flex-col items-end max-lg:top-6";
 
 export const LocalEventWrapperPopUp = ({localEvent, handleClose}: {
   localEvent: HomepageCommunityEventMarker,
   handleClose: (eventId: string) => void
 }) => {
-  const classes = useStyles(localEventWrapperPopUpStyles)
   const { loading, data } = useQuery(PostsListQuery, {
     variables: { documentId: localEvent._id },
   });
@@ -110,7 +51,7 @@ export const LocalEventWrapperPopUp = ({localEvent, handleClose}: {
     captureClick
     captureScroll
     anchor="bottom" >
-    <div className={classes.loading}></div>
+    <div className="-m-4 flex size-[250px] animate-[mapPlaceholderPulse_1s_ease-in-out_infinite] items-center justify-center bg-panel-default p-2.5"></div>
   </Popup>
 
   if (!document) return null
@@ -132,29 +73,10 @@ export const LocalEventWrapperPopUp = ({localEvent, handleClose}: {
   </StyledMapPopup>
 }
 
-const localEventMapMarkerWrappersStyles = defineStyles("localEventMapMarkerWrappersStyles", (theme: ThemeType) => ({
-  icon: {
-    height: 20,
-    width: 20,
-    fill: theme.palette.event,
-    opacity: 0.8,
-    cursor: "pointer",
-    '&:hover': {
-      fill: theme.palette.primary.dark,
-      opacity: 1
-    }
-  },
-  iconSelected: {
-    fill: theme.palette.primary.dark,
-    opacity: 1
-  }
-}))
-
 export const LocalEventMapMarkerWrappersInner = ({localEvents, onMarkerClick}: {
   localEvents: Array<HomepageCommunityEventMarker>,
   onMarkerClick?: () => void,
 }) => {
-  const classes = useStyles(localEventMapMarkerWrappersStyles)
   const [ openWindows, setOpenWindows ] = useState<string[]>([])
   const handleClickArrow = useCallback(
     (id: string) => { 
@@ -180,7 +102,10 @@ export const LocalEventMapMarkerWrappersInner = ({localEvents, onMarkerClick}: {
         offsetTop={-25}
       >
         <span onClick={() => handleClickArrow(localEvent._id)}>
-          <ArrowSVG className={classNames(classes.icon, {[classes.iconSelected]: infoOpen})}/>
+          <ArrowSVG className={classNames(
+            "size-5 cursor-pointer hover:fill-primary-dark hover:opacity-100",
+            infoOpen ? "fill-primary-dark opacity-100" : "fill-map-event opacity-80",
+          )}/>
         </span>
       </Marker>
       {infoOpen && <LocalEventWrapperPopUp localEvent={localEvent} handleClose={handleClose}/>}
@@ -195,7 +120,6 @@ export const LocalEventMapMarkerWrappers = LocalEventMapMarkerWrappersInner;
 export const HomepageCommunityMap = ({dontAskUserLocation = false}: {
   dontAskUserLocation?: boolean,
 }) => {
-  const classes = useStyles(styles)
   const currentUser = useCurrentUser()
  
   // this is unused in this component, but for Meetup Month it seems good to force the prompt to enter location.
@@ -210,13 +134,13 @@ export const HomepageCommunityMap = ({dontAskUserLocation = false}: {
   const renderedMarkers = useMemo(() => {
     return <>
       <LocalEventMapMarkerWrappers localEvents={localEvents} />
-      <div className={classNames("type-body2", classes.mapButtons)}>
+      <div className={classNames(MAP_BUTTONS_CLASSES, "type-body2")}>
         <HomepageMapFilter />
       </div>
     </>
-  }, [classes.mapButtons])
+  }, [])
 
-  return <div className={classes.root}>
+  return <div className="relative h-[440px] w-full shadow-default max-md:mt-0 max-md:-ml-2 [&_.StyledMapPopup-markerPageLink]:text-normal [&_.mapboxgl-popup-content]:bg-panel-default">
     <WrappedReactMapGL
       {...viewport}
       width="100%"

@@ -6,76 +6,10 @@ import { useCookiePreferences } from "../../hooks/useCookiesWithConsent";
 import { ALL_COOKIES, ONLY_NECESSARY_COOKIES } from "../../../lib/cookies/utils";
 import CookieDialog from "./CookieDialog";
 import { Typography } from "../Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("CookieBanner", (theme: ThemeType) => ({
-  bannerContainer: {
-    display: "flex",
-    alignItems: "center",
-    position: "fixed",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: theme.dark ? theme.palette.grey[900] : theme.palette.grey[800],
-    zIndex: 1001, // Appear above sunshine sidebar
-    flexDirection: "row",
-    justifyContent: "center",
-    padding: "16px",
-    [breakpoints.down("md")]: {
-      padding: "16px",
-    },
-    [breakpoints.down("xs")]: {
-      padding: 14,
-      flexDirection: "column",
-      display: "grid",
-    },
-  },
-  text: {
-    color: theme.palette.text.invertedBackgroundText,
-    fontWeight: 400,
-    maxWidth: 1200,
-    fontSize: 14,
-    "& a": {
-      textDecoration: "underline",
-      fontWeight: 600,
-      "&:hover": {
-        textDecoration: "underline",
-      },
-    },
-  },
-  buttonGroup: {
-    display: "flex",
-    marginTop: 0,
-    alignItems: "flex-end",
-    marginLeft: 24,
-    [breakpoints.down("xs")]: {
-      marginTop: 12,
-      marginLeft: 0,
-    },
-  },
-  button: {
-    textTransform: "none",
-    color: theme.palette.text.alwaysWhite,
-    whiteSpace: "nowrap",
-    fontSize: 14,
-    marginRight: 6,
-    boxShadow: "none",
-    [breakpoints.up("sm")]: {
-      marginBottom: 0,
-    },
-  },
-  rejectButton: {
-    backgroundColor: theme.palette.grey[600],
-    "&:hover": {
-      backgroundColor: theme.palette.grey[700],
-    },
-  }
-}));
+const BUTTON_CLASSES = "mr-1.5 text-[14px] whitespace-nowrap text-always-white normal-case shadow-none sm:mb-0";
 
 const CookieBanner = () => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   const { updateCookiePreferences } = useCookiePreferences();
   
@@ -86,8 +20,12 @@ const CookieBanner = () => {
     updateCookiePreferences(ONLY_NECESSARY_COOKIES);
   }
   return (
-    <div className={classNames(classes.bannerContainer)}>
-      <Typography variant="body2" className={classes.text}>
+    <div className={classNames(
+      "fixed inset-x-0 bottom-0 flex flex-row items-center justify-center bg-grey-800 p-4 max-sm:grid max-sm:flex-col max-sm:p-3.5 dark:bg-grey-900",
+      // Appear above sunshine sidebar
+      "z-1001",
+    )}>
+      <Typography variant="body2" className="max-w-[1200px] text-[14px] font-normal text-inverted-background-text [&_a]:font-semibold [&_a]:underline [&_a]:hover:underline">
         We and our partners use cookies, including to review how our site is used and to improve our site's performance.
         By clicking "Accept all" you agree to their use. Customise your{" "}
         <a
@@ -102,11 +40,11 @@ const CookieBanner = () => {
         </a>{" "}
         for more control, or review our cookie policy <a href="/cookiePolicy">here</a>.
       </Typography>
-      <div className={classes.buttonGroup}>
-        <Button className={classNames(classes.button, classes.rejectButton)} variant="contained" onClick={handleReject}>
+      <div className="mt-0 ml-6 flex items-end max-sm:mt-3 max-sm:ml-0">
+        <Button className={classNames(BUTTON_CLASSES, "bg-grey-600 hover:bg-grey-700")} variant="contained" onClick={handleReject}>
           Reject
         </Button>
-        <Button className={classes.button} variant="contained" color="primary" onClick={handleAcceptAll}>
+        <Button className={BUTTON_CLASSES} variant="contained" color="primary" onClick={handleAcceptAll}>
           Accept all
         </Button>
       </div>

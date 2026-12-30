@@ -3,13 +3,12 @@ import React from 'react';
 import classNames from 'classnames';
 
 // Share styles with SequencesGrid
-import SequencesGrid, { styles } from './SequencesGrid';
+import SequencesGrid, { SEQUENCES_GRID_CONTENT_CLASSES } from './SequencesGrid';
 import LoadMore from "../common/LoadMore";
 import Loading from "../vulcan-core/Loading";
 import { Typography } from "../common/Typography";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { useStyles } from '../hooks/useStyles';
 
 const SequencesPageFragmentMultiQuery = gql(`
   query multiSequenceSequencesGridWrapperQuery($selector: SequenceSelector, $limit: Int, $enableTotal: Boolean) {
@@ -35,7 +34,6 @@ const SequencesGridWrapper = ({
   showLoadMore?: boolean,
   showAuthor?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { view, limit, ...selectorTerms } = terms;
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(SequencesPageFragmentMultiQuery, {
     variables: {
@@ -54,13 +52,13 @@ const SequencesGridWrapper = ({
       {showLoadMore && <LoadMore {...loadMoreProps} />}
     </div>);
   } else if (loading) {
-    return (<div className={classNames(className, classes.grid)}>
+    return (<div className={classNames("mb-2.5", className)}>
       <Loading/>
     </div>);
   } else {
-    return (<div className={classNames(className, classes.grid)}>
-      <div className={classes.gridContent}>
-        <Typography variant="body2" className={classNames("italic", classes.noResults)}>
+    return (<div className={classNames("mb-2.5", className)}>
+      <div className={SEQUENCES_GRID_CONTENT_CLASSES}>
+        <Typography variant="body2" className="ml-2 text-grey-500 italic">
           No sequences to display.
         </Typography>
       </div>
@@ -73,6 +71,5 @@ export default registerComponent('SequencesGridWrapper', SequencesGridWrapper, {
     terms: "deep"
   }
 });
-
 
 

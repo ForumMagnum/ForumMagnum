@@ -28,9 +28,6 @@ import Loading from "../vulcan-core/Loading";
 import { MenuItem } from "../common/Menus";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListWithVotesMultiQuery = gql(`
   query multiPostRecommendationsSamplePageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -43,26 +40,7 @@ const PostsListWithVotesMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("RecommendationsSamplePage", () => ({
-  root: {
-    [breakpoints.down("sm")]: {
-      paddingTop: 30
-    }
-  },
-  settings: {
-    display: "flex",
-    alignItems: "center",
-    gap: "2em",
-    marginBottom: 20,
-    fontFamily: "var(--lw-font-sans)",
-  },
-  result: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-    marginBottom: 42,
-  },
-}));
+const SETTINGS_CLASSES = "mb-5 flex items-center gap-[2em] font-sans";
 
 const parseStrategy = (queryStrategy?: string): RecommendationStrategyName =>
   queryStrategy && isRecommendationStrategyName(queryStrategy)
@@ -100,7 +78,6 @@ const featureInputToFeatures = (
 
 const RecommendationsSamplePage = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const now = useCurrentTime();
   const {query} = useLocation();
@@ -197,10 +174,10 @@ const RecommendationsSamplePage = () => {
   const showBias = strategy === "tagWeightedCollabFilter";
   const showFeatures = strategy === "feature";
   return (
-    <div className={classes.root}>
+    <div className="max-md:pt-[30px]">
       <SingleColumnSection>
         <SectionTitle title="Recommendations Sample"/>
-        <div className={classes.settings}>
+        <div className={SETTINGS_CLASSES}>
           <Select
             value={strategy}
             onChange={onChangeStrategy}
@@ -228,7 +205,7 @@ const RecommendationsSamplePage = () => {
           }
         </div>
         {showFeatures &&
-          <div className={classes.settings}>
+          <div className={SETTINGS_CLASSES}>
             {Array.from(recommendationFeatureNames).map((feature) =>
               <div key={feature}>
                 {feature}
@@ -243,7 +220,7 @@ const RecommendationsSamplePage = () => {
           </div>
         }
         {results?.map((post: PostsListWithVotes) =>
-          <div key={post._id} className={classes.result}>
+          <div key={post._id} className="mb-[42px] flex flex-col gap-2">
             <PostsItem post={post} />
             <PostsPageContext.Provider value={{fullPost: post as PostsWithNavigationAndRevision, postPreload: null}}>
               <PostsPageRecommendationsList

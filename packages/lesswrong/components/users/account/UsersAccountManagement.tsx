@@ -8,8 +8,6 @@ import DeactivateAccountSection from "./DeactivateAccountSection";
 import DeleteAccountSection from "./DeleteAccountSection";
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from "@/lib/crud/useQuery";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const GetUserBySlugQuery = gql(`
   query UsersAccountManagementGetUserBySlug($slug: String!) {
@@ -19,19 +17,9 @@ const GetUserBySlugQuery = gql(`
   }
 `);
 
-const styles = defineStyles('UsersAccountManagement', (_theme: ThemeType) => ({
-  actionsWrapper: {
-    padding: '8px 0',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px'
-  },
-}))
-
 const UsersAccountManagement = ({terms: { slug }}: {
   terms: {slug: string},
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const { data } = useQuery(GetUserBySlugQuery, { variables: { slug } });
@@ -47,7 +35,7 @@ const UsersAccountManagement = ({terms: { slug }}: {
 
   return (
     <DummyFormGroup label={"Deactivate account"} startCollapsed={true}>
-      <div className={classes.actionsWrapper}>
+      <div className="flex flex-col gap-4 px-0 py-2">
         <DeactivateAccountSection user={user} />
         <DeleteAccountSection user={user} />
       </div>

@@ -4,24 +4,6 @@ import classNames from 'classnames';
 import { AnalyticsProps } from '../../lib/analyticsEvents';
 import LWPopper from "./LWPopper";
 import { getPopperTarget, isTraySlotPlacement, TooltipGroupContext, TooltipPlacement, TooltipSlotContent } from "./TooltipGroup";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("LWTooltip", (_theme: ThemeType) => ({
-  root: {
-    // inline-block makes sure that the popper placement works properly (without flickering). "block" would also work, but there may be situations where we want to wrap an object in a tooltip that shouldn't be a block element.
-    display: "inline-block",
-  },
-  tooltip: {
-    maxWidth: 300,
-    
-    "& img": {
-      maxWidth: "100%",
-    },
-  }
-}), {stylePriority: -1});
-
-export type LWTooltipStyles = typeof styles;
 
 export const TooltipSuggestedWidth = 270;
 
@@ -79,7 +61,6 @@ const LWTooltip = ({
   forceOpen,
   renderWithoutHover,
 }: LWTooltipProps) => {
-  const classes = useStyles(styles);
   const group = useContext(TooltipGroupContext);
   const [delayedClickable, setDelayedClickable] = useState(false);
 
@@ -134,10 +115,7 @@ const LWTooltip = ({
   if (!title) return <>{children}</>
 
   const isOpen = forceOpen || (hover && !disabled);
-  const tooltipContent = <div className={classNames(
-    tooltip && classes.tooltip,
-    titleClassName
-  )}>
+  const tooltipContent = <div className={classNames(tooltip && "max-w-[300px] [&_img]:max-w-full", titleClassName)}>
     {title}
   </div>;
   const floatingTooltip = isTraySlotPlacement(placement)
@@ -164,8 +142,10 @@ const LWTooltip = ({
       </LWPopper>;
 
   return <As className={classNames(
-    inlineBlock && classes.root,
-    className
+    inlineBlock && "LWTooltip-root",
+    // inline-block makes sure that the popper placement works properly (without flickering). "block" would also work, but there may be situations where we want to wrap an object in a tooltip that shouldn't be a block element.
+    inlineBlock && "inline-block",
+    className,
   )} {...eventHandlers} ref={defaultAnchorElRef}>
     { /* Only render the floating tooltip if this element has ever been hovered.
          (But keep it in the React tree thereafter, so it can remember its state

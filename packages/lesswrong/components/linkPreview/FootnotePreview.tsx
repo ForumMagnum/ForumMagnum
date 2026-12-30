@@ -6,7 +6,6 @@ import { hasCollapsedFootnotes } from '@/lib/betas';
 import classNames from 'classnames';
 import { parseDocumentFromString } from '@/lib/domParser';
 import { usePostsPageContext } from '../posts/PostsPage/PostsPageContext';
-import { sidenotesHiddenBreakpoint, RIGHT_COLUMN_WIDTH_WITH_SIDENOTES } from '../posts/PostsPage/constants';
 import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import { SideItem, useHasSideItemsSidebar } from '../contents/SideItems';
 import { useDialog } from '../common/withDialog';
@@ -19,127 +18,14 @@ import LWPopper from "../common/LWPopper";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import { InteractionWrapper } from '../common/useClickableCell';
 import type { ContentStyleType } from '@/components/common/ContentStylesValues';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useFootnoteHTML } from './useFootnoteHTML';
 import { breakpoints } from '@/lib/breakpoints';
 
-export const footnotePreviewStyles = defineStyles("FootnotePreview", (theme: ThemeType) => ({
-  popper: {
-    width: "max-content",
-  },
-  hovercard: {
-    fontFamily: "var(--lw-font-sans)",
-    fontVariantNumeric: "var(--lw-content-numerals)",
-    lineHeight: theme.typography.body2.lineHeight,
-    padding: 16,
-    fontSize: "1.1rem",
-    color: theme.palette.grey[800],
-    maxWidth: 500,
-    '& a': {
-      color: theme.palette.primary.main,
-    },
-    
-    "& .footnote-back-link": {
-      display: "none",
-    },
-  },
-  
-  anchorHover: {
-    border: `2px solid ${theme.palette.primary.dark}`,
-    margin: -2,
-    borderRadius: 2,
-  },
-
-  sidenote: {
-    [sidenotesHiddenBreakpoint]: {
-      display: "none",
-    },
-    "& .footnote-back-link, & a[href^=\"#fnref\"]": {
-      display: "none",
-    },
-
-    width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    padding: 12,
-    
-    "& .footnote-content": {
-      width: "auto !important",
-      maxWidth: "100%",
-      
-      "& ul:first-child, & ol:first-child": {
-        marginTop: 0,
-      },
-    },
-  },
-
-  footnoteMobileIndicator: {
-    display: "none",
-    [sidenotesHiddenBreakpoint]: {
-      display: "inline-block",
-    },
-  },
-  
-  lineColor: {
-    background: theme.palette.greyAlpha(0.4),
-  },
-
-  sidenoteWithIndex: {
-    display: "flex",
-  },
-
-  sidenoteIndex: {
-    display: "inline-block",
-    verticalAlign: "top",
-    fontSize: 15,
-    marginRight: 0,
-    whiteSpace: "nowrap",
-    lineHeight: "19px",
-
-    color: theme.palette.greyAlpha(0.65),
-    "$sidenoteHover &": {
-      color: theme.palette.text.normal,
-    },
-  },
-  
-  sidenoteContent: {
-    display: "inline-block",
-    position: "relative",
-    verticalAlign: "top",
-    fontSize: 15,
-    lineHeight: "19px",
-    maxWidth: "100%",
-    maxHeight: 200,
-    overflow: "hidden",
-
-    color: theme.palette.greyAlpha(0.65),
-    "$sidenoteHover &": {
-      color: theme.palette.text.normal,
-    },
-    "& li": {
-      fontSize: "0.9em",
-      lineHeight: "1.4em",
-    },
-  },
-  
-  overflowFade: {
-    position: "absolute",
-    top: 160,
-    height: 40,
-    width: "100%",
-    background: "linear-gradient(0deg,var(--page-background),transparent)",
-  },
-  
-  sidenoteHover: {
-    background: "light-dark(rgba(190,120,80,.05),rgba(180,160,160,.1))",
-    borderRadius: 3,
-    
-    "& $sidenoteContent": {
-      maxHeight: "unset",
-    },
-    "& $overflowFade": {
-      display: "none",
-    },
-  },
-}))
+export const FOOTNOTE_PREVIEW_SIDENOTE_CLASSES = "w-[300px] p-3 max-lg:hidden [&_.footnote-back-link]:hidden [&_.footnote-content]:w-auto! [&_.footnote-content]:max-w-full [&_.footnote-content_ol]:first:mt-0 [&_.footnote-content_ul]:first:mt-0 [&_a[href^='#fnref']]:hidden";
+export const FOOTNOTE_PREVIEW_SIDENOTE_INDEX_CLASSES = "mr-0 inline-block align-top text-[15px] leading-[19px] whitespace-nowrap text-grey-alpha/65 [.FootnotePreview-sidenoteHover_&]:text-normal";
+export const FOOTNOTE_PREVIEW_SIDENOTE_CONTENT_CLASSES = "FootnotePreview-sidenoteContent relative inline-block max-h-[200px] max-w-full overflow-hidden align-top text-[15px] leading-[19px] text-grey-alpha/65 [&_li]:text-[0.9em] [&_li]:leading-[1.4em] [.FootnotePreview-sidenoteHover_&]:text-normal";
+export const FOOTNOTE_PREVIEW_OVERFLOW_FADE_CLASSES = "FootnotePreview-overflowFade absolute top-40 h-10 w-full bg-[linear-gradient(0deg,var(--page-background),transparent)]";
+export const FOOTNOTE_PREVIEW_SIDENOTE_HOVER_CLASSES = "FootnotePreview-sidenoteHover rounded-sm bg-[light-dark(rgba(190,120,80,.05),rgba(180,160,160,.1))] [&_.FootnotePreview-overflowFade]:hidden [&_.FootnotePreview-sidenoteContent]:max-h-none";
 
 /**
  * Since footnotes can contain footnotes, by default we could have a side-item
@@ -156,7 +42,6 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
   contentStyleType?: ContentStyleType,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(footnotePreviewStyles);
   const { openDialog } = useDialog();
   const [disableHover, setDisableHover] = useState(false);
   const minScreenWidthForTooltips = breakpoints.values.sm;
@@ -223,8 +108,8 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
           <div
             {...sidenoteEventHandlers}
             className={classNames(
-              classes.sidenote,
-              eitherHovered && classes.sidenoteHover
+              FOOTNOTE_PREVIEW_SIDENOTE_CLASSES,
+              eitherHovered && FOOTNOTE_PREVIEW_SIDENOTE_HOVER_CLASSES,
             )}
           >
             <FootnoteAncestorsContext.Provider value={newFootnoteAncestors}>
@@ -235,8 +120,8 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
               />
             </FootnoteAncestorsContext.Provider>
           </div>
-          <span className={classes.footnoteMobileIndicator} onClick={onClick}>
-            <SideItemLine colorClass={classes.lineColor}/>
+          <span className="hidden max-lg:inline-block" onClick={onClick}>
+            <SideItemLine colorClass="bg-grey-alpha/40"/>
           </span>
         </SideItem>
       }
@@ -248,20 +133,20 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
         id={id}
         rel={rel}
         onClick={onClick}
-        className={classNames(eitherHovered && classes.anchorHover)}
+        className={classNames(eitherHovered && "-m-0.5 rounded-[2px] border-2 border-primary-dark")}
       >
         {children}
         {footnoteHTML !== null && !disableHover && <LWPopper
           open={anchorHovered && !sidenoteIsVisible}
           anchorEl={anchorEl}
           placement="bottom-start"
-          className={classes.popper}
+          className="w-max"
           flip
           clickable
         >
           <InteractionWrapper>
             <Card>
-              <ContentStyles contentType={contentStyleType} className={classes.hovercard}>
+              <ContentStyles contentType={contentStyleType} className="max-w-[500px] p-4 font-sans text-[1.1rem] leading-[19.8px] text-grey-800 type-content-numerals [&_.footnote-back-link]:hidden [&_a]:text-primary-main">
                 <ContentItemBody dangerouslySetInnerHTML={{__html: footnoteHTML || ""}} />
               </ContentStyles>
             </Card>
@@ -277,18 +162,17 @@ const SidenoteDisplay = ({footnoteHref, footnoteHTML, contentStyleType}: {
   footnoteHTML: string,
   contentStyleType: ContentStyleType,
 }) => {
-  const classes = useStyles(footnotePreviewStyles);
   const footnoteIndex = getFootnoteIndex(footnoteHref, footnoteHTML);
 
   return (
     <ContentStyles contentType={contentStyleType}>
-      <span className={classes.sidenoteWithIndex}>
-        {footnoteIndex !== null && <span className={classes.sidenoteIndex}>
+      <span className="flex">
+        {footnoteIndex !== null && <span className={FOOTNOTE_PREVIEW_SIDENOTE_INDEX_CLASSES}>
           {footnoteIndex}{"."}
         </span>}
-        <div className={classes.sidenoteContent}>
+        <div className={FOOTNOTE_PREVIEW_SIDENOTE_CONTENT_CLASSES}>
           <ContentItemBody dangerouslySetInnerHTML={{__html: footnoteHTML}} />
-          <div className={classes.overflowFade} />
+          <div className={FOOTNOTE_PREVIEW_OVERFLOW_FADE_CLASSES} />
         </div>
       </span>
     </ContentStyles>

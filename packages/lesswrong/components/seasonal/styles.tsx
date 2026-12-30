@@ -9,6 +9,9 @@
  * the theme is never active, but you can search for isIfAnyoneBuildsItFrontPage
  * and rewrap it differently to put it in the regular dark theme.)
  *
+ * Around a string of Tailwind classes, it stands for adding the prefix
+ * `md:[.ifAnyoneBuildsItPage_&]:` to each of them.
+ *
  * Note, when unwrapping these styles: You probably want to gate them on isLW,
  * and, importantly, you need to make sure they look good on both
  * gray-background pages like the front page and black-background pages like

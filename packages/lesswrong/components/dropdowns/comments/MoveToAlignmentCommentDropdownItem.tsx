@@ -8,8 +8,6 @@ import Undo from '@/lib/vendor/@material-ui/icons/src/Undo';
 import DropdownItem from "../DropdownItem";
 import OmegaIcon from "../../icons/OmegaIcon";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const AlignmentCommentMutation = gql(`
   mutation alignmentComment($commentId: String!, $af: Boolean!) {
@@ -19,33 +17,12 @@ const AlignmentCommentMutation = gql(`
   }
 `);
 
-const styles = defineStyles("MoveToAlignmentCommentDropdownItem", (theme: ThemeType) => ({
-  iconRoot: {
-    position: "relative",
-    width:24,
-  },
-  omegaIcon: {
-    position:"absolute !important",
-    left:0,
-    top: "7px !important",
-    opacity:.3
-  },
-  moveIcon: {
-    marginLeft:8,
-    color: theme.palette.text.maxIntensity,
-  },
-  undoIcon: {
-    marginLeft:8,
-    width: 20,
-    color: theme.palette.text.maxIntensity,
-  }
-}));
+const OMEGA_ICON_CLASSES = "absolute! top-[7px]! left-0 opacity-30";
 
 const MoveToAlignmentCommentDropdownItem = ({comment, post}: {
   comment: CommentsListBase,
   post?: PostsBase,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const client = useApolloClient();
   const {flash} = useMessages();
@@ -77,9 +54,9 @@ const MoveToAlignmentCommentDropdownItem = ({comment, post}: {
         title="Move to Alignment"
         onClick={handleMoveToAlignmentCommentForum}
         icon={() => (
-          <span className={classes.iconRoot}>
-            <OmegaIcon className={classes.omegaIcon}/>
-            <ArrowRightAlt className={classes.moveIcon}/>
+          <span className="relative w-6">
+            <OmegaIcon className={OMEGA_ICON_CLASSES}/>
+            <ArrowRightAlt className="ml-2 text-max-intensity"/>
           </span>
         )}
       />
@@ -90,9 +67,9 @@ const MoveToAlignmentCommentDropdownItem = ({comment, post}: {
       title="Remove from Alignment"
       onClick={handleRemoveFromAlignmentForum}
       icon={() => (
-        <span className={classes.iconRoot}>
-          <OmegaIcon className={classes.omegaIcon} />
-          <Undo className={classes.undoIcon}/>
+        <span className="relative w-6">
+          <OmegaIcon className={OMEGA_ICON_CLASSES} />
+          <Undo className="ml-2 w-5 text-max-intensity"/>
         </span>
       )}
     />

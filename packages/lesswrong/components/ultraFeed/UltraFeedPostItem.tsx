@@ -1,14 +1,13 @@
+import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { postGetPageUrl, postGetLink, postGetLinkTarget, detectLinkpost } from "@/lib/collections/posts/helpers";
 import { FeedPostMetaInfo, FeedItemSourceType } from "./ultraFeedTypes";
 import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
 import { UltraFeedSettingsType, DEFAULT_SETTINGS } from "./ultraFeedSettingsTypes";
 import { useUltraFeedObserver } from "./UltraFeedObserver";
 import { useRecordPostView } from "../hooks/useRecordPostView";
-import classnames from "classnames";
 import { highlightMaxChars } from "../../lib/editor/ellipsize";
 import { useOverflowNav } from "./OverflowNavObserverContext";
 import FormatDate from "../common/FormatDate";
@@ -35,7 +34,6 @@ import ForumIcon from "../common/ForumIcon";
 import { RecombeeRecommendationsContextWrapper } from "../recommendations/RecombeeRecommendationsContextWrapper";
 import { useUltraFeedContext } from "./UltraFeedContextProvider";
 import { Link } from "@/lib/reactRouterWrapper";
-import { breakpoints } from "@/lib/breakpoints";
 
 const localPostQuery = gql(`
   query LocalPostQuery($documentId: String!) {
@@ -51,240 +49,8 @@ const localPostQuery = gql(`
   }
 `);
 
-const styles = defineStyles("UltraFeedPostItem", (theme: ThemeType) => ({
-  root: {
-    position: 'relative',
-    paddingTop: 12,
-    paddingLeft: 20,
-    paddingRight: 16,
-    background: theme.palette.panelBackground.bannerAdTranslucentHeavy,
-    backdropFilter: theme.palette.filters.bannerAdBlurHeavy,
-    borderRadius: 4,
-    display: 'flex',
-    flexDirection: 'row',
-    transition: 'background-color 1.0s ease-out',
-    [breakpoints.down('sm')]: {
-      paddingTop: 16,
-      paddingLeft: 20,
-      paddingRight: 20,
-    },
-  },
-  rootWithReadStyles: {
-    backgroundColor: theme.palette.ultraFeed.readBackground,
-    opacity: theme.palette.ultraFeed.readOpacity.root,
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down('sm')]: {
-      backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
-      borderTop: theme.palette.border.itemSeparatorBottom,
-      borderBottom: theme.palette.border.itemSeparatorBottom,
-      opacity: theme.palette.ultraFeed.readOpacity.rootMobile,
-    },
-  },
-  rootWithAnimation: {
-    backgroundColor: `${theme.palette.primary.main}3b`,
-    transition: 'none',
-  },
-  mainContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    flexGrow: 1,
-    minWidth: 0,
-  },
-  greyedOut: {
-    opacity: 0.5,
-    filter: 'blur(0.5px)',
-    pointerEvents: 'none',
-  },
-  tripleDotMenu: {
-    position: 'relative',
-    bottom: 1,
-    color: theme.palette.ultraFeed.dim,
-    opacity: 0.7,
-    "& svg": {
-      fontSize: 18,
-      cursor: "pointer",
-    },
-    [breakpoints.down('sm')]: {
-      position: 'absolute',
-      right: 16,
-      top: 12,
-      padding: 5,
-      marginLeft: 4,
-      zIndex: 10,
-    },
-  },
-  header: {
-    display: 'flex',
-    marginBottom: 12,
-    marginRight: -10, //so triple dot lines up on both posts and comments
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    gap: 16,
-    [breakpoints.down('sm')]: {
-      marginRight: 0,
-      position: 'relative',
-      flexDirection: 'column',
-      gap: '4px',
-      alignItems: 'stretch',
-    },
-  },
-  titleContainer: {
-    display: 'flex',
-    alignItems: 'baseline',
-    flexGrow: 1,
-    minWidth: 0,
-    [breakpoints.down('sm')]: {
-      width: '100%',
-      paddingRight: '30px', // To leave space for the absolutely positioned triple-dot menu
-    },
-  },
-  title: {
-    fontFamily: "var(--lw-font-serif)",
-    fontWeight: 500,
-    opacity: 0.8,
-    lineHeight: 1.15,
-    textWrap: 'balance',
-    color: theme.palette.grey[1000],
-    '&:hover': {
-      opacity: 0.9,
-      textDecoration: 'none',
-      cursor: 'pointer',
-    },
-    fontSize: '1.6rem',
-    whiteSpace: 'normal',
-    [breakpoints.down('sm')]: {
-      width: '100%',
-      flexGrow: 1,
-      paddingRight: 8,
-    },
-  },
-  titleIsRead: {
-  },
-  metaRow: {
-    display: "flex",
-    color: theme.palette.text.dim,
-    fontSize: theme.typography.body2.fontSize,
-    alignItems: 'baseline',
-    flexShrink: 0,
-    flexWrap: 'nowrap',
-    columnGap: '8px',
-    [breakpoints.down('sm')]: {
-      flexWrap: "nowrap",
-      alignItems: "baseline",
-      rowGap: "6px",
-      flexShrink: 1,
-      width: 'auto',
-    },
-  },
-  sourceIcon: {
-    width: 16,
-    height: 16,
-    color: theme.palette.grey[600],
-    opacity: 0.7,
-    position: 'relative',
-    top: 2,
-    flexShrink: 0,
-  },
-  metaDateContainer: {
-    order: 3,
-    [breakpoints.down('sm')]: {
-      order: 2,
-      flexShrink: 0,
-    },
-  },
-  footer: {
-    marginTop: 12,
-    marginBottom: 12,
-  },
-  footerGreyedOut: {
-    opacity: 0.5,
-    filter: 'blur(0.5px)',
-    '& > *': {
-      pointerEvents: 'none',
-    },
-    '& .SeeLessButton-root': {
-      pointerEvents: 'auto !important',
-    },
-  },
-  loadingContainer: {
-    display: "flex",
-    justifyContent: "center",
-    padding: "20px 0",
-  },
-  authorsListWrapper: {
-    flexGrow: 1,
-    minWidth: 0,
-    order: 2,
-    display: 'block',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  mobileAuthorsListWrapper: {
-    order: 1,
-    minWidth: 0,
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      display: 'block',
-    },
-  },
-  authorsList: {
-    fontSize: 'inherit',
-    color: 'inherit',
-    fontFamily: 'inherit',
-  },
-  newCommentContainer: {
-    marginTop: 16,
-    marginLeft: -16,
-    marginRight: -16,
-    paddingLeft: 16,
-    paddingRight: 16,
-    borderTop: `1px solid ${theme.palette.greyAlpha(0.1)}`,
-    paddingTop: 8,
-  },
-  sourceIconsContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    order: 1,
-    gap: '4px',
-    [breakpoints.down('sm')]: {
-      order: 3,
-      flexShrink: 0,
-    },
-  },
-  desktopTripleDotWrapper: {
-    display: 'block',
-    order: 4,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  mobileTripleDotWrapper: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      display: 'block',
-      position: 'absolute',
-      right: -10,
-      top: 0,
-      height: 'auto',
-      width: 'auto',
-    },
-  },
-  contentWithReadStyles: {
-    opacity: theme.palette.ultraFeed.readOpacity.content,
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down('sm')]: {
-      opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
-    },
-  },
-}));
+const GREYED_OUT_CLASSES = "pointer-events-none opacity-50 blur-[0.5px]";
+const TRIPLE_DOT_MENU_CLASSES = "relative bottom-px text-ultra-feed-dim opacity-70! max-md:absolute max-md:top-3 max-md:right-4 max-md:z-10 max-md:ml-1 max-md:p-[5px] [&_svg]:cursor-pointer [&_svg]:text-[18px]";
 
 const sourceIconMap: Array<{ source: FeedItemSourceType, icon: any, tooltip: string }> = [
   { source: 'bookmarks' as FeedItemSourceType, icon: BookmarksIcon, tooltip: "From your bookmarks" },
@@ -308,7 +74,6 @@ const UltraFeedPostItemHeader = ({
   isSeeLessMode,
   postMetaInfo,
 }: UltraFeedPostItemHeaderProps) => {
-  const classes = useStyles(styles);
   const metaRowRef = useRef<HTMLDivElement>(null);
   const { feedType } = useUltraFeedContext();
   
@@ -322,25 +87,33 @@ const UltraFeedPostItemHeader = ({
   const { isLinkpost, linkpostDomain } = detectLinkpost(post);
 
   return (
-    <div className={classes.header}>
-      <div className={classes.titleContainer}>
-        <Link to={postGetPageUrl(post)} className={classes.title}
+    <div className={classNames(
+      "mb-3 flex flex-row items-baseline justify-between gap-4 max-md:relative max-md:mr-0 max-md:flex-col max-md:items-stretch max-md:gap-1",
+      //so triple dot lines up on both posts and comments
+      "-mr-2.5",
+    )}>
+      <div className={classNames(
+        "flex min-w-0 grow items-baseline max-md:w-full",
+        // To leave space for the absolutely positioned triple-dot menu
+        "max-md:pr-[30px]",
+      )}>
+        <Link to={postGetPageUrl(post)} className="font-serif text-[1.6rem] leading-[1.15] font-medium text-balance whitespace-normal text-grey-1000 opacity-80 hover:cursor-pointer hover:no-underline hover:opacity-90 max-md:w-full max-md:grow max-md:pr-2"
         >
           {post.title}
         </Link>
       </div>
-      <div className={classes.metaRow} ref={metaRowRef}>
-        <div className={classes.mobileAuthorsListWrapper}>
+      <div className="flex shrink-0 flex-nowrap items-baseline gap-x-2 text-[15.08px] text-dim max-md:w-auto max-md:shrink max-md:gap-y-1.5" ref={metaRowRef}>
+        <div className="order-1 hidden min-w-0 max-md:block">
           <TruncatedAuthorsList 
             post={post} 
             useMoreSuffix={false} 
             expandContainer={metaRowRef} 
-            className={classes.authorsList} 
+            className="[font-family:inherit] [font-size:inherit] text-inherit"
             useUltraFeedModal 
             showSubscribedIcon={isSubscribedFeed && isFromSubscribedSource}
           />
         </div>
-        <div className={classes.authorsListWrapper}>
+        <div className="order-2 block min-w-0 grow overflow-hidden whitespace-nowrap max-md:hidden">
           <PostsUserAndCoauthors 
             post={post} 
             abbreviateIfLong={true} 
@@ -351,27 +124,27 @@ const UltraFeedPostItemHeader = ({
           />
         </div>
         {post.postedAt && (
-          <span className={classes.metaDateContainer}>
+          <span className="order-3 max-md:order-2 max-md:shrink-0">
             <FormatDate date={post.postedAt} />
           </span>
         )}
-        <div className={classes.sourceIconsContainer}>
+        <div className="order-1 flex items-center gap-1 max-md:order-3 max-md:shrink-0">
           {sourceIcons.map((iconInfo) => (
             <LWTooltip key={iconInfo.key} title={iconInfo.tooltip} placement="top">
               <span>
-                <iconInfo.icon className={classes.sourceIcon} />
+                <iconInfo.icon className="relative top-0.5 size-4 shrink-0 text-grey-600 opacity-70" />
               </span>
             </LWTooltip>
           ))}
           {isLinkpost && (
             <LWTooltip title={`Linkpost for ${linkpostDomain}`} placement="top">
               <a href={postGetLink(post)} target={postGetLinkTarget(post)} onClick={(e) => e.stopPropagation()}>
-                <ForumIcon icon="Link" className={classes.sourceIcon} />
+                <ForumIcon icon="Link" className="relative top-0.5 shrink-0 text-grey-600 opacity-70 [--icon-size:16px]" />
               </a>
             </LWTooltip>
           )}
         </div>
-        <div className={classes.desktopTripleDotWrapper}>
+        <div className="order-4 block max-md:hidden">
           <AnalyticsContext pageElementContext="tripleDotMenu">
             <PostActionsButton
               post={post}
@@ -382,7 +155,7 @@ const UltraFeedPostItemHeader = ({
               isSeeLessMode={isSeeLessMode}
               ActionsComponent={UltraFeedPostActions}
               postMetaInfo={postMetaInfo}
-              className={classnames(classes.tripleDotMenu, { [classes.greyedOut]: isSeeLessMode })}
+              className={classNames(TRIPLE_DOT_MENU_CLASSES, isSeeLessMode && GREYED_OUT_CLASSES)}
             />
           </AnalyticsContext>
         </div>
@@ -406,7 +179,6 @@ const UltraFeedPostItem = ({
   isHighlightAnimating?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { observe, trackExpansion } = useUltraFeedObserver();
   const elementRef = useRef<HTMLDivElement | null>(null);
   const { openInNewTab, feedType } = useUltraFeedContext();
@@ -566,15 +338,20 @@ const UltraFeedPostItem = ({
   return (
     <RecombeeRecommendationsContextWrapper postId={post._id} recommId={postMetaInfo.recommInfo?.recommId}>
     <AnalyticsContext ultraFeedElementType="feedPost" postId={post._id} feedCardIndex={index} ultraFeedSources={postMetaInfo.sources}>
-    <div className={classnames(classes.root, { 
-      [classes.rootWithAnimation]: isHighlightAnimating,
-      [classes.rootWithReadStyles]: feedType === 'following' && isRead,
-    })}>
-      <div ref={elementRef} className={classnames(classes.mainContent, { 
-        [classes.contentWithReadStyles]: feedType === 'following' && isRead,
-      })}>
+    <div className={classNames(
+      "relative flex flex-row rounded-[4px] pt-3 pr-4 pl-5 backdrop-filter-none transition-[background-color] max-md:px-5 max-md:pt-4 dark:backdrop-blur-[8px]",
+      isHighlightAnimating ? "bg-primary-main/23 transition-none" : "duration-1000 ease-out",
+      !isHighlightAnimating && ((feedType === 'following' && isRead)
+        ? "bg-ultra-feed-read-background max-md:bg-ultra-feed-read-background-mobile"
+        : "bg-panel-banner-ad-translucent-heavy"),
+      feedType === 'following' && isRead && "opacity-70 hover:opacity-100 max-md:border-t-2 max-md:border-b-2 max-md:border-grey-alpha/5 max-md:opacity-70 dark:opacity-100 dark:max-md:border-t dark:max-md:border-b dark:max-md:border-grey-alpha/20 dark:max-md:opacity-90",
+    )}>
+      <div ref={elementRef} className={classNames(
+        "flex min-w-0 grow flex-col",
+        feedType === 'following' && isRead && "opacity-80 hover:opacity-100 max-md:opacity-70 dark:opacity-90 dark:max-md:opacity-100",
+      )}>
         {/* On small screens, the triple dot menu is positioned absolutely to the root */}
-        <div className={classes.mobileTripleDotWrapper}>
+        <div className="hidden max-md:absolute max-md:top-0 max-md:-right-2.5 max-md:block max-md:h-auto max-md:w-auto">
           <AnalyticsContext pageElementContext="tripleDotMenu">
             <PostActionsButton
               post={post}
@@ -585,12 +362,12 @@ const UltraFeedPostItem = ({
               ActionsComponent={UltraFeedPostActions}
               postMetaInfo={postMetaInfo}
               includeBookmark={true}
-              className={classnames(classes.tripleDotMenu, { [classes.greyedOut]: isSeeLessMode })}
+              className={classNames(TRIPLE_DOT_MENU_CLASSES, isSeeLessMode && GREYED_OUT_CLASSES)}
             />
           </AnalyticsContext>
         </div>
 
-        <div className={classnames({ [classes.greyedOut]: isSeeLessMode })}>
+        <div className={classNames(isSeeLessMode && GREYED_OUT_CLASSES)}>
           <UltraFeedPostItemHeader
             post={post}
             sources={postMetaInfo.sources}
@@ -623,7 +400,7 @@ const UltraFeedPostItem = ({
         
         {/* Show loading indicator below content if we're loading the full post */}
         {loadingFullPost && displayHtml && !isSeeLessMode && (
-          <div className={classes.loadingContainer}>
+          <div className="flex justify-center px-0 py-5">
             <Loading />
           </div>
         )}
@@ -632,13 +409,16 @@ const UltraFeedPostItem = ({
           document={post} 
           collectionName="Posts" 
           metaInfo={postMetaInfo} 
-          className={classnames(classes.footer, { [classes.footerGreyedOut]: isSeeLessMode })}
+          className={classNames(
+            "my-3",
+            isSeeLessMode && "opacity-50 blur-[0.5px] *:pointer-events-none",
+          )}
           replyConfig={replyConfig}
         />
         
         {/* Show new comment if one was just created */}
         {newComment && newCommentMetaInfo && !isSeeLessMode && (
-          <div className={classes.newCommentContainer}>
+          <div className="-mx-4 mt-4 border-t border-grey-alpha/10 px-4 pt-2">
             <UltraFeedCommentItem
               comment={newComment}
               metaInfo={newCommentMetaInfo}

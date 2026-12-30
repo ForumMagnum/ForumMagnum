@@ -11,27 +11,6 @@ import PopperCard from "../common/PopperCard";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import DropdownMenu from "../dropdowns/DropdownMenu";
 import NotifyMeToggleDropdownItem from "../dropdowns/NotifyMeToggleDropdownItem";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('UserNotifyDropdown', (theme: ThemeType) => ({
-  buttonContent: {
-    display: "flex",
-    gap: "4px",
-    alignItems: "center",
-  },
-  buttonIcon: {
-    width: 16,
-    height: 16,
-  },
-  dropdownWrapper: {
-    marginTop: 6,
-  },
-  dropdown: {
-    width: 220,
-    maxWidth: "100vw",
-  },
-}));
 
 /**
  * Displays a "Get notified" button that lets the user subscribe to be notified
@@ -44,7 +23,6 @@ const UserNotifyDropdown = ({user, popperPlacement="bottom-start", className}: {
   className?: string,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const anchorEl = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const {captureEvent} = useTracking();
@@ -60,12 +38,12 @@ const UserNotifyDropdown = ({user, popperPlacement="bottom-start", className}: {
           style="grey"
           onClick={() => handleSetOpen(!isOpen)}
         >
-          <span className={classes.buttonContent}>
-            <ForumIcon icon="BellBorder" className={classes.buttonIcon} />
+          <span className="flex items-center gap-1">
+            <ForumIcon icon="BellBorder" className="[--icon-size:16px]" />
             Get notified
             <ForumIcon
               icon="ThickChevronDown"
-              className={classes.buttonIcon}
+              className="[--icon-size:16px]"
             />
           </span>
         </EAButton>
@@ -85,10 +63,10 @@ const UserNotifyDropdown = ({user, popperPlacement="bottom-start", className}: {
         open={isOpen}
         anchorEl={anchorEl.current}
         placement={popperPlacement}
-        className={classes.dropdownWrapper}
+        className="mt-1.5"
       >
         <LWClickAwayListener onClickAway={() => handleSetOpen(false)}>
-          <DropdownMenu className={classes.dropdown}>
+          <DropdownMenu className="w-[220px] max-w-screen">
             {userHasSubscribeTabFeed(currentUser, forumType) && <NotifyMeToggleDropdownItem
               document={user}
               title="Include in Subscribed tab"

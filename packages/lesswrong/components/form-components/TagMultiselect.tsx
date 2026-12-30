@@ -2,74 +2,9 @@ import React, { useCallback, useState } from 'react';
 import FormLabel from '@/lib/vendor/@material-ui/core/src/FormLabel';
 import classNames from 'classnames';
 import SingleTagItem from "./SingleTagItem";
-import { greyInputStyles } from "./greyInputStyles";
 import TagsSearchAutoComplete from "../search/TagsSearchAutoComplete";
 import ErrorBoundary from "../common/ErrorBoundary";
 import SectionTitle from "../common/SectionTitle";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
-import type { SearchAutoCompleteStyles } from '@/components/search/SearchAutoComplete';
-
-const styles = defineStyles('TagMultiselect', (theme: ThemeType) => ({
-  label: {
-    display: 'block',
-    fontSize: 10,
-    marginBottom: 8
-  },
-  sectionTitle: {
-    fontSize: 12,
-  },
-  greyContainer: {
-    padding: 8,
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "2px",
-    minHeight: 46,
-    [breakpoints.down("xs")]: {
-      flexDirection: "column",
-    },
-  },
-  greyInnerContainer: {
-    display: "contents",
-  },
-  greyTagContainer: {
-    display: "contents",
-  },
-  greyTag: {
-    height: 30,
-    margin: 0,
-  },
-  inputContainer: {
-    display: 'inline-block',
-    width: '100%',
-    maxWidth: 350,
-    border: "none",
-    marginBottom: 8,
-    [`& .${getClassName<SearchAutoCompleteStyles>("SearchAutoComplete", "autoComplete")} input`]: {
-      fontSize: 13
-    },
-    '& input': {
-      width: '100%',
-      cursor: "pointer",
-    }
-  },
-  inputGrey: {
-    margin: "3px 0 0 8px",
-    "& input": {
-      fontSize: "14px !important",
-    },
-  },
-  focused: {
-    border: theme.palette.border.extraFaint,
-    borderRadius: 3,
-    padding: 5,
-    '& input': {
-      cursor: "text"
-    }
-  },
-}));
 
 const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWithBorder=false, isVotingContext, updateCurrentValues, variant}: {
   value: Array<string>,
@@ -81,8 +16,6 @@ const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWi
   updateCurrentValues(values: Array<string>): void,
   variant?: "default" | "grey",
 }) => {
-  const classes = useStyles(styles);
-  const greyInputClasses = useStyles(greyInputStyles);
   const [focused, setFocused] = useState(startWithBorder)
 
   const onFocus = useCallback(() => setFocused(true), []);
@@ -102,30 +35,33 @@ const TagMultiselect = ({value, label, placeholder, hidePostCount=false, startWi
   }, [value, updateCurrentValues]);
   const isGrey = variant === "grey";
   const labelNode = isGrey
-    ? <SectionTitle title={label} noTopMargin titleClassName={classes.sectionTitle} />
-    : <FormLabel className={classes.label}>{label}</FormLabel>;
+    ? <SectionTitle title={label} noTopMargin titleClassName="text-[12px]" />
+    : <FormLabel className="mb-2 block text-[10px]">{label}</FormLabel>;
 
   return (
     <div>
       {label && labelNode}
-      <div className={classNames(isGrey && greyInputClasses.root, isGrey && classes.greyContainer)}>
-        <div className={classNames(isGrey && classes.greyInnerContainer)}>
-          <div className={classNames(isGrey && classes.greyTagContainer)}>
+      <div className={classNames(
+        isGrey && "flex min-h-[46px] w-full resize-none flex-wrap gap-0.5 rounded-none border-none bg-panel-login-input p-2 font-sans text-[14px] font-medium text-grey-1000! placeholder:text-grey-600 max-sm:flex-col",
+      )}>
+        <div className={classNames(isGrey && "contents")}>
+          <div className={classNames(isGrey && "contents")}>
             {value.map(tagId => {
               return <SingleTagItem
                 key={tagId}
                 documentId={tagId}
                 onDelete={(_: string) => removeTag(tagId)}
-                className={classNames(isGrey && classes.greyTag)}
+                className={classNames(isGrey && "m-0 h-[30px]")}
               />
             })}
           </div>
         </div>
         <ErrorBoundary>
-          <div onClick={onFocus} className={classNames(classes.inputContainer, {
-            [classes.inputGrey]: isGrey,
-            [classes.focused]: focused && !isGrey,
-          })}>
+          <div onClick={onFocus} className={classNames(
+            "inline-block w-full max-w-[350px] [&_.SearchAutoComplete-autoComplete_input]:text-[13px] [&_input]:w-full",
+            isGrey ? "mt-[3px] mr-0 mb-0 ml-2 [&_input]:text-[14px]!" : "mb-2",
+            focused && !isGrey ? "rounded-sm border border-grey-alpha/8 p-[5px] [&_input]:cursor-text" : "[&_input]:cursor-pointer",
+          )}>
             <TagsSearchAutoComplete
               clickAction={(id: string, tag: SearchTag | null) => addTag(id, tag)}
               placeholder={placeholder}

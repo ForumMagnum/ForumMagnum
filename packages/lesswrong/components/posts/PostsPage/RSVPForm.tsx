@@ -12,21 +12,12 @@ import { useNavigate } from '../../../lib/routeUtil';
 import LWDialog from "../../common/LWDialog";
 import { MenuItem } from "../../common/Menus";
 import { responseToText } from '@/lib/collections/posts/constants';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('RSVPForm', (theme: ThemeType) => ({
-  emailMessage: {
-    fontStyle: "italic",
-  },
-}));
 
 const RSVPForm = ({post, onClose, initialResponse = "yes"}: {
   post: PostsWithNavigation | PostsWithNavigationAndRevision,
   initialResponse: string,
   onClose?: () => void,
 }) => {
-  const classes = useStyles(styles);
   const [registerRSVP] = useMutation(gql(`
     mutation RegisterRSVP($postId: String, $name: String, $email: String, $private: Boolean, $response: String) {
         RSVPToEvent(postId: $postId, name: $name, email: $email, private: $private, response: $response) {
@@ -75,7 +66,7 @@ const RSVPForm = ({post, onClose, initialResponse = "yes"}: {
         {error && <div>
           {error}
         </div>}
-        <p className={classes.emailMessage}>
+        <p className="italic">
           The provided email is only visible to the organizer.
         </p>
       </DialogContent>

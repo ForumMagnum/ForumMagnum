@@ -27,7 +27,6 @@ import { useListPages, type ListPage } from '../hooks/useListPages';
 import SlidingPages from '../common/SlidingPages';
 import PrevNextNavigation, { type PrevNextNavigationProps } from '../common/PrevNextNavigation';
 import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { isClient } from '@/lib/executionEnvironment';
 import LWPlaceholderPostsItem from './LWPlaceholderPostsItem';
 import range from 'lodash/range';
@@ -43,23 +42,6 @@ type LoadMoreSettings = {
   loadMore: (RecombeeConfiguration | HybridRecombeeConfiguration)['loadMore'];
   excludedPostIds?: never
 } | undefined;
-
-const styles = defineStyles("HomePostsList", (theme: ThemeType) => ({
-  hiddenOnPhones: {
-    [breakpoints.down('xs')]: {
-      '&&': {
-        display: "none",
-      },
-    },
-  },
-  phonesOnly: {
-    [breakpoints.up('sm')]: {
-      '&&': {
-        display: "none",
-      },
-    },
-  },
-}));
 
 const PAGING_MIN_BREAKPOINT = 'sm';
 
@@ -244,10 +226,9 @@ const wholeListAsFirstPage = (pageIndex: number, itemCount: number): ListPage =>
 // screen width, since the width isn't known until hydration. Until then, CSS
 // shows phones the Load More that they're about to get instead.
 const PagedListControls = (props: PrevNextNavigationProps) => {
-  const classes = useStyles(styles);
   return <>
-    <PrevNextNavigation {...props} className={classes.hiddenOnPhones} />
-    <LoadMorePlaceholder sectionFooterStyles className={classes.phonesOnly} />
+    <PrevNextNavigation {...props} className="max-sm:hidden" />
+    <LoadMorePlaceholder sectionFooterStyles className="sm:hidden" />
   </>;
 };
 

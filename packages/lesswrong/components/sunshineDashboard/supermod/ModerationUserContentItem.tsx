@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
 import DescriptionIcon from '@/lib/vendor/@material-ui/icons/src/Description';
@@ -17,182 +16,7 @@ import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 import { AUTOMATED_REJECTION_MARKER } from '@/lib/collections/automatedContentEvaluations/constants';
 import { isAwaitingReview } from '@/lib/collections/users/reviewGroups';
 
-const styles = defineStyles('ModerationUserContentItem', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '12px 20px',
-    borderBottom: theme.palette.border.faint,
-    cursor: 'pointer',
-    transition: 'background-color 0.1s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[50],
-    },
-    overflow: 'hidden',
-    minWidth: 0,
-  },
-  focused: {
-    borderLeft: `3px solid ${theme.palette.primary.main}`,
-    paddingLeft: 17,
-    backgroundColor: theme.palette.grey[100],
-  },
-  icon: {
-    height: 14,
-    width: 14,
-    color: theme.palette.grey[500],
-    flexShrink: 0,
-  },
-  karma: {
-    fontSize: 13,
-    marginRight: 12,
-    minWidth: 20,
-    textAlign: 'right',
-    flexShrink: 0,
-    fontWeight: 500,
-  },
-  karmaPositive: {
-    color: theme.palette.primary.main,
-  },
-  karmaNegative: {
-    color: theme.palette.error.main,
-  },
-  karmaLow: {
-    color: theme.palette.grey[600],
-  },
-  postedAt: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginRight: 4,
-    minWidth: 24,
-    flexShrink: 0,
-  },
-  contentPreview: {
-    flex: 1,
-    minWidth: 100,
-    overflow: 'hidden',
-    marginRight: 12,
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    marginBottom: 2,
-  },
-  text: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  status: {
-    fontSize: 11,
-    padding: '2px 6px',
-    borderRadius: 3,
-    marginLeft: 8,
-    textTransform: 'uppercase',
-    fontWeight: 600,
-    flexShrink: 0,
-    whiteSpace: 'nowrap',
-  },
-  reviewed: {
-    backgroundColor: theme.palette.primary.light,
-    color: theme.palette.primary.dark,
-  },
-  rejectedStatus: {
-    backgroundColor: theme.palette.error.light,
-    color: theme.palette.error.dark,
-  },
-  appealStatus: {
-    backgroundColor: theme.palette.background.warningTranslucent,
-    color: theme.palette.text.amber,
-  },
-  rejectedReasonStatus: {
-    maxWidth: 100,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    textTransform: 'none',
-  },
-  rejectButtonContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    marginLeft: 8,
-    flexShrink: 0,
-  },
-  automatedEvaluations: {
-    display: 'flex',
-    gap: 6,
-    marginLeft: 8,
-    flexShrink: 0,
-  },
-  rejectedReasonTooltipContents: {
-    maxHeight: 300,
-    overflowY: 'auto',
-    '& ul': {
-      marginBlockStart: 0,
-      marginBlockEnd: 0,
-      paddingInlineStart: 16,
-    }
-  },
-  rejectionInfo: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 4,
-    flexShrink: 0,
-    maxWidth: 168,
-  },
-  rejectionTopRow: {
-    display: 'flex',
-    gap: 6,
-    alignItems: 'center',
-  },
-  rejectionReasonPreview: {
-    marginLeft: 8,
-    fontSize: 11,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    maxWidth: 300,
-  },
-  rerunButton: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    padding: '2px 6px',
-    borderRadius: 3,
-    fontSize: 11,
-    fontWeight: 500,
-    backgroundColor: theme.palette.grey[200],
-    color: theme.palette.grey[700],
-    cursor: 'pointer',
-    transition: 'background-color 0.1s ease',
-    border: 'none',
-    whiteSpace: 'nowrap',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-    },
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'not-allowed',
-    },
-  },
-  rerunIcon: {
-    width: 12,
-    height: 12,
-  },
-  rerunIconSpinning: {
-    animation: '$spin 1s linear infinite',
-  },
-  '@keyframes spin': {
-    from: { transform: 'rotate(0deg)' },
-    to: { transform: 'rotate(360deg)' },
-  },
-}));
+const STATUS_CLASSES = "ml-2 shrink-0 rounded-sm px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap uppercase";
 
 type ContentItem = SunshinePostsList | SunshineCommentsList;
 
@@ -218,10 +42,8 @@ const ModerationUserContentItem = ({
   appealStatus?: RejectionAppealStatus;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
-  const classes = useStyles(styles);
-
   const karma = item.baseScore ?? 0;
-  const karmaClass = karma < 0 ? classes.karmaNegative : karma < 3 ? classes.karmaLow : classes.karmaPositive;
+  const karmaClass = karma < 0 ? "text-error-main" : karma < 3 ? "text-grey-600" : "text-primary-main";
 
   const itemIsPost = isPost(item);
   const contentHtml = item.contents?.html ?? '';
@@ -276,49 +98,50 @@ const ModerationUserContentItem = ({
 
   return (
     <div
-      className={classNames(classes.root, {
-        [classes.focused]: isFocused,
-      })}
+      className={classNames(
+        "flex min-w-0 cursor-pointer items-center overflow-hidden border-b border-b-grey-alpha/10 px-5 py-3 transition-[background-color] duration-100 hover:bg-grey-50",
+        isFocused && "border-l-[3px] border-l-primary-main bg-grey-100 pl-[17px]",
+      )}
       onClick={onOpen}
     >
       {itemIsPost ? (
-        <DescriptionIcon className={classes.icon} />
+        <DescriptionIcon className="size-3.5 shrink-0 text-grey-500" />
       ) : (
-        <MessageIcon className={classes.icon} />
+        <MessageIcon className="size-3.5 shrink-0 text-grey-500" />
       )}
       
-      <div className={classNames(classes.karma, karmaClass)}>
+      <div className={classNames("mr-3 min-w-5 shrink-0 text-right text-[13px] font-medium", karmaClass)}>
         {karma}
       </div>
       
-      <div className={classes.postedAt}>
+      <div className="mr-1 min-w-6 shrink-0 text-[13px] text-grey-600">
         <FormatDate date={item.postedAt} />
       </div>
 
-      <div className={classes.contentPreview}>
+      <div className="mr-3 min-w-[100px] flex-1 overflow-hidden">
         {itemIsPost && (
-          <div className={classes.title}>{item.draft ? `[Draft] ${item.title}` : item.title}</div>
+          <div className="mb-0.5 truncate text-[14px] font-medium text-grey-900">{item.draft ? `[Draft] ${item.title}` : item.title}</div>
         )}
-        <div className={classes.text}>{truncatedText}</div>
+        <div className="truncate text-[13px] text-grey-600">{truncatedText}</div>
       </div>
 
       {appealStatus && (
-        <div className={classNames(classes.status, classes.appealStatus)}>
+        <div className={classNames(STATUS_CLASSES, "bg-warning-translucent text-amber")}>
           Appeal {appealStatus}
         </div>
       )}
 
       {item.reviewedByUserId && (
-        <div className={classNames(classes.status, classes.reviewed)}>
+        <div className={classNames(STATUS_CLASSES, "bg-primary-light text-primary-dark")}>
           Reviewed
         </div>
       )}
       
       {item.rejected && (
-        <div className={classes.rejectionInfo}>
-          <div className={classes.rejectionTopRow}>
+        <div className="flex max-w-[168px] shrink-0 flex-col gap-1">
+          <div className="flex items-center gap-1.5">
             <HoverOver
-              title={<div className={classes.rejectedReasonTooltipContents}>
+              title={<div className="max-h-[300px] overflow-y-auto [&_ul]:my-0 [&_ul]:pl-4">
                 {rejectedReasonSummary.length > 1
                   ? <ul>{rejectedReasonSummary.map((sentence, i) => <li key={i}>{sentence}</li>)}</ul>
                   : (rejectedReasonSummary[0] ?? '[No reason provided]')}
@@ -326,38 +149,42 @@ const ModerationUserContentItem = ({
               placement="auto-end"
               clickable
             >
-              <div className={classNames(classes.status, classes.rejectedStatus, {
-                [classes.rejectedReasonStatus]: !isAutorejected,
-              })}>
+              <div className={classNames(
+                "ml-2 shrink-0 rounded-sm bg-error-light px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-error-dark",
+                isAutorejected ? "uppercase" : "max-w-[100px] overflow-hidden text-ellipsis normal-case",
+              )}>
                 {rejectionLabel}
               </div>
             </HoverOver>
             {evaluationBadge}
           </div>
-          {isAutorejected && <div className={classes.rejectionReasonPreview}>{rejectedReasonText}</div>}
+          {isAutorejected && <div className="ml-2 max-w-[300px] truncate text-[11px] text-grey-600">{rejectedReasonText}</div>}
         </div>
       )}
 
       {!item.rejected && automatedContentEvaluations && (
-        <div className={classes.automatedEvaluations}>
+        <div className="ml-2 flex shrink-0 gap-1.5">
           {evaluationBadge}
         </div>
       )}
 
       {showRerunButton && (
         <button
-          className={classes.rerunButton}
+          className="flex cursor-pointer items-center gap-1 rounded-sm border-none bg-grey-200 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-grey-700 transition-[background-color] duration-100 hover:bg-grey-300 disabled:cursor-not-allowed disabled:opacity-50"
           onClick={onRerunClick}
           disabled={isRunningLlmCheck}
           title={automatedContentEvaluations ? "Re-run LLM check (score missing)" : "Run LLM check"}
         >
-          <ReplayIcon className={classNames(classes.rerunIcon, { [classes.rerunIconSpinning]: isRunningLlmCheck })} />
+          <ReplayIcon className={classNames(
+            "size-3",
+            isRunningLlmCheck && "animate-[moderationSpinner_1s_linear_infinite]",
+          )} />
           {isRunningLlmCheck ? 'Checking...' : 'LLM'}
         </button>
       )}
 
       {isAwaitingReview(item, itemIsPost ? 'Posts' : 'Comments') && (
-        <div className={classes.rejectButtonContainer} onClick={(e) => e.stopPropagation()}>
+        <div className="ml-2 flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
           <RejectContentButton contentWrapper={contentWrapper} onReject={onReject} />
           <KeystrokeDisplay keystroke="R" />
         </div>

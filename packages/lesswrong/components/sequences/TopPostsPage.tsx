@@ -12,22 +12,18 @@ import classNames from 'classnames';
 import range from 'lodash/range';
 import { useCurrentUser } from '../common/withUser';
 import qs from "qs";
-import { SECTION_WIDTH } from '../common/SingleColumnSection';
 import { getSpotlightUrl } from '@/lib/collections/spotlights/helpers';
 import { ReviewWinnerCategory, reviewWinnerCategories, BEST_OF_LESSWRONG_PUBLISH_YEAR, PublishedReviewYear, PredictedReviewYear, publishedReviewYears, predictedReviewYears } from '@/lib/reviewUtils';
 import SectionTitle from "../common/SectionTitle";
 import ContentStyles from "../common/ContentStyles";
 import Loading from "../vulcan-core/Loading";
-import { SpotlightItem, type SpotlightItemStyles } from "../spotlights/SpotlightItem";
+import { SpotlightItem } from "../spotlights/SpotlightItem";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles, safeForDarkMode } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
+import { safeForDarkMode } from '../hooks/defineStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import PredictedTopPostsList from "../review/PredictedTopPostsList";
 import { useItemsRead } from '../hooks/useRecordPostView';
 import Divider from '../common/Divider';
-import { breakpoints } from '@/lib/breakpoints';
-import { getClassName } from '@/lib/jssStyles';
 
 /** In theory, we can get back posts which don't have review winner info, but given we're explicitly querying for review winners... */
 export type GetAllReviewWinnersQueryResult = (PostsTopItemInfo & { reviewWinner: Exclude<PostsTopItemInfo['reviewWinner'], null> })[]
@@ -91,487 +87,9 @@ export const COORDINATE_POSITIONS_TO_BOOK_OFFSETS: Record<CoordinatePosition, nu
   Object.entries(BOOK_OFFSETS_TO_COORDINATE_POSITIONS).map(([offset, position]) => [position, offset])
 );
 
-const IMAGE_GRID_HEADER_WIDTH = 40;
-
-const styles = defineStyles("TopPostsPage", (theme: ThemeType) => ({
-  widerColumn: {
-    marginLeft: "auto",
-    marginRight: "auto",
-    width: 'min-content'
-  },
-  title: {
-    fontSize: "4.0rem",
-    fontWeight: 500,
-  },
-  description: {
-    maxWidth: 700,
-    paddingLeft: 17,
-    [breakpoints.down(800)]: {
-      paddingLeft: 0
-    }
-  },
-  gridContainer: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    rowGap: '20px',
-    width: 1200,
-    marginTop: 24,
-    [breakpoints.down(1200)]: {
-      width: 800
-    },
-    [breakpoints.down(800)]: {
-      width: 'inherit',
-      rowGap: 0
-    }
-  },
-  postsImageGrid: {
-    position: "relative",
-    display: "flex",
-    transition: 'height 0.5s ease-in-out',
-    marginRight: "auto",
-    marginLeft: "auto",
-    '&:hover $imageGridHeader': {
-      background: safeForDarkMode("rgba(241, 209, 150, .4)")
-    },
-    '&:hover $toggleIcon': {
-      opacity: 1
-    },
-    [breakpoints.down(800)]: {
-      flexDirection: "column",
-    },
-    '&:hover $imageGridPostBody:not($imageGridPostRead)': {
-      backdropFilter: 'grayscale(0) brightness(0.6)',
-      '--top-posts-page-scrim-opacity': '0%'
-    },
-  },
-  gridMobileCollapsed: {
-    [breakpoints.down(800)]: {
-      maxHeight: `159px !important`,
-      overflow: 'hidden',
-    },
-  },
-  expandedImageGrid: {
-    '& $imageGridContainer': {
-      transition: 'width 0.5s ease-in-out',
-      width: 'calc(9 * 120px - 2px)',
-      [breakpoints.down(1200)]: {
-        width: 'calc(6 * 120px - 2px)',
-      },
-      [breakpoints.down(800)]: {
-        width: 'calc(3 * 120px - 2px)',
-        transition: 'height 0.5s ease-in-out',
-      },
-    },
-    '& $imageGrid': {
-      left: '0 !important'
-    },
-    '& $imageGridPostOffscreen': {
-      opacity: 1,
-      transitionDelay: '0s'
-    },
-    '& $toggleIcon': {
-      transform: 'rotate(45deg)'
-    }
-  },
-  collapsedImageGrid: {
-    '& $imageGridContainer': {
-      transition: 'width 0.5s ease-in-out, height 0.5s ease-in-out',
-      width: 0
-    },
-    '& $imageGridHeader': {
-      width: 38,
-    }
-  },
-  showAllImageGrid: {
-    '& $imageGridContainer': {
-      transition: 'width 0.5s ease-in-out, height 0.5s ease-in-out',
-    },
-  },
-  imageGridHeader: {
-    writingMode: "vertical-rl",
-    transform: "rotate(180deg)",
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: "16px 0px 4px 3px",
-    cursor: 'pointer',
-    transition: 'background 0.2s ease-in, width 0.5s ease-in-out',
-    '&&&:hover': {
-      background: safeForDarkMode("rgba(241, 209, 150, .75)")
-    },
-    [breakpoints.up(800)]: {
-      width: IMAGE_GRID_HEADER_WIDTH,
-      height: 'inherit',
-    },
-    [breakpoints.down(800)]: {
-      padding: 0,
-      writingMode: "inherit",
-      transform: 'none',
-      width: 'inherit',
-      height: '40px',
-    }
-  },
-  imageGridHeaderTitle: {
-    margin: 0,
-    fontSize: 32,
-    transition: 'opacity 0.5s ease-in 0.5s',
-  },
-  toggleIcon: {
-    fontSize: 24,
-    opacity: 0,
-    transform: 'rotate(0deg)',
-    transition: 'transform 0.2s ease-in',
-    transitionDelay: '0.5s',
-    [breakpoints.down(800)]: {
-      order: 2,
-      padding: 0,
-      margin: 0,
-      opacity: 1
-    }
-  },
-  imageGridContainer: {
-    position: "relative",
-    width: 'calc(3 * 120px - 2px)',
-    height: 'inherit',
-    overflow: 'hidden',
-    transition: 'width 0.5s ease-in-out, height 0.5s ease-in-out',
-    [breakpoints.down(800)]: {
-      transition: 'height 0.5s ease-in-out',
-    },
-    
-  },
-  imageGrid: {
-    display: "grid",
-    position: "absolute",
-    top: 0,
-    left: 'calc(var(--book-offset-in-row-of-3) * -360px)',
-    [breakpoints.down(1200)]: {
-      left: 'calc(var(--book-offset-in-row-of-2) * -360px)',
-    },
-    [breakpoints.down(800)]: {
-      left: 0,
-    },
-    overflow: "hidden",
-    gridAutoFlow: 'row',
-    transition: 'left 0.5s ease-in-out',
-    '&:hover $imageGridPostBackgroundContainer': {
-      transitionDelay: '0.2s'
-    },
-    // This is so that when the user moves their mouse between different post items in the grid (which have loaded their images successfully),
-    // the "cover" image doesn't pop in between "post" image transitions
-    // '&:has($imageGridPostBackgroundCompleteHovered:not($imageGridPostBackgroundContainerHidden)) $imageGridBackgroundContainer': {
-    //   opacity: 0,
-    // },
-  },
-  imageGridBackgroundContainer: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: 1080,
-    zIndex: -1,
-    transition: "opacity 0.2s ease-in",
-    objectPosition: "right",
-    background: safeForDarkMode("#f8f4ee"),
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  imageGridBackgroundContainerCategory: {
-    zIndex: -2
-  },
-  imageGridBackground: {
-    position: "relative",
-    width: '100%',
-  },
-  imageGridBackgroundReflected: {
-    transform: 'scaleY(-1)',
-  },
-  showAllButton: {
-    height: 120,
-    width: 120,
-    position: 'absolute',
-    top: 0,
-    background: theme.palette.greyAlpha(.5),
-    color: theme.palette.text.invertedBackgroundText,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 3,
-    cursor: 'pointer',
-    transition: "left 0.2s ease-in 0.5s",
-    borderRight: `1px solid ${theme.palette.text.alwaysWhite}`,
-    borderBottom: `1px solid ${theme.palette.text.alwaysWhite}`,
-  },
-  showAllButtonVisible: {
-    left: 0
-  },
-  showAllButtonHidden: {
-    left: 120,
-    transition: 'left 0.2s ease-in 0s'
-  },
-  imageGridPostJustExpanded: {
-    pointerEvents: 'none'
-  },
-  imageGridPost: {
-    color: theme.palette.text.alwaysWhite,
-    display: "flex",
-    textWrap: "balance",
-    cursor: "pointer",
-
-    '&:hover': {
-      opacity: 1 // Overwriting default <a> styles
-    },
-
-    '&:hover .hoverBackground': {
-      opacity: 1
-    },
-
-    '&&&:hover $imageGridPostBackgroundContainer': {
-      display: "flex",
-      opacity: 1,
-      transitionDelay: "0s",
-      zIndex: 2
-    },
-    '&&&:hover $imageGridPostBackgroundReflected': {
-      zIndex: 1,
-      opacity: 1
-    },
-
-    height: 'inherit',
-  },
-
-  imageGridPostUnread: {
-    '&': {
-      backdropFilter: 'grayscale(0.75) brightness(0.6)',
-      background: 'none'
-    }
-  },
-
-  imageGridPostRead: {
-
-  },
-
-  imageGridPostHidden: {
-    opacity: 0,
-    transitionDelay: '0.5s'
-  },
-
-  imageGridPostOffscreen: {
-    opacity: 0,
-    transitionDelay: '0.5s'
-  },
-
-  imageGridPostBody: {
-    borderRight: `1px solid ${theme.palette.text.alwaysWhite}`,
-    borderBottom: `1px solid ${theme.palette.text.alwaysWhite}`,
-    background: safeForDarkMode("linear-gradient(0deg, rgba(0,0,0,var(--top-posts-page-scrim-opacity)), transparent 60%)"),
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-    width: "100%",
-    position: "relative",
-    zIndex: 4,
-    transition: 'backdrop-filter 0.5s ease-in-out, --top-posts-page-scrim-opacity 0.5s ease-in-out',
-    '&&&:hover': {
-      background: safeForDarkMode("rgba(0,0,0,0.27)"),
-      backdropFilter: "none",
-    },
-    // The `:not(:has()) is to avoid forcing the author name to display when the cell is in the "Show All" state
-    '&:hover:not(:has($imageGridPostHidden)) $imageGridPostAuthor': {
-      opacity: 1
-    },
-  },
-  emptyGridCell: {
-    borderRight: `1px solid ${theme.palette.text.alwaysWhite}`,
-    borderBottom: `1px solid ${theme.palette.text.alwaysWhite}`,
-    zIndex: 3,
-  },
-  imageGridPostBackgroundContainer: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    // We could do 100% here, but it would cause us to clip the bottom of the image in some 2 column cases
-    width: 1080,
-    opacity: 0,
-    zIndex: -1,
-    transition: "opacity 0.2s ease-in",
-    transitionDelay: '0.2s',
-    objectPosition: "right",
-    background: safeForDarkMode("#f8f4ee"),
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  imageGridPostBackgroundContainerHidden: {
-    '&&&&&&': {
-      display: "none",
-    }
-  },
-  imageGridPostBackground: {
-    position: "relative",
-    width: '100%',
-  },
-  imageGridPostBackgroundReflected: {
-    transform: 'scaleY(-1)',
-  },
-  // This class exists purely so that we can track it from `imageGrid` to apply `opacity: 0` to `imageGridBackground`
-  // Unfortunately there doesn't seem to be a way to track when someone is hovering over a "complete" (loaded) image purely in CSS
-  // So we need to apply this class in code with mouseover event tracking while checking the imgRef's `complete` property
-  imageGridPostBackgroundCompleteHovered: {},
-  imageGridPostAuthor: {
-    opacity: 0,
-    textAlign: "right",
-    paddingTop: 2,
-    fontWeight: 600,
-    paddingRight: 6,
-    transition: "opacity 0.2s ease-in",
-    paddingLeft: 12
-  },
-  imageGridPostTitle: {
-    padding: 4,
-    paddingTop: 0,
-    transition: "opacity 0.2s ease-in",
-    textShadow: `0px 0px 3px ${theme.palette.text.alwaysBlack}, 0 0 5px ${theme.palette.text.alwaysBlack}, 0 0 8px ${theme.palette.text.alwaysBlack}`,
-    textOverflow: "ellipsis",
-    display: "-webkit-box",
-    WebkitLineClamp: 6,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
-  },
-  expandIcon: {},
-  '@global': {
-    '@property --top-posts-page-scrim-opacity': {
-      syntax: '"<percentage>"',
-      inherits: false,
-      initialValue: '36%',
-    }
-  },
-  postsByYearSectionCentered: {
-    marginTop: 60,
-    width: 'calc(100vw - 16px)',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  categoryTitle: {
-    textTransform: 'capitalize',
-  },
-  year: {
-    margin: "1em 12px 12px",
-    color: theme.palette.grey[600],
-    [breakpoints.down('sm')]: {
-      marginLeft: 6,
-      marginRight: 6,
-    }
-  },
-  yearAll: {
-    fontVariant: 'all-small-caps',
-    fontSize: 30,
-    position: 'relative',
-    top: -4
-  },
-  yearIsSelected: {
-    color: theme.palette.grey[900],
-    fontWeight: 600,
-  },
-  category: {
-    fontSize: '1.6rem',
-    margin: "1em 12px 12px",
-    fontVariantCaps: 'all-small-caps',
-    color: theme.palette.grey[600],
-    whiteSpace: 'nowrap',
-    display: 'inline-block',
-    [breakpoints.down('sm')]: {
-      margin: 8,
-      marginBottom: 2,
-      marginTop: 4,
-    }
-  },
-  categoryIsSelected: {
-    color: theme.palette.grey[900],
-    fontWeight: 600,
-  },
-  postsByYearCategory: {
-    display: 'flex',
-    marginBottom: 12
-  },
-  yearSelector: {
-    textWrap: 'balance',
-    marginBottom: '12px',
-    display: 'flex',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-  },
-  categorySelector: {
-    textWrap: 'balance',
-    marginBottom: 24,
-    display: 'flex',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-  },
-  disabledCategory: {
-    opacity: .5,
-    cursor: 'default'
-  },
-  spotlightItem: {
-    marginBottom: 20,
-    display: 'flex',
-    alignItems: 'center',
-    [`& .${getClassName<SpotlightItemStyles>("SpotlightItem", "root")}`]: {
-      [breakpoints.down('sm')]: {
-        width: 'calc(100vw - 16px)'
-      },
-      [breakpoints.up('xs')]: {
-        marginBottom: -8
-      }
-    }
-  },
-  spotlightRanking: {
-    marginRight: 16,
-    width: 28,
-    textAlign: 'right',
-    color: theme.palette.grey[500],
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    },
-  },
-  spotlightIsNotRead: {
-    filter: 'saturate(0) opacity(0.8)',
-    '&:hover': {
-      filter: 'saturate(1) opacity(1)',
-    }
-  },
-  spotlightCheckmarkRow: {
-    marginTop: 8,
-    marginBottom: 52,
-    textWrap: 'balance',
-    textAlign: 'center',
-    maxWidth: SECTION_WIDTH
-  },
-  spotlightCheckmark: {
-    display: 'inline-block',
-    width: 14,
-    height: 14,
-    borderRadius: 3,
-    border: `solid 1px ${theme.palette.grey[400]}`,
-    backgroundColor: theme.palette.grey[100],
-    margin: 2
-  },
-  spotlightCheckmarkIsRead: {
-    backgroundColor: theme.palette.lwTertiary.main,
-    borderColor: theme.palette.grey[700],
-    backgroundOpacity: .2,
-    opacity: .7
-  },
-  loading: {
-    height: 30
-  },
-  tallPlaceholder: {
-    height: "100vh",
-  },
-  predictedYear: {
-    color: theme.palette.review.winner,
-    opacity: 0.55,
-  },
-}));
+const IMAGE_GRID_POST_HIDDEN_CLASSES = "TopPostsPage-imageGridPostHidden opacity-0";
+const IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES = "-scale-y-100 group-hover/image-grid-post:z-1 group-hover/image-grid-post:opacity-100";
+const CATEGORY_CLASSES = "mx-3 mt-[1em] mb-3 inline-block text-[1.6rem] whitespace-nowrap [font-variant-caps:all-small-caps] max-md:mx-2 max-md:mt-1 max-md:mb-0.5";
 
 function sortReviewWinners<T extends { reviewWinner: { curatedOrder: number | null, reviewRanking: number } | null }>(reviewWinners: T[]) {
   const sortedReviewWinners = [...reviewWinners];
@@ -666,8 +184,6 @@ function getNewExpansionState(expansionState: Record<string, ExpansionState>, to
 
 
 const TopPostsPage = () => {
-  const classes = useStyles(styles);
-
   const screenWidth = useWindowWidth(2000);
   /** 
    * The number of grids we'll show horizontally before wrapping over to the next "row" of grids on the screen.
@@ -749,25 +265,25 @@ const TopPostsPage = () => {
     <>
       {/** TODO: change pageContext when/if we rename component */}
       <AnalyticsContext pageContext="topPostsPage">
-        <div className={classes.widerColumn}>
-          <div className={classes.description}>
-            <SectionTitle title={"The Best of LessWrong"} titleClassName={classes.title} />
+        <div className="mx-auto w-min">
+          <div className="max-w-[700px] pl-[17px] max-[800px]:pl-0">
+            <SectionTitle title={"The Best of LessWrong"} titleClassName="text-[4rem] font-medium" />
             <ContentStyles contentType="post">
               When posts turn more than a year old, the LessWrong community reviews and votes on how well they have stood the test of time. These are the posts that have ranked the highest for all years since 2018 (when our annual tradition of choosing the least wrong of LessWrong began).
               <br /><br />
               For the years 2018, 2019 and 2020 we also published physical books with the results of our annual vote, which you can buy and learn more about {<Link to='/books'>here</Link>}.
             </ContentStyles>
           </div>
-          <div className={classes.gridContainer} onMouseMove={() => expandedNotYetMoved && setExpandedNotYetMoved(false)}>
+          <div className="mt-6 flex w-[1200px] flex-wrap gap-y-5 max-[1200px]:w-[800px] max-[800px]:w-[inherit] max-[800px]:gap-y-0" onMouseMove={() => expandedNotYetMoved && setExpandedNotYetMoved(false)}>
             {sectionGrid}
           </div>
         </div>
-        <SuspenseWrapper name="TopSpotlightsSection" fallback={<div className={classes.tallPlaceholder}/>}>
+        <SuspenseWrapper name="TopSpotlightsSection" fallback={<div className="h-screen"/>}>
           <TopSpotlightsSection
             reviewWinnersWithPosts={reviewWinnersWithPosts}
           />
         </SuspenseWrapper>
-        {loading && <div className={classes.tallPlaceholder}><Loading/></div>}
+        {loading && <div className="h-screen"><Loading/></div>}
       </AnalyticsContext>
     </>
   );
@@ -795,7 +311,6 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
 }) {
   const sectionsInfo = reviewWinnerSectionsInfo;
   const yearGroupsInfo = reviewWinnerYearGroupsInfo;
-  const classes = useStyles(styles);
   const location = useLocation();
   const navigate = useNavigate();
   const { query: { year: yearQuery, category: categoryQuery } } = location;
@@ -888,8 +403,8 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
   );
 
   return <AnalyticsContext pageSectionContext="topPostsPageSpotlightSection">
-    <div className={classes.postsByYearSectionCentered} id="year-category-section">
-      <div className={classes.yearSelector}>
+    <div className="mt-[60px] flex w-[calc(100vw_-_16px)] flex-col items-center" id="year-category-section">
+      <div className="mb-3 flex flex-wrap justify-center text-balance">
         {[...publishedReviewYears].map((y) => {
           const postsCount = reviewWinnersWithPosts.filter(post => {
             return post.reviewWinner?.reviewYear === y
@@ -898,7 +413,10 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
             <a
               onClick={(ev) => handleSetYear(ev, y)}
               href={getYearLink(y)}
-              className={classNames("type-display1 font-header", classes.year, y === year && classes.yearIsSelected)}
+              className={classNames(
+                "mx-3 type-display1 mt-[1em] mb-3 font-header max-md:mx-1.5",
+                y === year ? "font-semibold text-grey-900" : "text-grey-600",
+              )}
             >
               {y}
             </a>
@@ -909,7 +427,10 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
             <a
               onClick={(ev) => handleSetYear(ev, y)}
               href={getYearLink(y)}
-              className={classNames("type-display1 font-header", classes.year, y === year && classes.yearIsSelected, classes.predictedYear)}
+              className={classNames(
+                "mx-3 type-display1 mt-[1em] mb-3 font-header text-review-winner opacity-55 max-md:mx-1.5",
+                y === year && "font-semibold",
+              )}
             >
               {y}
             </a>
@@ -919,20 +440,28 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
           <a
             onClick={(ev) => handleSetYear(ev, 'all')}
             href={getYearLink("all")}
-            className={classNames("type-display1 font-header", classes.year, year === 'all' && classes.yearIsSelected, classes.yearAll)}
+            className={classNames(
+              "relative -top-1 mx-3 type-display1 mt-[1em] mb-3 font-header text-[30px] [font-variant:all-small-caps] max-md:mx-1.5",
+              year === 'all' ? "font-semibold text-grey-900" : "text-grey-600",
+            )}
           >
             All
           </a>
         </LWTooltip>
       </div>
-      {typeof year === 'number' && predictedReviewYears.has(year) ? <Divider /> : <div className={classes.categorySelector}>
+      {typeof year === 'number' && predictedReviewYears.has(year) ? <Divider /> : <div className="mb-6 flex flex-wrap justify-center text-balance">
         {categories.map((t) => {
           const postsCount = year === 'all' ? reviewWinnersWithPosts.filter(post => post.reviewWinner?.category === t).length : reviewWinnersWithPosts.filter(post => post.reviewWinner?.reviewYear === year && post.reviewWinner?.category === t).length
           return <LWTooltip key={t} title={`${postsCount} posts`} inlineBlock={false}>
             <a
               onClick={(ev) => handleSetCategory(ev, t)}
               href={getCategoryLink(t)}
-              className={classNames("type-display1 font-header", classes.category, !postsCount && classes.disabledCategory, t === category && classes.categoryIsSelected)}
+              className={classNames(
+                CATEGORY_CLASSES,
+                "type-display1 font-header",
+                t === category ? "font-semibold text-grey-900" : "text-grey-600",
+                !postsCount && "cursor-default opacity-50",
+              )}
             >
               {sectionsInfo[t].title}
             </a>
@@ -945,13 +474,17 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
           <a
             onClick={(ev) => handleSetCategory(ev, 'all')}
             href={getCategoryLink('all')}
-            className={classNames("type-display1 font-header", classes.category, category === 'all' && classes.categoryIsSelected)}
+            className={classNames(
+              CATEGORY_CLASSES,
+              "type-display1 font-header",
+              category === 'all' ? "font-semibold text-grey-900" : "text-grey-600",
+            )}
           >
             All
           </a>
         </LWTooltip>
       </div>}
-      {sortedPosts && sortedPosts.length > 0 && <div className={classes.spotlightCheckmarkRow}>
+      {sortedPosts && sortedPosts.length > 0 && <div className="mt-2 mb-[52px] max-w-section text-center text-balance">
         {sortedPosts && sortedPosts.map((post) => {
           const isRead = (post._id in itemsRead.postsRead) ? itemsRead.postsRead[post._id] : post.isRead;
           const spotlight = post.spotlight!;
@@ -968,26 +501,32 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
             <Link
               key={post._id}
               to={getSpotlightUrl(spotlight)}
-              className={classNames(classes.spotlightCheckmark, isRead && classes.spotlightCheckmarkIsRead)}
+              className={classNames(
+                "m-0.5 inline-block size-3.5 rounded-sm border",
+                isRead ? "border-grey-700 bg-lw-tertiary-main opacity-70" : "border-grey-400 bg-grey-100",
+              )}
             />
           </LWTooltip>
         })}
       </div>}
       {typeof year === 'number' && predictedReviewYears.has(year)
-        ? <div style={{ maxWidth: SECTION_WIDTH }}>
+        ? <div className="max-w-section">
             <PredictedTopPostsList year={year} />
           </div>
-        : <div style={{ maxWidth: SECTION_WIDTH }}>
-        {!sortedPosts && <div className={classes.tallPlaceholder}><Loading/></div>}
+        : <div className="max-w-section">
+        {!sortedPosts && <div className="h-screen"><Loading/></div>}
         {sortedPosts && sortedPosts.map((post) => {
           const isRead = (post._id in itemsRead.postsRead) ? itemsRead.postsRead[post._id] : post.isRead;
           const rank = (post.reviewWinner?.reviewRanking ?? 0) + 1;
           return post.spotlight && <div
             key={post._id}
-            className={classNames(classes.spotlightItem, unreadIsGray && !isRead && classes.spotlightIsNotRead )}
+            className={classNames(
+              "mb-5 flex items-center [&_.SpotlightItem-root]:-mb-2 max-md:[&_.SpotlightItem-root]:w-[calc(100vw_-_16px)]",
+              unreadIsGray && !isRead && "filter-[saturate(0)_opacity(0.8)] hover:filter-[saturate(1)_opacity(1)]",
+            )}
           >
             <LWTooltip title={`Ranked #${rank} in ${post.reviewWinner?.reviewYear}`}>
-              <div className={classNames("type-body2 font-header", classes.spotlightRanking)}>#{rank}</div>
+              <div className="mr-4 w-7 text-right type-body2 font-header text-grey-500 max-md:hidden">#{rank}</div>
             </LWTooltip>
             <SpotlightItem spotlight={post.spotlight} showSubtitle={false} />
           </div>
@@ -1029,7 +568,6 @@ const PostGridContents = (props: PostGridContentsProps) => {
 
 const PostGridCellContents = (props: PostGridCellContentsProps): React.JSX.Element => {
   const { post, rowIdx, columnIdx, viewportHeight, postGridColumns, postGridRows, id, handleToggleFullyOpen, isExpanded, isShowingAll, leftBookOffset, coverLoaded, expandedNotYetMoved, dpr } = props;
-  const classes = useStyles(styles);
   const isLastCellInDefaultView = (rowIdx === (viewportHeight - 1)) && (columnIdx === (postGridColumns - 1));
   const offsetColumnIdx = columnIdx - (leftBookOffset * 3);
   const isDefault = rowIdx < viewportHeight && (offsetColumnIdx < 3) && (offsetColumnIdx >= 0);
@@ -1038,15 +576,13 @@ const PostGridCellContents = (props: PostGridCellContentsProps): React.JSX.Eleme
   // So we additionally preload images for those posts as well as those which are shown on the initial load (`isDefault`)
   const isUnderTitle = offsetColumnIdx === -1;
 
-  const emptyCellElement = <div key={`empty-${rowIdx}-${columnIdx}`} className={classes.emptyGridCell} />;
+  const emptyCellElement = <div key={`empty-${rowIdx}-${columnIdx}`} className="z-3 border-r border-b border-always-white" />;
 
   const reviewWinnerArt = post?.reviewWinner?.reviewWinnerArt ?? undefined;
   const imgSrc = reviewWinnerArt ? getSplashArtUrl({ reviewWinnerArt, leftBookOffset, dpr }) : '';
 
   const applyHideImageClass = !(isDefault || isUnderTitle || isExpanded || isShowingAll) || !coverLoaded || expandedNotYetMoved;
-  const imageClass = classNames({
-    [classes.imageGridPostBackgroundContainerHidden]: applyHideImageClass
-  });
+  const imageClass = classNames(applyHideImageClass && "hidden");
 
   if (!post) {
     return emptyCellElement;
@@ -1125,7 +661,6 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
   hiddenState?: 'hidden' | 'full',
   expandedNotYetMoved: boolean 
 }) => {
-  const classes = useStyles(styles);
   const coverImgRef = useRef<HTMLImageElement>(null);
   const [coverImgLoaded, setCoverImgLoaded] = useState(false);
   const [dpr, setDpr] = useState<Dpr>(1);
@@ -1179,12 +714,10 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
     dpr={dpr}
   />
 
-  const gridWrapperClassName = classNames(classes.postsImageGrid, {
-    [classes.expandedImageGrid]: isExpanded,
-    [classes.collapsedImageGrid]: isCollapsed,
-    [classes.showAllImageGrid]: isShowingAll,
-    [classes.gridMobileCollapsed]: !isExpanded || isCollapsed,
-  });
+  const gridWrapperClassName = classNames(
+    "group/posts-image-grid relative mx-auto flex transition-[height] duration-500 ease-in-out max-[800px]:flex-col",
+    (!isExpanded || isCollapsed) && "max-[800px]:max-h-[159px]! max-[800px]:overflow-hidden",
+  );
 
   const croppedUrl = getCroppedUrl(img, coords ?? DEFAULT_SPLASH_ART_COORDINATES, leftBookOffset, dpr);
 
@@ -1203,19 +736,39 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
   }, []);
 
   return <div className={gridWrapperClassName} id={`PostsImageGrid-${id}`} style={{ height: postGridHeight }}>
-    <div className={classes.imageGridHeader} onClick={() => handleToggleExpand(id)}>
-      <span className={classes.toggleIcon}>
-        <span className={classes.expandIcon}>+</span>
+    <div className={classNames(
+      "flex transform-[rotate(180deg)] cursor-pointer items-center justify-between pt-4 pr-0 pb-1 pl-[3px] [transition:background_0.2s_ease-in,width_0.5s_ease-in-out] [writing-mode:vertical-rl] max-[800px]:h-10 max-[800px]:transform-none max-[800px]:p-0 max-[800px]:[writing-mode:inherit] min-[800px]:h-[inherit]",
+      safeForDarkMode("group-hover/posts-image-grid:bg-[rgba(241,209,150,0.4)] hover:bg-[rgba(241,209,150,0.75)]"),
+      isCollapsed ? "w-[38px]" : "max-[800px]:w-[inherit] min-[800px]:w-10",
+    )} onClick={() => handleToggleExpand(id)}>
+      <span className={classNames(
+        "text-[24px] opacity-0 transition-transform delay-500 duration-200 ease-in group-hover/posts-image-grid:opacity-100 max-[800px]:order-2 max-[800px]:m-0 max-[800px]:p-0 max-[800px]:opacity-100",
+        isExpanded ? "rotate-45" : "rotate-0",
+      )}>
+        <span>+</span>
       </span>
-      <h2 className={classNames("font-header", classes.imageGridHeaderTitle)}>{header}</h2>
+      <h2 className="m-0 font-header text-[32px] transition-opacity delay-500 duration-500 ease-in">{header}</h2>
     </div>
-    <div className={classes.imageGridContainer} style={{ height: gridContainerHeight }}>
-      <div className={classes.imageGrid} style={{ ...gridTemplateDimensions, ...gridOffsetVariables }}>
-        <div className={classNames(classes.imageGridBackgroundContainer, classes.imageGridBackgroundContainerCategory)}>
-          <img src={croppedUrl} ref={coverImgRef} onLoad={() => setCoverImgLoaded(true)} className={classes.imageGridBackground} />
-          <img src={croppedUrl} className={classNames([classes.imageGridBackground, classes.imageGridBackgroundReflected])} />
-          <img src={croppedUrl} className={classes.imageGridBackground} />
-          <img src={croppedUrl} className={classNames([classes.imageGridBackground, classes.imageGridBackgroundReflected])} />
+    <div className={classNames(
+      "relative h-[inherit] overflow-hidden duration-500 ease-in-out",
+      isCollapsed && "w-0",
+      !isCollapsed && !isExpanded && "w-[calc(3_*_120px_-_2px)]",
+      !isCollapsed && isExpanded && "w-[calc(9_*_120px_-_2px)] max-[1200px]:w-[calc(6_*_120px_-_2px)] max-[800px]:w-[calc(3_*_120px_-_2px)]",
+      !isCollapsed && !isShowingAll && "max-[800px]:transition-[height]",
+      (isExpanded && !isCollapsed && !isShowingAll) ? "transition-[width]" : "transition-[width,height]",
+    )} style={{ height: gridContainerHeight }}>
+      <div className={classNames(
+        "absolute top-0 left-[calc(var(--book-offset-in-row-of-3)_*_-360px)] grid grid-flow-row overflow-hidden transition-[left] duration-500 ease-in-out max-[1200px]:left-[calc(var(--book-offset-in-row-of-2)_*_-360px)] max-[800px]:left-0",
+        isExpanded && "left-0!",
+      )} style={{ ...gridTemplateDimensions, ...gridOffsetVariables }}>
+        <div className={classNames(
+          "absolute top-0 left-0 -z-2 flex w-[1080px] flex-col object-right transition-opacity duration-200 ease-in",
+          safeForDarkMode("bg-[#f8f4ee]"),
+        )}>
+          <img src={croppedUrl} ref={coverImgRef} onLoad={() => setCoverImgLoaded(true)} className="relative w-full" />
+          <img src={croppedUrl} className="relative w-full -scale-y-100" />
+          <img src={croppedUrl} className="relative w-full" />
+          <img src={croppedUrl} className="relative w-full -scale-y-100" />
         </div>
         {postGridContents}
       </div>
@@ -1232,40 +785,38 @@ const ImageGridPost = ({ post, imgSrc, imageGridId, handleToggleFullyOpen, image
   isShowAll?: boolean,
   showAllVisible?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
-  const titleClassName = classNames(classes.imageGridPostTitle, {
-    [classes.imageGridPostHidden]: isShowAll && showAllVisible
-  });
+  const titleClassName = classNames(
+    "line-clamp-6 px-1 pt-0 pb-1 text-ellipsis transition-opacity duration-200 ease-in text-shadow-[0px_0px_3px_var(--lw-color-always-black),0_0_5px_var(--lw-color-always-black),0_0_8px_var(--lw-color-always-black)]",
+    isShowAll && showAllVisible && IMAGE_GRID_POST_HIDDEN_CLASSES,
+  );
 
-  const authorClassName = classNames(classes.imageGridPostAuthor, {
-    [classes.imageGridPostHidden]: isShowAll && showAllVisible
-  });
+  const authorClassName = classNames(
+    "TopPostsPage-imageGridPostAuthor pt-0.5 pr-1.5 pl-3 text-right font-semibold opacity-0 transition-opacity duration-200 ease-in",
+    isShowAll && showAllVisible && IMAGE_GRID_POST_HIDDEN_CLASSES,
+  );
 
-  const showAllElementClassName = classNames(classes.showAllButton, {
-    [classes.showAllButtonVisible]: showAllVisible,
-    [classes.showAllButtonHidden]: !showAllVisible
-  });
+  const showAllElementClassName = classNames(
+    "absolute top-0 z-3 flex size-[120px] cursor-pointer items-center justify-center border-r border-b border-always-white bg-grey-alpha/50 text-inverted-background-text transition-[left] duration-200 ease-in",
+    showAllVisible ? "left-0 delay-500" : "left-[120px]",
+  );
 
-
-  const [hover, setHover] = useState(false)
   const { location } = useLocation();
-  const imgRef = useRef<HTMLImageElement>(null);
 
-  const handleMouseOver = () => {
-    setHover(!!imgRef.current?.complete);
-  };
-
-  const handleMouseLeave = () => setHover(false);
-  
   const itemsRead = useItemsRead();
   const isRead = (post._id in itemsRead.postsRead) ? itemsRead.postsRead[post._id] : post.isRead;
 
-  return <Link className={classNames("type-comment", classes.imageGridPost)} key={post._id} to={isShowAll && showAllVisible ? (location.pathname + location.search)  : postGetPageUrl(post)}>
-    <div className={classNames(classes.imageGridPostBody, {
-      [classes.imageGridPostUnread]: currentUser && !isRead,
-      [classes.imageGridPostRead]: currentUser && isRead
-    })} onMouseOver={handleMouseOver} onMouseLeave={handleMouseLeave}>
+  return <Link className={classNames(
+    "group/image-grid-post flex h-[inherit] cursor-pointer type-comment text-balance text-always-white hover:[&_.hoverBackground]:opacity-100",
+    // Overwriting default <a> styles
+    "hover:opacity-100",
+  )} key={post._id} to={isShowAll && showAllVisible ? (location.pathname + location.search)  : postGetPageUrl(post)}>
+    <div className={classNames(
+      // The `:not(:has()) is to avoid forcing the author name to display when the cell is in the "Show All" state
+      "relative z-4 flex w-full flex-col justify-between border-r border-b border-always-white transition-[backdrop-filter] duration-500 ease-in-out group-hover/posts-image-grid:not-[.TopPostsPage-imageGridPostRead]:backdrop-filter-[grayscale(0)_brightness(0.6)] hover:backdrop-filter-none! hover:not-[:has(.TopPostsPage-imageGridPostHidden)]:[&_.TopPostsPage-imageGridPostAuthor]:opacity-100",
+      safeForDarkMode("hover:bg-[rgba(0,0,0,0.27)]"),
+      currentUser && (isRead ? "TopPostsPage-imageGridPostRead" : "backdrop-filter-[grayscale(0.75)_brightness(0.6)]"),
+    )}>
       <div className={authorClassName}>
         {post?.user?.displayName}
       </div>
@@ -1285,16 +836,29 @@ const ImageGridPost = ({ post, imgSrc, imageGridId, handleToggleFullyOpen, image
         Show All
       </div>}
     </div>
-    <div className={classNames([classes.imageGridPostBackgroundContainer, {[classes.imageGridPostBackgroundContainerHidden]: (isShowAll && showAllVisible)}])}>
+    <div className={classNames(
+      "absolute top-0 left-0 -z-1 flex-col object-right opacity-0 transition-opacity delay-200 duration-200 ease-in group-hover/image-grid-post:z-2 group-hover/image-grid-post:opacity-100 group-hover/image-grid-post:delay-0",
+      // We could do 100% here, but it would cause us to clip the bottom of the image in some 2 column cases
+      "w-[1080px]",
+      safeForDarkMode("bg-[#f8f4ee]"),
+      isShowAll && showAllVisible ? "hidden" : "flex",
+    )}>
       <img
-        ref={imgRef}
         loading={'lazy'}
-        className={classNames([classes.imageGridPostBackground, imageClass, { [classes.imageGridPostBackgroundCompleteHovered]: hover && !(isShowAll && showAllVisible) }])}
+        className={classNames("relative w-full", imageClass)}
         src={imgSrc}
       />
-      <img loading={'lazy'} className={classNames([classes.imageGridPostBackgroundReflected, classes.imageGridPostBackground, imageClass])} src={imgSrc} />
-      <img loading={'lazy'} className={classNames([ classes.imageGridPostBackground, imageClass])} src={imgSrc} />
-      <img loading={'lazy'} className={classNames([classes.imageGridPostBackgroundReflected, classes.imageGridPostBackground, imageClass])} src={imgSrc} />
+      <img loading={'lazy'} className={classNames(
+        IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES,
+        "relative w-full",
+        imageClass,
+      )} src={imgSrc} />
+      <img loading={'lazy'} className={classNames("relative w-full", imageClass)} src={imgSrc} />
+      <img loading={'lazy'} className={classNames(
+        IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES,
+        "relative w-full",
+        imageClass,
+      )} src={imgSrc} />
     </div>
   </Link>;
 }

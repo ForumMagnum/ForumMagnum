@@ -5,33 +5,10 @@ import LWTooltip from "../common/LWTooltip";
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import MetaInfo from "../common/MetaInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('RejectedReasonDisplay', (theme: ThemeType) => ({
-  root: {
-    marginBottom: 4
-  },
-  shortReason: {
-    maxWidth: 500,
-    overflow: "hidden"
-  },
-  reasonTooltip: {
-    paddingTop: 4,
-    paddingBottom: 2,
-    paddingLeft: 12,
-    paddingRight: 16,
-    width: 400,
-    fontSize: '1rem',
-    marginBottom: 12
-  },
-}));
 
 export const RejectedReasonDisplay = ({reason}: {
   reason: string|null
 }) => {
-  const classes = useStyles(styles);
-
   function getShortRejectedReason (reason: string|null|undefined) {
     const reasonSnippet = htmlToText(reason || "").split(".")[0]
     const bulletStrippedSnippet = reasonSnippet.includes(" * ") ? reasonSnippet.split(" * ")[1] : reasonSnippet
@@ -39,15 +16,15 @@ export const RejectedReasonDisplay = ({reason}: {
     return "Rejected"
   }
 
-  return <span className={classes.root}>
+  return <span className="mb-1">
     <LWTooltip placement="bottom-start" tooltip={false} clickable title={<Card>
       <ContentStyles contentType='comment'>
-        <ContentItemBody className={classes.reasonTooltip}
+        <ContentItemBody className="mb-3 w-[400px] pt-1 pr-4 pb-0.5 pl-3 text-[1rem]"
           dangerouslySetInnerHTML={{__html: reason || '<ul><li>No specific reason given</li></ul>' }}
         />
       </ContentStyles>
     </Card>}>
-      <MetaInfo className={classes.shortReason}>
+      <MetaInfo className="max-w-[500px] overflow-hidden">
         {getShortRejectedReason(reason)}
       </MetaInfo>
     </LWTooltip>
@@ -55,6 +32,5 @@ export const RejectedReasonDisplay = ({reason}: {
 }
 
 export default RejectedReasonDisplay;
-
 
 

@@ -3,10 +3,9 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { useForm } from '@tanstack/react-form';
 import classNames from 'classnames';
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { EditorFormComponent, useEditorFormCallbacks } from '../editor/EditorFormComponent';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { formButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import FormComponentCheckbox from "../form-components/FormComponentCheckbox";
@@ -23,52 +22,11 @@ const CollectionsPageFragmentUpdateMutation = gql(`
   }
 `);
 
-export const styles = defineStyles('CollectionsEditForm', (theme: ThemeType) => ({
-  newOrEditForm: {
-    maxWidth: 695,
-    marginLeft: "auto",
-    marginRight: 90,
-    padding: 15,
-    borderRadius: 2,
-    marginBottom: "2em",
-
-    "& form": {
-      clear: "both",
-      overflow: "auto",
-    },
-    "& .form-submit": {
-      float: "right",
-    },
-    "& h3": {
-      fontSize: "2em",
-      marginBottom: "1em",
-    },
-    "& .input-title input": {
-      fontSize: "2em",
-    },
-  },
-  editForm: {
-    width: 700,
-    marginLeft: "auto",
-    marginRight: 75,
-  },
-  newForm: {
-    border: theme.palette.border.normal,
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
   initialData: UpdateCollectionDataInput & { _id: string },
   successCallback: (doc: CollectionsPageFragment) => void,
   cancelCallback: () => void,
 }) => {
-  const classes = useStyles(styles);
-  const formButtonClasses = useStyles(formButtonStyles);
-
   const {
     onSubmitCallback,
     onSuccessCallback,
@@ -112,14 +70,14 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
   });
 
   return (
-    <div className={classNames(classes.newOrEditForm, classes.editForm)}>
+    <div className="mr-[75px] mb-[2em] ml-auto w-[700px] max-w-[695px] rounded-[2px] p-[15px] [&_.form-submit]:float-right [&_.input-title_input]:text-[2em] [&_form]:clear-both [&_form]:overflow-auto [&_h3]:mb-[1em] [&_h3]:text-[2em]">
       <form className="vulcan-form" onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
         void form.handleSubmit();
       }}>
         {displayedErrorComponent}
-        <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+        <div className="form-component-EditorFormComponent my-4">
           <form.Field name="contents">
             {(field) => (
               <EditorFormComponent
@@ -140,7 +98,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
           </form.Field>
         </div>
 
-        <div className={classNames('input-title',classes.fieldWrapper)}>
+        <div className="input-title my-4">
           <form.Field name="title">
             {(field) => (
               <MuiTextField
@@ -151,7 +109,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="slug">
             {(field) => (
               <MuiTextField
@@ -162,7 +120,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="gridImageId">
             {(field) => (
               <MuiTextField
@@ -173,7 +131,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="firstPageLink">
             {(field) => (
               <MuiTextField
@@ -184,7 +142,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="hideStartReadingButton">
             {(field) => (
               <FormComponentCheckbox
@@ -195,7 +153,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="noindex">
             {(field) => (
               <FormComponentCheckbox
@@ -208,7 +166,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
 
         <div className="form-submit">
           <Button
-            className={classNames("form-cancel", formButtonClasses.cancelButton)}
+            className={classNames(FORM_BUTTONS_CANCEL_BUTTON_CLASSES, "form-cancel")}
             onClick={(e) => {
               e.preventDefault();
               cancelCallback()
@@ -222,7 +180,7 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
               <Button
                 type="submit"
                 disabled={!canSubmit || isSubmitting}
-                className={classNames("primary-form-submit-button", formButtonClasses.submitButton)}
+                className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
               >
                 Submit
               </Button>
@@ -235,6 +193,5 @@ const CollectionsEditForm = ({ initialData, successCallback, cancelCallback }: {
 }
 
 export default CollectionsEditForm;
-
 
 

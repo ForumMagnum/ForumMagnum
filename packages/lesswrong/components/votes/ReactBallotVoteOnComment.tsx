@@ -15,100 +15,14 @@ import LoginPopup from "../users/LoginPopup";
 import AxisVoteButton from "./AxisVoteButton";
 import OverallVoteAxis from "./OverallVoteAxis";
 import PopperCard from "../common/PopperCard";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('ReactBallotVoteOnComment', (theme: ThemeType) => ({
-  root: {
-  },
-  agreementSection: {
-    display: "inline-block",
-    fontSize: 25,
-    marginLeft: 16,
-    lineHeight: 0.6,
-  },
-  agreementScore: {
-    fontSize: "1.1rem",
-    marginLeft: 4,
-    lineHeight: 1,
-    marginRight: 4,
-  },
-  hoverBallot: {
-    padding: 16,
-    display: "inline-block",
-  },
-  voteButton: {
-    display: "inline-block",
-    width: 140,
-    padding: 4,
-    marginRight: 6,
-    fontSize: 16,
-    cursor: "pointer",
-    
-    "&:hover": {
-      background: theme.palette.grey[250],
-    },
-  },
-  buttonLabel: {
-    marginLeft: 8,
-  },
-  voteArrow: {
-    fontSize: 25,
-    lineHeight: 0.6,
-  },
-  hoverBallotRow: {
-  },
-  goodVersion: {
-  },
-  badVersion: {
-  },
-  voteButtonSelected: {
-    background: theme.palette.grey[200],
-  },
-  divider: {
-    height: 12,
-  },
-  
-  emoji: {
-    display: "inline-block",
-    padding: 6,
-    paddingTop: 8,
-    borderRadius: 3,
-    marginRight: 4,
-    border: theme.palette.border.extraFaint,
-  },
-  
-  axisScores: {
-    paddingLeft: 16,
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 12,
-    lineHeight: 0.6,
-  },
-  axisScore: {
-    display: "inline-block",
-    padding: 6,
-    paddingTop: 8,
-    borderRadius: 3,
-    marginRight: 4,
-    border: theme.palette.border.extraFaint,
-  },
-  scoreNumber: {
-    marginRight: 6,
-  },
-  
-  axisLabel: {
-  },
-  standaloneReaction: {
-  },
-}));
+const VOTE_BUTTON_CLASSES = "mr-1.5 inline-block w-[140px] cursor-pointer p-1 text-[16px] hover:bg-grey-250";
 
 const BallotRow = ({axis, voteProps}: {
   axis: ReactBallotAxis,
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classes.hoverBallotRow}>
+  return <div>
     <AxisDirectionButton axis={axis} direction="up" voteProps={voteProps}/>
     <AxisDirectionButton axis={axis} direction="down" voteProps={voteProps}/>
   </div>
@@ -119,24 +33,18 @@ const AxisDirectionButton = ({axis, voteProps, direction}: {
   voteProps: VotingProps<VoteableTypeClient>,
   direction: "up"|"down",
 }) => {
-  const classes = useStyles(styles);
-
   return (
     <AxisVoteButton
       VoteIconComponent={({animation, ...rest}) => {
         const { eventHandlers, state } = animation;
         return <div
           {...eventHandlers}
-          className={classNames(classes.voteButton, {
-            [classes.goodVersion]: direction==="up",
-            [classes.badVersion]: direction==="down",
-            [classes.voteButtonSelected]: state.mode==="idle" && state.vote !== "neutral",
-          })}
+          className={classNames(VOTE_BUTTON_CLASSES, state.mode==="idle" && state.vote !== "neutral" && "bg-grey-200")}
         >
-          <span className={classes.voteArrow}>
+          <span className="text-[25px] leading-[0.6]">
             <VoteArrowIcon animation={animation} {...rest} alwaysColored />
           </span>
-          <span className={classes.buttonLabel}>
+          <span className="ml-2">
             {direction==="up" ? axis.goodLabel : axis.badLabel}
           </span>
         </div>
@@ -155,14 +63,13 @@ const AxisScoreDisplay = ({axis, voteProps}: {
   axis: ReactBallotAxis,
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
   const score = voteProps?.document?.extendedScore?.[axis.name] || 0;
   if (score===0) return null;
   const label = axis.scoreLabel;
   
-  return <div className={classes.axisScore}>
-    <span className={classes.scoreNumber}>{score}</span>
-    <span className={classes.axisLabel}>{label}</span>
+  return <div className="mr-1 inline-block rounded-sm border border-grey-alpha/8 px-1.5 pt-2 pb-1.5">
+    <span className="mr-1.5">{score}</span>
+    <span>{label}</span>
   </div>;
 }
 
@@ -170,24 +77,22 @@ const ReactionDisplay = ({reaction, voteProps}: {
   reaction: ReactBallotStandaloneReaction,
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
   const count = voteProps.document?.extendedScore?.[reaction.name] || 0;
   if (!count) return null;
   const emoji = reaction.icon;
-  return <div className={classes.emoji}>{emoji} {count}</div>
+  return <div className="mr-1 inline-block rounded-sm border border-grey-alpha/8 px-1.5 pt-2 pb-1.5">{emoji} {count}</div>
 }
 
 const BallotStandaloneReaction = ({reaction, voteProps}: {
   reaction: ReactBallotStandaloneReaction,
   voteProps: VotingProps<VoteableTypeClient>,
 }) => {
-  const classes = useStyles(styles);
   const emoji = reaction.icon;
   const isSelected = !!voteProps.document?.currentUserExtendedVote?.[reaction.name];
   const { openDialog } = useDialog();
   const currentUserId = useCurrentUserId();
   
-  return <div className={classNames(classes.voteButton, classes.standaloneReaction, {[classes.voteButtonSelected]: isSelected})} onClick={async ev => {
+  return <div className={classNames(VOTE_BUTTON_CLASSES, isSelected && "bg-grey-200")} onClick={async ev => {
     if(!currentUserId){
       openDialog({
         name: "LoginPopup",
@@ -209,18 +114,17 @@ const BallotStandaloneReaction = ({reaction, voteProps}: {
 }
 
 const ReactBallotVoteOnComment = ({document, collectionName, votingSystem}: CommentVotingComponentProps) => {
-  const classes = useStyles(styles);
   const voteProps = useVote(document, collectionName, votingSystem);
   const { hover, anchorEl, eventHandlers } = useHover();
   
-  return <span className={classes.root} {...eventHandlers}>
+  return <span {...eventHandlers}>
     <OverallVoteAxis
       document={document}
       voteProps={voteProps}
       showBox={false}
     />
     
-    <span className={classes.axisScores}>
+    <span className="pl-4 font-sans text-[12px] leading-[0.6]">
       {reactBallotAxes.map(axis =>
         <AxisScoreDisplay key={axis.name} axis={axis} voteProps={voteProps}/>
       )}
@@ -230,16 +134,16 @@ const ReactBallotVoteOnComment = ({document, collectionName, votingSystem}: Comm
     </span>
     
     {hover && <PopperCard open={!!hover} anchorEl={anchorEl} placement="bottom-start">
-      <div className={classes.hoverBallot}>
+      <div className="inline-block p-4">
         {reactBallotAxes.map(axis =>
           <BallotRow key={axis.name} axis={axis} voteProps={voteProps}/>
         )}
-        <div className={classes.divider}/>
-        {chunk(reactBallotStandaloneReactions, 2).map((row,i) => <div key={i} className={classes.hoverBallotRow}>
+        <div className="h-3"/>
+        {chunk(reactBallotStandaloneReactions, 2).map((row,i) => <div key={i}>
           {row.map(reaction => <BallotStandaloneReaction key={reaction.name} reaction={reaction} voteProps={voteProps}/>)}
         </div>)}
         
-        <div className={classes.hoverBallotRow}>
+        <div>
           <span>Overall</span>
           <OverallVoteAxis
             document={document}
@@ -254,6 +158,5 @@ const ReactBallotVoteOnComment = ({document, collectionName, votingSystem}: Comm
 
 
 export default ReactBallotVoteOnComment
-
 
 

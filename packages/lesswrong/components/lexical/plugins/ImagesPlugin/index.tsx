@@ -81,86 +81,7 @@ import { DialogContent } from '@/components/widgets/DialogContent';
 import { DialogActions } from '@/components/widgets/DialogActions';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { FileImageIcon } from '../../icons/FileImageIcon';
-
-const imageDialogStyles = defineStyles('InsertImageDialog', (theme: ThemeType) => ({
-  paper: {
-    width: 480,
-    maxWidth: 'calc(100vw - 32px)',
-    borderRadius: 12,
-    fontFamily: "var(--lw-font-sans)",
-  },
-  title: {
-    margin: 0,
-    fontSize: 22,
-    fontWeight: 600,
-    color: theme.palette.grey[900],
-  },
-  dropZone: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 12,
-    padding: 24,
-    border: `2px dashed ${theme.palette.greyAlpha(0.2)}`,
-    borderRadius: 8,
-    background: theme.palette.greyAlpha(0.025),
-    textAlign: 'center',
-    transition: 'border-color 150ms, background 150ms',
-  },
-  dragging: {
-    borderColor: theme.palette.primary.main,
-    background: theme.palette.greyAlpha(0.07),
-  },
-  imageIcon: {
-    width: 32,
-    height: 32,
-    color: theme.palette.grey[500],
-  },
-  dropLabel: {
-    fontSize: 15,
-    fontWeight: 500,
-    color: theme.palette.grey[800],
-    maxWidth: '100%',
-    overflowWrap: 'anywhere',
-  },
-  hint: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-  },
-  preview: {
-    display: 'block',
-    maxWidth: '100%',
-    height: 120,
-    objectFit: 'contain',
-    borderRadius: 4,
-  },
-  fileInput: {
-    display: 'none',
-  },
-  divider: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-    margin: '20px 0 8px',
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    '&::before, &::after': {
-      content: '""',
-      flex: 1,
-      borderTop: theme.palette.greyBorder('1px', 0.12),
-    },
-  },
-  errorText: {
-    color: theme.palette.error.main,
-    marginTop: 12,
-    fontSize: 14,
-  },
-  actions: {
-    margin: '24px 0 0',
-  },
-}));
 
 export type InsertImagePayload = Readonly<ImagePayload>;
 
@@ -217,7 +138,6 @@ export function InsertImageDialog({
   onError?: (error: Error) => void;
 }): JSX.Element {
   const { forumType } = useForumType();
-  const classes = useStyles(imageDialogStyles);
   const titleId = useId();
   const urlId = useId();
   const altTextId = useId();
@@ -343,7 +263,7 @@ export function InsertImageDialog({
   };
 
   return (
-    <LWDialog open={true} onClose={onClose} maxWidth={false} paperClassName={classes.paper}>
+    <LWDialog open={true} onClose={onClose} maxWidth={false} paperClassName="w-[480px] max-w-[calc(100vw_-_32px)] rounded-[12px] font-sans">
       <form
         role="dialog"
         aria-modal="true"
@@ -356,14 +276,17 @@ export function InsertImageDialog({
         onDrop={handleDrop}
       >
         <DialogTitle disableTypography>
-          <h2 id={titleId} className={classes.title}>Insert image</h2>
+          <h2 id={titleId} className="m-0 text-[22px] font-semibold text-grey-900">Insert image</h2>
         </DialogTitle>
         <DialogContent>
-          <div className={classNames(classes.dropZone, { [classes.dragging]: isDragging })}>
+          <div className={classNames(
+            "flex flex-col items-center gap-3 rounded-[8px] border-2 border-dashed p-6 text-center transition-[border-color,background-color] duration-150",
+            isDragging ? "border-primary-main bg-grey-alpha/7" : "border-grey-alpha/20 bg-grey-alpha/2.5",
+          )}>
             {previewUrl
-              ? <img src={previewUrl} alt="Selected image preview" className={classes.preview} />
-              : <FileImageIcon className={classes.imageIcon} viewBox="0 0 16 16" aria-hidden="true" />}
-            <div className={classes.dropLabel}>
+              ? <img src={previewUrl} alt="Selected image preview" className="block h-[120px] max-w-full rounded-[4px] object-contain" />
+              : <FileImageIcon className="size-8 text-grey-500" viewBox="0 0 16 16" aria-hidden="true" />}
+            <div className="max-w-full text-[15px] font-medium wrap-anywhere text-grey-800">
               {isDragging ? 'Drop your image here' : selectedFile?.name ?? 'Drag an image here'}
             </div>
             <Button
@@ -378,7 +301,7 @@ export function InsertImageDialog({
             </Button>
             <input
               ref={fileInputRef}
-              className={classes.fileInput}
+              className="hidden"
               type="file"
               accept="image/*"
               disabled={isUploading}
@@ -390,7 +313,7 @@ export function InsertImageDialog({
               data-test-id="image-modal-file-upload"
             />
           </div>
-          <div className={classes.divider}>or use a link</div>
+          <div className="mx-0 mt-5 mb-2 flex items-center gap-3 text-[13px] text-grey-600 before:flex-1 before:border-t before:border-grey-alpha/12 after:flex-1 after:border-t after:border-grey-alpha/12">or use a link</div>
           <TextField
             id={urlId}
             label="Image URL"
@@ -418,8 +341,8 @@ export function InsertImageDialog({
             margin="dense"
             data-test-id="image-modal-alt-text-input"
           />
-          {error && <div className={classes.errorText} role="alert">{error}</div>}
-          <DialogActions className={classes.actions}>
+          {error && <div className="mt-3 text-[14px] text-error-main" role="alert">{error}</div>}
+          <DialogActions className="mx-0! mt-6 mb-0">
             <Button type="button" onClick={onClose}>Cancel</Button>
             <Button
               type="submit"

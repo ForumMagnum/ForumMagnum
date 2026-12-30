@@ -21,8 +21,6 @@ import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMessages } from '@/components/common/withMessages';
 import { useMutation } from '@apollo/client/react';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 import { useNavigate } from '../../lib/routeUtil';
 import Loading from '../vulcan-core/Loading';
 import ForumIcon from '../common/ForumIcon';
@@ -31,10 +29,7 @@ import { ResearchIconPicker } from './ResearchIconPicker';
 import { ResearchItemIcon } from './researchIconSet';
 import { ProjectSidebarQuery } from './projectSidebarQuery';
 import { ResearchEnvironmentsByProjectQuery } from './researchEnvironmentsQuery';
-import {
-  researchInputBackground, researchWarmAlpha, researchRadius, researchTransition,
-} from './researchStyleUtils';
-import { researchSharedStyles } from '@/components/research/researchSharedStyles';
+import { RESEARCH_SCROLLBARS_CLASSES, RESEARCH_EYEBROW_CLASSES, RESEARCH_COMPACT_ROW_CLASSES } from '@/components/research/researchSharedStyles';
 
 interface ProjectSidebarProps {
   projectId: string;
@@ -186,276 +181,19 @@ function deriveConversationStatus(status: {
   return { turnActive: status.turnActive, unread };
 }
 
-const styles = defineStyles('ProjectSidebar', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-  },
-  header: {
-    flex: 'none',
-    padding: '8px 8px 8px 10px',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    minHeight: 40,
-    boxSizing: 'border-box',
-  },
-  projectTitle: {
-    fontSize: 15,
-    fontWeight: 600,
-    fontFamily: "var(--lw-font-serif)",
-    color: theme.palette.text.primary,
-    margin: 0,
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  body: {
-    flex: 1,
-    overflowY: 'auto',
-    padding: '0 6px 24px',
-  },
-  section: {
-    paddingTop: 14,
-  },
-  sectionHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '0 8px 3px',
-  },
-  iconButton: {
-    border: 'none',
-    borderRadius: researchRadius.xs,
-    background: 'transparent',
-    color: theme.palette.text.dim,
-    cursor: 'pointer',
-    width: 22,
-    height: 22,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 0,
-    flex: 'none',
-    '&:hover': {
-      background: researchWarmAlpha(0.06),
-      color: theme.palette.text.primary,
-    },
-  },
-  icon: {
-    '--icon-size': '14px',
-  },
-  list: {
-    listStyle: 'none',
-    padding: 0,
-    margin: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1,
-  },
-  item: {
-    '&:hover $itemEditButton': {
-      display: 'flex',
-    },
-  },
-  itemStatic: {
-    cursor: 'default',
-    '&:hover': {
-      background: 'transparent',
-    },
-  },
-  itemIcon: {
-    '--icon-size': '13px',
-    flex: 'none',
-    color: theme.palette.text.dim,
-  },
-  itemIconUnread: {
-    color: theme.palette.primary.main,
-  },
-  statusDot: {
-    flex: 'none',
-    width: 13,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    '&:before': {
-      content: '""',
-      width: 8,
-      height: 8,
-      borderRadius: '50%',
-      background: theme.palette.primary.main,
-    },
-  },
-  statusDotActive: {
-    animation: '$sidebarTurnPulse 1.4s ease-in-out infinite',
-  },
-  '@keyframes sidebarTurnPulse': {
-    '0%, 100%': { opacity: 0.25, transform: 'scale(0.85)' },
-    '50%': { opacity: 1, transform: 'scale(1)' },
-  },
-  itemUnread: {
-    '& $itemLabel': {
-      fontWeight: 600,
-      color: theme.palette.text.primary,
-    },
-  },
-  itemLabel: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  itemLabelUntitled: {
-    color: theme.palette.text.dim,
-  },
-  itemEditInput: {
-    flex: 1,
-    minWidth: 0,
-    padding: '1px 4px',
-    margin: '-1px -4px',
-    fontSize: 'inherit',
-    fontFamily: 'inherit',
-    color: theme.palette.text.primary,
-    background: researchInputBackground(theme),
-    border: `1px solid ${researchWarmAlpha(0.2)}`,
-    borderRadius: researchRadius.xs,
-    outline: 'none',
-    '&:focus': {
-      border: `1px solid ${theme.palette.primary.main}`,
-    },
-  },
-  itemEditButton: {
-    flex: 'none',
-    width: 18,
-    height: 18,
-    border: 'none',
-    background: 'transparent',
-    color: theme.palette.text.dim,
-    cursor: 'pointer',
-    padding: 0,
-    display: 'none',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: researchRadius.xs,
-    '&:hover': {
-      color: theme.palette.text.primary,
-      background: researchWarmAlpha(0.08),
-    },
-  },
-  editIcon: {
-    '--icon-size': '12px',
-  },
-  panelIcon: {
-    fontSize: 13,
-    display: 'block',
-  },
-  rowIconButton: {
-    flex: 'none',
-    width: 18,
-    height: 18,
-    padding: 0,
-    border: 'none',
-    background: 'transparent',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: researchRadius.xs,
-    cursor: 'pointer',
-    '&:hover': {
-      background: researchWarmAlpha(0.1),
-    },
-  },
-  iconEmoji: {
-    fontSize: 14,
-    lineHeight: 1,
-  },
-  iconSvg: {
-    fontSize: 15,
-    display: 'block',
-    color: theme.palette.text.dim,
-  },
-  dragging: {
-    opacity: 0.5,
-  },
-  empty: {
-    padding: '4px 8px',
-    fontSize: 12,
-    color: theme.palette.text.dim,
-    fontStyle: 'italic',
-  },
-  // The hand-drawn archive glyph, sized to sit in the hover-button slot next
-  // to rename/panel. (Restore uses the ForumIcon Undo glyph via editIcon.)
-  archiveIcon: {
-    fontSize: 13,
-    display: 'block',
-  },
-  // Leading icon slot for the (non-interactive) archived rows — matches the
-  // 18px footprint of the live rows' emoji-picker trigger, minus the button
-  // affordances.
-  rowIconStatic: {
-    flex: 'none',
-    width: 18,
-    height: 18,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: theme.palette.text.dim,
-  },
-  // Bottom-pinned "Archived" drawer: flex-none so it sits below the scrolling
-  // body, kept recessive with a low opacity that lifts on hover / when open.
-  archivedSection: {
-    flex: 'none',
-    borderTop: `1px solid ${researchWarmAlpha(0.08)}`,
-    opacity: 0.5,
-    transition: `opacity ${researchTransition}`,
-    '&:hover': {
-      opacity: 0.85,
-    },
-  },
-  archivedSectionOpen: {
-    opacity: 0.85,
-  },
-  archivedToggle: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    width: '100%',
-    border: 'none',
-    background: 'transparent',
-    cursor: 'pointer',
-    padding: '8px 10px',
-    '&:hover': {
-      color: theme.palette.text.primary,
-    },
-  },
-  archivedChevron: {
-    '--icon-size': '12px',
-    flex: 'none',
-    transition: `transform ${researchTransition}`,
-  },
-  archivedChevronOpen: {
-    transform: 'rotate(90deg)',
-  },
-  archivedCount: {
-    marginLeft: 'auto',
-    fontVariantNumeric: 'tabular-nums',
-  },
-  archivedBody: {
-    maxHeight: 260,
-    overflowY: 'auto',
-    padding: '0 6px 8px',
-  },
-  archivedGroup: {
-    paddingTop: 6,
-  },
-  archivedGroupLabel: {
-    padding: '0 8px 2px',
-  },
-}));
+const SECTION_HEADER_CLASSES = "flex items-center justify-between px-2 pt-0 pb-[3px]";
+const ICON_BUTTON_CLASSES = "flex size-[22px] flex-none cursor-pointer items-center justify-center rounded-[6px] border-none bg-transparent p-0 text-dim hover:bg-research-warm/6 hover:text-primary";
+const LIST_CLASSES = "m-0 flex list-none flex-col gap-px p-0";
+const ITEM_STATIC_CLASSES = "cursor-default hover:bg-transparent";
+const ITEM_ICON_CLASSES = "flex-none text-dim [--icon-size:13px]";
+const ITEM_LABEL_CLASSES = "ProjectSidebar-itemLabel min-w-0 flex-1 truncate";
+const ITEM_EDIT_BUTTON_CLASSES = "hidden size-[18px] flex-none cursor-pointer items-center justify-center rounded-[6px] border-none bg-transparent p-0 text-dim group-hover/item:flex hover:bg-research-warm/8 hover:text-primary";
+const EMPTY_CLASSES = "px-2 py-1 text-[12px] text-dim italic";
+
+// Leading icon slot for the (non-interactive) archived rows — matches the
+// 18px footprint of the live rows' emoji-picker trigger, minus the button
+// affordances.
+const ROW_ICON_STATIC_CLASSES = "flex size-[18px] flex-none items-center justify-center text-dim";
 
 const ProjectSidebar = ({
   projectId,
@@ -466,8 +204,6 @@ const ProjectSidebar = ({
   onStartNewConversation,
   onCollapse,
 }: ProjectSidebarProps) => {
-  const classes = useStyles(styles);
-  const researchClasses = useStyles(researchSharedStyles);
   const navigate = useNavigate();
   const { flash } = useMessages();
   const [creatingDoc, setCreatingDoc] = useState(false);
@@ -661,40 +397,40 @@ const ProjectSidebar = ({
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.header}>
+    <div className="flex h-full flex-col">
+      <div className="box-border flex min-h-10 flex-none items-center gap-1 py-2 pr-2 pl-2.5">
         <button
           type="button"
-          className={classes.iconButton}
+          className={ICON_BUTTON_CLASSES}
           onClick={() => navigate('/research')}
           title="All projects"
           aria-label="All projects"
         >
-          <ForumIcon icon="ChevronLeft" className={classes.icon} />
+          <ForumIcon icon="ChevronLeft" className="[--icon-size:14px]" />
         </button>
-        <h2 className={classes.projectTitle}>{project?.title ?? (loading ? 'Loading…' : 'Project')}</h2>
+        <h2 className="m-0 min-w-0 flex-1 truncate font-serif text-[15px] font-semibold text-primary">{project?.title ?? (loading ? 'Loading…' : 'Project')}</h2>
         <button
           type="button"
-          className={classes.iconButton}
+          className={ICON_BUTTON_CLASSES}
           onClick={onCollapse}
           title="Collapse sidebar"
           aria-label="Collapse sidebar"
         >
-          <ForumIcon icon="ChevronDoubleLeft" className={classes.icon} />
+          <ForumIcon icon="ChevronDoubleLeft" className="[--icon-size:14px]" />
         </button>
       </div>
-      <div className={classNames(researchClasses.scrollbars, classes.body)}>
-        <div className={classes.section}>
-          <div className={classNames(researchClasses.eyebrow, classes.sectionHeader)}>
+      <div className={classNames(RESEARCH_SCROLLBARS_CLASSES, "flex-1 overflow-y-auto px-1.5 pt-0 pb-6")}>
+        <div className="pt-3.5">
+          <div className={classNames(RESEARCH_EYEBROW_CLASSES, SECTION_HEADER_CLASSES)}>
             <span>Documents</span>
             <button
-              className={classes.iconButton}
+              className={ICON_BUTTON_CLASSES}
               onClick={handleNewDocument}
               disabled={creatingDoc}
               title="New document"
               aria-label="New document"
             >
-              <ForumIcon icon="PlusSmall" className={classes.icon} />
+              <ForumIcon icon="PlusSmall" className="[--icon-size:14px]" />
             </button>
           </div>
           {loading && documents.length === 0 ? <Loading /> : null}
@@ -702,11 +438,10 @@ const ProjectSidebar = ({
               client, tripping a hydration-mismatch warning on aria-describedby. */}
           <DndContext id="project-documents-dnd" sensors={dndSensors} collisionDetection={closestCenter} onDragEnd={handleDocumentDragEnd}>
             <SortableContext items={documentIds} strategy={verticalListSortingStrategy}>
-              <ul className={classes.list}>
+              <ul className={LIST_CLASSES}>
                 {documents.map((doc) => (
                   <SortableDocumentRow
                     key={doc._id}
-                    classes={classes}
                     doc={doc}
                     active={doc._id === activeDocumentId}
                     onSelect={() => onSelectDocument(doc._id)}
@@ -716,48 +451,50 @@ const ProjectSidebar = ({
                   />
                 ))}
                 {!loading && documents.length === 0 ? (
-                  <li className={classes.empty}>No documents yet</li>
+                  <li className={EMPTY_CLASSES}>No documents yet</li>
                 ) : null}
               </ul>
             </SortableContext>
           </DndContext>
         </div>
-        <div className={classes.section}>
-          <div className={classNames(researchClasses.eyebrow, classes.sectionHeader)}>
+        <div className="pt-3.5">
+          <div className={classNames(RESEARCH_EYEBROW_CLASSES, SECTION_HEADER_CLASSES)}>
             <span>Conversations</span>
             <button
-              className={classes.iconButton}
+              className={ICON_BUTTON_CLASSES}
               onClick={onStartNewConversation}
               title="New conversation"
               aria-label="New conversation"
             >
-              <ForumIcon icon="PlusSmall" className={classes.icon} />
+              <ForumIcon icon="PlusSmall" className="[--icon-size:14px]" />
             </button>
           </div>
           {loading && conversations.length === 0 ? <Loading /> : null}
           {!loading && conversations.length === 0 ? (
-            <div className={classes.empty}>No conversations yet</div>
+            <div className={EMPTY_CLASSES}>No conversations yet</div>
           ) : null}
-          <ul className={classes.list}>
+          <ul className={LIST_CLASSES}>
             {conversations.map((conv) => {
               const status = statusByConversation.get(conv._id);
               return (
               <li key={conv._id}>
                 <div
-                  className={classNames(researchClasses.compactRow, classes.item, status?.unread && classes.itemUnread)}
+                  className={classNames(
+                    "group/item box-border flex min-h-[26px] w-full cursor-pointer items-center gap-[7px] overflow-hidden rounded-[8px] border-none bg-transparent px-2 py-[3px] text-left font-research-sans text-[13px] leading-[1.3] whitespace-nowrap text-primary transition-[background-color,color] duration-120 ease-standard hover:bg-research-warm/5",
+                    status?.unread && "[&_.ProjectSidebar-itemLabel]:font-semibold [&_.ProjectSidebar-itemLabel]:text-primary",
+                  )}
                   onClick={() => onSelectConversation(conv._id)}
                   role="button"
                   tabIndex={0}
                 >
                   {status?.turnActive ? (
                     <span
-                      className={classNames(classes.statusDot, classes.statusDotActive)}
+                      className="flex w-[13px] flex-none animate-[researchPulse_1.4s_ease-in-out_infinite] items-center justify-center before:size-2 before:rounded-full before:bg-primary-main"
                       title="Agent is working"
                       aria-label="Agent is working"
                     />
                   ) : (
                     <SidebarRowIcon
-                      classes={classes}
                       icon={conv.icon ?? null}
                       defaultIcon="ChatBubbleLeftRight"
                       unread={!!status?.unread}
@@ -766,14 +503,13 @@ const ProjectSidebar = ({
                     />
                   )}
                   <EditableTitle
-                    classes={classes}
                     title={conv.title ?? null}
                     placeholder="Untitled conversation"
                     onRename={(next) => handleRenameConversation(conv._id, next)}
                   />
                   <button
                     type="button"
-                    className={classes.itemEditButton}
+                    className={ITEM_EDIT_BUTTON_CLASSES}
                     onClick={(e) => {
                       e.stopPropagation();
                       onOpenConversationChat(conv._id);
@@ -781,10 +517,9 @@ const ProjectSidebar = ({
                     title="Open in side panel"
                     aria-label="Open in side panel"
                   >
-                    <PanelRightIcon className={classes.panelIcon} />
+                    <PanelRightIcon className="block text-[13px]" />
                   </button>
                   <RowArchiveButton
-                    classes={classes}
                     archived={false}
                     onToggle={() => handleArchiveConversation(conv._id, true)}
                   />
@@ -795,23 +530,21 @@ const ProjectSidebar = ({
           </ul>
         </div>
         {snapshots.length > 0 ? (
-          <div className={classes.section}>
-            <div className={classNames(researchClasses.eyebrow, classes.sectionHeader)}>
+          <div className="pt-3.5">
+            <div className={classNames(RESEARCH_EYEBROW_CLASSES, SECTION_HEADER_CLASSES)}>
               <span>Snapshots</span>
             </div>
-            <ul className={classes.list}>
+            <ul className={LIST_CLASSES}>
               {snapshots.map((snapshot) => (
                 <li key={snapshot._id}>
-                  <div className={classNames(researchClasses.compactRow, classes.item, classes.itemStatic)}>
-                    <ForumIcon icon="Tag" className={classes.itemIcon} />
+                  <div className={classNames(RESEARCH_COMPACT_ROW_CLASSES, ITEM_STATIC_CLASSES, "group/item")}>
+                    <ForumIcon icon="Tag" className={ITEM_ICON_CLASSES} />
                     <EditableTitle
-                      classes={classes}
                       title={snapshot.label}
                       placeholder="Untitled snapshot"
                       onRename={(next) => handleRenameSnapshot(snapshot._id, next)}
                     />
                     <RowArchiveButton
-                      classes={classes}
                       archived={false}
                       onToggle={() => handleArchiveSnapshot(snapshot._id, true)}
                     />
@@ -823,30 +556,43 @@ const ProjectSidebar = ({
         ) : null}
       </div>
       {archivedCount > 0 ? (
-        <div className={classNames(classes.archivedSection, archivedOpen && classes.archivedSectionOpen)}>
+        <div className={classNames(
+          // Bottom-pinned "Archived" drawer: flex-none so it sits below the scrolling
+          // body, kept recessive with a low opacity that lifts on hover / when open.
+          "flex-none border-t border-research-warm/8 transition-opacity duration-120 ease-standard hover:opacity-85",
+          archivedOpen ? "opacity-85" : "opacity-50",
+        )}>
           <button
             type="button"
-            className={classNames(researchClasses.eyebrow, classes.archivedToggle)}
+            className={classNames(
+              RESEARCH_EYEBROW_CLASSES,
+              "flex w-full cursor-pointer items-center gap-1.5 border-none bg-transparent px-2.5 py-2 hover:text-primary",
+            )}
             onClick={() => setArchivedOpen((v) => !v)}
             aria-expanded={archivedOpen}
           >
             <ForumIcon
               icon="ChevronRight"
-              className={classNames(classes.archivedChevron, archivedOpen && classes.archivedChevronOpen)}
+              className={classNames(
+                "flex-none transition-transform duration-120 ease-standard [--icon-size:12px]",
+                archivedOpen && "rotate-90",
+              )}
             />
             <span>Archived</span>
-            <span className={classes.archivedCount}>{archivedCount}</span>
+            <span className="ml-auto tabular-nums">{archivedCount}</span>
           </button>
           {archivedOpen ? (
-            <div className={classNames(researchClasses.scrollbars, classes.archivedBody)}>
+            <div className={classNames(
+              RESEARCH_SCROLLBARS_CLASSES,
+              "max-h-[260px] overflow-y-auto px-1.5 pt-0 pb-2",
+            )}>
               {archivedDocuments.length > 0 ? (
-                <div className={classes.archivedGroup}>
-                  <div className={classNames(researchClasses.eyebrow, classes.archivedGroupLabel)}>Documents</div>
-                  <ul className={classes.list}>
+                <div className="pt-1.5">
+                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pt-0 pb-0.5")}>Documents</div>
+                  <ul className={LIST_CLASSES}>
                     {archivedDocuments.map((doc) => (
                       <ArchivedRow
                         key={doc._id}
-                        classes={classes}
                         icon={doc.icon ?? null}
                         defaultIcon="Document"
                         title={doc.title ?? null}
@@ -858,13 +604,12 @@ const ProjectSidebar = ({
                 </div>
               ) : null}
               {archivedConversations.length > 0 ? (
-                <div className={classes.archivedGroup}>
-                  <div className={classNames(researchClasses.eyebrow, classes.archivedGroupLabel)}>Conversations</div>
-                  <ul className={classes.list}>
+                <div className="pt-1.5">
+                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pt-0 pb-0.5")}>Conversations</div>
+                  <ul className={LIST_CLASSES}>
                     {archivedConversations.map((conv) => (
                       <ArchivedRow
                         key={conv._id}
-                        classes={classes}
                         icon={conv.icon ?? null}
                         defaultIcon="ChatBubbleLeftRight"
                         title={conv.title ?? null}
@@ -876,13 +621,12 @@ const ProjectSidebar = ({
                 </div>
               ) : null}
               {archivedSnapshots.length > 0 ? (
-                <div className={classes.archivedGroup}>
-                  <div className={classNames(researchClasses.eyebrow, classes.archivedGroupLabel)}>Snapshots</div>
-                  <ul className={classes.list}>
+                <div className="pt-1.5">
+                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pt-0 pb-0.5")}>Snapshots</div>
+                  <ul className={LIST_CLASSES}>
                     {archivedSnapshots.map((snapshot) => (
                       <ArchivedRow
                         key={snapshot._id}
-                        classes={classes}
                         icon={null}
                         defaultIcon="Tag"
                         title={snapshot.label}
@@ -912,7 +656,6 @@ const ProjectSidebar = ({
 type ForumIconName = React.ComponentProps<typeof ForumIcon>['icon'];
 
 interface SidebarRowIconProps {
-  classes: Record<string, string>;
   icon: string | null;
   defaultIcon: ForumIconName;
   unread?: boolean;
@@ -920,7 +663,7 @@ interface SidebarRowIconProps {
   onEdit: (anchor: { left: number; bottom: number }) => void;
 }
 
-const SidebarRowIcon = ({ classes, icon, defaultIcon, unread, label, onEdit }: SidebarRowIconProps) => {
+const SidebarRowIcon = ({ icon, defaultIcon, unread, label, onEdit }: SidebarRowIconProps) => {
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     const r = e.currentTarget.getBoundingClientRect();
@@ -929,20 +672,22 @@ const SidebarRowIcon = ({ classes, icon, defaultIcon, unread, label, onEdit }: S
   return (
     <button
       type="button"
-      className={classes.rowIconButton}
+      className="flex size-[18px] flex-none cursor-pointer items-center justify-center rounded-[6px] border-none bg-transparent p-0 hover:bg-research-warm/10"
       onClick={handleClick}
       title={label}
       aria-label={label}
     >
       {icon
-        ? <ResearchItemIcon icon={icon} emojiClassName={classes.iconEmoji} svgClassName={classes.iconSvg} />
-        : <ForumIcon icon={defaultIcon} className={unread ? classNames(classes.itemIcon, classes.itemIconUnread) : classes.itemIcon} />}
+        ? <ResearchItemIcon icon={icon} emojiClassName="text-[14px] leading-none" svgClassName="block text-[15px] text-dim" />
+        : <ForumIcon icon={defaultIcon} className={classNames(
+          "flex-none [--icon-size:13px]",
+          unread ? "text-primary-main" : "text-dim",
+        )} />}
     </button>
   );
 };
 
 interface RowArchiveButtonProps {
-  classes: Record<string, string>;
   archived: boolean;
   onToggle: () => void;
 }
@@ -950,10 +695,10 @@ interface RowArchiveButtonProps {
 /** The trailing hover action that archives a live row (archive glyph) or
  * restores an archived one (undo glyph). Stops propagation so it never
  * triggers the row's own select/navigate. */
-const RowArchiveButton = ({ classes, archived, onToggle }: RowArchiveButtonProps) => (
+const RowArchiveButton = ({ archived, onToggle }: RowArchiveButtonProps) => (
   <button
     type="button"
-    className={classes.itemEditButton}
+    className={ITEM_EDIT_BUTTON_CLASSES}
     onClick={(e) => {
       e.stopPropagation();
       onToggle();
@@ -962,13 +707,18 @@ const RowArchiveButton = ({ classes, archived, onToggle }: RowArchiveButtonProps
     aria-label={archived ? 'Restore' : 'Archive'}
   >
     {archived
-      ? <ForumIcon icon="Undo" className={classes.editIcon} />
-      : <ResearchItemIcon icon="svg:archive" emojiClassName={classes.archiveIcon} svgClassName={classes.archiveIcon} />}
+      ? <ForumIcon icon="Undo" className="[--icon-size:12px]" />
+      : <ResearchItemIcon
+        icon="svg:archive"
+        // The hand-drawn archive glyph, sized to sit in the hover-button slot next
+        // to rename/panel. (Restore uses the ForumIcon Undo glyph.)
+        emojiClassName="block text-[13px]"
+        svgClassName="block text-[13px]"
+      />}
   </button>
 );
 
 interface ArchivedRowProps {
-  classes: Record<string, string>;
   icon: string | null;
   defaultIcon: ForumIconName;
   title: string | null;
@@ -978,31 +728,29 @@ interface ArchivedRowProps {
 
 /** A read-only archived-item row: leading glyph, dimmed title, and a restore
  * button on hover. Not navigable — the drawer is for review + restore. */
-const ArchivedRow = ({ classes, icon, defaultIcon, title, placeholder, onRestore }: ArchivedRowProps) => {
-  const researchClasses = useStyles(researchSharedStyles);
+const ArchivedRow = ({ icon, defaultIcon, title, placeholder, onRestore }: ArchivedRowProps) => {
   return (
     <li>
-      <div className={classNames(researchClasses.compactRow, classes.item, classes.itemStatic)}>
+      <div className={classNames(RESEARCH_COMPACT_ROW_CLASSES, ITEM_STATIC_CLASSES, "group/item")}>
         {icon ? (
-          <span className={classes.rowIconStatic}>
-            <ResearchItemIcon icon={icon} emojiClassName={classes.iconEmoji} svgClassName={classes.iconSvg} />
+          <span className={ROW_ICON_STATIC_CLASSES}>
+            <ResearchItemIcon icon={icon} emojiClassName="text-[14px] leading-none" svgClassName="block text-[15px] text-dim" />
           </span>
         ) : (
-          <span className={classes.rowIconStatic}>
-            <ForumIcon icon={defaultIcon} className={classes.itemIcon} />
+          <span className={ROW_ICON_STATIC_CLASSES}>
+            <ForumIcon icon={defaultIcon} className={ITEM_ICON_CLASSES} />
           </span>
         )}
-        <span className={classNames(classes.itemLabel, !title && classes.itemLabelUntitled)}>
+        <span className={classNames(ITEM_LABEL_CLASSES, !title && "text-dim")}>
           {title ?? placeholder}
         </span>
-        <RowArchiveButton classes={classes} archived onToggle={onRestore} />
+        <RowArchiveButton archived onToggle={onRestore} />
       </div>
     </li>
   );
 };
 
 interface SortableDocumentRowProps {
-  classes: Record<string, string>;
   doc: { _id: string; title: string | null; icon: string | null };
   active: boolean;
   onSelect: () => void;
@@ -1011,8 +759,7 @@ interface SortableDocumentRowProps {
   onArchive: () => void;
 }
 
-const SortableDocumentRow = ({ classes, doc, active, onSelect, onRename, onEditIcon, onArchive }: SortableDocumentRowProps) => {
-  const researchClasses = useStyles(researchSharedStyles);
+const SortableDocumentRow = ({ doc, active, onSelect, onRename, onEditIcon, onArchive }: SortableDocumentRowProps) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: doc._id });
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
@@ -1021,41 +768,39 @@ const SortableDocumentRow = ({ classes, doc, active, onSelect, onRename, onEditI
   return (
     <li ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <div
-        className={classNames(researchClasses.compactRow, classes.item, {
-          [researchClasses.compactRowActive]: active,
-          [classes.dragging]: isDragging,
-        })}
+        className={classNames(
+          "group/item box-border flex min-h-[26px] w-full cursor-pointer items-center gap-[7px] overflow-hidden rounded-[8px] border-none px-2 py-[3px] text-left font-research-sans text-[13px] leading-[1.3] whitespace-nowrap text-primary transition-[background-color,color] duration-120 ease-standard",
+          active ? "bg-research-warm/7 hover:bg-research-warm/9" : "bg-transparent hover:bg-research-warm/5",
+          isDragging && "opacity-50",
+        )}
         onClick={onSelect}
         role="button"
         tabIndex={0}
       >
         <SidebarRowIcon
-          classes={classes}
           icon={doc.icon}
           defaultIcon="Document"
           label="Set document icon"
           onEdit={onEditIcon}
         />
         <EditableTitle
-          classes={classes}
           title={doc.title}
           placeholder="Untitled document"
           onRename={onRename}
         />
-        <RowArchiveButton classes={classes} archived={false} onToggle={onArchive} />
+        <RowArchiveButton archived={false} onToggle={onArchive} />
       </div>
     </li>
   );
 };
 
 interface EditableTitleProps {
-  classes: Record<string, string>;
   title: string | null | undefined;
   placeholder: string;
   onRename: (next: string | null) => Promise<unknown>;
 }
 
-const EditableTitle = ({ classes, title, placeholder, onRename }: EditableTitleProps) => {
+const EditableTitle = ({ title, placeholder, onRename }: EditableTitleProps) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
@@ -1105,7 +850,7 @@ const EditableTitle = ({ classes, title, placeholder, onRename }: EditableTitleP
     return (
       <input
         ref={inputRef}
-        className={classes.itemEditInput}
+        className="-mx-1 -my-px min-w-0 flex-1 rounded-[6px] border border-research-warm/20 bg-research-input-background px-1 py-px [font-family:inherit] [font-size:inherit] text-primary outline-none focus:border focus:border-primary-main"
         value={draft}
         placeholder={placeholder}
         disabled={saving}
@@ -1119,17 +864,17 @@ const EditableTitle = ({ classes, title, placeholder, onRename }: EditableTitleP
 
   return (
     <>
-      <span className={classNames(classes.itemLabel, !title && classes.itemLabelUntitled)}>
+      <span className={classNames(ITEM_LABEL_CLASSES, !title && "text-dim")}>
         {title ?? placeholder}
       </span>
       <button
         type="button"
-        className={classes.itemEditButton}
+        className={ITEM_EDIT_BUTTON_CLASSES}
         onClick={startEditing}
         title="Rename"
         aria-label="Rename"
       >
-        <ForumIcon icon="Pencil" className={classes.editIcon} />
+        <ForumIcon icon="Pencil" className="[--icon-size:12px]" />
       </button>
     </>
   );

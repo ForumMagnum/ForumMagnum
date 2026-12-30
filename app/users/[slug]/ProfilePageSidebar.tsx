@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState, Suspense } from "react";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import { profileStyles } from "./profileStyles";
+import { PROFILE_PAGE_READ_MORE_LINK_CLASSES } from "./profileStyles";
 import { useCurrentUser } from "@/components/common/withUser";
 import { getCollapsedBioHtml } from "./userProfilePageUtil";
 import UsersNameWithModal from "@/components/ultraFeed/UsersNameWithModal";
@@ -15,83 +15,6 @@ import ProfileDiamondSections from "./ProfileDiamondSections";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 
 const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshared", (theme: ThemeType) => ({
-  postsSidebar: {
-    flex: "0 0 300px",
-    position: "sticky",
-    top: 80,
-    alignSelf: "start",
-    "@media (max-width: 630px)": {
-      display: "none",
-    },
-  },
-  sidebarAuthorBlock: {
-    display: "flex",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    paddingBottom: 6,
-    borderBottom: theme.dark
-      ? theme.palette.greyBorder("1px", 0.28)
-      : "1px solid rgba(140,110,70,.14)",
-  },
-  sidebarAuthorName: {
-    fontSize: 12,
-    fontWeight: 400,
-    margin: 0,
-    color: theme.palette.text.normal,
-    lineHeight: 1.1,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    "@media (max-width: 630px)": {
-      display: "none",
-    },
-  },
-  sidebarAuthorNameLink: {
-    color: "inherit",
-    textDecoration: "none",
-    "&:hover": {
-      opacity: 0.67,
-    },
-  },
-  sidebarBioSection: {
-    marginTop: 8,
-  },
-  sidebarMetaInfo: {
-    color: theme.palette.text.dim,
-    "& > div": {
-      flexWrap: "wrap",
-      gap: "4px 0",
-    },
-    "& > div > div": {
-      marginRight: "14px !important",
-    },
-  },
-  sidebarBioMeta: {
-    display: "flex",
-    alignItems: "baseline",
-    gap: 8,
-    fontSize: 12,
-    color: theme.palette.text.dim,
-    fontWeight: 400,
-  },
-  sidebarBioWrapper: {
-    overflow: "hidden",
-    transition: "max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
-  },
-  sidebarBioCollapsed: {
-    maxHeight: 400,
-  },
-  sidebarBioExpanded: {
-    maxHeight: 2000,
-    transition: "max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1)",
-  },
-  sidebarAuthorBio: {
-    fontFamily: "var(--lw-font-sans)",
-    fontSize: 14,
-    lineHeight: 1.6,
-    color: theme.palette.text.dim55,
-    fontWeight: 400,
-    margin: 0,
-  },
   sidebarAuthorBioContent: {
     // Normalize typography across all rendered block types in bio HTML.
     "& p, & ul, & ol, & li, & blockquote, & pre, & h1, & h2, & h3, & h4, & h5, & h6, & table, & th, & td": {
@@ -120,87 +43,16 @@ const profilePageSidebarUnsharedStyles = defineStyles("ProfilePageSidebarUnshare
       marginBottom: 0,
     },
   },
-  postsSidebarReadMore: {
-    marginTop: 5,
-  },
-  mobileProfileBio: {
-    display: "none",
-    margin: "0 0 30px",
-    padding: "30px 0 30px",
-    borderBottom: theme.dark
-      ? theme.palette.greyBorder("1px", 0.28)
-      : "1px solid rgba(140,110,70,.14)",
-    "@media (max-width: 630px)": {
-      display: "block",
-    },
-  },
-  mobileProfileName: {
-    fontSize: 13,
-    fontWeight: 400,
-    margin: 0,
-    color: theme.palette.text.normal,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-  },
-  mobileProfileHeaderRow: {
-    display: "flex",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: 12,
-    marginBottom: 10,
-  },
-  mobileProfileActions: {
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-    margin: 0,
-  },
-  mobileMetaInfo: {
-    marginTop: 12,
-    color: theme.palette.text.dim,
-    "& > div": {
-      flexWrap: "wrap",
-      gap: "4px 0",
-    },
-    "& > div > div": {
-      marginRight: "14px !important",
-    },
-  },
-  sidebarActionDisabled: {
-    color: theme.palette.primary.light,
-    cursor: "default",
-    "&:hover": {
-      opacity: 1,
-    },
-  },
-  sidebarSubscribe: {
-    color: theme.palette.primary.main,
-    fontSize: 14,
-    cursor: "pointer",
-    display: "inline-block",
-    fontWeight: 400,
-    "&:hover": {
-      opacity: 0.67,
-    },
-  },
-  sidebarMore: {
-    color: theme.palette.primary.main,
-    fontSize: 14,
-    cursor: "pointer",
-    display: "inline-block",
-    fontWeight: 400,
-    textDecoration: "none",
-    "&:hover": {
-      opacity: 0.67,
-    },
-  },
 }));
+
+const SIDEBAR_AUTHOR_BIO_CLASSES = "m-0 font-sans text-[14px] leading-[1.6] font-normal text-dim55";
+const SIDEBAR_SUBSCRIBE_CLASSES = "inline-block cursor-pointer text-[14px] font-normal text-primary-main hover:opacity-67";
+const SIDEBAR_MORE_CLASSES = "inline-block cursor-pointer text-[14px] font-normal text-primary-main no-underline hover:opacity-67";
 
 export function ProfilePageSidebar({user, bioNoFollow}: {
   user: UsersProfile
   bioNoFollow: boolean
 }) {
-  const sharedClasses = useStyles(profileStyles);
   const classes = useStyles(profilePageSidebarUnsharedStyles);
   const userId = user._id;
   const currentUser = useCurrentUser();
@@ -216,47 +68,50 @@ export function ProfilePageSidebar({user, bioNoFollow}: {
   const canSubscribeToUser = !isOwnProfile;
   const canMessageUser = !!currentUser && !isOwnProfile;
 
-  return <aside className={classNames(classes.postsSidebar)}>
-    <div className={classes.sidebarAuthorBlock}>
-      <h4 className={classes.sidebarAuthorName}>
+  return <aside className="sticky top-20 flex-[0_0_300px] self-start max-[631px]:hidden">
+    <div className="flex items-baseline justify-between border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] pb-1.5">
+      <h4 className="m-0 text-[12px] leading-[1.1] font-normal tracking-[0.8px] text-normal uppercase max-[631px]:hidden">
         <UsersNameWithModal
           user={user}
-          className={classes.sidebarAuthorNameLink}
+          className="text-inherit no-underline hover:opacity-67"
           tooltipPlacement="bottom-start"
         />
       </h4>
-      <div className={classes.sidebarBioMeta}>
+      <div className="flex items-baseline gap-2 text-[12px] font-normal text-dim">
         {canSubscribeToUser && <UserNotifyDropdown
           user={user}
           popperPlacement="bottom-start"
-          className={classes.sidebarSubscribe}
+          className={SIDEBAR_SUBSCRIBE_CLASSES}
         />}
         {canMessageUser && <NewConversationButton user={user} currentUser={currentUser}>
-          <a className={classes.sidebarMore}>Message</a>
+          <a className={SIDEBAR_MORE_CLASSES}>Message</a>
         </NewConversationButton>}
       </div>
     </div>
 
-    <div className={classes.sidebarBioSection}>
-      {!hasBio && <div className={classes.sidebarMetaInfo}>
+    <div className="mt-2">
+      {!hasBio && <div className="text-dim [&>div]:flex-wrap [&>div]:gap-x-0 [&>div]:gap-y-1 [&>div>div]:mr-3.5!">
         <UserMetaInfo user={user} hidePostCount hideCommentCount omegaAlignment="inline" />
       </div>}
 
       {hasBio && <>
-        <div className={classNames(classes.sidebarBioWrapper, bioExpanded ? classes.sidebarBioExpanded : classes.sidebarBioCollapsed)}>
+        <div className={classNames(
+          "overflow-hidden transition-[max-height] ease-standard",
+          bioExpanded ? "max-h-[2000px] duration-600" : "max-h-[400px] duration-500",
+        )}>
           <ContentStyles contentType="post" className={classes.sidebarAuthorBioContent}>
             <ContentItemBody
-              className={classes.sidebarAuthorBio}
+              className={SIDEBAR_AUTHOR_BIO_CLASSES}
               dangerouslySetInnerHTML={{ __html: displayBioHtml }}
               nofollow={bioNoFollow}
             />
           </ContentStyles>
         </div>
         {showBioExpand && (
-          <div className={classNames(sharedClasses.readMore, classes.postsSidebarReadMore)}>
+          <div className="mt-[5px] text-left">
             <a 
               href="#" 
-              className={sharedClasses.readMoreLink}
+              className={PROFILE_PAGE_READ_MORE_LINK_CLASSES}
               onClick={(e) => {
                 e.preventDefault();
                 setBioExpanded(!bioExpanded);
@@ -282,7 +137,6 @@ export function ProfilePageMobileBio({user, bioNoFollow}: {
   bioNoFollow: boolean
 }) {
   const { forumType } = useForumType();
-  const sharedClasses = useStyles(profileStyles);
   const classes = useStyles(profilePageSidebarUnsharedStyles);
   const currentUser = useCurrentUser();
 
@@ -298,39 +152,39 @@ export function ProfilePageMobileBio({user, bioNoFollow}: {
 
   if (!bioHtml && !user) return null;
 
-  return <div className={classes.mobileProfileBio}>
-    <div className={classes.mobileProfileHeaderRow}>
-      <h4 className={classes.mobileProfileName}>{userGetDisplayName(user, forumType)}</h4>
-      <div className={classes.mobileProfileActions}>
+  return <div className="mx-0 mt-0 mb-[30px] hidden border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] px-0 py-[30px] max-[631px]:block">
+    <div className="mb-2.5 flex items-baseline justify-between gap-3">
+      <h4 className="m-0 text-[13px] font-normal tracking-[0.8px] text-normal uppercase">{userGetDisplayName(user, forumType)}</h4>
+      <div className="m-0 flex items-center gap-3">
         {canSubscribeToUser ? (
           <UserNotifyDropdown
             user={user}
             popperPlacement="bottom-start"
-            className={classes.sidebarSubscribe}
+            className={SIDEBAR_SUBSCRIBE_CLASSES}
           />
         ) : (
-          <span className={classNames(classes.sidebarSubscribe, classes.sidebarActionDisabled)}>Subscribe</span>
+          <span className={SIDEBAR_SUBSCRIBE_CLASSES}>Subscribe</span>
         )}
         {canMessageUser ? (
           <NewConversationButton user={user} currentUser={currentUser}>
-            <a className={classes.sidebarMore}>Message</a>
+            <a className={SIDEBAR_MORE_CLASSES}>Message</a>
           </NewConversationButton>
         ) : (
-          <span className={classNames(classes.sidebarMore, classes.sidebarActionDisabled)}>Message</span>
+          <span className={SIDEBAR_MORE_CLASSES}>Message</span>
         )}
       </div>
     </div>
     {bioHtml && <ContentStyles contentType="post" className={classes.sidebarAuthorBioContent}>
       <ContentItemBody
-        className={classes.sidebarAuthorBio}
+        className={SIDEBAR_AUTHOR_BIO_CLASSES}
         dangerouslySetInnerHTML={{ __html: displayBioHtml }}
         nofollow={bioNoFollow}
       />
     </ContentStyles>}
-    {showBioExpand && <div className={sharedClasses.readMore}>
+    {showBioExpand && <div className="mt-3 text-left">
       <a
         href="#"
-        className={sharedClasses.readMoreLink}
+        className={PROFILE_PAGE_READ_MORE_LINK_CLASSES}
         onClick={(e) => {
           e.preventDefault();
           setBioExpanded(!bioExpanded);
@@ -339,7 +193,7 @@ export function ProfilePageMobileBio({user, bioNoFollow}: {
         {bioExpanded ? "See less" : "See more"}
       </a>
     </div>}
-    {user && <div className={classes.mobileMetaInfo}>
+    {user && <div className="mt-3 text-dim [&>div]:flex-wrap [&>div]:gap-x-0 [&>div]:gap-y-1 [&>div>div]:mr-3.5!">
       <UserMetaInfo user={user} />
     </div>}
   </div>
