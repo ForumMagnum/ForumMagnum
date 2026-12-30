@@ -118,6 +118,7 @@ describe("htmlToMarkdown text fidelity", () => {
     expect(htmlToMarkdown('<pre class="code-block" spellcheck="false" data-language="js"><span>const a_b = [1];</span><br><span>  c * d * e</span></pre>'))
       .toBe("```js\nconst a_b = [1];\n  c * d * e\n```");
     expect(htmlToMarkdown('<pre class="code-block">```<br>x</pre>')).toBe("````\n```\nx\n````");
+    expect(htmlToMarkdown('<pre class="code-block">see <a href="https://example.com">a_b</a></pre>')).toBe("see [a\\_b](https://example.com)");
   });
 
   it("writes embedded iframes as links", () => {

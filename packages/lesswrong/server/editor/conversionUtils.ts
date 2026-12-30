@@ -421,9 +421,13 @@ function getTurndown(): TurndownService {
       }
     })
     // Turndown's own rule only handles code blocks that contain a <code>, which
-    // Lexical's don't.
+    // Lexical's don't. Markdown code can't have links or footnote references in
+    // it, or be a block in a table cell, so leave those as text.
     turndownService.addRule('lexical-code-block', {
-      filter: (node) => node.nodeName === 'PRE' && node.firstChild?.nodeName !== 'CODE',
+      filter: (node) => node.nodeName === 'PRE'
+        && node.firstChild?.nodeName !== 'CODE'
+        && !node.querySelector('a')
+        && !node.closest('td, th'),
       replacement: (_content, element) => codeBlockToMarkdown(element),
     })
     turndownService.addRule('llm-content-block', {
