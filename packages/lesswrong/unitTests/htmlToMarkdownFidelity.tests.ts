@@ -114,6 +114,12 @@ describe("htmlToMarkdown text fidelity", () => {
     expect(htmlToMarkdown(`<div data-markdown="${markdown}"></div>`)).toBe(markdown);
   });
 
+  it("writes Lexical code blocks as code", () => {
+    expect(htmlToMarkdown('<pre class="code-block" spellcheck="false" data-language="js"><span>const a_b = [1];</span><br><span>  c * d * e</span></pre>'))
+      .toBe("```js\nconst a_b = [1];\n  c * d * e\n```");
+    expect(htmlToMarkdown('<pre class="code-block">```<br>x</pre>')).toBe("````\n```\nx\n````");
+  });
+
   it("writes embedded iframes as links", () => {
     expect(htmlToMarkdown('<p>before</p><div class="youtube-preview"><iframe src="https://www.youtube.com/embed/_x_" title="YouTube video"></iframe></div><p>after</p>'))
       .toBe('before\n\n[YouTube video](https://www.youtube.com/embed/_x_ "Embed")\n\nafter');
