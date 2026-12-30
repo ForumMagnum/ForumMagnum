@@ -10,7 +10,7 @@ import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { sanitize } from "@/lib/utils/sanitize";
 import { filterWhereFieldsNotNull } from '../../lib/utils/typeGuardUtils';
 import { getMarkdownIt, getMarkdownItForEditorImport, getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
-import { formatMathToken } from '@/lib/utils/mathTokens';
+import { formatMathToken, type MathToken } from '@/lib/utils/mathTokens';
 import type { Cheerio, CheerioAPI, Element as CheerioElement } from 'cheerio';
 import type { DataNode } from 'domhandler';
 import { mathjax } from 'mathjax-full/js/mathjax.js';
@@ -382,13 +382,37 @@ function markdownLinkDestination(url: string): string {
   return `<${url.replace(/[\r\n]/g, '').replace(/([<>\\])/g, '\\$1')}>`;
 }
 
-let _turndownService: TurndownService|null = null;
-function getTurndown(): TurndownService {
-  _turndownService ??= createTurndown();
-  return _turndownService;
+/**
+ * Which markdown dialect to write math in. Both read `$…$` and `$$…$$`, but
+ * for equations that those can't hold, agents use `\(…\)` and `\[…\]`, while in
+ * the site's own markdown (what the markdown editor edits) those backslashes
+ * are doubled. See `makeMathRule`.
+ */
+type MathDialect = 'agent' | 'reader';
+
+function doubleMathDelimiterBackslashes(math: string): string {
+  return math.replace(/^\\([([])([\s\S]*)\\([)\]])$/, '\\\\$1$2\\\\$3');
 }
 
-function createTurndown(): TurndownService {
+const TYPED_MATH = /\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|\$\$[\s\S]+?\$\$/g;
+
+/**
+ * Escape text for the site's markdown, except for math that's typed as text
+ * rather than made with the equation tool. `renderMath` renders that as well.
+ */
+function escapeAroundTypedMath(escapeText: (text: string) => string, text: string): string {
+  const typedMath = text.match(TYPED_MATH) ?? [];
+  return text.split(TYPED_MATH)
+    .map((prose, i) => escapeText(prose) + doubleMathDelimiterBackslashes(typedMath[i] ?? ''))
+    .join('');
+}
+
+const _turndownServices: Partial<Record<MathDialect, TurndownService>> = {};
+function getTurndown(mathDialect: MathDialect): TurndownService {
+  return _turndownServices[mathDialect] ??= createTurndown(mathDialect);
+}
+
+function createTurndown(mathDialect: MathDialect): TurndownService {
   const turndownService = new TurndownService({
     blankReplacement: (_content, node) => {
       const markdown = node.getAttribute('data-markdown');
@@ -490,11 +514,11 @@ function createTurndown(): TurndownService {
       // Convert the footnote-content div with the same rules as the body,
       // so links and emphasis inside footnotes survive (`textContent` drops
       // them). A footnote definition is a single line, so block breaks
-      // between its paragraphs collapse to spaces.
+      // between its paragraphs collapse to spaces. Footnotes rendered from
+      // markdown don't have that div.
       const contentElement = node.querySelector<HTMLElement>('.footnote-content')
-      const text = contentElement
-        ? turndownService.turndown(contentElement).replace(/\s*\n\s*/g, ' ').trim()
-        : ''
+      const markdown = contentElement ? turndownService.turndown(contentElement) : content;
+      const text = markdown.replace(/\s*\n\s*/g, ' ').trim();
       return `[^${id}]: ${text} \n\n`
     }
   })
@@ -515,6 +539,10 @@ function createTurndown(): TurndownService {
       if (!singleLineContent) return '';
       return `${LABEL_BRACKET_OPEN}${singleLineContent}${LABEL_BRACKET_CLOSE}(${href}${title})`;
     }
+  })
+  turndownService.addRule('footnote-backref', {
+    filter: (node) => !!node.classList?.contains('footnote-backref'),
+    replacement: () => '',
   })
   // Like Turndown's default image rule, but writes brackets in the alt text,
   // and the URL, the same way as in links.
@@ -547,6 +575,10 @@ function createTurndown(): TurndownService {
     filter: ['b', 'strong'],
     replacement: flankingAwareEmphasis('**'),
   })
+  const formatMath = (token: MathToken, followingChar?: string): string => {
+    const math = formatMathToken(token, followingChar);
+    return mathDialect === 'reader' ? doubleMathDelimiterBackslashes(math) : math;
+  };
   // The `\(…\)` / `\[…\]` annotation delimiters, with one backslash in the
   // raw DOM text; a second is tolerated for content that carries an extra
   // level of escaping.
@@ -556,13 +588,13 @@ function createTurndown(): TurndownService {
     if (inlineMatch) {
       // `followingChar` lets `formatMathToken` fall back to the `\(…\)` form
       // when the bare `$…$` form would not round-trip (e.g. before a digit).
-      return formatMathToken({ equation: inlineMatch[1], inline: true }, followingChar);
+      return formatMath({ equation: inlineMatch[1], inline: true }, followingChar);
     }
     const blockMatch = trimmed.match(/^\\{1,2}\[([\s\S]*?)\\{1,2}\]$/);
     if (blockMatch) {
       // Display equations are block-level here: pad with blank lines so the
       // `$$…$$` sits on its own lines in the surrounding markdown.
-      return `\n\n${formatMathToken({ equation: blockMatch[1], inline: false })}\n\n`;
+      return `\n\n${formatMath({ equation: blockMatch[1], inline: false })}\n\n`;
     }
     return null;
   };
@@ -578,8 +610,7 @@ function createTurndown(): TurndownService {
       // genuine LaTeX `\\` row separator (which it halved, corrupting
       // array/matrix equations).
       const rawText = node.textContent ?? '';
-      const converted = convertMathDelimiters(rawText, followingChar);
-      return converted ?? rawText;
+      return convertMathDelimiters(rawText, followingChar) ?? rawText;
     }
   })
 
@@ -623,7 +654,8 @@ function createTurndown(): TurndownService {
       return prefixed ? `\n\n${prefixed}\n\n` : '';
     },
   });
-  turndownService.escape = escapeMarkingTextBrackets.bind(null, turndownService.escape.bind(turndownService));
+  const escapeText = escapeMarkingTextBrackets.bind(null, turndownService.escape.bind(turndownService));
+  turndownService.escape = mathDialect === 'reader' ? escapeAroundTypedMath.bind(null, escapeText) : escapeText;
   return turndownService;
 }
 
@@ -912,17 +944,17 @@ export function restoreTexInRenderedMath(html: string): string {
   return $.html();
 }
 
-function turndownToMarkdown(html: string): string {
-  return resolveBracketPlaceholders(getTurndown().turndown(html))
+function turndownToMarkdown(html: string, mathDialect: MathDialect): string {
+  return resolveBracketPlaceholders(getTurndown(mathDialect).turndown(html))
 }
 
-export function htmlToMarkdown(html: string): string {
-  return turndownToMarkdown(foldNbspInTextNodes(restoreTexInRenderedMath(html)))
+export function htmlToMarkdown(html: string, mathDialect: MathDialect = 'agent'): string {
+  return turndownToMarkdown(foldNbspInTextNodes(restoreTexInRenderedMath(html)), mathDialect)
 }
 
-export function ckEditorMarkupToMarkdown(markup: string): string {
+function ckEditorMarkupToMarkdown(markup: string, mathDialect: MathDialect): string {
   // Sanitized CKEditor markup is just html
-  return turndownToMarkdown(sanitize(markup))
+  return turndownToMarkdown(restoreTexInRenderedMath(sanitize(markup)), mathDialect)
 }
 
 export function markdownToHtmlNoLaTeX(markdown: string): string {
@@ -1096,7 +1128,7 @@ export async function dataToLexicalHtml(data: AnyBecauseTodo, type: string, cont
   return dataToHTML(data, type, context, { skipMathjax: true })
 }
 
-export function dataToMarkdown(data: AnyBecauseTodo, type: string) {
+export function dataToMarkdown(data: AnyBecauseTodo, type: string, mathDialect: MathDialect = 'reader') {
   if (!data) return ""
   switch (type) {
     case "markdown": {
@@ -1105,16 +1137,16 @@ export function dataToMarkdown(data: AnyBecauseTodo, type: string) {
     case "html":
     case "lexical": {
       // Lexical content is stored as HTML
-      return htmlToMarkdown(data)
+      return htmlToMarkdown(data, mathDialect)
     }
     case "ckEditorMarkup": {
-      return ckEditorMarkupToMarkdown(data)
+      return ckEditorMarkupToMarkdown(data, mathDialect)
     }
     case "draftJS": {
       try {
         const contentState = convertFromRaw(data);
         const html = draftToHTML(contentState)
-        return htmlToMarkdown(html)
+        return htmlToMarkdown(html, mathDialect)
       } catch(e) {
         // eslint-disable-next-line no-console
         console.error(e)
