@@ -139,7 +139,7 @@
     "@types/simpl-schema": "^1.10.4",
     "@types/speakingurl": "^13.0.2",
     "@types/three": "^0.181.0",
-    "@types/turndown": "^5.0.0",
+    "@types/turndown": "^5.0.6",
     "@types/warning": "^3.0.3",
     "@typescript/native-preview": "^7.0.0-dev.20260527.2",
     "@vercel/blob": "2.9.0",
@@ -251,7 +251,7 @@
     "speakingurl": "^9.0.0",
     "stripe": "^17.4.0",
     "tailwindcss": "^4.3.4",
-    "turndown": "^4.0.2",
+    "turndown": "^7.2.5",
     "twitter-api-v2": "^1.17.1",
     "type-fest": "^1.1.1",
     "typescript": "^5.9.3",
@@ -326,9 +326,6 @@
     "postgres-array": "^3.0.2",
     "immutable@3": "^3.8.4",
     "isomorphic-fetch": "^3.0.0",
-    "turndown": {
-      "jsdom": "$jsdom"
-    },
     "voyageai": {
       "qs": "$qs"
     },
