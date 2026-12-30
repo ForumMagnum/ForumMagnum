@@ -310,7 +310,7 @@ export class ImageNode extends ElementNode {
       isCkFigure,
       captionsEnabled,
     } = serializedNode;
-    return $createImageNode({
+    const node = $createImageNode({
       altText,
       height,
       maxWidth,
@@ -322,6 +322,13 @@ export class ImageNode extends ElementNode {
       width,
       captionsEnabled,
     }).updateFromJSON(serializedNode);
+    // Serialized children (render node, caption) are appended by the parser
+    // after this returns; drop the ones created above to avoid duplicates, which
+    // would leave the pasted image with an empty first caption.
+    if (serializedNode.children?.length) {
+      node.clear();
+    }
+    return node;
   }
 
   updateFromJSON(serializedNode: LexicalUpdateJSON<SerializedImageNode>): this {
