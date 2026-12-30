@@ -23,6 +23,10 @@ const UsersEditQuery = gql(`
     user(input: { selector: { documentId: $documentId } }) {
       result {
         ...UsersEdit
+        biography {
+          _id
+          markdown
+        }
       }
     }
   }

@@ -15612,7 +15612,7 @@ export type SetPersonalMapLocationDialogQueryVariables = Exact<{
 
 
 export type SetPersonalMapLocationDialogQuery = { __typename?: 'Query', user: { __typename?: 'SingleUserOutput', result: (
-      { __typename?: 'User' }
+      { __typename?: 'User', biography: { __typename?: 'Revision', _id: string, markdown: string | null } | null }
       & UsersEdit
     ) | null } | null };
 
@@ -21203,7 +21203,7 @@ export type RevisionDisplay = { __typename?: 'Revision', _id: string, version: s
 export type RevisionHTML = { __typename?: 'Revision', _id: string, html: string | null };
 
 export type RevisionEdit = (
-  { __typename?: 'Revision', updateType: string | null, editedAt: string, userId: string | null, commitMessage: string | null, markdown: string | null, ckEditorMarkup: string | null, originalContents: { __typename?: 'ContentType', type: string, data: any } }
+  { __typename?: 'Revision', updateType: string | null, editedAt: string, userId: string | null, commitMessage: string | null, ckEditorMarkup: string | null, originalContents: { __typename?: 'ContentType', type: string, data: any } }
   & RevisionDisplay
 );
 
