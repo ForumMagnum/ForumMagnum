@@ -109,6 +109,7 @@ interface FragmentTypes {
   PostsListTagWithVotes: PostsListTagWithVotes
   PostsListWithVotes: PostsListWithVotes
   PostsListWithVotesAndSequence: PostsListWithVotesAndSequence
+  PostsListWithVotesWithoutExcerpt: PostsListWithVotesWithoutExcerpt
   PostsListWithoutExcerpt: PostsListWithoutExcerpt
   PostsMinimumInfo: PostsMinimumInfo
   PostsModerationGuidelines: PostsModerationGuidelines
@@ -198,6 +199,7 @@ interface FragmentTypes {
   TagVotingActivity: TagVotingActivity
   TagWithFlagsAndRevisionFragment: TagWithFlagsAndRevisionFragment
   TagWithFlagsFragment: TagWithFlagsFragment
+  TagWithLensTitles: TagWithLensTitles
   TeamInboxConversation: TeamInboxConversation
   TypoSuggestionsDefaultFragment: TypoSuggestionsDefaultFragment
   UltraFeedComment: UltraFeedComment
@@ -347,6 +349,7 @@ interface CollectionNamesByFragmentName {
   PostsListTagWithVotes: "Posts"
   PostsListWithVotes: "Posts"
   PostsListWithVotesAndSequence: "Posts"
+  PostsListWithVotesWithoutExcerpt: "Posts"
   PostsListWithoutExcerpt: "Posts"
   PostsMinimumInfo: "Posts"
   PostsModerationGuidelines: "Posts"
@@ -436,6 +439,7 @@ interface CollectionNamesByFragmentName {
   TagVotingActivity: "Votes"
   TagWithFlagsAndRevisionFragment: "Tags"
   TagWithFlagsFragment: "Tags"
+  TagWithLensTitles: "Tags"
   TeamInboxConversation: "Conversations"
   TypoSuggestionsDefaultFragment: "TypoSuggestions"
   UltraFeedComment: "Comments"

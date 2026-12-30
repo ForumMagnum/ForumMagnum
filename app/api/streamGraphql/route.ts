@@ -12,14 +12,8 @@ import { getClientIP } from "@/server/utils/getClientIP";
 import { fmCrosspostBaseUrlSetting, performanceMetricLoggingEnabled } from "@/lib/instanceSettings";
 import { crosspostOptionsHandler, setCorsHeaders } from "@/server/crossposting/cors";
 import { createGraphqlDeduplicatedObjectStore, extractToObjectStoreAndSubstitute } from "@/lib/apollo/graphqlDeduplicatedObjectStore";
+import { restoreRepeatedQuery, type BatchedGraphqlHttpRequestBody, type GraphqlHttpRequestBody } from "@/lib/apollo/repeatedQueries";
 import { NOISY_GRAPHQL_ERROR_MESSAGES, captureGraphQLErrorInSentry, type InvalidGraphQLOperation } from "@/server/utils/graphqlErrorUtil";
-
-type GraphqlHttpRequestBody = {
-  operationName?: string | null;
-  query: string;
-  variables?: Record<string, unknown> | null;
-  extensions?: Record<string, unknown> | null;
-};
 
 function isCrossSiteRequest(request: NextRequest) {
   const forumType = getForumTypeForRequest(request);
@@ -175,15 +169,15 @@ async function graphqlStreamingHandler(request: NextRequest, { onComplete }: { o
       // eslint-disable-next-line @typescript-eslint/no-floating-promises
       void (async () => {
         try {
-          const requestQueries = await request.json();
-          for (const query of requestQueries) {
+          const batch: BatchedGraphqlHttpRequestBody[] = await request.json();
+          for (const operation of batch) {
             if (cancelled) break;
 
             const index = nextIndex++;
             inFlight += 1;
             (async () => {
               try {
-                const result = await executeGraphqlOperation({ op: query, context });
+                const result = await executeGraphqlOperation({ op: restoreRepeatedQuery(operation, batch), context });
                 const { substituted, delta } = extractToObjectStoreAndSubstitute(result, objectStore);
                 enqueueLine(
                   Object.keys(delta).length

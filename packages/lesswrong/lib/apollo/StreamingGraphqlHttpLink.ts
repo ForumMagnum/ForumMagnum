@@ -15,6 +15,7 @@ import { Observable } from "rxjs";
 import { backgroundTask } from "@/server/utils/backgroundTask";
 
 import { substituteFromObjectStore, type JsonObject, type JsonValue } from "./graphqlDeduplicatedObjectStore";
+import { omitRepeatedQueries } from "./repeatedQueries";
 
 const backupFetch = maybe(() => fetch);
 
@@ -303,7 +304,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
     return {
       uri: selectURI(operations[0], this.uri),
       options: optsAndBody[0].options,
-      body: JSON.stringify(optsAndBody.flatMap(({ body }) => body)),
+      body: JSON.stringify(omitRepeatedQueries(optsAndBody.flatMap(({ body }) => body))),
     };
   }
 

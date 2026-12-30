@@ -18937,7 +18937,7 @@ type PostsSingleWithoutSlugQuery = PostsSingleWithoutSlugQuery_Query;
 
 type multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & PostsListWithVotesWithoutExcerpt
 );
 
 type multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput_results_Post> };
@@ -18953,6 +18953,25 @@ type multiPostPostsTimeBlockQueryQueryVariables = Exact<{
 
 
 type multiPostPostsTimeBlockQueryQuery = multiPostPostsTimeBlockQueryQuery_Query;
+
+type PostsTimeBlockItemExcerptQuery_post_SinglePostOutput_result_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptHighlight
+);
+
+type PostsTimeBlockItemExcerptQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, contentsExcerpt: PostsTimeBlockItemExcerptQuery_post_SinglePostOutput_result_Post_contentsExcerpt_RevisionExcerpt | null };
+
+type PostsTimeBlockItemExcerptQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsTimeBlockItemExcerptQuery_post_SinglePostOutput_result_Post | null };
+
+type PostsTimeBlockItemExcerptQuery_Query = { __typename?: 'Query', post: PostsTimeBlockItemExcerptQuery_post_SinglePostOutput | null };
+
+
+type PostsTimeBlockItemExcerptQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostsTimeBlockItemExcerptQuery = PostsTimeBlockItemExcerptQuery_Query;
 
 type createCommentDialogueSubmitMutation_createComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
@@ -23401,7 +23420,7 @@ type multiRevisionTagEditsByUserQueryQuery = multiRevisionTagEditsByUserQueryQue
 
 type getTagUpdatesQuery_TagUpdatesInTimeBlock_TagUpdates_tag_Tag = (
   { __typename?: 'Tag' }
-  & TagHistoryFragment
+  & TagWithLensTitles
 );
 
 type getTagUpdatesQuery_TagUpdatesInTimeBlock_TagUpdates_users_User = (
@@ -25778,10 +25797,20 @@ type PostNarrationRecording_Post_narrationRecording_NarrationRecording = (
 
 type PostNarrationRecording = { __typename?: 'Post', narrationRecording: PostNarrationRecording_Post_narrationRecording_NarrationRecording | null };
 
-type PostsListWithVotes = (
+type PostsListWithVotesWithoutExcerpt = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
-  & PostsList
+  & PostsListWithoutExcerpt
   & PostPodcastEpisode
+);
+
+type PostsListWithVotes_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptHighlight
+);
+
+type PostsListWithVotes = (
+  { __typename?: 'Post', contentsExcerpt: PostsListWithVotes_Post_contentsExcerpt_RevisionExcerpt | null }
+  & PostsListWithVotesWithoutExcerpt
 );
 
 type UltraFeedPost = (
@@ -26687,6 +26716,13 @@ type TagHistoryFragment_Tag_lensesIncludingDeleted_MultiDocument = (
 type TagHistoryFragment = (
   { __typename?: 'Tag', textLastUpdatedAt: string | null, tableOfContents: any | null, user: TagHistoryFragment_Tag_user_User | null, lensesIncludingDeleted: Array<TagHistoryFragment_Tag_lensesIncludingDeleted_MultiDocument> }
   & TagFragment
+);
+
+type TagWithLensTitles_Tag_lensesIncludingDeleted_MultiDocument = { __typename?: 'MultiDocument', _id: string, slug: string, tabTitle: string, tabSubtitle: string | null };
+
+type TagWithLensTitles = (
+  { __typename?: 'Tag', lensesIncludingDeleted: Array<TagWithLensTitles_Tag_lensesIncludingDeleted_MultiDocument> }
+  & TagBasicInfo
 );
 
 type TagCreationHistoryFragment_Tag_user_User = (
