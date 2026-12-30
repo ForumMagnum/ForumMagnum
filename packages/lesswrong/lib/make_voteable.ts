@@ -206,6 +206,34 @@ export const DEFAULT_AF_VOTE_COUNT_FIELD = {
   },
 } satisfies CollectionFieldSpecification<VoteableCollectionName>;
 
+const documentIsAf = (_user: DbUser|null, document: DbPost|DbComment) => document.af;
+
+// AF votes are recorded on posts and comments even if they aren't on AF. Those
+// scores are never displayed, and would reveal information about who voted.
+export const AF_ONLY_BASE_SCORE_FIELD = {
+  ...DEFAULT_AF_BASE_SCORE_FIELD,
+  graphql: {
+    ...DEFAULT_AF_BASE_SCORE_FIELD.graphql,
+    canRead: [documentIsAf],
+  },
+} satisfies CollectionFieldSpecification<"Posts"|"Comments">;
+
+export const AF_ONLY_EXTENDED_SCORE_FIELD = {
+  ...DEFAULT_AF_EXTENDED_SCORE_FIELD,
+  graphql: {
+    ...DEFAULT_AF_EXTENDED_SCORE_FIELD.graphql,
+    canRead: [documentIsAf],
+  },
+} satisfies CollectionFieldSpecification<"Posts"|"Comments">;
+
+export const AF_ONLY_VOTE_COUNT_FIELD = {
+  ...DEFAULT_AF_VOTE_COUNT_FIELD,
+  graphql: {
+    ...DEFAULT_AF_VOTE_COUNT_FIELD.graphql,
+    canRead: [documentIsAf],
+  },
+} satisfies CollectionFieldSpecification<"Posts"|"Comments">;
+
 export async function getCurrentUserVotes<T extends DbVoteableType>(document: T, context: ResolverContext): Promise<Partial<DbVote>[]> {
   const { Votes, currentUser } = context;
   if (!currentUser) return [];

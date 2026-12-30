@@ -256,14 +256,17 @@ function postCommentsMagic(terms: CommentsViewTerms) {
   };
 }
 
-function afPostCommentsTop(terms: CommentsViewTerms) {
+function afPostCommentsTop(terms: CommentsViewTerms, _: ApolloClient | undefined, context: ResolverContext) {
+  // Only AF restricts this to AF comments. Elsewhere, sorting by AF score would
+  // reveal how the hidden AF scores of non-AF comments compare.
+  const scoreSort = context.forumType === 'AlignmentForum' ? { afBaseScore: -1 } : { baseScore: -1 };
   return {
     selector: {
       postId: terms.postId,
       parentAnswerId: viewFieldNullOrMissing,
       answer: false,
     },
-    options: {sort: {draft: -1, promoted: -1, deleted: 1, afBaseScore: -1, postedAt: -1}},
+    options: {sort: {draft: -1, promoted: -1, deleted: 1, ...scoreSort, postedAt: -1}},
   };
 }
 

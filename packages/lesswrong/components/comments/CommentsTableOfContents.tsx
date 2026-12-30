@@ -151,7 +151,7 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
   const { entriesById, revealComment } = useCommentPoolComments();
   const comment = commentTree.item;
   
-  const score = isAF
+  const score = (isAF && comment.af)
     ? comment.afBaseScore
     : comment.baseScore;
   

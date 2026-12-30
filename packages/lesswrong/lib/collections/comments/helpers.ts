@@ -110,7 +110,7 @@ export const commentGetDefaultView = (post: PostsDetails|PostsList|DbPost|null, 
 }
 
 export const commentGetKarma = (comment: CommentsList|DbComment, forumType: ForumTypeString): number => {
-  const baseScore = forumType === 'AlignmentForum' ? comment.afBaseScore : comment.baseScore
+  const baseScore = (forumType === 'AlignmentForum' && comment.af) ? comment.afBaseScore : comment.baseScore
   return baseScore || 0
 }
 

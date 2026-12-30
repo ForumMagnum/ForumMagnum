@@ -14,7 +14,7 @@ import { commentGetAbsolutePageUrlFromDB, commentGetPageUrlFromDB, getVotingSyst
 import { viewTermsToQuery } from "../../utils/viewUtils";
 import { getDenormalizedEditableResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
-import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField, getAllVotes, getCurrentUserVotes } from "@/lib/make_voteable";
+import { AF_ONLY_BASE_SCORE_FIELD, AF_ONLY_EXTENDED_SCORE_FIELD, AF_ONLY_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField, getAllVotes, getCurrentUserVotes } from "@/lib/make_voteable";
 import { CommentsViews } from "./views";
 import { getWithLoader } from "../../loaders";
 import { getLlmFamilyBySlug } from "@/lib/languageModels/llmRegistry";
@@ -1313,9 +1313,9 @@ const schema = {
   extendedScore: DEFAULT_EXTENDED_SCORE_FIELD,
   score: DEFAULT_SCORE_FIELD,
   inactive: DEFAULT_INACTIVE_FIELD,
-  afBaseScore: DEFAULT_AF_BASE_SCORE_FIELD,
-  afExtendedScore: DEFAULT_AF_EXTENDED_SCORE_FIELD,
-  afVoteCount: DEFAULT_AF_VOTE_COUNT_FIELD,
+  afBaseScore: AF_ONLY_BASE_SCORE_FIELD,
+  afExtendedScore: AF_ONLY_EXTENDED_SCORE_FIELD,
+  afVoteCount: AF_ONLY_VOTE_COUNT_FIELD,
   automatedContentEvaluations: {
     graphql: {
       outputType: "AutomatedContentEvaluation",

@@ -412,7 +412,7 @@ export const postCanDelete = (currentUser: UsersCurrent|null, post: PostsBase): 
 }
 
 export const postGetKarma = (post: PostsBase|DbPost, forumType: ForumTypeString): number => {
-  const baseScore = forumType === 'AlignmentForum' ? post.afBaseScore : post.baseScore
+  const baseScore = (forumType === 'AlignmentForum' && post.af) ? post.afBaseScore : post.baseScore
   return baseScore || 0
 }
 

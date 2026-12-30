@@ -9,7 +9,7 @@ const KarmaDisplay = ({document, placement="left", linkItem}: {
   linkItem?: React.ReactNode,
 }) => {
   const { isAF } = useForumType();
-  const baseScore = isAF
+  const baseScore = (isAF && document.af)
     ? document.afBaseScore
     : document.baseScore;
   const afBaseScore = !isAF && document.af
