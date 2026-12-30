@@ -69,7 +69,8 @@ describe("image caption figcaption export/import", () => {
 
   it("keeps the caption when the image is copied and pasted through the lexical clipboard JSON", async () => {
     const editor = await setupEditorWithHtml(
-      `<p>Before</p><figure class="image"><img src="${IMG_SRC}" alt=""><figcaption><p>My caption</p></figcaption></figure><p>After</p>`
+      `<p>Before</p><figure class="image"><img src="${IMG_SRC}" alt="">` +
+        `<figcaption><p>My caption</p></figcaption></figure><p>After</p>`
     );
 
     await runEditorUpdate(editor, () => {
