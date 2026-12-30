@@ -38,6 +38,6 @@ primary_region = 'iad'
     timeout = "2s"
 
 [[vm]]
-  memory = '1gb'
+  memory = '2gb'
   cpus = 1
-  memory_mb = 1024
+  memory_mb = 2048
