@@ -1,5 +1,5 @@
 import { JSDOM } from "jsdom";
-import { htmlToMarkdown, markdownToHtmlNoLaTeX } from "@/server/editor/conversionUtils";
+import { dataToMarkdown, htmlToMarkdown, markdownToHtmlNoLaTeX } from "@/server/editor/conversionUtils";
 import { getMarkdownItForAgentPosts, getMarkdownItForResearch } from "@/lib/utils/markdownItPlugins";
 import { renderAgentMarkdownToHtml } from "../../../app/api/agent/editorAgentUtil";
 
@@ -271,7 +271,37 @@ describe("htmlToMarkdown literal brackets", () => {
   });
 });
 
+describe("math in the site's markdown", () => {
+  const mathTex = (math: string) => `<span class="math-tex">${math}</span>`;
+
+  it.each([
+    ["starts with a digit", "\\(1 - x\\)", " a"],
+    ["is followed by a digit", "\\(x\\)", "2"],
+    ["contains a dollar sign", "\\(\\$5 + x\\)", " a"],
+  ])("keeps an equation that %s", (_description, math, after) => {
+    const markdown = dataToMarkdown(`<p>${mathTex(math)}${after}</p>`, "lexical");
+    expect(markdownToHtmlNoLaTeX(markdown).trim()).toBe(`<p>${math}${after}</p>`);
+  });
+
+  it("doesn't escape math that's typed as text", () => {
+    const html = "<p>a_b_c \\(x_1 * y_1\\) and $$\\frac{a_1}{b}$$ and \\[z_1\\] d*e*f</p>";
+    const markdown = dataToMarkdown(html, "lexical");
+    expect(markdown).toBe("a\\_b\\_c \\\\(x_1 * y_1\\\\) and $$\\frac{a_1}{b}$$ and \\\\[z_1\\\\] d\\*e\\*f");
+    expect(markdownToHtmlNoLaTeX(markdown).trim()).toBe(html.replace("$$\\frac{a_1}{b}$$", "\\[\\frac{a_1}{b}\\]"));
+  });
+
+  it("keeps rendered math in CKEditor documents", () => {
+    const markup = '<p>a <mjx-container class="MathJax" jax="CHTML" aria-label="x_1" role="math"><mjx-math></mjx-math></mjx-container> b</p>';
+    expect(dataToMarkdown(markup, "ckEditorMarkup")).toBe("a $x_1$ b");
+  });
+});
+
 describe("htmlToMarkdown footnotes", () => {
+  it("keeps the text of footnotes rendered from markdown", () => {
+    const html = markdownToHtmlNoLaTeX("Body[^1]\n\n[^1]: First **bold**\n\n    Second");
+    expect(htmlToMarkdown(html)).toMatch(/^\[\^[^\]]+\]: First \*\*bold\*\* Second$/m);
+  });
+
   const footnoteHtml = (contentHtml: string) =>
     '<p>Body<span class="footnote-reference" data-footnote-reference="" data-footnote-id="a1" data-footnote-index="1"><sup><a href="#fna1">[1]</a></sup></span></p>'
     + '<ol class="footnote-section footnotes" data-footnote-section="">'

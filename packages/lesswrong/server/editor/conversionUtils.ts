@@ -11,7 +11,7 @@ import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { sanitize } from "@/lib/utils/sanitize";
 import { filterWhereFieldsNotNull } from '../../lib/utils/typeGuardUtils';
 import { getMarkdownIt, getMarkdownItForEditorImport, getMarkdownItNoMathjax } from '@/lib/utils/markdownItPlugins';
-import { formatMathToken } from '@/lib/utils/mathTokens';
+import { formatMathToken, type MathToken } from '@/lib/utils/mathTokens';
 import type { Cheerio, CheerioAPI, Element as CheerioElement } from 'cheerio';
 import type { DataNode } from 'domhandler';
 import { mathjax } from 'mathjax-full/js/mathjax.js';
@@ -396,257 +396,291 @@ function markdownLinkDestination(url: string): string {
   return `<${url.replace(/[\r\n]/g, '').replace(/([<>\\])/g, '\\$1')}>`;
 }
 
-let _turndownService: TurndownService|null = null;
-function getTurndown(): TurndownService {
-  if (!_turndownService) {
-    const turndownService = new TurndownService({
-      blankReplacement: (_content, node) => {
-        const markdown = node.getAttribute('data-markdown');
-        if (markdown !== null) {
-          return `\n\n${markdown}\n\n`;
-        }
-        return isBlockTag(node.nodeName) ? '\n\n' : '';
-      },
-    })
-    turndownService.addRule('iframe-widget-markdown', {
-      filter: ['iframe'],
-      replacement: (_content, element) => {
-        if (element.getAttribute('data-lexical-iframe-widget') !== null) {
-          return iframeWidgetElementToMarkdown(element);
-        }
-        const src = element.getAttribute('src');
-        if (!src) return '';
-        const label = turndownService.escape((element.getAttribute('title') || src).replace(/\s+/g, ' '));
-        return `${LABEL_BRACKET_OPEN}${label}${LABEL_BRACKET_CLOSE}(${markdownLinkDestination(src)} "${EMBED_LINK_TITLE}")`;
-      }
-    })
-    // Turndown's own rule only handles code blocks that contain a <code>, which
-    // Lexical's don't. Markdown code can't have links or footnote references in
-    // it, or be a block in a table cell, so leave those as text.
-    turndownService.addRule('lexical-code-block', {
-      filter: (node) => node.nodeName === 'PRE'
-        && node.firstChild?.nodeName !== 'CODE'
-        && !node.querySelector('a')
-        && !node.closest('td, th'),
-      replacement: (_content, element) => codeBlockToMarkdown(element),
-    })
-    turndownService.addRule('llm-content-block', {
-      filter: (node) =>
-        node.nodeName === 'DIV' && !!node.classList?.contains('llm-content-block'),
-      replacement: (content, element) => {
-        const modelName = element.getAttribute('data-model-name') || 'unknown model';
-        const trimmed = content.trim();
-        return `\n\n%%% llm-output model="${modelName}"\n\n${trimmed}\n\n%%% /llm-output\n\n`;
-      },
-    })
-    turndownService.addRule('research-query-input', {
-      filter: (node) =>
-        node.nodeName === 'DIV' && !!node.classList?.contains(QUERY_INPUT_DOM_CLASS),
-      replacement: (content, element) => {
-        const baseEnvironmentId = element.getAttribute(QUERY_INPUT_BASE_ENVIRONMENT_ATTR);
-        const runtime = element.getAttribute(QUERY_INPUT_RUNTIME_ATTR);
-        const attrSuffix =
-          (baseEnvironmentId ? ` baseEnvironmentId="${escapeMarkerAttr(baseEnvironmentId)}"` : '') +
-          (runtime ? ` runtime="${escapeMarkerAttr(runtime)}"` : '');
-        const trimmed = content.trim();
-        return `\n\n%%% query-input${attrSuffix}\n\n${trimmed}\n\n%%% /query-input\n\n`;
-      },
-    })
-    turndownService.addRule('research-agent-block', {
-      filter: (node) =>
-        node.nodeName === 'DIV' && !!node.classList?.contains('research-agent-block'),
-      replacement: (_content, element) => {
-        const conversationId = element.getAttribute('data-conversation-id') ?? '';
-        const producedBy = element.getAttribute('data-produced-by-conversation-id');
-        const title = element.getAttribute('data-conversation-title');
-        const lastActivityAt = element.getAttribute('data-conversation-last-activity-at');
-        const attrs: string[] = [`conversationId="${escapeMarkerAttr(conversationId)}"`];
-        if (title !== null) attrs.push(`title="${escapeMarkerAttr(title)}"`);
-        if (lastActivityAt !== null) attrs.push(`lastActivityAt="${escapeMarkerAttr(lastActivityAt)}"`);
-        if (producedBy) attrs.push(`producedByConversationId="${escapeMarkerAttr(producedBy)}"`);
-        return `\n\n%%% agent-block ${attrs.join(' ')} %%%\n\n`;
-      },
-    })
-    turndownService.addRule('research-mention', {
-      filter: (node) =>
-        node.nodeName === 'SPAN' && !!node.classList?.contains(MENTION_DOM_CLASS),
-      replacement: (_content, element) => {
-        const kind = element.getAttribute('data-mention-kind');
-        const id = element.getAttribute('data-mention-id');
-        const title = element.getAttribute('data-mention-title') ?? '';
-        if (!isMentionKind(kind) || !id) return '';
-        return formatMentionToken({ kind, id, title });
-      },
-    })
-    turndownService.use([highlightedCodeBlock, strikethrough, taskListItems, turndownTableRules]);
-    turndownService.addRule('suggestion-deletion', {
-      filter: ['del'],
-      replacement: (content) => `<del>${content}</del>`
-    })
-    turndownService.addRule('suggestion-insertion', {
-      filter: ['ins'],
-      replacement: (content) => `<ins>${content}</ins>`
-    })
-    turndownService.remove('style') // Make sure we don't add the content of style tags to the markdown
-    turndownService.addRule('markdown-title', {
-      filter: (node, options) => node.classList?.contains('markdown-title'),
-      replacement: (content) => `# ${content.trim()}\n\n`,
-    })
-    turndownService.addRule('footnote-ref', {
-      filter: (node, options) => node.classList?.contains('footnote-reference'),
-      replacement: (content, node) => {
-        // Use the data-footnote-id attribute to get the footnote id
-        const id = node.getAttribute('data-footnote-id') || 'MISSING-ID'
-        return `[^${id}]`
-      }
-    })
-    
-    turndownService.addRule('footnote', {
-      filter: (node, options) => node.classList?.contains('footnote-item'),
-      replacement: (content, node) => {
-        // Use the data-footnote-id attribute to get the footnote id
-        const id = node.getAttribute('data-footnote-id') || 'MISSING-ID'
+/**
+ * Which markdown dialect to write math in. Both read `$…$` and `$$…$$`, but
+ * for equations that those can't hold, agents use `\(…\)` and `\[…\]`, while in
+ * the site's own markdown (what the markdown editor edits) those backslashes
+ * are doubled. See `makeMathRule`.
+ */
+type MathDialect = 'agent' | 'reader';
 
-        // Convert the footnote-content div with the same rules as the body,
-        // so links and emphasis inside footnotes survive (`textContent` drops
-        // them). A footnote definition is a single line, so block breaks
-        // between its paragraphs collapse to spaces.
-        const contentElement = node.querySelector<HTMLElement>('.footnote-content')
-        const text = contentElement
-          ? turndownService.turndown(contentElement).replace(/\s*\n\s*/g, ' ').trim()
-          : ''
-        return `[^${id}]: ${text} \n\n`
-      }
-    })
-    // CommonMark link text cannot contain blank lines, but an anchor wrapping
-    // block content (a clickable figure/image) otherwise emits
-    // `[\n\n![alt](img)\n\n](target)`, which renders as literal brackets.
-    // Collapse the link text onto one line.
-    turndownService.addRule('inline-link-single-line', {
-      filter: (node, options) =>
-        options.linkStyle === 'inlined'
-        && node.nodeName === 'A'
-        && !!node.getAttribute('href'),
-      replacement: (content, element) => {
-        const href = markdownLinkDestination(element.getAttribute('href') ?? '');
-        const rawTitle = element.getAttribute('title');
-        const title = rawTitle ? ` "${rawTitle.replace(/(\n+\s*)+/g, ' ').replace(/"/g, '\\"')}"` : '';
-        const singleLineContent = content.replace(/\s*\n\s*/g, ' ').trim();
-        if (!singleLineContent) return '';
-        return `${LABEL_BRACKET_OPEN}${singleLineContent}${LABEL_BRACKET_CLOSE}(${href}${title})`;
-      }
-    })
-    // Like Turndown's default image rule, but writes brackets in the alt text,
-    // and the URL, the same way as in links.
-    turndownService.addRule('image', {
-      filter: 'img',
-      replacement: (_content, element) => {
-        const src = element.getAttribute('src') ?? '';
-        if (!src) return '';
-        const alt = markTextBrackets((element.getAttribute('alt') ?? '')
-          .replace(/\s*\n\s*/g, ' ')
-          .replace(/\\/g, '\\\\'));
-        const rawTitle = element.getAttribute('title');
-        const title = rawTitle ? ` "${rawTitle.replace(/(\n+\s*)+/g, ' ').replace(/"/g, '\\"')}"` : '';
-        return `!${LABEL_BRACKET_OPEN}${alt}${LABEL_BRACKET_CLOSE}(${markdownLinkDestination(src)}${title})`;
-      }
-    })
-    turndownService.addRule('subscript', {
-      filter: ['sub'],
-      replacement: (content) => `~${content}~`
-    })
-    turndownService.addRule('supscript', {
-      filter: ['sup'],
-      replacement: (content) => `^${content}^`
-    })
-    turndownService.addRule('italic', {
-      filter: ['i', 'em'],
-      replacement: flankingAwareEmphasis('*'),
-    })
-    turndownService.addRule('bold', {
-      filter: ['b', 'strong'],
-      replacement: flankingAwareEmphasis('**'),
-    })
-    // The `\(…\)` / `\[…\]` annotation delimiters, with one backslash in the
-    // raw DOM text; a second is tolerated for content that carries an extra
-    // level of escaping.
-    const convertMathDelimiters = (text: string, followingChar?: string): string | null => {
-      const trimmed = text.trim();
-      const inlineMatch = trimmed.match(/^\\{1,2}\(([\s\S]*?)\\{1,2}\)$/);
-      if (inlineMatch) {
-        // `followingChar` lets `formatMathToken` fall back to the `\(…\)` form
-        // when the bare `$…$` form would not round-trip (e.g. before a digit).
-        return formatMathToken({ equation: inlineMatch[1], inline: true }, followingChar);
-      }
-      const blockMatch = trimmed.match(/^\\{1,2}\[([\s\S]*?)\\{1,2}\]$/);
-      if (blockMatch) {
-        // Display equations are block-level here: pad with blank lines so the
-        // `$$…$$` sits on its own lines in the surrounding markdown.
-        return `\n\n${formatMathToken({ equation: blockMatch[1], inline: false })}\n\n`;
-      }
-      return null;
-    };
+function doubleMathDelimiterBackslashes(math: string): string {
+  return math.replace(/^\\([([])([\s\S]*)\\([)\]])$/, '\\\\$1$2\\\\$3');
+}
 
-    //If we have a math-tex block, we want to convert it to markdown math delimiters
-    turndownService.addRule('latex-spans', {
-      filter: (node, options) => node.classList?.contains('math-tex'),
-      replacement: (_content, node) => {
-        const followingChar = firstCharFollowingNode(node);
-        // Take the equation from the DOM text directly rather than from
-        // `content`: content has been through Turndown's markdown escaping,
-        // and un-escaping it cannot distinguish an escaped `\` from a
-        // genuine LaTeX `\\` row separator (which it halved, corrupting
-        // array/matrix equations).
-        const rawText = node.textContent ?? '';
-        const converted = convertMathDelimiters(rawText, followingChar);
-        return converted ?? rawText;
-      }
-    })
-    
-    // Collapsible-section markers are line-anchored syntax: without the
-    // blank-line padding they can fuse onto the preceding block's text
-    // ("…it). +++ Can I…"), where consumers' line-start parsing misses them.
-    turndownService.addRule('collapsible-section-start', {
-      filter: (node, options) => node.classList?.contains('detailsBlockTitle'),
-      replacement: (content) => `\n\n+++ ${content.trim()}\n\n`
-    });
-    turndownService.addRule('collapsible-section-end', {
-      filter: (node, options) => node.classList?.contains('detailsBlock'),
-      replacement: (content) => `\n\n${content.trim()}\n\n+++\n\n`
-    });
+const TYPED_MATH = /\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|\$\$[\s\S]+?\$\$/g;
 
-    // Spoiler blocks: `<div class="spoilers">…</div>` → `>!`-prefixed lines.
-    // Lexical's SpoilerNode and the legacy DraftJS pipeline both produce this
-    // canonical wrapper. Each line of the inner markdown gets `>! ` prefixed
-    // (or just `>!` for paragraph-separator blank lines).
-    const prefixSpoilerLines = (content: string): string => {
-      const trimmed = content.replace(/^\n+|\n+$/g, '');
-      if (!trimmed) return '';
-      return trimmed.split('\n').map((line) => line ? `>! ${line}` : '>!').join('\n');
-    };
-    turndownService.addRule('spoiler-block', {
-      filter: (node) =>
-        node.nodeName === 'DIV' && !!node.classList?.contains('spoilers'),
-      replacement: (content) => {
-        const prefixed = prefixSpoilerLines(content);
-        return prefixed ? `\n\n${prefixed}\n\n` : '';
-      },
-    });
-    // Backwards-compat: a bare `<p class="spoiler-v2">` (legacy DraftJS form
-    // before `wrapSpoilerTags` runs) should still serialize as a spoiler
-    // line, so it round-trips through the agent API.
-    turndownService.addRule('spoiler-paragraph-v2', {
-      filter: (node) =>
-        node.nodeName === 'P' && !!node.classList?.contains('spoiler-v2'),
-      replacement: (content) => {
-        const prefixed = prefixSpoilerLines(content);
-        return prefixed ? `\n\n${prefixed}\n\n` : '';
-      },
-    });
-    turndownService.escape = escapeMarkingTextBrackets.bind(null, turndownService.escape.bind(turndownService));
-    _turndownService = turndownService;
-  }
-  return _turndownService;
+/**
+ * Escape text for the site's markdown, except for math that's typed as text
+ * rather than made with the equation tool. `renderMath` renders that as well.
+ */
+function escapeAroundTypedMath(escapeText: (text: string) => string, text: string): string {
+  const typedMath = text.match(TYPED_MATH) ?? [];
+  return text.split(TYPED_MATH)
+    .map((prose, i) => escapeText(prose) + doubleMathDelimiterBackslashes(typedMath[i] ?? ''))
+    .join('');
+}
+
+const _turndownServices: Partial<Record<MathDialect, TurndownService>> = {};
+function getTurndown(mathDialect: MathDialect): TurndownService {
+  return _turndownServices[mathDialect] ??= createTurndown(mathDialect);
+}
+
+function createTurndown(mathDialect: MathDialect): TurndownService {
+  const turndownService = new TurndownService({
+    blankReplacement: (_content, node) => {
+      const markdown = node.getAttribute('data-markdown');
+      if (markdown !== null) {
+        return `\n\n${markdown}\n\n`;
+      }
+      return isBlockTag(node.nodeName) ? '\n\n' : '';
+    },
+  })
+  turndownService.addRule('iframe-widget-markdown', {
+    filter: ['iframe'],
+    replacement: (_content, element) => {
+      if (element.getAttribute('data-lexical-iframe-widget') !== null) {
+        return iframeWidgetElementToMarkdown(element);
+      }
+      const src = element.getAttribute('src');
+      if (!src) return '';
+      const label = turndownService.escape((element.getAttribute('title') || src).replace(/\s+/g, ' '));
+      return `${LABEL_BRACKET_OPEN}${label}${LABEL_BRACKET_CLOSE}(${markdownLinkDestination(src)} "${EMBED_LINK_TITLE}")`;
+    }
+  })
+  // Turndown's own rule only handles code blocks that contain a <code>, which
+  // Lexical's don't. Markdown code can't have links or footnote references in
+  // it, or be a block in a table cell, so leave those as text.
+  turndownService.addRule('lexical-code-block', {
+    filter: (node) => node.nodeName === 'PRE'
+      && node.firstChild?.nodeName !== 'CODE'
+      && !node.querySelector('a')
+      && !node.closest('td, th'),
+    replacement: (_content, element) => codeBlockToMarkdown(element),
+  })
+  turndownService.addRule('llm-content-block', {
+    filter: (node) =>
+      node.nodeName === 'DIV' && !!node.classList?.contains('llm-content-block'),
+    replacement: (content, element) => {
+      const modelName = element.getAttribute('data-model-name') || 'unknown model';
+      const trimmed = content.trim();
+      return `\n\n%%% llm-output model="${modelName}"\n\n${trimmed}\n\n%%% /llm-output\n\n`;
+    },
+  })
+  turndownService.addRule('research-query-input', {
+    filter: (node) =>
+      node.nodeName === 'DIV' && !!node.classList?.contains(QUERY_INPUT_DOM_CLASS),
+    replacement: (content, element) => {
+      const baseEnvironmentId = element.getAttribute(QUERY_INPUT_BASE_ENVIRONMENT_ATTR);
+      const runtime = element.getAttribute(QUERY_INPUT_RUNTIME_ATTR);
+      const attrSuffix =
+        (baseEnvironmentId ? ` baseEnvironmentId="${escapeMarkerAttr(baseEnvironmentId)}"` : '') +
+        (runtime ? ` runtime="${escapeMarkerAttr(runtime)}"` : '');
+      const trimmed = content.trim();
+      return `\n\n%%% query-input${attrSuffix}\n\n${trimmed}\n\n%%% /query-input\n\n`;
+    },
+  })
+  turndownService.addRule('research-agent-block', {
+    filter: (node) =>
+      node.nodeName === 'DIV' && !!node.classList?.contains('research-agent-block'),
+    replacement: (_content, element) => {
+      const conversationId = element.getAttribute('data-conversation-id') ?? '';
+      const producedBy = element.getAttribute('data-produced-by-conversation-id');
+      const title = element.getAttribute('data-conversation-title');
+      const lastActivityAt = element.getAttribute('data-conversation-last-activity-at');
+      const attrs: string[] = [`conversationId="${escapeMarkerAttr(conversationId)}"`];
+      if (title !== null) attrs.push(`title="${escapeMarkerAttr(title)}"`);
+      if (lastActivityAt !== null) attrs.push(`lastActivityAt="${escapeMarkerAttr(lastActivityAt)}"`);
+      if (producedBy) attrs.push(`producedByConversationId="${escapeMarkerAttr(producedBy)}"`);
+      return `\n\n%%% agent-block ${attrs.join(' ')} %%%\n\n`;
+    },
+  })
+  turndownService.addRule('research-mention', {
+    filter: (node) =>
+      node.nodeName === 'SPAN' && !!node.classList?.contains(MENTION_DOM_CLASS),
+    replacement: (_content, element) => {
+      const kind = element.getAttribute('data-mention-kind');
+      const id = element.getAttribute('data-mention-id');
+      const title = element.getAttribute('data-mention-title') ?? '';
+      if (!isMentionKind(kind) || !id) return '';
+      return formatMentionToken({ kind, id, title });
+    },
+  })
+  turndownService.use([highlightedCodeBlock, strikethrough, taskListItems, turndownTableRules]);
+  turndownService.addRule('suggestion-deletion', {
+    filter: ['del'],
+    replacement: (content) => `<del>${content}</del>`
+  })
+  turndownService.addRule('suggestion-insertion', {
+    filter: ['ins'],
+    replacement: (content) => `<ins>${content}</ins>`
+  })
+  turndownService.remove('style') // Make sure we don't add the content of style tags to the markdown
+  turndownService.addRule('markdown-title', {
+    filter: (node, options) => node.classList?.contains('markdown-title'),
+    replacement: (content) => `# ${content.trim()}\n\n`,
+  })
+  turndownService.addRule('footnote-ref', {
+    filter: (node, options) => node.classList?.contains('footnote-reference'),
+    replacement: (content, node) => {
+      // Use the data-footnote-id attribute to get the footnote id
+      const id = node.getAttribute('data-footnote-id') || 'MISSING-ID'
+      return `[^${id}]`
+    }
+  })
+
+  turndownService.addRule('footnote', {
+    filter: (node, options) => node.classList?.contains('footnote-item'),
+    replacement: (content, node) => {
+      // Use the data-footnote-id attribute to get the footnote id
+      const id = node.getAttribute('data-footnote-id') || 'MISSING-ID'
+
+      // Convert the footnote-content div with the same rules as the body,
+      // so links and emphasis inside footnotes survive (`textContent` drops
+      // them). A footnote definition is a single line, so block breaks
+      // between its paragraphs collapse to spaces. Footnotes rendered from
+      // markdown don't have that div.
+      const contentElement = node.querySelector<HTMLElement>('.footnote-content')
+      const markdown = contentElement ? turndownService.turndown(contentElement) : content;
+      const text = markdown.replace(/\s*\n\s*/g, ' ').trim();
+      return `[^${id}]: ${text} \n\n`
+    }
+  })
+  // CommonMark link text cannot contain blank lines, but an anchor wrapping
+  // block content (a clickable figure/image) otherwise emits
+  // `[\n\n![alt](img)\n\n](target)`, which renders as literal brackets.
+  // Collapse the link text onto one line.
+  turndownService.addRule('inline-link-single-line', {
+    filter: (node, options) =>
+      options.linkStyle === 'inlined'
+      && node.nodeName === 'A'
+      && !!node.getAttribute('href'),
+    replacement: (content, element) => {
+      const href = markdownLinkDestination(element.getAttribute('href') ?? '');
+      const rawTitle = element.getAttribute('title');
+      const title = rawTitle ? ` "${rawTitle.replace(/(\n+\s*)+/g, ' ').replace(/"/g, '\\"')}"` : '';
+      const singleLineContent = content.replace(/\s*\n\s*/g, ' ').trim();
+      if (!singleLineContent) return '';
+      return `${LABEL_BRACKET_OPEN}${singleLineContent}${LABEL_BRACKET_CLOSE}(${href}${title})`;
+    }
+  })
+  turndownService.addRule('footnote-backref', {
+    filter: (node) => !!node.classList?.contains('footnote-backref'),
+    replacement: () => '',
+  })
+  // Like Turndown's default image rule, but writes brackets in the alt text,
+  // and the URL, the same way as in links.
+  turndownService.addRule('image', {
+    filter: 'img',
+    replacement: (_content, element) => {
+      const src = element.getAttribute('src') ?? '';
+      if (!src) return '';
+      const alt = markTextBrackets((element.getAttribute('alt') ?? '')
+        .replace(/\s*\n\s*/g, ' ')
+        .replace(/\\/g, '\\\\'));
+      const rawTitle = element.getAttribute('title');
+      const title = rawTitle ? ` "${rawTitle.replace(/(\n+\s*)+/g, ' ').replace(/"/g, '\\"')}"` : '';
+      return `!${LABEL_BRACKET_OPEN}${alt}${LABEL_BRACKET_CLOSE}(${markdownLinkDestination(src)}${title})`;
+    }
+  })
+  turndownService.addRule('subscript', {
+    filter: ['sub'],
+    replacement: (content) => `~${content}~`
+  })
+  turndownService.addRule('supscript', {
+    filter: ['sup'],
+    replacement: (content) => `^${content}^`
+  })
+  turndownService.addRule('italic', {
+    filter: ['i', 'em'],
+    replacement: flankingAwareEmphasis('*'),
+  })
+  turndownService.addRule('bold', {
+    filter: ['b', 'strong'],
+    replacement: flankingAwareEmphasis('**'),
+  })
+  const formatMath = (token: MathToken, followingChar?: string): string => {
+    const math = formatMathToken(token, followingChar);
+    return mathDialect === 'reader' ? doubleMathDelimiterBackslashes(math) : math;
+  };
+  // The `\(…\)` / `\[…\]` annotation delimiters, with one backslash in the
+  // raw DOM text; a second is tolerated for content that carries an extra
+  // level of escaping.
+  const convertMathDelimiters = (text: string, followingChar?: string): string | null => {
+    const trimmed = text.trim();
+    const inlineMatch = trimmed.match(/^\\{1,2}\(([\s\S]*?)\\{1,2}\)$/);
+    if (inlineMatch) {
+      // `followingChar` lets `formatMathToken` fall back to the `\(…\)` form
+      // when the bare `$…$` form would not round-trip (e.g. before a digit).
+      return formatMath({ equation: inlineMatch[1], inline: true }, followingChar);
+    }
+    const blockMatch = trimmed.match(/^\\{1,2}\[([\s\S]*?)\\{1,2}\]$/);
+    if (blockMatch) {
+      // Display equations are block-level here: pad with blank lines so the
+      // `$$…$$` sits on its own lines in the surrounding markdown.
+      return `\n\n${formatMath({ equation: blockMatch[1], inline: false })}\n\n`;
+    }
+    return null;
+  };
+
+  //If we have a math-tex block, we want to convert it to markdown math delimiters
+  turndownService.addRule('latex-spans', {
+    filter: (node, options) => node.classList?.contains('math-tex'),
+    replacement: (_content, node) => {
+      const followingChar = firstCharFollowingNode(node);
+      // Take the equation from the DOM text directly rather than from
+      // `content`: content has been through Turndown's markdown escaping,
+      // and un-escaping it cannot distinguish an escaped `\` from a
+      // genuine LaTeX `\\` row separator (which it halved, corrupting
+      // array/matrix equations).
+      const rawText = node.textContent ?? '';
+      return convertMathDelimiters(rawText, followingChar) ?? rawText;
+    }
+  })
+
+  // Collapsible-section markers are line-anchored syntax: without the
+  // blank-line padding they can fuse onto the preceding block's text
+  // ("…it). +++ Can I…"), where consumers' line-start parsing misses them.
+  turndownService.addRule('collapsible-section-start', {
+    filter: (node, options) => node.classList?.contains('detailsBlockTitle'),
+    replacement: (content) => `\n\n+++ ${content.trim()}\n\n`
+  });
+  turndownService.addRule('collapsible-section-end', {
+    filter: (node, options) => node.classList?.contains('detailsBlock'),
+    replacement: (content) => `\n\n${content.trim()}\n\n+++\n\n`
+  });
+
+  // Spoiler blocks: `<div class="spoilers">…</div>` → `>!`-prefixed lines.
+  // Lexical's SpoilerNode and the legacy DraftJS pipeline both produce this
+  // canonical wrapper. Each line of the inner markdown gets `>! ` prefixed
+  // (or just `>!` for paragraph-separator blank lines).
+  const prefixSpoilerLines = (content: string): string => {
+    const trimmed = content.replace(/^\n+|\n+$/g, '');
+    if (!trimmed) return '';
+    return trimmed.split('\n').map((line) => line ? `>! ${line}` : '>!').join('\n');
+  };
+  turndownService.addRule('spoiler-block', {
+    filter: (node) =>
+      node.nodeName === 'DIV' && !!node.classList?.contains('spoilers'),
+    replacement: (content) => {
+      const prefixed = prefixSpoilerLines(content);
+      return prefixed ? `\n\n${prefixed}\n\n` : '';
+    },
+  });
+  // Backwards-compat: a bare `<p class="spoiler-v2">` (legacy DraftJS form
+  // before `wrapSpoilerTags` runs) should still serialize as a spoiler
+  // line, so it round-trips through the agent API.
+  turndownService.addRule('spoiler-paragraph-v2', {
+    filter: (node) =>
+      node.nodeName === 'P' && !!node.classList?.contains('spoiler-v2'),
+    replacement: (content) => {
+      const prefixed = prefixSpoilerLines(content);
+      return prefixed ? `\n\n${prefixed}\n\n` : '';
+    },
+  });
+  const escapeText = escapeMarkingTextBrackets.bind(null, turndownService.escape.bind(turndownService));
+  turndownService.escape = mathDialect === 'reader' ? escapeAroundTypedMath.bind(null, escapeText) : escapeText;
+  return turndownService;
 }
 
 let _mathjax3: {
@@ -934,17 +968,17 @@ export function restoreTexInRenderedMath(html: string): string {
   return $.html();
 }
 
-function turndownToMarkdown(html: string): string {
-  return resolveBracketPlaceholders(getTurndown().turndown(html))
+function turndownToMarkdown(html: string, mathDialect: MathDialect): string {
+  return resolveBracketPlaceholders(getTurndown(mathDialect).turndown(html))
 }
 
-export function htmlToMarkdown(html: string): string {
-  return turndownToMarkdown(foldNbspInTextNodes(restoreTexInRenderedMath(html)))
+export function htmlToMarkdown(html: string, mathDialect: MathDialect = 'agent'): string {
+  return turndownToMarkdown(foldNbspInTextNodes(restoreTexInRenderedMath(html)), mathDialect)
 }
 
-export function ckEditorMarkupToMarkdown(markup: string): string {
+function ckEditorMarkupToMarkdown(markup: string, mathDialect: MathDialect): string {
   // Sanitized CKEditor markup is just html
-  return turndownToMarkdown(sanitize(markup))
+  return turndownToMarkdown(restoreTexInRenderedMath(sanitize(markup)), mathDialect)
 }
 
 export function markdownToHtmlNoLaTeX(markdown: string): string {
@@ -1118,7 +1152,7 @@ export async function dataToLexicalHtml(data: AnyBecauseTodo, type: string, cont
   return dataToHTML(data, type, context, { skipMathjax: true })
 }
 
-export function dataToMarkdown(data: AnyBecauseTodo, type: string) {
+export function dataToMarkdown(data: AnyBecauseTodo, type: string, mathDialect: MathDialect = 'reader') {
   if (!data) return ""
   switch (type) {
     case "markdown": {
@@ -1127,16 +1161,16 @@ export function dataToMarkdown(data: AnyBecauseTodo, type: string) {
     case "html":
     case "lexical": {
       // Lexical content is stored as HTML
-      return htmlToMarkdown(data)
+      return htmlToMarkdown(data, mathDialect)
     }
     case "ckEditorMarkup": {
-      return ckEditorMarkupToMarkdown(data)
+      return ckEditorMarkupToMarkdown(data, mathDialect)
     }
     case "draftJS": {
       try {
         const contentState = convertFromRaw(data);
         const html = draftToHTML(contentState)
-        return htmlToMarkdown(html)
+        return htmlToMarkdown(html, mathDialect)
       } catch(e) {
         // eslint-disable-next-line no-console
         console.error(e)

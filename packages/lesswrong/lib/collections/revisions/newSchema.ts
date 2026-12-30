@@ -272,7 +272,7 @@ const schema = {
       resolver: async (revision, args, context) => {
         const originalContents = await getStoredOriginalContentsForRevision(revision, context);
         if (!originalContents) return null;
-        const markdown = dataToMarkdown(originalContents.data, originalContents.type);
+        const markdown = dataToMarkdown(originalContents.data, originalContents.type, "agent");
         return rewritePostLinksForAgentMarkdown(markdown, context);
       },
     },
@@ -284,7 +284,7 @@ const schema = {
       resolver: async (revision, args, context) => {
         const originalContents = await getStoredOriginalContentsForRevision(revision, context);
         if (!originalContents) return null;
-        const markdown = dataToMarkdown(originalContents.data, originalContents.type);
+        const markdown = dataToMarkdown(originalContents.data, originalContents.type, "agent");
         const truncatedMarkdown = truncateMarkdown(markdown, 1000);
         return await rewritePostLinksForAgentMarkdown(truncatedMarkdown, context);
       }
