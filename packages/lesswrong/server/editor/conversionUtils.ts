@@ -5,6 +5,7 @@ import { captureException } from '@/lib/sentryWrapper';
 import TurndownService from 'turndown';
 import { highlightedCodeBlock, strikethrough, taskListItems } from '@truto/turndown-plugin-gfm';
 import { turndownTableRules } from './turndownTableRules';
+import max from 'lodash/max';
 import { isAnyTest } from '../../lib/executionEnvironment';
 import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { sanitize } from "@/lib/utils/sanitize";
@@ -151,6 +152,19 @@ function flankingAwareEmphasis(marker: string): (content: string, node: Node) =>
  * embed has no text in the document, so agent quotes have to leave these out.
  */
 export const EMBED_LINK_TITLE = 'Embed';
+
+function textWithLineBreaks(node: Node): string {
+  if (node.nodeName === 'BR') return '\n';
+  if (node.nodeType === ServerSafeNode.TEXT_NODE) return node.nodeValue ?? '';
+  return Array.from(node.childNodes, textWithLineBreaks).join('');
+}
+
+function codeBlockToMarkdown(element: Element): string {
+  const code = textWithLineBreaks(element).replace(/\n$/, '');
+  const longestBacktickRun = max(code.match(/`+/g)?.map((run) => run.length)) ?? 0;
+  const fence = '`'.repeat(Math.max(3, longestBacktickRun + 1));
+  return `\n\n${fence}${element.getAttribute('data-language') ?? ''}\n${code}\n${fence}\n\n`;
+}
 
 function iframeWidgetElementToMarkdown(element: Element): string {
   const getAttribute = (name: string) => element.getAttribute(name);
@@ -405,6 +419,12 @@ function getTurndown(): TurndownService {
         const label = turndownService.escape((element.getAttribute('title') || src).replace(/\s+/g, ' '));
         return `${LABEL_BRACKET_OPEN}${label}${LABEL_BRACKET_CLOSE}(${markdownLinkDestination(src)} "${EMBED_LINK_TITLE}")`;
       }
+    })
+    // Turndown's own rule only handles code blocks that contain a <code>, which
+    // Lexical's don't.
+    turndownService.addRule('lexical-code-block', {
+      filter: (node) => node.nodeName === 'PRE' && node.firstChild?.nodeName !== 'CODE',
+      replacement: (_content, element) => codeBlockToMarkdown(element),
     })
     turndownService.addRule('llm-content-block', {
       filter: (node) =>
