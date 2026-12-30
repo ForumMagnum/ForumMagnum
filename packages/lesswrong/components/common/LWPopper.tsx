@@ -29,7 +29,7 @@ const LWPopper = ({
   preventOverflowOnBothAxes,
   matchAnchorWidth,
   roundOffsets = true,
-  flip,
+  flip = !allowOverflow,
   open,
   anchorEl,
   distance=0,
@@ -52,6 +52,10 @@ const LWPopper = ({
    * fractional position.
    */
   roundOffsets?: boolean,
+  /**
+   * Whether to switch to the opposite side of the anchor when there isn't enough
+   * space on the preferred side. Defaults to true unless allowOverflow is set.
+   */
   flip?: boolean,
   open: boolean,
   placement?: PopperPlacementType,
@@ -64,7 +68,7 @@ const LWPopper = ({
 }) => {
   const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
 
-  const flipModifier = !flip && allowOverflow ? [
+  const flipModifier = !flip ? [
     {
       name: 'flip',
       enabled: false,

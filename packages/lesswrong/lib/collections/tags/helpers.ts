@@ -4,7 +4,6 @@ import { forumSelect } from "../../forumTypeUtils";
 import { siteUrlSetting, allowTypeIIIPlayerSetting } from '@/lib/instanceSettings';
 import { combineUrls } from "../../vulcan-lib/utils";
 import { TagCommentType } from "../comments/types";
-import type { TagLens } from "@/lib/arbital/useTagLenses";
 import { getSortOrderOptions, SettingsOption } from "../posts/dropdownOptions";
 import type { TagHistorySettings } from "@/components/tagging/history/TagHistoryPage";
 
@@ -86,7 +85,7 @@ export const tagGetAbsoluteCommentLink = (options: TagCommentLinkOptions, forumT
 }
 
 // TODO: Is this necessary if we instead have version as a search param in the main tagGetUrl function?
-export const tagGetRevisionLink = (tag: DbTag|TagBasicInfo, versionNumber: string, lens?: MultiDocumentContentDisplay|TagLens): string => {
+export const tagGetRevisionLink = (tag: DbTag|TagBasicInfo, versionNumber: string, lens?: {slug: string}): string => {
   const lensParam = lens ? `lens=${lens.slug}&` : "";
   return `/w/${tag.slug}?${lensParam}version=${versionNumber}`;
 }

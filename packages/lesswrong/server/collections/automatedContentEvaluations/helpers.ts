@@ -31,7 +31,6 @@ const saplingResponseSchema = z.object({
 });
 
 const pangramResponseSchema = z.object({
-  text: z.string(),
   version: z.string().min(1),
   fraction_human: z.number(),
   fraction_ai: z.number(),
@@ -69,7 +68,6 @@ const PANGRAM_TASK_REQUEST_TIMEOUT_MS = 10_000;
 const PANGRAM_TASK_TIMEOUT_MS = 40_000;
 
 export interface PangramEvaluationResult {
-  analyzedText: string;
   pangramApiVersion: string;
   pangramScore: number;
   pangramFractionAi: number | null;
@@ -154,7 +152,6 @@ function parsePangramResponse(pangramResponse: unknown, model: PangramModel): Pa
     ...(w.word_count !== undefined ? { wordCount: w.word_count } : {}),
   })) ?? null;
   return {
-    analyzedText: validatedResponse.data.text,
     pangramApiVersion: model === "pangram4" ? `pangram-${validatedResponse.data.version}` : "v3",
     pangramScore: validatedResponse.data.fraction_ai + validatedResponse.data.fraction_ai_assisted,
     pangramFractionAi: validatedResponse.data.fraction_ai,

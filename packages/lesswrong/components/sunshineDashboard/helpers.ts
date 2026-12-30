@@ -167,6 +167,13 @@ const SKIP_WORDS = new Set([
 /** Block-level HTML tags used for highlighting. */
 const BLOCK_TAGS = ['p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'div', 'td', 'th', 'section'];
 
+export interface PangramWindow {
+  text: string;
+  score: number;
+  label?: string | null;
+  confidence?: string | null;
+}
+
 interface WordWithPosition {
   word: string;
   charPos: number;
@@ -411,6 +418,12 @@ export function scoreToColour(score: number): string {
   return `light-dark(hsl(${hue}, 100%, 85%), hsl(${hue}, 55%, 25%))`;
 }
 
+export function getPangramWindowDescription(window: PangramWindow): string {
+  const labelText = window.label ? `, ${window.label}` : '';
+  const confidenceText = window.confidence ? ` (${window.confidence} confidence)` : '';
+  return `Pangram Score: ${window.score.toFixed(2)}${labelText}${confidenceText}`;
+}
+
 /**
  * Highlight HTML content using Pangram's window-based scores.
  *
@@ -422,7 +435,7 @@ export function scoreToColour(score: number): string {
  */
 export function highlightHtmlWithPangramWindowScores(
   html: string,
-  windowScores: { text: string; score: number; startIndex: number; endIndex: number; label?: string | null; confidence?: string | null }[]
+  windowScores: PangramWindow[]
 ): string {
   if (!html || windowScores.length === 0) {
     return html;
@@ -505,9 +518,7 @@ export function highlightHtmlWithPangramWindowScores(
     for (const element of elementsToHighlight) {
       if (!element.classList.contains('pangram-highlight')) {
         element.style.backgroundColor = scoreToColour(window.score);
-        const labelText = window.label ? `, ${window.label}` : '';
-        const confidenceText = window.confidence ? ` (${window.confidence} confidence)` : '';
-        element.title = `Pangram Score: ${window.score.toFixed(2)}${labelText}${confidenceText}`;
+        element.title = getPangramWindowDescription(window);
         element.classList.add('pangram-highlight');
       }
     }

@@ -147,7 +147,7 @@ export const usePostsItem = ({
 
   const toggleComments = useCallback(
     () => {
-      void recordPostView({ post, extraEventProperties: { type: "toggleComments" }, recommendationOptions: recommendationEventOptions });
+      recordPostView({ post, extraEventProperties: { type: "toggleComments" }, recommendationOptions: recommendationEventOptions });
       setShowComments(!showComments);
       setReadComments(true);
     },
@@ -156,7 +156,7 @@ export const usePostsItem = ({
 
   const toggleDialogueMessages = useCallback(
     () => {
-      void recordPostView({ post, extraEventProperties: { type: "toggleDialogueMessages" }, recommendationOptions: recommendationEventOptions });
+      recordPostView({ post, extraEventProperties: { type: "toggleDialogueMessages" }, recommendationOptions: recommendationEventOptions });
       setShowDialogueMessages(!showDialogueMessages);
     },
     [post, recordPostView, setShowDialogueMessages, showDialogueMessages, recommendationEventOptions],

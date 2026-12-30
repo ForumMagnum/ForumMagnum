@@ -1,3 +1,4 @@
+import { removeIframes } from "@/server/editor/conversionUtils";
 import { cheerioParse } from "@/server/utils/htmlUtil";
 
 /**
@@ -5,14 +6,13 @@ import { cheerioParse } from "@/server/utils/htmlUtil";
  * This includes:
  * - LLM content blocks (`div.llm-content-block`): explicitly labeled as AI-generated
  * - Collapsible sections (`.detailsBlock`): our policy permits AI content in collapsible sections
- * - Iframe widgets (`iframe[data-lexical-iframe-widget]`): contain code/HTML, not prose
+ * - Iframes (widgets and embeds): contain code/HTML, not prose
  * - Code blocks (`.code-block`): contain code, not prose
  */
 export function stripExcludedContentForAIDetection(html: string): string {
-  const $ = cheerioParse(html);
+  const $ = cheerioParse(removeIframes(html));
   $('div.llm-content-block').remove();
   $('.detailsBlock').remove();
-  $('iframe[data-lexical-iframe-widget]').remove();
   $('.code-block').remove();
   return $.html();
 }

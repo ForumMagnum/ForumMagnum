@@ -3,12 +3,11 @@ import type { ContentItemBodyImperative } from '../../contents/contentBodyUtil';
 import type { VotingProps } from '../votingProps';
 import AddInlineReactionButton from "./AddInlineReactionButton";
 import LWPopper from "../../common/LWPopper";
-import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
-import MobilePostSelectionToolbar from './MobilePostSelectionToolbar';
+import PostSelectionToolbar from './PostSelectionToolbar';
 
 type Styling = "comment"|"post"|"tag"|"messageRight"|"messageLeft";
 
-function getButtonOffsetLeft(styling: Styling, contentRef?: React.RefObject<ContentItemBodyImperative | null> | null): number {
+function getButtonOffsetLeft(styling: Exclude<Styling, "post">, contentRef?: React.RefObject<ContentItemBodyImperative | null> | null): number {
   switch (styling) {
     case "comment":
       return 12;
@@ -20,19 +19,17 @@ function getButtonOffsetLeft(styling: Styling, contentRef?: React.RefObject<Cont
       return anchorElWidth * -1;
     case "messageRight":
       return 0;
-    case "post":
     case "tag":
       return 30;
   }
 }
 
-function getButtonOffsetTop(styling: Styling): number {
+function getButtonOffsetTop(styling: Exclude<Styling, "post">): number {
   switch (styling) {
     case "comment":
     case "messageLeft":
     case "messageRight":
       return -10;
-    case "post":
     case "tag":
       return 0;
   }
@@ -52,21 +49,17 @@ const InlineReactSelectionWrapper = ({contentRef, voteProps, styling, setSelecti
   const [yOffset, setYOffset] = useState<number>(0);
   const [disabledButton, setDisabledButton] = useState<boolean>(false);
   const [selectionRange, setSelectionRange] = useState<Range | null>(null);
-  const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
-  const isNarrowScreen = !useIsAboveBreakpoint('sm');
-  const useMobileToolbar = styling === 'post' && isNarrowScreen;
+  const [postPaletteOpen, setPostPaletteOpen] = useState(false);
+  const minSelectionLength = styling === 'post' ? 1 : 2;
   const clearAll = useCallback(() => {
     setAnchorEl(null);
     setQuote("");
     setDisabledButton(false);
     setSelectionRange(null);
-    setMobilePaletteOpen(false);
+    setPostPaletteOpen(false);
     setSelection?.();
   }, [setSelection]);
   const detectSelection = useCallback((): void => {
-    // Focusing the reaction search field can clear the native selection. Keep
-    // the selected quote until the picker is dismissed or a reaction is chosen.
-    if (useMobileToolbar && mobilePaletteOpen) return;
     // Firefox reports an empty document selection (no anchorNode) while the
     // palette's search input has focus, where Chrome reports a selection inside
     // the popup.
@@ -87,7 +80,7 @@ const InlineReactSelectionWrapper = ({contentRef, voteProps, styling, setSelecti
     if (selectionInCommentRef && !selectionInPopupRef) {
       const anchorEl = contentRef?.current?.getAnchorEl();
       
-      if (anchorEl instanceof HTMLElement && selectedText.length > (useMobileToolbar ? 0 : 1) && selection?.rangeCount === 1) {
+      if (anchorEl instanceof HTMLElement && selectedText.length >= minSelectionLength && selection?.rangeCount === 1) {
         setAnchorEl(anchorEl);
         setQuote(selectedText);
         setYOffset(getYOffsetFromDocument(selection, commentTextRef));
@@ -104,37 +97,46 @@ const InlineReactSelectionWrapper = ({contentRef, voteProps, styling, setSelecti
     if (!selectionInCommentRef && !selectionInPopupRef) {
       clearAll()
     }
-  }, [contentRef, commentTextRef, setSelection, clearAll, useMobileToolbar, mobilePaletteOpen]);
+  }, [contentRef, commentTextRef, setSelection, clearAll, minSelectionLength]);
   
   useEffect(() => { 
+    // Focusing the reaction search field can clear the native selection. Keep
+    // the selected quote until the picker is dismissed or a reaction is chosen.
+    if (postPaletteOpen) return;
     document.addEventListener('selectionchange', detectSelection);
     return () => {
       document.removeEventListener('selectionchange', detectSelection);
     };
-  }, [detectSelection]);
+  }, [detectSelection, postPaletteOpen]);
   
-  const buttonOffsetLeft = getButtonOffsetLeft(styling, contentRef);
-  const buttonOffsetTop = getButtonOffsetTop(styling);
+  const onClickAwayFromPostPalette = () => {
+    clearAll();
+    // Selection changes were ignored while the palette was open, so if the
+    // click-away was a drag that selected something else, pick that up.
+    detectSelection();
+  };
 
   return (
     <div ref={commentTextRef}>
-      {!setSelection && useMobileToolbar && selectionRange && <MobilePostSelectionToolbar
+      {!setSelection && styling === 'post' && selectionRange && anchorEl && <PostSelectionToolbar
         range={selectionRange}
+        contentElement={anchorEl}
         quote={quote}
         voteProps={voteProps}
         disabled={disabledButton}
-        paletteOpen={mobilePaletteOpen}
-        onPaletteOpen={setMobilePaletteOpen}
+        paletteOpen={postPaletteOpen}
+        onPaletteOpen={() => setPostPaletteOpen(true)}
         onClose={clearAll}
+        onClickAwayFromPalette={onClickAwayFromPostPalette}
       />}
-      {!setSelection && !useMobileToolbar && <LWPopper
+      {!setSelection && styling !== 'post' && <LWPopper
         className="h-0"
         open={!!anchorEl} anchorEl={anchorEl}
         placement="right"
         allowOverflow={true}
       >
         <span ref={popupRef} className="relative left-3 z-1000"
-          style={{position:"relative", top: yOffset+buttonOffsetTop, marginLeft: buttonOffsetLeft}}
+          style={{position:"relative", top: yOffset+getButtonOffsetTop(styling), marginLeft: getButtonOffsetLeft(styling, contentRef)}}
         >
           <AddInlineReactionButton quote={quote} voteProps={voteProps} disabled={disabledButton}/>
         </span> 

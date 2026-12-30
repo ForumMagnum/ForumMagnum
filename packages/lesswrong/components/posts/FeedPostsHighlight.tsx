@@ -57,7 +57,7 @@ const FeedPostHighlightBody = ({
   const clickExpand = useCallback((ev: MouseEvent) => {
     setExpanded(true);
     ev.preventDefault();
-    void recordPostView({post, extraEventProperties: {type: 'expandPostCard'}});
+    recordPostView({post, extraEventProperties: {type: 'expandPostCard'}});
     captureEvent('readMoreClicked', {postId: post._id});
   }, [setExpanded, recordPostView, post, captureEvent]);
 

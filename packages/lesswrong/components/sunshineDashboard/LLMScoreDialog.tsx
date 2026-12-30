@@ -4,6 +4,8 @@ import { PANGRAM_AUTOREJECT_THRESHOLD } from '@/lib/collections/automatedContent
 import LWDialog from '@/components/common/LWDialog';
 import { DialogContent } from '@/components/widgets/DialogContent';
 import { highlightHtmlWithPangramWindowScores } from './helpers';
+import PangramAnnotatedText from './PangramAnnotatedText';
+import TabButton from '@/components/common/TabButton';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
 import { getPangramConfidenceBreakdown } from '@/lib/collections/automatedContentEvaluations/pangramConfidence';
@@ -19,6 +21,8 @@ const RUN_LLM_CHECK_MUTATION = gql(`
     }
   }
 `);
+
+type LLMScoreDialogTab = 'formatted' | 'annotated';
 
 type LLMScoreDialogProps = {
   onClose: () => void;
@@ -47,6 +51,7 @@ function LLMScoreDialog({
 }: LLMScoreDialogProps) {
   const { flash } = useMessages();
   const [aceData, setAceData] = useState<AutomatedContentEvaluationsFragment | null>(automatedContentEvaluations);
+  const [selectedTab, setSelectedTab] = useState<LLMScoreDialogTab>('formatted');
   
   const [runLlmCheck, { loading: isRunning }] = useMutation(RUN_LLM_CHECK_MUTATION, {
     onCompleted: (data) => {
@@ -70,10 +75,11 @@ function LLMScoreDialog({
   const hasFractionScores = typeof aceData?.pangramFractionAi === 'number';
   const score = aceData?.pangramScore;
   const maxScore = aceData?.pangramMaxScore;
-  const confidenceBreakdown = getPangramConfidenceBreakdown(aceData?.pangramWindowScores);
+  const windows = aceData?.pangramWindowScores ?? [];
+  const confidenceBreakdown = getPangramConfidenceBreakdown(windows);
   
-  const highlightedHtml = aceData 
-    ? highlightHtmlWithPangramWindowScores(contentHtml, aceData.pangramWindowScores ?? [])
+  const highlightedHtml = aceData && selectedTab === 'formatted'
+    ? highlightHtmlWithPangramWindowScores(contentHtml, windows)
     : '';
 
   return (
@@ -107,8 +113,26 @@ function LLMScoreDialog({
             {aceData.pangramPrediction && (
               <p>Prediction: <strong>{aceData.pangramPrediction}</strong></p>
             )}
-            <p>{contentType} with highlighted windows:</p>
-            <div dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+            {windows.length > 0 && <div className="flex gap-2">
+              <TabButton
+                label="Formatted"
+                isActive={selectedTab === 'formatted'}
+                onClick={() => setSelectedTab('formatted')}
+              />
+              <TabButton
+                label="As annotated"
+                isActive={selectedTab === 'annotated'}
+                onClick={() => setSelectedTab('annotated')}
+              />
+            </div>}
+            {selectedTab === 'formatted' && <>
+              <p>{contentType} with highlighted windows (windows that can't be matched to the formatted text are missing):</p>
+              <div dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+            </>}
+            {selectedTab === 'annotated' && <>
+              <p>Text as analyzed by Pangram, with all windows highlighted:</p>
+              <PangramAnnotatedText windows={windows} />
+            </>}
           </div>
         ) : canRunCheck ? (
           <div className={RUN_CHECK_CONTAINER_CLASSES}>

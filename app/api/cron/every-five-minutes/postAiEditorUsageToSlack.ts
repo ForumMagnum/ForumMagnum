@@ -164,11 +164,15 @@ export async function postAiEditorUsageToSlack() {
 
   const environments = getReportedEnvironments();
 
+  // Browsers hold events for up to a minute before sending them, so an event can
+  // arrive with a timestamp from before the previous run. Ending the window two
+  // minutes ago gives those time to arrive.
   const events: RawAnalyticsRow[] = await connection.any(`
     SELECT event_type, event
     FROM raw
     WHERE event_type IN ('shareWithClaudeClicked', 'agentApiCall', 'claudeOnboardingStarted', 'claudeOnboardingSettingsClicked', 'claudeOnboardingConfirmClicked', 'claudeOnboardingConfirmed')
-      AND timestamp > NOW() - INTERVAL '5 minutes'
+      AND timestamp > NOW() - INTERVAL '7 minutes'
+      AND timestamp <= NOW() - INTERVAL '2 minutes'
       AND environment = ANY($(environments))
     ORDER BY timestamp
     LIMIT 10000

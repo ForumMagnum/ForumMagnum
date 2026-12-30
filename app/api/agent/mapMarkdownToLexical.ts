@@ -1,5 +1,5 @@
 import { $isElementNode, type LexicalNode } from "lexical";
-import { markdownToHtmlNoMath } from "@/server/editor/conversionUtils";
+import { EMBED_LINK_TITLE, markdownToHtmlNoMath } from "@/server/editor/conversionUtils";
 import { JSDOM } from "jsdom";
 import { QUERY_INPUT_NODE_TYPE } from "@/components/research/lexical/QueryInputNode";
 import { stripMathTokens, canonicalizeMathTokens, findMathSpansInMarkdown } from "@/lib/utils/mathTokens";
@@ -191,6 +191,7 @@ export function markdownQuoteToRenderedPlainText(
   let rendered: string;
   try {
     const { body } = dom.window.document;
+    body.querySelectorAll(`a[title="${EMBED_LINK_TITLE}"]`).forEach((link) => link.remove());
     if (options.imageTokens) {
       replaceImagesWithTokens(body);
     }

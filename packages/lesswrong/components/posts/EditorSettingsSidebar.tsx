@@ -735,7 +735,6 @@ function GoogleDocImportSection({ postId }: { postId: string }) {
     latestGoogleDocMetadataSidebarQuery,
     {
       variables: { postId },
-      context: { batchKey: "docImportInfo" },
     }
   );
   const previousDocId = metadataData?.latestGoogleDocMetadata?.id;

@@ -21,7 +21,7 @@ import classNames from 'classnames';
 const SUBHEADING_CLASSES = "mb-2 ml-2 inline-block text-[1.17rem] text-grey-800";
 
 const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users, changeMetrics, documentDeletions, lastRevisedAt, collapsedClassName}: {
-  tag: TagHistoryFragment,
+  tag: TagWithLensTitles,
   revisionIds: string[],
   commentCount?: number,
   commentIds?: string[],

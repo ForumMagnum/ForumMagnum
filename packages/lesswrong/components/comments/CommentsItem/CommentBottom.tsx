@@ -57,7 +57,7 @@ const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBo
   const showRightSection = showVoteBottom || showEditInContext;
 
   return (
-    <div className={classNames("flex min-h-3 pb-[5px] text-[12px]", comment.answer ? "items-baseline" : "items-center")}>
+    <div className={classNames("flex min-h-3 flex-wrap pb-[5px] text-[12px]", comment.answer ? "items-baseline" : "items-center")}>
       <div className="flex flex-wrap items-center gap-x-2">
         <CommentBottomCaveats comment={comment} />
         {showReplyButton && replyButton}

@@ -45,6 +45,7 @@ import React, {
 import { useCurrentUser } from "../common/withUser";
 import { useMutation } from "@apollo/client/react";
 import { useTracking } from "../../lib/analyticsEvents";
+import { eventRecordingContext } from '@/lib/apollo/batchContexts';
 import { UltraFeedEventCreateMutation } from './ultraFeedMutations';
 
 type DocumentType = 'post' | 'comment' | 'spotlight';
@@ -95,7 +96,7 @@ export const UltraFeedObserverProvider = ({ children, incognitoMode }: { childre
   const currentUser = useCurrentUser();
   const { captureEvent } = useTracking();
   
-  const [createUltraFeedEvent] = useMutation(UltraFeedEventCreateMutation);
+  const [createUltraFeedEvent] = useMutation(UltraFeedEventCreateMutation, { context: eventRecordingContext });
   
   const observerRef = useRef<IntersectionObserver | null>(null);
 

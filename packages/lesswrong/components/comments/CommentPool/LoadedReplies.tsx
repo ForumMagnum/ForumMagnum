@@ -20,8 +20,8 @@ function getRepliesSelector(commentId: string, mode: LoadRepliesMode) {
 }
 
 /** The replies to a comment in a pool that has `loadReplies`. They're in a pool of their own, inside that one. */
-const LoadedReplies = ({ commentId, mode, post, nestingLevel, parentAnswerId }: {
-  commentId: string,
+const LoadedReplies = ({ comment, mode, post, nestingLevel, parentAnswerId }: {
+  comment: CommentsList,
   mode: LoadRepliesMode,
   post: CommentTreeOptions["post"],
   nestingLevel: number,
@@ -30,7 +30,7 @@ const LoadedReplies = ({ commentId, mode, post, nestingLevel, parentAnswerId }: 
   const { isExpandingAll } = useCommentPoolDisplay();
   const { data, loading } = useQuery(CommentPoolRepliesQuery, {
     variables: {
-      selector: getRepliesSelector(commentId, mode),
+      selector: getRepliesSelector(comment._id, mode),
       limit: MAX_LOADED_REPLIES,
       enableTotal: false,
     },
@@ -38,7 +38,11 @@ const LoadedReplies = ({ commentId, mode, post, nestingLevel, parentAnswerId }: 
   const replies = data?.comments?.results;
 
   if (!replies) {
-    return loading ? <Loading/> : null;
+    const showLoading = loading && comment.descendentCount > 0;
+    return showLoading ? <div
+      // The dots extend below the spinner's own height
+      className="pb-4"
+    ><Loading/></div> : null;
   }
   return <CommentPool
     comments={replies}
@@ -47,7 +51,7 @@ const LoadedReplies = ({ commentId, mode, post, nestingLevel, parentAnswerId }: 
     expandAll={isExpandingAll}
     nestingLevel={Math.max(MIN_NESTING_LEVEL, nestingLevel)}
     isChild
-    parentCommentId={commentId}
+    parentCommentId={comment._id}
     parentAnswerId={parentAnswerId}
   />
 }

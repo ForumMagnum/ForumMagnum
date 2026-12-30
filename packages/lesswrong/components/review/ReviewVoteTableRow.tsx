@@ -52,7 +52,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
   const [markedVisitedAt, setMarkedVisitedAt] = useState<Date|null>(null);
   const { recordPostView } = useRecordPostView(post);
   const markAsRead = () => {
-    void recordPostView({post, extraEventProperties: {type: "markAsRead"}})
+    recordPostView({post, extraEventProperties: {type: "markAsRead"}})
     setMarkedVisitedAt(new Date()) 
   }
 

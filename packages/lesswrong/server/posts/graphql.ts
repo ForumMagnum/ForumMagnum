@@ -13,6 +13,8 @@ export const extraPostResolversGraphQLTypeDefs = gql`
 `
 
 export const extraPostResolversGraphQLMutations = {
+  // TODO: Delete this file after January 2027. Nothing has sent this mutation since December 2026 except
+  // tabs that were already open.
   increasePostViewCount(root: void, {postId}: {postId: string}, context: ResolverContext) {
     //return context.Posts.rawUpdateOne({_id: postId}, { $inc: { viewCount: 1 }});
   }

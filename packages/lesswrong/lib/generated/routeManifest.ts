@@ -421,6 +421,9 @@ export const routeTrie = {
           },
           "hasRoute": true
         },
+        "latestNotification": {
+          "hasRoute": true
+        },
         "llmRuns": {
           "staticChildren": {
             "run": {
@@ -682,6 +685,7 @@ export const routeTrie = {
         "health": "health",
         "homedesignchat": "homeDesignChat",
         "homedesigns": "homeDesigns",
+        "latestnotification": "latestNotification",
         "llmruns": "llmRuns",
         "mathimage": "mathImage",
         "mcp": "mcp",

@@ -12,7 +12,7 @@ import ContentStyles from "../../common/ContentStyles";
 const LensRevisionItem = ({tag, collapsed, lens, revision, noContainer = false, showIcon = false}: {
   tag: TagBasicInfo,
   collapsed?: boolean,
-  lens: MultiDocumentContentDisplay | TagLens,
+  lens: Pick<TagLens, '_id' | 'slug' | 'tabTitle' | 'tabSubtitle'>,
   revision: RevisionHistoryEntry,
   noContainer?: boolean,
   showIcon?: boolean

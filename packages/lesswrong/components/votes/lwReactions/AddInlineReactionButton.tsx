@@ -7,6 +7,15 @@ import LWTooltip from "../../common/LWTooltip";
 import ForumIcon from "../../common/ForumIcon";
 import ReactionsPalette from "../ReactionsPalette";
 
+export const InlineReactionTooltip = ({disabled}: {
+  disabled?: boolean,
+}) => {
+  return <div>
+    <p>Click to react to the selected text</p>
+    {disabled && <p><em>You need to select a unique snippet.<br/>Please select more text until the snippet is unique</em></p>}
+  </div>
+}
+
 const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, iconClassName, paletteClassName}: {
   voteProps: VotingProps<VoteableTypeClient>,
   quote: QuoteLocator|null,
@@ -35,9 +44,7 @@ const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, 
   return <span className={classNames("relative", wrapperClassName)}>
     <LWTooltip
       disabled={open}
-      title={<div><p>Click to react to the selected text</p>
-        {disabled && <p><em>You need to select a unique snippet.<br/>Please select more text until the snippet is unique</em></p>}
-      </div>}
+      title={<InlineReactionTooltip disabled={disabled}/>}
       className="h-[38px]"
     >
       <span
@@ -48,10 +55,10 @@ const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, 
           * press, which makes the button disappear.
           */}
         {!open && <ForumIcon icon="AddReaction" onMouseDown={handleOpen} className={classNames(
-          "cursor-pointer rounded-[8px] px-2 py-[7px] hover:bg-panel-darken08",
+          "rounded-[8px] px-2 py-[7px]",
           // Icons have 24 px font size; gives it enough room for padding while still maintaing proper icon size
           "size-[1.666em]",
-          disabled && "opacity-25",
+          disabled ? "opacity-25" : "cursor-pointer hover:bg-panel-darken08",
           iconClassName,
         )}/>}
       </span>

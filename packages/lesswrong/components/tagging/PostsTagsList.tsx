@@ -12,7 +12,7 @@ type TagWithCount = TagBasicInfo & {count: number}
 // those tags.
 export const PostsTagsList = (
   {posts, currentFilter, handleFilter, expandedMinCount = 3, defaultMax = 6, afterChildren}: {
-    posts: PostsList[] | null,
+    posts: PostsListWithoutExcerpt[] | null,
     currentFilter: string | null, // the current tag being filtered on the post list
     handleFilter: (filter: string) => void, // function to update which tag is being filtered
     expandedMinCount?: number // when showing more tags, this is the number

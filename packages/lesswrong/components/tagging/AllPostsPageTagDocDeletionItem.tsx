@@ -16,7 +16,7 @@ export interface DocumentDeletion {
 }
 
 const DocumentTitle = ({tag, documentDeletion}: {
-  tag: TagHistoryFragment,
+  tag: TagBasicInfo,
   documentDeletion: DocumentDeletion
 }) => {
   const { netChange, docFields, type } = documentDeletion;
@@ -42,7 +42,7 @@ const DocumentTitle = ({tag, documentDeletion}: {
 }
 
 export const AllPostsPageTagDocDeletionItem = ({tag, documentDeletion}: {
-  tag: TagHistoryFragment,
+  tag: TagBasicInfo,
   documentDeletion: DocumentDeletion,
 }) => {
   const actionText = documentDeletion.netChange;

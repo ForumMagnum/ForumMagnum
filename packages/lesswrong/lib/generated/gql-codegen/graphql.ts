@@ -5530,7 +5530,6 @@ export type PangramModel =
 
 export type PangramTextEvaluationResult = {
   __typename?: 'PangramTextEvaluationResult';
-  analyzedText: Scalars['String']['output'];
   pangramApiVersion: Scalars['String']['output'];
   pangramMaxScore: Maybe<Scalars['Float']['output']>;
   pangramPrediction: Maybe<Scalars['String']['output']>;
@@ -13131,7 +13130,7 @@ export type RunPangramOnTextMutationVariables = Exact<{
 }>;
 
 
-export type RunPangramOnTextMutation = { __typename?: 'Mutation', runPangramOnText: { __typename?: 'PangramTextEvaluationResult', analyzedText: string, pangramApiVersion: string, pangramScore: number, pangramMaxScore: number | null, pangramPrediction: string | null, pangramWindowScores: Array<{ __typename?: 'PangramWindowScore', text: string, score: number, startIndex: number, endIndex: number }> | null } };
+export type RunPangramOnTextMutation = { __typename?: 'Mutation', runPangramOnText: { __typename?: 'PangramTextEvaluationResult', pangramApiVersion: string, pangramScore: number, pangramMaxScore: number | null, pangramPrediction: string | null, pangramWindowScores: Array<{ __typename?: 'PangramWindowScore', text: string, score: number, label: string | null, confidence: string | null }> | null } };
 
 export type MarkdownCollectionByDocumentIdQueryVariables = Exact<{
   documentId: Scalars['String']['input'];
@@ -15099,13 +15098,6 @@ export type multiPostusePublishedPostsQueryQuery = { __typename?: 'Query', posts
       & SunshinePostsList
     )> } | null };
 
-export type increasePostViewCountMutationMutationVariables = Exact<{
-  postId?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-export type increasePostViewCountMutationMutation = { __typename?: 'Mutation', increasePostViewCount: number | null };
-
 export type markPostCommentsReadMutationVariables = Exact<{
   postId: Scalars['String']['input'];
 }>;
@@ -15619,7 +15611,7 @@ export type SetPersonalMapLocationDialogQueryVariables = Exact<{
 
 
 export type SetPersonalMapLocationDialogQuery = { __typename?: 'Query', user: { __typename?: 'SingleUserOutput', result: (
-      { __typename?: 'User' }
+      { __typename?: 'User', biography: { __typename?: 'Revision', _id: string, markdown: string | null } | null }
       & UsersEdit
     ) | null } | null };
 
@@ -16618,8 +16610,18 @@ export type multiPostPostsTimeBlockQueryQueryVariables = Exact<{
 
 export type multiPostPostsTimeBlockQueryQuery = { __typename?: 'Query', posts: { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<(
       { __typename?: 'Post' }
-      & PostsListWithVotes
+      & PostsListWithVotesWithoutExcerpt
     )> } | null };
+
+export type PostsTimeBlockItemExcerptQueryVariables = Exact<{
+  documentId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type PostsTimeBlockItemExcerptQuery = { __typename?: 'Query', post: { __typename?: 'SinglePostOutput', result: { __typename?: 'Post', _id: string, contentsExcerpt: (
+        { __typename?: 'RevisionExcerpt' }
+        & RevisionExcerptHighlight
+      ) | null } | null } | null };
 
 export type createCommentDialogueSubmitMutationVariables = Exact<{
   data: CreateCommentDataInput;
@@ -19310,7 +19312,7 @@ export type getTagUpdatesQueryVariables = Exact<{
 
 export type getTagUpdatesQuery = { __typename?: 'Query', TagUpdatesInTimeBlock: Array<{ __typename?: 'TagUpdates', revisionIds: Array<string>, commentCount: number, commentIds: Array<string>, lastRevisedAt: string | null, lastCommentedAt: string | null, added: number, removed: number, tag: (
       { __typename?: 'Tag' }
-      & TagHistoryFragment
+      & TagWithLensTitles
     ), users: Array<(
       { __typename?: 'User' }
       & UsersMinimumInfo
@@ -20832,10 +20834,18 @@ export type PostNarrationRecording = { __typename?: 'Post', narrationRecording: 
     & NarrationRecordingFragment
   ) | null };
 
-export type PostsListWithVotes = (
+export type PostsListWithVotesWithoutExcerpt = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
-  & PostsList
+  & PostsListWithoutExcerpt
   & PostPodcastEpisode
+);
+
+export type PostsListWithVotes = (
+  { __typename?: 'Post', contentsExcerpt: (
+    { __typename?: 'RevisionExcerpt' }
+    & RevisionExcerptHighlight
+  ) | null }
+  & PostsListWithVotesWithoutExcerpt
 );
 
 export type UltraFeedPost = (
@@ -21210,7 +21220,7 @@ export type RevisionDisplay = { __typename?: 'Revision', _id: string, version: s
 export type RevisionHTML = { __typename?: 'Revision', _id: string, html: string | null };
 
 export type RevisionEdit = (
-  { __typename?: 'Revision', updateType: string | null, editedAt: string, userId: string | null, commitMessage: string | null, markdown: string | null, ckEditorMarkup: string | null, originalContents: { __typename?: 'ContentType', type: string, data: any } }
+  { __typename?: 'Revision', updateType: string | null, editedAt: string, userId: string | null, commitMessage: string | null, ckEditorMarkup: string | null, originalContents: { __typename?: 'ContentType', type: string, data: any } }
   & RevisionDisplay
 );
 
@@ -21433,6 +21443,11 @@ export type TagHistoryFragment = (
     & MultiDocumentContentDisplay
   )> }
   & TagFragment
+);
+
+export type TagWithLensTitles = (
+  { __typename?: 'Tag', lensesIncludingDeleted: Array<{ __typename?: 'MultiDocument', _id: string, slug: string, tabTitle: string, tabSubtitle: string | null }> }
+  & TagBasicInfo
 );
 
 export type TagCreationHistoryFragment = (
@@ -22085,9 +22100,9 @@ export type CommentsListBaseDoc = DocumentNode<CommentsListBase, unknown>;
 export type CommentsListDoc = DocumentNode<CommentsList, unknown>;
 export type PostsListBaseDoc = DocumentNode<PostsListBase, unknown>;
 export type PostsListWithoutExcerptDoc = DocumentNode<PostsListWithoutExcerpt, unknown>;
-export type RevisionExcerptHighlightDoc = DocumentNode<RevisionExcerptHighlight, unknown>;
-export type PostsListDoc = DocumentNode<PostsList, unknown>;
 export type PostPodcastEpisodeDoc = DocumentNode<PostPodcastEpisode, unknown>;
+export type PostsListWithVotesWithoutExcerptDoc = DocumentNode<PostsListWithVotesWithoutExcerpt, unknown>;
+export type RevisionExcerptHighlightDoc = DocumentNode<RevisionExcerptHighlight, unknown>;
 export type PostsListWithVotesDoc = DocumentNode<PostsListWithVotes, unknown>;
 export type BookmarksWithDocumentFragmentDoc = DocumentNode<BookmarksWithDocumentFragment, unknown>;
 export type CommentsListWithParentMetadataDoc = DocumentNode<CommentsListWithParentMetadata, unknown>;
@@ -22186,6 +22201,7 @@ export type PostsReviewVotingListDoc = DocumentNode<PostsReviewVotingList, unkno
 export type PostsModerationGuidelinesDoc = DocumentNode<PostsModerationGuidelines, unknown>;
 export type PostsListForLinkPreviewDoc = DocumentNode<PostsListForLinkPreview, unknown>;
 export type MarkdownPostsListDoc = DocumentNode<MarkdownPostsList, unknown>;
+export type PostsListDoc = DocumentNode<PostsList, unknown>;
 export type CurationNoticesFragmentDoc = DocumentNode<CurationNoticesFragment, unknown>;
 export type SunshineCurationPostsListDoc = DocumentNode<SunshineCurationPostsList, unknown>;
 export type SunshineCurationPostsListItemDoc = DocumentNode<SunshineCurationPostsListItem, unknown>;
@@ -22256,6 +22272,7 @@ export type TagFlagFragmentDoc = DocumentNode<TagFlagFragment, unknown>;
 export type TagFlagEditFragmentDoc = DocumentNode<TagFlagEditFragment, unknown>;
 export type TagRelHistoryFragmentDoc = DocumentNode<TagRelHistoryFragment, unknown>;
 export type TagRelCreationFragmentDoc = DocumentNode<TagRelCreationFragment, unknown>;
+export type TagWithLensTitlesDoc = DocumentNode<TagWithLensTitles, unknown>;
 export type TagCreationHistoryFragmentDoc = DocumentNode<TagCreationHistoryFragment, unknown>;
 export type TagSectionPreviewFragmentDoc = DocumentNode<TagSectionPreviewFragment, unknown>;
 export type TagWithFlagsFragmentDoc = DocumentNode<TagWithFlagsFragment, unknown>;
@@ -22492,7 +22509,6 @@ export type createSubscriptionuseNotifyMeDocument = DocumentNode<createSubscript
 export type PostAnalyticsQueryDocument = DocumentNode<PostAnalyticsQueryQuery, PostAnalyticsQueryQueryVariables>;
 export type PostsPreviewTooltipSingleDocument = DocumentNode<PostsPreviewTooltipSingleQuery, PostsPreviewTooltipSingleQueryVariables>;
 export type multiPostusePublishedPostsQueryDocument = DocumentNode<multiPostusePublishedPostsQueryQuery, multiPostusePublishedPostsQueryQueryVariables>;
-export type increasePostViewCountMutationDocument = DocumentNode<increasePostViewCountMutationMutation, increasePostViewCountMutationMutationVariables>;
 export type markPostCommentsReadDocument = DocumentNode<markPostCommentsReadMutation, markPostCommentsReadMutationVariables>;
 export type RefreshDbSettingsDocument = DocumentNode<RefreshDbSettingsMutation, RefreshDbSettingsMutationVariables>;
 export type multiModerationTemplateRejectContentDialogQueryDocument = DocumentNode<multiModerationTemplateRejectContentDialogQueryQuery, multiModerationTemplateRejectContentDialogQueryQueryVariables>;
@@ -22639,6 +22655,7 @@ export type PostsPreviewTooltipSingle4Document = DocumentNode<PostsPreviewToolti
 export type PostsPreviewTooltipSingle3Document = DocumentNode<PostsPreviewTooltipSingle3Query, PostsPreviewTooltipSingle3QueryVariables>;
 export type PostsSingleWithoutSlugDocument = DocumentNode<PostsSingleWithoutSlugQuery, PostsSingleWithoutSlugQueryVariables>;
 export type multiPostPostsTimeBlockQueryDocument = DocumentNode<multiPostPostsTimeBlockQueryQuery, multiPostPostsTimeBlockQueryQueryVariables>;
+export type PostsTimeBlockItemExcerptDocument = DocumentNode<PostsTimeBlockItemExcerptQuery, PostsTimeBlockItemExcerptQueryVariables>;
 export type createCommentDialogueSubmitDocument = DocumentNode<createCommentDialogueSubmitMutation, createCommentDialogueSubmitMutationVariables>;
 export type PostsEditFormPostDocument = DocumentNode<PostsEditFormPostQuery, PostsEditFormPostQueryVariables>;
 export type multiCommentPostsPageQueryDocument = DocumentNode<multiCommentPostsPageQueryQuery, multiCommentPostsPageQueryQueryVariables>;

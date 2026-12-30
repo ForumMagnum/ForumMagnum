@@ -15,7 +15,6 @@ import { recordAiDigestItemClick } from "@/server/aiDigest/aiDigestItemClicks";
 // is shown on the moderation log).
 const clientCreatableEventNames = new Set([
   'post-view',
-  'tag-view',
   'toggled-user-moderation-guidelines',
   'acknowledged-new-user-guidelines',
 ]);

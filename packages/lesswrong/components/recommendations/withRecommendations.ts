@@ -25,7 +25,6 @@ export const useRecommendations = ({
         count: algorithm?.count || 10,
         algorithm: algorithm || defaultAlgorithmSettings,
       },
-      context: { batchKey: "recommendations" },
       skip,
     }
   );

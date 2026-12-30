@@ -5527,7 +5527,6 @@ type PangramModel =
 
 type PangramTextEvaluationResult = {
   __typename?: 'PangramTextEvaluationResult';
-  analyzedText: Scalars['String']['output'];
   pangramApiVersion: Scalars['String']['output'];
   pangramMaxScore?: Maybe<Scalars['Float']['output']>;
   pangramPrediction?: Maybe<Scalars['String']['output']>;
@@ -13122,9 +13121,9 @@ type YjsDocument = {
   createdAt: Scalars['Date']['output'];
 };
 
-type RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult_pangramWindowScores_PangramWindowScore = { __typename?: 'PangramWindowScore', text: string, score: number, startIndex: number, endIndex: number };
+type RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult_pangramWindowScores_PangramWindowScore = { __typename?: 'PangramWindowScore', text: string, score: number, label: string | null, confidence: string | null };
 
-type RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult = { __typename?: 'PangramTextEvaluationResult', analyzedText: string, pangramApiVersion: string, pangramScore: number, pangramMaxScore: number | null, pangramPrediction: string | null, pangramWindowScores: Array<RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult_pangramWindowScores_PangramWindowScore> | null };
+type RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult = { __typename?: 'PangramTextEvaluationResult', pangramApiVersion: string, pangramScore: number, pangramMaxScore: number | null, pangramPrediction: string | null, pangramWindowScores: Array<RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult_pangramWindowScores_PangramWindowScore> | null };
 
 type RunPangramOnTextMutation_Mutation = { __typename?: 'Mutation', runPangramOnText: RunPangramOnTextMutation_runPangramOnText_PangramTextEvaluationResult };
 
@@ -16477,16 +16476,6 @@ type multiPostusePublishedPostsQueryQueryVariables = Exact<{
 
 type multiPostusePublishedPostsQueryQuery = multiPostusePublishedPostsQueryQuery_Query;
 
-type increasePostViewCountMutationMutation_Mutation = { __typename?: 'Mutation', increasePostViewCount: number | null };
-
-
-type increasePostViewCountMutationMutationVariables = Exact<{
-  postId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type increasePostViewCountMutationMutation = increasePostViewCountMutationMutation_Mutation;
-
 type markPostCommentsReadMutation_Mutation = { __typename?: 'Mutation', markPostCommentsRead: boolean | null };
 
 
@@ -17316,8 +17305,10 @@ type multiLocalgroupLocalGroupsListQueryQueryVariables = Exact<{
 
 type multiLocalgroupLocalGroupsListQueryQuery = multiLocalgroupLocalGroupsListQueryQuery_Query;
 
+type SetPersonalMapLocationDialogQuery_user_SingleUserOutput_result_User_biography_Revision = { __typename?: 'Revision', _id: string, markdown: string | null };
+
 type SetPersonalMapLocationDialogQuery_user_SingleUserOutput_result_User = (
-  { __typename?: 'User' }
+  { __typename?: 'User', biography: SetPersonalMapLocationDialogQuery_user_SingleUserOutput_result_User_biography_Revision | null }
   & UsersEdit
 );
 
@@ -18945,7 +18936,7 @@ type PostsSingleWithoutSlugQuery = PostsSingleWithoutSlugQuery_Query;
 
 type multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
-  & PostsListWithVotes
+  & PostsListWithVotesWithoutExcerpt
 );
 
 type multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput = { __typename?: 'MultiPostOutput', totalCount: number | null, results: Array<multiPostPostsTimeBlockQueryQuery_posts_MultiPostOutput_results_Post> };
@@ -18961,6 +18952,25 @@ type multiPostPostsTimeBlockQueryQueryVariables = Exact<{
 
 
 type multiPostPostsTimeBlockQueryQuery = multiPostPostsTimeBlockQueryQuery_Query;
+
+type PostsTimeBlockItemExcerptQuery_post_SinglePostOutput_result_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptHighlight
+);
+
+type PostsTimeBlockItemExcerptQuery_post_SinglePostOutput_result_Post = { __typename?: 'Post', _id: string, contentsExcerpt: PostsTimeBlockItemExcerptQuery_post_SinglePostOutput_result_Post_contentsExcerpt_RevisionExcerpt | null };
+
+type PostsTimeBlockItemExcerptQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostsTimeBlockItemExcerptQuery_post_SinglePostOutput_result_Post | null };
+
+type PostsTimeBlockItemExcerptQuery_Query = { __typename?: 'Query', post: PostsTimeBlockItemExcerptQuery_post_SinglePostOutput | null };
+
+
+type PostsTimeBlockItemExcerptQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostsTimeBlockItemExcerptQuery = PostsTimeBlockItemExcerptQuery_Query;
 
 type createCommentDialogueSubmitMutation_createComment_CommentOutput_data_Comment = (
   { __typename?: 'Comment' }
@@ -23409,7 +23419,7 @@ type multiRevisionTagEditsByUserQueryQuery = multiRevisionTagEditsByUserQueryQue
 
 type getTagUpdatesQuery_TagUpdatesInTimeBlock_TagUpdates_tag_Tag = (
   { __typename?: 'Tag' }
-  & TagHistoryFragment
+  & TagWithLensTitles
 );
 
 type getTagUpdatesQuery_TagUpdatesInTimeBlock_TagUpdates_users_User = (
@@ -25786,10 +25796,20 @@ type PostNarrationRecording_Post_narrationRecording_NarrationRecording = (
 
 type PostNarrationRecording = { __typename?: 'Post', narrationRecording: PostNarrationRecording_Post_narrationRecording_NarrationRecording | null };
 
-type PostsListWithVotes = (
+type PostsListWithVotesWithoutExcerpt = (
   { __typename?: 'Post', currentUserVote: string | null, currentUserExtendedVote: any | null }
-  & PostsList
+  & PostsListWithoutExcerpt
   & PostPodcastEpisode
+);
+
+type PostsListWithVotes_Post_contentsExcerpt_RevisionExcerpt = (
+  { __typename?: 'RevisionExcerpt' }
+  & RevisionExcerptHighlight
+);
+
+type PostsListWithVotes = (
+  { __typename?: 'Post', contentsExcerpt: PostsListWithVotes_Post_contentsExcerpt_RevisionExcerpt | null }
+  & PostsListWithVotesWithoutExcerpt
 );
 
 type UltraFeedPost = (
@@ -26382,7 +26402,7 @@ type RevisionHTML = { __typename?: 'Revision', _id: string, html: string | null 
 type RevisionEdit_Revision_originalContents_ContentType = { __typename?: 'ContentType', type: string, data: any };
 
 type RevisionEdit = (
-  { __typename?: 'Revision', updateType: string | null, editedAt: string, userId: string | null, commitMessage: string | null, markdown: string | null, ckEditorMarkup: string | null, originalContents: RevisionEdit_Revision_originalContents_ContentType }
+  { __typename?: 'Revision', updateType: string | null, editedAt: string, userId: string | null, commitMessage: string | null, ckEditorMarkup: string | null, originalContents: RevisionEdit_Revision_originalContents_ContentType }
   & RevisionDisplay
 );
 
@@ -26695,6 +26715,13 @@ type TagHistoryFragment_Tag_lensesIncludingDeleted_MultiDocument = (
 type TagHistoryFragment = (
   { __typename?: 'Tag', textLastUpdatedAt: string | null, tableOfContents: any | null, user: TagHistoryFragment_Tag_user_User | null, lensesIncludingDeleted: Array<TagHistoryFragment_Tag_lensesIncludingDeleted_MultiDocument> }
   & TagFragment
+);
+
+type TagWithLensTitles_Tag_lensesIncludingDeleted_MultiDocument = { __typename?: 'MultiDocument', _id: string, slug: string, tabTitle: string, tabSubtitle: string | null };
+
+type TagWithLensTitles = (
+  { __typename?: 'Tag', lensesIncludingDeleted: Array<TagWithLensTitles_Tag_lensesIncludingDeleted_MultiDocument> }
+  & TagBasicInfo
 );
 
 type TagCreationHistoryFragment_Tag_user_User = (

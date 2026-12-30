@@ -1,15 +1,11 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useForumType } from '@/components/hooks/useForumType';
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { getReviewPhase, reviewIsActive, REVIEW_YEAR } from '../../lib/reviewUtils';
 import { showReviewOnFrontPageIfActive, ultraFeedEnabledSetting } from '@/lib/instanceSettings';
-import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
-import { LAST_VISITED_FRONTPAGE_COOKIE } from '../../lib/cookies/cookies';
-import moment from 'moment';
-import { visitorGetsDynamicFrontpage } from '../../lib/betas';
 import { combineUrls, getSiteUrl } from "../../lib/vulcan-lib/utils";
 import { registerComponent } from "../../lib/vulcan-lib/components";
 import AnalyticsInViewTracker from "./AnalyticsInViewTracker";
@@ -20,7 +16,7 @@ import LWHomePosts from "./LWHomePosts";
 import UltraFeed from "../ultraFeed/UltraFeed";
 import { StructuredData } from './StructuredData';
 import { SuspenseWrapper } from './SuspenseWrapper';
-import DeferRender from './DeferRender';
+import RenderNearViewport from './RenderNearViewport';
 import ErrorBoundary from './ErrorBoundary';
 import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
@@ -71,7 +67,6 @@ const LWHome = ({ spotlight }: {
     <SuspenseWrapper name="LWHome">
       <AnalyticsContext pageContext="homePage">
         <StructuredData generate={() => getStructuredData(forumType)}/>
-        <UpdateLastVisitCookie />
         {reviewIsActive() && <>
           {getReviewPhase() !== "RESULTS" && <SingleColumnSection>
             <SuspenseWrapper name="FrontpageReviewWidget">
@@ -116,26 +111,13 @@ const UltraFeedOrRecentDiscussion = () => {
   
   return ultraFeedEnabled
     ? <UltraFeed />
-    : <DeferRender ssr={false}>
+    : <RenderNearViewport>
         <RecentDiscussionFeed
           af={false}
           commentsLimit={4}
           maxAgeHours={18}
         />
-      </DeferRender>
-}
-
-const UpdateLastVisitCookie = () => {
-  const { forumType } = useForumType();
-  const [_, setCookie] = useCookiesWithConsent([LAST_VISITED_FRONTPAGE_COOKIE]);
-
-  useEffect(() => {
-    if (visitorGetsDynamicFrontpage(null, forumType)) {
-      setCookie(LAST_VISITED_FRONTPAGE_COOKIE, new Date().toISOString(), { path: "/", expires: moment().add(1, 'year').toDate() });
-    }
-  }, [setCookie, forumType])
-
-  return <></>
+      </RenderNearViewport>
 }
 
 export default registerComponent('LWHome', LWHome, {

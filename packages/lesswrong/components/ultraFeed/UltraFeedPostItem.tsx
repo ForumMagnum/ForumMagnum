@@ -250,7 +250,7 @@ const UltraFeedPostItem = ({
     });
 
     if (!hasRecordedViewOnExpand) {
-      void recordPostView({ post, extraEventProperties: { type: 'ultraFeedExpansion' } });
+      recordPostView({ post, extraEventProperties: { type: 'ultraFeedExpansion' } });
       setHasRecordedViewOnExpand(true);
     }
 

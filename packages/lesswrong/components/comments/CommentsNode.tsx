@@ -171,7 +171,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
           {showExtraChildrenButton}
           {loadReplies
             ? <LoadedReplies
-                commentId={commentId}
+                comment={comment}
                 mode={loadReplies}
                 post={post}
                 nestingLevel={nestingLevel + 1}

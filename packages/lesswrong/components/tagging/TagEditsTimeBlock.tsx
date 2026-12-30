@@ -24,12 +24,11 @@ const TagEditsTimeBlock = ({before, after, reportEmpty}: {
   const windowHours = (before.getTime() - after.getTime()) / (60 * 60 * 1000);
   const windowTooWide = windowHours > MAX_TAG_UPDATES_WINDOW_HOURS;
 
-  // TODO: see if we can use a fragment other than TagHistoryFragment to avoid fetching the ToC or other expensive stuff
   const { data, loading } = useQuery(gql(`
     query getTagUpdates($before: Date!, $after: Date!) {
       TagUpdatesInTimeBlock(before: $before, after: $after) {
         tag {
-          ...TagHistoryFragment
+          ...TagWithLensTitles
         }
         revisionIds
         commentCount

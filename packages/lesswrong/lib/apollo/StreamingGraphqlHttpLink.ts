@@ -10,11 +10,12 @@ import {
 import { ServerError, ServerParseError } from "@apollo/client/errors";
 import { filterOperationVariables } from "@apollo/client/link/utils";
 import { __DEV__ } from "@apollo/client/utilities/environment";
-import { compact } from "@apollo/client/utilities/internal";
 import { maybe } from "@apollo/client/utilities/internal/globals";
 import { Observable } from "rxjs";
+import { backgroundTask } from "@/server/utils/backgroundTask";
 
 import { substituteFromObjectStore, type JsonObject, type JsonValue } from "./graphqlDeduplicatedObjectStore";
+import { omitRepeatedQueries } from "./repeatedQueries";
 
 const backupFetch = maybe(() => fetch);
 
@@ -103,19 +104,53 @@ function getMissingResultError(operationName: string | undefined, uri: string, r
   );
 }
 
-interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.ContextOptions {}
+interface PendingBatch {
+  entries: Set<RequestEntry>;
+  /** Infinity if none of the operations has a deadline */
+  sendAt: number;
+  timer?: ReturnType<typeof setTimeout>;
+}
 
-interface StreamingGraphQLHttpLinkOptions extends BaseHttpLink.Shared.Options {
-  uri?: string;
-  batchInterval?: number;
-  batchDebounce?: boolean;
+export interface StreamingGraphQLHttpLinkContextOptions extends BaseHttpLink.ContextOptions {
+  /**
+   * How long this operation can wait for other operations to share a request
+   * with, in milliseconds, if that's longer than the default. The whole batch
+   * is sent as soon as any one of its operations has waited for as long as it
+   * can. An operation with a promise has no deadline until that resolves, and
+   * waits for the default time from then on.
+   */
+  batchWait?: number | Promise<void>;
+  /**
+   * For mutations whose result isn't used, that have a long batchWait. If the
+   * page is hidden or closed during the wait, this is sent with
+   * `navigator.sendBeacon`, which gets no response, and has a result of
+   * `{ data: null }`.
+   */
+  useBeaconWhenPageHides?: boolean;
+}
+
+interface StreamingGraphQLHttpLinkOptions extends Pick<BaseHttpLink.Shared.Options, "credentials" | "headers" | "fetch"> {
+  uri: string;
   batchMax?: number;
-  batchKey?: (operation: Operation) => string;
-  fetch?: typeof fetch;
-  print?: typeof defaultPrinter;
-  includeExtensions?: boolean;
-  preserveHeaderCase?: boolean;
-  includeUnusedVariables?: boolean;
+}
+
+const DEFAULT_BATCH_WAIT_MS = 10;
+
+/**
+ * Operations with the same key can share a request. This is copied from
+ * https://github.com/apollographql/apollo-client/blob/main/src/link/batch-http/batchHttpLink.ts#L192-L206
+ * but without most of the headers, because headerLink's are different for every operation
+ */
+function getBatchKey(operation: Operation, uri: string): string {
+  const context = operation.getContext();
+  const contextConfig = {
+    http: context.http,
+    options: context.fetchOptions,
+    credentials: context.credentials,
+    // A request has the headers of one of its operations, and the others need the same permissions
+    linkSharingKey: context.headers?.['link-sharing-key'],
+  };
+  return selectURI(operation, uri) + JSON.stringify(contextConfig);
 }
 
 /**
@@ -125,39 +160,13 @@ interface StreamingGraphQLHttpLinkOptions extends BaseHttpLink.Shared.Options {
 export class StreamingGraphqlHttpLink extends ApolloLink {
   private readonly uri: string;
   private readonly preferredFetch?: typeof fetch;
-  private readonly print: typeof defaultPrinter;
-  private readonly includeUnusedVariables: boolean;
-  private readonly linkConfig: {
-    http: { includeExtensions?: boolean; preserveHeaderCase?: boolean };
-    options?: RequestInit;
-    credentials?: RequestCredentials;
-    headers?: Record<string, string>;
-  };
-
-  private readonly batchDebounce?: boolean;
-  private readonly batchInterval: number;
+  private readonly linkConfig: Pick<StreamingGraphQLHttpLinkOptions, "credentials" | "headers">;
   private readonly batchMax: number;
-  private readonly batchKey: (operation: Operation) => string;
 
-  private batchesByKey = new Map<string, Set<RequestEntry>>();
-  private scheduledBatchTimerByKey = new Map<string, ReturnType<typeof setTimeout>>();
+  private pendingBatchesByKey = new Map<string, PendingBatch>();
 
-  constructor(options: StreamingGraphQLHttpLinkOptions = {}) {
+  constructor({ uri, fetch: preferredFetch, credentials, headers, batchMax = 10 }: StreamingGraphQLHttpLinkOptions) {
     super();
-
-    const {
-      uri = "/api/streamGraphql",
-      fetch: preferredFetch,
-      print = defaultPrinter,
-      includeExtensions,
-      preserveHeaderCase,
-      batchInterval,
-      batchDebounce,
-      batchMax,
-      batchKey,
-      includeUnusedVariables = false,
-      ...requestOptions
-    } = options;
 
     if (__DEV__) {
       checkFetcher(preferredFetch || backupFetch);
@@ -165,36 +174,22 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
 
     this.uri = uri;
     this.preferredFetch = preferredFetch;
-    this.print = print;
-    this.includeUnusedVariables = includeUnusedVariables;
+    this.linkConfig = { credentials, headers };
+    this.batchMax = batchMax;
 
-    this.linkConfig = {
-      http: compact({ includeExtensions, preserveHeaderCase }),
-      options: requestOptions.fetchOptions,
-      credentials: requestOptions.credentials,
-      headers: requestOptions.headers as any,
-    };
-
-    this.batchDebounce = batchDebounce;
-    this.batchInterval = batchInterval || 10;
-    this.batchMax = batchMax || 10;
-
-    this.batchKey =
-      batchKey ||
-      ((operation) => {
-        const context = operation.getContext();
-        const contextConfig = {
-          http: context.http,
-          options: context.fetchOptions,
-          credentials: context.credentials,
-          headers: context.headers,
-        };
-        return selectURI(operation, uri) + JSON.stringify(contextConfig);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          this.sendBeacons();
+        }
       });
+      // Closing a tab that's already hidden doesn't fire visibilitychange
+      window.addEventListener("pagehide", () => this.sendBeacons());
+    }
   }
 
   request(operation: Operation, _forward?: ApolloLink.ForwardFunction) {
-    const key = this.batchKey(operation);
+    const key = getBatchKey(operation, this.uri);
     const entry: RequestEntry = {
       operation,
       subscribers: new Set(),
@@ -212,61 +207,79 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       if (observer.complete) entry.complete.push(observer.complete.bind(observer));
 
       if (isFirstSubscriber) {
-        let batch = this.batchesByKey.get(key);
-        if (!batch) {
-          batch = new Set();
-          this.batchesByKey.set(key, batch);
-        }
-
-        const isFirstEnqueuedRequest = batch.size === 0;
-        batch.add(entry);
-
-        if (isFirstEnqueuedRequest || this.batchDebounce) {
-          this.scheduleQueueConsumption(key);
-        }
-
-        if (batch.size === this.batchMax) {
-          this.consumeQueue(key);
-        }
+        this.addToPendingBatch(key, entry);
       }
 
       return () => {
         entry.subscribers.delete(observer);
         if (entry.subscribers.size > 0) return;
-
-        const batch = this.batchesByKey.get(key);
-        if (!batch) return;
-        batch.delete(entry);
-        if (batch.size < 1) {
-          this.consumeQueue(key);
-        }
+        this.removeFromPendingBatch(key, entry);
       };
     });
   }
 
-  private scheduleQueueConsumption(key: string) {
-    clearTimeout(this.scheduledBatchTimerByKey.get(key));
-    this.scheduledBatchTimerByKey.set(
-      key,
-      setTimeout(() => {
-        this.consumeQueue(key);
-        this.scheduledBatchTimerByKey.delete(key);
-      }, this.batchInterval),
-    );
+  private addToPendingBatch(key: string, entry: RequestEntry) {
+    const batchWait: number | Promise<void> = entry.operation.getContext().batchWait ?? DEFAULT_BATCH_WAIT_MS;
+    const batch = this.pendingBatchesByKey.get(key) ?? { entries: new Set<RequestEntry>(), sendAt: Infinity };
+    this.pendingBatchesByKey.set(key, batch);
+    batch.entries.add(entry);
+
+    if (typeof batchWait === "number") {
+      this.sendBatchWithin(key, batch, batchWait);
+    } else {
+      backgroundTask(batchWait.then(() => {
+        const isStillPending = this.pendingBatchesByKey.get(key)?.entries.has(entry);
+        if (isStillPending) {
+          this.sendBatchWithin(key, batch, DEFAULT_BATCH_WAIT_MS);
+        }
+      }));
+    }
+
+    if (batch.entries.size === this.batchMax) {
+      this.consumeQueue(key);
+    }
   }
 
-  private consumeQueue(key: string) {
-    const batch = this.batchesByKey.get(key);
-    this.batchesByKey.delete(key);
-    clearTimeout(this.scheduledBatchTimerByKey.get(key));
-    this.scheduledBatchTimerByKey.delete(key);
+  private sendBatchWithin(key: string, batch: PendingBatch, waitMs: number) {
+    const sendAt = performance.now() + waitMs;
+    if (sendAt >= batch.sendAt) return;
+    clearTimeout(batch.timer);
+    batch.sendAt = sendAt;
+    batch.timer = setTimeout(() => this.consumeQueue(key), waitMs);
+  }
 
-    if (!batch || !batch.size) return;
+  private removeFromPendingBatch(key: string, entry: RequestEntry) {
+    const entries = this.pendingBatchesByKey.get(key)?.entries;
+    if (!entries) return;
+    entries.delete(entry);
+    if (entries.size < 1) {
+      this.consumeQueue(key);
+    }
+  }
 
-    const entries = Array.from(batch);
-    const operations = entries.map((e) => e.operation);
-    const chosenURI = selectURI(operations[0], this.uri);
-    const context = operations[0].getContext();
+  private sendBeacons() {
+    for (const [key, batch] of [...this.pendingBatchesByKey]) {
+      const entries = [...batch.entries].filter(({ operation }) => operation.getContext().useBeaconWhenPageHides);
+      if (!entries.length) continue;
+
+      const { uri, body } = this.getRequest(entries.map(({ operation }) => operation));
+      // The server only accepts this content type from logged-in users. Bots and very old
+      // browsers might not have sendBeacon.
+      const wasQueued = navigator.sendBeacon?.(uri, new Blob([body], { type: "application/json" }));
+      if (!wasQueued) continue;
+
+      for (const entry of entries) {
+        this.removeFromPendingBatch(key, entry);
+        entry.next.forEach((fn) => fn({ data: null }));
+        entry.complete.forEach((fn) => fn());
+      }
+    }
+  }
+
+  private getRequest(operations: Operation[]) {
+    // The headers describe the page that the user is on. If they navigated while the first
+    // operations were waiting, only the last one has those of the current page.
+    const context = operations[operations.length - 1].getContext();
     const contextConfig = {
       http: context.http,
       options: context.fetchOptions,
@@ -277,18 +290,35 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
     const optsAndBody = operations.map((op) => {
       const result = selectHttpOptionsAndBodyInternal(
         op,
-        this.print,
+        defaultPrinter,
         fallbackHttpConfig,
         this.linkConfig,
         contextConfig,
       );
-      if (result.body.variables && !this.includeUnusedVariables) {
+      if (result.body.variables) {
         result.body.variables = filterOperationVariables(result.body.variables, op.query);
       }
       return result;
     });
 
-    const httpOptions: any = { ...optsAndBody[0].options };
+    return {
+      uri: selectURI(operations[0], this.uri),
+      options: optsAndBody[0].options,
+      body: JSON.stringify(omitRepeatedQueries(optsAndBody.flatMap(({ body }) => body))),
+    };
+  }
+
+  private consumeQueue(key: string) {
+    const batch = this.pendingBatchesByKey.get(key);
+    this.pendingBatchesByKey.delete(key);
+    clearTimeout(batch?.timer);
+
+    if (!batch || !batch.entries.size) return;
+
+    const entries = Array.from(batch.entries);
+    const operations = entries.map((e) => e.operation);
+    const { uri: chosenURI, options, body } = this.getRequest(operations);
+    const httpOptions: any = { ...options };
     httpOptions.headers = { ...(httpOptions.headers ?? {}) };
     httpOptions.headers["content-type"] = "application/json; charset=utf-8";
 
@@ -298,7 +328,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
       return;
     }
 
-    httpOptions.body = JSON.stringify(optsAndBody.flatMap(({ body }) => body));
+    httpOptions.body = body;
 
     let controller: AbortController | undefined;
     if (!httpOptions.signal && typeof AbortController !== "undefined") {

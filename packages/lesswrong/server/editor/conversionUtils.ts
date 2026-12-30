@@ -2,7 +2,10 @@ import { randomId } from '../../lib/random';
 import { convertFromRaw } from 'draft-js';
 import { draftToHTML } from '../draftConvert';
 import { captureException } from '@/lib/sentryWrapper';
-import type TurndownService from 'turndown';
+import TurndownService from 'turndown';
+import { highlightedCodeBlock, strikethrough, taskListItems } from '@truto/turndown-plugin-gfm';
+import { turndownTableRules } from './turndownTableRules';
+import max from 'lodash/max';
 import { isAnyTest } from '../../lib/executionEnvironment';
 import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
 import { sanitize } from "@/lib/utils/sanitize";
@@ -47,7 +50,7 @@ const blockTags = new Set([
   'ADDRESS', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DIV', 'DL', 'DT', 'DD', 'FIELDSET',
   'FIGCAPTION', 'FIGURE', 'FOOTER', 'FORM', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
   'HEADER', 'HR', 'LI', 'MAIN', 'NAV', 'NOSCRIPT', 'OL', 'P', 'PRE', 'SECTION',
-  'TABLE', 'TFOOT', 'UL',
+  'TABLE', 'TFOOT', 'TR', 'TH', 'TD', 'CAPTION', 'UL',
 ]);
 
 const isBlockTag = (nodeName: string): boolean => blockTags.has(nodeName);
@@ -145,13 +148,23 @@ function flankingAwareEmphasis(marker: string): (content: string, node: Node) =>
   };
 }
 
-function isLexicalIframeWidgetElement(node: Node): node is Element {
-  if (node?.nodeType !== ServerSafeNode.ELEMENT_NODE) {
-    return false;
-  }
-  const element = node as Element;
-  return element.nodeName.toUpperCase() === 'IFRAME'
-    && element.getAttribute('data-lexical-iframe-widget') !== null;
+/**
+ * Title of the links that embeds (YouTube, Manifold, etc.) are written as. An
+ * embed has no text in the document, so agent quotes have to leave these out.
+ */
+export const EMBED_LINK_TITLE = 'Embed';
+
+function textWithLineBreaks(node: Node): string {
+  if (node.nodeName === 'BR') return '\n';
+  if (node.nodeType === ServerSafeNode.TEXT_NODE) return node.nodeValue ?? '';
+  return Array.from(node.childNodes, textWithLineBreaks).join('');
+}
+
+function codeBlockToMarkdown(element: Element): string {
+  const code = textWithLineBreaks(element).replace(/\n$/, '');
+  const longestBacktickRun = max(code.match(/`+/g)?.map((run) => run.length)) ?? 0;
+  const fence = '`'.repeat(Math.max(3, longestBacktickRun + 1));
+  return `\n\n${fence}${element.getAttribute('data-language') ?? ''}\n${code}\n${fence}\n\n`;
 }
 
 function iframeWidgetElementToMarkdown(element: Element): string {
@@ -165,16 +178,13 @@ function iframeWidgetElementToMarkdown(element: Element): string {
   return `\n\n\`\`\`${fenceInfo}\n${widgetMarkup}\n\`\`\`\n\n`;
 }
 
-// Strip the srcdoc attribute from iframe widgets. Iframe-widget srcdocs contain HTML
-// markup and an injected resize script, none of which is user-authored prose; leaving
-// them in inflates word-count estimates (and similar markdown-derived analyses) by
-// hundreds or thousands of tokens per widget.
-function stripIframeWidgetSrcdocs(html: string): string {
-  if (!html.includes('data-lexical-iframe-widget')) {
+/** Remove iframes (widgets and embeds), which are code rather than prose. */
+export function removeIframes(html: string): string {
+  if (!html.includes('<iframe')) {
     return html;
   }
   const $ = cheerioParse(html);
-  $('iframe[data-lexical-iframe-widget]').removeAttr('srcdoc');
+  $('iframe').remove();
   return $.html();
 }
 
@@ -388,67 +398,43 @@ function markdownLinkDestination(url: string): string {
 }
 
 let _turndownService: TurndownService|null = null;
-const TURNDOWN_BUILD_MARKER = 'widget-markdown-v11-bracket-placeholders';
 function getTurndown(): TurndownService {
-  const cachedMarker = (_turndownService as AnyBecauseHard | null)?.__buildMarker;
-  if (!_turndownService || cachedMarker !== TURNDOWN_BUILD_MARKER) {
-    const TurndownService: typeof import('turndown') = require('turndown');
-    const {gfm} = require('@truto/turndown-plugin-gfm');
-
-    const indentMarkdown = (markdown: string, indentLevel: number): string => {
-      if (indentLevel <= 0) return markdown;
-      const prefix = "\t".repeat(indentLevel);
-      return markdown
-        .split("\n")
-        .map((line) => (line.length ? `${prefix}${line}` : line))
-        .join("\n");
-    };
-
+  if (!_turndownService) {
     const turndownService = new TurndownService({
-      blankReplacement: (content: string, node: Node) => {
-        if (isLexicalIframeWidgetElement(node)) {
-          return iframeWidgetElementToMarkdown(node);
+      blankReplacement: (_content, node) => {
+        const markdown = node.getAttribute('data-markdown');
+        if (markdown !== null) {
+          return `\n\n${markdown}\n\n`;
         }
-        if (hasDataMarkdownAttribute(node)) {
-          const element = node as Element;
-          const markdown = element.getAttribute('data-markdown') ?? '';
-          const indentLevel = Number.parseInt(element.getAttribute('data-indent-level') ?? "0", 10) || 0;
-          const indentedMarkdown = indentMarkdown(unescape(markdown), indentLevel);
-          return `\n\n${indentedMarkdown}\n\n`
-        }
-        if (node?.nodeType === ServerSafeNode.ELEMENT_NODE && isBlockTag(node.nodeName)) {
-          return '\n\n'
-        }
-        // For an inline element whose only content is non-ASCII whitespace
-        // (e.g. <i><span>&nbsp;</span></i> produced by Lexical when a user
-        // italicizes a single space), Turndown's flankingWhitespace pass
-        // doesn't see the whitespace (it only matches [ \r\n\t]), so the
-        // entire element collapses to "" — joining the surrounding words
-        // together. Return the textContent so the whitespace survives.
-        if (node?.nodeType === ServerSafeNode.ELEMENT_NODE) {
-          const text = (node as Element).textContent ?? '';
-          if (text && /^\s+$/.test(text) && !/^[ \r\n\t\f\v]+$/.test(text)) {
-            return text;
-          }
-        }
-        return ''
+        return isBlockTag(node.nodeName) ? '\n\n' : '';
       },
     })
     turndownService.addRule('iframe-widget-markdown', {
       filter: ['iframe'],
-      replacement: (_content, node) => {
-        const element = node as Element;
-        if (element.getAttribute('data-lexical-iframe-widget') === null) {
-          return element.outerHTML;
+      replacement: (_content, element) => {
+        if (element.getAttribute('data-lexical-iframe-widget') !== null) {
+          return iframeWidgetElementToMarkdown(element);
         }
-        return iframeWidgetElementToMarkdown(element);
+        const src = element.getAttribute('src');
+        if (!src) return '';
+        const label = turndownService.escape((element.getAttribute('title') || src).replace(/\s+/g, ' '));
+        return `${LABEL_BRACKET_OPEN}${label}${LABEL_BRACKET_CLOSE}(${markdownLinkDestination(src)} "${EMBED_LINK_TITLE}")`;
       }
+    })
+    // Turndown's own rule only handles code blocks that contain a <code>, which
+    // Lexical's don't. Markdown code can't have links or footnote references in
+    // it, or be a block in a table cell, so leave those as text.
+    turndownService.addRule('lexical-code-block', {
+      filter: (node) => node.nodeName === 'PRE'
+        && node.firstChild?.nodeName !== 'CODE'
+        && !node.querySelector('a')
+        && !node.closest('td, th'),
+      replacement: (_content, element) => codeBlockToMarkdown(element),
     })
     turndownService.addRule('llm-content-block', {
       filter: (node) =>
         node.nodeName === 'DIV' && !!node.classList?.contains('llm-content-block'),
-      replacement: (content, node) => {
-        const element = node as Element;
+      replacement: (content, element) => {
         const modelName = element.getAttribute('data-model-name') || 'unknown model';
         const trimmed = content.trim();
         return `\n\n%%% llm-output model="${modelName}"\n\n${trimmed}\n\n%%% /llm-output\n\n`;
@@ -457,8 +443,7 @@ function getTurndown(): TurndownService {
     turndownService.addRule('research-query-input', {
       filter: (node) =>
         node.nodeName === 'DIV' && !!node.classList?.contains(QUERY_INPUT_DOM_CLASS),
-      replacement: (content, node) => {
-        const element = node as Element;
+      replacement: (content, element) => {
         const baseEnvironmentId = element.getAttribute(QUERY_INPUT_BASE_ENVIRONMENT_ATTR);
         const runtime = element.getAttribute(QUERY_INPUT_RUNTIME_ATTR);
         const attrSuffix =
@@ -471,8 +456,7 @@ function getTurndown(): TurndownService {
     turndownService.addRule('research-agent-block', {
       filter: (node) =>
         node.nodeName === 'DIV' && !!node.classList?.contains('research-agent-block'),
-      replacement: (_content, node) => {
-        const element = node as Element;
+      replacement: (_content, element) => {
         const conversationId = element.getAttribute('data-conversation-id') ?? '';
         const producedBy = element.getAttribute('data-produced-by-conversation-id');
         const title = element.getAttribute('data-conversation-title');
@@ -487,8 +471,7 @@ function getTurndown(): TurndownService {
     turndownService.addRule('research-mention', {
       filter: (node) =>
         node.nodeName === 'SPAN' && !!node.classList?.contains(MENTION_DOM_CLASS),
-      replacement: (_content, node) => {
-        const element = node as Element;
+      replacement: (_content, element) => {
         const kind = element.getAttribute('data-mention-kind');
         const id = element.getAttribute('data-mention-id');
         const title = element.getAttribute('data-mention-title') ?? '';
@@ -496,7 +479,7 @@ function getTurndown(): TurndownService {
         return formatMentionToken({ kind, id, title });
       },
     })
-    turndownService.use(gfm); // Add support for strikethrough and tables
+    turndownService.use([highlightedCodeBlock, strikethrough, taskListItems, turndownTableRules]);
     turndownService.addRule('suggestion-deletion', {
       filter: ['del'],
       replacement: (content) => `<del>${content}</del>`
@@ -506,16 +489,6 @@ function getTurndown(): TurndownService {
       replacement: (content) => `<ins>${content}</ins>`
     })
     turndownService.remove('style') // Make sure we don't add the content of style tags to the markdown
-    turndownService.addRule('raw-markdown', {
-      filter: (node, options) => hasDataMarkdownAttribute(node),
-      replacement: (content, node) => {
-        const element = node as Element;
-        const markdown = element.getAttribute('data-markdown') ?? '';
-        const indentLevel = Number.parseInt(element.getAttribute('data-indent-level') ?? "0", 10) || 0;
-        const indentedMarkdown = indentMarkdown(unescape(markdown), indentLevel);
-        return `\n\n${indentedMarkdown}\n\n`
-      }
-    })
     turndownService.addRule('markdown-title', {
       filter: (node, options) => node.classList?.contains('markdown-title'),
       replacement: (content) => `# ${content.trim()}\n\n`,
@@ -524,7 +497,7 @@ function getTurndown(): TurndownService {
       filter: (node, options) => node.classList?.contains('footnote-reference'),
       replacement: (content, node) => {
         // Use the data-footnote-id attribute to get the footnote id
-        const id = (node as unknown as Element).getAttribute('data-footnote-id') || 'MISSING-ID'
+        const id = node.getAttribute('data-footnote-id') || 'MISSING-ID'
         return `[^${id}]`
       }
     })
@@ -533,13 +506,13 @@ function getTurndown(): TurndownService {
       filter: (node, options) => node.classList?.contains('footnote-item'),
       replacement: (content, node) => {
         // Use the data-footnote-id attribute to get the footnote id
-        const id = (node as unknown as Element).getAttribute('data-footnote-id') || 'MISSING-ID'
+        const id = node.getAttribute('data-footnote-id') || 'MISSING-ID'
 
         // Convert the footnote-content div with the same rules as the body,
         // so links and emphasis inside footnotes survive (`textContent` drops
         // them). A footnote definition is a single line, so block breaks
         // between its paragraphs collapse to spaces.
-        const contentElement = (node as unknown as Element).querySelector<HTMLElement>('.footnote-content')
+        const contentElement = node.querySelector<HTMLElement>('.footnote-content')
         const text = contentElement
           ? turndownService.turndown(contentElement).replace(/\s*\n\s*/g, ' ').trim()
           : ''
@@ -549,16 +522,14 @@ function getTurndown(): TurndownService {
     // CommonMark link text cannot contain blank lines, but an anchor wrapping
     // block content (a clickable figure/image) otherwise emits
     // `[\n\n![alt](img)\n\n](target)`, which renders as literal brackets.
-    // Collapse the link text onto one line; mirrors Turndown's default
-    // inlineLink rule otherwise.
+    // Collapse the link text onto one line.
     turndownService.addRule('inline-link-single-line', {
       filter: (node, options) =>
         options.linkStyle === 'inlined'
         && node.nodeName === 'A'
-        && !!(node as Element).getAttribute('href'),
-      replacement: (content, node) => {
-        const element = node as Element;
-        const href = (element.getAttribute('href') ?? '').replace(/([()])/g, '\\$1');
+        && !!node.getAttribute('href'),
+      replacement: (content, element) => {
+        const href = markdownLinkDestination(element.getAttribute('href') ?? '');
         const rawTitle = element.getAttribute('title');
         const title = rawTitle ? ` "${rawTitle.replace(/(\n+\s*)+/g, ' ').replace(/"/g, '\\"')}"` : '';
         const singleLineContent = content.replace(/\s*\n\s*/g, ' ').trim();
@@ -566,14 +537,11 @@ function getTurndown(): TurndownService {
         return `${LABEL_BRACKET_OPEN}${singleLineContent}${LABEL_BRACKET_CLOSE}(${href}${title})`;
       }
     })
-    // Turndown's default image rule writes the URL and alt text raw, which
-    // doesn't parse back as an image when the URL contains spaces or
-    // unbalanced parentheses, or the alt text has unbalanced brackets or
-    // line breaks.
+    // Like Turndown's default image rule, but writes brackets in the alt text,
+    // and the URL, the same way as in links.
     turndownService.addRule('image', {
       filter: 'img',
-      replacement: (_content, node) => {
-        const element = node as Element;
+      replacement: (_content, element) => {
         const src = element.getAttribute('src') ?? '';
         if (!src) return '';
         const alt = markTextBrackets((element.getAttribute('alt') ?? '')
@@ -677,16 +645,9 @@ function getTurndown(): TurndownService {
       },
     });
     turndownService.escape = escapeMarkingTextBrackets.bind(null, turndownService.escape.bind(turndownService));
-    (turndownService as AnyBecauseHard).__buildMarker = TURNDOWN_BUILD_MARKER;
     _turndownService = turndownService;
   }
   return _turndownService;
-}
-
-function hasDataMarkdownAttribute(node: Node): boolean {
-  return node?.nodeType === ServerSafeNode.ELEMENT_NODE
-    && typeof (node as Element).getAttribute === 'function'
-    && (node as Element).getAttribute('data-markdown') !== null
 }
 
 let _mathjax3: {
@@ -928,16 +889,11 @@ export async function draftJSToHtmlWithLatex(draftJS: AnyBecauseTodo) {
   return sanitize(wrapSpoilerTags(trimmedHtml))
 }
 
-// Fold non-breaking spaces in TEXT content to plain spaces. Turndown's
-// whitespace machinery (collapse + flankingWhitespace) only recognizes ASCII
-// whitespace; Lexical exports boundary spaces as &nbsp;, which Turndown
-// mishandles — in some configurations dropping the space entirely (e.g.
-// `<i>a</i><span>&nbsp;b c </span><i>d</i>` → `*a*b c *d*`). Markdown has no
-// meaningful non-breaking space in prose, so fold them before conversion and
-// let Turndown's native handling place them. The fold operates on parsed text
-// nodes, not the raw string: attribute values (most importantly widget
-// iframes' srcdoc, which round-trips verbatim through the agent read/write
-// path) must keep their NBSPs.
+// Write non-breaking spaces as plain spaces: Lexical exports ordinary spaces at
+// the edges of a text node as &nbsp;, and markdown has no meaningful
+// non-breaking space in prose. The fold operates on parsed text nodes, not the
+// raw string: attribute values (most importantly widget iframes' srcdoc, which
+// round-trips verbatim through the agent read/write path) must keep their NBSPs.
 function foldNbspInTextNodes(html: string): string {
   if (!/&nbsp;|&#0*160;|&#[xX]0*[aA]0;|\u00A0/.test(html)) {
     return html;
@@ -1249,10 +1205,8 @@ export async function dataToWordCount(data: AnyBecauseTodo, type: string, contex
 
   try {
     // Convert to markdown and count words by splitting spaces
-    const dataForCounting = (type === "lexical")
-      ? stripIframeWidgetSrcdocs(data)
-      : data;
-    const markdown = dataToMarkdown(dataForCounting, type) ?? "";
+    const isHtml = type === "lexical" || type === "ckEditorMarkup" || type === "html";
+    const markdown = dataToMarkdown(isHtml ? removeIframes(data) : data, type) ?? "";
     bestWordCount = markdown.trim().split(/[\s]+/g).length;
     
     // Try to remove footnotes and update the count accordingly
