@@ -35,7 +35,6 @@ export const moderationGqlTypeDefs = gql`
   }
   
   type PangramTextEvaluationResult {
-    analyzedText: String!
     pangramApiVersion: String!
     pangramScore: Float!
     pangramMaxScore: Float
