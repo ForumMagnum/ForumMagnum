@@ -1,3 +1,4 @@
+import { removeIframes } from "@/server/editor/conversionUtils";
 import { cheerioParse } from "@/server/utils/htmlUtil";
 
 /**
@@ -9,10 +10,9 @@ import { cheerioParse } from "@/server/utils/htmlUtil";
  * - Code blocks (`.code-block`): contain code, not prose
  */
 export function stripExcludedContentForAIDetection(html: string): string {
-  const $ = cheerioParse(html);
+  const $ = cheerioParse(removeIframes(html));
   $('div.llm-content-block').remove();
   $('.detailsBlock').remove();
-  $('iframe').remove();
   $('.code-block').remove();
   return $.html();
 }

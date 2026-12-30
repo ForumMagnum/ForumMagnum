@@ -24,6 +24,18 @@ describe("htmlToMarkdown text fidelity", () => {
     );
   });
 
+  it("preserves an &nbsp; that is the only text in a bold wrapper", () => {
+    const html =
+      '<p><span style="white-space: pre-wrap;">Lorem ipsum dolor sit amet, with</span>' +
+      '<b><strong class="text-bold" style="white-space: pre-wrap;">&nbsp;</strong></b>' +
+      '<span style="white-space: pre-wrap;">the consectetur adipiscing elit.</span></p>';
+
+    const md = htmlToMarkdown(html);
+
+    expect(md).toContain("with the");
+    expect(md).not.toMatch(/withthe/);
+  });
+
   it("unwraps bold whose delimiters CommonMark cannot reparse (punctuation-only)", () => {
     expect(htmlToMarkdown("<p>natural boundaries<b>.</b> We rely</p>"))
       .toBe("natural boundaries. We rely");
@@ -59,12 +71,6 @@ describe("htmlToMarkdown text fidelity", () => {
       .toBe("a *fully*\\-fledged plan");
   });
 
-  it("preserves literal markdown syntax in text", () => {
-    const text = "We *do* have ¯\\_(ツ)_/¯ and `--admin`";
-    const markdown = htmlToMarkdown(`<p>${text}</p>`);
-    expect(new JSDOM(markdownToHtmlNoLaTeX(markdown)).window.document.body.textContent?.trim()).toBe(text);
-  });
-
   it("preserves escapes, pipes and LaTeX in table cells", () => {
     const html = '<table><tbody><tr><th>a_b_c</th><th colspan="2">x|y</th></tr>'
       + '<tr><td>-0.1</td><td></td><td><span class="math-tex">\\(\\frac{a}{b}\\)</span></td></tr></tbody></table>';
@@ -73,6 +79,39 @@ describe("htmlToMarkdown text fidelity", () => {
       "| --- | --- | --- |",
       "| \\-0.1 |     | $\\frac{a}{b}$ |",
     ].join("\n"));
+  });
+
+  it("keeps the form of equations and bold in a cell regardless of the next cell", () => {
+    const html = '<table><tbody><tr><th>a</th><th>b</th></tr>'
+      + '<tr><td><span class="math-tex">\\(\\alpha\\)</span></td><td>0.5</td></tr><tr><td><strong>Total:</strong></td><td>12</td></tr></tbody></table>';
+    expect(htmlToMarkdown(html)).toBe([
+      "| a   | b   |",
+      "| --- | --- |",
+      "| $\\alpha$ | 0.5 |",
+      "| **Total:** | 12  |",
+    ].join("\n"));
+  });
+
+  it("writes one table header, as wide as the table", () => {
+    expect(htmlToMarkdown('<table><tbody><tr><td>x|y</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></tbody></table>'))
+      .toBe("| x\\|y | b   |\n| --- | --- |\n| c   | d   |");
+    expect(htmlToMarkdown('<table><thead><tr><th>a</th></tr><tr><th>b</th></tr></thead><tbody><tr><td>c</td><td>d</td></tr></tbody></table>'))
+      .toBe("| a   |   |\n| --- | --- |\n| b   |\n| c   | d   |");
+  });
+
+  it("limits the width of tables", () => {
+    const nested = "<table><tr><td>".repeat(45) + "a|b" + "</td></tr></table>".repeat(45);
+    expect(htmlToMarkdown(nested).length).toBeLessThan(20_000);
+    expect(htmlToMarkdown('<table><tr><th colspan="100000">a</th></tr></table>').length).toBeLessThan(2_000);
+  });
+
+  it("writes link URLs that a bare destination can't hold in the <…> form", () => {
+    expect(htmlToMarkdown('<p><a href="https://example.com/a b">x</a></p>')).toBe("[x](<https://example.com/a b>)");
+  });
+
+  it("passes markdown from the markdown API's components through unchanged", () => {
+    const markdown = "[x](https://example.com/a%20b)";
+    expect(htmlToMarkdown(`<div data-markdown="${markdown}"></div>`)).toBe(markdown);
   });
 
   it("writes embedded iframes as links", () => {
@@ -183,6 +222,7 @@ describe("htmlToMarkdown literal brackets", () => {
   });
 
   const roundTripCases: Array<[string, string]> = [
+    ["markdown syntax characters", "<p>We *do* have ¯\\_(ツ)_/¯ and `--admin`</p>"],
     ["balanced pairs", "<p>He said [...] and then [sic] left.</p>"],
     ["a pair ending a paragraph", "<p>See [1]</p>"],
     ["a pair before formatting", "<p>Note [x]<strong>bold</strong> here</p>"],
