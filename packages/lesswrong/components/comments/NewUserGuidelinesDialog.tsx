@@ -56,7 +56,7 @@ const NewUserGuidelinesDialog = ({onClose, post}: {
       documentId: post._id,
     };
 
-    recordEvent('acknowledged-new-user-guidelines', false, eventProperties);
+    recordEvent('acknowledged-new-user-guidelines', eventProperties);
 
     onClose();
   }

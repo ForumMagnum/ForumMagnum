@@ -32,14 +32,12 @@ const PostsPageWrapper = ({ sequenceId, version, documentId, embedded, recordVie
   const { loading: postWithoutRevisionLoading, error: postWithoutRevisionError, refetch: refetchPostWithoutRevision, data: postWithoutRevisionData } = useQuery(PostsWithNavigationQuery, {
     variables: { documentId: documentId, sequenceId },
     skip: !!version,
-    context: { batchKey: "singlePost" },
   });
   const postWithoutRevision = postWithoutRevisionData?.post?.result ?? undefined;
 
   const { loading: postWithRevisionLoading, error: postWithRevisionError, refetch: refetchPostWithRevision, data: postWithRevisionData } = useQuery(PostsWithNavigationAndRevisionQuery, {
     variables: { documentId: documentId, sequenceId, version },
     skip: !version,
-    context: { batchKey: "singlePost" },
   });
   const postWithRevision = postWithRevisionData?.post?.result ?? undefined;
 

@@ -20,6 +20,6 @@ export async function POST(req: NextRequest) {
     return new Response('analyticsEvent endpoint should be JSON with fields "events" and "now"', { status: 400 });
   }
   
-  backgroundTask(handleAnalyticsEventWriteRequest(bodyJson.events, bodyJson.now, getForumTypeForRequest(req)));
+  backgroundTask(handleAnalyticsEventWriteRequest(bodyJson.events, new Date(bodyJson.now), getForumTypeForRequest(req)));
   return new Response("ok", { status: 200 });
 }

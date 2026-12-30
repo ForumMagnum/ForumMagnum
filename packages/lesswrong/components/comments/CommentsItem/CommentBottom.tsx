@@ -21,6 +21,7 @@ const styles = defineStyles("CommentBottom", (theme: ThemeType) => ({
   bottom: {
     display: "flex",
     alignItems: "center",
+    flexWrap: "wrap",
     paddingBottom: 5,
     minHeight: 12,
     fontSize: 12,

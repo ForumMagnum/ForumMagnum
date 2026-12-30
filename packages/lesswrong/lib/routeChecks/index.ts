@@ -36,6 +36,11 @@ export const isFullscreenRoute = (pathname: string) => pathnameMatchesAnyOf(path
   "/research/projects/[projectId]",
 ]);
 
+export const isDirectMessagesRoute = (pathname: string) => pathnameMatchesAnyOf(pathname, [
+  "/inbox",
+  "/moderatorInbox",
+]);
+
 export const isResearchRoute = (pathname: string) => pathnameMatchesAnyOf(pathname, [
   "/research",
   "/research/projects/[projectId]",

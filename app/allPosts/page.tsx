@@ -36,7 +36,8 @@ export default async function Page({ searchParams }: {
   const redirectUrl = getAllPostsRedirectUrl(searchParamValues, currentUser);
   if (redirectUrl) {
     return <RouteRoot delayedStatusCode>
-      <PermanentRedirect url={redirectUrl} />
+      {/* Not a permanent (cacheable) redirect, because the target depends on the viewer's saved settings */}
+      <PermanentRedirect url={redirectUrl} status={307} />
     </RouteRoot>;
   }
   return <RouteRoot>

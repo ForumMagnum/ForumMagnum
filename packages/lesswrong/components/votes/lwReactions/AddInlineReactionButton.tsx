@@ -19,13 +19,15 @@ const styles = defineStyles('AddInlineReactionButton', (theme: ThemeType) => ({
   icon: {
     borderRadius: 8,
     padding: '7px 8px',
-    "&:hover": {
-      background: theme.palette.panelBackground.darken08,
-    },
     // Icons have 24 px font size; gives it enough room for padding while still maintaing proper icon size
     width: '1.666em',
     height: '1.666em',
+  },
+  enabled: {
     cursor: "pointer",
+    "&:hover": {
+      background: theme.palette.panelBackground.darken08,
+    },
   },
   disabled: {
     opacity: .25
@@ -41,6 +43,15 @@ const styles = defineStyles('AddInlineReactionButton', (theme: ThemeType) => ({
     top: -30,
   }
 }))
+
+export const InlineReactionTooltip = ({disabled}: {
+  disabled?: boolean,
+}) => {
+  return <div>
+    <p>Click to react to the selected text</p>
+    {disabled && <p><em>You need to select a unique snippet.<br/>Please select more text until the snippet is unique</em></p>}
+  </div>
+}
 
 const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, iconClassName, paletteClassName}: {
   voteProps: VotingProps<VoteableTypeClient>,
@@ -71,9 +82,7 @@ const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, 
   return <span className={classNames(classes.container, wrapperClassName)}>
     <LWTooltip
       disabled={open}
-      title={<div><p>Click to react to the selected text</p>
-        {disabled && <p><em>You need to select a unique snippet.<br/>Please select more text until the snippet is unique</em></p>}
-      </div>}
+      title={<InlineReactionTooltip disabled={disabled}/>}
       className={classes.tooltip}
     >
       <span
@@ -83,7 +92,7 @@ const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, 
           * (specifically), clicking outside of a text selection deselects on
           * press, which makes the button disappear.
           */}
-        {!open && <ForumIcon icon="AddReaction" onMouseDown={handleOpen} className={classNames(classes.icon, { [classes.disabled]: disabled }, iconClassName)}/>}
+        {!open && <ForumIcon icon="AddReaction" onMouseDown={handleOpen} className={classNames(classes.icon, disabled ? classes.disabled : classes.enabled, iconClassName)}/>}
       </span>
     </LWTooltip>
     {open && <div className={classNames(classes.palette, paletteClassName)}>

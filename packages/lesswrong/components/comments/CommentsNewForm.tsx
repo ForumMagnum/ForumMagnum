@@ -26,6 +26,8 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useLocation } from '@/lib/routeUtil';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
+import { usePreloadNearViewport } from '../hooks/usePreloadNearViewport';
+import { useOpportunisticQueryContext } from '../hooks/useOpportunisticQueryContext';
 import CantCommentExplanation from './CantCommentExplanation';
 
 const UsersCurrentCommentRateLimitQuery = gql(`
@@ -143,10 +145,13 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
   const now = useCurrentTime();
   const commentSubmitStartTimeRef = useRef(now.getTime());
   
+  const { ref: preloadRef, shouldPreload } = usePreloadNearViewport<HTMLDivElement>();
+  const rateLimitQueryContext = useOpportunisticQueryContext(shouldPreload);
   const { refetch, data } = useQuery(UsersCurrentCommentRateLimitQuery, {
     variables: { documentId: currentUser?._id, postId: post?._id },
     skip: !currentUser,
     fetchPolicy: "cache-and-network",
+    context: rateLimitQueryContext,
     ssr: false,
   });
   const document = data?.user?.result;
@@ -303,7 +308,7 @@ const CommentsNewForm = ({prefilledProps={}, post, tag, tagCommentType="DISCUSSI
     return <CantCommentExplanation reason={commentingPermission.reason} />
   }
   return (
-    <div className={classNames(
+    <div ref={preloadRef} className={classNames(
       className,
       isMinimalist ? classes.rootMinimalist : classes.root,
       {

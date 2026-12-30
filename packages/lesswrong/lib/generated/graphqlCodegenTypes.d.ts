@@ -16477,16 +16477,6 @@ type multiPostusePublishedPostsQueryQueryVariables = Exact<{
 
 type multiPostusePublishedPostsQueryQuery = multiPostusePublishedPostsQueryQuery_Query;
 
-type increasePostViewCountMutationMutation_Mutation = { __typename?: 'Mutation', increasePostViewCount: number | null };
-
-
-type increasePostViewCountMutationMutationVariables = Exact<{
-  postId: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-type increasePostViewCountMutationMutation = increasePostViewCountMutationMutation_Mutation;
-
 type markPostCommentsReadMutation_Mutation = { __typename?: 'Mutation', markPostCommentsRead: boolean | null };
 
 

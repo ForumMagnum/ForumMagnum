@@ -15,6 +15,9 @@ import { faviconUrlSetting, faviconWithBadgeSetting } from '../../lib/instanceSe
 import { useIsMounted } from './useIsMounted';
 import { useBackgroundQuery, useReadQuery } from '@/lib/crud/useQuery';
 import { getBrowserLocalStorage, safeStorageSetItem } from '../editor/localStorageHandlers';
+import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
+import { isDirectMessagesRoute } from '@/lib/routeChecks';
+import { lowPriorityContext } from '@/lib/apollo/batchContexts';
 
 export type NotificationCountsResult = {
   checkedAt: Date,
@@ -25,8 +28,8 @@ export type NotificationCountsResult = {
 
 const notificationsCheckedAtLocalStorageKey = "notificationsCheckedAt";
 
-// Polling interval in milliseconds (5 seconds)
-const POLLING_INTERVAL = 5 * 1000;
+const POLLING_INTERVAL_MS = 60 * 1000;
+const DIRECT_MESSAGES_POLLING_INTERVAL_MS = 5 * 1000;
 
 export const UnreadNotificationCountsQuery = gql(`
     query UnreadNotificationCountQuery {
@@ -86,6 +89,7 @@ export const UnreadNotificationsContextProvider: FC<{
   
   const [unreadNotificationCountsQueryRef, {refetch: refetchCounts}] = useBackgroundQuery(UnreadNotificationCountsQuery, {
     skip: !currentUserId,
+    context: lowPriorityContext,
     //onCompleted: (data) => updateFavicon(withDateFields(data.unreadNotificationCounts, ['checkedAt'])),
   });
 
@@ -100,6 +104,7 @@ export const UnreadNotificationsContextProvider: FC<{
       enableTotal: false,
     },
     skip: !currentUserId,
+    context: lowPriorityContext,
   });
   
   const refetchBoth = useCallback(async () => {
@@ -173,6 +178,12 @@ const NotificationsEffects = ({queryRef, refetchCounts, refetchBoth, latestUnrea
   const unreadNotificationCounts = useReadQuery(queryRef!);
   const checkedAt = unreadNotificationCounts.data.unreadNotificationCounts.checkedAt;
   const { getIsMounted } = useIsMounted();
+  const isDirectMessagesPage = isDirectMessagesRoute(usePrerenderablePathname());
+
+  const lastCheckedRef = useRef(0);
+  useEffect(() => {
+    lastCheckedRef.current = Date.now();
+  }, [checkedAt]);
 
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -214,14 +225,19 @@ const NotificationsEffects = ({queryRef, refetchCounts, refetchBoth, latestUnrea
     if (!getIsMounted()) {
       return;
     }
-    if (!userIsIdleRef.current && pageIsVisibleRef.current) {
-      const response = await fetch("/api/notificationCount");
-      const { unreadNotificationCount } = await response.json();
-      if (unreadNotificationCount > 0) {
-        void refetchBoth();
-      }
+    if (userIsIdleRef.current || !pageIsVisibleRef.current) {
+      return;
     }
-  }, [currentUserId, refetchBoth, getIsMounted]);
+    if (!isDirectMessagesPage && Date.now() - lastCheckedRef.current < POLLING_INTERVAL_MS) {
+      return;
+    }
+    lastCheckedRef.current = Date.now();
+    const response = await fetch("/api/latestNotification");
+    const { latestNotificationAt } = await response.json();
+    if (latestNotificationAt && new Date(latestNotificationAt) > new Date(checkedAt)) {
+      void refetchBoth();
+    }
+  }, [currentUserId, refetchBoth, getIsMounted, isDirectMessagesPage, checkedAt]);
   
   const stopPolling = useCallback(() => {
     if (pollingIntervalRef.current) {
@@ -235,7 +251,10 @@ const NotificationsEffects = ({queryRef, refetchCounts, refetchBoth, latestUnrea
       pollingIntervalRef.current = null;
     }
 
-    pollingIntervalRef.current = setInterval(pollForNotifications, POLLING_INTERVAL);
+    // This runs at the faster rate on every page, with pollForNotifications
+    // skipping the calls that come too soon. Becoming idle or hidden restarts the
+    // interval, so one lasting POLLING_INTERVAL_MS might never finish.
+    pollingIntervalRef.current = setInterval(pollForNotifications, DIRECT_MESSAGES_POLLING_INTERVAL_MS);
   }, [pollForNotifications]);
   
   const userIsIdleRef = useRef(false);

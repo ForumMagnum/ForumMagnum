@@ -1,5 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
-import React, { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
+import React, { startTransition, useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { registerComponent } from '../../../lib/vulcan-lib/components';
 import { getResponseCounts, isDialogueParticipant, postGetNarrationRecording, userCanListenToNarration } from '../../../lib/collections/posts/helpers';
 import { commentGetDefaultView, sortModeratorRepliesFirst } from '../../../lib/collections/comments/helpers'
@@ -54,6 +54,7 @@ import AnalyticsInViewTracker from "../../common/AnalyticsInViewTracker";
 import PostsPageQuestionContent from "../../questions/PostsPageQuestionContent";
 import AFUnreviewedCommentCount from "../../alignment-forum/AFUnreviewedCommentCount";
 import CommentsListSection, { CommentsListSectionPoolProvider } from "../../comments/CommentsListSection";
+import { usePreloadPostPageDrafts } from "../../comments/CommentsDraftList";
 import { useCommentPoolComments } from "../../comments/CommentPool/CommentPoolContext";
 import { usePublishedNarrationComments } from "../../narration/narrationComments";
 import { useNarrationPlayerPeek } from "../../narration/useNarrationPlayerPeek";
@@ -442,7 +443,10 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     const recommId = query[RECOMBEE_RECOMM_ID_QUERY_PARAM];
 
     if (recordView) {
-      void recordPostView({
+      // This updates state that much of the page depends on, while the page is still hydrating
+      // or is about to request the full post. Outside of a transition, that would make React
+      // discard server-rendered HTML that it hasn't hydrated yet, and delay the request.
+      startTransition(() => recordPostView({
         post: post,
         extraEventProperties: {
           sequenceId: getSequenceId(),
@@ -455,7 +459,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
         recommendationOptions: {
           recombeeOptions: { recommId },
         }
-      });
+      }));
     }
 
     if (!recombeeEnabledSetting.get(forumType)) return;
@@ -523,6 +527,15 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
     fetchPolicy: 'cache-and-network' as const,
     ssr: !isCommentPermalink,
     skip: preview,
+  });
+
+  // After navigating from another page, the comments section isn't rendered until the full post
+  // has loaded. This puts the section's list of drafts in the same request as the post.
+  const [isInitiallyPreload] = useState(!fullPost);
+  usePreloadPostPageDrafts({
+    userId: currentUser?._id ?? null,
+    postId: post._id,
+    skip: preview || !isInitiallyPreload,
   });
 
   const { loading, data: rawData, networkStatus, loadMoreProps: { loadAll, hidden: hasAllComments } } = lazyResults;
