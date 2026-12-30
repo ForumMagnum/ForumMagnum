@@ -366,15 +366,9 @@ describe("commentOnDraft quote matching", () => {
 describe("htmlToMarkdown inter-word spacing", () => {
   // When inter-word spacing is encoded as `&nbsp;` inside a bold/italic
   // formatting wrapper (e.g. `word1<b><strong>&nbsp;</strong></b>word2`),
-  // Turndown's default emphasis rules drop the whitespace-only wrapper
+  // Turndown 4's default emphasis rules dropped the whitespace-only wrapper
   // entirely, producing "word1word2" in the markdown output.
-  //
-  // Skipped: a fix requires overriding Turndown's default `strong`/`em`
-  // rules, which has a wider blast radius on other `htmlToMarkdown` callers
-  // and only triggers on the rare `&nbsp;`-as-word-separator-inside-bold
-  // pattern. Kept as `.skip` so the regression case stays documented for
-  // whoever picks up the Turndown work.
-  it.skip("preserves space between words when nbsp is inside a bold wrapper between spans", () => {
+  it("preserves space between words when nbsp is inside a bold wrapper between spans", () => {
     const html =
       '<p><span style="white-space: pre-wrap;">Lorem ipsum dolor sit amet, with</span>' +
       '<b><strong class="text-bold" style="white-space: pre-wrap;">&nbsp;</strong></b>' +

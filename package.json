@@ -251,7 +251,7 @@
     "speakingurl": "^9.0.0",
     "stripe": "^17.4.0",
     "tailwindcss": "^4.3.4",
-    "turndown": "^4.0.2",
+    "turndown": "^7.2.5",
     "twitter-api-v2": "^1.17.1",
     "type-fest": "^1.1.1",
     "typescript": "^5.9.3",
@@ -326,9 +326,6 @@
     "postgres-array": "^3.0.2",
     "immutable@3": "^3.8.4",
     "isomorphic-fetch": "^3.0.0",
-    "turndown": {
-      "jsdom": "$jsdom"
-    },
     "voyageai": {
       "qs": "$qs"
     },

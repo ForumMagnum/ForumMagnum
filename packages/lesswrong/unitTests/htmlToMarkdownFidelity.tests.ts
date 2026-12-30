@@ -56,7 +56,34 @@ describe("htmlToMarkdown text fidelity", () => {
 
   it("keeps intraword-adjacent emphasis that CommonMark accepts", () => {
     expect(htmlToMarkdown("<p>a <em>fully</em>-fledged plan</p>"))
-      .toBe("a *fully*-fledged plan");
+      .toBe("a *fully*\\-fledged plan");
+  });
+
+  it("preserves literal markdown syntax in text", () => {
+    const text = "We *do* have ¯\\_(ツ)_/¯ and `--admin`";
+    const markdown = htmlToMarkdown(`<p>${text}</p>`);
+    expect(new JSDOM(markdownToHtmlNoLaTeX(markdown)).window.document.body.textContent?.trim()).toBe(text);
+  });
+
+  it("preserves escapes, pipes and LaTeX in table cells", () => {
+    const html = '<table><tbody><tr><th>a_b_c</th><th colspan="2">x|y</th></tr>'
+      + '<tr><td>-0.1</td><td></td><td><span class="math-tex">\\(\\frac{a}{b}\\)</span></td></tr></tbody></table>';
+    expect(htmlToMarkdown(html)).toBe([
+      "| a\\_b\\_c | x\\|y |   |",
+      "| --- | --- | --- |",
+      "| \\-0.1 |     | $\\frac{a}{b}$ |",
+    ].join("\n"));
+  });
+
+  it("keeps embedded iframes", () => {
+    const iframe = '<iframe src="https://www.youtube.com/embed/x"></iframe>';
+    expect(htmlToMarkdown(`<p>before</p>${iframe}<p>after</p>`)).toBe(`before\n\n${iframe}\n\nafter`);
+  });
+
+  it("keeps lists nested under items numbered 10 and up", () => {
+    const items = Array.from({ length: 11 }, (_, i) => `<li>item ${i}<ul><li>nested ${i}</li></ul></li>`);
+    const html = markdownToHtmlNoLaTeX(htmlToMarkdown(`<ol>${items.join("")}</ol>`));
+    expect(new JSDOM(html).window.document.querySelectorAll("ol > li > ul > li").length).toBe(11);
   });
 
   it("emits a linked image on a single line", () => {

@@ -144,13 +144,16 @@ function flankingAwareEmphasis(marker: string): (content: string, node: Node) =>
   };
 }
 
-function isLexicalIframeWidgetElement(node: Node): node is Element {
-  if (node?.nodeType !== ServerSafeNode.ELEMENT_NODE) {
-    return false;
-  }
-  const element = node as Element;
-  return element.nodeName.toUpperCase() === 'IFRAME'
-    && element.getAttribute('data-lexical-iframe-widget') !== null;
+/**
+ * Replaces the table plugin's rule for cells, which also doubles every
+ * backslash, breaking the escapes and LaTeX in the cell.
+ */
+function tableCellToMarkdown(content: string, node: TurndownService.Node): string {
+  if (!('getAttribute' in node)) throw new Error(`Expected a table cell, got ${node.nodeName}`);
+  const text = content.trim().replace(/\s+/g, ' ').replace(/\|/g, '\\|').padEnd(3);
+  const columnCount = Number.parseInt(node.getAttribute('colspan') ?? '1', 10) || 1;
+  const start = node.previousSibling ? ' ' : '| ';
+  return `${start}${text} |${'   |'.repeat(Math.max(0, columnCount - 1))}`;
 }
 
 function iframeWidgetElementToMarkdown(element: Element): string {
@@ -387,10 +390,8 @@ function markdownLinkDestination(url: string): string {
 }
 
 let _turndownService: TurndownService|null = null;
-const TURNDOWN_BUILD_MARKER = 'widget-markdown-v11-bracket-placeholders';
 function getTurndown(): TurndownService {
-  const cachedMarker = (_turndownService as AnyBecauseHard | null)?.__buildMarker;
-  if (!_turndownService || cachedMarker !== TURNDOWN_BUILD_MARKER) {
+  if (!_turndownService) {
     const TurndownService: typeof import('turndown') = require('turndown');
     const {gfm} = require('@truto/turndown-plugin-gfm');
 
@@ -405,9 +406,6 @@ function getTurndown(): TurndownService {
 
     const turndownService = new TurndownService({
       blankReplacement: (content: string, node: Node) => {
-        if (isLexicalIframeWidgetElement(node)) {
-          return iframeWidgetElementToMarkdown(node);
-        }
         if (hasDataMarkdownAttribute(node)) {
           const element = node as Element;
           const markdown = element.getAttribute('data-markdown') ?? '';
@@ -417,18 +415,6 @@ function getTurndown(): TurndownService {
         }
         if (node?.nodeType === ServerSafeNode.ELEMENT_NODE && isBlockTag(node.nodeName)) {
           return '\n\n'
-        }
-        // For an inline element whose only content is non-ASCII whitespace
-        // (e.g. <i><span>&nbsp;</span></i> produced by Lexical when a user
-        // italicizes a single space), Turndown's flankingWhitespace pass
-        // doesn't see the whitespace (it only matches [ \r\n\t]), so the
-        // entire element collapses to "" — joining the surrounding words
-        // together. Return the textContent so the whitespace survives.
-        if (node?.nodeType === ServerSafeNode.ELEMENT_NODE) {
-          const text = (node as Element).textContent ?? '';
-          if (text && /^\s+$/.test(text) && !/^[ \r\n\t\f\v]+$/.test(text)) {
-            return text;
-          }
         }
         return ''
       },
@@ -496,6 +482,10 @@ function getTurndown(): TurndownService {
       },
     })
     turndownService.use(gfm); // Add support for strikethrough and tables
+    turndownService.addRule('table-cell', {
+      filter: ['th', 'td'],
+      replacement: tableCellToMarkdown,
+    })
     turndownService.addRule('suggestion-deletion', {
       filter: ['del'],
       replacement: (content) => `<del>${content}</del>`
@@ -676,7 +666,6 @@ function getTurndown(): TurndownService {
       },
     });
     turndownService.escape = escapeMarkingTextBrackets.bind(null, turndownService.escape.bind(turndownService));
-    (turndownService as AnyBecauseHard).__buildMarker = TURNDOWN_BUILD_MARKER;
     _turndownService = turndownService;
   }
   return _turndownService;
