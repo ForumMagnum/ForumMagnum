@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { profileStyles, TabPanel } from "./profileStyles";
 import { UltraFeedContextProvider } from "@/components/ultraFeed/UltraFeedContextProvider";
@@ -41,10 +42,21 @@ const profilePageQuickTakesTabUnsharedStyles = defineStyles("ProfilePageQuickTak
   },
 }));
 
-export const profilePageQuickTakesTabSettingsSchema = z.object({});
+const sortOptions = [
+  { value: "recentComments", label: "Recent Comments" },
+  { value: "new", label: "New" },
+  { value: "old", label: "Old" },
+  { value: "top", label: "Top" },
+] as const;
+
+export const profilePageQuickTakesTabSettingsSchema = z.object({
+  sortBy: z.enum(["recentComments", "new", "old", "top"]),
+});
 export type ProfilePageQuickTakesTabSettings = z.infer<typeof profilePageQuickTakesTabSettingsSchema>;
 
-export const defaultProfilePageQuickTakesTabSettings: ProfilePageQuickTakesTabSettings = {};
+export const defaultProfilePageQuickTakesTabSettings: ProfilePageQuickTakesTabSettings = {
+  sortBy: "recentComments",
+};
 
 export function ProfilePageQuickTakesTabSettingsForm({
   settings,
@@ -53,21 +65,32 @@ export function ProfilePageQuickTakesTabSettingsForm({
   settings: ProfilePageQuickTakesTabSettings,
   onChange: (settings: ProfilePageQuickTakesTabSettings) => void,
 }) {
-  void settings;
-  void onChange;
-  return null;
+  const sharedClasses = useStyles(profileStyles);
+
+  return <div className={sharedClasses.sortPanelSection}>
+    <div className={sharedClasses.sortPanelHeader}>Sorted by:</div>
+    {sortOptions.map(({ value, label }) => (
+      <button
+        key={value}
+        className={classNames(sharedClasses.sortPanelOption, settings.sortBy === value && sharedClasses.sortPanelOptionSelected)}
+        onClick={() => onChange({ sortBy: value })}
+        type="button"
+      >
+        {label}
+      </button>
+    ))}
+  </div>;
 }
 
 export function ProfilePageQuickTakesTabContents({user, settings}: {
   user: UsersProfile,
   settings: ProfilePageQuickTakesTabSettings,
 }) {
-  void settings;
   const sharedClasses = useStyles(profileStyles);
   const classes = useStyles(profilePageQuickTakesTabUnsharedStyles);
   const {data, loading, loadMoreProps} = useQueryWithLoadMore(ProfilePageQuickTakesTabQuery, {
     variables: {
-      selector: {shortform: {userId: user._id}},
+      selector: {topShortform: {userId: user._id, sortBy: settings.sortBy}},
       limit: 20,
       enableTotal: true,
     },

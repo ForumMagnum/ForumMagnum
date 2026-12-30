@@ -256,7 +256,7 @@ const quickTakesTab: ProfilePageTabDefinition<"quickTakes"> = {
   label: "Quick takes",
   isAvailable: (user) => !!user.shortformFeedId,
   defaultSettings: defaultProfilePageQuickTakesTabSettings,
-  showSettingsButton: false,
+  showSettingsButton: true,
 };
 
 const feedTab: ProfilePageTabDefinition<"feed"> = {
