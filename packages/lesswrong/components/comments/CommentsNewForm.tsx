@@ -70,6 +70,9 @@ const styles = defineStyles('CommentsNewForm', (theme: ThemeType) => ({
   },
   form: {
     padding: getCommentsNewFormPadding(theme),
+    '& .form-component-EditorFormComponent': {
+      marginTop: 0,
+    },
   },
   formMinimalist: {
     padding: '12px 10px 8px 10px',
