@@ -1,5 +1,6 @@
 import React from 'react';
 import { userCanModeratePost } from '../../../lib/collections/users/helpers';
+import { commentGetPageUrlFromIds } from '../../../lib/collections/comments/helpers';
 import { userIsAdminOrMod, userOwns } from '../../../lib/vulcan-users/permissions';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -16,6 +17,7 @@ import MoveToAnswersDropdownItem from "./MoveToAnswersDropdownItem";
 import ToggleIsModeratorCommentDropdownItem from "./ToggleIsModeratorCommentDropdownItem";
 import PinToProfileDropdownItem from "./PinToProfileDropdownItem";
 import DropdownMenu from "../DropdownMenu";
+import CopyLinkDropdownItem from "../CopyLinkDropdownItem";
 import CopyMarkdownDropdownItem from "../CopyMarkdownDropdownItem";
 import ShortformFrontpageDropdownItem from "./ShortformFrontpageDropdownItem";
 import QuickTakeTagsDropdownItem from "./QuickTakeTagsDropdownItem";
@@ -50,6 +52,14 @@ const CommentActions = ({comment, post, tag, showEdit}: {
     fetchPolicy: "cache-first",
   });
   const postDetails = data?.post?.result ?? undefined;
+  const hasPermalink = !comment.draft && !!(comment.postId || tag);
+  const permalinkPath = commentGetPageUrlFromIds({
+    postId: comment.postId,
+    postSlug: post?.slug,
+    tagSlug: tag?.slug,
+    tagCommentType: comment.tagCommentType,
+    commentId: comment._id,
+  });
 
   // WARNING: Clickable items in this menu must be full-width, and
   // ideally should use the <DropdownItem> component. In particular,
@@ -99,6 +109,7 @@ const CommentActions = ({comment, post, tag, showEdit}: {
       <CommentSubscriptionsDropdownItem comment={comment} post={post} />
       {!comment.draft && <BookmarkDropdownItem documentId={comment._id} collectionName="Comments" preventMenuClose />}
       <ReportCommentDropdownItem comment={comment} post={post} />
+      {hasPermalink && <CopyLinkDropdownItem path={permalinkPath} />}
       {comment.postId && <CopyMarkdownDropdownItem path={`/api/post/${comment.postId}/comments/${comment._id}`} />}
       <MoveToAlignmentCommentDropdownItem comment={comment} post={postDetails} />
       <SuggestAlignmentCommentDropdownItem comment={comment} post={postDetails} />
