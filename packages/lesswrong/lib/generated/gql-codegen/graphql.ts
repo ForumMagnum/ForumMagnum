@@ -5530,7 +5530,6 @@ export type PangramModel =
 
 export type PangramTextEvaluationResult = {
   __typename?: 'PangramTextEvaluationResult';
-  analyzedText: Scalars['String']['output'];
   pangramApiVersion: Scalars['String']['output'];
   pangramMaxScore: Maybe<Scalars['Float']['output']>;
   pangramPrediction: Maybe<Scalars['String']['output']>;
@@ -13131,7 +13130,7 @@ export type RunPangramOnTextMutationVariables = Exact<{
 }>;
 
 
-export type RunPangramOnTextMutation = { __typename?: 'Mutation', runPangramOnText: { __typename?: 'PangramTextEvaluationResult', analyzedText: string, pangramApiVersion: string, pangramScore: number, pangramMaxScore: number | null, pangramPrediction: string | null, pangramWindowScores: Array<{ __typename?: 'PangramWindowScore', text: string, score: number, startIndex: number, endIndex: number }> | null } };
+export type RunPangramOnTextMutation = { __typename?: 'Mutation', runPangramOnText: { __typename?: 'PangramTextEvaluationResult', pangramApiVersion: string, pangramScore: number, pangramMaxScore: number | null, pangramPrediction: string | null, pangramWindowScores: Array<{ __typename?: 'PangramWindowScore', text: string, score: number, label: string | null, confidence: string | null }> | null } };
 
 export type MarkdownCollectionByDocumentIdQueryVariables = Exact<{
   documentId: Scalars['String']['input'];
