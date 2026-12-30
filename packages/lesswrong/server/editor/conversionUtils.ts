@@ -27,6 +27,7 @@ import 'mathjax-full/js/util/entities/all.js';
 import IframeWidgetSrcdocs from '@/server/collections/iframeWidgetSrcdocs/collection';
 import { formatWidgetFenceInfo, getIframeWidgetApiVersionFromAttributes, getIframeWidgetHtmlAttributes, getIframeWidgetLayoutFromAttributes } from '@/lib/lexical/iframeWidgetLayout';
 import { ServerSafeNode } from '@/lib/domParser';
+import { makeListItemRule, makeTurndownLinear } from './linearTurndown';
 import {
   formatMentionToken,
   isMentionKind,
@@ -387,7 +388,7 @@ function markdownLinkDestination(url: string): string {
 }
 
 let _turndownService: TurndownService|null = null;
-const TURNDOWN_BUILD_MARKER = 'widget-markdown-v11-bracket-placeholders';
+const TURNDOWN_BUILD_MARKER = 'widget-markdown-v12-linear';
 function getTurndown(): TurndownService {
   const cachedMarker = (_turndownService as AnyBecauseHard | null)?.__buildMarker;
   if (!_turndownService || cachedMarker !== TURNDOWN_BUILD_MARKER) {
@@ -433,6 +434,7 @@ function getTurndown(): TurndownService {
         return ''
       },
     })
+    turndownService.addRule('listItem', makeListItemRule());
     turndownService.addRule('iframe-widget-markdown', {
       filter: ['iframe'],
       replacement: (_content, node) => {
@@ -676,6 +678,7 @@ function getTurndown(): TurndownService {
       },
     });
     turndownService.escape = escapeMarkingTextBrackets.bind(null, turndownService.escape.bind(turndownService));
+    makeTurndownLinear(turndownService);
     (turndownService as AnyBecauseHard).__buildMarker = TURNDOWN_BUILD_MARKER;
     _turndownService = turndownService;
   }
