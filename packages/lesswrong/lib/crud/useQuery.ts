@@ -34,6 +34,7 @@ declare global {
     __LW_SSR_GQL__?: Record<string, { data: any, errors?: GraphQLFormattedError[] }>;
     __LW_SSR_GQL_STORE_MAP__?: Map<string, JsonObject>;
     __lwSsrGql?: {
+      html: (swapped: string) => string;
       get: (key: string) => unknown;
       expect: (key: string) => void;
       isExpected: (key: string) => boolean;

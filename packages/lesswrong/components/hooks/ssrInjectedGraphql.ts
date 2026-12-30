@@ -33,6 +33,34 @@ export function packSsrObjectStoreDelta(delta: Record<string, JsonObject>): SsrO
   return Object.values(groups).map(packObjectTable);
 }
 
+const swappedHtmlEscapes: Record<string, string> = {
+  "'": "&#x27;",
+  "&#x27;": "'",
+  '"': "&quot;",
+  "&quot;": '"',
+  "\u00a0": "&nbsp;",
+  "&nbsp;": "\u00a0",
+};
+
+/**
+ * Matches the escapes to swap in the text of some HTML. Also matches tags, and
+ * elements whose text React doesn't escape, so that nothing in those is matched.
+ */
+const swappableHtmlEscapes = /<(style|script)\b[^]*?<\/\1>|<[^>]*>|&#x27;|&quot;|&nbsp;|['"\u00a0]/g;
+
+/**
+ * Swap how some characters are written in the text of HTML from the database,
+ * between the way that it writes them and the way that React does when it
+ * renders that HTML. Query results are embedded in pages that also have the same
+ * HTML as rendered, and compress better the longer the matches between the two.
+ *
+ * Swapping twice returns the original string, whatever it contains. The loader
+ * script does that in the browser, so the query results aren't changed.
+ */
+export function swapHtmlEscapes(html: string): string {
+  return html.replace(swappableHtmlEscapes, (match) => swappedHtmlEscapes[match] ?? match);
+}
+
 export function getSsrInjectedGraphqlLoaderScript() {
   // This script sets up a small global API for SSR-injected GraphQL results.
   //
@@ -57,6 +85,7 @@ export function getSsrInjectedGraphqlLoaderScript() {
 
     const subscribersByKey = new Map();
     const expectedKeys = new Set();
+    const swappedHtmlEscapes = ${JSON.stringify(swappedHtmlEscapes)};
     function ensureInjectedStore() {
       return (window.__LW_SSR_GQL__ ??= {});
     }
@@ -72,6 +101,9 @@ export function getSsrInjectedGraphqlLoaderScript() {
     }
 
     window.__lwSsrGql = {
+      html(swapped) {
+        return swapped.replace(${swappableHtmlEscapes}, (match) => swappedHtmlEscapes[match] ?? match);
+      },
       get(key) {
         const store = window.__LW_SSR_GQL__;
         return store ? store[key] : undefined;

@@ -715,26 +715,23 @@ const ContentItemBodyInner = ({parsedHtml, passedThroughProps, root=false, inser
  * if there's an attribute which React knows by a different name, apply the
  * inverse mapping, ie class->className, srcset->srcSet.
  *
+ * Keeps the attributes in order, because React renders them in that order, and
+ * pages compress better if they match the HTML that's in the query results.
+ *
  * This is NOT a sanitization/validation function. The expectation is that the
  * HTML was validated before it was passed to ContentItemBody and parsed.
  */
 function translateAttribs(attribs: Record<string,string>): Record<string,any> {
-  // React's server renderer emits string `on*` attributes on custom elements
-  // (such as MathJax's `mjx-*` elements) as-is, so they're dropped here.
-  let attribsCopy: any = Object.fromEntries(
-    Object.entries(attribs).filter(([name]) => !/^on/i.test(name))
+  return Object.fromEntries(
+    Object.entries(attribs)
+      // React's server renderer emits string `on*` attributes on custom elements
+      // (such as MathJax's `mjx-*` elements) as-is, so they're dropped here.
+      .filter(([name]) => !/^on/i.test(name))
+      .map(([name, value]) => [
+        mapAttributeNames[name] ?? name,
+        name === 'style' ? parseInlineStyle(value) : value,
+      ])
   );
-  if ('style' in attribsCopy) {
-    attribsCopy.style = parseInlineStyle(attribs.style);
-  }
-
-  for (const attribKey of Object.keys(attribsCopy)) {
-    if (attribKey in mapAttributeNames) {
-      attribsCopy[mapAttributeNames[attribKey]] = attribsCopy[attribKey];
-      delete attribsCopy[attribKey];
-    }
-  }
-  return attribsCopy;
 }
 
 /**
