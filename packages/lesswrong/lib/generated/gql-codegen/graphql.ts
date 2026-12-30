@@ -15086,6 +15086,16 @@ export type PostsPreviewTooltipSingleQuery = { __typename?: 'Query', post: { __t
       & PostsList
     ) | null } | null };
 
+export type PostPreloadQueryVariables = Exact<{
+  documentId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type PostPreloadQuery = { __typename?: 'Query', post: { __typename?: 'SinglePostOutput', result: (
+      { __typename?: 'Post' }
+      & PostsListWithVotes
+    ) | null } | null };
+
 export type multiPostusePublishedPostsQueryQueryVariables = Exact<{
   selector?: InputMaybe<PostSelector>;
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -22508,6 +22518,7 @@ export type multiSubscriptionuseNotifyMeQueryDocument = DocumentNode<multiSubscr
 export type createSubscriptionuseNotifyMeDocument = DocumentNode<createSubscriptionuseNotifyMeMutation, createSubscriptionuseNotifyMeMutationVariables>;
 export type PostAnalyticsQueryDocument = DocumentNode<PostAnalyticsQueryQuery, PostAnalyticsQueryQueryVariables>;
 export type PostsPreviewTooltipSingleDocument = DocumentNode<PostsPreviewTooltipSingleQuery, PostsPreviewTooltipSingleQueryVariables>;
+export type PostPreloadDocument = DocumentNode<PostPreloadQuery, PostPreloadQueryVariables>;
 export type multiPostusePublishedPostsQueryDocument = DocumentNode<multiPostusePublishedPostsQueryQuery, multiPostusePublishedPostsQueryQueryVariables>;
 export type markPostCommentsReadDocument = DocumentNode<markPostCommentsReadMutation, markPostCommentsReadMutationVariables>;
 export type RefreshDbSettingsDocument = DocumentNode<RefreshDbSettingsMutation, RefreshDbSettingsMutationVariables>;

@@ -33,9 +33,11 @@ const isLinkValid = (props: LinkProps): props is HashLinkProps => {
   return typeof props.to === "string" || typeof props.to === "object";
 };
 
+const postPagesWithFixedPaths = ['/about', '/faq'];
+
 const isPrefetchablePostLink = (to: string) => {
   // TODO: maybe we want this to be a configurable prop at the callsite?
-  return to.startsWith('/posts/') || /^\/s\/[a-z0-9]+\/p\/[a-z0-9]+$/.test(to);
+  return postPagesWithFixedPaths.includes(to) || to.startsWith('/posts/') || /^\/s\/[a-z0-9]+\/p\/[a-z0-9]+$/.test(to);
 };
 
 export const Link = ({eventProps, ...props}: LinkProps) => {
