@@ -86,8 +86,8 @@ type-text.svg: https://thenounproject.com/icon/type-text-5709740/
 
 misrepresentation.png: By LW user simon (https://www.lesswrong.com/posts/SzdevMqBusoqbvWgt/open-thread-with-experimental-feature-reactions?commentId=XKRHE6pJYGgpbdQgp)
 write-a-post.svg: Original drawing, made for LessWrong
-positive-sum-trade-arrows.svg: Grok-generated drawing, traced to SVG for LessWrong
-misleading-graph.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-void-g.svg: Grok-generated drawing, traced to SVG for LessWrong
-destroyed-by-truth-torch.svg: Original drawing, made for LessWrong
-forgiven-dove-curve.svg: Grok-generated drawing, traced to SVG for LessWrong
+positive-sum-trade.svg: Original drawing, made for LessWrong
+misleading.svg: Original drawing, made for LessWrong
+the-void.svg: Original drawing, made for LessWrong
+destroyed-by-truth.svg: Original drawing, made for LessWrong
+i-forgive-you.svg: Original drawing, made for LessWrong
