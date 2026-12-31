@@ -13,6 +13,7 @@ import type { Provider } from '@lexical/yjs';
 import * as Y from 'yjs';
 import { JSDOM } from 'jsdom';
 import allLexicalNodes from '@/components/lexical/nodes/allLexicalNodes';
+import { buildEditorImportMap } from '@/components/editor/lexicalDomImport';
 import PlaygroundEditorTheme from '@/components/lexical/themes/PlaygroundEditorTheme';
 import { withDomGlobals } from './withDomGlobals';
 
@@ -38,6 +39,9 @@ export function htmlToYjsBinary(html: string): Uint8Array {
     const ydoc = new Y.Doc();
     const editor = createEditor({
       nodes: allLexicalNodes,
+      html: {
+        import: buildEditorImportMap(),
+      },
       theme: PlaygroundEditorTheme,
       onError: (error) => {
         // eslint-disable-next-line no-console
