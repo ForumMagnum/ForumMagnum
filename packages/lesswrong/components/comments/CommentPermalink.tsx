@@ -1,10 +1,13 @@
 import { useForumType } from '@/components/hooks/useForumType';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import classNames from 'classnames';
+import orderBy from 'lodash/orderBy';
 import { commentIsHiddenPendingReview } from '../../lib/collections/comments/helpers';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
 import Divider from "../common/Divider";
+import InlineSelect from "../common/InlineSelect";
 import CommentOnPostWithReplies from "./CommentOnPostWithReplies";
 import CommentWithReplies from "./CommentWithReplies";
 import SeeInContextLink from "./SeeInContextLink";
@@ -13,6 +16,7 @@ import { defineStyles } from '../hooks/defineStyles';
 import { useCurrentUserId, useFilteredCurrentUser } from '../common/withUser';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import { breakpoints } from '@/lib/breakpoints';
+import type { ForumTypeString } from '@/lib/instanceSettings';
 import { NarrationCommentPlaceContext, usePublishedPermalinkNarrationComments } from '../narration/narrationComments';
 
 const CommentWithRepliesFragmentQuery = gql(`
@@ -24,6 +28,33 @@ const CommentWithRepliesFragmentQuery = gql(`
     }
   }
 `);
+
+type ReplySorting = "newest"|"oldest"|"top";
+
+interface ReplySortOption {
+  value: ReplySorting
+  label: string
+}
+
+const replySortOptions: ReplySortOption[] = [
+  { value: "newest", label: "newest" },
+  { value: "oldest", label: "oldest" },
+  { value: "top", label: "top scoring" },
+];
+
+function sortReplies(replies: CommentsList[], sorting: ReplySorting, forumType: ForumTypeString): CommentsList[] {
+  const getPostedAt = (reply: CommentsList) => new Date(reply.postedAt).getTime();
+  switch (sorting) {
+    case "newest":
+      return orderBy(replies, getPostedAt, "desc");
+    case "oldest":
+      return orderBy(replies, getPostedAt, "asc");
+    case "top": {
+      const scoreField = forumType === "AlignmentForum" ? "afBaseScore" : "baseScore";
+      return orderBy(replies, [reply => reply[scoreField] ?? 0, getPostedAt], ["desc", "desc"]);
+    }
+  }
+}
 
 const styles = defineStyles("CommentPermalink", (theme: ThemeType) => ({
   root: {
@@ -42,6 +73,13 @@ const styles = defineStyles("CommentPermalink", (theme: ThemeType) => ({
     [breakpoints.down('md')]: {
       marginTop: 16
     }
+  },
+  labelWithSorting: {
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    columnGap: 16,
+    marginRight: 10,
   },
   seeInContext: {
     textAlign: "right",
@@ -67,7 +105,12 @@ const CommentPermalink = ({
   const { data, loading, error, refetch } = useQuery(CommentWithRepliesFragmentQuery, {
     variables: { documentId: documentId },
   });
-  const comment = data?.comment?.result;
+  const loadedComment = data?.comment?.result;
+  const [replySortOption, setReplySortOption] = useState(replySortOptions[0]);
+  const comment = useMemo(() => loadedComment && {
+    ...loadedComment,
+    latestChildren: sortReplies(loadedComment.latestChildren, replySortOption.value, forumType),
+  }, [loadedComment, replySortOption, forumType]);
   usePublishedPermalinkNarrationComments(comment);
 
   if (silentLoading && !comment) return null;
@@ -108,10 +151,21 @@ const CommentPermalink = ({
     return null;
   }
 
+  const showReplySorting = comment.shortform && comment.latestChildren.length > 1;
+
   // NB: classes.root is not in the above styles, but is used by eaTheme
   return (
     <div className={classes.root}>
-      <div className={classes.permalinkLabel}>Comment Permalink</div>
+      <div className={classNames(classes.permalinkLabel, classes.labelWithSorting)}>
+        <span>Comment Permalink</span>
+        {showReplySorting && <span>
+          Replies sorted by <InlineSelect
+            options={replySortOptions}
+            selected={replySortOption}
+            handleSelect={(option: ReplySortOption) => setReplySortOption(option)}
+          />
+        </span>}
+      </div>
       <div>
         <NarrationCommentPlaceContext value="permalinkWidget">
           {post ? (
