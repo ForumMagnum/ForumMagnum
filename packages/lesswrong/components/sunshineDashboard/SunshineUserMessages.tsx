@@ -248,13 +248,15 @@ interface SunshineUserMessagesProps {
   setSidebarTab: (tab: SelectedSidebarTab) => void;
   onRejectStart?: (content: ContentItem) => void;
   onRejectFailed?: (content: ContentItem) => void;
-  /** Set in the Inbox view, to the conversation the Moderator Inbox is showing */
+  /** Set whenever the sidebar shows a Moderator Inbox thread, on any tab, to that thread's conversation. The thread gets the column's height, so the sections here stay closed until opened. */
   inboxViewConversationId?: string;
+  /** On the Inbox tab the Rejections and Send Message sections are left out entirely until opened by their keys */
+  inboxOnly?: boolean;
 }
 
 type EmptySection = 'userMessages' | 'reject';
 
-const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedContent, sidebarTab, setSidebarTab, onRejectStart, onRejectFailed, inboxViewConversationId}: SunshineUserMessagesProps) => {
+const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedContent, sidebarTab, setSidebarTab, onRejectStart, onRejectFailed, inboxViewConversationId, inboxOnly = false}: SunshineUserMessagesProps) => {
   const classes = useStyles(styles);
 
   const highlightedMessageTemplateIds = useMemo(() => {
@@ -580,9 +582,22 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     />
   </>;
 
+  // Beside an inbox thread the suggestions are closed, so the headers say how many are waiting
+  const suggestedMessageCount = highlightedMessageTemplateIds.size;
+  const sendMessageTitle = inInboxView && !dmTabActive && suggestedMessageCount > 0
+    ? `Send Message (${suggestedMessageCount} suggested)`
+    : "Send Message";
+  const suggestedRejectionCount = canReject ? highlightedRejectionTemplateIds.size : 0;
+  const rejectionsTitle = inInboxView && !rejectTabActive && suggestedRejectionCount > 0
+    ? `Rejections (${suggestedRejectionCount} suggested)`
+    : "Rejections";
+  const rejectionsClosedBesideThread = inInboxView && !rejectTabActive;
+  const sendMessageClosedBesideThread = inInboxView && !dmTabActive && !canSendDraftMessage;
+
   return <div className={classes.root}>
     <ModerationSidebarSection
       hidden={inInboxView && displayedConversations.length === 0}
+      compact={inInboxView && !userMessagesActive}
       header={<CollapsibleSectionHeader
         title={inInboxView ? `Other recent conversations (${conversationCount})` : "Conversations"}
         expanded={userMessagesActive}
@@ -644,12 +659,14 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     <ModerationSidebarSection
       fillsAvailableSpace={rejectTabActive}
       sharesAvailableSpace
-      hidden={inInboxView && !rejectTabActive}
+      hidden={inboxOnly && !rejectTabActive}
+      compact={rejectionsClosedBesideThread}
+      bodyHidden={rejectionsClosedBesideThread}
       header={<CollapsibleSectionHeader
-        title="Rejections"
+        title={rejectionsTitle}
         keystroke="R"
         expanded={rejectTabActive}
-        minimal={!canReject && !rejectTabActive}
+        minimal={(!canReject || inInboxView) && !rejectTabActive}
         onToggle={() => toggleSection('reject', rejectTabActive, !canReject)}
       />}
     >
@@ -673,15 +690,17 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     <ModerationSidebarSection
       fillsAvailableSpace={dmTabActive}
       sharesAvailableSpace
-      hidden={inInboxView && !dmTabActive}
+      hidden={inboxOnly && !dmTabActive}
+      compact={sendMessageClosedBesideThread}
       header={<CollapsibleSectionHeader
-        title="Send Message"
+        title={sendMessageTitle}
         keystroke="Shift+M"
         expanded={dmTabActive}
+        minimal={sendMessageClosedBesideThread}
         onToggle={handleSelectDmTab}
       />}
     >
-      {!actionSectionExpanded && (
+      {!actionSectionExpanded && !inInboxView && (
         <GroupedModerationTemplateList
           collectionName="Messages"
           onTemplateClick={handleMessageTemplateClick}
@@ -694,7 +713,8 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
       <div className={classNames({ [classes.hiddenTabContent]: !dmTabActive })}>
         {dmTabContents}
       </div>
-      {!actionSectionExpanded && highlightedMessageTemplateIds.size > 0 && (
+      {/* Beside an inbox thread the button only shows for a draft that is waiting to be sent */}
+      {!actionSectionExpanded && highlightedMessageTemplateIds.size > 0 && (!inInboxView || canSendDraftMessage) && (
         <div className={classes.collapsedSendButton}>
           <ComposerSubmitButton
             label="Send Message"

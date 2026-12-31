@@ -40,6 +40,11 @@ const styles = defineStyles('ModerationSidebarSection', (theme: ThemeType) => ({
   hidden: {
     display: 'none',
   },
+  // A closed section beside an inbox thread is one thin line, so the conversation keeps the column's height
+  compact: {
+    paddingTop: 5,
+    paddingBottom: 5,
+  },
 }));
 
 const ModerationSidebarSection = ({
@@ -49,6 +54,8 @@ const ModerationSidebarSection = ({
   sharesAvailableSpace = false,
   withDivider = true,
   hidden = false,
+  compact = false,
+  bodyHidden = false,
 }: {
   header: React.ReactNode;
   children?: React.ReactNode;
@@ -56,6 +63,9 @@ const ModerationSidebarSection = ({
   sharesAvailableSpace?: boolean;
   withDivider?: boolean;
   hidden?: boolean;
+  compact?: boolean;
+  /** Keeps the body mounted, so its state survives, without showing it */
+  bodyHidden?: boolean;
 }) => {
   const classes = useStyles(styles);
 
@@ -65,13 +75,14 @@ const ModerationSidebarSection = ({
         [classes.withDivider]: withDivider,
         [classes.fillsAvailableSpace]: fillsAvailableSpace,
         [classes.hidden]: hidden,
+        [classes.compact]: compact,
       })}
       data-moderation-sidebar-section="true"
       data-moderation-sidebar-fills-space={fillsAvailableSpace ? 'true' : undefined}
       data-moderation-sidebar-shares-space={sharesAvailableSpace ? 'true' : undefined}
     >
       <div className={classes.header}>{header}</div>
-      <div className={classes.body} data-moderation-sidebar-section-body="true">
+      <div className={classNames(classes.body, { [classes.hidden]: bodyHidden })} data-moderation-sidebar-section-body="true">
         {children}
       </div>
     </div>

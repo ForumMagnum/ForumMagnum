@@ -8,10 +8,10 @@ import { commentGetPageUrl } from '@/lib/collections/comments/helpers';
 import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 import LLMScoreBadge from './LLMScoreBadge';
 import ModerationSidebarSection from './ModerationSidebarSection';
-import ModerationSectionTitle from './ModerationSectionTitle';
 import type { InboxAction } from './inboxReducer';
 import { isTeamInboxThreadOpen, type TeamInboxThread } from './teamInboxThreads';
 import { useTeamInboxThreadUpdates } from './useTeamInboxThreadUpdates';
+import TeamInboxThreadActions from './TeamInboxThreadActions';
 
 const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
   root: {
@@ -22,16 +22,17 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     flexDirection: 'column',
     overflow: 'hidden',
   },
+  // Two fixed lines at most, so a long title or rejection reason cannot take the
+  // conversation's height. Both are spelled out in full in the conversation below.
   appealSection: {
-    paddingBottom: 12,
+    paddingBottom: 8,
     borderBottom: theme.palette.border.normal,
     backgroundColor: theme.palette.background.paper,
     flexShrink: 0,
-    overflow: 'auto',
-    maxHeight: '50%',
+    minWidth: 0,
   },
   title: {
-    margin: '0 0 12px',
+    margin: '0 0 8px',
     fontSize: 16,
     fontWeight: 500,
     lineHeight: 1.4,
@@ -41,7 +42,7 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     ...theme.typography.commentStyle,
     display: 'block',
     width: '100%',
-    margin: '6px 0 12px',
+    margin: '0 0 8px',
     padding: 6,
     fontSize: 14,
   },
@@ -49,25 +50,24 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     display: 'flex',
     alignItems: 'center',
     gap: 12,
+    minWidth: 0,
     fontSize: 14,
-    marginBottom: 6,
+    marginBottom: 4,
   },
-  appealMessage: {
-    marginBottom: 12,
-    padding: '8px 10px',
-    borderLeft: `3px solid ${theme.palette.primary.main}`,
-    backgroundColor: theme.palette.background.primaryTranslucent,
-  },
-  explanation: {
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'anywhere',
-    marginTop: 4,
-    fontSize: 15,
-    lineHeight: 1.5,
-    color: theme.palette.grey[900],
+  // Shrinks before the LLM score beside it does, so the score is always in view
+  appealedContentLink: {
+    flex: '0 1 auto',
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   rejectionReason: {
     fontSize: 13,
+    fontWeight: 600,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   conversation: {
     flex: 1,
@@ -80,12 +80,20 @@ const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
     color: theme.palette.error.main,
     marginTop: 8,
   },
+  // The thread's own controls share one line under the composer, so nothing else is stacked below the conversation
+  accessoryRow: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '2px 8px',
+    marginTop: 6,
+  },
   keepOpenLabel: {
     display: 'flex',
     alignItems: 'center',
     gap: 4,
     width: 'fit-content',
-    marginTop: 6,
     fontSize: 12,
     color: theme.palette.grey[600],
     cursor: 'pointer',
@@ -155,13 +163,10 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
     [rejectedReason]
   );
 
+  // The appellant's explanation is not repeated here: it is the message that opens the review in the conversation below
   return <>
-    <div className={classes.appealMessage}>
-      <ModerationSectionTitle>Appeal</ModerationSectionTitle>
-      <div className={classes.explanation}>{appeal.explanation}</div>
-    </div>
     {content && <div className={classes.appealedContent}>
-      <Link to={content.url}>{content.label}</Link>
+      <Link to={content.url} className={classes.appealedContentLink} title={content.label}>{content.label}</Link>
       <LLMScoreBadge
         documentId={content._id}
         automatedContentEvaluations={content.evaluations}
@@ -170,7 +175,7 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
         showWhenEmpty
       />
     </div>}
-    {content?.isRejected && reasonSummary && <div className={classes.rejectionReason}><strong>{reasonSummary}</strong></div>}
+    {content?.isRejected && reasonSummary && <div className={classes.rejectionReason} title={reasonSummary}>{reasonSummary}</div>}
   </>;
 };
 
@@ -206,7 +211,7 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
 
   return (
     <div className={classes.root}>
-      {appeal && <div className={classes.appealSection}>
+      {appeal && getAppealedContentInfo(appeal) && <div className={classes.appealSection}>
         <AppealedContent appeal={appeal} />
       </div>}
       <div className={classes.conversation} key={conversation._id}>
@@ -216,15 +221,18 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
           onMessageSent={handleMessageSent}
           showFullWidthMessages
           editorAccessory={<>
-            <label className={classes.keepOpenLabel}>
-              <Checkbox
-                className={classes.keepOpenCheckbox}
-                checked={keepOpenAfterReply}
-                onChange={() => setKeepOpenAfterReply(!keepOpenAfterReply)}
-                disableRipple
-              />
-              Keep open after replying
-            </label>
+            <div className={classes.accessoryRow}>
+              <label className={classes.keepOpenLabel} title="Keep this conversation open after your next reply, instead of marking it done">
+                <Checkbox
+                  className={classes.keepOpenCheckbox}
+                  checked={keepOpenAfterReply}
+                  onChange={() => setKeepOpenAfterReply(!keepOpenAfterReply)}
+                  disableRipple
+                />
+                Keep open
+              </label>
+              <TeamInboxThreadActions thread={thread} dispatch={dispatch} />
+            </div>
             {error && <div className={classes.error} role="alert">{error}</div>}
           </>}
         />
@@ -246,7 +254,6 @@ const TeamInboxThreadView = ({ threads, thread, onSelectThread, currentUser, dis
     <ModerationSidebarSection
       fillsAvailableSpace
       header={<>
-        <ModerationSectionTitle>Moderator Inbox</ModerationSectionTitle>
         {threads.length > 1
           ? <select
             className={classes.selector}
