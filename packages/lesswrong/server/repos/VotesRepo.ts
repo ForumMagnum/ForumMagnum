@@ -161,8 +161,8 @@ class VotesRepo extends AbstractRepo<"Votes"> {
           AND revision_md_parent._id = revision_md."parentDocumentId"
         )
         WHERE
-          v."scoreChange" ${showNegative ? "<>" : ">"} 0
-          OR "reactionVoteCount" > 0
+          (v."scoreChange" ${showNegative ? "<>" : ">"} 0 OR "reactionVoteCount" > 0)
+          ${af ? 'AND (comment."af" IS TRUE OR post."af" IS TRUE)' : ''}
         `,
         [userId, startDate, endDate],
         `getLWKarmaChanges(${userId}, ${startDate}, ${endDate})`
