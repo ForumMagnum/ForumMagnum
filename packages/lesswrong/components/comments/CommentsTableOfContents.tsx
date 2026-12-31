@@ -1,4 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
+import { getForumKarma } from '@/lib/voting/forumKarma';
 import React, { useEffect, useRef, useState } from 'react';
 import { registerComponent } from "../../lib/vulcan-lib/components";
 import { flattenCommentBranch, type CommentTreeNode } from '../../lib/utils/unflatten';
@@ -144,16 +145,14 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
   highlightedCommentId: string|null,
   highlightDate: Date|undefined,
 }) => {
-  const { isAF } = useForumType();
+  const { forumType } = useForumType();
   const classes = useStyles(styles);
   const navigate = useNavigate();
   const { query, location } = useLocation();
   const { entriesById, revealComment } = useCommentPoolComments();
   const comment = commentTree.item;
   
-  const score = (isAF && comment.af)
-    ? comment.afBaseScore
-    : comment.baseScore;
+  const score = getForumKarma(comment, forumType);
   
   return <>
     <TableOfContentsRow

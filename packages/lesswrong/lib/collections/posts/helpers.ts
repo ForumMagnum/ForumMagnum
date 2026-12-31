@@ -411,11 +411,6 @@ export const postCanDelete = (currentUser: UsersCurrent|null, post: PostsBase): 
   return (userOwns(currentUser, post) || isPostGroupOrganizer) && !!post.draft
 }
 
-export const postGetKarma = (post: PostsBase|DbPost, forumType: ForumTypeString): number => {
-  const baseScore = (forumType === 'AlignmentForum' && post.af) ? post.afBaseScore : post.baseScore
-  return baseScore || 0
-}
-
 export type CoauthoredPost = NullablePartial<Pick<DbPost, "coauthorUserIds">>
 
 export const userIsPostCoauthor = (user: UsersMinimumInfo|DbUser|null, post: CoauthoredPost): boolean => {

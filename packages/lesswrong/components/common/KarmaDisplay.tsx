@@ -1,4 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
+import { getForumKarma } from '@/lib/voting/forumKarma';
 import React from "react";
 import type { TooltipPlacement } from "@/components/common/TooltipGroup";
 import LWTooltip from "./LWTooltip";
@@ -8,10 +9,8 @@ const KarmaDisplay = ({document, placement="left", linkItem}: {
   placement?: TooltipPlacement,
   linkItem?: React.ReactNode,
 }) => {
-  const { isAF } = useForumType();
-  const baseScore = (isAF && document.af)
-    ? document.afBaseScore
-    : document.baseScore;
+  const { isAF, forumType } = useForumType();
+  const baseScore = getForumKarma(document, forumType);
   const afBaseScore = !isAF && document.af
     ? document.afBaseScore
     : null;
@@ -21,7 +20,7 @@ const KarmaDisplay = ({document, placement="left", linkItem}: {
       clickable={!!linkItem}
       title={
         <div>
-          <div>{baseScore ?? 0} karma</div>
+          <div>{baseScore} karma</div>
           <div>({document.voteCount} votes)</div>
           {linkItem}
           {afBaseScore &&
@@ -30,7 +29,7 @@ const KarmaDisplay = ({document, placement="left", linkItem}: {
         </div>
       }
     >
-      {baseScore ?? 0}
+      {baseScore}
     </LWTooltip>
   );
 };

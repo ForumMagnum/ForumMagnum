@@ -4,7 +4,7 @@ import React from 'react';
 import { useHover } from '../common/withHover';
 import classNames from 'classnames';
 import withErrorBoundary from '../common/withErrorBoundary';
-import { commentGetKarma } from '../../lib/collections/comments/helpers'
+import { getForumKarma } from '@/lib/voting/forumKarma';
 import { isMobile } from '../../lib/utils/isMobile'
 import { CommentTreeOptions } from './commentTree';
 import { metaNoticeStyles } from "./CommentsItem/metaNoticeStyles";
@@ -180,7 +180,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
           <ShowParentComment />
         </span>}
         {!comment.draft && <span className={classes.leadingInfo}>
-          {commentGetKarma(comment, forumType)}
+          {getForumKarma(comment, forumType)}
         </span>}
         {comment.draft && <span className={classes.leadingInfo}>
           [Draft]

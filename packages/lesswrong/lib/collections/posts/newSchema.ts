@@ -62,7 +62,7 @@ import {
 } from "../../vulcan-users/permissions";
 import { getDenormalizedEditableResolver, getNormalizedEditableResolver, getNormalizedEditableSqlResolver, getRevisionsResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
-import { AF_ONLY_BASE_SCORE_FIELD, AF_ONLY_EXTENDED_SCORE_FIELD, AF_ONLY_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
+import { onlyReadableOnAf, DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
 import { getLatestRev } from "@/server/editor/utils";
 import { getLocalTime } from "@/server/mapsUtils";
 import { getDefaultPostLocationFields, getDialogueMessageTimestamps, getPostHTML, getDialogueResponseIds } from "@/server/posts/utils";
@@ -4201,9 +4201,9 @@ const schema = {
   extendedScore: DEFAULT_EXTENDED_SCORE_FIELD,
   score: DEFAULT_SCORE_FIELD,
   inactive: DEFAULT_INACTIVE_FIELD,
-  afBaseScore: AF_ONLY_BASE_SCORE_FIELD,
-  afExtendedScore: AF_ONLY_EXTENDED_SCORE_FIELD,
-  afVoteCount: AF_ONLY_VOTE_COUNT_FIELD,
+  afBaseScore: onlyReadableOnAf(DEFAULT_AF_BASE_SCORE_FIELD),
+  afExtendedScore: onlyReadableOnAf(DEFAULT_AF_EXTENDED_SCORE_FIELD),
+  afVoteCount: onlyReadableOnAf(DEFAULT_AF_VOTE_COUNT_FIELD),
   frontpageClassification: {
     graphql: {
       outputType: "FrontpageClassification",
