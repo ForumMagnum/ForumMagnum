@@ -1,8 +1,9 @@
-import { $getRoot, type LexicalEditor } from "lexical";
+import { $getRoot, $selectAll, $getSelection, type LexicalEditor } from "lexical";
+import { $generateJSONFromSelectedNodes, $generateNodesFromSerializedNodes } from "@lexical/clipboard";
 import { $generateHtmlFromNodes } from "@lexical/html";
 import { withDomGlobals } from "@/server/editor/withDomGlobals";
 import { $isImageNode, type ImageNode } from "@/components/lexical/nodes/ImageNode";
-import { setupEditorWithHtml, walkLexicalNodes } from "./lexicalTestHelpers";
+import { runEditorUpdate, setupEditorWithHtml, walkLexicalNodes } from "./lexicalTestHelpers";
 
 const IMG_SRC = "https://example.com/image.png";
 
@@ -64,5 +65,23 @@ describe("image caption figcaption export/import", () => {
     const html = exportHtml(editor);
     expect(countFigcaptions(html)).toBe(1);
     expect(html).toContain("Real caption");
+  });
+
+  it("keeps the caption when the image is copied and pasted through the lexical clipboard JSON", async () => {
+    const editor = await setupEditorWithHtml(
+      `<p>Before</p><figure class="image"><img src="${IMG_SRC}" alt="">` +
+        `<figcaption><p>My caption</p></figcaption></figure><p>After</p>`
+    );
+
+    await runEditorUpdate(editor, () => {
+      $selectAll();
+      const selection = $getSelection();
+      const serialized = $generateJSONFromSelectedNodes(editor, selection);
+      const pasted = $generateNodesFromSerializedNodes(serialized.nodes);
+      $getRoot().clear().append(...pasted);
+    });
+
+    expect(getFirstImageCaptionText(editor)).toBe("My caption");
+    expect(countFigcaptions(exportHtml(editor))).toBe(1);
   });
 });
