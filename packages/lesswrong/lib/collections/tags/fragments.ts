@@ -24,7 +24,6 @@ export const TagBasicInfo = gql(`
 
     baseScore
     score
-    afBaseScore
     voteCount
     currentUserVote
     currentUserExtendedVote
@@ -35,7 +34,6 @@ export const TagDetailsFragment = gql(`
   fragment TagDetailsFragment on Tag {
     ...TagBasicInfo
     extendedScore
-    afExtendedScore
     subtitle
     oldSlugs
     isRead
@@ -467,6 +465,5 @@ export const WithVoteTag = gql(`
   fragment WithVoteTag on Tag {
     ...TagBasicInfo
     extendedScore
-    afExtendedScore
   }
 `)

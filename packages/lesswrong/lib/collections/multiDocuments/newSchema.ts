@@ -7,7 +7,7 @@ import { getArbitalLinkedPagesFieldResolver } from "../helpers/arbitalLinkedPage
 import { getSummariesFieldResolver, getSummariesFieldSqlResolver } from "../helpers/summariesField";
 import { getNormalizedEditableResolver, getNormalizedEditableSqlResolver } from "@/lib/editor/make_editable";
 import { RevisionStorageType } from "../revisions/revisionSchemaTypes";
-import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField } from "@/lib/make_voteable";
+import { DEFAULT_AF_BASE_SCORE_FIELD, DEFAULT_AF_EXTENDED_SCORE_FIELD, DEFAULT_AF_VOTE_COUNT_FIELD, DEFAULT_BASE_SCORE_FIELD, DEFAULT_CURRENT_USER_EXTENDED_VOTE_FIELD, DEFAULT_CURRENT_USER_VOTE_FIELD, DEFAULT_EXTENDED_SCORE_FIELD, DEFAULT_INACTIVE_FIELD, DEFAULT_SCORE_FIELD, defaultVoteCountField, hiddenFromApi } from "@/lib/make_voteable";
 import { getToCforMultiDocument } from "@/server/tableOfContents";
 import { getContributorsFieldResolver } from "@/lib/collections/helpers/contributorsField";
 import { userCanDeleteMultiDocument } from "./helpers";
@@ -375,9 +375,9 @@ const schema = {
   extendedScore: DEFAULT_EXTENDED_SCORE_FIELD,
   score: DEFAULT_SCORE_FIELD,
   inactive: DEFAULT_INACTIVE_FIELD,
-  afBaseScore: DEFAULT_AF_BASE_SCORE_FIELD,
-  afExtendedScore: DEFAULT_AF_EXTENDED_SCORE_FIELD,
-  afVoteCount: DEFAULT_AF_VOTE_COUNT_FIELD,
+  afBaseScore: hiddenFromApi(DEFAULT_AF_BASE_SCORE_FIELD),
+  afExtendedScore: hiddenFromApi(DEFAULT_AF_EXTENDED_SCORE_FIELD),
+  afVoteCount: { database: DEFAULT_AF_VOTE_COUNT_FIELD.database },
 } satisfies Record<string, CollectionFieldSpecification<"MultiDocuments">>;
 
 export default schema;

@@ -21,8 +21,6 @@ export const MultiDocumentMinimumInfo = gql(`
     baseScore
     extendedScore
     score
-    afBaseScore
-    afExtendedScore
     voteCount
     currentUserVote
     currentUserExtendedVote

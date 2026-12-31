@@ -3392,7 +3392,6 @@ export type MultiDocument = {
   _id: Scalars['String']['output'];
   afBaseScore: Maybe<Scalars['Float']['output']>;
   afExtendedScore: Maybe<Scalars['JSON']['output']>;
-  afVoteCount: Maybe<Scalars['Float']['output']>;
   arbitalLinkedPages: Maybe<ArbitalLinkedPages>;
   baseScore: Scalars['Float']['output'];
   collectionName: MultiDocumentCollectionName;
@@ -9941,9 +9940,6 @@ export type ReviewWinnersReviewWinnerSingleInput = {
 export type Revision = {
   __typename?: 'Revision';
   _id: Scalars['String']['output'];
-  afBaseScore: Maybe<Scalars['Float']['output']>;
-  afExtendedScore: Maybe<Scalars['JSON']['output']>;
-  afVoteCount: Maybe<Scalars['Float']['output']>;
   agentMarkdown: Maybe<Scalars['String']['output']>;
   agentMarkdownExcerpt: Maybe<Scalars['String']['output']>;
   baseScore: Scalars['Float']['output'];
@@ -11039,7 +11035,6 @@ export type Tag = {
   adminOnly: Scalars['Boolean']['output'];
   afBaseScore: Maybe<Scalars['Float']['output']>;
   afExtendedScore: Maybe<Scalars['JSON']['output']>;
-  afVoteCount: Maybe<Scalars['Float']['output']>;
   arbitalLinkedPages: Maybe<ArbitalLinkedPages>;
   authorOnly: Scalars['Boolean']['output'];
   autoTagModel: Maybe<Scalars['String']['output']>;
@@ -20726,7 +20721,7 @@ export type ModeratorActionDisplay = { __typename?: 'ModeratorAction', _id: stri
     & UsersMinimumInfo
   ) | null };
 
-export type MultiDocumentMinimumInfo = { __typename?: 'MultiDocument', _id: string, parentDocumentId: string, collectionName: MultiDocumentCollectionName, fieldName: MultiDocumentFieldName, userId: string, slug: string, oldSlugs: Array<string>, title: string | null, tabTitle: string, tabSubtitle: string | null, preview: string | null, index: number, deleted: boolean, createdAt: string, legacyData: any | null, baseScore: number, extendedScore: any | null, score: number, afBaseScore: number | null, afExtendedScore: any | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
+export type MultiDocumentMinimumInfo = { __typename?: 'MultiDocument', _id: string, parentDocumentId: string, collectionName: MultiDocumentCollectionName, fieldName: MultiDocumentFieldName, userId: string, slug: string, oldSlugs: Array<string>, title: string | null, tabTitle: string, tabSubtitle: string | null, preview: string | null, index: number, deleted: boolean, createdAt: string, legacyData: any | null, baseScore: number, extendedScore: any | null, score: number, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
 
 export type MultiDocumentContentDisplay = (
   { __typename?: 'MultiDocument', tableOfContents: any | null, textLastUpdatedAt: string | null, contents: (
@@ -21420,10 +21415,10 @@ export type TagRelMinimumFragment = (
 
 export type WithVoteTagRel = { __typename: 'TagRel', _id: string, score: number, baseScore: number, extendedScore: any | null, afBaseScore: number | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
 
-export type TagBasicInfo = { __typename?: 'Tag', _id: string, userId: string | null, name: string, shortName: string | null, slug: string, core: boolean, postCount: number, adminOnly: boolean, canEditUserIds: Array<string> | null, suggestedAsFilter: boolean, needsReview: boolean, descriptionTruncationCount: number, createdAt: string, wikiOnly: boolean, deleted: boolean, isSubforum: boolean, noindex: boolean, isArbitalImport: boolean | null, isPlaceholderPage: boolean, baseScore: number, score: number, afBaseScore: number | null, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
+export type TagBasicInfo = { __typename?: 'Tag', _id: string, userId: string | null, name: string, shortName: string | null, slug: string, core: boolean, postCount: number, adminOnly: boolean, canEditUserIds: Array<string> | null, suggestedAsFilter: boolean, needsReview: boolean, descriptionTruncationCount: number, createdAt: string, wikiOnly: boolean, deleted: boolean, isSubforum: boolean, noindex: boolean, isArbitalImport: boolean | null, isPlaceholderPage: boolean, baseScore: number, score: number, voteCount: number, currentUserVote: string | null, currentUserExtendedVote: any | null };
 
 export type TagDetailsFragment = (
-  { __typename?: 'Tag', extendedScore: any | null, afExtendedScore: any | null, subtitle: string | null, oldSlugs: Array<string>, isRead: boolean | null, defaultOrder: number, reviewedByUserId: string | null, wikiGrade: number, subforumModeratorIds: Array<string>, bannerImageId: string | null, squareImageId: string | null, lesswrongWikiImportSlug: string | null, lesswrongWikiImportRevision: string | null, subforumModerators: Array<(
+  { __typename?: 'Tag', extendedScore: any | null, subtitle: string | null, oldSlugs: Array<string>, isRead: boolean | null, defaultOrder: number, reviewedByUserId: string | null, wikiGrade: number, subforumModeratorIds: Array<string>, bannerImageId: string | null, squareImageId: string | null, lesswrongWikiImportSlug: string | null, lesswrongWikiImportRevision: string | null, subforumModerators: Array<(
     { __typename?: 'User' }
     & UsersMinimumInfo
   )>, moderationGuidelines: { __typename?: 'Revision', _id: string, html: string | null } | null, sequence: (
@@ -21629,7 +21624,7 @@ export type TagPageWithArbitalContentAndLensRevisionFragment = (
 );
 
 export type WithVoteTag = (
-  { __typename?: 'Tag', extendedScore: any | null, afExtendedScore: any | null }
+  { __typename?: 'Tag', extendedScore: any | null }
   & TagBasicInfo
 );
 

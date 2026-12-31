@@ -59,8 +59,6 @@ function getDefaultLens(tag: TagPageWithArbitalContentFragment | TagPageRevision
     baseScore: tag.baseScore,
     extendedScore: tag.extendedScore,
     score: tag.score,
-    afBaseScore: tag.afBaseScore,
-    afExtendedScore: tag.afExtendedScore,
     voteCount: tag.voteCount,
     currentUserVote: tag.currentUserVote,
     currentUserExtendedVote: tag.currentUserExtendedVote,
