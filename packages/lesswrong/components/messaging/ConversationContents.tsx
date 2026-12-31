@@ -158,7 +158,7 @@ const ConversationContents = ({conversation, currentUserId, sendEmail = true, on
       <div
         // The scrolling region. The editor sits below it as a separate flex item, so
         // a taller editor shrinks this region rather than covering part of it.
-        className="min-h-0 flex-auto overflow-y-auto px-4 py-0 max-sm:px-6"
+        className="min-h-0 flex-auto overflow-y-auto px-4 max-sm:px-6"
         ref={scrollRef}
       >
         <Link to="/inbox" className="hidden w-fit px-0 pt-3 pb-0 type-body2 font-semibold text-lw-tertiary-main max-sm:block">

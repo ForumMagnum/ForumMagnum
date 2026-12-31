@@ -35,8 +35,8 @@ const EAButton = ({style, variant="contained", eventProps, className, children, 
         // fix here by unsetting `height`.
         "min-w-[30px] rounded-none px-3 py-2 text-[14px] leading-5 normal-case shadow-none hover:opacity-100 [&_.Loading-spinner]:h-auto",
         className,
-        variant === 'contained' && "EAButton-variantContained disabled:bg-always-primary disabled:text-always-white disabled:opacity-50",
-        variant === 'contained' && (style === 'grey' ? "EAButton-greyContained bg-grey-250 text-grey-1000 hover:bg-grey-300" : "bg-always-primary text-always-white hover:bg-primary-dark"),
+        variant === 'contained' && "disabled:bg-always-primary disabled:text-always-white disabled:opacity-50",
+        variant === 'contained' && (style === 'grey' ? "bg-grey-250 text-grey-1000 hover:bg-grey-300" : "bg-always-primary text-always-white hover:bg-primary-dark"),
         variant === 'outlined' && style === 'grey' && "border border-[light-dark(#BCC1C9,#5F5F5F)] text-grey-1000 hover:border-grey-400 hover:bg-grey-200",
       )}
       {...buttonProps}

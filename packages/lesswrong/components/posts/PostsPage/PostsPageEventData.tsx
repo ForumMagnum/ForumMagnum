@@ -153,7 +153,7 @@ const PostsPageEventData = ({post}: {
           {eventCTA}
         </div>}
       </div>
-      {eventCTA && post.startTime && post.onlineEvent && <div className="mx-6 my-0 flex-none max-sm:mt-5 max-sm:mr-0 max-sm:ml-3">
+      {eventCTA && post.startTime && post.onlineEvent && <div className="mx-6 flex-none max-sm:mt-5 max-sm:mr-0 max-sm:ml-3">
         {eventCTA}
       </div>}
       {!post.onlineEvent && <div className="ml-2.5 w-[300px] flex-none max-sm:mt-5 max-sm:ml-0">

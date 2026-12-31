@@ -57,7 +57,7 @@ import { INSERT_INLINE_COMMENT_AT_COMMAND } from '../plugins/CommentPlugin';
 import Loading from '@/components/vulcan-core/Loading';
 import { imageCache, ImageStatus } from './imageCache';
 
-const TOOLBAR_BUTTON_CLASSES = "flex shrink-0 cursor-pointer items-center gap-1 rounded-[6px] border-none bg-transparent px-1.5 py-1 whitespace-nowrap text-grey-700 hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed disabled:opacity-50";
+const TOOLBAR_BUTTON_CLASSES = "flex shrink-0 cursor-pointer items-center gap-1 rounded-[6px] border-none px-1.5 py-1 whitespace-nowrap text-grey-700 hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const RIGHT_CLICK_IMAGE_COMMAND: LexicalCommand<MouseEvent> =
   createCommand('RIGHT_CLICK_IMAGE_COMMAND');
@@ -591,7 +591,7 @@ export default function ImageComponent({
           <div className="absolute -top-10 left-1/2 z-5 flex w-max -translate-x-1/2 flex-nowrap gap-1.5 rounded-[8px] bg-grey-0 px-1.5 py-1 whitespace-nowrap shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] select-none">
             <button
               type="button"
-              className={TOOLBAR_BUTTON_CLASSES}
+              className={classNames(TOOLBAR_BUTTON_CLASSES, "bg-transparent")}
               onClick={openAltTextModal}
               title="Edit image alt text">
               <FileEarmarkTextIcon className="size-4" />
@@ -599,7 +599,7 @@ export default function ImageComponent({
             </button>
             <button
               type="button"
-              className={TOOLBAR_BUTTON_CLASSES}
+              className={classNames(TOOLBAR_BUTTON_CLASSES, "bg-transparent")}
               onClick={openCommentInput}
               title="Add comment">
               <ChatLeftTextIcon className="size-4" />
@@ -608,7 +608,7 @@ export default function ImageComponent({
             <button
               type="button"
               className={classNames(
-                "flex shrink-0 cursor-pointer items-center gap-1 rounded-[6px] border-none px-1.5 py-1 whitespace-nowrap text-grey-700 hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed disabled:opacity-50",
+                TOOLBAR_BUTTON_CLASSES,
                 isCaptionButtonActive ? "bg-grey-200" : "bg-transparent",
               )}
               onClick={() => setShowCaption(!showCaption)}

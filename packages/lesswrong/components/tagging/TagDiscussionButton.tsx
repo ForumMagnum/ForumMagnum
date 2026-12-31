@@ -39,10 +39,6 @@ const TagDiscussionButton = ({tag, text = "Discussion", hideLabel = false, hideP
   });
   const totalCount = data?.comments?.totalCount;
 
-  const labelClass = hideLabel ? "hidden" : "mr-0.5";
-  // optimized for tag page
-  const labelOnMobileClass = hideLabelOnMobile ? "mr-0.5 max-md:hidden" : "mr-0.5";
-
   // The count appears too low when there's no label
   const discussionCountClass = hideLabel ? "-mt-0.5 self-start" : "max-md:-mt-0.5 max-md:self-start";
 
@@ -55,7 +51,7 @@ const TagDiscussionButton = ({tag, text = "Discussion", hideLabel = false, hideP
     {...eventHandlers}
   >
     <CommentOutlinedIcon className="mr-1 size-5 cursor-pointer text-grey-700" />
-    <span className={classNames(labelClass, labelOnMobileClass)}>{text}</span>
+    <span className={classNames("mr-0.5", hideLabel && "hidden", hideLabelOnMobile && "max-md:hidden")}>{text}</span>
     {!loading && <span className={discussionCountClass}>{hideParens ? (totalCount ?? 0) : `(${totalCount ?? 0})`}</span>}
     <PopperCard open={showDiscussionPopper} anchorEl={anchorEl} placement="bottom-start" >
       <TagDiscussion tag={tag}/>

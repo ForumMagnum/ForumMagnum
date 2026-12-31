@@ -115,7 +115,7 @@ const TaggingDashboard = () => {
       // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
       "md:w-[960px]",
     )}>
-      <div className="block pb-[3px] text-[1.5rem] leading-[0.9em] font-[300] text-max-intensity opacity-100">
+      <div className="pb-[3px] text-[1.5rem] leading-[0.9em] font-[300] text-max-intensity">
         <div className={NAVIGATION_LINKS_DIVIDER_CLASSES}/>
         <p><a href="#Pages_in_need_of_work">{dashboardTagsNameAlt} in Need of Work</a></p>
         <p><a href="#Newest_tags">Newest Wikitag</a></p>

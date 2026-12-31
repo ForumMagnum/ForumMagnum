@@ -40,7 +40,7 @@ import {INSERT_LWARTIFACTS_COMMAND} from '../../embeds/LWArtifactsEmbed/LWArtifa
 import { YoutubeIcon } from '../../icons/YoutubeIcon';
 // import { XIcon } from '../../icons/XIcon';
 import classNames from 'classnames';
-import { LEXICAL_TYPEAHEAD_ITEM_CLASSES, LEXICAL_TYPEAHEAD_LIST_ITEM_CLASSES, LEXICAL_TYPEAHEAD_POPOVER_CLASSES, LEXICAL_TYPEAHEAD_LIST_CLASSES } from '../../styles/typeaheadStyles';
+import { LEXICAL_TYPEAHEAD_ITEM_CLASSES, LEXICAL_TYPEAHEAD_POPOVER_CLASSES, LEXICAL_TYPEAHEAD_LIST_CLASSES } from '../../styles/typeaheadStyles';
 
 interface PlaygroundEmbedConfig extends EmbedConfig {
   // Human readable name of the embedded content e.g. Tweet or Google Map.
@@ -508,8 +508,7 @@ function AutoEmbedMenuItem({index, isSelected, onClick, onMouseEnter, option}: {
       tabIndex={-1}
       className={classNames(
         LEXICAL_TYPEAHEAD_ITEM_CLASSES,
-        LEXICAL_TYPEAHEAD_LIST_ITEM_CLASSES,
-        isSelected && "selected",
+        isSelected ? "bg-grey-200" : "bg-grey-0",
       )}
       ref={option.setRefElement}
       role="option"
@@ -530,7 +529,7 @@ function AutoEmbedMenu({options, selectedItemIndex, onOptionClick, onOptionMouse
 }) {
   return (
     <div className={LEXICAL_TYPEAHEAD_POPOVER_CLASSES}>
-      <ul className={LEXICAL_TYPEAHEAD_LIST_CLASSES}>
+      <ul className={classNames(LEXICAL_TYPEAHEAD_LIST_CLASSES, "max-h-[198px]")}>
         {options.map((option: AutoEmbedOption, i: number) => (
           <AutoEmbedMenuItem
             index={i}

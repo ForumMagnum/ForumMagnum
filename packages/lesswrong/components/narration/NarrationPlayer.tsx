@@ -15,7 +15,7 @@ import {
 import { findNarrationComment } from "./narrationComments";
 import { narrationHighlightStyles } from "./narrationHighlighting";
 import { publishNarrationPlayerFootprint, useNarrationPlayerPlacement } from "./narrationPlayerLayout";
-import { NARRATION_PLAYER_FLOATING_MARGIN, NARRATION_SCRUBBER_THUMB_SIZE, narrationPlayerStyles, NARRATION_PLAYER_ICON_BUTTON_CLASSES, NARRATION_PLAYER_SKIP_BUTTON_CLASSES, NARRATION_PLAYER_TIME_CLASSES, NARRATION_PLAYER_SOURCE_OPTION_CLASSES, NARRATION_PLAYER_SOURCE_OPTION_CHOSEN_CLASSES } from "./narrationPlayerStyles";
+import { NARRATION_PLAYER_FLOATING_MARGIN, NARRATION_SCRUBBER_THUMB_SIZE, narrationPlayerStyles } from "./narrationPlayerStyles";
 import type { NarrationPlayerPeekPlayerHandlers } from "./useNarrationPlayerPeek";
 import { isNarrationInProgress, useNarrationPlayback, type NarrationItem } from "./useNarrationPlayback";
 import { formatNarrationPlaybackRate, narrationPlaybackRates, useNarrationPlaybackRate } from "./useNarrationPlaybackRate";
@@ -50,6 +50,14 @@ const NarrationOptionsQuery = gql(`
 
 const SKIP_BACK_MS = 15_000;
 const SKIP_FORWARD_MS = 30_000;
+
+const BUTTON_CLASSES = "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-none p-0 [font-family:inherit] transition-[background-color,color] duration-120 ease-out disabled:cursor-default disabled:opacity-40";
+const PLAIN_BUTTON_CLASSES = classNames(BUTTON_CLASSES, "bg-transparent text-grey-alpha/50 hover:not-disabled:bg-grey-alpha/7 hover:not-disabled:text-normal");
+const SKIP_BUTTON_CLASSES = classNames(PLAIN_BUTTON_CLASSES, "[&_svg]:size-6");
+const TOOL_BUTTON_CLASSES = classNames(PLAIN_BUTTON_CLASSES, "sm:size-[30px] [&_svg]:size-5");
+const SOURCE_OPTION_CLASSES = "cursor-pointer rounded-full border-none px-2.5 py-[3px] [font-family:inherit] text-[12px] font-semibold transition-[background-color,color] duration-120 ease-out hover:text-normal";
+const SOURCE_OPTION_CHOSEN_CLASSES = "bg-panel-default text-normal shadow-[0_1px_2px_light-dark(rgba(0,0,0,0.15),rgba(0,0,0,0.5))]";
+const TIME_CLASSES = "min-w-10 shrink-0 text-center text-[12px] text-dim tabular-nums sm:min-w-0 sm:text-[11px] sm:leading-3.5";
 
 function formatTime(timeMs: number): string {
   const totalSeconds = Math.floor(timeMs / 1000);
@@ -254,7 +262,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
       setAutoScroll={setAutoScroll}
     />}
 
-    {nowReadingLabel && <div className="truncate px-4 pt-2 pb-0 text-[12px] text-dim sm:px-3 sm:pt-2.5">{nowReadingLabel}</div>}
+    {nowReadingLabel && <div className="truncate px-4 pt-2 text-[12px] text-dim sm:px-3 sm:pt-2.5">{nowReadingLabel}</div>}
     <div className={classNames(
       // The timeline has a row to itself, above the buttons. Floating, the play
       // button is in the middle of the row below, with the speed at one side of
@@ -269,7 +277,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
       <div className="flex items-center gap-1.5 sm:gap-2 sm:[grid-area:transport]">
         <button
           type="button"
-          className={classNames(NARRATION_PLAYER_ICON_BUTTON_CLASSES, NARRATION_PLAYER_SKIP_BUTTON_CLASSES)}
+          className={SKIP_BUTTON_CLASSES}
           onClick={() => playback.skip(-SKIP_BACK_MS)}
           disabled={durationMs === null}
           aria-label="Back 15 seconds"
@@ -280,10 +288,8 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         <button
           type="button"
           className={classNames(
-            "NarrationPlayer-iconButton flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-none p-0 [font-family:inherit] transition-[background-color,color] duration-120 ease-out disabled:cursor-default disabled:opacity-40 [&_svg]:size-5",
-            // The loading indicator's own white turns dark in dark mode, which the
-            // button doesn't
-            "bg-primary-main text-always-white hover:not-disabled:bg-primary-dark sm:size-[38px] sm:[&.NarrationPlayer-iconButton]:[&_svg]:size-[22px]",
+            BUTTON_CLASSES,
+            "bg-primary-main text-always-white hover:not-disabled:bg-primary-dark sm:size-[38px] [&_svg]:size-5 sm:[&_svg]:size-[22px]",
           )}
           onClick={isPlayingOrLoading ? playback.pause : playback.play}
           disabled={!settings}
@@ -295,7 +301,8 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
             ? <Loading
               // Takes the place of the play button's icon while there's something to
               // wait for. The site's loading indicator is wider than the button, so it's
-              // scaled down to fit.
+              // scaled down to fit. Its own white turns dark in dark mode, which the
+              // button doesn't.
               className="shrink-0 scale-60 [&_div]:bg-always-white!"
             />
             : <ForumIcon icon={playButtonLabel} className={classNames(
@@ -309,7 +316,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         </button>
         <button
           type="button"
-          className={classNames(NARRATION_PLAYER_ICON_BUTTON_CLASSES, NARRATION_PLAYER_SKIP_BUTTON_CLASSES)}
+          className={SKIP_BUTTON_CLASSES}
           onClick={() => playback.skip(SKIP_FORWARD_MS)}
           disabled={durationMs === null}
           aria-label="Forward 30 seconds"
@@ -323,7 +330,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         // Floating, the times go under the two ends of the scrubber, rather than beside it
         className="-order-1 flex min-w-0 flex-[1_1_100%] items-center gap-2 sm:grid sm:grid-cols-[1fr_1fr] sm:gap-0 sm:[grid-area:timeline] sm:[grid-template-areas:'scrubber_scrubber'_'elapsed_duration']"
       >
-        <span className={classNames(NARRATION_PLAYER_TIME_CLASSES, "sm:justify-self-start sm:[grid-area:elapsed]")}>{formatTime(shownPositionMs)}</span>
+        <span className={classNames(TIME_CLASSES, "sm:justify-self-start sm:[grid-area:elapsed]")}>{formatTime(shownPositionMs)}</span>
         <div className="relative h-5 min-w-[60px] grow sm:[grid-area:scrubber]">
           <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-grey-alpha/14">
             <div className="h-full rounded-[inherit] bg-primary-main" style={{ width: getScrubberFillWidth(shownPositionMs, durationMs) }} />
@@ -343,15 +350,15 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
             aria-valuetext={`${formatTime(shownPositionMs)} of ${durationLabel}`}
           />
         </div>
-        <span className={classNames(NARRATION_PLAYER_TIME_CLASSES, "sm:justify-self-end sm:[grid-area:duration]")}>{durationLabel}</span>
+        <span className={classNames(TIME_CLASSES, "sm:justify-self-end sm:[grid-area:duration]")}>{durationLabel}</span>
       </div>
 
       {recording && <div className="flex shrink-0 rounded-full bg-grey-alpha/6 p-0.5 sm:mt-0.5 sm:justify-self-center sm:[grid-area:source]" role="group" aria-label="What to hear the post in">
         <button
           type="button"
           className={classNames(
-            NARRATION_PLAYER_SOURCE_OPTION_CLASSES,
-            hearsRecording ? NARRATION_PLAYER_SOURCE_OPTION_CHOSEN_CLASSES : "bg-transparent text-dim",
+            SOURCE_OPTION_CLASSES,
+            hearsRecording ? SOURCE_OPTION_CHOSEN_CLASSES : "bg-transparent text-dim",
           )}
           onClick={() => setHearsRecording(true)}
           aria-pressed={hearsRecording}
@@ -362,8 +369,8 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         <button
           type="button"
           className={classNames(
-            NARRATION_PLAYER_SOURCE_OPTION_CLASSES,
-            hearsRecording ? "bg-transparent text-dim" : NARRATION_PLAYER_SOURCE_OPTION_CHOSEN_CLASSES,
+            SOURCE_OPTION_CLASSES,
+            hearsRecording ? "bg-transparent text-dim" : SOURCE_OPTION_CHOSEN_CLASSES,
           )}
           onClick={() => setHearsRecording(false)}
           aria-pressed={!hearsRecording}
@@ -387,10 +394,10 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
       >
         {narrationPlaybackRates.map(rate => <option key={rate} value={rate}>{formatNarrationPlaybackRate(rate)}</option>)}
       </select>
-      <div className="flex items-center gap-0.5 sm:justify-self-end sm:[grid-area:tools] sm:[&_.NarrationPlayer-iconButton]:size-[30px]">
+      <div className="flex items-center gap-0.5 sm:justify-self-end sm:[grid-area:tools]">
         <button
           type="button"
-          className={NARRATION_PLAYER_ICON_BUTTON_CLASSES}
+          className={TOOL_BUTTON_CLASSES}
           onClick={() => setShowSettings(!showSettings)}
           disabled={!settings}
           aria-label="Voice settings"
@@ -399,7 +406,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
         >
           <ForumIcon icon="Sliders" />
         </button>
-        <button type="button" className={NARRATION_PLAYER_ICON_BUTTON_CLASSES} onClick={onClose} aria-label="Close narration" title="Close">
+        <button type="button" className={TOOL_BUTTON_CLASSES} onClick={onClose} aria-label="Close narration" title="Close">
           <ForumIcon icon="Close" />
         </button>
       </div>
@@ -410,7 +417,7 @@ const NarrationPlayer = ({ postId, postHasBody, recording, isPinned, onPin, onCl
       className="absolute size-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
       role="status"
     >{statusMessage}</div>
-    {errorMessage && <div className="px-4 pt-0 pb-2 wrap-anywhere text-error2" role="alert">{errorMessage}</div>}
+    {errorMessage && <div className="px-4 pb-2 wrap-anywhere text-error2" role="alert">{errorMessage}</div>}
   </div>;
 };
 

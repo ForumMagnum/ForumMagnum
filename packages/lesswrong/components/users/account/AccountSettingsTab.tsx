@@ -52,7 +52,7 @@ const AccountSettingsTab = ({
       </SettingsSection>
 
       {isCurrentUser && <SettingsSection title="Security">
-          <div className="px-0 py-3">
+          <div className="py-3">
             <Button
               className="cursor-pointer rounded-[6px] border border-grey-alpha/20 bg-transparent px-4 py-[7px] font-sans text-[13px] font-medium text-grey-700 normal-case transition-[border-color,color] duration-150 ease-[ease] hover:border-grey-alpha/40 hover:bg-grey-alpha/3 hover:text-grey-900"
               onClick={requestPasswordReset}
@@ -65,7 +65,7 @@ const AccountSettingsTab = ({
 
       {!hasAccountDeletionFlow() && (
         <SettingsSection title="Deactivate Account">
-          <div className="px-0 py-3">
+          <div className="py-3">
             <div className="mb-2 text-[12.5px] leading-[1.45] text-grey-500">
               {deactivated
                 ? 'This account is deactivated. Its posts and comments are listed as "[Anonymous]", and the user profile isn\'t accessible.'

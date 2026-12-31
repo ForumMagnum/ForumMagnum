@@ -176,7 +176,7 @@ export default function ExcalidrawComponent({
 
   return (
     <div
-      className={classNames("relative mx-auto my-0 max-w-full", widthPercent === null ? "w-fit" : "w-full")}>
+      className={classNames("relative mx-auto max-w-full", widthPercent === null ? "w-fit" : "w-full")}>
       <ExcalidrawFontFaces />
       {/* type="button", so that clicking it doesn't submit a form that the
           editor is inside of */}

@@ -15,7 +15,7 @@ const RevisionHistoryEntryQuery = gql(`
   }
 `);
 
-const ROOT_CLASSES = "mb-4 ml-2 rounded-l-[2px] rounded-r-none border-t border-r-0 border-b border-l border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-comment-node-even p-3";
+const ROOT_CLASSES = "mb-4 ml-2 rounded-l-[2px] rounded-r-none border border-r-0 border-comment-border bg-panel-comment-node-even p-3";
 
 const AllPostsPageTagRevisionItem = ({tag, revisionId, documentId}: {
   tag: TagWithLensTitles,

@@ -10,7 +10,7 @@ import { commentGetPageUrlFromIds } from '@/lib/collections/comments/helpers';
 export type UltraFeedDebugSortField = 'score' | 'type' | 'title' | 'sources';
 export type UltraFeedDebugSortDirection = 'asc' | 'desc';
 
-const ROOT_CLASSES = "grid grid-cols-[52px_120px_minmax(0,1fr)_190px] items-baseline gap-3 border-b-2 border-grey-alpha/5 px-2 py-1.5 text-[14px] text-dim dark:border-b dark:border-grey-alpha/20";
+const ROOT_CLASSES = "grid grid-cols-[52px_120px_minmax(0,1fr)_190px] items-baseline gap-3 border-b-item-separator px-2 py-1.5 text-[14px] text-dim";
 
 const formatScore = (metadata?: RankedItemMetadata): string => {
   return metadata ? metadata.scoreBreakdown.total.toFixed(2) : 'n/a';
@@ -189,7 +189,7 @@ export const UltraFeedDebugHeader = ({
   onSortChange: (field: UltraFeedDebugSortField, direction: UltraFeedDebugSortDirection) => void;
 }) => {
   return (
-    <div className="grid grid-cols-[52px_120px_minmax(0,1fr)_190px] items-baseline gap-3 border-b-2 border-grey-alpha/5 bg-panel-default px-2 py-1.5 text-[12px] font-bold text-secondary dark:border-b dark:border-grey-alpha/20">
+    <div className="grid grid-cols-[52px_120px_minmax(0,1fr)_190px] items-baseline gap-3 border-b-item-separator bg-panel-default px-2 py-1.5 text-[12px] font-bold text-secondary">
       <HeaderButton field="score" label="Score" sortField={sortField} sortDirection={sortDirection} onSortChange={onSortChange} scoreColumn />
       <HeaderButton field="type" label="Type" sortField={sortField} sortDirection={sortDirection} onSortChange={onSortChange} />
       <HeaderButton field="title" label="Content" sortField={sortField} sortDirection={sortDirection} onSortChange={onSortChange} />

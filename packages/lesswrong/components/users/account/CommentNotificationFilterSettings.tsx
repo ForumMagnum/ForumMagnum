@@ -72,7 +72,7 @@ const CommentNotificationFilterOption = ({ name, description, expression, count,
   children?: React.ReactNode;
 }) => {
   return (
-    <label className="flex cursor-pointer items-start gap-2.5 border-b border-grey-alpha/6 px-0 py-3 last:border-b-0">
+    <label className="flex cursor-pointer items-start gap-2.5 border-b border-grey-alpha/6 py-3 last:border-b-0">
       <input
         type="radio"
         name="commentNotificationFilter"

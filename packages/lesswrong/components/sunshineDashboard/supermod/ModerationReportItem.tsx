@@ -2,6 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
 import { getReportSubject } from './reports';
+import { FOCUSED_LIST_ITEM_CLASSES, LIST_ITEM_CLASSES } from './supermodClasses';
 
 const ModerationReportItem = ({
   report,
@@ -16,11 +17,7 @@ const ModerationReportItem = ({
 
   return (
     <div
-      className={classNames(
-        "flex min-w-0 cursor-pointer items-center overflow-hidden border-b border-b-grey-alpha/10 px-5 py-3 transition-[background-color] duration-100 hover:bg-grey-50",
-        // 20 - 3 to account for border
-        isFocused && "border-l-[3px] border-l-primary-main bg-grey-100 pl-[17px]",
-      )}
+      className={classNames(LIST_ITEM_CLASSES, isFocused && FOCUSED_LIST_ITEM_CLASSES)}
       onClick={onFocus}
     >
       <div className="mr-3 w-[120px] shrink-0 truncate text-[15px] font-medium text-grey-900">

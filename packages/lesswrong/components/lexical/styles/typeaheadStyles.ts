@@ -8,13 +8,8 @@ export const LEXICAL_TYPEAHEAD_POPOVER_CLASSES = classNames(
   "font-sans",
 );
 
-export const LEXICAL_TYPEAHEAD_LIST_CLASSES = classNames(
-  "m-0 scrollbar-none list-none overflow-y-scroll rounded-[8px] p-0 [&::-webkit-scrollbar]:hidden",
-  // Items are 36px tall (8px padding top and bottom, 20px line height).
-  // The scrollbar is hidden, so cut the last visible item in half to make
-  // it visibly scrollable.
-  "max-h-[198px]",
-);
-
-export const LEXICAL_TYPEAHEAD_LIST_ITEM_CLASSES = "m-0 min-w-[180px] cursor-pointer rounded-[8px] outline-none [&.selected]:bg-grey-200";
-export const LEXICAL_TYPEAHEAD_ITEM_CLASSES = "m-0 flex shrink-0 cursor-pointer flex-row content-center rounded-[8px] border-none bg-grey-0 p-2 text-[15px] leading-4 text-grey-1000 first:rounded-t-[8px] first:rounded-b-none last:rounded-t-none last:rounded-b-[8px] hover:bg-grey-200";
+// The scrollbar is hidden, so each menu's max height should cut its last visible
+// item in half, to make it visibly scrollable. LEXICAL_TYPEAHEAD_ITEM_CLASSES
+// makes items 36px tall (8px padding top and bottom, 20px line height).
+export const LEXICAL_TYPEAHEAD_LIST_CLASSES = "m-0 scrollbar-none list-none overflow-y-scroll rounded-[8px] p-0 [&::-webkit-scrollbar]:hidden";
+export const LEXICAL_TYPEAHEAD_ITEM_CLASSES = "m-0 flex min-w-[180px] shrink-0 cursor-pointer flex-row content-center rounded-[8px] border-none p-2 text-[15px] leading-4 text-grey-1000 outline-none first:rounded-t-[8px] first:rounded-b-none last:rounded-t-none last:rounded-b-[8px] hover:bg-grey-200";

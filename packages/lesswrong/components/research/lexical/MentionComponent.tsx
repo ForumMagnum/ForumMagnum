@@ -90,7 +90,7 @@ export default function MentionComponent({ nodeKey, kind, id, title }: MentionCo
     <span
       ref={ref}
       className={classNames(
-        "mx-px my-0 inline-flex cursor-default items-baseline gap-1 rounded-[6px] border border-grey-alpha/8 bg-research-warm/6 py-0 pr-1.5 pl-1 align-baseline text-[0.95em] leading-[1.4] whitespace-nowrap text-primary select-none hover:bg-research-warm/10",
+        "mx-px inline-flex cursor-default items-baseline gap-1 rounded-[6px] border border-grey-alpha/8 bg-research-warm/6 pr-1.5 pl-1 align-baseline text-[0.95em] leading-[1.4] whitespace-nowrap text-primary select-none hover:bg-research-warm/10",
         isFocused && "outline-2 outline-primary-main",
       )}
       data-testid="research-mention-chip"

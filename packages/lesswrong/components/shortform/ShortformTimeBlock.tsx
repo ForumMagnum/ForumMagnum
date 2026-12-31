@@ -23,7 +23,7 @@ const ShortformItem: FC<{comment: ShortformComments}> = ({comment}) => {
   }
   return (
     <CommentPool
-      className="[&.CommentFrame-isSingleLine]:bg-panel-banner-ad-translucent [&.CommentFrame-isSingleLine]:backdrop-filter-none dark:[&.CommentFrame-isSingleLine]:border-none dark:[&.CommentFrame-isSingleLine]:backdrop-blur-[10px] [&.CommentFrame-isSingleLine]:[&_.SingleLineComment-odd]:not-hover:bg-transparent"
+      className="[&.CommentFrame-isSingleLine]:bg-panel-banner-ad-translucent dark:[&.CommentFrame-isSingleLine]:border-none dark:[&.CommentFrame-isSingleLine]:backdrop-blur-[10px] [&.CommentFrame-isSingleLine]:[&_.SingleLineComment-odd]:not-hover:bg-transparent"
       treeOptions={{
         post: comment.post || undefined,
       }}

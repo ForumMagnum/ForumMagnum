@@ -81,7 +81,7 @@ function getPostTitle(): string | null {
  * Get the current user's name from the page if available
  */
 function getUserName(): string | null {
-  const userElement = document.querySelector(".UsersMenu-userButtonContents");
+  const userElement = document.querySelector('.UsersMenu-userButtonContents');
   return userElement?.textContent ?? null;
 }
 

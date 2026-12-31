@@ -24,9 +24,7 @@ export const LWTagPageRightColumn = ({tag, selectedLens}: {
   selectedLens: TagLens|undefined,
 }) => {
   return <div className="w-[300px] pr-[30px] max-lg:hidden">
-    <div>
-      <SideItemsSidebar/>
-    </div>
+    <SideItemsSidebar/>
   </div>
 }
 
@@ -48,34 +46,32 @@ export const ArbitalLinkedPagesRightSidebar = ({ tag, selectedLens, arbitalLinke
 
   return <AnalyticsContext pageSectionContext="wikitagRelationshipsRightSidebar">
     <ContentStyles contentType="tag">
-      <div className="group/linked-tags-header relative -mt-2 mb-1 block cursor-pointer text-[1rem] text-grey-600">
-        <div className="group-hover/linked-tags-header:block">
-          <LinkedPageListSection title="Relies on" linkedPages={requirements} />
-          <LinkedPageListSection title="Teaches" linkedPages={teachesFiltered} />
-          <LinkedPageListSection title="Slower alternatives" linkedPages={slower} />
-          <LinkedPageListSection title="Less technical alternatives" linkedPages={lessTechnical} />
-          <LinkedPageListSection title="Faster alternatives" linkedPages={faster} />
-          <LinkedPageListSection title="More technical alternatives" linkedPages={moreTechnical} />
-          <LinkedPageListSection title="Parents" linkedPages={parents} />
-          <LinkedPageListSection 
-            title="Children" 
-            linkedPages={children} 
-            limit={isChildrenExpanded ? undefined : childrenDefaultLimitToShow}
-          >
-            {!isChildrenExpanded && children?.length > childrenDefaultLimitToShow && (
-              <div 
-                className={LINKED_TAG_MORE_CLASSES}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setIsChildrenExpanded(true);
-                }}
-              >
-                and {children.length - childrenDefaultLimitToShow} more
-              </div>
-            )}
-          </LinkedPageListSection>
-        </div>
+      <div className="relative -mt-2 mb-1 cursor-pointer text-[1rem] text-grey-600">
+        <LinkedPageListSection title="Relies on" linkedPages={requirements} />
+        <LinkedPageListSection title="Teaches" linkedPages={teachesFiltered} />
+        <LinkedPageListSection title="Slower alternatives" linkedPages={slower} />
+        <LinkedPageListSection title="Less technical alternatives" linkedPages={lessTechnical} />
+        <LinkedPageListSection title="Faster alternatives" linkedPages={faster} />
+        <LinkedPageListSection title="More technical alternatives" linkedPages={moreTechnical} />
+        <LinkedPageListSection title="Parents" linkedPages={parents} />
+        <LinkedPageListSection
+          title="Children"
+          linkedPages={children}
+          limit={isChildrenExpanded ? undefined : childrenDefaultLimitToShow}
+        >
+          {!isChildrenExpanded && children?.length > childrenDefaultLimitToShow && (
+            <div
+              className={LINKED_TAG_MORE_CLASSES}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsChildrenExpanded(true);
+              }}
+            >
+              and {children.length - childrenDefaultLimitToShow} more
+            </div>
+          )}
+        </LinkedPageListSection>
       </div>
     </ContentStyles>
   </AnalyticsContext>;

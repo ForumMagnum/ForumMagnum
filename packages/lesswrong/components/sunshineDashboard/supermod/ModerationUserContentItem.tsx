@@ -15,6 +15,7 @@ import LLMScoreBadge from './LLMScoreBadge';
 import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 import { AUTOMATED_REJECTION_MARKER } from '@/lib/collections/automatedContentEvaluations/constants';
 import { isAwaitingReview } from '@/lib/collections/users/reviewGroups';
+import { FOCUSED_LIST_ITEM_CLASSES, getKarmaColorClass, LIST_ITEM_CLASSES } from './supermodClasses';
 
 const STATUS_CLASSES = "ml-2 shrink-0 rounded-sm px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap uppercase";
 
@@ -43,7 +44,7 @@ const ModerationUserContentItem = ({
   dispatch: React.Dispatch<InboxAction>;
 }) => {
   const karma = item.baseScore ?? 0;
-  const karmaClass = karma < 0 ? "text-error-main" : karma < 3 ? "text-grey-600" : "text-primary-main";
+  const karmaClass = getKarmaColorClass(karma, 3);
 
   const itemIsPost = isPost(item);
   const contentHtml = item.contents?.html ?? '';
@@ -98,10 +99,7 @@ const ModerationUserContentItem = ({
 
   return (
     <div
-      className={classNames(
-        "flex min-w-0 cursor-pointer items-center overflow-hidden border-b border-b-grey-alpha/10 px-5 py-3 transition-[background-color] duration-100 hover:bg-grey-50",
-        isFocused && "border-l-[3px] border-l-primary-main bg-grey-100 pl-[17px]",
-      )}
+      className={classNames(LIST_ITEM_CLASSES, isFocused && FOCUSED_LIST_ITEM_CLASSES)}
       onClick={onOpen}
     >
       {itemIsPost ? (

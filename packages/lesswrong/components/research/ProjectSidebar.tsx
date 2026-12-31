@@ -29,7 +29,7 @@ import { ResearchIconPicker } from './ResearchIconPicker';
 import { ResearchItemIcon } from './researchIconSet';
 import { ProjectSidebarQuery } from './projectSidebarQuery';
 import { ResearchEnvironmentsByProjectQuery } from './researchEnvironmentsQuery';
-import { RESEARCH_SCROLLBARS_CLASSES, RESEARCH_EYEBROW_CLASSES, RESEARCH_COMPACT_ROW_CLASSES } from '@/components/research/researchSharedStyles';
+import { RESEARCH_SCROLLBARS_CLASSES, RESEARCH_EYEBROW_CLASSES } from '@/components/research/researchSharedStyles';
 
 interface ProjectSidebarProps {
   projectId: string;
@@ -184,7 +184,7 @@ function deriveConversationStatus(status: {
 const SECTION_HEADER_CLASSES = "flex items-center justify-between px-2 pt-0 pb-[3px]";
 const ICON_BUTTON_CLASSES = "flex size-[22px] flex-none cursor-pointer items-center justify-center rounded-[6px] border-none bg-transparent p-0 text-dim hover:bg-research-warm/6 hover:text-primary";
 const LIST_CLASSES = "m-0 flex list-none flex-col gap-px p-0";
-const ITEM_STATIC_CLASSES = "cursor-default hover:bg-transparent";
+const ITEM_CLASSES = "group/item box-border flex min-h-[26px] w-full items-center gap-[7px] overflow-hidden rounded-[8px] border-none px-2 py-[3px] text-left font-research-sans text-[13px] leading-[1.3] whitespace-nowrap text-primary transition-[background-color,color] duration-120 ease-standard";
 const ITEM_ICON_CLASSES = "flex-none text-dim [--icon-size:13px]";
 const ITEM_LABEL_CLASSES = "ProjectSidebar-itemLabel min-w-0 flex-1 truncate";
 const ITEM_EDIT_BUTTON_CLASSES = "hidden size-[18px] flex-none cursor-pointer items-center justify-center rounded-[6px] border-none bg-transparent p-0 text-dim group-hover/item:flex hover:bg-research-warm/8 hover:text-primary";
@@ -419,7 +419,7 @@ const ProjectSidebar = ({
           <ForumIcon icon="ChevronDoubleLeft" className="[--icon-size:14px]" />
         </button>
       </div>
-      <div className={classNames(RESEARCH_SCROLLBARS_CLASSES, "flex-1 overflow-y-auto px-1.5 pt-0 pb-6")}>
+      <div className={classNames(RESEARCH_SCROLLBARS_CLASSES, "flex-1 overflow-y-auto px-1.5 pb-6")}>
         <div className="pt-3.5">
           <div className={classNames(RESEARCH_EYEBROW_CLASSES, SECTION_HEADER_CLASSES)}>
             <span>Documents</span>
@@ -480,7 +480,8 @@ const ProjectSidebar = ({
               <li key={conv._id}>
                 <div
                   className={classNames(
-                    "group/item box-border flex min-h-[26px] w-full cursor-pointer items-center gap-[7px] overflow-hidden rounded-[8px] border-none bg-transparent px-2 py-[3px] text-left font-research-sans text-[13px] leading-[1.3] whitespace-nowrap text-primary transition-[background-color,color] duration-120 ease-standard hover:bg-research-warm/5",
+                    ITEM_CLASSES,
+                    "cursor-pointer bg-transparent hover:bg-research-warm/5",
                     status?.unread && "[&_.ProjectSidebar-itemLabel]:font-semibold [&_.ProjectSidebar-itemLabel]:text-primary",
                   )}
                   onClick={() => onSelectConversation(conv._id)}
@@ -537,7 +538,7 @@ const ProjectSidebar = ({
             <ul className={LIST_CLASSES}>
               {snapshots.map((snapshot) => (
                 <li key={snapshot._id}>
-                  <div className={classNames(RESEARCH_COMPACT_ROW_CLASSES, ITEM_STATIC_CLASSES, "group/item")}>
+                  <div className={classNames(ITEM_CLASSES, "cursor-default bg-transparent")}>
                     <ForumIcon icon="Tag" className={ITEM_ICON_CLASSES} />
                     <EditableTitle
                       title={snapshot.label}
@@ -584,11 +585,11 @@ const ProjectSidebar = ({
           {archivedOpen ? (
             <div className={classNames(
               RESEARCH_SCROLLBARS_CLASSES,
-              "max-h-[260px] overflow-y-auto px-1.5 pt-0 pb-2",
+              "max-h-[260px] overflow-y-auto px-1.5 pb-2",
             )}>
               {archivedDocuments.length > 0 ? (
                 <div className="pt-1.5">
-                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pt-0 pb-0.5")}>Documents</div>
+                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pb-0.5")}>Documents</div>
                   <ul className={LIST_CLASSES}>
                     {archivedDocuments.map((doc) => (
                       <ArchivedRow
@@ -605,7 +606,7 @@ const ProjectSidebar = ({
               ) : null}
               {archivedConversations.length > 0 ? (
                 <div className="pt-1.5">
-                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pt-0 pb-0.5")}>Conversations</div>
+                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pb-0.5")}>Conversations</div>
                   <ul className={LIST_CLASSES}>
                     {archivedConversations.map((conv) => (
                       <ArchivedRow
@@ -622,7 +623,7 @@ const ProjectSidebar = ({
               ) : null}
               {archivedSnapshots.length > 0 ? (
                 <div className="pt-1.5">
-                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pt-0 pb-0.5")}>Snapshots</div>
+                  <div className={classNames(RESEARCH_EYEBROW_CLASSES, "px-2 pb-0.5")}>Snapshots</div>
                   <ul className={LIST_CLASSES}>
                     {archivedSnapshots.map((snapshot) => (
                       <ArchivedRow
@@ -731,7 +732,7 @@ interface ArchivedRowProps {
 const ArchivedRow = ({ icon, defaultIcon, title, placeholder, onRestore }: ArchivedRowProps) => {
   return (
     <li>
-      <div className={classNames(RESEARCH_COMPACT_ROW_CLASSES, ITEM_STATIC_CLASSES, "group/item")}>
+      <div className={classNames(ITEM_CLASSES, "cursor-default bg-transparent")}>
         {icon ? (
           <span className={ROW_ICON_STATIC_CLASSES}>
             <ResearchItemIcon icon={icon} emojiClassName="text-[14px] leading-none" svgClassName="block text-[15px] text-dim" />
@@ -769,7 +770,8 @@ const SortableDocumentRow = ({ doc, active, onSelect, onRename, onEditIcon, onAr
     <li ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <div
         className={classNames(
-          "group/item box-border flex min-h-[26px] w-full cursor-pointer items-center gap-[7px] overflow-hidden rounded-[8px] border-none px-2 py-[3px] text-left font-research-sans text-[13px] leading-[1.3] whitespace-nowrap text-primary transition-[background-color,color] duration-120 ease-standard",
+          ITEM_CLASSES,
+          "cursor-pointer",
           active ? "bg-research-warm/7 hover:bg-research-warm/9" : "bg-transparent hover:bg-research-warm/5",
           isDragging && "opacity-50",
         )}

@@ -3,6 +3,7 @@ import ModerationUserContentItem from './ModerationUserContentItem';
 import type { InboxAction } from './inboxReducer';
 import { isMapPin, type ModerationContentItem } from './helpers';
 import { ModerationMapPinListItem } from './ModerationMapPin';
+import { EMPTY_PANEL_CLASSES } from './supermodClasses';
 
 const ModerationContentList = ({
   items,
@@ -28,7 +29,7 @@ const ModerationContentList = ({
         </span>
       </div>
       {items.length === 0 ? (
-        <div className="p-10 text-center text-[14px] text-grey-600">
+        <div className={EMPTY_PANEL_CLASSES}>
           No {title.toLowerCase()}
         </div>
       ) : (

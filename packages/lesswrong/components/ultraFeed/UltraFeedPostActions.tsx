@@ -1,6 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback } from "react";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
 import { postGetPageUrl, postGetAbsolutePageUrl } from "@/lib/collections/posts/helpers";
 import SuggestCuratedDropdownItem from "../dropdowns/posts/SuggestCuratedDropdownItem";
@@ -44,7 +43,7 @@ const UltraFeedPostActions = ({ post, closeMenu, includeBookmark, onSeeLess, isS
   const userIsAuthor = currentUser?._id === author?._id;
 
   return (
-    <DropdownMenu className="min-w-[300px]">
+    <div className="min-w-[300px]">
       {author && !userIsAuthor && <NotifyMeToggleDropdownItem
         document={author}
         title={`Follow ${userGetDisplayName(author, forumType)}`}
@@ -68,7 +67,7 @@ const UltraFeedPostActions = ({ post, closeMenu, includeBookmark, onSeeLess, isS
         onClick={handleOpenNewTab}
       />
       <SuggestCuratedDropdownItem post={post} />
-    </DropdownMenu>
+    </div>
   );
 };
 

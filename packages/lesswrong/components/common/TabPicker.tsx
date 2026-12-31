@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState} from 'react'
 import classNames from 'classnames'
 import SingleColumnSection from "./SingleColumnSection";
 import ForumIcon from "./ForumIcon";
-import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
 import TabButton from "./TabButton";
 
 const ARROW_CLASSES = "absolute top-0 h-[30px] w-7 cursor-pointer pt-[7px] pl-1.5 text-grey-500 hover:text-grey-700 max-sm:hidden";
@@ -149,7 +148,6 @@ const TabPicker = <T extends TabRecord[]>(
           "relative",
           // Shown by setting --tab-picker-right-fade to an empty string
           "after:pointer-events-none after:absolute after:top-0 after:-right-px after:h-full after:w-[50px] after:bg-[linear-gradient(to_left,var(--lw-background-color-default),transparent)] after:content-[var(--tab-picker-right-fade,none)]",
-          isIfAnyoneBuildsItFrontPage("after:bg-none"),
           leftArrowVisible && "before:pointer-events-none before:absolute before:top-0 before:-left-px before:z-1 before:h-full before:w-[50px]",
           // FIXME: This will look broken if it appears on top of an image. It is
           // currently the case that it will never appear on top of an image in
@@ -160,7 +158,6 @@ const TabPicker = <T extends TabRecord[]>(
           // This is load-bearing UX because otherwise the fact that the tabs have
           // horizontal scroll might not be detectable.
           leftArrowVisible && "before:bg-[linear-gradient(to_right,var(--lw-background-color-default),transparent)]",
-          leftArrowVisible && isIfAnyoneBuildsItFrontPage("before:bg-none"),
           rightArrowVisible && "[--tab-picker-right-fade:'']",
           /**
            * These two breakpoints were determined by trial-and-error after adding the following:

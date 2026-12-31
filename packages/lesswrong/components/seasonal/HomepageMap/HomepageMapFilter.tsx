@@ -11,12 +11,10 @@ import { useTracking } from '../../../lib/analyticsEvents';
 import { Link } from '../../../lib/reactRouterWrapper';
 import { useCookiesWithConsent } from '../../hooks/useCookiesWithConsent';
 import { HIDE_MAP_COOKIE } from '../../../lib/cookies/cookies';
-import { createFallBackDialogHandler } from '@/components/localGroups/CommunityMapFilter';
+import { createFallBackDialogHandler, MAP_FILTER_SECTION_CLASSES } from '@/components/localGroups/CommunityMapFilter';
 import EventNotificationsDialog from "../../localGroups/EventNotificationsDialog";
 import LWTooltip from "../../common/LWTooltip";
 import SimpleDivider from "../../widgets/SimpleDivider";
-
-const SECTION_CLASSES = "flex items-center px-4 py-2 max-md:inline-block max-md:grow max-md:px-[22px]";
 
 const HomepageMapFilter = () => {
   const { openDialog } = useDialog()
@@ -50,7 +48,7 @@ const HomepageMapFilter = () => {
   }
   return <Paper>
     <LWTooltip title="September is Meetups Month, celebrating Astral Codex Everywhere. Find a meetup near you." placement="left">
-      <div className="flex items-center p-4 px-4 type-body2 max-md:inline-block max-md:grow">
+      <div className="flex items-center p-4 type-body2 max-md:inline-block max-md:grow">
         <Link to="/posts/ynpC7oXhXxGPNuCgH/acx-meetups-everywhere-2023-times-and-places">
           Meetups Month
         </Link>
@@ -59,19 +57,19 @@ const HomepageMapFilter = () => {
     <SimpleDivider />
     <LWTooltip title="Get notified when events are in your area" placement="left">
       <div
-          className={classNames(SECTION_CLASSES, "my-1 cursor-pointer type-body2")}
+          className={classNames(MAP_FILTER_SECTION_CLASSES, "my-1 cursor-pointer type-body2")}
           onClick={createFallBackDialogHandler(
             openDialog, "EventNotificationsDialog",
             ({onClose}) => <EventNotificationsDialog onClose={onClose} />,
             currentUser
           )}
         >
-        <EmailIcon className="relative top-0 ml-0 size-[0.7em] cursor-pointer" />
+        <EmailIcon className="size-[0.7em]" />
         <span className="ml-2.5"> Subscribe to events</span>
       </div>
     </LWTooltip>
     <LWTooltip title="Hide the map from the frontpage" placement="left" inlineBlock={false}>
-      <div className={classNames(SECTION_CLASSES, "bg-panel-darken05 type-body2")} onClick={handleHideMap}>
+      <div className={classNames(MAP_FILTER_SECTION_CLASSES, "bg-panel-darken05 type-body2")} onClick={handleHideMap}>
         <div className="cursor-pointer text-[1rem]">
           Hide Map 
         </div>

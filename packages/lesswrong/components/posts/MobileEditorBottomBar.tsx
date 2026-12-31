@@ -56,7 +56,7 @@ const styles = defineStyles("MobileEditorBottomBar", () => ({
     },
 
     // ── Submit area: tighter spacing ──
-    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "submitArea")}`]: {
+    '& .EditorSettingsSidebar-submitArea': {
       marginBottom: 10,
     },
 
@@ -69,7 +69,8 @@ const styles = defineStyles("MobileEditorBottomBar", () => ({
 
 const SETTINGS_BUTTON_CLASSES = "flex size-[38px] cursor-pointer items-center justify-center rounded-full border hover:border-grey-alpha/25 hover:text-grey-alpha/96";
 const SETTINGS_BUTTON_ACTIVE_CLASSES = "border-grey-alpha/34 bg-grey-alpha/6 text-grey-alpha/98";
-const PUBLISH_BUTTON_CLASSES = "MobileEditorBottomBar-publishButton cursor-pointer rounded-[8px] border-none bg-always-primary px-[18px] py-2 text-[14px] font-medium text-always-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-45";
+const SETTINGS_BUTTON_INACTIVE_CLASSES = "border-grey-alpha/16 bg-panel-default text-grey-alpha/75";
+const PUBLISH_BUTTON_CLASSES = "MobileEditorBottomBar-publishButton cursor-pointer rounded-[8px] border-none bg-always-primary px-[18px] py-2 type-comment text-[14px] font-medium text-always-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-45";
 
 const TABS: { key: SidebarMode; label: string }[] = [
   { key: "publish", label: "Publish" },
@@ -179,7 +180,7 @@ const MobileEditorBottomBar = ({
         {({ canSubmit, isSubmitting, draft, isRejected }) => {
           const disabled = !canSubmit || isSubmitting || isSaving || isCheckingRapidPosting;
           return (
-            <div className="fixed inset-x-0 bottom-0 z-[calc(--theme(--z-index-header)-1)] flex h-14 items-center justify-between gap-2 border-t border-grey-alpha/12 bg-panel-default px-3 pt-0 pb-[env(safe-area-inset-bottom,0px)] md:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-[calc(--theme(--z-index-header)-1)] flex h-14 items-center justify-between gap-2 border-t border-grey-alpha/12 bg-panel-default px-3 pb-[env(safe-area-inset-bottom,0px)] md:hidden">
               <button
                 type="submit"
                 className="cursor-pointer rounded-[8px] border border-grey-alpha/14 bg-transparent px-3.5 py-2 type-comment text-[14px] font-medium text-grey-alpha/68 hover:bg-grey-alpha/4 disabled:cursor-not-allowed disabled:opacity-45"
@@ -237,7 +238,7 @@ const MobileEditorBottomBar = ({
                       SETTINGS_BUTTON_CLASSES,
                       // Positioning context for UnanchoredCommentsBadge
                       "relative",
-                      showComments ? SETTINGS_BUTTON_ACTIVE_CLASSES : "border-grey-alpha/16 bg-panel-default text-grey-alpha/75",
+                      showComments ? SETTINGS_BUTTON_ACTIVE_CLASSES : SETTINGS_BUTTON_INACTIVE_CLASSES,
                     )}
                     onClick={() => {
                       setSidebarPanel(null);
@@ -253,7 +254,7 @@ const MobileEditorBottomBar = ({
                   type="button"
                   className={classNames(
                     SETTINGS_BUTTON_CLASSES,
-                    sheetOpen ? SETTINGS_BUTTON_ACTIVE_CLASSES : "border-grey-alpha/16 bg-panel-default text-grey-alpha/75",
+                    sheetOpen ? SETTINGS_BUTTON_ACTIVE_CLASSES : SETTINGS_BUTTON_INACTIVE_CLASSES,
                   )}
                   onClick={() => sheetOpen ? closeSheet() : openSheet()}
                 >
@@ -261,13 +262,13 @@ const MobileEditorBottomBar = ({
                 </button>
                 {isRejected ? <button
                   type="button"
-                  className={classNames(PUBLISH_BUTTON_CLASSES, "type-comment")}
+                  className={PUBLISH_BUTTON_CLASSES}
                   onClick={() => navigate(postGetRejectionReviewUrl(form.state.values._id))}
                 >
                   Request Review
                 </button> : <button
                   type="submit"
-                  className={classNames(PUBLISH_BUTTON_CLASSES, "type-comment")}
+                  className={PUBLISH_BUTTON_CLASSES}
                   disabled={disabled}
                   onClick={async (e) => {
                     e.preventDefault();
@@ -305,7 +306,7 @@ const MobileEditorBottomBar = ({
         )}
         onTransitionEnd={handleSheetTransitionEnd}
       >
-        <div className="flex border-b border-grey-alpha/10 px-4 py-0">
+        <div className="flex border-b border-grey-alpha/10 px-4">
           {TABS.map((tab) => (
             <button
               key={tab.key}

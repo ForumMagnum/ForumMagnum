@@ -36,7 +36,7 @@ export const CodeActionMenu = ({
     >
       <div className="mr-1">{codeFriendlyName}</div>
       {renderMenuItems(classNames(
-        "flex shrink-0 cursor-pointer items-center rounded-[4px] border border-transparent bg-transparent p-1 text-grey-alpha/50 uppercase hover:border-grey-alpha/30 hover:opacity-90 active:border-grey-alpha/45 [&_i.format]:flex [&_i.format]:size-4 [&_i.format]:bg-contain [&_i.format]:text-grey-alpha/50 [&_i.format]:opacity-60",
+        "flex shrink-0 cursor-pointer items-center rounded-[4px] border border-transparent bg-transparent p-1 text-grey-alpha/50 uppercase hover:border-grey-alpha/30 hover:opacity-90 active:border-grey-alpha/45",
         safeForDarkMode("active:bg-[#dfe8fa]"),
       ))}
     </div>

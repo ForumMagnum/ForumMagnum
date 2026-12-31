@@ -8,7 +8,7 @@ import { DialogContent } from "@/components/widgets/DialogContent";
 import { DialogActions } from '../widgets/DialogActions';
 import { DialogTitle } from "@/components/widgets/DialogTitle";
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
-import { locationDialogStyles } from './EventNotificationsDialog'
+import { locationDialogStyles, LOCATION_DIALOG_REMOVE_CLASSES, LOCATION_DIALOG_SUBMIT_CLASSES } from './EventNotificationsDialog'
 import { geoSuggestStyles, useGoogleMaps } from '../form-components/LocationFormComponent'
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -89,7 +89,7 @@ const SetPersonalMapLocationDialog = ({onClose}: {
           /> : <Loading/>}
         </div>
         <TextField
-            label={`Description (Make sure to mention whether you want to organize events)}`}
+            label="Description (Make sure to mention whether you want to organize events)"
             value={mapText || ""}
             onChange={e => setMapText(e.target.value)}
             fullWidth
@@ -98,13 +98,13 @@ const SetPersonalMapLocationDialog = ({onClose}: {
             rowsMax={100}
           />
         <DialogActions className="mt-6">
-          {currentUser.mapLocation && <a className="mr-auto -ml-1 text-error-main" onClick={()=>{
+          {currentUser.mapLocation && <a className={LOCATION_DIALOG_REMOVE_CLASSES} onClick={()=>{
             void updateCurrentUser({mapLocation: null})
             onClose()
           }}>
             Remove me from the map
           </a>}
-          <a className="text-secondary-main uppercase" onClick={()=>{
+          <a className={LOCATION_DIALOG_SUBMIT_CLASSES} onClick={()=>{
             void updateCurrentUser({mapLocation: location, mapMarkerText: mapText})
             onClose()
           }}>

@@ -337,7 +337,7 @@ export default function MentionsPlugin(): JSX.Element | null {
                   LEXICAL_TYPEAHEAD_LIST_CLASSES,
                   "rounded-none!",
                   // Items are 32px tall (6px padding top and bottom, 20px line height)
-                  "max-h-[336px]!",
+                  "max-h-[336px]",
                 )}>
                   {options.map((option, i: number) => {
                     const item = option.item;

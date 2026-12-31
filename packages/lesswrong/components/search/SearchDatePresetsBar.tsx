@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import classNames from 'classnames';
 import CalendarDaysIcon from '@heroicons/react/24/outline/CalendarDaysIcon';
 import { SearchDatePeriod, SearchDateRange, allTime, searchDatePeriods } from '@/lib/search/searchFilters';
 import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 
-const FIELD_CLASSES = "flex items-center gap-2 text-[13px] text-normal";
-const DATE_INPUT_CLASSES = "box-border h-8 min-w-0 flex-1 rounded-sm border-none bg-grey-alpha/5 px-2 py-0 text-[13px] text-normal focus-visible:outline focus-visible:outline-grey-500";
+const FIELD_CLASSES = "flex items-center gap-2 type-body2 text-[13px] text-normal";
+const DATE_INPUT_CLASSES = "box-border h-8 min-w-0 flex-1 rounded-sm border-none bg-grey-alpha/5 px-2 py-0 type-body2 text-[13px] text-normal focus-visible:outline focus-visible:outline-grey-500";
 
 const searchDatePresetLabels: Record<SearchDatePeriod, string> = {
   day: "Past day",
@@ -72,14 +71,14 @@ function SearchDateRangePopup({value, onApply, onClose}: {
         apply();
       }
     }}>
-    <label className={classNames(FIELD_CLASSES, "type-body2")}>
+    <label className={FIELD_CLASSES}>
       <span className="min-w-10">From</span>
-      <input ref={fromRef} type="date" className={classNames(DATE_INPUT_CLASSES, "type-body2")} value={from} max={to || undefined}
+      <input ref={fromRef} type="date" className={DATE_INPUT_CLASSES} value={from} max={to || undefined}
         onChange={(event) => setFrom(event.currentTarget.value)} />
     </label>
-    <label className={classNames(FIELD_CLASSES, "type-body2")}>
+    <label className={FIELD_CLASSES}>
       <span className="min-w-10">To</span>
-      <input type="date" className={classNames(DATE_INPUT_CLASSES, "type-body2")} value={to} min={from || undefined}
+      <input type="date" className={DATE_INPUT_CLASSES} value={to} min={from || undefined}
         onChange={(event) => setTo(event.currentTarget.value)} />
     </label>
     <div className="flex justify-end">
@@ -106,10 +105,8 @@ const SearchDatePresetsBar = ({value, onChange}: {
       value={dateChoice(value)}
       onChange={choose}
       fullWidth
-      folded={{Icon: CalendarDaysIcon, className: classNames(
-        // The six choices measure about 450px side by side.
-        "@container @min-[464px]:[&>:not([role='radiogroup'])]:hidden @max-[464px]:[&>[role='radiogroup']]:hidden",
-      )}}
+      // The six choices measure about 450px side by side.
+      folded={{Icon: CalendarDaysIcon, below: 464}}
     />
     {editingRange && <SearchDateRangePopup value={value} onApply={onChange} onClose={closeRange} />}
   </div>;

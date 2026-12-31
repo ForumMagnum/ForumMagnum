@@ -60,7 +60,7 @@ export function ProfilePageQuickTakesTabContents({user, settings}: {
             <div className="mt-4">
               <div className="flex flex-col gap-3">
                 {quickTakes?.map((quickTake: FrontpageShortformComments) => (
-                  <div key={quickTake._id} className="border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]">
+                  <div key={quickTake._id} className="border border-comment-border">
                     <QuickTakesListItem key={quickTake._id} quickTake={quickTake} linesToDisplay={3} />
                   </div>
                 ))}

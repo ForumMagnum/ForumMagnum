@@ -19,5 +19,3 @@ export const spotlightDescriptionRules = (theme: ThemeType) => ({
     },
   },
 });
-
-export const SPOTLIGHT_DESCRIPTION_CLASSES = "font-sans text-[15.08px] leading-[1.65rem] font-normal text-primary [&_p]:my-[0.5em] [&_p]:first:mt-0 [&_p]:last:mb-0 [style~&]:[&_p]:mt-0";

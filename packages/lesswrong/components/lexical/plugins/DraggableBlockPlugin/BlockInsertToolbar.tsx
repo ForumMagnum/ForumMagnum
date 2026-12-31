@@ -133,7 +133,7 @@ function BlockInsertToolbar({
       className={POPUP_ITEM_CLASSES}
       title="Insert image"
       aria-label="Insert image">
-      <FileImageIcon className="flex size-4 bg-contain opacity-60" />
+      <FileImageIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -149,7 +149,7 @@ function BlockInsertToolbar({
       className={POPUP_ITEM_CLASSES}
       title="Insert table"
       aria-label="Insert table">
-      <TableIcon className="flex size-4 bg-contain opacity-60" />
+      <TableIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -165,7 +165,7 @@ function BlockInsertToolbar({
       className={POPUP_ITEM_CLASSES}
       title="Insert horizontal rule"
       aria-label="Insert horizontal rule">
-      <HorizontalRuleIcon className="flex size-4 bg-contain opacity-60" />
+      <HorizontalRuleIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -181,7 +181,7 @@ function BlockInsertToolbar({
       className={POPUP_ITEM_CLASSES}
       title="Insert display equation"
       aria-label="Insert display equation">
-      <PlusSlashMinusIcon className="flex size-4 bg-contain opacity-60" />
+      <PlusSlashMinusIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -197,7 +197,7 @@ function BlockInsertToolbar({
       className={POPUP_ITEM_CLASSES}
       title="Insert collapsible section"
       aria-label="Insert collapsible section">
-      <CaretRightFillIcon className="flex size-4 bg-contain opacity-60" />
+      <CaretRightFillIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -213,7 +213,7 @@ function BlockInsertToolbar({
       className={POPUP_ITEM_CLASSES}
       title="Insert footnote"
       aria-label="Insert footnote">
-      <CkFootnoteIcon className="flex size-4 bg-contain opacity-60" />
+      <CkFootnoteIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -225,7 +225,7 @@ function BlockInsertToolbar({
       className={POPUP_ITEM_CLASSES}
       title="Insert claim"
       aria-label="Insert claim">
-      <InsertClaimIcon className="flex size-4 bg-contain opacity-60" />
+      <InsertClaimIcon className="flex size-4 opacity-60" />
     </button>
   ) : null;
 
@@ -242,7 +242,7 @@ function BlockInsertToolbar({
     <div ref={toolbarRef} className="block-insert-toolbar absolute top-0 left-0 z-10 box-border flex h-auto min-h-[35px] w-max rounded-[4px] bg-grey-0 p-1 align-middle opacity-0 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] transition-opacity duration-150 will-change-transform">
       {visibleGroups.map((group, index) => (
         <React.Fragment key={`group-${index}`}>
-          {index > 0 && <span className="mx-1 my-0 w-px bg-grey-200" />}
+          {index > 0 && <span className="mx-1 w-px bg-grey-200" />}
           {group}
         </React.Fragment>
       ))}

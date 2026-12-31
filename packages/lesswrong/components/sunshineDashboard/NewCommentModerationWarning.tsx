@@ -29,7 +29,7 @@ export const NewCommentModerationWarning = () => {
 
   const { html = "" } = document?.contents || {}
 
-  return <div className="border-b border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] py-3 pr-7 pl-3">
+  return <div className="border-b border-comment-border py-3 pr-7 pl-3">
     <ContentStyles contentType="comment">
       {loading && <Loading/>}
       {html &&  <ContentItemBody dangerouslySetInnerHTML={{__html: html }} />}

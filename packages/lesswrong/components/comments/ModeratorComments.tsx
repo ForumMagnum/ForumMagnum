@@ -48,7 +48,7 @@ const ModeratorComments = ({terms={view: "moderatorComments"}, truncated=true, n
 
   return (
     <SingleColumnSection>
-      <div className="font-header text-[2.3rem]">Moderator Comments</div>
+      <div className="mb-2 font-header text-[2.3rem]">Moderator Comments</div>
       <div className="sm:mr-8">
         {results.map(comment =>
           <div key={comment._id}>

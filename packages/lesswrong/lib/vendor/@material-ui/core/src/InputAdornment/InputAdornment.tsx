@@ -2,11 +2,9 @@ import React from 'react';
 import classNames from 'classnames';
 import { StandardProps } from '..';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { Typography } from '@/components/common/Typography';
 
 export interface InputAdornmentProps
   extends StandardProps<React.HTMLAttributes<HTMLDivElement>, InputAdornmentClassKey> {
-  disableTypography?: boolean;
   position: 'start' | 'end';
   variant?: "standard"|"outline"|"filled";
   children?: React.ReactNode
@@ -36,20 +34,12 @@ export const styles = defineStyles("MuiInputAdornment", theme => ({
   positionEnd: {
     marginLeft: 8,
   },
-  typography: {
-    // Doubled to override the `type-body1` class that Typography adds, because
-    // Tailwind's stylesheet comes after this one
-    '&&': {
-      color: theme.palette.text.secondary,
-    },
-  },
 }), {stylePriority: -10});
 
 export function InputAdornment(props: InputAdornmentProps) {
   const {
     children,
     className,
-    disableTypography=false,
     position,
     variant,
     ...other
@@ -69,11 +59,7 @@ export function InputAdornment(props: InputAdornmentProps) {
       )}
       {...other}
     >
-      {typeof children === 'string' && !disableTypography ? (
-        <Typography className={classes.typography} variant="body1">{children}</Typography>
-      ) : (
-        children
-      )}
+      {children}
     </div>
   );
 }

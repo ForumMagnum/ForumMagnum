@@ -1,5 +1,6 @@
 import classNames from "classnames";
 
+export const PROFILE_PAGE_DIVIDER_CLASSES = "border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))]";
 export const PROFILE_PAGE_EMPTY_STATE_CONTAINER_CLASSES = "flex w-full flex-col items-start justify-start px-0 pt-4 pb-8 text-left";
 export const PROFILE_PAGE_EMPTY_STATE_IMAGE_CLASSES = "mt-2 w-full max-w-[380px] overflow-hidden [&_img]:block [&_img]:h-auto [&_img]:w-full [&_img]:opacity-85 [&_img]:mix-blend-multiply [&_img]:filter-none dark:[&_img]:mix-blend-normal";
 export const PROFILE_PAGE_EMPTY_STATE_DESCRIPTION_CLASSES = "m-0 text-[15px] leading-[1.5] font-normal text-dim italic";

@@ -78,7 +78,7 @@ export const ReviewsLeaderboard = ({reviews, reviewYear}: {
   const currentUserInfo = sortedUserRows.find(userRow => userRow.user?._id === currentUser?._id)
   const currentUserRow = currentUserInfo && truncated && !truncatedRows.find(row => row.user?._id === currentUser?._id) && reviewLeaderboardRow(currentUserInfo)
 
-  return <div className="mb-4 border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-page-active-area-background px-4 pt-4 pb-2.5 type-body2 text-grey-600">
+  return <div className="mb-4 border border-comment-border bg-page-active-area-background px-4 pt-4 pb-2.5 type-body2 text-grey-600">
     <Row>
       <h3>Leaderboard</h3>
       {reviews && <div>

@@ -55,7 +55,7 @@ const ExplicitSaveTextSetting = ({
   };
 
   return (
-    <div className="border-b border-grey-alpha/6 px-0 py-3 last:border-b-0">
+    <div className="border-b border-grey-alpha/6 py-3 last:border-b-0">
       <div className="mb-0.5 text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
       {description && <div className="mb-2 text-[12.5px] leading-[1.45] text-grey-500 [&_a]:text-primary-main">{description}</div>}
       <div className="flex items-center gap-2">

@@ -2,6 +2,11 @@ import React, { useRef } from 'react';
 import classNames from 'classnames';
 import SearchDropdown from './SearchDropdown';
 
+const FOLD_CLASSES = {
+  264: {segments: "@max-[264px]:hidden", menu: "@min-[264px]:hidden"},
+  464: {segments: "@max-[464px]:hidden", menu: "@min-[464px]:hidden"},
+};
+
 export interface SearchSegment<T extends string> {
   value: T,
   label: string,
@@ -14,8 +19,8 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
   value: T | undefined,
   onChange: (value: T) => void,
   fullWidth?: boolean,
-  /** The menu the segments fold into, and the class of the element around both, styled with foldSegmentsBelow. */
-  folded?: {Icon: React.ComponentType<{className?: string}>, className: string},
+  /** The segments fold into a menu where there's less room for them than this width, in px. */
+  folded?: {Icon: React.ComponentType<{className?: string}>, below: keyof typeof FOLD_CLASSES},
   className?: string,
 }) => {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -45,6 +50,7 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
   const segmentsGroup = <div role="radiogroup" aria-label={label} className={classNames(
     "box-border max-w-full gap-1",
     fullWidth ? "flex w-full" : "inline-flex",
+    folded && FOLD_CLASSES[folded.below].segments,
     className,
   )}>
     {segments.map((segment, index) => <button
@@ -67,9 +73,10 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
   </div>;
 
   if (!folded) return segmentsGroup;
-  return <div className={folded.className}>
+  return <div className="@container">
     {segmentsGroup}
     <SearchDropdown
+      className={FOLD_CLASSES[folded.below].menu}
       label={label}
       buttonLabel={segments[checkedIndex]?.label ?? ""}
       ButtonIcon={folded.Icon}

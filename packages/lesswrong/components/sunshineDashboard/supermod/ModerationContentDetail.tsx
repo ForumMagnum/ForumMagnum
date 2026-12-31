@@ -12,6 +12,7 @@ import PostActionsButton from '@/components/dropdowns/posts/PostActionsButton';
 import { ModerationMapPinDetail } from './ModerationMapPin';
 import UsersName from '@/components/users/UsersName';
 import ModerationCommentPostContext from './ModerationCommentPostContext';
+import { EMPTY_PANEL_CLASSES } from './supermodClasses';
 
 const ROOT_CLASSES = "relative flex min-h-0 min-w-0 flex-1 flex-col bg-paper";
 const ModerationContentDetail = ({
@@ -40,7 +41,7 @@ const ModerationContentDetail = ({
     return (
       <div className={ROOT_CLASSES}>
         <div className="min-h-0 flex-1 overflow-y-auto" ref={contentWrapperRef}>
-          <div className="p-10 text-center text-[14px] text-grey-600">
+          <div className={EMPTY_PANEL_CLASSES}>
             Select content to view details
           </div>
         </div>

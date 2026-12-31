@@ -18,11 +18,11 @@ import LWPopper from "../common/LWPopper";
 import CommentPool from "./CommentPool/CommentPool";
 import { truncatedInitialStates } from "./CommentPool/standardInitialStates";
 
-const BOX_CLASSES = "my-0 rounded-sm px-2 whitespace-nowrap text-dim60";
-
-const COMMENT_INFO_CLASSES = "SingleLineComment-commentInfo flex";
+const ROOT_CLASSES = "SingleLineComment-commentInfo my-0 flex rounded-sm px-2 whitespace-nowrap text-dim60";
 const LEADING_INFO_CLASSES = "inline-block shrink-0 grow-0 pt-[5px] pr-[5px] text-center";
+const EVEN_CLASSES = "bg-grey-140 hover:bg-grey-300 dark:bg-transparent";
 const ODD_CLASSES = "SingleLineComment-odd bg-panel-default hover:bg-grey-110";
+const META_NOTICE_CLASSES = classNames("mr-2", metaNoticeClassName);
 
 const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, showDescendentCount }: {
   treeOptions: CommentTreeOptions,
@@ -53,9 +53,8 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
       <ContentStyles
         contentType={comment.answer ? "post" : "comment"}
         className={classNames(
-          BOX_CLASSES,
-          COMMENT_INFO_CLASSES,
-          (effectiveNestingLevel%2) === 0 ? "bg-grey-140 hover:bg-grey-300 dark:bg-transparent" : ODD_CLASSES,
+          ROOT_CLASSES,
+          (effectiveNestingLevel%2) === 0 ? EVEN_CLASSES : ODD_CLASSES,
           comment.answer && "text-body2 [&_a]:bg-none [&_a]:text-primary [&_a]:text-shadow-none [&_a]:hover:text-primary",
           deempphasizeComment && "opacity-50",
         )}
@@ -88,15 +87,9 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
           isModelText && "font-[family-name:'cronos-pro',serif]",
         )}>
           {singleLinePostTitle && <span className={classNames("mr-5", metaNoticeClassName)}>{post?.title}</span>}
-          { comment.nominatedForReview && !hideSingleLineMeta && <span className={classNames(
-            "mr-2",
-            metaNoticeClassName,
-          )}>Nomination</span>}
-          { comment.reviewingForReview && !hideSingleLineMeta && <span className={classNames(
-            "mr-2",
-            metaNoticeClassName,
-          )}>Review</span>}
-          { comment.promoted && !hideSingleLineMeta && <span className={classNames("mr-2", metaNoticeClassName)}>Pinned</span>}
+          { comment.nominatedForReview && !hideSingleLineMeta && <span className={META_NOTICE_CLASSES}>Nomination</span>}
+          { comment.reviewingForReview && !hideSingleLineMeta && <span className={META_NOTICE_CLASSES}>Review</span>}
+          { comment.promoted && !hideSingleLineMeta && <span className={META_NOTICE_CLASSES}>Pinned</span>}
           {contentToRender}
         </ContentStyles>}
         {showDescendentCount && comment.descendentCount>0 && <PostsItemComments
@@ -140,10 +133,9 @@ export const SingleLineCommentPlaceholder = ({nestingLevel}: {
     <ContentStyles
       contentType={"comment"}
       className={classNames(
-        BOX_CLASSES,
-        COMMENT_INFO_CLASSES,
+        ROOT_CLASSES,
         "h-[30px]",
-        (nestingLevel%2) === 0 ? "bg-grey-140 hover:bg-grey-300 dark:bg-transparent" : ODD_CLASSES,
+        (nestingLevel%2) === 0 ? EVEN_CLASSES : ODD_CLASSES,
       )}
     >{" "}</ContentStyles>
   </div>

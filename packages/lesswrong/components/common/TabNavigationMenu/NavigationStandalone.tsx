@@ -17,14 +17,14 @@ const NavigationStandalone = ({ sidebarHidden, iconOnlyNavigation }: {
       <div className={classNames(
         "w-[250px] max-md:hidden",
         background && "bg-panel-translucent3",
-        iconOnlyNavigation && "max-[1425px]:w-16",
+        iconOnlyNavigation && "max-full-nav:w-16",
       )}>
-        <div className="max-[1425px]:hidden">
+        <div className="max-full-nav:hidden">
           <TabNavigationMenu
             iconOnlyNavigationEnabled={false}
           />
         </div>
-        {iconOnlyNavigation && <div className="hidden max-[1425px]:block">
+        {iconOnlyNavigation && <div className="full-nav:hidden">
           <TabNavigationMenu
             iconOnlyNavigationEnabled
           />

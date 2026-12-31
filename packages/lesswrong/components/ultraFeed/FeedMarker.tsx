@@ -20,7 +20,7 @@ const FeedMarker = ({ timestamp, markerType }: FeedMarkerProps) => {
   return (
     <div className="flex w-full items-center justify-center pb-3">
       <LWTooltip title={<ExpandedDate date={timestamp} />}>
-        <div className="text-[14px] font-medium tracking-[0] text-grey-600 normal-case">{formattedLabel}</div>
+        <div className="text-[14px] font-medium text-grey-600">{formattedLabel}</div>
       </LWTooltip>
     </div>
   );

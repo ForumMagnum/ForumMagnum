@@ -60,7 +60,7 @@ const ContentExcerpt = ({contentHtml, moreLink, hideMoreLink, smallText, noLinkS
         <ContentItemBody
           dangerouslySetInnerHTML={{__html: expanded ? contentHtml : truncatedHtml}}
           className={classNames(
-            smallText ? "[&_h1]:text-[14px]! [&_h2]:text-[14px]! [&_h3]:text-[14px]! [&_h4]:text-[14px]! [&_h5]:text-[14px]! [&_h6]:text-[14px]! [&_p]:text-[13px]!" : "[&_h1]:text-[16px]! [&_h2]:text-[16px]! [&_h3]:text-[16px]! [&_h4]:text-[16px]! [&_h5]:text-[16px]! [&_h6]:text-[16px]!",
+            smallText ? "[&_:is(h1,h2,h3,h4,h5,h6)]:text-[14px]! [&_p]:text-[13px]!" : "[&_:is(h1,h2,h3,h4,h5,h6)]:text-[16px]!",
             noLinkStyling && "[&_a]:text-normal!",
             hideMultimedia && "[&_iframe]:hidden [&_img]:hidden [&_video]:hidden",
           )}

@@ -3,7 +3,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { useForm } from '@tanstack/react-form';
-import classNames from 'classnames';
 import React from 'react';
 import { userGetDisplayName, userGetProfileUrl } from '../../lib/collections/users/helpers';
 import { useNavigate } from '../../lib/routeUtil';
@@ -12,7 +11,7 @@ import { useCurrentUser } from '../common/withUser';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { LegacyFormGroupLayout } from '@/components/tanstack-form-components/LegacyFormGroupLayout';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/formButtonClasses';
 import LWTooltip from "../common/LWTooltip";
 import Error404 from "../common/Error404";
 import SectionTitle from "../common/SectionTitle";
@@ -109,7 +108,7 @@ const UserPaymentInfoForm = ({
               variant="outlined"
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
+              className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
             >
               Save
             </Button>

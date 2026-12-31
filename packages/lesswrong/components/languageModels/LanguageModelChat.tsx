@@ -33,8 +33,8 @@ import { makeEditorConfig } from '../editor/editorConfigs';
 import LexicalEditor from '../editor/LexicalEditor';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 
-const POST_SUGGESTIONS_BUTTON_CLASSES = "group/post-suggestions-button mb-1 w-full cursor-pointer self-start rounded-[4px] border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] px-2.5 py-1.5 text-[1.1rem] whitespace-nowrap opacity-80";
-const CUSTOM_PROMPT_CONTAINER_CLASSES = "mb-1 w-full self-start rounded-[4px] border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] px-2.5 py-1.5 text-[1.1rem]";
+const POST_SUGGESTIONS_BUTTON_CLASSES = "group/post-suggestions-button mb-1 w-full self-start rounded-[4px] border border-comment-border px-2.5 py-1.5 type-body2 text-[1.1rem] whitespace-nowrap";
+const CUSTOM_PROMPT_CONTAINER_CLASSES = "mb-1 w-full self-start rounded-[4px] border border-comment-border px-2.5 py-1.5 type-body2 text-[1.1rem]";
 const CUSTOM_PROMPT_HEADER_CLASSES = "flex cursor-pointer items-center justify-between opacity-80";
 
 function getMessageHtml(message: LlmMessagesFragment | NewLlmMessage): string {
@@ -54,9 +54,7 @@ export const LLMChatMessage = ({message}: {
     <ContentItemBody
       className={classNames(
         "rounded-[10px] p-5",
-        role !== 'error' && role !== 'user' && "bg-grey-100",
-        role === 'user' && "bg-grey-300",
-        role === 'error' && "bg-error-light",
+        role === 'error' ? "bg-error-light" : role === 'user' ? "bg-grey-300" : "bg-grey-100",
       )}
       dangerouslySetInnerHTML={{__html: html}}
     />
@@ -240,7 +238,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
   }, [cancelLlmFeedbackCommand]);
 
   if (!getLlmFeedbackCommand) {
-    return <div className="mb-1 w-full cursor-default self-start rounded-[4px] border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] px-2.5 py-1.5 type-body2 text-[1.1rem] whitespace-nowrap opacity-30">
+    return <div className={classNames(POST_SUGGESTIONS_BUTTON_CLASSES, "cursor-default opacity-30")}>
       <Row alignItems="center" gap={4}>
         <LWTooltip title="Enable collaborative editing to get AI suggestions" placement="left">
           {prompt.title}
@@ -250,7 +248,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
   }
 
   if (prompt.title === llmFeedbackCommandLoadingSourceId) {
-    return <div className={classNames(POST_SUGGESTIONS_BUTTON_CLASSES, "type-body2")} onClick={handleCancel}>
+    return <div className={classNames(POST_SUGGESTIONS_BUTTON_CLASSES, "cursor-pointer opacity-80")} onClick={handleCancel}>
       <Row alignItems="center" gap={4}>
         <LWTooltip title="Generating suggestions, click to cancel" placement="left">
           <Loading />
@@ -259,7 +257,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
     </div>
   }
 
-  return <div onClick={handleSubmit} className={classNames(POST_SUGGESTIONS_BUTTON_CLASSES, "type-body2")}>
+  return <div onClick={handleSubmit} className={classNames(POST_SUGGESTIONS_BUTTON_CLASSES, "cursor-pointer opacity-80")}>
     <Row alignItems="center" gap={4}>
       <LWTooltip title={prompt.description} placement="left">
         <div>{prompt.title}</div>
@@ -304,7 +302,7 @@ const CustomPromptInput = () => {
   }, [cancelLlmFeedbackCommand]);
 
   if (!getLlmFeedbackCommand) {
-    return <div className={classNames(CUSTOM_PROMPT_CONTAINER_CLASSES, "cursor-default type-body2 opacity-30")}>
+    return <div className={classNames(CUSTOM_PROMPT_CONTAINER_CLASSES, "cursor-default opacity-30")}>
       <div className={CUSTOM_PROMPT_HEADER_CLASSES}>
         <LWTooltip title="Enable collaborative editing to get AI suggestions" placement="left">
           Custom Prompt
@@ -314,7 +312,7 @@ const CustomPromptInput = () => {
   }
 
   if (llmFeedbackCommandLoadingSourceId === 'Custom Prompt') {
-    return <div className={classNames(CUSTOM_PROMPT_CONTAINER_CLASSES, "type-body2")}>
+    return <div className={CUSTOM_PROMPT_CONTAINER_CLASSES}>
       <div className={CUSTOM_PROMPT_HEADER_CLASSES} onClick={handleCancel}>
         <LWTooltip title="Generating suggestions, click to cancel" placement="left">
           <Row alignItems="center" gap={4}>
@@ -325,7 +323,7 @@ const CustomPromptInput = () => {
     </div>
   }
 
-  return <div className={classNames(CUSTOM_PROMPT_CONTAINER_CLASSES, "type-body2")}>
+  return <div className={CUSTOM_PROMPT_CONTAINER_CLASSES}>
     <div className={CUSTOM_PROMPT_HEADER_CLASSES} onClick={() => setExpanded(!expanded)}>
       <Row alignItems="center" gap={4}>
         <div>Custom Prompt</div>

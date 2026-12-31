@@ -2,9 +2,8 @@ import React from 'react';
 import { DialogContent } from "@/components/widgets/DialogContent";
 import { DialogTitle } from "@/components/widgets/DialogTitle";
 import { useForm } from '@tanstack/react-form';
-import classNames from 'classnames';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/formButtonClasses';
 import { FormUserMultiselect } from '@/components/form-components/UserMultiselect';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
@@ -144,7 +143,7 @@ const ConversationTitleEditForm = ({ onClose, conversation }: {
               <Button
                 type="submit"
                 disabled={!canSubmit || isSubmitting}
-                className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
+                className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
               >
                 Submit
               </Button>

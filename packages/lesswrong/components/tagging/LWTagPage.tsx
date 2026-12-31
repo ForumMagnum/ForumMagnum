@@ -117,7 +117,7 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
   },
 }));
 
-const CENTRAL_COLUMN_CLASSES = "mx-auto max-w-[720px] md:px-[42px]";
+const CENTRAL_PANEL_CLASSES = "mx-auto max-w-column bg-panel-default px-[42px] max-sm:px-2";
 
 type ArbitalTagPageFragmentNames =
   | "TagPageWithArbitalContentFragment"
@@ -541,8 +541,8 @@ const LWTagPage = ({slug}: {slug: string}) => {
   const parentAndSubTags = (tag.parentTag || tag.subTags.length)
     ? (
       <div className={classNames(
-        CENTRAL_COLUMN_CLASSES,
-        "-mt-0.5 bg-panel-default px-[42px] type-body2 type-post max-sm:px-2",
+        CENTRAL_PANEL_CLASSES,
+        "-mt-0.5 type-body2 type-post",
       )}>
         <div className="border-t border-b border-grey-alpha/8 py-0.5">
           {tag.parentTag && <div className="line-clamp-2">Parent Wikitag: <Link className="text-lw-tertiary-dark" to={tagGetUrl(tag.parentTag)}>{tag.parentTag.name}</Link></div>}
@@ -597,10 +597,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
   }
 
   const tagBodySection = (
-    <div id="tagContent" className={classNames(
-      CENTRAL_COLUMN_CLASSES,
-      "mb-6 bg-panel-default px-[42px] pt-[5px] max-sm:px-2",
-    )}>
+    <div id="tagContent" className={classNames(CENTRAL_PANEL_CLASSES, "mb-6 pt-[5px]")}>
       <AnalyticsContext pageSectionContext="wikiSection">
         <SideItem>
           <ArbitalLinkedPagesRightSidebar tag={tag} selectedLens={selectedLens} arbitalLinkedPages={selectedLens?.arbitalLinkedPages ?? undefined} />
@@ -634,7 +631,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
   );
 
   const tagPostsAndCommentsSection = (
-    <div className={CENTRAL_COLUMN_CLASSES}>
+    <div className="mx-auto max-w-column md:px-[42px]">
       {/* disabling this for now as it clutters the page and isn't getting much use, but leaving here for future consideration of somehow restoring it */}
       {/* {editing && <TagDiscussionSection
         key={tag._id}
@@ -670,7 +667,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
   );
 
   const tagHeader = (
-    <div className={classNames(CENTRAL_COLUMN_CLASSES, "bg-panel-default px-[42px] pb-[5px] max-sm:px-2")}>
+    <div className={classNames(CENTRAL_PANEL_CLASSES, "pb-[5px]")}>
       {tag && showEmbeddedPlayer && <>
         <span className="absolute right-2 flex w-[325px] max-md:hidden">
           <TagAudioPlayerWrapper tag={tag} showEmbeddedPlayer={showEmbeddedPlayer} />
@@ -732,8 +729,8 @@ const LWTagPage = ({slug}: {slug: string}) => {
             showEmbeddedPlayer={showEmbeddedPlayer}
           />
         </span>}
-      {(topContributors.length > 0 || smallContributors.length > 0) && <div className="mb-2 block type-body1 text-[17px] [line-height:inherit] text-grey-600">
-        <span className="inline">
+      {(topContributors.length > 0 || smallContributors.length > 0) && <div className="mb-2 type-body1 text-[17px] [line-height:inherit] text-grey-600">
+        <span>
           <HeadingContributorsList topContributors={topContributors} smallContributors={smallContributors} onHoverContributor={onHoverContributor} />
           {selectedLens?.textLastUpdatedAt && <>
             {' '}{'last updated '}

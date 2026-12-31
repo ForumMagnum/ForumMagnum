@@ -1,4 +1,3 @@
-import { isIfAnyoneBuildsItFrontPage } from '@/components/seasonal/styles';
 import {
   EXCALIDRAW_DARK_MODE_FILTER,
   EXCALIDRAW_DIAGRAM_CLASS,
@@ -792,9 +791,6 @@ export const commentBodyStyles = (theme: ThemeType) => ({
   marginTop: ".5em",
   marginBottom: ".25em",
   wordBreak: "break-word",
-  ...isIfAnyoneBuildsItFrontPage({
-    color: theme.palette.grey[1000],
-  }),
   fontSize: theme.typography.body2.fontSize,
   lineHeight: theme.typography.body2.lineHeight,
   fontWeight: 400,
@@ -833,9 +829,6 @@ export const commentBodyStyles = (theme: ThemeType) => ({
     fontWeight: 400,
     fontFamily: "var(--lw-font-sans)",
     color: theme.palette.text.primary,
-    ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.grey[1000],
-    }),
   },
   '& h1, & h2, & h3': {
     fontFamily: "var(--lw-font-sans)",

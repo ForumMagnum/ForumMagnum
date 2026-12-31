@@ -47,7 +47,7 @@ const PostsPageRecommendationsList = ({title = "More posts like this", strategy 
   );
 
   return (
-    <div className="max-w-full bg-grey-55 px-[9.5px] pt-0 pb-4">
+    <div className="max-w-full bg-grey-55 px-[9.5px] pb-4">
       {title && <SectionTitle title={title} titleClassName="pt-5 pl-[9.5px]" />}
       <DeferRender ssr={false} fallback={loadingFallback}>
         <RecommendationsList

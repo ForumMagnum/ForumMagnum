@@ -22,7 +22,7 @@ import { EditorUserModeContext } from '@/components/common/sharedContexts';
 import { EditorUserMode } from '@/components/editor/lexicalPlugins/suggestions/EditorUserMode';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
-import { LEXICAL_TYPEAHEAD_POPOVER_CLASSES, LEXICAL_TYPEAHEAD_ITEM_CLASSES, LEXICAL_TYPEAHEAD_LIST_ITEM_CLASSES } from '@/components/lexical/styles/typeaheadStyles';
+import { LEXICAL_TYPEAHEAD_POPOVER_CLASSES, LEXICAL_TYPEAHEAD_ITEM_CLASSES, LEXICAL_TYPEAHEAD_LIST_CLASSES } from '@/components/lexical/styles/typeaheadStyles';
 import ForumIcon, { type ForumIconName } from '@/components/common/ForumIcon';
 import { $createMentionNode } from './MentionNode';
 import { type MentionKind } from './mentionFormat';
@@ -165,7 +165,7 @@ export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProp
         anchorElementRef.current && options.length
           ? ReactDOM.createPortal(
               <div className={classNames(LEXICAL_TYPEAHEAD_POPOVER_CLASSES, "w-[200px] max-w-[380px] min-w-[280px]")}>
-                <ul className="m-0 max-h-80 scrollbar-none list-none overflow-y-scroll rounded-[8px] p-0 [&::-webkit-scrollbar]:hidden">
+                <ul className={classNames(LEXICAL_TYPEAHEAD_LIST_CLASSES, "max-h-80")}>
                   {options.map((option, i) => (
                     <MentionMenuRow
                       key={option.key}
@@ -211,9 +211,8 @@ function MentionMenuRow({
       tabIndex={-1}
       className={classNames(
         LEXICAL_TYPEAHEAD_ITEM_CLASSES,
-        LEXICAL_TYPEAHEAD_LIST_ITEM_CLASSES,
-        "flex items-start gap-2.5 px-2.5 py-1.5",
-        isSelected && "selected",
+        "items-start gap-2.5 px-2.5 py-1.5",
+        isSelected ? "bg-grey-200" : "bg-grey-0",
       )}
       ref={option.setRefElement}
       role="option"

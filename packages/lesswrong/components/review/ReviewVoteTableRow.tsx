@@ -97,7 +97,6 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
     <div className={classNames(
       "group/review-vote-table-row relative border-b bg-panel-default max-sm:mb-0.5",
       reviewPhase === "VOTING" ? "mt-5 border border-grey-alpha/10 shadow-[0_1px_3px_0_--alpha(var(--lw-color-grey-alpha)/5%)]" : "border-b-grey-alpha/15 max-sm:shadow-default",
-      expanded && "opacity-100",
     )} onClick={markAsRead}>
       {showKarmaVotes && <PostInteractionStripe post={post}/>}
       <div className={classNames(

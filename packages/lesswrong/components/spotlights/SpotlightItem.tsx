@@ -33,7 +33,7 @@ import range from 'lodash/range';
 import { CommentByIdSuspense } from '../comments/CommentById';
 import { singleLineInitialStates } from '../comments/CommentPool/standardInitialStates';
 import { SingleLineCommentPlaceholder } from '../comments/SingleLineComment';
-import { spotlightDescriptionRules, SPOTLIGHT_DESCRIPTION_CLASSES } from './SpotlightDescriptionStyles';
+import { spotlightDescriptionRules } from './SpotlightDescriptionStyles';
 import { INKHAVEN_RESIDENCY_3_EARLY_BIRD_DESCRIPTION_HTML, INKHAVEN_RESIDENCY_3_EARLY_BIRD_LINE, INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID } from '../seasonal/Inkhaven2026Banner';
 
 import dynamic from 'next/dynamic';
@@ -66,6 +66,7 @@ const SpotlightEditQueryFragmentQuery = gql(`
 const TEXT_WIDTH = 350;
 
 const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
+  description: spotlightDescriptionRules(theme),
   editDescription: {
     '& .form-input': {
       margin: 0
@@ -261,8 +262,6 @@ export const SpotlightItem = ({
           )}
       >
         <div className={classNames(
-          // This button is on top of an image that doesn't invert in dark mode, so
-          // we can't use palette-colors that invert
           "group/spotlight-item relative hover:shadow-more-focused",
           !!spotlight.imageFadeColor && "bg-(--spotlight-fade)",
         )}>
@@ -273,7 +272,7 @@ export const SpotlightItem = ({
               "text-shadow-[0px_0px_10px_var(--lw-background-color-default),0px_0px_20px_var(--lw-background-color-default)]",
               spotlight.documentType === "Post" && "pb-3",
             )}>
-              <div className="flex items-center type-post text-[20px] leading-[1.2em] [font-variant:small-caps]">
+              <div className="flex items-center type-post text-[20px] leading-[1.2em] type-small-caps">
                 <Link to={url}>
                   {getSpotlightDisplayTitle(spotlight)}
                 </Link>
@@ -287,7 +286,7 @@ export const SpotlightItem = ({
                 {subtitleComponent}
               </div>}
               <ContentStyles contentType="post" className={classNames(
-                SPOTLIGHT_DESCRIPTION_CLASSES,
+                classes.description,
                 "relative mt-[7px] mb-2.5 max-sm:hidden",
               )}>
                 {(editDescription && editableSpotlight) ? 
@@ -316,10 +315,12 @@ export const SpotlightItem = ({
               <img src={getCloudinaryThumbnail(spotlight.spotlightSplashImageUrl, 800)} className={classNames(
                 IMAGE_FADE_CLASSES,
                 "absolute top-0 right-0 h-full",
-                // Mobile cards drop the body, so the splash is otherwise a thin strip.
-                // Zoom into the typewriter (lower-right of this splash).
                 spotlight._id === INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID
+                  // Mobile cards drop the body, so the splash is otherwise a thin strip.
+                  // Zoom into the typewriter (lower-right of this splash).
                   ? "max-sm:top-auto max-sm:-right-[6%] max-sm:bottom-[calc(-42%_+_8px)] max-sm:h-[240%] max-sm:w-auto"
+                  // Splash images aren't quite designed for this context and need this adjustment.
+                  // Scale 1.15 to deal with a few random images that had weird whitespace.
                   : "translate-x-[13%] scale-115 brightness-120",
               )}/>
             </div>}
@@ -337,7 +338,12 @@ export const SpotlightItem = ({
           {spotlightReviews.length > 0 && <SpotlightReviews reviewIds={spotlightReviews.map(r=>r._id)}/>}
           {hideBanner && <div className="absolute top-0 right-0">
             <LWTooltip title="Hide this spotlight" placement="right">
-              <Button className="z-spotlight-item-close-button min-h-[0.75em] min-w-[0.75em] p-[0.5em] text-grey-300 group-hover/spotlight-item:bg-[light-dark(var(--lw-background-color-panel-default),white)]! group-hover/spotlight-item:text-[light-dark(var(--lw-color-grey-400),rgba(0,0,0,.7))]" onClick={hideBanner}>
+              <Button
+                // This button is on top of an image that doesn't invert in dark mode, so
+                // we can't use palette-colors that invert
+                className="z-spotlight-item-close-button min-h-[0.75em] min-w-[0.75em] p-[0.5em] text-grey-300 group-hover/spotlight-item:bg-[light-dark(var(--lw-background-color-panel-default),white)]! group-hover/spotlight-item:text-[light-dark(var(--lw-color-grey-400),rgba(0,0,0,.7))]"
+                onClick={hideBanner}
+              >
                 <ForumIcon icon="Close" />
               </Button>
             </LWTooltip>

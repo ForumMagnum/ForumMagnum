@@ -82,7 +82,7 @@ export function Chip(props: {
   const className = classNames(
     "inline-flex h-8 items-center justify-center rounded-[16px] p-0 align-middle font-sans text-[0.8125rem] whitespace-nowrap text-normal no-underline transition-[background-color,box-shadow] duration-300 ease-standard outline-none",
     variant === 'outlined' ? "border border-grey-alpha/23 bg-transparent" : "border-none bg-grey-300 dark:bg-grey-700",
-    (onClick || clickable) ? "cursor-pointer [-webkit-tap-highlight-color:transparent] focus:bg-[light-dark(rgb(206,206,206),rgb(195,195,195))] active:bg-[light-dark(rgb(197,197,197),rgb(187,187,187))] active:shadow-[0_1px_3px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_1px_1px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_2px_1px_-1px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))]" : "cursor-default",
+    (onClick || clickable) ? "cursor-pointer [-webkit-tap-highlight-color:transparent] focus:bg-[light-dark(rgb(206,206,206),rgb(195,195,195))] active:bg-[light-dark(rgb(197,197,197),rgb(187,187,187))] active:shadow-elevation-1" : "cursor-default",
     (onClick || clickable) && variant !== 'outlined' && "hover:bg-[light-dark(rgb(206,206,206),rgb(195,195,195))]",
     onDelete && (variant === 'outlined' ? "focus:bg-grey-alpha/8!" : "focus:bg-[light-dark(rgb(206,206,206),rgb(195,195,195))]!"),
     variant === 'outlined' && (onClick || clickable) && "hover:bg-grey-alpha/8! focus:bg-grey-alpha/8!",

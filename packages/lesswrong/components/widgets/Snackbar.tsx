@@ -19,7 +19,7 @@ export const Snackbar = (props: {
       className="fixed inset-x-0 bottom-0 z-snackbar flex items-center justify-center"
     >
       <div className={classNames(
-        "bottom-0 transition-transform duration-400 ease-in-out md:right-auto md:left-1/2",
+        "transition-transform duration-400 ease-in-out",
         open ? "translate-y-0" : "translate-y-[50px]",
         className,
       )}>

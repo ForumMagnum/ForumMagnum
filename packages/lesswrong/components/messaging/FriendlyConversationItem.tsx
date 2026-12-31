@@ -47,9 +47,8 @@ const FriendlyConversationItem = ({conversation, currentUserId, selectedConversa
 
   return (
     <div onClick={onClick} className={classNames(
-      "flex cursor-pointer items-center border-b border-grey-200 bg-page-active-area-background py-3 pr-3 pl-4 hover:bg-grey-50",
-      // Important to take precendence over unread styles
-      isSelected && "bg-grey-100!",
+      "flex cursor-pointer items-center border-b border-grey-200 py-3 pr-3 pl-4",
+      isSelected ? "bg-grey-100" : "bg-page-active-area-background hover:bg-grey-50",
     )}>
       {isFriendlyUI() && <UsersProfileImage
         user={firstParticipant}

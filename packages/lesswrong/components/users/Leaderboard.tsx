@@ -160,7 +160,7 @@ const Leaderboard = () => {
 
   return (
     <ErrorBoundary>
-      <div className="mx-auto my-0 flex max-w-[1200px] flex-col px-2 py-[50px] max-sm:p-4 [&_a]:text-primary-main">
+      <div className="mx-auto flex max-w-[1200px] flex-col px-2 py-[50px] max-sm:p-4 [&_a]:text-primary-main">
         <h1 className="text-left">Leaderboard</h1>
         <p className="-mt-4 mb-4 type-body1 text-grey-600">
           Here are our top users and donors to <a href="https://lightconeinfrastructure.com">Lightcone Infrastructure</a>, the organization maintaining LessWrong. Contribute to the site, or <a href="https://lightconeinfrastructure.com/donate">donate</a> to show up here! 

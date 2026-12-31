@@ -175,7 +175,7 @@ const CommunityMap = ({ groupTerms, eventTerms, keywordSearch, initialOpenWindow
     "relative h-[440px] w-full shadow-default max-md:mt-0 max-md:-ml-2 [&_.StyledMapPopup-markerPageLink]:text-normal [&_.mapboxgl-popup-content]:bg-panel-default",
     // We give this a negative margin to make sure that the map is flush with the top
     "-mt-[50px]",
-    className && className,
+    className,
   )}>
       <WrappedReactMapGL
         {...viewport}

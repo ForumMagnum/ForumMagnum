@@ -24,8 +24,8 @@ const ConceptItem = ({
   const maxScore = wikitag.maxScore ?? 0;
 
   const titleItem = (
-    <div className="flex w-full items-center bg-transparent">
-      <div className="mr-3 grow font-serif text-[24px] font-semibold whitespace-nowrap [font-variant:small-caps]">
+    <div className="flex w-full items-center">
+      <div className="mr-3 grow font-serif text-[24px] font-semibold whitespace-nowrap type-small-caps">
         {noLinkOrHoverOnTitle
           ? wikitag.name
           : <TagsTooltip
@@ -63,7 +63,7 @@ const ConceptItem = ({
         placement='bottom-end'
         popperClassName="mr-2"
       >
-        <div className="mb-0 w-5 text-left text-[12px] text-grey-700">{maxScore}</div>
+        <div className="w-5 text-left text-[12px] text-grey-700">{maxScore}</div>
       </LWTooltip>
       <div className="mb-px flex min-w-0 shrink grow items-baseline overflow-hidden text-[13px] leading-[1.4] font-normal opacity-95">
         <TagsTooltip
@@ -79,7 +79,7 @@ const ConceptItem = ({
         >
           <span
             className={classNames(
-              "[display:-webkit-box] break-all [-webkit-box-orient:vertical] [-webkit-line-clamp:1]",
+              "line-clamp-1 break-all",
               wikitag.isArbitalImport && showArbitalIcon && "text-arbital-green",
             )}
           >

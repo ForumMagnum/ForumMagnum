@@ -18,7 +18,7 @@ export default function PetrovStoryMobileBanner() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  return <div className="hidden max-[1400px]:block" style={{ opacity }}>
+  return <div className="min-[1400px]:hidden" style={{ opacity }}>
     <SingleColumnSection> 
       <Link to="/petrov/ceremony" className="relative z-1 flex h-[200px] flex-col items-start justify-center max-md:-mt-5 max-md:h-[380px] max-md:justify-end">
         <h1 className="-mb-5 font-header text-[52px] uppercase max-md:-mb-3 max-md:text-[42px]">Petrov Day</h1>

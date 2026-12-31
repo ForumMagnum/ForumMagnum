@@ -82,7 +82,7 @@ const ROOT_CLASSES = classNames(
 const HEADER_CLASSES = "flex min-h-[26px] flex-none items-center gap-[7px] font-research-mono text-[11px] text-dim select-none";
 const PULSE_DOT_CLASSES = "size-[7px] flex-none animate-[researchPulse_1.4s_ease-in-out_infinite] rounded-full bg-primary-main";
 const HEADER_BUTTON_CLASSES = "flex-none cursor-pointer rounded-[6px] border-none bg-transparent font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap text-dim hover:bg-research-warm/6 hover:text-primary";
-const COLLAPSE_BUTTON_CLASSES = "flex size-5 items-center justify-center p-0";
+const HEADER_ICON_BUTTON_CLASSES = classNames(HEADER_BUTTON_CLASSES, "flex size-5 items-center justify-center p-0");
 
 interface AgentBlockComponentProps {
   nodeKey: NodeKey;
@@ -312,9 +312,8 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
       ref={rootRef}
       className={classNames(
         ROOT_CLASSES,
-        !focused && !fromAgent && "border-l-research-warm/14",
         focused ? "flex max-h-[72vh] min-h-[140px] flex-col border-l-research-green/65" : "cursor-pointer hover:border-l-research-warm/28",
-        fromAgent && !focused && "border-l-research-green/35",
+        !focused && (fromAgent ? "border-l-research-green/35" : "border-l-research-warm/14"),
       )}
       onClick={handleFocusClick}
       data-testid="research-agent-block"
@@ -329,7 +328,7 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
         {focused ? (
           <>
             {turnInFlight ? (
-              <button type="button" className="flex-none cursor-pointer rounded-[6px] border-none bg-transparent px-1.5 py-0.5 font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap text-dim hover:bg-research-warm/6 hover:text-primary" onClick={handleCancel}>
+              <button type="button" className={classNames(HEADER_BUTTON_CLASSES, "px-1.5 py-0.5")} onClick={handleCancel}>
                 ■ stop
               </button>
             ) : null}
@@ -338,7 +337,7 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
               <>
                 <button
                   type="button"
-                  className={classNames(HEADER_BUTTON_CLASSES, COLLAPSE_BUTTON_CLASSES)}
+                  className={HEADER_ICON_BUTTON_CLASSES}
                   onClick={(e) => {
                     e.stopPropagation();
                     workspace.openConversationChat(conversationId);
@@ -350,7 +349,7 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
                 </button>
                 <button
                   type="button"
-                  className={classNames(HEADER_BUTTON_CLASSES, COLLAPSE_BUTTON_CLASSES)}
+                  className={HEADER_ICON_BUTTON_CLASSES}
                   onClick={(e) => {
                     e.stopPropagation();
                     workspace.openConversationChat(conversationId, { fullscreen: true });
@@ -364,7 +363,7 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
             ) : null}
             <button
               type="button"
-              className={classNames(HEADER_BUTTON_CLASSES, COLLAPSE_BUTTON_CLASSES)}
+              className={HEADER_ICON_BUTTON_CLASSES}
               onClick={handleCollapseClick}
               title="Collapse (Esc)"
               aria-label="Collapse"

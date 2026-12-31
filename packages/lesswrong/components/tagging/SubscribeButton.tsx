@@ -158,7 +158,7 @@ const SubscribeButton = ({tag, subscribeMessage, unsubscribeMessage, isSubscribe
         {isSubscribed && (
           <div
             ref={anchorEl}
-            className="flex items-center border-l border-grey-400 border-t-grey-400 border-r-grey-400 border-b-grey-400 px-2 py-0"
+            className="flex items-center border-l border-grey-400 px-2"
             onClick={(e) => {
               e.stopPropagation();
               captureEvent('notificationsMenuOpened', {tagId: tag._id, newState: open ? "closed" : "open"});
@@ -176,7 +176,7 @@ const SubscribeButton = ({tag, subscribeMessage, unsubscribeMessage, isSubscribe
               <Checkbox checked={isSubscribedToPostNotifs} onChange={togglePostNotifsSubscribed} disableRipple />
               <Typography variant="body2" className="cursor-default">Notify me of new posts</Typography>
             </span>
-            <Typography variant="body2" className="mx-1 mt-1 mb-0 border-t border-grey-300 border-r-grey-300 border-b-grey-300 border-l-grey-300 px-1 pt-1 pb-0 text-[13px] text-primary-main">
+            <Typography variant="body2" className="mx-1 mt-1 mb-0 border-t border-grey-300 px-1 pt-1 pb-0 text-[13px] text-primary-main">
               <Link to={"/account?highlightField=notificationSubscribedTagPost"}>
                 Change notification batching in account settings
               </Link>

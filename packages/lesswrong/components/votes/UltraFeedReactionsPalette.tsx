@@ -4,6 +4,7 @@ import { NamesAttachedReactionType } from '../../lib/voting/reactions';
 import classNames from 'classnames';
 import type { Placement as PopperPlacementType } from "popper.js"
 import ReactionIcon from "./ReactionIcon";
+import { getReactionVoteClasses } from "./ReactionsPalette";
 import LWTooltip from "../common/LWTooltip";
 import ReactionDescription from "./lwReactions/ReactionDescription";
 import { getCuratedActiveReactions } from '../../lib/voting/curatedReactionsList';
@@ -46,11 +47,7 @@ const ListReactButton: React.FC<ListReactButtonProps> = ({
         onClick={_ev => toggleReaction(reaction.name, quote)}
         key={reaction.name}
       >
-        <span className={classNames(
-          "m-px p-[3px]",
-          (currentUserVote==="created" || currentUserVote==="seconded") && "rounded-[6px] bg-panel-darken10",
-          currentUserVote==="disagreed" && "rounded-[6px] bg-selected-anti-reaction",
-        )}>
+        <span className={classNames("m-px p-[3px]", getReactionVoteClasses(currentUserVote))}>
           <ReactionIcon react={reaction.name} size={size}/>
         </span>
         <span className="mx-2.5 flex grow items-center justify-between align-middle text-[13px] whitespace-pre-wrap">

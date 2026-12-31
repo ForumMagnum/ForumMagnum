@@ -55,7 +55,7 @@ const CrosspostCommentsLink = ({foreignPostId, hostedHere}: {
   return (
     <div>
       <a href={canonicalLink} target="_blank" rel="noreferrer">
-        <Typography variant="body2" className="mx-auto mt-0 mb-[1.3em] flex items-center rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] p-3">
+        <Typography variant="body2" className="mx-auto mt-0 mb-[1.3em] flex items-center rounded-sm border border-comment-border p-3">
           Crossposted {relation} {fmCrosspostSiteNameSetting.get(forumType)}. {commentsText}
         </Typography>
       </a>

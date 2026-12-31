@@ -24,7 +24,7 @@ const AnswerTocRow = ({answer}: {
         <span className="mt-px mr-2 inline-block w-4 text-center">
           {answer.baseScore}
         </span>
-        <span className="my-0 w-[calc(100%_-_20px)]">
+        <span className="w-[calc(100%_-_20px)]">
           <div className="mb-1">{answer.author}</div>
           <div>
             { answer.shortHighlight }

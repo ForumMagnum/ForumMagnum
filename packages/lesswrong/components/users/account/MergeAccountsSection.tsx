@@ -225,7 +225,7 @@ const MergeAccountsSection = ({ targetUser }: {
   }, [mutate, selectedSource, targetUser, flash, loading]);
 
   return (
-    <div className="px-0 py-3">
+    <div className="py-3">
       <div className="mb-3 max-w-[560px] text-[13px] leading-[1.5] text-grey-600">
         Merge another (source) account into this one. The source account's content and karma are transferred
         to this account, and the source account is marked deleted.

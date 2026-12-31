@@ -26,7 +26,7 @@ const CookieTable = ({
 
   return (
     <div className={className}>
-      <Typography variant="body1" className="CookieTable-heading my-2 p-0 text-[1.2rem] font-semibold">
+      <Typography variant="body1" className="CookieTable-heading my-2 text-[1.2rem] font-semibold">
         Set by {thirdPartyName ?? "us"}
       </Typography>
       <div className="mb-2 overflow-hidden">

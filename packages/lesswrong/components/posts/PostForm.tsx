@@ -80,8 +80,10 @@ const formStyles = defineStyles('PostForm', () => ({
   },
 }));
 
-const ICON_BUTTON_CLASSES = "flex size-[34px] cursor-pointer items-center justify-center rounded-full border bg-panel-default transition-[background-color,color,border-color] duration-150 hover:border-grey-alpha/25 hover:text-grey-alpha/96 disabled:cursor-not-allowed disabled:opacity-45";
+const ROUND_BUTTON_CLASSES = "flex size-[34px] cursor-pointer items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 disabled:cursor-not-allowed disabled:opacity-45";
+const ICON_BUTTON_CLASSES = classNames(ROUND_BUTTON_CLASSES, "border bg-panel-default hover:border-grey-alpha/25 hover:text-grey-alpha/96");
 const ICON_BUTTON_ACTIVE_CLASSES = "border-grey-alpha/34 text-grey-alpha/98 shadow-[inset_0_0_0_1px_--alpha(var(--lw-color-grey-alpha)/8%)]";
+const ICON_BUTTON_INACTIVE_CLASSES = "border-grey-alpha/16 text-grey-alpha/75";
 const LINKPOST_CONFIRM_BUTTON_CLASSES = "my-0 mr-0 ml-0.5 inline-flex cursor-pointer items-center justify-center border-none bg-transparent p-0 text-grey-600 opacity-50 hover:opacity-100";
 
 const ON_SUBMIT_META: PostSubmitMeta = {};
@@ -296,8 +298,9 @@ const PostForm = ({
           <button
             type="button"
             className={classNames(
-              "editor-sidebar-toggle PostForm-publishIconButton flex size-[34px] cursor-pointer items-center justify-center rounded-full border-none text-always-white transition-[background-color,color,border-color] duration-150 hover:border-grey-alpha/25 hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-45",
-              sidebarPanel === "publish" ? "border-grey-alpha/34 bg-primary-dark shadow-[0_0_0_1px_var(--lw-color-primary-main)]" : "border-grey-alpha/16 bg-always-primary",
+              ROUND_BUTTON_CLASSES,
+              "editor-sidebar-toggle PostForm-publishIconButton border-none text-always-white hover:bg-primary-dark",
+              sidebarPanel === "publish" ? "bg-primary-dark shadow-[0_0_0_1px_var(--lw-color-primary-main)]" : "bg-always-primary",
             )}
             onClick={() => setSidebarPanel((panel) => panel === "publish" ? null : "publish")}
           >
@@ -310,7 +313,7 @@ const PostForm = ({
             className={classNames(
               ICON_BUTTON_CLASSES,
               "editor-sidebar-toggle",
-              sidebarPanel === "sharing" ? ICON_BUTTON_ACTIVE_CLASSES : "border-grey-alpha/16 text-grey-alpha/75",
+              sidebarPanel === "sharing" ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_INACTIVE_CLASSES,
             )}
             title={sidebarPanel === "sharing" ? "Hide sharing panel" : "Share & collaborate"}
             onClick={() => setSidebarPanel((panel) => panel === "sharing" ? null : "sharing")}
@@ -324,7 +327,7 @@ const PostForm = ({
             className={classNames(
               ICON_BUTTON_CLASSES,
               "editor-sidebar-toggle",
-              sidebarPanel === "settings" ? ICON_BUTTON_ACTIVE_CLASSES : "border-grey-alpha/16 text-grey-alpha/75",
+              sidebarPanel === "settings" ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_INACTIVE_CLASSES,
             )}
             title={sidebarPanel === "settings" ? "Hide settings" : "Show settings"}
             onClick={() => setSidebarPanel((panel) => panel === "settings" ? null : "settings")}
@@ -346,7 +349,7 @@ const PostForm = ({
             ICON_BUTTON_CLASSES,
             // Positioning context for UnanchoredCommentsBadge
             "relative",
-            showComments ? ICON_BUTTON_ACTIVE_CLASSES : "border-grey-alpha/16 text-grey-alpha/75",
+            showComments ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_INACTIVE_CLASSES,
           )}
           title={showComments ? "Hide comments" : "Show comments"}
           onClick={() => {

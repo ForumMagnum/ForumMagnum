@@ -5,6 +5,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
 import moment from "moment";
 import classNames from "classnames";
+import { SCROLLBARS_PRETTY_CLASSES } from '@/components/common/scrollbarStyles';
 import {
   DndContext,
   closestCenter,
@@ -148,7 +149,7 @@ function SortablePostRow({
       >
         <div
           className={classNames(
-            "-ml-1 flex touch-none items-center self-stretch py-0 pr-3 pl-1 hover:[&_span]:bg-grey-alpha/55",
+            "-ml-1 flex touch-none items-center self-stretch pr-3 pl-1 hover:[&_span]:bg-grey-alpha/55",
             isDragging ? "cursor-grabbing [&_span]:bg-grey-alpha/55" : "cursor-grab",
           )}
           {...attributes}
@@ -367,7 +368,7 @@ export const TopPostsManager = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <ul className="m-0 max-h-[120px] scrollbar-thin [scrollbar-color:--alpha(var(--lw-color-grey-alpha)/10%)_transparent] [scrollbar-gutter:auto] list-none overflow-auto p-0 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-[5px] [&::-webkit-scrollbar-thumb]:border [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-grey-alpha/10 [&::-webkit-scrollbar-thumb]:bg-clip-padding [&::-webkit-scrollbar-track]:bg-transparent">
+          <ul className={classNames(SCROLLBARS_PRETTY_CLASSES, "m-0 max-h-[120px] list-none p-0 [--scrollbar-opacity:10%]")}>
             {filteredPosts.length === 0 && (
               <li className="p-3 text-[0.875rem] text-grey-500">No posts found</li>
             )}

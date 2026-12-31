@@ -65,7 +65,7 @@ export default function PredictedTopPostsList({ year }: { year: number }) {
 
   if (postsError) {
     return (
-      <div className="mx-auto my-0 grid max-w-section">
+      <div className="mx-auto grid max-w-section">
         <PredictedTop50Intro />
         <ErrorMessage message={`Error loading predictions: ${postsError.message}`} />
       </div>
@@ -73,7 +73,7 @@ export default function PredictedTopPostsList({ year }: { year: number }) {
   }
 
   return (
-    <div className="mx-auto my-0 grid max-w-section">
+    <div className="mx-auto grid max-w-section">
       <PredictedTop50Intro />
       <div className="grid w-full grid-cols-[45px_minmax(200px,1fr)] items-center px-4 type-body2 md:px-0">
         {postsLoading ? <div className="col-2"><Loading /></div> : <PostsList posts={posts} />}

@@ -168,7 +168,7 @@ export const FMCrosspostControl = ({ field }: {
           />
         }
       />
-      {error && <div className="mx-0 my-2 text-error-main">Error: {error}</div>}
+      {error && <div className="my-2 text-error-main">Error: {error}</div>}
       {!error && isCrosspost &&
         <FMCrosspostAuth
           fmCrosspostUserId={document?.fmCrosspostUserId ?? undefined}

@@ -1,6 +1,7 @@
 import React from 'react';
 import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
+import { FOCUSED_LIST_ITEM_CLASSES, getKarmaColorClass, LIST_ITEM_CLASSES } from './supermodClasses';
 
 const CurationPostItem = ({post, isFocused, onFocus}: {
   post: SunshineCurationPostsListItem;
@@ -8,17 +9,14 @@ const CurationPostItem = ({post, isFocused, onFocus}: {
   onFocus: () => void;
 }) => {
   const karma = post.baseScore;
-  const karmaClass = karma < 0 ? "text-error-main" : karma < 10 ? "text-grey-600" : "text-primary-main";
+  const karmaClass = getKarmaColorClass(karma);
 
   const curationNotices = post.curationNotices ?? [];
   const suggesterNames = post.suggestForCuratedUsernames?.split(',').map(s => s.trim()).filter(Boolean) ?? [];
 
   return (
     <div
-      className={classNames(
-        "flex min-w-0 cursor-pointer items-center overflow-hidden border-b border-b-grey-alpha/10 px-5 py-2 transition-[background-color] duration-100 hover:bg-grey-50",
-        isFocused && "border-l-[3px] border-l-primary-main bg-grey-100 pl-[17px]",
-      )}
+      className={classNames(LIST_ITEM_CLASSES, "py-2!", isFocused && FOCUSED_LIST_ITEM_CLASSES)}
       onClick={onFocus}
     >
       <div className={classNames("mr-4 min-w-[30px] shrink-0 text-center text-[13px]", karmaClass)}>

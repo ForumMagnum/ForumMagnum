@@ -2,9 +2,11 @@
 import React from 'react';
 import classNames from 'classnames';
 
-const Loading = ({className, white}: {
+const Loading = ({className, white, delayed}: {
   className?: string,
-  white?: boolean
+  white?: boolean,
+  /** Wait for a second before the dots appear. See DelayedLoading. */
+  delayed?: boolean,
 }) => {
   return (
     <div className={classNames(
@@ -12,9 +14,9 @@ const Loading = ({className, white}: {
       white ? "[&_div]:bg-grey-0" : "[&_div]:bg-grey-alpha/55",
       className,
     )}>
-      <div className="mr-[5px] [animation-delay:-0.32s]!"></div>
-      <div className="mr-[5px] [animation-delay:-0.16s]!"></div>
-      <div className="mr-0"></div>
+      <div className={classNames("mr-[5px]", delayed ? "[animation-delay:0.68s]!" : "[animation-delay:-0.32s]!")}></div>
+      <div className={classNames("mr-[5px]", delayed ? "[animation-delay:0.84s]!" : "[animation-delay:-0.16s]!")}></div>
+      <div className={classNames(delayed && "[animation-delay:1.0s]!")}></div>
     </div>
   );
 };

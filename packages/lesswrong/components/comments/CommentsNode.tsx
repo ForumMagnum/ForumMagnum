@@ -188,7 +188,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
     : result;
 
   if (isAfterGap) {
-    return <div className="ml-2 border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-grey-100 pt-2">
+    return <div className="ml-2 border border-comment-border bg-grey-100 pt-2">
       {animatedResult}
     </div>
   } else {

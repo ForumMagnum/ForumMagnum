@@ -155,7 +155,7 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
 
   return (
     <LWDialog open={true} maxWidth={false} onClose={onClose}>
-      <div className="flex max-w-[906px] justify-between gap-8 p-6">
+      <div className="flex max-w-[calc(--theme(--container-post-column)+160px+64px)] justify-between gap-8 p-6">
         <div className={commentBodyClassName}>
           {revisions &&
             revisions.map((rev) => (
@@ -190,7 +190,7 @@ export const PostVersionHistoryDialog = ({post, postId, onClose}: {
             <>
               {canRevert && (
                 <div className="mb-3 border-b border-grey-200">
-                  <div className="flex flex-wrap items-center justify-end gap-4 px-0 py-3">
+                  <div className="flex flex-wrap items-center justify-end gap-4 py-3">
                     <div className="mr-auto font-sans text-[20px] font-semibold">
                       v{revision.version}
                       {isLive(revision) ? " (Live version)" : ""}

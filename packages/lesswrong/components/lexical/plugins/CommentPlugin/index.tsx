@@ -419,7 +419,7 @@ function CommentInputBox({
         onChange={onChange}
         onEnterSubmit={submitComment}
       />
-      <div className="flex flex-row gap-2.5 px-2.5 pt-0 pb-2.5">
+      <div className="flex flex-row gap-2.5 px-2.5 pb-2.5">
         <Button
           onClick={cancelAddComment}
           className="flex-1">
@@ -677,6 +677,8 @@ function CommentsPanelList({
           };
 
           const showEditor = (commentOrThread.status ?? 'open') === 'open';
+          const isActive = activeIDs.includes(threadMarkId);
+          const isInDocument = markNodeMap.has(threadMarkId);
 
           return (
             <li
@@ -685,11 +687,9 @@ function CommentsPanelList({
               onClick={handleClickThread}
               className={classNames(
                 "relative m-0 border-b border-b-grey-alpha/8 p-0 transition-all duration-200 ease-linear first:border-t first:border-t-grey-alpha/8",
-                markNodeMap.has(threadMarkId) && "hover:bg-grey-50",
-                markNodeMap.has(threadMarkId) && activeIDs.indexOf(threadMarkId) === -1 && "cursor-pointer",
-                activeIDs.indexOf(threadMarkId) !== -1 && "cursor-[inherit] bg-grey-50 [&_.LexicalCommentPlugin-listComment]:hover:bg-inherit",
-                // More visible active state
-                activeIDs.indexOf(threadMarkId) !== -1 && "border-l-4 border-l-primary-main",
+                isInDocument && "hover:bg-grey-50",
+                isInDocument && !isActive && "cursor-pointer",
+                isActive && "cursor-[inherit] border-l-4 border-l-primary-main bg-grey-50 [&_.LexicalCommentPlugin-listComment]:hover:bg-inherit",
               )}>
               <div className="group/thread-quote-box block pt-3 pb-1 text-grey-600">
                 {!isSuggestion && (
@@ -717,7 +717,7 @@ function CommentsPanelList({
                         />
                       </div>
                     )}
-                    <div className="mx-4 mt-0 text-[15px] leading-[1.5] text-grey-900">
+                    <div className="mx-4 text-[15px] leading-[1.5] text-grey-900">
                       {suggestionSummaryText}
                     </div>
                   </>
@@ -807,7 +807,7 @@ function CommentsPanel({
         </Button>
       </h2>}
       {isEmpty ? (
-        <div className="absolute top-[calc(50%_-_15px)] m-0 w-full p-0 text-center text-[15px] text-grey-alpha/62">No Comments</div>
+        <div className="absolute top-[calc(50%_-_15px)] w-full text-center text-[15px] text-grey-alpha/62">No Comments</div>
       ) : (
         <CommentsPanelList
           activeIDs={activeIDs}

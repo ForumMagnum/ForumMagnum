@@ -155,7 +155,7 @@ const CommandPalette = ({ commands, large, hideDisabledCommands, onClose }: {
       "fixed inset-x-0 bottom-0 z-command-palette flex items-start justify-center",
       large ? "top-[10vh]" : "top-[20vh]",
     )} onClick={handleOverlayClick}>
-      <div className="flex max-h-[700px] w-[500px] flex-col overflow-hidden rounded-sm bg-paper shadow-[0_1px_8px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_3px_4px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_3px_-2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))]">
+      <div className="flex max-h-[700px] w-[500px] flex-col overflow-hidden rounded-sm bg-paper shadow-elevation-3">
         <input
           key="command-palette-search-input"
           ref={searchInputRef}

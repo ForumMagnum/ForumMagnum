@@ -74,7 +74,7 @@ const LLMScoreBadge = ({
         : <div>No LLM evaluation — click to run check</div>}
     >
       <span className={classNames(
-        "LLMScoreBadge-badge shrink-0 cursor-pointer rounded-sm bg-grey-200 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-grey-700 transition-[background-color] duration-100 hover:bg-grey-300",
+        "shrink-0 cursor-pointer rounded-sm bg-grey-200 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-grey-700 transition-[background-color] duration-100 hover:bg-grey-300",
         className,
       )} onClick={handleClick}>
         <span className="LLMScoreBadge-prefix">LLM: {leadingZero ? '0' : ''}</span>

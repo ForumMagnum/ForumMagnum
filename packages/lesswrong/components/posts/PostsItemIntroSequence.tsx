@@ -45,7 +45,7 @@ const PostsItemIntroSequence = ({
       <div className={classNames(
         "relative w-full",
         translucentBackground ? "bg-panel-translucent backdrop-blur-[1px]" : "bg-panel-default",
-        showBottomBorder && "border-b-2 border-grey-alpha/5 dark:border-b dark:border-grey-alpha/20",
+        showBottomBorder && "border-b-item-separator",
       )}
       >
         <PostsItemTooltipWrapper
@@ -80,7 +80,7 @@ const PostsItemIntroSequence = ({
           <div className="grow sm:hidden"/>
 
           {withImage && sequence?.gridImageId && <div className={classNames(
-            "absolute right-0 bottom-0 my-0 aspect-292/96 h-full overflow-hidden",
+            "absolute right-0 bottom-0 aspect-292/96 h-full overflow-hidden",
             // Overlay a white-to-transparent gradient over the image
             "after:absolute after:top-0 after:left-0 after:h-full after:w-full after:bg-[linear-gradient(to_right,var(--lw-background-color-panel-default)_0%,var(--lw-background-color-panel-translucent2)_30%,transparent_100%)]",
           )}>

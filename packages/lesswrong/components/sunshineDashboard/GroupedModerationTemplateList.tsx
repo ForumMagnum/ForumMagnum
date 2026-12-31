@@ -157,7 +157,7 @@ const TemplateSearchBar = ({searchOpen, searchQuery, focusToken, onOpen, onClose
         <div
           // Collapsed state reads as an unopened search field: icon on the left,
           // greyed placeholder, underlined like the open input
-          className="mb-2 flex cursor-pointer items-center gap-1.5 border-b border-grey-300 px-0 py-1"
+          className="mb-2 flex cursor-pointer items-center gap-1.5 border-b border-grey-300 py-1"
           onClick={onOpen}
         >
           <ForumIcon icon="Search" className={SEARCH_ICON_CLASSES} />
@@ -493,11 +493,7 @@ const GroupedModerationTemplateList = ({ collectionName, onTemplateClick, highli
       templates.filter(template => highlightedTemplateIds?.has(template._id))
     ).flatMap(([, templatesInGroup]) => templatesInGroup);
     if (highlightedTemplates.length === 0) return null;
-    return <div className={classNames(
-      "mt-0 flex flex-col opacity-100 hover:opacity-100 [&_.ModerationTemplateSunshineItem-checkbox]:mx-2.5 [&_.ModerationTemplateSunshineItem-templateItem]:gap-2 [&_.ModerationTemplateSunshineItem-templateItem]:pl-0",
-      // Typing in the search box doesn't count as hovering, so keep the list lit while it has focus
-      "focus-within:opacity-100",
-    )}>
+    return <div className="flex flex-col [&_.ModerationTemplateSunshineItem-checkbox]:mx-2.5 [&_.ModerationTemplateSunshineItem-templateItem]:gap-2 [&_.ModerationTemplateSunshineItem-templateItem]:pl-0">
       {highlightedTemplates.map(template => (
         <ModerationTemplateSunshineItem
           key={template._id}
@@ -584,7 +580,10 @@ const GroupedModerationTemplateList = ({ collectionName, onTemplateClick, highli
     collisionDetection={pointerWithin}
     onDragEnd={handleTemplateDragEnd}
   >
-    <div className="mt-8 flex flex-col opacity-50 focus-within:opacity-100 hover:opacity-100">
+    <div
+      // Typing in the search box doesn't count as hovering, so keep the list lit while it has focus
+      className="mt-8 flex flex-col opacity-50 focus-within:opacity-100 hover:opacity-100"
+    >
       {templates.length > 0 && (
         <TemplateSearchBar
           searchOpen={searchOpen}
@@ -608,7 +607,7 @@ const GroupedModerationTemplateList = ({ collectionName, onTemplateClick, highli
           onHideTemplate={handleHideTemplate}
           onAddTemplate={handleAddTemplate}
           newTemplateForm={newTemplateGroup === group && (
-            <div className="-mx-1.5 mt-1 mb-2 rounded-[4px] border border-grey-alpha/20 bg-paper pr-0 pl-3 [&_.vulcan-form]:-mt-4">
+            <div className="-mx-1.5 mt-1 mb-2 rounded-[4px] border border-grey-alpha/20 bg-paper pl-3 [&_.vulcan-form]:-mt-4">
               <ModerationTemplatesForm
                 initialCollectionName={collectionName}
                 initialGroupLabel={group === UNGROUPED_TEMPLATES_LABEL ? undefined : group}

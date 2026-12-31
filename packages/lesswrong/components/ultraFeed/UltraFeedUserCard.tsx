@@ -27,7 +27,7 @@ const UltraFeedUserCard = ({ user }: {
           <Link
             to={userGetProfileUrl(user)}
             className={classNames(
-              "relative top-[0.08em] min-w-0 flex-[1_0_200px] cursor-pointer text-[2.2rem] leading-[1.2] font-normal wrap-anywhere text-inherit no-underline hover:opacity-80",
+              "relative min-w-0 flex-[1_0_200px] cursor-pointer text-[2.2rem] leading-[1.2] font-normal wrap-anywhere text-inherit no-underline hover:opacity-80",
               // Compensate for descender space (adjust as needed)
               "top-[0.08em]",
             )}

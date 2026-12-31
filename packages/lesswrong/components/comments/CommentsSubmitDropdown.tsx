@@ -4,7 +4,6 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import ForumIcon from '../common/ForumIcon';
 import LWPopper from '../common/LWPopper';
 import LWClickAwayListener from '../common/LWClickAwayListener';
-import DropdownMenu from '../dropdowns/DropdownMenu';
 import DropdownItem from '../dropdowns/DropdownItem';
 import { Paper } from '../widgets/Paper';
 import { useCurrentUser } from '../common/withUser';
@@ -45,7 +44,7 @@ export const CommentsSubmitDropdown = ({handleSubmit}: {
       >
         <LWClickAwayListener onClickAway={() => setMenuOpen(false)}>
           <Paper>
-            <DropdownMenu className="rounded-sm bg-grey-0 dark:bg-grey-100">
+            <div className="rounded-sm bg-grey-0 dark:bg-grey-100">
               <DropdownItem
                 title={"Save As Draft"}
                 menuItemClassName="px-2! py-1!"
@@ -62,7 +61,7 @@ export const CommentsSubmitDropdown = ({handleSubmit}: {
                   setMenuOpen(false);
                 }}
               />
-            </DropdownMenu>
+            </div>
           </Paper>
         </LWClickAwayListener>
       </LWPopper>

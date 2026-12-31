@@ -16,7 +16,7 @@ export default function SearchFilterRow({label, summary, active, onReset, childr
     // In the narrow panel above the hits a label sits close to its control, and sections closer still.
     "max-md:mb-3",
   )} role="group" aria-labelledby={labelId}>
-    <div className="flex min-h-8 min-w-0 items-center gap-2 px-2.5 py-0 type-body2 max-md:min-h-5">
+    <div className="flex min-h-8 min-w-0 items-center gap-2 px-2.5 type-body2 max-md:min-h-5">
       <span id={labelId} className="min-w-[82px] text-[13px] font-medium text-normal">{label}</span>
       {summary && <span className={classNames(
         "min-w-0 flex-initial truncate text-[13px]",
@@ -28,6 +28,6 @@ export default function SearchFilterRow({label, summary, active, onReset, childr
         "max-md:mx-0 max-md:-my-1.5",
       )} aria-label={`Reset ${label.toLowerCase()}`} onClick={onReset}>Reset</button>}
     </div>
-    {children !== undefined && <div className="min-w-0 px-2.5 pt-1 pb-0 max-md:pt-0.5">{children}</div>}
+    {children !== undefined && <div className="min-w-0 px-2.5 pt-1 max-md:pt-0.5">{children}</div>}
   </div>;
 }

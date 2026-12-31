@@ -6,7 +6,7 @@ import { MixedTypeFeed } from '../common/MixedTypeFeed';
 import { UltraFeedSubscriptionsQuery } from '../common/feeds/feedQueries';
 import { createUltraFeedRenderers } from './renderers/createUltraFeedRenderers';
 import { UltraFeedSettingsType } from './ultraFeedSettingsTypes';
-import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
+import SubscribedHideReadCheckbox from './SubscribedHideReadCheckbox';
 import SuggestedFeedSubscriptions from '../subscriptions/SuggestedFeedSubscriptions';
 import { getFeedScrollTargetTop } from './ultraFeedHelpers';
 
@@ -76,14 +76,7 @@ const UltraFeedSubscriptionsFeed = ({ embedded = false, refetchRef, settings, up
   >
     {showHideReadToggle && (
       <div className="mt-4 flex items-center justify-end">
-        <div className="flex items-center text-grey-600">
-          <Checkbox
-            className="p-1 text-grey-500"
-            checked={hideRead}
-            onChange={(e) => handleToggleHideRead(e.target.checked)}
-          />
-          <span className="cursor-pointer text-[1.15rem] text-nowrap"> Hide Read </span>
-        </div>
+        <SubscribedHideReadCheckbox checked={hideRead} onChange={handleToggleHideRead} />
       </div>
     )}
     <MixedTypeFeed
@@ -106,7 +99,7 @@ const UltraFeedSubscriptionsFeed = ({ embedded = false, refetchRef, settings, up
     />
     {!isLoading && <>
       <SuggestedFeedSubscriptions enableDismissButton={false} />
-      <div className="mt-4 flex justify-center px-0 py-4">
+      <div className="mt-4 flex justify-center py-4">
         <a className="cursor-pointer text-[14px] text-primary-main hover:opacity-80" onClick={handleReturnToTop}>
           Return to top of feed
         </a>

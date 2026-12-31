@@ -27,7 +27,6 @@ import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import CommentsSubmitDropdown from "./CommentsSubmitDropdown";
 import { useTracking } from "@/lib/analyticsEvents";
-import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
 import AutoEmailSubscribeCheckbox from "./AutoEmailSubscribeCheckbox";
 import { CommentsListMultiQuery, postCommentsThreadQuery } from "../posts/queries";
 import { CommentPoolRepliesQuery, CommentsListWithParentMetadataMultiQuery, DraftCommentsQuery } from "./queries";
@@ -58,10 +57,7 @@ const CommentsListMutation = gql(`
   }
 `);
 
-const FIELD_WRAPPER_CLASSES = classNames(
-  "my-4",
-  isIfAnyoneBuildsItFrontPage("bg-transparent text-grey-1000 dark:bg-always-black/50"),
-);
+const FIELD_WRAPPER_CLASSES = "my-4";
 
 export type CommentInteractionType = "comment" | "reply";
 
@@ -112,7 +108,12 @@ const CommentSubmit = ({
   formType,
 }: CommentSubmitProps) => {
   // overflow-x-hidden is to stop loading dots from wrapping around
-  const formButtonClass = isMinimalist ? "ml-[5px] min-h-7 min-w-7 overflow-x-hidden bg-lw-tertiary-main p-0.5! text-[16px] text-grey-0 hover:bg-lw-tertiary-main hover:opacity-80" : "ml-[5px] text-[16px] text-lw-tertiary-main hover:opacity-50";
+  const formButtonClass = classNames(
+    "ml-[5px] text-[16px]",
+    isMinimalist
+      ? "min-h-7 min-w-7 overflow-x-hidden bg-lw-tertiary-main p-0.5! text-grey-0 hover:bg-lw-tertiary-main hover:opacity-80"
+      : "text-lw-tertiary-main hover:opacity-50",
+  );
   const actualSubmitDisabled = formDisabledDueToRateLimit || loading || !formCanSubmit || formIsSubmitting;
   const showDropdownMenu = !disableSubmitDropdown;
 

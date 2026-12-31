@@ -216,7 +216,7 @@ export const CommentsItem = ({
     <AnalyticsContext pageElementContext="commentItem" commentId={comment._id}>
     <HoveredReactionContextProvider voteProps={voteProps}>
       <div className={classNames(
-        "CommentsItem-root recent-comments-node relative px-3 hover:[&_.CommentsItemMeta-menu]:opacity-100",
+        "CommentsItem-root group/comment recent-comments-node relative px-3",
         className,
         ((comment.deleted && !comment.deletedPublic) || comment.rejected) && "bg-[light-dark(#ffefef,#3a0505)]",
         comment.tagCommentType === "SUBFORUM" && !comment.topLevelCommentId && "pt-1",
@@ -229,7 +229,7 @@ export const CommentsItem = ({
           "border-0 p-0 [&>.CommentsItemMeta-root+.AnimatedCollapse-root_.CommentBody-root.ContentStylesComment-commentBody]:mt-[max(0px,calc(0.5em_-_8px))]",
           comment.deleted && "pb-2",
         )}>
-          {showCommentTitle && <div className="type-display2 mt-2 mb-0 ml-0 block grow type-post text-[1.5rem] leading-[1.5em]">
+          {showCommentTitle && <div className="type-display2 mt-2 ml-0 type-post text-[1.5rem] leading-[1.5em]">
             <CommentDiscussionIcon comment={comment} />
             {comment.title}
           </div>}

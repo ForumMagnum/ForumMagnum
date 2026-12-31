@@ -33,14 +33,14 @@ import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { HideNavigationSidebarContext } from './HideNavigationSidebarContextProvider';
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
 import { gql } from '@/lib/generated/gql-codegen';
-import { HEADER_BUTTON_CLASSES } from './headerButtonStyles';
+import { HEADER_ICON_BUTTON_CLASSES } from './headerButtonStyles';
 import dynamic from 'next/dynamic';
 
 const NotificationsMenu = dynamic(() => import("../notifications/NotificationsMenu"), { ssr: false });
 
 /** Height of the fundraiser banner */
 export const FUNDRAISER_BANNER_HEIGHT = 34;
-/** Height of top header (without fundraiser banner). On Book UI sites, this is for desktop only */
+/** Height of top header (without fundraiser banner). This is for desktop only; HeaderHeightProvider has the one for mobile */
 export const getHeaderHeight = () => 64;
 
 /**
@@ -51,20 +51,6 @@ export const getHeaderHeight = () => 64;
  * header uses this to move down and up as the header slides in and out.
  */
 export const HEADER_PINNED_PROPERTY = "--header-pinned";
-const contrastTextSelector = [
-  ".Header-titleLink",
-  ".HeaderSubtitle-subtitle",
-  ".SearchBar-searchIcon",
-  ".ais-SearchBox-input",
-  ".ais-SearchBox-input::placeholder",
-  ".KarmaChangeNotifier-starIcon",
-  ".ColoredNumber-gainedPoints",
-  ".NotificationsMenuButton-badge",
-  ".NotificationsMenuButton-buttonClosed",
-  ".MessagesMenuButton-buttonClosed",
-  ".UsersMenu-userButtonContents",
-  ".UsersAccountMenu-userButton",
-].map(selector => `& ${selector}`).join(", ");
 
 type HeaderHeightContextValue = {
   showFundraiserBanner: boolean;
@@ -73,26 +59,10 @@ const HeaderHeightContext = createContext<HeaderHeightContextValue>({showFundrai
 
 export const styles = defineStyles("Header", (theme: ThemeType) => ({
   appBarDarkBackground: {
-    "--header-text-color": theme.palette.text.alwaysWhite,
-    "--header-contrast-color": theme.palette.text.alwaysBlack,
-    color: "var(--header-text-color)",
-    boxShadow: 'none',
-    [contrastTextSelector]: {
-      color: "var(--header-text-color)",
-    },
-    '& .EAButton-variantContained': {
-      backgroundColor: "var(--header-text-color)",
-      color: "var(--header-contrast-color)",
-      "&:hover": {
-        backgroundColor: "color-mix(in oklab, var(--header-text-color) 90%, var(--header-contrast-color))",
-      },
-    },
-    '& .EAButton-greyContained': {
-      backgroundColor: "color-mix(in oklab, var(--header-text-color) 15%, var(--header-contrast-color))",
-      color: "var(--header-text-color)",
-      "&:hover": {
-        backgroundColor: `color-mix(in oklab, var(--header-text-color) 10%, ${theme.palette.background.transparent}) !important`,
-      },
+    "--lw-text-color-header": theme.palette.text.alwaysWhite,
+    color: theme.palette.text.alwaysWhite,
+    '& .Header-titleLink, & .ColoredNumber-gainedPoints': {
+      color: theme.palette.text.alwaysWhite,
     },
   },
   headroom: {
@@ -242,9 +212,9 @@ const Header = ({
   }, [captureEvent]);
 
   const menuButtonClasses = classNames(
-    HEADER_BUTTON_CLASSES,
-    "mr-2 -ml-2 px-3 py-1.5",
-    standaloneNavigationPresent && unFixed && "min-[1424px]:hidden!",
+    HEADER_ICON_BUTTON_CLASSES,
+    "mr-2 -ml-2",
+    standaloneNavigationPresent && unFixed && "full-nav:hidden!",
   );
   const navigationMenuButton = (
     // The navigation menu button either toggles a free floating sidebar, opens
@@ -285,7 +255,7 @@ const Header = ({
           </IconButton>
       }
       {standaloneNavigationPresent && unFixed && <IconButton
-        className={classNames(HEADER_BUTTON_CLASSES, "mr-2 -ml-2 px-3 py-1.5 max-[1424px]:hidden!")}
+        className={classNames(HEADER_ICON_BUTTON_CLASSES, "mr-2 -ml-2 max-full-nav:hidden!")}
         color="inherit"
         aria-label="Menu"
         onClick={toggleStandaloneNavigation}
@@ -357,7 +327,7 @@ const Header = ({
           height={showFundraiserBanner ? getHeaderHeight() + FUNDRAISER_BANNER_HEIGHT : getHeaderHeight()}
           className={classNames(
             classes.headroom,
-            llmChatSidebarOpen && !unFixed && "lg:[&_.headroom]:w-[calc(100%_-_500px)]",
+            llmChatSidebarOpen && !unFixed && "lg:[&_.headroom]:w-[calc(100%_-_--theme(--container-llm-chat-sidebar))]",
           )}
           onUnfix={() => setUnFixed(true)}
           onUnpin={() => setUnFixed(false)}
@@ -366,8 +336,9 @@ const Header = ({
           {showFundraiserBanner && <FundraiserBanner />}
           <header
             className={classNames(
-              "tw-static z-1100 box-border flex w-full shrink-0 flex-col text-grey-1000 backdrop-blur-[4px] dark:backdrop-filter-[blur(4px)_brightness(1.1)]",
-              isGrayBackground ? "shadow-[0_1px_1px_--alpha(var(--lw-color-grey-alpha)/5%),0_1px_1px_--alpha(var(--lw-color-grey-alpha)/5%)] dark:shadow-none" : "shadow-[0_1px_1px_--alpha(var(--lw-color-grey-alpha)/5%),0_1px_1px_--alpha(var(--lw-color-grey-alpha)/5%)]!",
+              "box-border flex w-full shrink-0 flex-col text-grey-1000 backdrop-blur-[4px] dark:backdrop-filter-[blur(4px)_brightness(1.1)]",
+              !(isGrayBackground && useContrastText) && "shadow-[0_1px_1px_--alpha(var(--lw-color-grey-alpha)/5%),0_1px_1px_--alpha(var(--lw-color-grey-alpha)/5%)]",
+              isGrayBackground && "dark:shadow-none",
               !isAF && isGrayBackground && "bg-inverse-grey-alpha/65 dark:bg-panel-banner-ad-translucent",
               isAF && isGrayBackground && "bg-[light-dark(#ffffff,var(--lw-background-color-panel-banner-ad-translucent))]",
               !isGrayBackground && (isAF ? "bg-[light-dark(#ffffff,rgba(255,255,255,0.1))]" : "bg-[light-dark(--alpha(var(--lw-color-inverse-grey-alpha)/65%),rgba(255,255,255,0.1))]"),
@@ -413,6 +384,8 @@ export const HeaderHeightProvider = ({ children }: { children: React.ReactNode }
     <HeaderHeightContext.Provider value={value}>
       <span className={classNames(
         "Header-headerHeight",
+        // 64px (getHeaderHeight) on desktop and 56px on mobile, plus the fundraiser
+        // banner's 34px (FUNDRAISER_BANNER_HEIGHT) or 32px
         showFundraiserBanner ? "[--header-height:98px] max-sm:[--header-height:88px]" : "[--header-height:64px] max-sm:[--header-height:56px]",
       )}>
         {children}

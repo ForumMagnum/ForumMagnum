@@ -104,7 +104,7 @@ const AddToCalendarButtonInner = ({post, label, hideTooltip, hideIcon, iconClass
         )}
       </button>
       <LWPopper open={open} anchorEl={buttonRef.current} placement="bottom-start">
-        <div className="rounded-[4px] bg-panel-default px-0 py-1 text-grey-700 shadow-[0_1px_3px_--alpha(var(--lw-color-grey-alpha)/20%)]">
+        <div className="rounded-[4px] bg-panel-default py-1 text-grey-700 shadow-[0_1px_3px_--alpha(var(--lw-color-grey-alpha)/20%)]">
           {loading ? <Loading /> : <>
             <a href={urls.google} target="_blank" rel="noopener noreferrer" className={OPTION_CLASSES}>
               Google

@@ -12,8 +12,7 @@ import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import PostsTooltip from '../posts/PostsPreviewTooltip/PostsTooltip';
 import { MARKETPLACE_POST_ID } from '@/lib/collections/homePageDesigns/constants';
 import { useNavigate } from '@/lib/routeUtil';
-
-// allowNonThemeColors
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const publishHomePageDesignMutation = gql(`
   mutation PublishHomePageDesign($input: PublishHomePageDesignInput!) {
@@ -89,7 +88,7 @@ const PublishDesignDialog = ({ publicId, onClose }: {
               Cancel
             </Button>
             <Button
-              className="bg-primary-main text-always-white hover:bg-[#4e8a54] disabled:opacity-50"
+              className={safeForDarkMode("bg-primary-main text-always-white hover:bg-[#4e8a54] disabled:opacity-50")}
               onClick={handlePublish}
               disabled={!title.trim() || !descriptionHtml.trim() || loading}
               variant="contained"

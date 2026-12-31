@@ -153,7 +153,7 @@ const SharePostPopup = ({post, onClose}: {
               Post published
             </Typography>
           </div>
-          <div className="mx-0 mt-0 mb-3 text-[14px] font-bold text-grey-600 uppercase">Share post</div>
+          <div className="mb-3 text-[14px] font-bold text-grey-600 uppercase">Share post</div>
           <div className="flex border border-grey-200 p-3">
             <img className="mr-3 size-[78px] rounded-sm object-cover" src={post.socialPreviewData.imageUrl || siteImageSetting.get(forumType)} />
             <div className="flex h-[78px] w-[220px] flex-col">

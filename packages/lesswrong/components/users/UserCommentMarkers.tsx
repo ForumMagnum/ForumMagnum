@@ -31,7 +31,7 @@ const UserCommentMarkers = ({user, isPostAuthor, className}: {
         <LWTooltip
           placement="bottom-start"
           title="Post author"
-          className="mx-[3px] my-0"
+          className="mx-[3px]"
         >
           <ForumIcon icon="Author" className="align-text-bottom text-grey-500 [--icon-size:16px]" />
         </LWTooltip>
@@ -40,7 +40,7 @@ const UserCommentMarkers = ({user, isPostAuthor, className}: {
         <LWTooltip
           placement="bottom-start"
           title={`${user.displayName} is either new on ${siteNameWithArticleSetting.get(forumType)} or doesn't have much karma yet.`}
-          className="mx-[3px] my-0"
+          className="mx-[3px]"
         >
           <ForumIcon icon="Sprout" className={classNames(
             "relative -bottom-0.5 [--icon-size:16px]",

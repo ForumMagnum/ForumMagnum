@@ -28,14 +28,14 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
     && (currentUser._id === postAuthor?._id || userIsPostCoauthor(currentUser, post));
 
   return (
-    <div className="relative mx-auto mt-2.5 mb-[5px] max-w-[720px] font-normal type-content-numerals">
+    <div className="relative mx-auto mt-2.5 mb-[5px] max-w-column font-normal type-content-numerals">
       <div id="comments"/>
 
       {newForm
         && (!currentUser || !post || commentingPermission.canComment)
         && (!post?.draft || userIsDebateParticipant || userIsAdmin(currentUser))
         && (
-        <div id={`posts-debate-thread-new-comment`} className="relative mb-[1.3em] rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] print:hidden">
+        <div id={`posts-debate-thread-new-comment`} className="relative mb-[1.3em] rounded-sm border border-comment-border print:hidden">
           <div className="mt-3 pl-3 type-body2 font-semibold">New Comment</div>
           <CommentsNewForm
             post={post}

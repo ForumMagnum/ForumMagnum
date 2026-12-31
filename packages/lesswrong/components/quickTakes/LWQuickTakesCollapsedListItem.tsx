@@ -112,7 +112,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
   const body = (
     <div className="cursor-pointer" onClick={expand} {...eventHandlers}>
       <div className={classNames(
-        "relative [display:-webkit-box] overflow-hidden text-grey-1000 [-webkit-box-orient:vertical]",
+        "relative line-clamp-1 text-grey-1000",
         commentBodyClassName,
       )} style={{WebkitLineClamp: linesToDisplay}}>
         {quickTake.contents?.multiLinePreview}
@@ -122,7 +122,7 @@ const LWQuickTakesCollapsedListItem = ({quickTake, setExpanded, linesToDisplay=2
 
   return (
     <div
-      className="rounded-sm border-none bg-panel-banner-ad-translucent-medium px-3 pb-2.5 text-grey-1000 type-content-numerals backdrop-filter-none dark:backdrop-blur-[8px] hover:[&_.CommentsItemMeta-menu]:opacity-100"
+      className="group/comment rounded-sm bg-panel-banner-ad-translucent-medium px-3 pb-2.5 text-grey-1000 type-content-numerals dark:backdrop-blur-[8px]"
     >
       <CommentsItemMeta
         {...{

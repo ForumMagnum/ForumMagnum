@@ -19,145 +19,12 @@ import LexicalCommentEditor from './LexicalCommentEditor';
 import LazyLexicalEditor from './LazyLexicalEditor';
 import type { SubmitDataGetters } from '../lexical/Editor';
 import dynamic from 'next/dynamic';
-import { breakpoints } from '@/lib/breakpoints';
 
 const CKCommentEditor = dynamic(() => import("./CKCommentEditor"), { loading: () => null });
 const CKPostEditor = dynamic(() => import("./CKPostEditor"), { loading: () => null });
 
-const postEditorHeight = 400;
-const commentEditorHeight = 100;
-const commentMinimalistEditorHeight = 28;
 const postEditorHeightRows = 15;
 const commentEditorHeightRows = 5;
-
-export const styles = (theme: ThemeType) => ({
-  root: {
-    position: 'relative'
-  },
-  editor: {
-    position: 'relative',
-    // Using '*' selectors is a bit dangerous, as is using '!important'
-    // This is necessary to catch spoiler-selectors on 'code' elemenents, as implemented in draft-js, 
-    // which involved nested spans with manually set style attributes, which can't be overwritten except via 'important'
-    //
-    // This selector isn't necessary on rendered posts/comments, just the draft-js editor.
-    // To minimize potential damage from */important it's only applied here.
-    '& .spoiler:not(:hover) *': {
-      backgroundColor: `${theme.palette.panelBackground.spoilerBlock} !important`
-    },
-  },
-  label: {
-    display: 'block',
-    fontSize: 10,
-    marginBottom: 6,
-  },
-  plainEditorContentStyles: {
-    marginTop: 0,
-  },
-  markdownEditor: {
-    fontSize: "inherit",
-    fontFamily: "inherit",
-  },
-  postBodyStyles: {
-    cursor: "text",
-    padding: 0,
-  },
-
-  answerStyles: {
-    cursor: "text",
-    maxWidth:620,
-  },
-
-  commentBodyStyles: {
-    cursor: "text",
-    marginTop: 0,
-    marginBottom: 0,
-    padding: 0,
-    pointerEvents: 'auto'
-  },
-  commentBodyStylesMinimalist: {
-    cursor: "text",
-    marginTop: 0,
-    marginBottom: 0,
-    padding: 0,
-    pointerEvents: 'auto',
-    '& textarea': {
-      marginTop: 0,
-      maxHeight: commentMinimalistEditorHeight,
-      '&:focus': {
-        maxHeight: '128px',
-      }
-    },
-    lineHeight: '1em',
-  },
-  
-  questionWidth: {
-    width: 640,
-    [breakpoints.down('sm')]: {
-      width: '100%'
-    }
-  },
-  postEditorHeight: {
-    minHeight: postEditorHeight,
-    '& .ck.ck-content': {
-      minHeight: postEditorHeight,
-    },
-    '& .ck-sidebar .ck-content': {
-      minHeight: "unset"
-    }
-  },
-  commentEditorHeight: {
-    minHeight: commentEditorHeight,
-    '& .ck.ck-content': {
-      minHeight: commentEditorHeight,
-    }
-  },
-  commentMinimalistEditorHeight: {
-    '& .ck-editor__editable': {
-      maxHeight: "300px"
-    },
-    '& .ck.ck-editor__editable_inline>:last-child': {
-      marginBottom: 0
-    },
-  },
-  maxHeight: {
-    maxHeight: "calc(100vh - 450px)",
-    overflowY: "scroll"
-  },
-  select: {
-    marginRight: 12
-  },
-  placeholder: {
-    position: "absolute",
-    top: 0,
-    color: theme.palette.grey[500],
-    whiteSpace: "pre-wrap",
-    // Without this pointerEvent code, there's a weird thing where if you try to click the placeholder text, instead of focusing on the editor element, it... doesn't. This is overriding something habryka did to make spoiler tags work. We discussed this for awhile and this seemed like the best option.
-    pointerEvents: "none",
-    "& *": {
-      pointerEvents: "none",
-    }
-  },
-  placeholderCollaborationSpacing: {
-    top: 60
-  },
-  changeDescriptionRow: {
-    display: "flex",
-    alignItems: "center",
-  },
-  changeDescriptionLabel: {
-    marginLeft: 8,
-    marginRight: 8,
-    color: theme.palette.text.normal,
-  },
-  changeDescriptionInput: {
-    flexGrow: 1,
-  },
-  markdownImgErrText: {
-    margin: `${24}px 0`,
-    color: theme.palette.error.main,
-  },
-})
 
 export const autosaveInterval = 3000; //milliseconds
 const validationInterval = 500; //milliseconds
@@ -246,7 +113,6 @@ interface EditorProps {
   maxHeight?: boolean|null,
   hasCommitMessages?: boolean,
   document?: any,
-  _classes: ClassesType<typeof styles>,
 }
 
 interface EditorComponentState {
@@ -303,9 +169,7 @@ export const shouldSubmitContents = (editorRef: Editor) => {
 const MINIMALIST_COMMENT_BODY_CLASSES = "pointer-events-auto my-0 cursor-text p-0 leading-[1em] [&_textarea]:mt-0 [&_textarea]:max-h-7 [&_textarea]:focus:max-h-32";
 
 // HACK: This component needs to be able have a ref so that the parent component
-// can call its methods, which means it can't have any HoCs. In particular, it
-// can't have 'styles' (since that would add a HoC); instead, it exports its
-// styles, and has classes provided by whatever wraps it.
+// can call its methods, which means it can't have any HoCs.
 export class Editor extends Component<EditorProps,EditorComponentState> {
   throttledSetCkEditor;
   debouncedCheckMarkdownImgErrs;
@@ -744,14 +608,13 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
 
   getHeightClass = () => {
     const {
-      _classes: classes,
       commentStyles,
       maxHeight,
       formProps,
     } = this.props;
 
     if (formProps?.commentMinimalistStyle) {
-      return classes.commentMinimalistEditorHeight;
+      return String.raw`[&_.ck-editor\_\_editable]:max-h-[300px] [&_.ck.ck-editor\_\_editable\_inline>:last-child]:mb-0`;
     }
 
     const fitToContent = !!formProps?.fitToContent;

@@ -93,7 +93,7 @@ const DetailedReactionOverview = ({ voteProps }: DetailedReactionOverviewProps) 
     <div className="max-h-[400px] max-w-[450px] overflow-y-auto">
       {displayItems.length === 0 && <p>No reactions yet.</p>}
       {displayItems.map((item) => (
-        <div key={item.id} className="px-0 py-1.5 last:border-b-0">
+        <div key={item.id} className="py-1.5">
           <div className="flex items-center justify-between">
             <div className="mr-2 flex min-w-0 grow items-center pl-1">
               {item.iconComponent}

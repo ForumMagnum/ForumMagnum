@@ -74,7 +74,7 @@ const RestartSandboxMenu = ({ anchor, state, readyUrl, onRestart, onClose }: Res
     // it the block blurs — unmounting this menu — before the click lands).
     <div
       ref={menuRef}
-      className="fixed z-1000 overflow-hidden rounded-[8px] border border-research-warm/16 bg-research-chat-surface shadow-[0_4px_16px_light-dark(rgba(68,52,36,0.14),rgba(246,238,226,0.14))]"
+      className="fixed z-1000 overflow-hidden rounded-[8px] border border-research-warm/16 bg-research-chat-surface shadow-[0_4px_16px_--alpha(var(--lw-color-research-warm)/14%)]"
       style={{ right: anchor.right, top: anchor.top }}
       data-research-popover=""
     >

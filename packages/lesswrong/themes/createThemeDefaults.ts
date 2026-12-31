@@ -60,9 +60,6 @@ export const defaultTypography = {
     lineHeight: `1.35417em`,
     color: "var(--lw-text-color-primary)",
   },
-  postsItemTitle: {
-    fontSize: 16.9
-  },
   chapterTitle: {
     fontFamily: "var(--lw-font-serif)",
     fontSize: "1.2em",
@@ -176,13 +173,8 @@ export const buildTheme = (forumType: ForumTypeString, themeOptions: ThemeOption
     isLW: !isAF,
     isAF,
     palette,
-    spacing: {
-      mainLayoutPaddingTop: 50
-    },
     typography: defaultTypography,
-    zIndexes: {
-      ...defaultZIndexes
-    },
+    zIndexes: defaultZIndexes,
     // Material-UI's shadows, by elevation. Only the ones that are used are here.
     shadows: {
       0: "none",

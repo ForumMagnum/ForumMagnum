@@ -31,8 +31,7 @@ const VoteArrowIconSolid = ({
       className={classNames(
         VOTE_BUTTON_CLASSES,
         ORIENTATION_CLASSES[orientation],
-        "VoteArrowIconSolid-root relative",
-        largeArrow && ORIENTATION_CLASSES[orientation],
+        "VoteArrowIconSolid-root",
       )}
       type="button"
       {...(enabled ? eventHandlers : {})}
@@ -51,12 +50,9 @@ const VoteArrowIconSolid = ({
         className={classNames(
           "pointer-events-none absolute",
           state.mode === "animating" && VOTE_BUTTON_ENTERING_CLASSES,
-          largeArrow ? "size-3.5 scale-160" : "-top-[35%] size-2.5 scale-140",
-          largeArrow && state.mode !== "completed" && "-top-[30%] text-[100%]",
-          !largeArrow && state.mode !== "completed" && "text-[82%]",
-          state.mode === "completed" && (largeArrow ? "text-[110%]" : "text-[90%]"),
+          largeArrow ? "size-3.5 scale-160" : "size-2.5 scale-140",
+          largeArrow && state.mode !== "completed" ? "-top-[30%]" : "-top-[35%]",
           getVoteButtonColor(color, "light"),
-          state.mode === "completed" && "-top-[35%]",
         )}
       />}
     </span>

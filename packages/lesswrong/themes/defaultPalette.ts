@@ -139,6 +139,8 @@ const serifStackBody = [
 const serifStack = serifStackBody.join(',')
 const headerStack = ["ETBookRoman", ...serifStackBody].join(',')
 
+const commentBorderColor = "light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))";
+
 const monoStack = [
   '"Liberation Mono"',
   'Menlo',
@@ -206,17 +208,13 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     normal: greyBorder("1px", .2),
     itemSeparatorBottom: dark ? greyBorder("1px", .2) : greyBorder("2px", .05),
     slightlyFaint: greyBorder("1px", .15),
-    slightlyIntense3: greyBorder("1px", .4),
-    intense: greyBorder("2px", .5),
     faint: greyBorder("1px", .1),
     extraFaint: greyBorder("1px", .08),
-    grey200: `1px solid ${grey[200]}`,
     grey300: `1px solid ${grey[300]}`,
-    grey400: `1px solid ${grey[400]}`,
-    grey800: `1px solid ${grey[800]}`,
     maxIntensity: greyBorder("1px", 1.0),
-    commentBorder: "1px solid light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))",
-    answerBorder: "2px solid light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))",
+    commentBorderColor,
+    commentBorder: `1px solid ${commentBorderColor}`,
+    answerBorder: `2px solid ${commentBorderColor}`,
   },
   background: {
     default: isAF ? (dark ? grey[100] : grey[60]) : "light-dark(#f8f4ee,#262626)",
@@ -300,8 +298,6 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
       hover: {
         text: grey[700]
       },
-      // Banner ad compatibility - non-affecting defaults for light mode
-      bannerAdBackground: dark ? "rgba(0,0,0,0.3)" : 'transparent',
     },
     active: {
       background: "rgba(127, 175, 131, 1)",
@@ -312,12 +308,12 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
   },
   // Banner ad compatibility - CSS filters (non-affecting defaults for light mode)
   filters: {
-    bannerAdBlur: dark ? 'blur(10px)' : 'none',
-    bannerAdBlurMedium: dark ? 'blur(4px)' : 'none',
     bannerAdBlurHeavy: dark ? 'blur(8px)' : 'none',
   },
   review: {
     winner: "rgba(179, 136, 79, 1)",
+    activeProgress: isAF ? "rgba(63,81,181,.5)" : "rgba(127,175,131,0.5)",
+    progressBar: isAF ? "rgba(63,81,181,1)" : "rgba(127,175,131,0.7)",
   },
   header: {
     text: isAF ? (dark ? "#ffffff" : "rgba(0,0,0,0.87)") : greyAlpha(.87),
@@ -405,11 +401,5 @@ export const defaultComponentPalette = (dark: boolean, isAF: boolean) => ({
     dim: dark ? grey[400] : grey[600],
     readBackground: dark ? grey[200] : (isAF ? grey[300] : '#ffffffb3'),
     readBackgroundMobile: grey[100],
-    readOpacity: {
-      root: dark ? 1 : 0.7,
-      rootMobile: dark ? 0.9 : 0.7,
-      content: dark ? 0.9 : 0.8,
-      contentMobile: dark ? 1 : 0.7,
-    },
   }
 });

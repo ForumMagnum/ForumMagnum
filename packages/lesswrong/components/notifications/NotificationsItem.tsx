@@ -19,14 +19,7 @@ import TagRelNotificationItem from "./TagRelNotificationItem";
 import { onsiteHoverViewComponents } from '@/lib/notificationTypeComponents';
 import { getCommentNotificationFilterSuggestionIcon, getNotificationIconByNotificationName } from './notificationIcons';
 
-const NOTIFICATION_LABEL_CLASSES = classNames(
-  "pr-4 text-[14px] leading-[18px] text-grey-alpha/66",
-  // Two-line ellipsis hack. Webkit-specific (doesn't work in Firefox),
-  // inherited from old-Material-UI (where it also doesn't work in Firefox,
-  // the symptom being that the ellipses are missing but the layout is
-  // otherwise fine).
-  "line-clamp-2 text-ellipsis",
-);
+const NOTIFICATION_LABEL_CLASSES = "line-clamp-2 pr-4 type-body2 text-[14px] leading-[18px] text-ellipsis text-grey-alpha/66";
 
 const tooltipProps = {
   placement: "left-start",
@@ -206,7 +199,7 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
         }}
       >
         {notification.type ? getNotificationIconByNotificationName(notification.type) : null}
-        <div className={classNames(NOTIFICATION_LABEL_CLASSES, "type-body2")}>
+        <div className={NOTIFICATION_LABEL_CLASSES}>
           {renderMessage()}
         </div>
       </a>
@@ -224,7 +217,7 @@ export const CommentNotificationFilterSuggestionItem = ({onClick}: {
       onClick={onClick}
     >
       {getCommentNotificationFilterSuggestionIcon()}
-      <div className={classNames(NOTIFICATION_LABEL_CLASSES, "type-body2")}>
+      <div className={NOTIFICATION_LABEL_CLASSES}>
         Lots of notifications? Set up a reply filter.
       </div>
     </Link>

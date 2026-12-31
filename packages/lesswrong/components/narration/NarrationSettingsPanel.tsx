@@ -172,7 +172,7 @@ const NarrationSettingsPanel = ({ options, settings, onApply, onClose, skipSetti
       <button
         type="button"
         className={classNames(
-          "cursor-pointer rounded-full border-none py-[7px] [font-family:inherit] text-[12px] font-semibold transition-[background-color] duration-120 ease-out disabled:cursor-default disabled:opacity-45",
+          "cursor-pointer rounded-full border-none [font-family:inherit] text-[12px] font-semibold transition-[background-color] duration-120 ease-out disabled:cursor-default disabled:opacity-45",
           // At the right, whether it fits beside the checkboxes or wraps onto a line of its own
           "ml-auto bg-primary-main px-4 py-[7px] text-always-white hover:not-disabled:bg-primary-dark",
         )}

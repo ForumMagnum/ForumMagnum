@@ -22,7 +22,7 @@ const SingleLineFeedEvent = ({expands=false, expanded=false, setExpanded, frame,
     {icon && <div className={classNames("mr-3 shrink-0 grow-0", frame ? "mt-3" : "mt-1")}>{icon}</div>}
     <div className={classNames(
       "relative inline-block min-w-0 shrink grow",
-      frame && "my-0 rounded-sm border border-grey-alpha/10 bg-panel-default px-3 pt-1.5 pb-3 text-dim60",
+      frame && "rounded-sm border border-grey-alpha/10 bg-panel-default px-3 pt-1.5 pb-3 text-dim60",
     )}>
       {children}
     </div>

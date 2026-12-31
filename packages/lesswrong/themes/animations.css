@@ -120,30 +120,14 @@
   }
 }
 
-@keyframes fundraiserFillStage1 {
-  0%, 40% { width: 100%; }
-  100% { width: calc(var(--stage1Overlay) * 1%); }
-}
-
-@keyframes fundraiserFillStage2 {
+@keyframes fundraiserFill {
   0%, 40% {
     opacity: 1;
     width: 100%;
   }
   100% {
     opacity: 1;
-    width: calc(var(--stage2Overlay) * 1%);
-  }
-}
-
-@keyframes fundraiserFillStage3 {
-  0%, 40% {
-    opacity: 1;
-    width: 100%;
-  }
-  100% {
-    opacity: 1;
-    width: calc(var(--stage3Overlay) * 1%);
+    width: calc(var(--fundraiser-overlay) * 1%);
   }
 }
 
@@ -181,37 +165,4 @@
 @keyframes moderationSpinner {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-@keyframes reviewLibrarySwingLantern {
-  0%, 50%, 100% { cursor: url("/annual-review/2025/wanderer.svg") 15 27, pointer; }
-  25% { cursor: url("/annual-review/2025/wanderer-forward.png") 15 27, pointer; }
-  75% { cursor: url("/annual-review/2025/wanderer-back.png") 15 27, pointer; }
-}
-
-@keyframes reviewLibraryWash {
-  from {
-    background-color: transparent;
-    backdrop-filter: blur(0);
-  }
-  to {
-    background-color: var(--lw-background-color-paper);
-    backdrop-filter: blur(14px);
-  }
-}
-
-@keyframes reviewLibraryPulse {
-  0%, 100% {
-    opacity: 0.25;
-    transform: rotate(45deg) scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: rotate(45deg) scale(1);
-    background: currentColor;
-  }
-}
-
-@keyframes reviewLibraryFloorsAppear {
-  from { opacity: 0; }
 }

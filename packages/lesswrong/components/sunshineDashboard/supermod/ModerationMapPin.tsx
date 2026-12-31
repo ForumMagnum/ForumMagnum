@@ -7,8 +7,9 @@ import { ContentItemBody } from '@/components/contents/ContentItemBody';
 import { htmlToTextDefault } from '@/lib/htmlToText';
 import { truncate } from '@/lib/editor/ellipsize';
 import type { ModerationMapPinItem } from './helpers';
+import { FOCUSED_LIST_ITEM_CLASSES, LIST_ITEM_CLASSES, SECTION_TITLE_CLASSES } from './supermodClasses';
 
-const LABEL_CLASSES = "mb-1 text-[12px] font-semibold tracking-[0.5px] text-grey-600 uppercase";
+const LABEL_CLASSES = classNames("mb-1", SECTION_TITLE_CLASSES);
 
 function getMapPinPreview(item: ModerationMapPinItem): string {
   const description = item.htmlMapMarkerText
@@ -26,10 +27,7 @@ export const ModerationMapPinListItem = ({ item, isFocused, onOpen }: {
   isFocused: boolean;
   onOpen: () => void;
 }) => {
-  return <div className={classNames(
-    "flex min-w-0 cursor-pointer items-center overflow-hidden border-b border-b-grey-alpha/10 px-5 py-3 transition-[background-color] duration-100 hover:bg-grey-50",
-    isFocused && "border-l-[3px] border-l-primary-main bg-grey-100 pl-[17px]",
-  )} onClick={onOpen}>
+  return <div className={classNames(LIST_ITEM_CLASSES, isFocused && FOCUSED_LIST_ITEM_CLASSES)} onClick={onOpen}>
     <ForumIcon icon="MapPin" className="mr-3 shrink-0 text-grey-500 [--icon-size:14px]" />
     <div className="mr-2 min-w-6 shrink-0 text-[13px] text-grey-600"><FormatDate date={item.postedAt} /></div>
     <div className="min-w-[100px] flex-1 overflow-hidden">

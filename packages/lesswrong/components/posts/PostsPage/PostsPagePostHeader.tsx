@@ -143,7 +143,7 @@ const PostsPagePostHeader = ({post, answers = [], dialogueResponses = [], showEm
       <div className="flex h-full flex-1 flex-row">
         {!post.shortform && !post.isEvent && !hideTags && 
         <AnalyticsContext pageSectionContext="tagHeader">
-          <FooterTagList post={post} hideScore allowTruncate overrideMargins={true} annualReviewMarketInfo={annualReviewMarketInfo} />
+          <FooterTagList post={post} hideScore allowTruncate annualReviewMarketInfo={annualReviewMarketInfo} />
         </AnalyticsContext>}
       </div>
     </div>

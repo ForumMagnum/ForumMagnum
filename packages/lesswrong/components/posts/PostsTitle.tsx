@@ -17,7 +17,7 @@ import AllInclusiveIcon from '@/lib/vendor/@material-ui/icons/src/AllInclusive';
 import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
 
 // For a container that shouldn't have a dimmed title inside while it's hovered
-export const undimReadTitleOnHoverClass = "PostsTitle-undimReadOnHover";
+export const undimReadTitleOnHoverClass = "group/undim-read-title";
 
 const tagSettingIcons = new Map([
   [amaTagIdSetting, QuestionAnswerIcon], 
@@ -93,7 +93,7 @@ const PostsTitle = ({post, postLink, sticky, read, showDraftTag=true, wrap=false
   return (
     <span className={classNames(
       "relative z-3 mr-2 items-center truncate font-serif text-[16.9px] leading-[1.7rem] max-sm:leading-[1.8rem]",
-      read ? "text-dim55" : "text-normal",
+      read ? "text-dim55 group-hover/undim-read-title:text-normal" : "text-normal",
       wrap ? "whitespace-normal" : "max-sm:[white-space:unset]",
       isOnGrayBackground && !read && "dark:text-grey-alpha",
       strikethroughTitle && "line-through",

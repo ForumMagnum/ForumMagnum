@@ -84,7 +84,7 @@ const NotificationsPage = () => {
       </div>
 
       <Card className="overflow-hidden rounded-none border border-grey-alpha/20 bg-panel-default shadow-none">
-        <div className="flex gap-0 border-b border-grey-alpha/20 px-2 py-0 max-sm:px-1" role="tablist" aria-label="Notification categories">
+        <div className="flex gap-0 border-b border-grey-alpha/20 px-2 max-sm:px-1" role="tablist" aria-label="Notification categories">
           {TABS.map((tab) => (
             <button
               key={tab}

@@ -30,7 +30,7 @@ export const ConversationEventRow = React.memo(function ConversationEventRow({
 
   if (event.kind === 'user') {
     return (
-      <div className={classNames(ROW_CLASSES, "mx-0 mt-3 mb-1 first:mt-0")} title={timestampTitle}>
+      <div className={classNames(ROW_CLASSES, "mt-3 mb-1 first:mt-0")} title={timestampTitle}>
         {chunks.map((chunk, i) =>
           chunk.kind === 'text' ? (
             <div key={i} className="grid grid-cols-[auto_1fr] items-baseline gap-x-2 rounded-[8px] border border-research-warm/12 py-1.5 pr-2.5 pl-[9px] text-[13px] leading-[1.5] text-primary">
@@ -142,7 +142,7 @@ export function MetaLine({
       </button>
       {expanded ? (
         <div className={classNames(
-          "mt-0.5 mr-0 mb-1 ml-4 max-h-60 overflow-y-auto border-l-2 border-research-warm/10 px-[9px] py-1.5 leading-[1.55] wrap-anywhere",
+          "mt-0.5 mb-1 ml-4 max-h-60 overflow-y-auto border-l-2 border-research-warm/10 px-[9px] py-1.5 leading-[1.55] wrap-anywhere",
           chunk.kind === 'thinking' ? "font-research-sans text-[13.5px] whitespace-normal text-research-warm/60 italic" : "font-research-mono text-[11.5px] whitespace-pre-wrap text-dim",
         )}>
           {chunk.kind === 'thinking' ? (

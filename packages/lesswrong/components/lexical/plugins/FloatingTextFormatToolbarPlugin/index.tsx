@@ -62,12 +62,30 @@ import {
 } from '@/components/editor/lexicalPlugins/collapsibleSections/CollapsibleSectionsPlugin';
 import { SHORTCUTS } from '../ShortcutsPlugin/shortcuts';
 
-const POPUP_ITEM_CLASSES = "flex cursor-pointer rounded-[10px] border-none p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed";
-const FORMAT_CLASSES = "LexicalFloatingTextFormatToolbar-format flex size-[18px] bg-contain align-[-0.25em] opacity-60";
-const ACTIVE_CLASSES = "bg-grey-alpha/3 [&_.LexicalFloatingTextFormatToolbar-format]:opacity-100";
+const POPUP_ITEM_CLASSES = "mr-0.5 flex cursor-pointer rounded-[10px] border-none p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed";
+const FORMAT_ICON_CLASSES = "flex size-[18px] align-[-0.25em]";
 
 type FloatingToolbarVariant = 'post' | 'comment';
 type HeadingOption = 'paragraph' | 'h1' | 'h2' | 'h3';
+
+function FormatButton({ icon: Icon, title, label, active = false, onClick }: {
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  title: string;
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={classNames(POPUP_ITEM_CLASSES, active ? "bg-grey-alpha/3" : "bg-transparent")}
+      title={title}
+      aria-label={label}>
+      <Icon className={classNames(FORMAT_ICON_CLASSES, active ? "opacity-100" : "opacity-60")} />
+    </button>
+  );
+}
 
 function TextFormatFloatingToolbar({
   editor,
@@ -247,141 +265,129 @@ function TextFormatFloatingToolbar({
   }, [editor, $updateTextFormatFloatingToolbar]);
 
   const boldButton = (
-    <button
+    <FormatButton
       key="bold"
-      type="button"
+      icon={TypeBoldIcon}
+      title="Bold"
+      label="Format text as bold"
+      active={isBold}
       onClick={() => {
         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
       }}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isBold ? ACTIVE_CLASSES : "bg-transparent")}
-      title="Bold"
-      aria-label="Format text as bold">
-      <TypeBoldIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const italicButton = (
-    <button
+    <FormatButton
       key="italic"
-      type="button"
+      icon={TypeItalicIcon}
+      title="Italic"
+      label="Format text as italics"
+      active={isItalic}
       onClick={() => {
         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic');
       }}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isItalic ? ACTIVE_CLASSES : "bg-transparent")}
-      title="Italic"
-      aria-label="Format text as italics">
-      <TypeItalicIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const strikethroughButton = (
-    <button
+    <FormatButton
       key="strikethrough"
-      type="button"
+      icon={TypeStrikethroughIcon}
+      title="Strikethrough"
+      label="Format text with a strikethrough"
+      active={isStrikethrough}
       onClick={() => {
         editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'strikethrough');
       }}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isStrikethrough ? ACTIVE_CLASSES : "bg-transparent")}
-      title="Strikethrough"
-      aria-label="Format text with a strikethrough">
-      <TypeStrikethroughIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const linkButton = (
-    <button
+    <FormatButton
       key="link"
-      type="button"
-      onClick={insertLink}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isLink ? ACTIVE_CLASSES : "bg-transparent")}
+      icon={LinkIcon}
       title="Insert link"
-      aria-label="Insert link">
-      <LinkIcon className={FORMAT_CLASSES} />
-    </button>
+      label="Insert link"
+      active={isLink}
+      onClick={insertLink}
+    />
   );
 
   const quoteButton = (
-    <button
+    <FormatButton
       key="quote"
-      type="button"
+      icon={ChatSquareQuoteIcon}
+      title="Block quote"
+      label="Format selection as block quote"
+      active={blockType === 'quote'}
       onClick={() => {
         formatQuote(editor, blockType);
       }}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", blockType === 'quote' ? ACTIVE_CLASSES : "bg-transparent")}
-      title="Block quote"
-      aria-label="Format selection as block quote">
-      <ChatSquareQuoteIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const bulletListButton = (
-    <button
+    <FormatButton
       key="bullet"
-      type="button"
+      icon={ListUlIcon}
+      title="Bulleted list"
+      label="Format selection as bulleted list"
+      active={blockType === 'bullet'}
       onClick={() => {
         formatBulletList(editor, blockType);
       }}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", blockType === 'bullet' ? ACTIVE_CLASSES : "bg-transparent")}
-      title="Bulleted list"
-      aria-label="Format selection as bulleted list">
-      <ListUlIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const numberedListButton = (
-    <button
+    <FormatButton
       key="numbered"
-      type="button"
+      icon={ListOlIcon}
+      title="Numbered list"
+      label="Format selection as numbered list"
+      active={blockType === 'number'}
       onClick={() => {
         formatNumberedList(editor, blockType);
       }}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", blockType === 'number' ? ACTIVE_CLASSES : "bg-transparent")}
-      title="Numbered list"
-      aria-label="Format selection as numbered list">
-      <ListOlIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const codeButton = (
-    <button
+    <FormatButton
       key="code"
-      type="button"
+      icon={CodeIcon}
+      title="Code block"
+      label="Format selection as code block"
+      active={blockType === 'code'}
       onClick={() => {
         formatCode(editor, blockType);
       }}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", blockType === 'code' ? ACTIVE_CLASSES : "bg-transparent")}
-      title="Code block"
-      aria-label="Format selection as code block">
-      <CodeIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const mathButton = (
-    <button
+    <FormatButton
       key="math"
-      type="button"
+      icon={CkMathIcon}
+      title="Insert equation"
+      label="Insert equation"
       onClick={() => {
         editor.dispatchCommand(OPEN_MATH_EDITOR_COMMAND, { inline: true });
       }}
-      className="mr-0.5 flex cursor-pointer rounded-[10px] border-none bg-transparent p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed"
-      title="Insert equation"
-      aria-label="Insert equation">
-      <CkMathIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const footnoteButton = (
-    <button
+    <FormatButton
       key="footnote"
-      type="button"
+      icon={CkFootnoteIcon}
+      title="Insert footnote"
+      label="Insert footnote"
       onClick={() => {
         editor.dispatchCommand(INSERT_FOOTNOTE_COMMAND, {});
       }}
-      className="mr-0.5 flex cursor-pointer rounded-[10px] border-none bg-transparent p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed"
-      title="Insert footnote"
-      aria-label="Insert footnote">
-      <CkFootnoteIcon className={FORMAT_CLASSES} />
-    </button>
+    />
   );
 
   const commentButton = (
@@ -389,10 +395,10 @@ function TextFormatFloatingToolbar({
       key="comment"
       type="button"
       onClick={insertComment}
-      className="mt-0.5 mr-0.5 flex min-w-fit cursor-pointer rounded-[10px] border-none bg-transparent p-[5px] align-middle hover:not-[[disabled]]:bg-grey-200 disabled:cursor-not-allowed"
+      className={classNames(POPUP_ITEM_CLASSES, "mt-0.5 min-w-fit bg-transparent")}
       title="Insert comment"
       aria-label="Insert comment">
-      <ChatLeftTextIcon className={FORMAT_CLASSES} />
+      <ChatLeftTextIcon className={classNames(FORMAT_ICON_CLASSES, "opacity-60")} />
       <span className="ml-1 text-[12px] text-grey-600 max-md:hidden">Comment</span>
       <span className="ml-1 text-[12px] text-grey-400 max-lg:hidden">{SHORTCUTS.ADD_COMMENT}</span>
     </button>
@@ -413,19 +419,18 @@ function TextFormatFloatingToolbar({
   );
 
   const collapsibleSectionButton = (
-    <button
+    <FormatButton
       key="collapsible"
-      type="button"
-      onClick={() => {
-        editor.dispatchCommand(WRAP_SELECTION_IN_COLLAPSIBLE_SECTION_COMMAND, undefined);
-      }}
-      className={classNames(POPUP_ITEM_CLASSES, "mr-0.5", isInCollapsibleSection ? ACTIVE_CLASSES : "bg-transparent")}
+      icon={CaretRightFillIcon}
       title={isInCollapsibleSection
         ? 'Remove collapsible section'
         : 'Collapsible section (first selected block becomes the summary)'}
-      aria-label="Format selection as collapsible section">
-      <CaretRightFillIcon className={FORMAT_CLASSES} />
-    </button>
+      label="Format selection as collapsible section"
+      active={isInCollapsibleSection}
+      onClick={() => {
+        editor.dispatchCommand(WRAP_SELECTION_IN_COLLAPSIBLE_SECTION_COMMAND, undefined);
+      }}
+    />
   );
 
   const groups: Array<JSX.Element[]> = [
@@ -444,7 +449,7 @@ function TextFormatFloatingToolbar({
     <div ref={popupCharStylesEditorRef} className="absolute top-0 left-0 z-10 box-border flex h-auto min-h-[35px] w-max max-w-full flex-wrap rounded-[8px] bg-grey-0 p-1 align-middle opacity-0 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] transition-opacity duration-500 will-change-transform">
       {editor.isEditable() && visibleGroups.map((group, index) => (
         <React.Fragment key={`group-${index}`}>
-          {index > 0 && <span className="mx-1 my-0 w-px bg-grey-200" />}
+          {index > 0 && <span className="mx-1 w-px bg-grey-200" />}
           {group}
         </React.Fragment>
       ))}

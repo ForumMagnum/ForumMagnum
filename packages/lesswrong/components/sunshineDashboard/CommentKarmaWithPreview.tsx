@@ -18,12 +18,12 @@ const CommentKarmaWithPreview = ({comment, displayTitle, reviewedAt}: {
   const { hover, anchorEl, eventHandlers } = useHover();
   if (!comment) return null 
 
+  const isNew = !reviewedAt || new Date(comment.postedAt) > reviewedAt;
+
   return <span className={classNames("mr-2 whitespace-nowrap", displayTitle && "block")} {...eventHandlers}>
     <Link className={classNames(
-      (!reviewedAt || new Date(comment.postedAt) > reviewedAt) && "text-primary-main",
-      (!reviewedAt || new Date(comment.postedAt) > reviewedAt) && !comment.deleted && "font-semibold",
-      comment.deleted && "font-normal opacity-60",
-      !comment.deleted && !(!reviewedAt || new Date(comment.postedAt) > reviewedAt) && "text-grey-900",
+      isNew ? "text-primary-main" : !comment.deleted && "text-grey-900",
+      comment.deleted ? "font-normal opacity-60" : isNew && "font-semibold",
     )}
       to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: ""})}
     >

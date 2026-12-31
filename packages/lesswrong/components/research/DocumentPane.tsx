@@ -190,7 +190,9 @@ const DocumentPane = ({ projectId, documentId, openConversation, onSelectDocumen
         // The rootComment guard keeps this off the margin-card reply composers,
         // which portal inside this wrap and render exactly when threads are open;
         // :where() for the same specificity-tie reason as in ContentStylesValues.
-        // Pin the left edge at the centered no-comments offset.
+        // Pin the left edge at the centered no-comments offset, where 824px is
+        // RESEARCH_DOC_EDITOR_MAX_WIDTH. The right margin is the comment cards'
+        // width and offset (w-[300px] and right-4, below) plus a gap of 24px.
         openThreadCount > 0 && "[&_[contenteditable='true']:not(.research-query-input-content):not(.research-chat-composer_*):not(:where(.LexicalContentEditable-rootComment))]:mr-[340px] [&_[contenteditable='true']:not(.research-query-input-content):not(.research-chat-composer_*):not(:where(.LexicalContentEditable-rootComment))]:ml-[max(0px,calc((100%_-_824px)_/_2))]",
       )}>
         <ResearchNavigationProvider value={researchNavigationContext}>

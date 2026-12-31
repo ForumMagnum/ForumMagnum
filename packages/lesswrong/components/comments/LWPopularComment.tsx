@@ -78,7 +78,7 @@ const PopularCommentPostLink = ({ post }: {
 }) => {
   const { isRead } = useRecordPostView(post);
   return (
-    <div className="my-0 inline-block grow overflow-hidden text-[15px] text-ellipsis sm:ml-2 sm:text-right [&_a]:text-primary-main [&_a_u]:no-underline [&_a:active_u]:no-underline [&_a:hover_u]:no-underline">
+    <div className="inline-block grow overflow-hidden text-[15px] text-ellipsis sm:ml-2 sm:text-right [&_a]:text-primary-main [&_a_u]:no-underline [&_a:active_u]:no-underline [&_a:hover_u]:no-underline">
       <PostsTooltip postId={post._id}>
         <Link
           to={postGetPageUrl(post)}
@@ -147,7 +147,7 @@ const LWPopularComment = ({comment}: {
       commentId={comment._id}
       postId={comment.post?._id}
     >
-      <div className="flex flex-col rounded-sm border-none bg-panel-banner-ad-translucent-medium px-3.5 py-2.5 text-grey-alpha/50 backdrop-filter-none dark:backdrop-blur-[8px]">
+      <div className="flex flex-col rounded-sm bg-panel-banner-ad-translucent-medium px-3.5 py-2.5 text-grey-alpha/50 dark:backdrop-blur-[8px]">
         <div className="flex items-center gap-y-1.5 type-content-numerals max-sm:flex-wrap">
           {parentCommentLink}
           {username}

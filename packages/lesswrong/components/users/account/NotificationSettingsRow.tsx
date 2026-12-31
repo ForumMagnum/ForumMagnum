@@ -72,7 +72,7 @@ const NotificationSettingsRow = ({ name, value, onChange, label }: NotificationS
   }, [cleanValue, onChange]);
 
   return (
-    <div className="border-b border-grey-alpha/6 px-0 py-[9px] last:border-b-0">
+    <div className="border-b border-grey-alpha/6 py-[9px] last:border-b-0">
       <div className="flex items-start justify-between gap-4 max-sm:flex-col max-sm:gap-2">
         <div className="min-w-0 flex-1 pt-0.5 text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
         <div className="flex shrink-0 items-start gap-4 max-sm:w-full max-sm:gap-3">
@@ -87,7 +87,7 @@ const NotificationSettingsRow = ({ name, value, onChange, label }: NotificationS
 
             return (
               <div key={channel} className={CHANNEL_CONTROL_CLASSES}>
-                <div className="hidden max-sm:mb-1 max-sm:block max-sm:font-sans max-sm:text-[11px] max-sm:font-semibold max-sm:tracking-[0.04em] max-sm:text-grey-400 max-sm:uppercase">
+                <div className="mb-1 font-sans text-[11px] font-semibold tracking-[0.04em] text-grey-400 uppercase sm:hidden">
                   {channel === 'onsite' ? 'On-site' : 'Email'}
                 </div>
                 <div className="flex items-center justify-end gap-1.5 max-sm:justify-start">
@@ -146,7 +146,7 @@ const NotificationSettingsRow = ({ name, value, onChange, label }: NotificationS
 
 export const NotificationColumnHeaders = () => {
   return (
-    <div className="flex items-center justify-between border-b border-grey-alpha/6 px-0 py-1.5 max-sm:hidden">
+    <div className="flex items-center justify-between border-b border-grey-alpha/6 py-1.5 max-sm:hidden">
       <div className="flex-1" />
       <div className="flex shrink-0 gap-4">
         <div className={COLUMN_HEADER_CLASSES}>Notify on-site</div>

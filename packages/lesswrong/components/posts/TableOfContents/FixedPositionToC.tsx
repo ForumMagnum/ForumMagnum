@@ -119,8 +119,6 @@ function getSectionsWithOffsets(postContents: HTMLElement, sections: ToCSection[
   });
 }
 
-const ROW_OPACITY_CLASSES = "FixedPositionToC-rowOpacity opacity-0 transition-all duration-250";
-
 function getNewSearchParams(query: Record<string, string>) {
   const { commentId, ...restQuery } = query;
   return isEmpty(restQuery) ? '' : `?${qs.stringify(restQuery)}`;
@@ -229,10 +227,12 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
     }
   }, [filteredSections, normalizedSections, hasLoaded]);
 
+  const shownOnHoverClasses = classNames("transition-all duration-250", HOVER_CLASSNAME, hover ? "opacity-100" : "opacity-0");
+
   const titleRow = (
     <div className="relative z-1 flex flex-col" key={"#"}>
       <div className="flex items-center">
-        <span className={classNames(ROW_OPACITY_CLASSES, "ml-[13px]", HOVER_CLASSNAME)}>
+        <span className={classNames(shownOnHoverClasses, "ml-[13px]")}>
           <TableOfContentsRow
             indentLevel={1}
             key="postTitle"
@@ -254,11 +254,10 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
               }
             }}
           >
-            <div className={classNames(
-              "type-post type-small-caps",
+            <div
               //Use our PostTitle styling with small caps
-              "FixedPositionToC-tocTitle text-[1.3rem]",
-            )}>
+              className="type-post text-[1.3rem] type-small-caps"
+            >
               {title?.trim()}
             </div>
           </TableOfContentsRow>
@@ -308,7 +307,7 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
       <div className="relative z-1 flex flex-col" style={scaleStyling} key={section.anchor}>
         <div className="flex items-center">
           <div className="z-1 mr-2 ml-0.5 h-[9px] bg-page-active-area-background text-[9px] leading-[9px] text-grey-700" data-toc-anchor={section.anchor}>•</div>
-          <span className={classNames(ROW_OPACITY_CLASSES, HOVER_CLASSNAME)}>
+          <span className={shownOnHoverClasses}>
             {tocRow}
           </span>
         </div>
@@ -319,11 +318,10 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
   if (!tocSections || !hasLoaded)
     return <div/>
 
-  return <div className={classNames(
+  return <div
     //Override bottom border of title row for FixedToC but not in other uses of TableOfContentsRow
-    "top-0 left-0 flex h-full max-h-screen flex-col pt-[22px] wrap-anywhere [transition:opacity_.25s_ease-in-out_0.5s,transform_.5s_ease-in-out_0.5s,height_0.4s_ease-in-out,max-height_0.4s_ease-in-out] [&_.TableOfContentsRow-title]:border-b-0",
-    hover && "[&_.FixedPositionToC-rowOpacity]:opacity-100 [&_.FixedPositionToC-tocTitle]:opacity-100",
-  )}>
+    className="top-0 left-0 flex h-full max-h-screen flex-col pt-[22px] wrap-anywhere [transition:opacity_.25s_ease-in-out_0.5s,transform_.5s_ease-in-out_0.5s,height_0.4s_ease-in-out,max-height_0.4s_ease-in-out] [&_.TableOfContentsRow-title]:border-b-0"
+  >
     <div className="flex grow flex-row justify-evenly">
       <div className="relative -mr-1 w-px bg-grey-400" ref={progressBarRef}>
         <div
@@ -340,7 +338,7 @@ const FixedPositionToc = ({tocSections, title, heading, onClickSection, displayO
       </div>
       <div className="flex grow flex-col [&_.TableOfContentsDivider-divider]:ml-1" ref={rowsRef}>
         {titleRow}
-        <div className={classNames("transition-all duration-250", HOVER_CLASSNAME, hover ? "opacity-100" : "opacity-0")}>
+        <div className={shownOnHoverClasses}>
           {heading}
         </div>
         {rows}

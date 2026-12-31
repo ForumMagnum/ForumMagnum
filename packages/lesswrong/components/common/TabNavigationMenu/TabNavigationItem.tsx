@@ -66,21 +66,18 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
       // entire sidebar fail on iOS. True story.
       to={link}
       className={classNames(
-        "group/menu-item hover:opacity-100 [&.TabNavigationItem-selected]:[&_.TabNavigationItem-icon]:opacity-100 [&.TabNavigationItem-selected]:[&_.TabNavigationItem-navText]:text-grey-900",
-        iconOnlyMode ? "h-auto w-full min-w-0 flex-col justify-center! gap-[3px] overflow-visible px-0! text-center! text-clip whitespace-normal hover:bg-transparent" : "w-[190px]!",
-        !subItem && "flex items-center text-grey-800 hover:bg-transparent",
-        !subItem && !showAsSubItem && !iconOnlyMode && "px-4",
-        !subItem && !iconOnlyMode && "flex-row justify-start",
-        !subItem && !isAF && !showAsSubItem && "pt-[7px] pb-2",
-        !subItem && isAF && !showAsSubItem && "py-2.5!",
-        isSelected && "TabNavigationItem-selected",
-        showAsSubItem && "p-0! hover:bg-transparent",
+        "group/menu-item hover:bg-transparent hover:opacity-100",
+        iconOnlyMode ? "h-auto w-full min-w-0 flex-col justify-center! gap-[3px] overflow-visible px-0! text-center! text-clip whitespace-normal" : "w-[190px]!",
+        !subItem && "text-grey-800",
+        !subItem && (isAF ? "py-2.5!" : "pt-[7px] pb-2"),
+        showAsSubItem && "p-0!",
       )}
       disableTouchRipple
     >
       {displayedIcon && <span className={classNames(
-        "TabNavigationItem-icon h-7 opacity-30 group-hover/menu-item:opacity-100 [&_svg]:fill-current [&_svg]:text-max-intensity",
-        iconOnlyMode ? "mr-0 ml-[17px] flex w-full justify-center" : "mr-4 inline w-[30px]",
+        "h-7 [&_svg]:fill-current [&_svg]:text-max-intensity",
+        isSelected ? "opacity-100" : "opacity-30 group-hover/menu-item:opacity-100",
+        iconOnlyMode ? "ml-[17px] flex w-full justify-center" : "mr-4 inline w-[30px]",
         !isAF && "[&_svg]:scale-80",
         id === 'home' && "[&_svg]:relative [&_svg]:-top-px [&_svg]:h-[29px]",
       )}>
@@ -89,9 +86,11 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
       {showAsSubItem
         ? <TabNavigationSubItem>{navTitle}</TabNavigationSubItem>
         : <span className={classNames(
-          "TabNavigationItem-navText type-body2 normal-case! group-hover/menu-item:text-grey-900",
-          iconOnlyMode ? "mb-2 ml-[17px] text-center text-[10px] text-grey-600" : "text-inherit dark:text-grey-1000",
-          isSelected && "font-semibold",
+          "type-body2 normal-case!",
+          iconOnlyMode && "mb-2 ml-[17px] text-center text-[10px]",
+          isSelected && "font-semibold text-grey-900",
+          !isSelected && (iconOnlyMode ? "text-grey-600" : "text-inherit dark:text-grey-1000"),
+          !isSelected && "group-hover/menu-item:text-grey-900",
         )}>
           {navTitle}
         </span>

@@ -30,7 +30,7 @@ export const LanguageModelLauncherButton = ({onClick}: {
     // TODO: Currently the shadow and animation effects on hover don't show up in darkmode
     "shadow-[0_1px_6px_0_--alpha(var(--lw-color-grey-alpha)/6%),0_2px_32px_0_--alpha(var(--lw-color-grey-alpha)/16%)]",
   )} onClick={openLlmChat}>
-    <ForumIcon icon="Sparkles" className="h-6" />
+    <ForumIcon icon="Sparkles" />
   </div>;
 }
 

@@ -63,7 +63,7 @@ export function ProfilePageSequencesTabContents({user, settings}: {
   const sequences = sequencesData?.sequences?.results ?? [];
 
   return <TabPanel className="pt-5">
-    <div className="grid grid-cols-[repeat(2,1fr)] gap-5 px-0 py-2 max-[631px]:grid-cols-[1fr] max-[631px]:gap-6">
+    <div className="grid grid-cols-[repeat(2,1fr)] gap-5 py-2 max-[631px]:grid-cols-[1fr] max-[631px]:gap-6">
       {sequences.map((sequence) => {
         const imageId = sequence.gridImageId || defaultSequenceBannerIdSetting.get(forumType);
         return (
@@ -78,7 +78,7 @@ export function ProfilePageSequencesTabContents({user, settings}: {
                   backgroundImage: cssUrl(`https://res.cloudinary.com/lesswrong-2-0/image/upload/c_fill,dpr_2.0,g_custom,h_380,q_auto,w_1200/v1/${imageId}`),
                 }}
               />
-              <div className="bg-transparent px-0 py-2.5">
+              <div className="py-2.5">
                 <h3 className="m-0 rounded-t-none rounded-b-[8px] border-t-0 font-header text-[15px] leading-[1.3] font-normal tracking-[0.03em] text-normal [font-variant:small-caps]">{sequence.title}</h3>
               </div>
             </Link>

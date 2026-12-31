@@ -15,6 +15,10 @@ export const postsItemTooltipPlacements = {
  * card. The user card goes near the bottom-start corner if there is room for
  * it beside the post card, and otherwise is merged into the top of the post
  * card.
+ *
+ * They fit side by side from 764px: the user card's 8px margin and 350px width
+ * (see LWUserTooltipContent), a gap of at least 6px, and the post card's 400px
+ * (see LWPostsPreviewTooltip).
  */
 const PostsItemTooltipTray = () => {
   return <div className={classNames(

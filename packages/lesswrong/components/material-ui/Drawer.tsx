@@ -5,6 +5,7 @@ import ClickAwayListener from '@/lib/vendor/react-click-away-listener';
 import { createPortal } from 'react-dom';
 import { Paper } from '../widgets/Paper';
 
+// The same as the duration-300 on the drawer
 const closeAnimDurationMs = 300;
 
 /**
@@ -87,9 +88,7 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
       className={classNames(
         "absolute flex h-full flex-[1_0_auto] flex-col overflow-y-auto transition-transform duration-300 ease-out outline-none",
         paperClassName,
-        anchor==="left" && "right-full translate-x-0",
-        anchor==="right" && "left-full translate-x-0",
-        slidIn && "mx-0!",
+        anchor==="left" ? "right-full" : "left-full",
         animating && "pointer-events-none",
       )}
       style={slidIn ? {
@@ -100,14 +99,15 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
     </Paper>
   );
 
+  const containerClassName = classNames(
+    "fixed inset-y-0 z-drawer h-full w-0",
+    anchor==="left" ? "left-0" : "right-0",
+    className,
+  );
+
   if (variant === 'persistent') {
     return (
-      <div className={classNames(
-        "fixed top-0 z-drawer h-full flex-none",
-        className,
-        anchor==='left' && "inset-y-0 left-0 w-0",
-        anchor==='right' && "inset-y-0 right-0 w-0",
-      )}>
+      <div className={classNames("flex-none", containerClassName)}>
         {drawer}
       </div>
     );
@@ -117,14 +117,7 @@ export function Drawer({className, paperClassName, onClose, anchor="left", open,
   return <>
     {mounted && <Backdrop visible={slidIn}/>}
     {mounted && createPortal(
-      <div
-        className={classNames(
-          "fixed top-0 z-drawer h-full",
-          className,
-          anchor==='left' && "inset-y-0 left-0 w-0",
-          anchor==='right' && "inset-y-0 right-0 w-0",
-        )}
-      >
+      <div className={containerClassName}>
         <ClickAwayListener onClickAway={(ev) => {
           if (clickAwayListenerActive.current > 0) {
             onClose?.(ev)

@@ -24,7 +24,7 @@ const BottomNavigationItem = ({direction, post, sequence}: {
           direction==="Previous" && "text-right max-[715px]:text-left",
         )}>
           <div className="mb-[0.5em] text-[1.2rem] font-semibold">{direction}:</div>
-          <div className="mt-0 mb-[0.5em] text-[1.4rem] font-medium">{post.title}</div>
+          <div className="mb-[0.5em] text-[1.4rem] font-medium">{post.title}</div>
           <div className="text-[12px] text-dim">
             <span className="pr-2.5">{commentCount} comments</span>
             <span className="pr-2.5">{post.baseScore} karma</span>

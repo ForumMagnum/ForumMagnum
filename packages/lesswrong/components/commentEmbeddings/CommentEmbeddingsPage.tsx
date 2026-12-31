@@ -231,7 +231,7 @@ const CommentEmbeddingsPage = () => {
   const similarComments = similarityData?.CommentEmbeddingSimilaritySearch ?? [];
 
   return (
-    <div className="mx-auto my-0 max-w-[1200px] p-6">
+    <div className="mx-auto max-w-[1200px] p-6">
       <Typography variant="display2" className="mb-6">
         Comment Embeddings Search
       </Typography>

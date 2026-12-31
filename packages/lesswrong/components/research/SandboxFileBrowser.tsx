@@ -150,12 +150,12 @@ export const SandboxFileBrowser = ({ conversationId }: SandboxFileBrowserProps) 
         {dir ? (
           <ForumIcon
             icon="ChevronRight"
-            className={node.isOpen ? `${GLYPH_CLASSES} ${"rotate-90"}` : GLYPH_CLASSES}
+            className={node.isOpen ? classNames(GLYPH_CLASSES, "rotate-90") : GLYPH_CLASSES}
           />
         ) : (
           <ForumIcon icon="Document" className={GLYPH_CLASSES} />
         )}
-        <span className={dir ? `${NAME_CLASSES} ${"font-semibold"}` : NAME_CLASSES}>{node.data.name}</span>
+        <span className={dir ? classNames(NAME_CLASSES, "font-semibold") : NAME_CLASSES}>{node.data.name}</span>
         {node.data.size != null ? <span className="flex-none font-research-mono text-[10.5px] text-research-warm/40">{formatBytes(node.data.size)}</span> : null}
       </div>
     );

@@ -22,21 +22,22 @@ export interface FormGroupLayoutProps {
  * on a form.
  */
 const FormGroupLayout = ({children, label, heading, footer, collapsed, hasErrors, groupStyling, paddingStyling, flexStyling, flexAlignTopStyling}: FormGroupLayoutProps) => {
+  const isFlex = flexStyling || flexAlignTopStyling;
   return (
     <div
       className={classNames(
-        { ["px-4"]: paddingStyling, ["mb-2 border border-grey-300 bg-page-active-area-background font-sans"]: groupStyling },
+        paddingStyling && "px-4",
+        groupStyling && "mb-2 border border-grey-300 bg-page-active-area-background font-sans",
         `form-section-${slugify(label || "")}`
       )}
     >
       {heading}
       <div
         className={classNames(
-          collapsed && !hasErrors && !flexStyling && !flexAlignTopStyling && "hidden",
+          collapsed && !hasErrors && !isFlex && "hidden",
           groupStyling && "px-4 py-2",
-          flexStyling && "flex flex-wrap",
-          flexStyling && !flexAlignTopStyling && "items-center",
-          flexAlignTopStyling && "flex flex-wrap items-baseline",
+          isFlex && "flex flex-wrap",
+          isFlex && (flexAlignTopStyling ? "items-baseline" : "items-center"),
         )}
       >
         {children}

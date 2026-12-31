@@ -11,7 +11,7 @@ const UnanchoredCommentsBadge = () => {
   if (unanchoredCommentCount <= 0) {
     return null;
   }
-  return <span className="pointer-events-none absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-[8px] bg-primary-main px-1 py-0 text-center type-comment text-[10px] leading-4 font-semibold text-always-white shadow-[0_0_0_2px_var(--lw-background-color-panel-default)]">
+  return <span className="pointer-events-none absolute -top-[5px] -right-[5px] h-4 min-w-4 rounded-[8px] bg-primary-main px-1 text-center type-comment text-[10px] leading-4 font-semibold text-always-white shadow-[0_0_0_2px_var(--lw-background-color-panel-default)]">
     {unanchoredCommentCount}
   </span>;
 }

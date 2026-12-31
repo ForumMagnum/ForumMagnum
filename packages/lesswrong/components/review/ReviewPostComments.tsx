@@ -58,7 +58,7 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
         {loading && !results && <div>
           {placeholderArray.map((pl,i) =>
             <ContentStyles contentType="comment"
-              className="my-0 mb-1 flex h-[30px] w-full rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-default px-2 pt-1 whitespace-nowrap text-dim60 italic hover:bg-grey-300"
+              className="my-0 mb-1 flex h-[30px] w-full rounded-sm border border-comment-border bg-panel-default px-2 pt-1 whitespace-nowrap text-dim60 italic hover:bg-grey-300"
               key={`placeholder${post._id}${new Date()}${i}`}
             >
               Loading...

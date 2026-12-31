@@ -7,9 +7,8 @@ import { useMessages } from '../../common/withMessages';
 import { Paper }from '@/components/widgets/Paper';
 import { useTracking } from '../../../lib/analyticsEvents';
 import { isFriendlyUI } from '../../../themes/forumTheme';
-import DropdownMenu from "../DropdownMenu";
 import DropdownItem from "../DropdownItem";
-import DropdownDivider from "../DropdownDivider";
+import SimpleDivider from "../../widgets/SimpleDivider";
 import SocialMediaIcon from "../../icons/SocialMediaIcon";
 
 const SharePostActions = ({post, onClick}: {
@@ -53,13 +52,13 @@ const SharePostActions = ({post, onClick}: {
   }
 
   return <div onClick={onClick}><Paper>
-    <DropdownMenu>
+    <div>
       <DropdownItem
         title={"Copy Link"}
         icon="Link"
         onClick={copyLink}
       />
-      <DropdownDivider/>
+      <SimpleDivider />
       <DropdownItem
         title={isFriendlyUI() ? "Share on Twitter" : "Twitter"}
         icon={() => <SocialMediaIcon className="h-5 fill-current" name="twitter"/>}
@@ -75,7 +74,7 @@ const SharePostActions = ({post, onClick}: {
         icon={() => <SocialMediaIcon className="h-5 fill-current" name="linkedin"/>}
         onClick={shareToLinkedIn}
       />
-    </DropdownMenu>
+    </div>
   </Paper></div>
 }
 

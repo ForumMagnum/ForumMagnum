@@ -9,7 +9,7 @@ const PostsAuthors = ({post}: {
   post: PostsList,
 }) => {
   return <Typography variant="body1" component="span" className="inline text-left [font-size:inherit]">
-    by <span className="ml-0 font-semibold">
+    by <span className="font-semibold">
       {!post.user || post.hideAuthor
         ? <UserNameDeleted/>
         : <>

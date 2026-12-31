@@ -85,9 +85,6 @@ declare global {
     themeOptions: ThemeOptions,
     dark: boolean,
     
-    spacing: {
-      mainLayoutPaddingTop: number,
-    },
     palette: ThemePalette,
     typography: ThemeTypography,
     zIndexes: ZIndexMap,

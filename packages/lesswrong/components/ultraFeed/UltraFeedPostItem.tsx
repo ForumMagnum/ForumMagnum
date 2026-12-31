@@ -103,7 +103,7 @@ const UltraFeedPostItemHeader = ({
         </Link>
       </div>
       <div className="flex shrink-0 flex-nowrap items-baseline gap-x-2 text-[15.08px] text-dim max-md:w-auto max-md:shrink max-md:gap-y-1.5" ref={metaRowRef}>
-        <div className="order-1 hidden min-w-0 max-md:block">
+        <div className="order-1 min-w-0 md:hidden">
           <TruncatedAuthorsList 
             post={post} 
             useMoreSuffix={false} 
@@ -113,7 +113,7 @@ const UltraFeedPostItemHeader = ({
             showSubscribedIcon={isSubscribedFeed && isFromSubscribedSource}
           />
         </div>
-        <div className="order-2 block min-w-0 grow overflow-hidden whitespace-nowrap max-md:hidden">
+        <div className="order-2 min-w-0 grow overflow-hidden whitespace-nowrap max-md:hidden">
           <PostsUserAndCoauthors 
             post={post} 
             abbreviateIfLong={true} 
@@ -144,7 +144,7 @@ const UltraFeedPostItemHeader = ({
             </LWTooltip>
           )}
         </div>
-        <div className="order-4 block max-md:hidden">
+        <div className="order-4 max-md:hidden">
           <AnalyticsContext pageElementContext="tripleDotMenu">
             <PostActionsButton
               post={post}
@@ -334,24 +334,25 @@ const UltraFeedPostItem = ({
     return null; 
   }
   
+  const isReadInFollowingFeed = feedType === 'following' && isRead;
 
   return (
     <RecombeeRecommendationsContextWrapper postId={post._id} recommId={postMetaInfo.recommInfo?.recommId}>
     <AnalyticsContext ultraFeedElementType="feedPost" postId={post._id} feedCardIndex={index} ultraFeedSources={postMetaInfo.sources}>
     <div className={classNames(
-      "relative flex flex-row rounded-[4px] pt-3 pr-4 pl-5 backdrop-filter-none transition-[background-color] max-md:px-5 max-md:pt-4 dark:backdrop-blur-[8px]",
+      "relative flex flex-row rounded-[4px] pt-3 pr-4 pl-5 transition-[background-color] max-md:px-5 max-md:pt-4 dark:backdrop-blur-[8px]",
       isHighlightAnimating ? "bg-primary-main/23 transition-none" : "duration-1000 ease-out",
-      !isHighlightAnimating && ((feedType === 'following' && isRead)
+      !isHighlightAnimating && (isReadInFollowingFeed
         ? "bg-ultra-feed-read-background max-md:bg-ultra-feed-read-background-mobile"
         : "bg-panel-banner-ad-translucent-heavy"),
-      feedType === 'following' && isRead && "opacity-70 hover:opacity-100 max-md:border-t-2 max-md:border-b-2 max-md:border-grey-alpha/5 max-md:opacity-70 dark:opacity-100 dark:max-md:border-t dark:max-md:border-b dark:max-md:border-grey-alpha/20 dark:max-md:opacity-90",
+      isReadInFollowingFeed && "opacity-70 hover:opacity-100 max-md:border-t-2 max-md:border-b-2 max-md:border-grey-alpha/5 max-md:opacity-70 dark:opacity-100 dark:max-md:border-t dark:max-md:border-b dark:max-md:border-grey-alpha/20 dark:max-md:opacity-90",
     )}>
       <div ref={elementRef} className={classNames(
         "flex min-w-0 grow flex-col",
-        feedType === 'following' && isRead && "opacity-80 hover:opacity-100 max-md:opacity-70 dark:opacity-90 dark:max-md:opacity-100",
+        isReadInFollowingFeed && "opacity-80 hover:opacity-100 max-md:opacity-70 dark:opacity-90 dark:max-md:opacity-100",
       )}>
         {/* On small screens, the triple dot menu is positioned absolutely to the root */}
-        <div className="hidden max-md:absolute max-md:top-0 max-md:-right-2.5 max-md:block max-md:h-auto max-md:w-auto">
+        <div className="absolute top-0 -right-2.5 md:hidden">
           <AnalyticsContext pageElementContext="tripleDotMenu">
             <PostActionsButton
               post={post}
@@ -400,7 +401,7 @@ const UltraFeedPostItem = ({
         
         {/* Show loading indicator below content if we're loading the full post */}
         {loadingFullPost && displayHtml && !isSeeLessMode && (
-          <div className="flex justify-center px-0 py-5">
+          <div className="flex justify-center py-5">
             <Loading />
           </div>
         )}

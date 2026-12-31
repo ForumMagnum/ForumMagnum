@@ -79,7 +79,7 @@ export const ModerationTemplatesPage = () => {
   />}>
     <SingleColumnSection>
       <SectionTitle title={'New Moderation Template'} />
-      <div className="border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-default py-3 pr-3 pl-4">
+      <div className="border border-comment-border bg-panel-default py-3 pr-3 pl-4">
         <BasicFormStyles>
           <ModerationTemplatesForm />
         </BasicFormStyles>
@@ -91,7 +91,7 @@ export const ModerationTemplatesPage = () => {
             key={type} 
             onClick={() => handleFilter(type)} 
             className={classNames(
-              "mr-2 cursor-pointer rounded-[2px] border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] p-2 type-body2",
+              "mr-2 cursor-pointer rounded-[2px] border border-comment-border p-2 type-body2",
               type === filter ? "bg-grey-200" : "bg-panel-default",
             )}
           >

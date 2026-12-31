@@ -28,7 +28,7 @@ const PetrovDayActionInfoMutation = gql(`
   }
 `);
 
-const REPORT_BUTTON_CLASSES = "m-2.5 cursor-pointer rounded-[6px] border-2 border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] px-5 py-2.5 text-[1rem] hover:bg-grey-200";
+const REPORT_BUTTON_CLASSES = "m-2.5 cursor-pointer rounded-[6px] border-2 border-comment-border px-5 py-2.5 text-[1rem] hover:bg-grey-200";
 
 export const PetrovWarningConsole = ({currentUser, side}: {
   currentUser: UsersCurrent,

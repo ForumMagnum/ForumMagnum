@@ -20,6 +20,8 @@ function getClaudeConfirmMessage(confirmUrl: string) {
   return `Please confirm that you can access the LessWrong API by running:\n\ncurl -X POST ${confirmUrl}`;
 }
 
+const CLAUDE_BUTTON_CLASSES = "flex items-center gap-1.5 rounded-[8px] border-none bg-share-with-claude px-4 py-2 type-comment text-[13px] font-semibold text-always-white transition-all duration-150 hover:bg-share-with-claude-hover";
+
 const ClaudeOnboardingModal = ({
   onClose,
   postId,
@@ -87,14 +89,15 @@ const ClaudeOnboardingModal = ({
             </li>
             <li>
               {error ? (
-                <span className="px-0 py-2 text-[14px] text-error-main">{error}</span>
+                <span className="py-2 text-[14px] text-error-main">{error}</span>
               ) : (
                 <>
                   After that, click the following button and send the message to
                   finalize the connection: <button
                     type="button"
                     className={classNames(
-                      "mt-2.5 flex w-fit items-center gap-1.5 rounded-[8px] border-none bg-share-with-claude px-4 py-2 type-comment text-[13px] font-semibold text-always-white transition-all duration-150 hover:bg-share-with-claude-hover",
+                      CLAUDE_BUTTON_CLASSES,
+                      "mt-2.5 w-fit",
                       claudeConfirmLink ? "cursor-pointer" : "cursor-default opacity-50",
                     )}
                     disabled={!claudeConfirmLink}
@@ -114,7 +117,7 @@ const ClaudeOnboardingModal = ({
         </div>
 
         <div className="flex justify-end border-t border-grey-alpha/10 pt-4">
-          <button type="button" className="flex h-9 cursor-pointer items-center gap-1.5 rounded-[8px] border-none bg-share-with-claude px-4 py-2 type-comment text-[13px] font-semibold text-always-white transition-all duration-150 hover:bg-share-with-claude-hover" onClick={handleClose}>
+          <button type="button" className={classNames(CLAUDE_BUTTON_CLASSES, "h-9 cursor-pointer")} onClick={handleClose}>
             Done
           </button>
         </div>

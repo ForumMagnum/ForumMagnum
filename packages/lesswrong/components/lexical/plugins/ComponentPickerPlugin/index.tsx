@@ -69,7 +69,7 @@ import { INSERT_QUERY_INPUT_COMMAND } from '@/components/research/lexical/QueryI
 import { InsertReviewResultsDialog } from '../../embeds/ReviewResultsEmbed/InsertReviewResultsDialog';
 import { INSERT_IFRAME_WIDGET_CLEAR_COMMAND, INSERT_IFRAME_WIDGET_COMMAND } from '../../embeds/IframeWidgetEmbed/IframeWidgetPlugin';
 import { INSERT_LLM_CONTENT_BLOCK_COMMAND } from '@/components/editor/lexicalPlugins/llmContentOutput/LLMContentBlockPlugin';
-import { LEXICAL_TYPEAHEAD_ITEM_CLASSES, LEXICAL_TYPEAHEAD_LIST_ITEM_CLASSES, LEXICAL_TYPEAHEAD_POPOVER_CLASSES, LEXICAL_TYPEAHEAD_LIST_CLASSES } from '../../styles/typeaheadStyles';
+import { LEXICAL_TYPEAHEAD_ITEM_CLASSES, LEXICAL_TYPEAHEAD_POPOVER_CLASSES, LEXICAL_TYPEAHEAD_LIST_CLASSES } from '../../styles/typeaheadStyles';
 import omit from 'lodash/omit';
 import dynamic from 'next/dynamic';
 
@@ -120,8 +120,7 @@ function ComponentPickerMenuItem({index, isSelected, onClick, onMouseEnter, opti
       tabIndex={-1}
       className={classNames(
         LEXICAL_TYPEAHEAD_ITEM_CLASSES,
-        LEXICAL_TYPEAHEAD_LIST_ITEM_CLASSES,
-        isSelected && "selected",
+        isSelected ? "bg-grey-200" : "bg-grey-0",
       )}
       ref={option.setRefElement}
       role="option"
@@ -221,7 +220,7 @@ function useBaseOptions(
       }
     }),
     new ComponentPickerOption('Footnote', {
-      icon: <CkFootnoteIcon className="mt-0.5 mr-2 flex size-[18px] bg-contain bg-center bg-no-repeat leading-4 opacity-60 select-none" />,
+      icon: <CkFootnoteIcon className="mt-0.5 mr-2 flex size-[18px] opacity-60 select-none" />,
       keywords: ['footnote', 'note', 'reference'],
       onSelect: () =>
         editor.dispatchCommand(INSERT_FOOTNOTE_COMMAND, {}),
@@ -451,7 +450,7 @@ export default function ComponentPickerMenuPlugin({ isSuggestionMode = false }: 
           anchorElementRef.current && options.length
             ? ReactDOM.createPortal(
                 <div className={classNames(LEXICAL_TYPEAHEAD_POPOVER_CLASSES, "w-[200px]")}>
-                  <ul className={classNames(LEXICAL_TYPEAHEAD_LIST_CLASSES, "max-h-[378px]!")}>
+                  <ul className={classNames(LEXICAL_TYPEAHEAD_LIST_CLASSES, "max-h-[378px]")}>
                     {options.map((option, i: number) => (
                       <ComponentPickerMenuItem
                         index={i}

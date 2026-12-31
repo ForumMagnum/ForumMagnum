@@ -186,7 +186,7 @@ export default function DateTimeComponent({
   return (
     <div
       className={classNames(
-        "rounded-[8px] border border-grey-300 bg-grey-300 px-1 py-0 hover:bg-grey-120",
+        "rounded-[8px] border border-grey-300 bg-grey-300 px-1 hover:bg-grey-120",
         isNodeSelected && "outline-2 outline-primary-main",
       )}
       ref={ref}
@@ -199,9 +199,9 @@ export default function DateTimeComponent({
             <FloatingFocusManager context={context} initialFocus={-1}>
               <div
                 className={classNames(
-                  "rounded-[8px] border border-grey-300 bg-grey-0 py-0 pr-1.5 pl-2.5 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] [--rdp-accent-background-color:var(--lw-color-grey-120)]",
+                  "rounded-[8px] border border-grey-300 bg-grey-0 pr-1.5 pl-2.5 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)]",
                   // Day picker CSS variables
-                  "[--rdp-accent-color:var(--lw-color-primary-light)]",
+                  "[--rdp-accent-background-color:var(--lw-color-grey-120)] [--rdp-accent-color:var(--lw-color-primary-light)]",
                 )}
                 ref={refs.setFloating}
                 style={floatingStyles}

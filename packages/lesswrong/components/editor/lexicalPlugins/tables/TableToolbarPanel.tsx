@@ -5,8 +5,7 @@ import { createPortal } from 'react-dom';
 import classNames from 'classnames';
 import ToggleSwitch from '../../../common/ToggleSwitch';
 
-const TOOLBAR_BUTTON_CLASSES = "flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-sm border-none px-2 py-1.5 text-[14px] text-normal hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40";
-const DROPDOWN_ITEM_CLASSES = "flex w-full cursor-pointer items-center gap-2 rounded-sm border-none bg-transparent px-3 py-2 text-left text-[13px] text-normal hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent";
+const TOOLBAR_BUTTON_CLASSES = "flex h-7 min-w-7 cursor-pointer items-center justify-center gap-0.5 rounded-sm border-none py-1.5 pr-1 pl-2 text-[14px] text-normal hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40";
 
 type TableIconHighlight = {
   x: number;
@@ -151,6 +150,31 @@ function calculateToolbarPosition(tableElement: HTMLTableElement): ToolbarPositi
     top: positionBelow ? rect.bottom + 8 : rect.top - 8,
     positionBelow,
   };
+}
+
+function DropdownItem({ icon, label, onClick, disabled, danger, children }: {
+  icon?: string;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={classNames(
+        "flex w-full cursor-pointer items-center gap-2 rounded-sm border-none bg-transparent px-3 py-2 text-left text-[13px] hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent",
+        danger ? "text-error-main" : "text-normal",
+      )}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {icon && <span className="w-4 shrink-0 text-center">{icon}</span>}
+      <span className="flex-1">{label}</span>
+      {children}
+    </button>
+  );
 }
 
 function TableToolbarPanel({
@@ -312,12 +336,7 @@ function TableToolbarPanel({
       <div ref={dropdownRef} className="fixed z-1002 min-w-40 rounded-[4px] border border-grey-alpha/20 bg-panel-default p-1 shadow-[0_4px_12px_--alpha(var(--lw-color-grey-alpha)/20%)]" style={dropdownStyle}>
         {activeDropdown === 'column' && (
           <>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => actions.toggleHeaderColumn()}
-            >
-              <span className="flex-1">Header column</span>
+            <DropdownItem label="Header column" onClick={() => actions.toggleHeaderColumn()}>
               <span
                 className="ml-auto"
                 onClick={(event) => event.stopPropagation()}
@@ -329,42 +348,16 @@ function TableToolbarPanel({
                   smallVersion
                 />
               </span>
-            </button>
-            <div className="mx-0 my-1 h-px bg-grey-alpha/15" />
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.insertColumnLeft)}
-            >
-              <span className="w-4 shrink-0 text-center">←</span>
-              <span className="flex-1">Insert column left</span>
-            </button>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.insertColumnRight)}
-            >
-              <span className="w-4 shrink-0 text-center">→</span>
-              <span className="flex-1">Insert column right</span>
-            </button>
-            <button
-              type="button"
-              className="flex w-full cursor-pointer items-center gap-2 rounded-sm border-none bg-transparent px-3 py-2 text-left text-[13px] text-error-main hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-              onClick={() => handleAction(actions.deleteColumn)}
-            >
-              <span className="w-4 shrink-0 text-center">×</span>
-              <span className="flex-1">Delete column</span>
-            </button>
+            </DropdownItem>
+            <div className="my-1 h-px bg-grey-alpha/15" />
+            <DropdownItem icon="←" label="Insert column left" onClick={() => handleAction(actions.insertColumnLeft)} />
+            <DropdownItem icon="→" label="Insert column right" onClick={() => handleAction(actions.insertColumnRight)} />
+            <DropdownItem icon="×" label="Delete column" onClick={() => handleAction(actions.deleteColumn)} danger />
           </>
         )}
         {activeDropdown === 'row' && (
           <>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => actions.toggleHeaderRow()}
-            >
-              <span className="flex-1">Header row</span>
+            <DropdownItem label="Header row" onClick={() => actions.toggleHeaderRow()}>
               <span
                 className="ml-auto"
                 onClick={(event) => event.stopPropagation()}
@@ -376,89 +369,22 @@ function TableToolbarPanel({
                   smallVersion
                 />
               </span>
-            </button>
-            <div className="mx-0 my-1 h-px bg-grey-alpha/15" />
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.insertRowAbove)}
-            >
-              <span className="w-4 shrink-0 text-center">↑</span>
-              <span className="flex-1">Insert row above</span>
-            </button>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.insertRowBelow)}
-            >
-              <span className="w-4 shrink-0 text-center">↓</span>
-              <span className="flex-1">Insert row below</span>
-            </button>
-            <button
-              type="button"
-              className="flex w-full cursor-pointer items-center gap-2 rounded-sm border-none bg-transparent px-3 py-2 text-left text-[13px] text-error-main hover:bg-grey-alpha/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-              onClick={() => handleAction(actions.deleteRow)}
-            >
-              <span className="w-4 shrink-0 text-center">×</span>
-              <span className="flex-1">Delete row</span>
-            </button>
+            </DropdownItem>
+            <div className="my-1 h-px bg-grey-alpha/15" />
+            <DropdownItem icon="↑" label="Insert row above" onClick={() => handleAction(actions.insertRowAbove)} />
+            <DropdownItem icon="↓" label="Insert row below" onClick={() => handleAction(actions.insertRowBelow)} />
+            <DropdownItem icon="×" label="Delete row" onClick={() => handleAction(actions.deleteRow)} danger />
           </>
         )}
         {activeDropdown === 'merge' && (
           <>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.mergeCellUp)}
-              disabled={!mergeCapabilities.canMergeUp}
-            >
-              <span className="w-4 shrink-0 text-center">⬆</span>
-              <span className="flex-1">Merge cell up</span>
-            </button>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.mergeCellRight)}
-              disabled={!mergeCapabilities.canMergeRight}
-            >
-              <span className="w-4 shrink-0 text-center">➡</span>
-              <span className="flex-1">Merge cell right</span>
-            </button>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.mergeCellDown)}
-              disabled={!mergeCapabilities.canMergeDown}
-            >
-              <span className="w-4 shrink-0 text-center">⬇</span>
-              <span className="flex-1">Merge cell down</span>
-            </button>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.mergeCellLeft)}
-              disabled={!mergeCapabilities.canMergeLeft}
-            >
-              <span className="w-4 shrink-0 text-center">⬅</span>
-              <span className="flex-1">Merge cell left</span>
-            </button>
-            <div className="mx-0 my-1 h-px bg-grey-alpha/15" />
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.splitCellVertically)}
-              disabled={!mergeCapabilities.canSplitVertically}
-            >
-              <span className="flex-1">Split cell vertically</span>
-            </button>
-            <button
-              type="button"
-              className={DROPDOWN_ITEM_CLASSES}
-              onClick={() => handleAction(actions.splitCellHorizontally)}
-              disabled={!mergeCapabilities.canSplitHorizontally}
-            >
-              <span className="flex-1">Split cell horizontally</span>
-            </button>
+            <DropdownItem icon="⬆" label="Merge cell up" onClick={() => handleAction(actions.mergeCellUp)} disabled={!mergeCapabilities.canMergeUp} />
+            <DropdownItem icon="➡" label="Merge cell right" onClick={() => handleAction(actions.mergeCellRight)} disabled={!mergeCapabilities.canMergeRight} />
+            <DropdownItem icon="⬇" label="Merge cell down" onClick={() => handleAction(actions.mergeCellDown)} disabled={!mergeCapabilities.canMergeDown} />
+            <DropdownItem icon="⬅" label="Merge cell left" onClick={() => handleAction(actions.mergeCellLeft)} disabled={!mergeCapabilities.canMergeLeft} />
+            <div className="my-1 h-px bg-grey-alpha/15" />
+            <DropdownItem label="Split cell vertically" onClick={() => handleAction(actions.splitCellVertically)} disabled={!mergeCapabilities.canSplitVertically} />
+            <DropdownItem label="Split cell horizontally" onClick={() => handleAction(actions.splitCellHorizontally)} disabled={!mergeCapabilities.canSplitHorizontally} />
           </>
         )}
       </div>,
@@ -473,7 +399,6 @@ function TableToolbarPanel({
         type="button"
         className={classNames(
           TOOLBAR_BUTTON_CLASSES,
-          "gap-0.5 pr-1",
           activeDropdown === 'column' ? "bg-grey-alpha/15" : "bg-transparent",
         )}
         onClick={() => toggleDropdown('column')}
@@ -488,7 +413,6 @@ function TableToolbarPanel({
         type="button"
         className={classNames(
           TOOLBAR_BUTTON_CLASSES,
-          "gap-0.5 pr-1",
           activeDropdown === 'row' ? "bg-grey-alpha/15" : "bg-transparent",
         )}
         onClick={() => toggleDropdown('row')}
@@ -499,11 +423,11 @@ function TableToolbarPanel({
       </button>
       
       {/* Merge/Split operations - split button */}
-      <div ref={mergeButtonRef} className={classNames(
-        "group/split-button flex items-center rounded-sm",
+      <div
+        ref={mergeButtonRef}
         // Shared hover effect for the whole button group
-        "hover:bg-grey-alpha/8",
-      )}>
+        className="group/split-button flex items-center rounded-sm hover:bg-grey-alpha/8"
+      >
         <button
           type="button"
           className="flex h-7 cursor-pointer items-center justify-center rounded-l-sm rounded-r-none border-none bg-transparent px-2 py-1.5 text-[14px] text-normal hover:bg-grey-alpha/8 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"

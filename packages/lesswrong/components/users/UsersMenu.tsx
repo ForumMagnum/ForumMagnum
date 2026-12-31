@@ -20,11 +20,9 @@ import { tagUserHasSufficientKarma } from '../../lib/collections/tags/helpers';
 import PopperCard from "../common/PopperCard";
 import LWTooltip from "../common/LWTooltip";
 import ThemePickerMenu from "../themes/ThemePickerMenu";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
-import DropdownDivider from "../dropdowns/DropdownDivider";
+import SimpleDivider from "../widgets/SimpleDivider";
 import NewWikiTagMenu from "../tagging/NewWikiTagMenu";
-import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
 
 import dynamic from 'next/dynamic';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
@@ -34,10 +32,7 @@ import classNames from 'classnames';
 const NewDialogueDialog = dynamic(() => import("../posts/NewDialogueDialog"), { ssr: false });
 const AFApplicationForm = dynamic(() => import("../alignment-forum/AFApplicationForm"), { ssr: false });
 
-const USER_BUTTON_CONTENTS_CLASSES = classNames(
-  "UsersMenu-userButtonContents text-[16px] font-normal [word-break:break-word] text-header normal-case",
-  isIfAnyoneBuildsItFrontPage("text-grey-1000"),
-);
+const USER_BUTTON_CONTENTS_CLASSES = "UsersMenu-userButtonContents text-[16px] font-normal [word-break:break-word] text-header normal-case";
 
 const UsersMenu = () => {
   const { isAF, forumType } = useForumType();
@@ -111,7 +106,7 @@ const UsersMenu = () => {
         anchorEl={anchorEl}
         placement="bottom-start"
       >
-        <DropdownMenu>
+        <div>
           <div
             onClick={() => {
               forceUnHover();
@@ -151,7 +146,7 @@ const UsersMenu = () => {
               /> : null}
             </div>
 
-            <DropdownDivider />
+            <SimpleDivider />
 
             {isAF && !isAfMember &&
               <DropdownItem
@@ -243,7 +238,7 @@ const UsersMenu = () => {
               />
             </div>}
 
-            <DropdownDivider />
+            <SimpleDivider />
 
             <DropdownItem
               title={"Log Out"}
@@ -251,7 +246,7 @@ const UsersMenu = () => {
               rawLink
             />
           </div>
-        </DropdownMenu>
+        </div>
       </PopperCard>
     </div>
   );

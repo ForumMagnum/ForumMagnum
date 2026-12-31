@@ -9,7 +9,7 @@ import { getTagCreateUrl, tagUserHasSufficientKarma } from '../../lib/collection
 import { getAllTagsPath } from '@/lib/pathConstants';
 import type { SearchState } from 'react-instantsearch-core';
 import TagSearchHit from "./TagSearchHit";
-import DropdownDivider from "../dropdowns/DropdownDivider";
+import SimpleDivider from "../widgets/SimpleDivider";
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useCaptureSearchStateChange, useCaptureSearchResultSelected } from '../search/useSearchAnalytics';
 
@@ -113,7 +113,7 @@ const AddTagOrWikiPage = ({onTagSelected, isVotingContext, onlyTags, numSuggesti
       }/>
     </InstantSearch>
     {showAllTagsAndCreateTags && <>
-      <DropdownDivider />
+      <SimpleDivider />
       <Link target="_blank" to={getAllTagsPath()} className={NEW_TAG_CLASSES}>
         All Wikitags
       </Link>

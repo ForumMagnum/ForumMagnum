@@ -43,7 +43,7 @@ const SequenceEditPostRow = ({ postId, loadedPost, dragHandleProps, isDragging, 
 
   return <div className={classNames(
     // The same height as post rows in reading mode (48px)
-    "flex min-h-12 items-center gap-2 border-b-2 border-grey-alpha/5 bg-panel-default px-1 py-0 type-body2 dark:border-b dark:border-grey-alpha/20",
+    "flex min-h-12 items-center gap-2 border-b-item-separator bg-panel-default px-1 type-body2",
     isDragging && "opacity-60 shadow-[0_2px_8px_--alpha(var(--lw-color-grey-alpha)/15%)]",
   )}>
     <button

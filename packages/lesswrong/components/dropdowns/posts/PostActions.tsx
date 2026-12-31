@@ -14,7 +14,6 @@ import MarkAsReadDropdownItem from "./MarkAsReadDropdownItem";
 import MoveToFrontpageDropdownItem from "./MoveToFrontpageDropdownItem";
 import MoveToAlignmentPostDropdownItem from "./MoveToAlignmentPostDropdownItem";
 import ShortformDropdownItem from "./ShortformDropdownItem";
-import DropdownMenu from "../DropdownMenu";
 import CopyMarkdownDropdownItem from "../CopyMarkdownDropdownItem";
 import EditTagsDropdownItem from "./EditTagsDropdownItem";
 import EditPostDropdownItem from "./EditPostDropdownItem";
@@ -89,7 +88,7 @@ const PostActions = ({post, closeMenu, includeBookmark=true}: {
   </>;
 
   return (
-    <DropdownMenu className="max-w-[calc(100vw_-_100px)] min-w-[300px]" >
+    <div className="max-w-[calc(100vw_-_100px)] min-w-[300px]" >
       {!editActionsAreModeratorOnly && editItems}
       <PostAnalyticsDropdownItem post={post} />
       <PostSubscriptionsDropdownItem post={post} />
@@ -107,7 +106,7 @@ const PostActions = ({post, closeMenu, includeBookmark=true}: {
         ? <ModeratorActionsSubmenu>{moderatorItems}</ModeratorActionsSubmenu>
         : moderatorItems
       }
-    </DropdownMenu>
+    </div>
   );
 }
 

@@ -4,14 +4,13 @@ import { useForumType } from "@/components/hooks/useForumType";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { userIsAdmin, userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
 import { useForm } from "@tanstack/react-form";
-import classNames from "classnames";
 import React from "react";
 import { LegacyFormGroupLayout } from "@/components/tanstack-form-components/LegacyFormGroupLayout";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { EditorFormComponent, useEditorFormCallbacks } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
-import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/TanStackSubmit";
+import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/formButtonClasses";
 import { TagSelect } from "@/components/form-components/TagSelect";
 import { FormUserMultiselect } from "@/components/form-components/UserMultiselect";
 import SummariesEditForm from "./SummariesEditForm";
@@ -523,7 +522,7 @@ export const TagForm = ({
 
       <div className="form-submit">
         {formType === 'edit' && <Button
-          className={classNames(FORM_BUTTONS_CANCEL_BUTTON_CLASSES, "form-cancel")}
+          className={FORM_BUTTONS_CANCEL_BUTTON_CLASSES}
           onClick={(e) => {
             e.preventDefault();
             onCancel?.();
@@ -537,7 +536,7 @@ export const TagForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
+              className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
             >
               Submit
             </Button>

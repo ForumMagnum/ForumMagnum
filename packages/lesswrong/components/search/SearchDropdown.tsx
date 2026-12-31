@@ -62,7 +62,7 @@ const SearchDropdown = ({label, buttonLabel, ButtonIcon, options, multiple, clas
         open && "rotate-180",
       )} />
     </button>
-    {open && <div id={menuId} className="absolute top-[calc(100%_+_4px)] left-0 z-lw-popper min-w-[180px] rounded-sm border border-grey-alpha/15 bg-paper px-0 py-1 shadow-[0_4px_16px_--alpha(var(--lw-color-grey-alpha)/20%)]" role={multiple ? "group" : "radiogroup"} aria-label={label}>
+    {open && <div id={menuId} className="absolute top-[calc(100%_+_4px)] left-0 z-lw-popper min-w-[180px] rounded-sm border border-grey-alpha/15 bg-paper py-1 shadow-[0_4px_16px_--alpha(var(--lw-color-grey-alpha)/20%)]" role={multiple ? "group" : "radiogroup"} aria-label={label}>
       {options.map(({key, label, Icon, checked, onSelect}) => <button key={key} type="button"
         role={multiple ? "checkbox" : "radio"} aria-checked={checked} className="box-border flex min-h-9 w-full cursor-pointer items-center gap-2 border-none bg-transparent px-3 py-1 text-left type-body2 text-[14px] font-medium text-normal focus-visible:bg-grey-alpha/5 focus-visible:outline-none pointer-coarse:min-h-11 [@media_(hover:hover)]:hover:bg-grey-alpha/5"
         onClick={() => {

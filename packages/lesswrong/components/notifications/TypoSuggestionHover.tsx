@@ -131,7 +131,7 @@ const TypoSuggestionHover = ({notification}: {
       <div className="mb-2 text-[13px] text-dim">
         Flagged by <strong>{reactorName}</strong>
       </div>
-      <div className="mx-0 my-2 rounded-[4px] bg-panel-darken02 p-2 font-mono text-[13px] leading-5 wrap-anywhere whitespace-pre-wrap">
+      <div className="my-2 rounded-[4px] bg-panel-darken02 p-2 font-mono text-[13px] leading-5 wrap-anywhere whitespace-pre-wrap">
         {isStrictSubSpan ? (
           <>
             {contextPrefix}
@@ -142,7 +142,7 @@ const TypoSuggestionHover = ({notification}: {
         ) : (
           <>
             <span className="bg-diff-deleted line-through">{fullQuote}</span>
-            <span className="mx-1.5 my-0 text-dim">→</span>
+            <span className="mx-1.5 text-dim">→</span>
             <span className="bg-diff-inserted">{fullReplacement}</span>
           </>
         )}

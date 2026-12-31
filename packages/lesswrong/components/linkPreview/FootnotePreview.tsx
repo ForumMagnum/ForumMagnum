@@ -21,12 +21,6 @@ import type { ContentStyleType } from '@/components/common/ContentStylesValues';
 import { useFootnoteHTML } from './useFootnoteHTML';
 import { breakpoints } from '@/lib/breakpoints';
 
-export const FOOTNOTE_PREVIEW_SIDENOTE_CLASSES = "w-[300px] p-3 max-lg:hidden [&_.footnote-back-link]:hidden [&_.footnote-content]:w-auto! [&_.footnote-content]:max-w-full [&_.footnote-content_ol]:first:mt-0 [&_.footnote-content_ul]:first:mt-0 [&_a[href^='#fnref']]:hidden";
-export const FOOTNOTE_PREVIEW_SIDENOTE_INDEX_CLASSES = "mr-0 inline-block align-top text-[15px] leading-[19px] whitespace-nowrap text-grey-alpha/65 [.FootnotePreview-sidenoteHover_&]:text-normal";
-export const FOOTNOTE_PREVIEW_SIDENOTE_CONTENT_CLASSES = "FootnotePreview-sidenoteContent relative inline-block max-h-[200px] max-w-full overflow-hidden align-top text-[15px] leading-[19px] text-grey-alpha/65 [&_li]:text-[0.9em] [&_li]:leading-[1.4em] [.FootnotePreview-sidenoteHover_&]:text-normal";
-export const FOOTNOTE_PREVIEW_OVERFLOW_FADE_CLASSES = "FootnotePreview-overflowFade absolute top-40 h-10 w-full bg-[linear-gradient(0deg,var(--page-background),transparent)]";
-export const FOOTNOTE_PREVIEW_SIDENOTE_HOVER_CLASSES = "FootnotePreview-sidenoteHover rounded-sm bg-[light-dark(rgba(190,120,80,.05),rgba(180,160,160,.1))] [&_.FootnotePreview-overflowFade]:hidden [&_.FootnotePreview-sidenoteContent]:max-h-none";
-
 /**
  * Since footnotes can contain footnotes, by default we could have a side-item
  * for a footnote that contains itself, leading to infinite sidenotes (until a
@@ -105,22 +99,15 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
     <span>
       {!sidenotesDisabledOnPost && footnoteHTML !== null &&
         <SideItem options={{offsetTop: -6}}>
-          <div
+          <SidenoteDisplay
             {...sidenoteEventHandlers}
-            className={classNames(
-              FOOTNOTE_PREVIEW_SIDENOTE_CLASSES,
-              eitherHovered && FOOTNOTE_PREVIEW_SIDENOTE_HOVER_CLASSES,
-            )}
-          >
-            <FootnoteAncestorsContext.Provider value={newFootnoteAncestors}>
-              <SidenoteDisplay
-                footnoteHref={href}
-                footnoteHTML={footnoteHTML}
-                contentStyleType={contentStyleType}
-              />
-            </FootnoteAncestorsContext.Provider>
-          </div>
-          <span className="hidden max-lg:inline-block" onClick={onClick}>
+            footnoteHref={href}
+            footnoteHTML={footnoteHTML}
+            footnoteAncestors={newFootnoteAncestors}
+            contentStyleType={contentStyleType}
+            hovered={eitherHovered}
+          />
+          <span className="inline-block lg:hidden" onClick={onClick}>
             <SideItemLine colorClass="bg-grey-alpha/40"/>
           </span>
         </SideItem>
@@ -157,27 +144,54 @@ const FootnotePreview = ({href, id, rel, contentStyleType="postHighlight", child
   );
 }
 
-const SidenoteDisplay = ({footnoteHref, footnoteHTML, contentStyleType}: {
-  footnoteHref: string,
+interface FootnoteSidenoteProps extends React.DOMAttributes<HTMLDivElement> {
   footnoteHTML: string,
+  footnoteIndex: string|null,
+  footnoteAncestors: string[],
   contentStyleType: ContentStyleType,
-}) => {
-  const footnoteIndex = getFootnoteIndex(footnoteHref, footnoteHTML);
+  hovered: boolean,
+}
+
+/** A footnote in the margin of a post, or of the post editor */
+export const FootnoteSidenote = ({footnoteHTML, footnoteIndex, footnoteAncestors, contentStyleType, hovered, ...eventHandlers}: FootnoteSidenoteProps) => {
+  const colorClass = hovered ? "text-normal" : "text-grey-alpha/65";
 
   return (
-    <ContentStyles contentType={contentStyleType}>
-      <span className="flex">
-        {footnoteIndex !== null && <span className={FOOTNOTE_PREVIEW_SIDENOTE_INDEX_CLASSES}>
-          {footnoteIndex}{"."}
-        </span>}
-        <div className={FOOTNOTE_PREVIEW_SIDENOTE_CONTENT_CLASSES}>
-          <ContentItemBody dangerouslySetInnerHTML={{__html: footnoteHTML}} />
-          <div className={FOOTNOTE_PREVIEW_OVERFLOW_FADE_CLASSES} />
-        </div>
-      </span>
-    </ContentStyles>
+    <div
+      {...eventHandlers}
+      className={classNames(
+        "w-[300px] p-3 max-lg:hidden [&_.footnote-back-link]:hidden [&_.footnote-content]:w-auto! [&_.footnote-content]:max-w-full [&_.footnote-content_ol]:first:mt-0 [&_.footnote-content_ul]:first:mt-0 [&_a[href^='#fnref']]:hidden",
+        hovered && "rounded-sm bg-[light-dark(rgba(190,120,80,.05),rgba(180,160,160,.1))]",
+      )}
+    >
+      <FootnoteAncestorsContext.Provider value={footnoteAncestors}>
+        <ContentStyles contentType={contentStyleType}>
+          <span className="flex">
+            {footnoteIndex && <span className={classNames("inline-block align-top text-[15px] leading-[19px] whitespace-nowrap", colorClass)}>
+              {footnoteIndex}.
+            </span>}
+            <div className={classNames(
+              "relative inline-block max-w-full overflow-hidden align-top text-[15px] leading-[19px] [&_li]:text-[0.9em] [&_li]:leading-[1.4em]",
+              colorClass,
+              !hovered && "max-h-[200px]",
+            )}>
+              <ContentItemBody dangerouslySetInnerHTML={{__html: footnoteHTML}} />
+              {!hovered && <div className="absolute top-40 h-10 w-full bg-[linear-gradient(0deg,var(--page-background),transparent)]" />}
+            </div>
+          </span>
+        </ContentStyles>
+      </FootnoteAncestorsContext.Provider>
+    </div>
   );
 }
+
+const SidenoteDisplay = ({footnoteHref, footnoteHTML, ...sidenoteProps}: Omit<FootnoteSidenoteProps, "footnoteIndex"> & {
+  footnoteHref: string,
+}) => <FootnoteSidenote
+  {...sidenoteProps}
+  footnoteHTML={footnoteHTML}
+  footnoteIndex={getFootnoteIndex(footnoteHref, footnoteHTML)}
+/>;
 
 function getFootnoteId(href: string, html: string): string|null {
   if (href.match(/^#fn.*/)) {

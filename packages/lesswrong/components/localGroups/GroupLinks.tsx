@@ -55,7 +55,7 @@ export const SlackIcon = (props: any) => <SvgIcon viewBox="70 70 130 130" {...pr
   </g>
 </SvgIcon>
 
-const SOCIAL_ICON_CLASSES = "inline-block size-4 translate-y-0.5 pt-0 text-grey-alpha/70";
+const SOCIAL_ICON_CLASSES = "inline-block size-4 translate-y-0.5 text-grey-alpha/70";
 
 const tooltips: Partial<Record<string,string>> = {
   'LW': "This is a LessWrong group",
@@ -103,7 +103,7 @@ const GroupLinks = ({ document, noMargin }: {
             placement="top-end"
           >
             <a href={document.facebookLink} {...groupLinkProps}>
-              <FacebookIcon className="inline-block size-3.5 pt-0 text-grey-alpha/70"/>
+              <FacebookIcon className="inline-block size-3.5 text-grey-alpha/70"/>
             </a>
           </TooltipSpan>}
         {'facebookPageLink' in document && document.facebookPageLink
@@ -130,7 +130,7 @@ const GroupLinks = ({ document, noMargin }: {
         {document.website
           && <TooltipSpan title={<span>Link to Group Website ({document.website})</span>} placement="top-end">
             <a href={document.website} {...groupLinkProps} className="ml-1.5 translate-y-[3px]">
-              <ForumIcon icon="Link" className="pt-0 text-grey-alpha/70 [--icon-size:18px]"/>
+              <ForumIcon icon="Link" className="text-grey-alpha/70 [--icon-size:18px]"/>
             </a>
           </TooltipSpan>}
       </div>

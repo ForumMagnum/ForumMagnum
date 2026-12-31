@@ -308,10 +308,6 @@ function CropPositionEditor({ position, isDefault, imageUrl, coords, onChange }:
   );
 }
 
-// --- CoordinateEditingView styles ---
-
-const SAVE_BUTTON_CLASSES = "cursor-pointer rounded-sm border-none bg-primary-main px-3 py-1 text-[11px] text-always-white hover:opacity-85 disabled:cursor-default disabled:opacity-50";
-
 interface CoordinateEditingViewProps {
   image: ReviewWinnerArtImages;
   post: PostsTopItemInfo;
@@ -384,15 +380,21 @@ export function CoordinateEditingView({ image, post, onSaved }: CoordinateEditin
     }
   }
 
+  const saveRow = <div className="my-2 flex gap-2">
+    <button
+      className="cursor-pointer rounded-sm border-none bg-primary-main px-3 py-1 type-body2 text-[11px] text-always-white hover:opacity-85 disabled:cursor-default disabled:opacity-50"
+      onClick={handleSave}
+      disabled={saving}
+    >
+      {saving ? 'Saving...' : 'Save Coordinates'}
+    </button>
+    {saveStatus === 'saved' && <span className="self-center type-body2 text-[11px] text-chars-added">Saved</span>}
+    {saveStatus === 'error' && <span className="self-center type-body2 text-[11px] text-error-main">Error saving</span>}
+  </div>;
+
   return (
     <div className="mt-2">
-      <div className="my-2 flex gap-2">
-        <button className={classNames(SAVE_BUTTON_CLASSES, "type-body2")} onClick={handleSave} disabled={saving}>
-          {saving ? 'Saving...' : 'Save Coordinates'}
-        </button>
-        {saveStatus === 'saved' && <span className="self-center type-body2 text-[11px] text-chars-added">Saved</span>}
-        {saveStatus === 'error' && <span className="self-center type-body2 text-[11px] text-error-main">Error saving</span>}
-      </div>
+      {saveRow}
       {positionOrder.map(pos => (
         <CropPositionEditor
           key={pos}
@@ -403,13 +405,7 @@ export function CoordinateEditingView({ image, post, onSaved }: CoordinateEditin
           onChange={newCoords => handlePositionChange(pos, newCoords)}
         />
       ))}
-      <div className="my-2 flex gap-2">
-        <button className={classNames(SAVE_BUTTON_CLASSES, "type-body2")} onClick={handleSave} disabled={saving}>
-          {saving ? 'Saving...' : 'Save Coordinates'}
-        </button>
-        {saveStatus === 'saved' && <span className="self-center type-body2 text-[11px] text-chars-added">Saved</span>}
-        {saveStatus === 'error' && <span className="self-center type-body2 text-[11px] text-error-main">Error saving</span>}
-      </div>
+      {saveRow}
     </div>
   );
 }

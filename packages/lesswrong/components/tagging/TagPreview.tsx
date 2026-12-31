@@ -23,7 +23,7 @@ const PostsListMultiQuery = gql(`
   }
 `);
 
-const RELATED_TAG_WRAPPER_CLASSES = "line-clamp-2 text-[1.1rem] text-grey-900";
+const RELATED_TAG_WRAPPER_CLASSES = "line-clamp-2 type-body2 type-post text-[1.1rem] text-grey-900";
 
 function tagNameIsBoldedAnywhere(html: string, rawTagName: string): boolean {
   const normalizedTagName = rawTagName.toLowerCase().replace(/[^\w\s]/g, '');
@@ -109,8 +109,10 @@ const TagPreview = ({
   const summaryTabs = tag.summaries?.map((summary, index) => (
     <div 
       key={summary.tabTitle}
-      className="cursor-pointer! px-3.5 py-2 text-[1.2em] text-grey-alpha data-[selected=true]:-mb-px data-[selected=true]:border-r data-[selected=true]:border-b data-[selected=true]:border-l data-[selected=true]:border-r-grey-alpha/10 data-[selected=true]:border-b-grey-0 data-[selected=true]:border-l-grey-alpha/10 data-[selected=true]:bg-panel-default data-[selected=true]:first-of-type:border-l-0"
-      data-selected={activeTab === index}
+      className={classNames(
+        "cursor-pointer! px-3.5 py-2 text-[1.2em] text-grey-alpha",
+        activeTab === index && "-mb-px border border-t-0 border-grey-alpha/10 border-b-grey-0 bg-panel-default first-of-type:border-l-0",
+      )}
       onClick={() => updateActiveTab(index)}
     >
       {startCase(summary.tabTitle)}
@@ -147,7 +149,7 @@ const TagPreview = ({
         {showRelatedTags &&
           <div className="mt-3 border-t border-grey-alpha/8 pt-2">
             {tag.parentTag &&
-              <div className={classNames(RELATED_TAG_WRAPPER_CLASSES, "type-body2 type-post")}>
+              <div className={RELATED_TAG_WRAPPER_CLASSES}>
                 Parent topic:{" "}
                 <Link
                   className="text-lw-tertiary-dark"
@@ -159,7 +161,7 @@ const TagPreview = ({
             }
             {tag.subTags.length
               ? (
-                <div className={classNames(RELATED_TAG_WRAPPER_CLASSES, "type-body2 type-post")}>
+                <div className={RELATED_TAG_WRAPPER_CLASSES}>
                   <span>
                     {subTagName}:&nbsp;{tag.subTags.map((subTag, idx) => (
                       <Fragment key={idx}>

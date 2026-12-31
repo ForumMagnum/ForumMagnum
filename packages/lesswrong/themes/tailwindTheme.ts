@@ -1,5 +1,10 @@
 import { breakpoints } from "@/lib/breakpoints";
-import { CENTRAL_COLUMN_WIDTH } from "@/components/posts/PostsPage/constants";
+import { CENTRAL_COLUMN_WIDTH, MAX_COLUMN_WIDTH } from "@/components/posts/PostsPage/constants";
+import mapKeys from "lodash/mapKeys";
+import mapValues from "lodash/mapValues";
+import omit from "lodash/omit";
+import pick from "lodash/pick";
+import { defaultTypography } from "./createThemeDefaults";
 
 const containerBreakpoints = [breakpoints.values.sm, breakpoints.values.md, breakpoints.values.lg, breakpoints.values.xl];
 
@@ -38,71 +43,47 @@ export const getTailwindBlockedUtilityAlias = (utility: string) => `tw-${utility
 
 const camelToKebab = (key: string) => key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
 
-function paletteTokens<K extends string>(tokenPrefix: string, paletteSection: Record<K, string>, keys: K[]) {
-  return Object.fromEntries(keys.map(key => [`${tokenPrefix}${camelToKebab(key)}`, paletteSection[key]]));
+function tokens(tokenPrefix: string, themeSection: Record<string, string>) {
+  return Object.fromEntries(Object.entries(themeSection).map(([key, value]) => [`${tokenPrefix}${camelToKebab(key)}`, value]));
 }
 
 function getPaletteTokens(palette: ThemePalette): Record<string, string> {
   return {
-    ...paletteTokens("text-color-", palette.text, [
-      "normal", "primary", "secondary", "dim", "dim40", "dim45", "dim55", "dim60",
-      "slightlyDim", "slightlyDim2", "slightlyIntense", "slightlyIntense2", "maxIntensity",
-      "alwaysLightGrey", "invertedBackgroundText", "warning", "error", "error2", "primaryAlert",
-      "amber", "jargonTerm", "charsAdded", "charsRemoved",
-    ]),
+    ...tokens("text-color-", omit(palette.text, "debateComment", "alwaysWhite", "alwaysBlack")),
     "text-color-header": palette.header.text,
     "text-color-tab-inactive": palette.tab.inactive.text,
     "text-color-tab-inactive-hover": palette.tab.inactive.hover.text,
     "text-color-ultra-feed-dim": palette.ultraFeed.dim,
-    ...paletteTokens("background-color-", palette.background, [
-      "default", "paper", "pageActiveAreaBackground", "translucentBackground", "primaryTranslucent",
-      "warningTranslucent", "diffInserted", "diffDeleted", "hover", "profilePageBackground",
-    ]),
-    ...paletteTokens("background-color-panel-", palette.panelBackground, [
-      "default", "hoverHighlightGrey", "postsItemHover", "darken02", "darken03", "darken04", "darken05",
-      "darken08", "darken10", "darken15", "darken20", "darken40", "translucent", "translucent2",
-      "translucent3", "translucent4", "commentNodeEven", "commentNodeOdd", "commentNodeRoot",
-      "commentModeratorHat", "metaculusBackground", "spoilerBlock", "revealedSpoilerBlock",
-      "recentDiscussionThread", "tooltipBackground", "tooltipBackground2", "loginInput",
-      "loginInputHovered", "sunshineFlaggedUser", "reviewGold", "bannerAdTranslucent",
-      "bannerAdTranslucentHeavy", "bannerAdTranslucentMedium", "bannerAdTranslucentDeep",
-      "bannerAdTranslucentStrong",
-    ]),
+    ...tokens("background-color-", omit(palette.background, "transparent")),
+    ...tokens("background-color-panel-", omit(palette.panelBackground, "placeholderGradient")),
     "background-color-tab-active": palette.tab.active.background,
     "background-color-tab-active-hover": palette.tab.active.hover.background,
-    "background-color-always-primary": palette.buttons.alwaysPrimary,
-    "background-color-book-checkout-button": palette.buttons.bookCheckoutButton,
-    "background-color-share-with-claude": palette.buttons.shareWithClaude,
-    "background-color-share-with-claude-hover": palette.buttons.shareWithClaudeHover,
+    ...tokens("background-color-", omit(palette.buttons, "imageUpload")),
     "background-color-image-upload": palette.buttons.imageUpload.background,
     "background-color-image-upload-hover": palette.buttons.imageUpload.hoverBackground,
     "background-color-ultra-feed-read-background": palette.ultraFeed.readBackground,
     "background-color-ultra-feed-read-background-mobile": palette.ultraFeed.readBackgroundMobile,
     "background-color-selected-anti-reaction": palette.namesAttachedReactions.selectedAnti,
     "background-image-placeholder-gradient": palette.panelBackground.placeholderGradient,
-    ...paletteTokens("color-", palette.text, ["alwaysWhite", "alwaysBlack"]),
-    ...paletteTokens("color-primary-", palette.primary, ["main", "dark", "light", "contrastText"]),
-    ...paletteTokens("color-secondary-", palette.secondary, ["main", "dark", "light", "contrastText"]),
-    ...paletteTokens("color-error-", palette.error, ["main", "dark", "light", "contrastText"]),
-    ...paletteTokens("color-warning-", palette.warning, ["main"]),
-    ...paletteTokens("color-lw-tertiary-", palette.lwTertiary, ["main", "dark"]),
-    ...paletteTokens("color-link-", palette.link, ["color", "visited"]),
-    ...paletteTokens("color-review-", palette.review, ["winner"]),
+    ...tokens("color-", pick(palette.text, "alwaysWhite", "alwaysBlack")),
+    ...tokens("color-primary-", palette.primary),
+    ...tokens("color-secondary-", palette.secondary),
+    ...tokens("color-error-", palette.error),
+    ...tokens("color-warning-", palette.warning),
+    ...tokens("color-lw-tertiary-", palette.lwTertiary),
+    ...tokens("color-link-", palette.link),
+    ...tokens("color-review-", palette.review),
+    "color-comment-border": palette.border.commentBorderColor,
     "color-arbital-green": palette.arbital.arbitalGreen,
     "color-editor-focus-ring": palette.lexicalEditor.focusRing,
     "color-editor-modal-overlay": palette.lexicalEditor.modalOverlay,
-    ...paletteTokens("color-research-", palette.research, ["warm", "green", "canvas", "chatSurface", "inputBackground"]),
-    "color-map-event": palette.event,
-    "color-map-group": palette.group,
-    "color-map-individual": palette.individual,
-    ...Object.fromEntries(Object.entries(palette.grey).map(([shade, color]) => [`color-grey-${shade}`, color])),
+    ...tokens("color-research-", palette.research),
+    ...tokens("color-map-", pick(palette, "event", "group", "individual")),
+    ...mapKeys(palette.grey, (_, shade) => `color-grey-${shade}`),
     "color-grey-alpha": palette.greyAlpha(1),
     "color-inverse-grey-alpha": palette.inverseGreyAlpha(1),
-    ...Object.fromEntries(Object.entries(palette.boxShadow).map(([key, shadow]) => [`shadow-${camelToKebab(key)}`, shadow])),
-    "font-sans": palette.fontStacks.sans,
-    "font-serif": palette.fontStacks.serif,
-    "font-header": palette.fontStacks.header,
-    "font-mono": palette.fontStacks.mono,
+    ...tokens("shadow-", palette.boxShadow),
+    ...tokens("font-", palette.fontStacks),
   };
 }
 
@@ -121,17 +102,12 @@ export function getThemeVariables(theme: ThemeType): Record<string, string> {
     .map(([token, value]) => [`--lw-${token}`, value]);
   return {
     ...Object.fromEntries(paletteVariables),
+    "--lw-item-separator": theme.palette.border.itemSeparatorBottom,
     "--lw-content-numerals": theme.isAF ? "lining-nums" : "normal",
     "--lw-comment-bold-weight": theme.isAF ? "bolder" : "600",
     "--lw-display-weight": theme.isAF ? "500" : "400",
   };
 }
-
-const typographyUtilityStyles = [
-  "body1", "body2", "smallText", "tinyText", "commentStyle", "postStyle", "contentNumerals", "contentNotice",
-  "display0", "display1", "display2", "display3", "display4", "headline", "title", "subheading", "subtitle",
-  "chapterTitle", "largeChapterTitle", "code", "smallCaps",
-] as const;
 
 const getTypographyUtilityName = (key: string) => `type-${camelToKebab(key.replace(/Style$/, ""))}`;
 
@@ -143,32 +119,17 @@ function styleToCssDeclarations(style: Record<string, string|number>): string {
     .join(" ");
 }
 
-function assertVariablesAreDefined(css: string, variables: Record<string, string>) {
-  for (const [, name] of css.matchAll(/var\((--[\w-]+)/g)) {
-    if (!(name in variables)) {
-      throw new Error(`theme.typography uses ${name}, which isn't in getThemeVariables`);
-    }
-  }
-}
-
 /**
  * Shared classes for the text styles in `theme.typography`: `type-body2` for
  * `body2`, `type-comment` for `commentStyle`, and so on. Anything set in a
  * component's JSS, or by a utility for a single property (`text-dim`), takes
  * precedence over them.
  */
-function getTypographyUtilities(theme: ThemeType): string[] {
-  const themeVariables = getThemeVariables(theme);
-  return typographyUtilityStyles.map(key => {
-    const declarations = styleToCssDeclarations(theme.typography[key]);
-    assertVariablesAreDefined(declarations, themeVariables);
-    return `@utility ${getTypographyUtilityName(key)} { ${declarations} }`;
-  });
+function getTypographyUtilities(): string[] {
+  return Object.entries(defaultTypography).map(([key, style]) =>
+    `@utility ${getTypographyUtilityName(key)} { ${styleToCssDeclarations(style)} }`
+  );
 }
-
-// Named after their keys in `theme.typography`. Not `text-small` or
-// `text-tiny`, which are CKEditor's font size classes.
-const typographyTextSizes = ["body1", "body2", "smallText", "tinyText"] as const;
 
 // The fonts of the research workspace. The variables are only set inside of its
 // layout (app/research/layout.tsx), which loads the Geist fonts.
@@ -176,11 +137,6 @@ const researchSans = 'var(--font-geist-sans, "freight-sans-pro"), GreekFallback,
 const researchMono = 'var(--font-geist-mono, "source-code-pro"), ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
 
 function getStaticTokens(theme: ThemeType): Record<string, string> {
-  const { typography } = theme;
-  const textSizeTokens = typographyTextSizes.flatMap(key => [
-    [`text-${camelToKebab(key)}`, `${typography[key].fontSize}px`],
-    [`text-${camelToKebab(key)}--line-height`, String(typography[key].lineHeight)],
-  ]);
   return {
     // Tailwind's default scales are in rem, but <html> has a font size of 13px
     // here (and an unknown one in email clients), so everything is in px.
@@ -189,11 +145,18 @@ function getStaticTokens(theme: ThemeType): Record<string, string> {
     "breakpoint-md": `${breakpoints.values.md}px`,
     "breakpoint-lg": `${breakpoints.values.lg}px`,
     "breakpoint-xl": `${breakpoints.values.xl}px`,
-    // The width of a post's text (`max-w-post-column`), and of the column that
-    // lists and most other pages have (`max-w-section`, see SingleColumnSection)
+    // Where the navigation at the left of the page goes from icons only to its full width
+    "breakpoint-full-nav": "1424px",
+    // The width of a post's text (`max-w-post-column`), of the column that it's
+    // centered in (`max-w-column`), and of the column that lists and most other
+    // pages have (`max-w-section`, see SingleColumnSection)
     "container-post-column": `${CENTRAL_COLUMN_WIDTH}px`,
+    "container-column": `${MAX_COLUMN_WIDTH}px`,
     "container-section": "765px",
-    ...Object.fromEntries(textSizeTokens),
+    "container-llm-chat-sidebar": "500px",
+    // The size of `type-body2`, for text that keeps the font it inherits
+    "text-body2": `${defaultTypography.body2.fontSize}px`,
+    "text-body2--line-height": defaultTypography.body2.lineHeight,
     "font-research-sans": researchSans,
     "font-research-mono": researchMono,
     "font-weight-normal": "400",
@@ -208,7 +171,10 @@ function getStaticTokens(theme: ThemeType): Record<string, string> {
     "ease-in-out": "ease-in-out",
     // Material Design's standard curve, which Material-UI uses for its transitions
     "ease-standard": "cubic-bezier(0.4, 0, 0.2, 1)",
-    ...Object.fromEntries(Object.entries(theme.zIndexes).map(([key, zIndex]) => [`z-index-${camelToKebab(key)}`, String(zIndex)])),
+    ...tokens("color-debate-participant-", theme.palette.text.debateComment),
+    // Material-UI's shadows. For our own styles, prefer the ones from the palette.
+    ...tokens("shadow-elevation-", theme.shadows),
+    ...tokens("z-index-", mapValues(theme.zIndexes, String)),
   };
 }
 
@@ -234,7 +200,8 @@ export function getTailwindThemeCss(theme: ThemeType): string {
     ...tailwindBlockedUtilities.map(utility =>
       `@utility ${getTailwindBlockedUtilityAlias(utility)} { ${blockedUtilityDeclarations[utility]} }`
     ),
-    ...getTypographyUtilities(theme),
+    ...getTypographyUtilities(),
+    "@utility border-b-item-separator { border-bottom: var(--lw-item-separator); }",
     "@custom-variant hover (&:hover);",
     "@custom-variant dark {",
     "  &:where(.theme-dark, .theme-dark *) { @slot; }",

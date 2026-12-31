@@ -6,12 +6,12 @@ type PaperElevation = 0|1|2|6|8|16|24|"lwCard";
 
 const ELEVATION_CLASSES: Record<PaperElevation, string> = {
   0: "shadow-none",
-  1: "shadow-[0_1px_3px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_1px_1px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_2px_1px_-1px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
-  2: "MuiPaper-elevation2 shadow-[0_1px_5px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_2px_2px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_1px_-2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
-  6: "shadow-[0_3px_5px_-1px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_6px_10px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_1px_18px_0_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
-  8: "shadow-[0_5px_5px_-3px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_8px_10px_1px_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_14px_2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
-  16: "shadow-[0_8px_10px_-5px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_16px_24px_2px_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_6px_30px_5px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
-  24: "shadow-[0_11px_15px_-7px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_24px_38px_3px_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_9px_46px_8px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))] dark:shadow-none",
+  1: "shadow-elevation-1 dark:shadow-none",
+  2: "MuiPaper-elevation2 shadow-elevation-2 dark:shadow-none",
+  6: "shadow-elevation-6 dark:shadow-none",
+  8: "shadow-elevation-8 dark:shadow-none",
+  16: "shadow-elevation-16 dark:shadow-none",
+  24: "shadow-elevation-24 dark:shadow-none",
   lwCard: "shadow-lw-card",
 };
 

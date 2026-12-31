@@ -4,7 +4,7 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { getSpotlightUrl } from '../../lib/collections/spotlights/helpers';
 import { useStyles, defineStyles } from '../hooks/useStyles';
 import { getSpotlightDisplayTitle } from '../spotlights/SpotlightItem';
-import { SPOTLIGHT_DESCRIPTION_CLASSES } from '../spotlights/SpotlightDescriptionStyles';
+import { spotlightDescriptionRules } from '../spotlights/SpotlightDescriptionStyles';
 import { useUltraFeedObserver } from './UltraFeedObserver';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import FeedContentBody from "./FeedContentBody";
@@ -18,8 +18,6 @@ import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { FeedPostMetaInfo, FeedSpotlightMetaInfo } from './ultraFeedTypes';
 import UsersNameWithModal from './UsersNameWithModal';
 import { breakpoints } from '@/lib/breakpoints';
-
-const footerBookmarkButtonClass = "UltraFeedItemFooter-bookmarkButton";
 
 const buildVerticalFadeMask = (colorStops: string[]) => {
   return `linear-gradient(to bottom, ${colorStops.join(",")})`;
@@ -35,6 +33,7 @@ const generateVerticalFade = (theme: ThemeType, stops: Array<[number, number]>) 
 const useUltraFeedSpotlightItemStyles = defineStyles(
   "UltraFeedSpotlightItem",
   (theme: ThemeType) => ({
+    description: spotlightDescriptionRules(theme),
     imageVerticalFade: {
       [breakpoints.down('sm')]: {
         mask: generateVerticalFade(theme, [
@@ -56,7 +55,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
       marginBottom: 12,
       position: 'relative',
       zIndex: 1,
-      [`& .${footerBookmarkButtonClass}`]: {
+      '& .UltraFeedItemFooter-bookmarkButton': {
         filter: `
             drop-shadow(0px 0px 2px ${theme.palette.background.default})
             drop-shadow(0px 0px 4px ${theme.palette.background.default})
@@ -89,7 +88,7 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
         paddingRight: 16,
         paddingBottom: 12,
         order: 5,
-        [`& .${footerBookmarkButtonClass}`]: {
+        '& .UltraFeedItemFooter-bookmarkButton': {
           filter: 'none',
         },
         '& .SeeLessButton-root svg': {
@@ -325,7 +324,7 @@ const UltraFeedSpotlightItem = ({
                     maxWordCount={SHOW_ALL_BREAKPOINT_VALUE}
                     hideSuffix
                     className={classNames(
-                      SPOTLIGHT_DESCRIPTION_CLASSES,
+                      classes.description,
                       "relative opacity-90 max-md:text-[1.3rem]",
                     )}
                   />

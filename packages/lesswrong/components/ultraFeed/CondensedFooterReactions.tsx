@@ -15,6 +15,7 @@ import { AddReactionIcon } from '../icons/AddReactionIcon';
 import HoverOver from "../common/HoverOver";
 
 const REACTS_AND_COUNT_CLASSES = "top-px flex cursor-pointer items-center rounded-[4px] px-1.5 py-0.5 text-[15.08px] leading-none text-ultra-feed-dim transition-[background-color] duration-200 ease-in-out hover:opacity-100";
+const ADD_REACTION_CLASSES = "relative top-px flex items-center rounded-[4px] px-1 py-0.5 text-ultra-feed-dim transition-[background-color] duration-200 ease-in-out hover:opacity-100 [&_svg]:size-5";
 const OVERVIEW_POPPER_CARD_CLASSES = "w-[374px] rounded-[2px]! p-0 font-sans max-md:w-[304px]";
 
 interface CondensedFooterReactionsSharedProps {
@@ -76,7 +77,8 @@ const CondensedFooterReactionsDesktop = ({
           <span ref={paletteAnchorEl} >
             <span
               className={classNames(
-                "relative top-px ml-4 flex cursor-pointer items-center rounded-[4px] px-1 py-0.5 text-ultra-feed-dim transition-[background-color] duration-200 ease-in-out hover:opacity-100 max-md:opacity-100 [&_svg]:size-5",
+                ADD_REACTION_CLASSES,
+                "ml-4 cursor-pointer max-md:opacity-100",
                 showPalettePopup ? "bg-grey-200 opacity-100" : "opacity-40",
               )}
               onClick={() => setShowPalettePopup(prev => !prev)}
@@ -124,7 +126,7 @@ const CondensedFooterReactionsMobile = ({
           tooltip={true}
         >
           <span
-            className="relative top-px flex cursor-not-allowed items-center rounded-[4px] px-1 py-0.5 text-ultra-feed-dim opacity-50 transition-[background-color] duration-200 ease-in-out hover:opacity-100 [&_svg]:size-5"
+            className={classNames(ADD_REACTION_CLASSES, "cursor-not-allowed opacity-50")}
           >
             <AddReactionIcon />
           </span>
@@ -182,7 +184,8 @@ const CondensedFooterReactionsMobile = ({
       {totalReactionCount === 0 && allowReactions && (
         <span
           className={classNames(
-            "relative top-px flex cursor-pointer items-center rounded-[4px] px-1 py-0.5 text-ultra-feed-dim transition-[background-color] duration-200 ease-in-out hover:opacity-100 max-md:opacity-100 [&_svg]:size-5",
+            ADD_REACTION_CLASSES,
+            "cursor-pointer max-md:opacity-100",
             showMobilePopup && activeMobileTab === 'palette' ? "bg-grey-200 opacity-100" : "opacity-40",
           )}
           onClick={() => handleMobilePopupToggle('palette')}
@@ -195,7 +198,7 @@ const CondensedFooterReactionsMobile = ({
          <LWPopper open={showMobilePopup} anchorEl={anchorEl.current} placement="bottom-end" allowOverflow={true} distance={4}>
            <LWClickAwayListener onClickAway={handleClickAway}>
              <Card className={OVERVIEW_POPPER_CARD_CLASSES}>
-                <div className="mb-0 flex">
+                <div className="flex">
                   {mobileTabs.map(tab => (
                     <div 
                       key={tab.value}

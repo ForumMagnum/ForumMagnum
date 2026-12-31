@@ -187,7 +187,7 @@ export const SummaryForm = ({
 
       <div className="form-submit mt-1 -mb-1.5 flex! h-9 flex-wrap justify-end">
         <Button
-          className="form-cancel"
+          className="ml-[25px]"
           onClick={(e) => {
             e.preventDefault();
             onCancel();

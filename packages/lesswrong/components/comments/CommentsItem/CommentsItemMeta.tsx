@@ -94,7 +94,7 @@ export const CommentsItemMeta = ({
   return (
     <div className={classNames(
       "CommentsItemMeta-root relative mr-5 mb-2 flex flex-wrap gap-y-1.5 pt-[0.6em] text-dim [&_a]:hover:text-grey-alpha/30! [&_a]:hover:no-underline [&_a]:active:text-grey-alpha/30! [&_a]:active:no-underline [&>div]:mr-[5px]",
-      isSideComment ? "CommentsItemMeta-sideCommentMeta items-baseline" : "items-center",
+      isSideComment ? "items-baseline" : "items-center",
     )}>
       {post && <CommentShortformIcon comment={comment} post={post} />}
       {!showCommentTitle && <CommentDiscussionIcon comment={comment} small />}
@@ -111,7 +111,7 @@ export const CommentsItemMeta = ({
       </a>}
       <CommentUserName
         comment={comment}
-        className="mr-1.5 [.CommentsItemMeta-sideCommentMeta_&]:inline-block [.CommentsItemMeta-sideCommentMeta_&]:shrink [.CommentsItemMeta-sideCommentMeta_&]:grow [.CommentsItemMeta-sideCommentMeta_&]:overflow-x-hidden [.CommentsItemMeta-sideCommentMeta_&]:text-ellipsis [.CommentsItemMeta-sideCommentMeta_&]:whitespace-nowrap"
+        className={classNames("mr-1.5", isSideComment && "inline-block! shrink grow overflow-x-hidden text-ellipsis whitespace-nowrap")}
       />
       {!comment.llmRunId && <UserCommentMarkers
         user={comment.user}
@@ -161,7 +161,7 @@ export const CommentsItemMeta = ({
         {menuVisible &&
           <AnalyticsContext pageElementContext="tripleDotMenu">
             <CommentsMenu
-              className="CommentsItemMeta-menu opacity-35 print:hidden"
+              className="CommentsItemMeta-menu opacity-35 group-hover/comment:opacity-100 print:hidden"
               comment={comment}
               post={post}
               tag={tag}

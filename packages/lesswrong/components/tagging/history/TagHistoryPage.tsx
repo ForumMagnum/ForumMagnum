@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from 'react'
+import classNames from 'classnames';
 import { useTagBySlug } from '../useTag';
 import { useLocation } from '../../../lib/routeUtil';
 import { addDefaultLensToLenses, TagLens } from '@/lib/arbital/useTagLenses';
@@ -29,6 +30,7 @@ import SingleLineFeedEvent from "../../common/SingleLineFeedEvent";
 import SectionTitle from "../../common/SectionTitle";
 import ForumIcon from "../../common/ForumIcon";
 import { MenuItem } from "../../common/Menus";
+import { HISTORY_ICON_CLASSES } from "./historyIconClasses";
 import { TagHistoryFeedQuery } from '@/components/common/feeds/feedQueries';
 
 export interface TagHistorySettings {
@@ -88,7 +90,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
       }}
       renderers={{
         tagCreated: {
-          render: (creation: TagHistoryFragment) => <SingleLineFeedEvent icon={<ForumIcon className="opacity-50 [--icon-size:16px]" icon="Star"/>}>
+          render: (creation: TagHistoryFragment) => <SingleLineFeedEvent icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="Star"/>}>
             Created by <UsersName user={creation.user}/> at <FormatDate date={creation.createdAt}/>
           </SingleLineFeedEvent>,
         },
@@ -145,7 +147,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
             if (!application.post)
               return null;
             
-            return <SingleLineFeedEvent icon={<ForumIcon className="opacity-50 [--icon-size:16px]" icon="Tag"/>}>
+            return <SingleLineFeedEvent icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="Tag"/>}>
               Applied to <LinkToPost post={application.post}/>
               {application.user && <> by <UsersName user={application.user}/></>}
               {" "}<FormatDate date={application.createdAt}/> ago
@@ -157,7 +159,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
             if (!settings.showComments)
               return null;
             return <div>
-              <SingleLineFeedEvent icon={<ForumIcon className="mt-1.5 opacity-50 [--icon-size:16px]" icon="Comment"/>}>
+              <SingleLineFeedEvent icon={<ForumIcon className={classNames("mt-1.5", HISTORY_ICON_CLASSES)} icon="Comment"/>}>
                 <CommentPool
                   key={collapseAll ? "singleLine" : "full"}
                   treeOptions={{ tag }}
@@ -172,7 +174,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
         wikiMetadataChanged: {
           render: (metadataChanges: FieldChangeFragment) => {
             return <SingleLineFeedEvent
-              icon={<ForumIcon className="opacity-50 [--icon-size:16px]" icon="InfoCircle"/>}
+              icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="InfoCircle"/>}
             ><div>
               <UsersName documentId={metadataChanges.userId ?? undefined}/>
               {" changed "}{metadataChanges.fieldName}
@@ -184,7 +186,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
         lensOrSummaryMetadataChanged: {
           render: (metadataChanges: FieldChangeFragment) => {
             return <SingleLineFeedEvent
-              icon={<ForumIcon className="opacity-50 [--icon-size:16px]" icon="InfoCircle"/>}
+              icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="InfoCircle"/>}
             ><div>
               <UsersName documentId={metadataChanges.userId ?? undefined}/>
               {" changed "}{metadataChanges.fieldName}

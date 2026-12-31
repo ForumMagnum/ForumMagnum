@@ -2,8 +2,6 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { createPortal } from 'react-dom';
 
-// allowNonThemeColors: in dark mode, the darkening is still darkening, not flipped to lightening
-
 /**
  * Full-viewport darkening/blur overlay for modals. The opacity fades in when
  * mounted with `visible`, and fades out when `visible` becomes false; the
@@ -46,7 +44,7 @@ export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
       ref={nodeRef}
       className={classNames(
         "fixed inset-0 z-backdrop transition-opacity duration-300 ease-in-out",
-        style==="dim" ? "bg-[rgba(0,0,0,0.3)]" : "bg-[rgba(0,0,0,0.5)]",
+        style==="dim" ? "bg-always-black/30" : "bg-always-black/50",
         visible && fadedIn ? "[pointer-events:inherit] opacity-100" : "pointer-events-none opacity-0",
         style==="blur" && fadedIn && "backdrop-blur-[4px]",
       )}

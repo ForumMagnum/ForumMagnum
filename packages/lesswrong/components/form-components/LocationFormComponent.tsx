@@ -6,6 +6,7 @@ import type { GeosuggestProps, Suggest, QueryType } from 'react-geosuggest';
 import { isClient } from '../../lib/executionEnvironment';
 import { mapsAPIKey } from '@/lib/instanceSettings';
 import { GREY_INPUT_CLASSES, GREY_INPUT_HIGHLIGHT_ON_HOVER_CLASSES } from "./greyInputStyles";
+import { TEXT_FIELD_CLASSES } from "./MuiTextField";
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField/TextField';
 import type { InputBaseComponentProps } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
 import classNames from 'classnames';
@@ -231,11 +232,7 @@ export const LocationFormComponent = ({
 
   return (
     <TextField
-      className={classNames(
-        "MuiTextField-textField w-[350px] text-[15px]",
-        // leaving 30px so that the "clear" button for select forms has room
-        "max-md:w-[calc(100%_-_30px)]",
-      )}
+      className={classNames("MuiTextField-textField", TEXT_FIELD_CLASSES)}
       label={label}
       value={inputText}
       inputRef={geosuggestEl}

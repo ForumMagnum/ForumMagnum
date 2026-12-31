@@ -87,9 +87,13 @@ export const COORDINATE_POSITIONS_TO_BOOK_OFFSETS: Record<CoordinatePosition, nu
   Object.entries(BOOK_OFFSETS_TO_COORDINATE_POSITIONS).map(([offset, position]) => [position, offset])
 );
 
-const IMAGE_GRID_POST_HIDDEN_CLASSES = "TopPostsPage-imageGridPostHidden opacity-0";
-const IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES = "-scale-y-100 group-hover/image-grid-post:z-1 group-hover/image-grid-post:opacity-100";
-const CATEGORY_CLASSES = "mx-3 mt-[1em] mb-3 inline-block text-[1.6rem] whitespace-nowrap [font-variant-caps:all-small-caps] max-md:mx-2 max-md:mt-1 max-md:mb-0.5";
+const IMAGE_GRID_CONTAINER_WIDTH_CLASSES: Record<ExpansionState, string> = {
+  collapsed: "w-0",
+  default: "w-[calc(3_*_120px_-_2px)]",
+  expanded: "w-[calc(9_*_120px_-_2px)] max-[1200px]:w-[calc(6_*_120px_-_2px)] max-[800px]:w-[calc(3_*_120px_-_2px)]",
+};
+const IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES = "relative w-full -scale-y-100 group-hover/image-grid-post:z-1 group-hover/image-grid-post:opacity-100";
+const CATEGORY_CLASSES = "mx-3 mt-[1em] mb-3 inline-block type-display1 font-header text-[1.6rem] whitespace-nowrap [font-variant-caps:all-small-caps] max-md:mx-2 max-md:mt-1 max-md:mb-0.5";
 
 function sortReviewWinners<T extends { reviewWinner: { curatedOrder: number | null, reviewRanking: number } | null }>(reviewWinners: T[]) {
   const sortedReviewWinners = [...reviewWinners];
@@ -245,7 +249,7 @@ const TopPostsPage = () => {
       header={header}
       horizontalBookGridCount={horizontalBookGridCount}
       gridPosition={gridPosition}
-      expansionState={expansionState[id]}
+      expansionState={expansionState[id] ?? 'default'}
       handleToggleExpand={handleToggleExpand}
       handleToggleFullyOpen={toggleFullyOpenGridId}
       hiddenState={getHiddenState(id, fullyOpenGridIds)}
@@ -458,7 +462,6 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
               href={getCategoryLink(t)}
               className={classNames(
                 CATEGORY_CLASSES,
-                "type-display1 font-header",
                 t === category ? "font-semibold text-grey-900" : "text-grey-600",
                 !postsCount && "cursor-default opacity-50",
               )}
@@ -476,7 +479,6 @@ function TopSpotlightsSection({ reviewWinnersWithPosts }: {
             href={getCategoryLink('all')}
             className={classNames(
               CATEGORY_CLASSES,
-              "type-display1 font-header",
               category === 'all' ? "font-semibold text-grey-900" : "text-grey-600",
             )}
           >
@@ -581,8 +583,7 @@ const PostGridCellContents = (props: PostGridCellContentsProps): React.JSX.Eleme
   const reviewWinnerArt = post?.reviewWinner?.reviewWinnerArt ?? undefined;
   const imgSrc = reviewWinnerArt ? getSplashArtUrl({ reviewWinnerArt, leftBookOffset, dpr }) : '';
 
-  const applyHideImageClass = !(isDefault || isUnderTitle || isExpanded || isShowingAll) || !coverLoaded || expandedNotYetMoved;
-  const imageClass = classNames(applyHideImageClass && "hidden");
+  const hideImage = !(isDefault || isUnderTitle || isExpanded || isShowingAll) || !coverLoaded || expandedNotYetMoved;
 
   if (!post) {
     return emptyCellElement;
@@ -594,7 +595,7 @@ const PostGridCellContents = (props: PostGridCellContentsProps): React.JSX.Eleme
       post={post}
       imgSrc={imgSrc}
       imageGridId={id}
-      imageClass={imageClass}
+      hideImage={hideImage}
       isShowAll={isLastCellInDefaultView && isExpanded}
       showAllVisible={isExpanded && !isShowingAll && postGridRows > 4}
       handleToggleFullyOpen={handleToggleFullyOpen}
@@ -716,7 +717,7 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
 
   const gridWrapperClassName = classNames(
     "group/posts-image-grid relative mx-auto flex transition-[height] duration-500 ease-in-out max-[800px]:flex-col",
-    (!isExpanded || isCollapsed) && "max-[800px]:max-h-[159px]! max-[800px]:overflow-hidden",
+    !isExpanded && "max-[800px]:max-h-[159px]! max-[800px]:overflow-hidden",
   );
 
   const croppedUrl = getCroppedUrl(img, coords ?? DEFAULT_SPLASH_ART_COORDINATES, leftBookOffset, dpr);
@@ -737,7 +738,7 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
 
   return <div className={gridWrapperClassName} id={`PostsImageGrid-${id}`} style={{ height: postGridHeight }}>
     <div className={classNames(
-      "flex transform-[rotate(180deg)] cursor-pointer items-center justify-between pt-4 pr-0 pb-1 pl-[3px] [transition:background_0.2s_ease-in,width_0.5s_ease-in-out] [writing-mode:vertical-rl] max-[800px]:h-10 max-[800px]:transform-none max-[800px]:p-0 max-[800px]:[writing-mode:inherit] min-[800px]:h-[inherit]",
+      "flex transform-[rotate(180deg)] cursor-pointer items-center justify-between pt-4 pb-1 pl-[3px] [transition:background_0.2s_ease-in,width_0.5s_ease-in-out] [writing-mode:vertical-rl] max-[800px]:h-10 max-[800px]:transform-none max-[800px]:p-0 max-[800px]:[writing-mode:inherit] min-[800px]:h-[inherit]",
       safeForDarkMode("group-hover/posts-image-grid:bg-[rgba(241,209,150,0.4)] hover:bg-[rgba(241,209,150,0.75)]"),
       isCollapsed ? "w-[38px]" : "max-[800px]:w-[inherit] min-[800px]:w-10",
     )} onClick={() => handleToggleExpand(id)}>
@@ -751,11 +752,9 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
     </div>
     <div className={classNames(
       "relative h-[inherit] overflow-hidden duration-500 ease-in-out",
-      isCollapsed && "w-0",
-      !isCollapsed && !isExpanded && "w-[calc(3_*_120px_-_2px)]",
-      !isCollapsed && isExpanded && "w-[calc(9_*_120px_-_2px)] max-[1200px]:w-[calc(6_*_120px_-_2px)] max-[800px]:w-[calc(3_*_120px_-_2px)]",
+      IMAGE_GRID_CONTAINER_WIDTH_CLASSES[expansionState],
+      isExpanded && !isShowingAll ? "transition-[width]" : "transition-[width,height]",
       !isCollapsed && !isShowingAll && "max-[800px]:transition-[height]",
-      (isExpanded && !isCollapsed && !isShowingAll) ? "transition-[width]" : "transition-[width,height]",
     )} style={{ height: gridContainerHeight }}>
       <div className={classNames(
         "absolute top-0 left-[calc(var(--book-offset-in-row-of-3)_*_-360px)] grid grid-flow-row overflow-hidden transition-[left] duration-500 ease-in-out max-[1200px]:left-[calc(var(--book-offset-in-row-of-2)_*_-360px)] max-[800px]:left-0",
@@ -776,24 +775,25 @@ const PostsImageGrid = ({ posts, img, coords, header, id, horizontalBookGridCoun
   </div>;
 }
 
-const ImageGridPost = ({ post, imgSrc, imageGridId, handleToggleFullyOpen, imageClass, isShowAll = false, showAllVisible = false }: {
+const ImageGridPost = ({ post, imgSrc, imageGridId, handleToggleFullyOpen, hideImage, isShowAll = false, showAllVisible = false }: {
   post: PostsTopItemInfo,
   imgSrc: string,
   imageGridId: string,
-  imageClass: string,
+  hideImage: boolean,
   handleToggleFullyOpen: (id: string) => void,
   isShowAll?: boolean,
   showAllVisible?: boolean,
 }) => {
   const currentUser = useCurrentUser();
+  const isCoveredByShowAll = isShowAll && showAllVisible;
   const titleClassName = classNames(
-    "line-clamp-6 px-1 pt-0 pb-1 text-ellipsis transition-opacity duration-200 ease-in text-shadow-[0px_0px_3px_var(--lw-color-always-black),0_0_5px_var(--lw-color-always-black),0_0_8px_var(--lw-color-always-black)]",
-    isShowAll && showAllVisible && IMAGE_GRID_POST_HIDDEN_CLASSES,
+    "line-clamp-6 px-1 pb-1 text-ellipsis transition-opacity duration-200 ease-in text-shadow-[0px_0px_3px_var(--lw-color-always-black),0_0_5px_var(--lw-color-always-black),0_0_8px_var(--lw-color-always-black)]",
+    isCoveredByShowAll && "opacity-0",
   );
 
   const authorClassName = classNames(
-    "TopPostsPage-imageGridPostAuthor pt-0.5 pr-1.5 pl-3 text-right font-semibold opacity-0 transition-opacity duration-200 ease-in",
-    isShowAll && showAllVisible && IMAGE_GRID_POST_HIDDEN_CLASSES,
+    "pt-0.5 pr-1.5 pl-3 text-right font-semibold opacity-0 transition-opacity duration-200 ease-in",
+    !isCoveredByShowAll && "group-hover/image-grid-post-body:opacity-100",
   );
 
   const showAllElementClassName = classNames(
@@ -807,15 +807,15 @@ const ImageGridPost = ({ post, imgSrc, imageGridId, handleToggleFullyOpen, image
   const isRead = (post._id in itemsRead.postsRead) ? itemsRead.postsRead[post._id] : post.isRead;
 
   return <Link className={classNames(
-    "group/image-grid-post flex h-[inherit] cursor-pointer type-comment text-balance text-always-white hover:[&_.hoverBackground]:opacity-100",
+    "group/image-grid-post flex h-[inherit] cursor-pointer type-comment text-balance text-always-white",
     // Overwriting default <a> styles
     "hover:opacity-100",
-  )} key={post._id} to={isShowAll && showAllVisible ? (location.pathname + location.search)  : postGetPageUrl(post)}>
+  )} key={post._id} to={isCoveredByShowAll ? (location.pathname + location.search)  : postGetPageUrl(post)}>
     <div className={classNames(
-      // The `:not(:has()) is to avoid forcing the author name to display when the cell is in the "Show All" state
-      "relative z-4 flex w-full flex-col justify-between border-r border-b border-always-white transition-[backdrop-filter] duration-500 ease-in-out group-hover/posts-image-grid:not-[.TopPostsPage-imageGridPostRead]:backdrop-filter-[grayscale(0)_brightness(0.6)] hover:backdrop-filter-none! hover:not-[:has(.TopPostsPage-imageGridPostHidden)]:[&_.TopPostsPage-imageGridPostAuthor]:opacity-100",
+      "group/image-grid-post-body relative z-4 flex w-full flex-col justify-between border-r border-b border-always-white transition-[backdrop-filter] duration-500 ease-in-out hover:backdrop-filter-none!",
       safeForDarkMode("hover:bg-[rgba(0,0,0,0.27)]"),
-      currentUser && (isRead ? "TopPostsPage-imageGridPostRead" : "backdrop-filter-[grayscale(0.75)_brightness(0.6)]"),
+      !(currentUser && isRead) && "group-hover/posts-image-grid:backdrop-filter-[grayscale(0)_brightness(0.6)]",
+      currentUser && !isRead && "backdrop-filter-[grayscale(0.75)_brightness(0.6)]",
     )}>
       <div className={authorClassName}>
         {post?.user?.displayName}
@@ -841,24 +841,12 @@ const ImageGridPost = ({ post, imgSrc, imageGridId, handleToggleFullyOpen, image
       // We could do 100% here, but it would cause us to clip the bottom of the image in some 2 column cases
       "w-[1080px]",
       safeForDarkMode("bg-[#f8f4ee]"),
-      isShowAll && showAllVisible ? "hidden" : "flex",
+      isCoveredByShowAll || hideImage ? "hidden" : "flex",
     )}>
-      <img
-        loading={'lazy'}
-        className={classNames("relative w-full", imageClass)}
-        src={imgSrc}
-      />
-      <img loading={'lazy'} className={classNames(
-        IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES,
-        "relative w-full",
-        imageClass,
-      )} src={imgSrc} />
-      <img loading={'lazy'} className={classNames("relative w-full", imageClass)} src={imgSrc} />
-      <img loading={'lazy'} className={classNames(
-        IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES,
-        "relative w-full",
-        imageClass,
-      )} src={imgSrc} />
+      <img loading={'lazy'} className="relative w-full" src={imgSrc} />
+      <img loading={'lazy'} className={IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES} src={imgSrc} />
+      <img loading={'lazy'} className="relative w-full" src={imgSrc} />
+      <img loading={'lazy'} className={IMAGE_GRID_POST_BACKGROUND_REFLECTED_CLASSES} src={imgSrc} />
     </div>
   </Link>;
 }

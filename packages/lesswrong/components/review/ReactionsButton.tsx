@@ -43,7 +43,7 @@ const ReactionsButton = ({postId, vote, votes, reaction, freeEntry}: {postId: st
 
   return <span 
     className={classNames(
-      "mx-1 mb-1 inline-block cursor-pointer rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] px-2 type-comment",
+      "mx-1 mb-1 inline-block cursor-pointer rounded-sm border border-comment-border px-2 type-comment",
       textFieldOpen ? "py-0 pr-0 pl-1" : "py-[5px]",
       currentReactions.includes(reaction) ? "bg-primary-dark text-inverted-background-text hover:bg-primary-main" : "bg-panel-default hover:bg-grey-140",
     )}

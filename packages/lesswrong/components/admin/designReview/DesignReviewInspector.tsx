@@ -86,7 +86,7 @@ const DesignReviewInspector = () => {
   return (
     <div className="flex h-[calc(100vh_-_64px)]">
       <div className="flex w-80 shrink-0 flex-col overflow-hidden border-r border-grey-alpha/15">
-        <div className="shrink-0 px-4 pt-4 pb-0">
+        <div className="shrink-0 px-4 pt-4">
           <h2 className="mx-0 mt-0 mb-3 text-[16px] font-bold">Design Review</h2>
           <div className="mb-3 flex flex-wrap gap-0.5">
             {(Object.keys(filterLabels) as FilterTab[]).map(tab => (
@@ -141,8 +141,7 @@ const DesignReviewInspector = () => {
               <div className="mt-2 flex gap-1.5">
                 <span className={classNames(
                   PILL_CLASSES,
-                  selected.autoReviewPassed === null && "bg-grey-alpha/40",
-                  selected.autoReviewPassed !== null && (selected.autoReviewPassed ? "bg-primary-main" : "bg-error-main"),
+                  selected.autoReviewPassed === null ? "bg-grey-alpha/40" : selected.autoReviewPassed ? "bg-primary-main" : "bg-error-main",
                 )}>
                   {selected.autoReviewPassed === null ? 'Pending' : selected.autoReviewPassed ? 'Auto-Review Passed' : 'Auto-Review Failed'}
                 </span>

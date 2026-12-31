@@ -17,7 +17,7 @@ export const ModerationTemplateItem = ({template}: {
   
   return <DeferRender ssr={false}><div className={classNames(
     "my-4 bg-panel-default p-4 type-body2",
-    hash === `#${template._id}` ? "border-2 border-grey-alpha/50" : "border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]",
+    hash === `#${template._id}` ? "border-2 border-grey-alpha/50" : "border border-comment-border",
     template.deleted && "text-grey-500",
   )}>
     <Row>

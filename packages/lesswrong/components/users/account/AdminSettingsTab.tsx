@@ -13,7 +13,7 @@ const GROUP_OPTIONS = Object.keys(getAllUserGroups())
   .filter(group => group !== "guests" && group !== "members" && group !== "admins")
   .map((group) => ({ value: group, label: group }));
 
-const DANGER_ACTION_CLASSES = "border-b border-grey-alpha/6 px-0 py-3 last:border-b-0";
+const DANGER_ACTION_CLASSES = "border-b border-grey-alpha/6 py-3 last:border-b-0";
 const DANGER_BUTTON_CLASSES = "cursor-pointer rounded-[6px] border border-error-main bg-transparent px-4 py-[7px] font-sans text-[13px] font-medium text-error-main normal-case hover:bg-error-main hover:text-always-white";
 
 const AdminSettingsTab = ({

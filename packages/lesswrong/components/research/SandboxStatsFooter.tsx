@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation } from '@apollo/client/react';
+import classNames from 'classnames';
 import moment from '@/lib/moment-timezone';
 import { useMessages } from '@/components/common/withMessages';
 import { retryWhileSandboxWarming } from './sandboxWarming';
@@ -46,7 +47,7 @@ const Meter = ({ fraction }: MeterProps) => {
   return (
     <span className="h-1 w-11 flex-none overflow-hidden rounded-[2px] bg-research-warm/12">
       <span
-        className={fraction >= 0.9 ? `${"block h-full rounded-[2px]"} ${"bg-error-main"}` : "block h-full rounded-[2px] bg-primary-main"}
+        className={classNames("block h-full rounded-[2px]", fraction >= 0.9 ? "bg-error-main" : "bg-primary-main")}
         style={{ width: `${pct}%` }}
       />
     </span>

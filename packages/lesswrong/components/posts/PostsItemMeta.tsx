@@ -12,7 +12,7 @@ import AddToCalendarButton from "./AddToCalendar/AddToCalendarButton";
 import { maybeDate } from '@/lib/utils/dateUtils';
 import { useIsOnGrayBackground } from '../hooks/useIsOnGrayBackground';
 
-const INFO_CLASSES = "PostsItemMeta-info mr-2 inline text-[1.1rem] text-grey-600";
+const INFO_CLASSES = "PostsItemMeta-info mr-2 inline type-comment text-[1.1rem] text-grey-600";
 
 export const DateWithoutTime: FC<{date: Date}> = ({date}) => {
   return <FormatDate date={date} granularity='date' format={"MMM Do"} />
@@ -30,7 +30,7 @@ const PostsItemMeta = ({post, read, hideTags}: {
   const isOnGrayBackground = useIsOnGrayBackground();
 
   return <span className={classNames(read && "opacity-80", isOnGrayBackground && "text-inherit dark:text-grey-alpha")}>
-      {!post.shortform && !post.isEvent && <span className={classNames(INFO_CLASSES, "type-comment")}>
+      {!post.shortform && !post.isEvent && <span className={INFO_CLASSES}>
         <LWTooltip title={<div>
           This post has { baseScore || 0 } karma<br/>
           ({ post.voteCount} votes)
@@ -41,7 +41,7 @@ const PostsItemMeta = ({post, read, hideTags}: {
         </LWTooltip>
       </span>}
 
-      { post.isEvent && <span className={classNames(INFO_CLASSES, "type-comment")}>
+      { post.isEvent && <span className={INFO_CLASSES}>
         {post.startTime && (
           <span className="mr-2">
             <AddToCalendarButton post={post} />
@@ -56,15 +56,15 @@ const PostsItemMeta = ({post, read, hideTags}: {
             </LWTooltip>}
       </span>}
 
-      { post.isEvent && !post.onlineEvent && <span className={classNames(INFO_CLASSES, "type-comment")}>
+      { post.isEvent && !post.onlineEvent && <span className={INFO_CLASSES}>
         <EventVicinity post={post} />
       </span>}
 
-      <span className={classNames(INFO_CLASSES, "type-comment")}>
+      <span className={INFO_CLASSES}>
         <PostsUserAndCoauthors post={post} showMarkers />
       </span>
 
-      { showAfScore && <span className={classNames(INFO_CLASSES, "type-comment")}>
+      { showAfScore && <span className={INFO_CLASSES}>
         <LWTooltip title={<div>
           { afBaseScore } karma on alignmentforum.org
         </div>}>
@@ -72,13 +72,13 @@ const PostsItemMeta = ({post, read, hideTags}: {
         </LWTooltip>
       </span>}
 
-      {!post.isEvent && !hideTags && <span className={classNames(INFO_CLASSES, "type-comment")}>
+      {!post.isEvent && !hideTags && <span className={INFO_CLASSES}>
         <AnalyticsContext pageElementContext="tagsList">
           <FooterTagList post={post} hideScore hideAddTag smallText/>
         </AnalyticsContext>
       </span>}
 
-      {post.postedAt && !post.isEvent && <span className={classNames(INFO_CLASSES, "type-comment")}>
+      {post.postedAt && !post.isEvent && <span className={INFO_CLASSES}>
         <FormatDate date={post.postedAt}/>
       </span>}
     </span>

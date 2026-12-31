@@ -1,6 +1,7 @@
 import React from "react";
 import classNames from "classnames";
 import { defineStyles } from "@/components/hooks/defineStyles";
+import { aiDigestClasses } from "@/components/aiDigest/aiDigestClasses";
 import { gql } from "@/lib/generated/gql-codegen";
 import type { CommentTreeNode } from "@/lib/utils/unflatten";
 import type {
@@ -251,39 +252,27 @@ const styles = defineStyles("AiDigestEmail", () => ({
   },
   aiNote: {
     width: "100%",
-    marginTop: aiDigestPresentation.aiNote.marginTop,
   },
   aiNoteCell: {
     backgroundColor: "#e5eadc",
-    borderRadius: aiDigestPresentation.aiNote.borderRadius,
-    padding: aiDigestPresentation.aiNote.padding,
     [emailMobileBreakpoint]: {
       padding: "15px 7px 16px !important",
     },
   },
   aiNoteLabel: {
-    marginBottom: aiDigestPresentation.aiNote.labelMarginBottom,
     color: "#596650",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.aiNote.labelFontSize,
-    fontWeight: aiDigestPresentation.aiNote.labelFontWeight,
-    letterSpacing: aiDigestPresentation.aiNote.labelLetterSpacing,
-    lineHeight: aiDigestPresentation.aiNote.labelLineHeight,
-    textTransform: "uppercase",
   },
   aiNoteParagraph: {
-    margin: aiDigestPresentation.aiNote.paragraphMargin,
     color: "#333333",
     fontFamily: emailAiBlockFont,
-    fontSize: aiDigestPresentation.aiNote.paragraphFontSize,
-    lineHeight: aiDigestPresentation.aiNote.paragraphLineHeight,
   },
   aiNoteFirstParagraph: {
     marginTop: 0,
   },
   aiNoteFooter: {
     width: "100%",
-    marginTop: aiDigestPresentation.aiNote.footerMarginTop,
+    marginTop: 12,
   },
   aiNoteFooterLeftCell: {
     verticalAlign: "baseline",
@@ -331,14 +320,8 @@ const styles = defineStyles("AiDigestEmail", () => ({
     },
   },
   customPromptLabel: {
-    marginBottom: 6,
     color: "#8a8577",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.aiNote.labelFontSize,
-    fontWeight: aiDigestPresentation.aiNote.labelFontWeight,
-    letterSpacing: aiDigestPresentation.aiNote.labelLetterSpacing,
-    lineHeight: aiDigestPresentation.aiNote.labelLineHeight,
-    textTransform: "uppercase",
   },
   customPromptText: {
     color: "#4d4a43",
@@ -352,7 +335,6 @@ const styles = defineStyles("AiDigestEmail", () => ({
   },
   section: {
     width: "100%",
-    marginTop: aiDigestPresentation.section.marginTop,
     [emailMobileBreakpoint]: {
       marginTop: "28px !important",
     },
@@ -364,57 +346,43 @@ const styles = defineStyles("AiDigestEmail", () => ({
     margin: 0,
     color: "#1a1a1a",
     fontFamily: emailTitleFont,
-    fontSize: aiDigestPresentation.section.titleFontSize,
-    fontWeight: aiDigestPresentation.section.titleFontWeight,
-    lineHeight: aiDigestPresentation.section.titleLineHeight,
+    fontSize: 21,
+    fontWeight: 500,
+    lineHeight: 1.2,
   },
   itemCell: {
-    paddingTop: aiDigestPresentation.section.itemSpacing,
+    paddingTop: 24,
     [emailMobileBreakpoint]: {
       paddingTop: "18px !important",
     },
   },
-  headlineCard: {
+  card: {
     width: "100%",
     backgroundColor: "#fffdf9",
-    borderRadius: aiDigestPresentation.card.borderRadius,
   },
   headlineImage: {
-    display: "block",
-    width: "100%",
-    height: aiDigestPresentation.headline.imageHeight,
-    objectFit: "cover",
     border: 0,
-    borderRadius: `${aiDigestPresentation.card.borderRadius}px ${aiDigestPresentation.card.borderRadius}px 0 0`,
+    borderRadius: "6px 6px 0 0",
     [emailMobileBreakpoint]: {
       height: "180px !important",
     },
   },
   headlineBody: {
-    padding: aiDigestPresentation.headline.bodyPadding,
     [emailMobileBreakpoint]: {
       padding: "16px 7px 12px !important",
     },
   },
   headlineTitle: {
-    margin: aiDigestPresentation.headline.titleMargin,
     color: "#1a1a1a",
     fontFamily: emailTitleFont,
-    fontSize: aiDigestPresentation.headline.titleFontSize,
-    fontWeight: aiDigestPresentation.headline.titleFontWeight,
-    letterSpacing: aiDigestPresentation.headline.titleLetterSpacing,
-    lineHeight: aiDigestPresentation.headline.titleLineHeight,
   },
   titleLink: {
     color: "#1a1a1a",
     textDecoration: "none",
   },
   metadata: {
-    marginBottom: aiDigestPresentation.headline.metadataMarginBottom,
     color: "#8a8a8a",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.headline.metadataFontSize,
-    lineHeight: aiDigestPresentation.headline.metadataLineHeight,
   },
   metadataLink: {
     color: "#8a8a8a",
@@ -424,32 +392,14 @@ const styles = defineStyles("AiDigestEmail", () => ({
     color: "inherit",
     textDecoration: "none",
   },
-  excerpt: {
-    margin: aiDigestPresentation.headline.excerptMargin,
-    color: "#333333",
-    fontFamily: emailSerifFont,
-    fontSize: aiDigestPresentation.headline.excerptFontSize,
-    lineHeight: aiDigestPresentation.headline.excerptLineHeight,
-  },
-  previewBody: previewBodyStyles({
-    margin: aiDigestPresentation.headline.excerptMargin,
-    fontSize: aiDigestPresentation.headline.excerptFontSize,
-    lineHeight: aiDigestPresentation.headline.excerptLineHeight,
-  }),
+  previewBody: previewBodyStyles(aiDigestPresentation.headline.excerpt),
   readLink: {
     color: "#5f9b65",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.footer.readLinkFontSize,
     textDecoration: "none",
     whiteSpace: "nowrap",
   },
-  compactCard: {
-    width: "100%",
-    backgroundColor: "#fffdf9",
-    borderRadius: aiDigestPresentation.card.borderRadius,
-  },
   compactTextCell: {
-    padding: aiDigestPresentation.compact.textPadding,
     verticalAlign: "top",
     [emailMobileBreakpoint]: {
       padding: "13px 6px 6px 7px !important",
@@ -457,7 +407,6 @@ const styles = defineStyles("AiDigestEmail", () => ({
   },
   compactImageCell: {
     width: aiDigestPresentation.compact.imageWidth,
-    padding: aiDigestPresentation.compact.imagePadding,
     verticalAlign: "top",
     [emailMobileBreakpoint]: {
       width: "96px !important",
@@ -465,74 +414,41 @@ const styles = defineStyles("AiDigestEmail", () => ({
     },
   },
   compactImage: {
-    display: "block",
     width: aiDigestPresentation.compact.imageWidth,
-    height: aiDigestPresentation.compact.imageHeight,
-    objectFit: "cover",
     border: 0,
-    borderRadius: aiDigestPresentation.compact.imageBorderRadius,
     [emailMobileBreakpoint]: {
       width: "96px !important",
       height: "65px !important",
     },
   },
   compactTitle: {
-    margin: aiDigestPresentation.compact.titleMargin,
     color: "#1a1a1a",
     fontFamily: emailTitleFont,
-    fontSize: aiDigestPresentation.compact.titleFontSize,
-    fontWeight: aiDigestPresentation.compact.titleFontWeight,
-    lineHeight: aiDigestPresentation.compact.titleLineHeight,
   },
   compactByline: {
     display: "block",
-    marginBottom: aiDigestPresentation.compact.metadataMarginBottom,
     color: "#8a8a8a",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.compact.metadataFontSize,
     fontWeight: 400,
     textDecoration: "none",
     [emailMobileBreakpoint]: {
       fontSize: `${emailMobileMinimumFontSize}px !important`,
     },
   },
-  compactExcerpt: {
-    margin: aiDigestPresentation.compact.excerptMargin,
-    color: "#333333",
-    fontFamily: emailSerifFont,
-    fontSize: aiDigestPresentation.compact.excerptFontSize,
-    lineHeight: aiDigestPresentation.compact.excerptLineHeight,
-  },
-  compactPreviewBody: previewBodyStyles({
-    margin: aiDigestPresentation.compact.excerptMargin,
-    fontSize: aiDigestPresentation.compact.excerptFontSize,
-    lineHeight: aiDigestPresentation.compact.excerptLineHeight,
-  }),
-  quickTakeCard: {
-    width: "100%",
-    backgroundColor: "#fffdf9",
-    borderRadius: aiDigestPresentation.card.borderRadius,
-  },
+  compactPreviewBody: previewBodyStyles(aiDigestPresentation.compact.excerpt),
   quickTakeBody: {
-    padding: aiDigestPresentation.quickTake.bodyPadding,
     [emailMobileBreakpoint]: {
       padding: "12px 6px 10px !important",
     },
   },
   quickTakeLabel: {
-    padding: aiDigestPresentation.quickTake.labelPadding,
-    borderRadius: aiDigestPresentation.quickTake.labelBorderRadius,
     backgroundColor: "#e5eadc",
     color: "#647259",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.quickTake.labelFontSize,
-    fontWeight: aiDigestPresentation.quickTake.labelFontWeight,
-    lineHeight: aiDigestPresentation.quickTake.labelLineHeight,
     whiteSpace: "nowrap",
   },
   quickTakeMeta: {
     width: "100%",
-    marginBottom: aiDigestPresentation.quickTake.metaMarginBottom,
   },
   quickTakeAuthorCell: {
     verticalAlign: "middle",
@@ -545,15 +461,12 @@ const styles = defineStyles("AiDigestEmail", () => ({
   quickTakeAuthor: {
     color: "#1a1a1a",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.quickTake.authorFontSize,
-    fontWeight: aiDigestPresentation.quickTake.authorFontWeight,
   },
   quickTakeDate: {
     color: "#8a8a8a",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.quickTake.dateFontSize,
     fontWeight: 400,
-    marginLeft: aiDigestPresentation.quickTake.dateMarginLeft - separatorSpaceWidth,
+    marginLeft: 8 - separatorSpaceWidth,
   },
   quickTakeLink: {
     display: "block",
@@ -561,54 +474,33 @@ const styles = defineStyles("AiDigestEmail", () => ({
     textDecoration: "none",
   },
   quickTakeText: {
-    margin: aiDigestPresentation.quickTake.textMargin,
     color: "#333333",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.quickTake.textFontSize,
-    lineHeight: aiDigestPresentation.quickTake.textLineHeight,
-  },
-  discussionCard: {
-    width: "100%",
-    backgroundColor: "#fffdf9",
-    borderRadius: aiDigestPresentation.card.borderRadius,
   },
   discussionBody: {
-    padding: aiDigestPresentation.discussion.bodyPadding,
     [emailMobileBreakpoint]: {
       padding: "14px 6px 16px !important",
     },
   },
   discussionThreadTitle: {
-    margin: aiDigestPresentation.discussion.threadTitleMargin,
     color: "#4d4a43",
     fontFamily: emailSerifFont,
-    fontSize: aiDigestPresentation.discussion.threadTitleFontSize,
-    fontWeight: aiDigestPresentation.discussion.threadTitleFontWeight,
-    lineHeight: aiDigestPresentation.discussion.titleLineHeight,
   },
   discussionThreadTitleLink: {
     color: "#4d4a43",
     textDecoration: "none",
-  },
-  discussionThreadTitleSubject: {
-    fontWeight: aiDigestPresentation.discussion.threadTitleSubjectFontWeight,
   },
   // Border colors are rgba(72,94,144,0.16) flattened onto each box's
   // background, since classic Outlook doesn't support rgba.
   commentBox: {
     width: "100%",
     border: "1px solid #e2e5ed",
-    borderRadius: aiDigestPresentation.discussion.commentBorderRadius,
-  },
-  commentContent: {
-    padding: aiDigestPresentation.discussion.commentPadding,
   },
   commentBoxRoot: {
-    margin: aiDigestPresentation.discussion.commentMargin,
     backgroundColor: "#ffffff",
   },
   commentReplyCell: {
-    padding: aiDigestPresentation.discussion.replyMargin,
+    padding: "0 0 6px 8px",
     [emailMobileBreakpoint]: {
       paddingLeft: "5px !important",
       paddingBottom: "5px !important",
@@ -616,7 +508,7 @@ const styles = defineStyles("AiDigestEmail", () => ({
   },
   commentBoxReply: {
     borderRight: "none",
-    borderRadius: aiDigestPresentation.discussion.replyBorderRadius,
+    borderRadius: "3px 0 0 3px",
   },
   commentBoxOdd: {
     backgroundColor: "#fcfcfc",
@@ -627,24 +519,18 @@ const styles = defineStyles("AiDigestEmail", () => ({
     borderColor: "#d7dae2",
   },
   commentByline: {
-    marginBottom: aiDigestPresentation.discussion.bylineMarginBottom,
     color: "#1a1a1a",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.discussion.bylineFontSize,
-    fontWeight: aiDigestPresentation.discussion.bylineFontWeight,
   },
   commentBylineDate: {
     color: "#8a8a8a",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.discussion.dateFontSize,
     fontWeight: 400,
-    marginLeft: aiDigestPresentation.discussion.dateMarginLeft - separatorSpaceWidth,
+    marginLeft: 8 - separatorSpaceWidth,
   },
   commentText: {
     color: "#333333",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.discussion.textFontSize,
-    lineHeight: aiDigestPresentation.discussion.textLineHeight,
   },
   commentLink: {
     display: "block",
@@ -656,7 +542,6 @@ const styles = defineStyles("AiDigestEmail", () => ({
   },
   footerCell: {
     borderTop: "1px solid #efe9dc",
-    paddingTop: aiDigestPresentation.footer.paddingTop,
   },
   footerCellWithoutDivider: {
     borderTop: "none",
@@ -671,8 +556,8 @@ const styles = defineStyles("AiDigestEmail", () => ({
   footerReadMoreCell: {
     width: "1%",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.footer.readLinkFontSize,
-    lineHeight: `${aiDigestPresentation.footer.lineHeight}px`,
+    fontSize: 14,
+    lineHeight: "17px",
     verticalAlign: "baseline",
     whiteSpace: "nowrap",
     [emailMobileBreakpoint]: {
@@ -681,30 +566,28 @@ const styles = defineStyles("AiDigestEmail", () => ({
     },
   },
   footerReasonCell: {
-    paddingLeft: aiDigestPresentation.footer.columnGap,
+    paddingLeft: 16,
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.footer.readLinkFontSize,
-    lineHeight: `${aiDigestPresentation.footer.lineHeight}px`,
+    fontSize: 14,
+    lineHeight: "17px",
     textAlign: "right",
     textWrap: "balance",
     verticalAlign: "baseline",
     [emailMobileBreakpoint]: {
       display: "block !important",
       paddingLeft: "0 !important",
-      paddingTop: `${aiDigestPresentation.footer.rowGap}px !important`,
+      paddingTop: "8px !important",
       textAlign: "left !important",
     },
   },
   footerReason: {
     color: "#9a958a",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.footer.reasonFontSize,
     [emailMobileBreakpoint]: {
       fontSize: `${emailMobileMinimumFontSize}px !important`,
     },
   },
   compactFooterCell: {
-    padding: aiDigestPresentation.compact.footerPadding,
     [emailMobileBreakpoint]: {
       padding: "0 7px 12px !important",
     },
@@ -715,12 +598,7 @@ const styles = defineStyles("AiDigestEmail", () => ({
   curatedHeadingLabelCell: {
     color: "#8a8577",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.curated.labelFontSize,
-    fontWeight: aiDigestPresentation.curated.labelFontWeight,
-    letterSpacing: aiDigestPresentation.curated.labelLetterSpacing,
-    lineHeight: aiDigestPresentation.curated.labelLineHeight,
-    paddingRight: aiDigestPresentation.curated.labelPaddingRight,
-    textTransform: "uppercase",
+    paddingRight: 12,
     whiteSpace: "nowrap",
   },
   curatedHeadingRuleCell: {
@@ -735,21 +613,18 @@ const styles = defineStyles("AiDigestEmail", () => ({
     width: "100%",
   },
   quietItemFirstCell: {
-    paddingTop: aiDigestPresentation.curated.firstItemPaddingTop,
+    paddingTop: 14,
   },
   quietItemCell: {
-    paddingTop: aiDigestPresentation.curated.itemPaddingTop,
+    paddingTop: 12,
   },
   quietItem: {
     color: "#1a1a1a",
     fontFamily: emailSansFont,
-    lineHeight: aiDigestPresentation.curated.itemLineHeight,
   },
   quietTitleLink: {
     color: "#1a1a1a",
     fontFamily: emailTitleFont,
-    fontSize: aiDigestPresentation.curated.titleFontSize,
-    fontWeight: aiDigestPresentation.curated.titleFontWeight,
     textDecoration: "none",
   },
   quietTitleLinkRead: {
@@ -758,8 +633,7 @@ const styles = defineStyles("AiDigestEmail", () => ({
   quietByline: {
     color: "#8a8a8a",
     fontFamily: emailSansFont,
-    fontSize: aiDigestPresentation.curated.bylineFontSize,
-    marginLeft: aiDigestPresentation.curated.bylineMarginLeft - separatorSpaceWidth,
+    marginLeft: 8 - separatorSpaceWidth,
     textDecoration: "none",
   },
   digestFooter: {
@@ -797,16 +671,17 @@ function AiNote({ note, issueId, tuneIconUrl, classes }: {
       width="100%"
       cellPadding={0}
       cellSpacing={0}
-      className={classes.aiNote}
+      className={classNames(aiDigestClasses.aiNote, classes.aiNote)}
     >
       <tbody>
         <tr>
-          <td className={classes.aiNoteCell}>
-            <div className={classes.aiNoteLabel}>AI Note · {note.modelName}</div>
+          <td className={classNames(aiDigestClasses.aiNoteBox, classes.aiNoteCell)}>
+            <div className={classNames(aiDigestClasses.aiNoteLabel, classes.aiNoteLabel)}>AI Note · {note.modelName}</div>
             {note.paragraphs.map((paragraph, index) => (
               <p
                 key={index}
                 className={classNames(
+                  aiDigestClasses.aiNoteParagraph,
                   classes.aiNoteParagraph,
                   index === 0 && classes.aiNoteFirstParagraph,
                 )}
@@ -871,7 +746,7 @@ function CustomPrompt({ personalInstructions, classes }: {
       <tbody>
         <tr>
           <td className={classes.customPromptCell}>
-            <div className={classes.customPromptLabel}>Your custom prompt</div>
+            <div className={classNames(aiDigestClasses.customPromptLabel, classes.customPromptLabel)}>Your custom prompt</div>
             <div className={classes.customPromptText}>{personalInstructions}</div>
           </td>
         </tr>
@@ -897,7 +772,7 @@ function ItemFooter({ readMoreUrl, readMoreLabel, reason, withDivider = true, cl
     >
       <tbody>
         <tr>
-          <td className={classNames(classes.footerCell, !withDivider && classes.footerCellWithoutDivider)}>
+          <td className={classNames(aiDigestClasses.footer, classes.footerCell, !withDivider && classes.footerCellWithoutDivider)}>
             <table
               role="presentation"
               width="100%"
@@ -909,12 +784,12 @@ function ItemFooter({ readMoreUrl, readMoreLabel, reason, withDivider = true, cl
                 <tr>
                   {readMoreUrl && (
                     <td className={classes.footerReadMoreCell}>
-                      <a href={readMoreUrl} className={classes.readLink}>{readMoreLabel ?? "Read more"}</a>
+                      <a href={readMoreUrl} className={classNames(aiDigestClasses.readMore, classes.readLink)}>{readMoreLabel ?? "Read more"}</a>
                     </td>
                   )}
                   {reason && (
                     <td className={classes.footerReasonCell}>
-                      <span className={classes.footerReason}>{reason}</span>
+                      <span className={classNames(aiDigestClasses.reason, classes.footerReason)}>{reason}</span>
                     </td>
                   )}
                 </tr>
@@ -954,7 +829,7 @@ function HeadlinePost({ post, item, slot, classes }: {
       width="100%"
       cellPadding={0}
       cellSpacing={0}
-      className={classes.headlineCard}
+      className={classNames(aiDigestClasses.card, classes.card)}
     >
       <tbody>
         {imageUrl && (
@@ -969,20 +844,20 @@ function HeadlinePost({ post, item, slot, classes }: {
                   width={headlineImageWidth}
                   height={aiDigestPresentation.headline.imageHeight}
                   alt=""
-                  className={classes.headlineImage}
+                  className={classNames(aiDigestClasses.headlineImage, classes.headlineImage)}
                 />
               </a>
             </td>
           </tr>
         )}
         <tr>
-          <td className={classes.headlineBody}>
-            <h2 className={classes.headlineTitle}>
+          <td className={classNames(aiDigestClasses.headlineBody, classes.headlineBody)}>
+            <h2 className={classNames(aiDigestClasses.headlineTitle, classes.headlineTitle)}>
               <a href={aiDigestItemLinkUrl(postUrl, "title", slot)} className={classes.titleLink}>
                 {post.title}
               </a>
             </h2>
-            <div className={classes.metadata}>
+            <div className={classNames(aiDigestClasses.headlineMetadata, classes.metadata)}>
               <a href={aiDigestItemLinkUrl(postUrl, "byline", slot)} className={classes.metadataLink}>
                 {formatPostAuthors(post)}
               </a>
@@ -994,7 +869,7 @@ function HeadlinePost({ post, item, slot, classes }: {
               />
             ) : excerpt && (
               <a href={aiDigestItemLinkUrl(postUrl, "excerpt", slot)} className={classes.textLink}>
-                <p className={classes.excerpt}>{excerpt}</p>
+                <p className={classes.previewBody}>{excerpt}</p>
               </a>
             )}
             <ItemFooter
@@ -1037,17 +912,17 @@ function CompactPost({ post, item, slot, classes }: {
       width="100%"
       cellPadding={0}
       cellSpacing={0}
-      className={classes.compactCard}
+      className={classNames(aiDigestClasses.card, classes.card)}
     >
       <tbody>
         <tr>
-          <td className={classes.compactTextCell}>
-            <h3 className={classes.compactTitle}>
+          <td className={classNames(aiDigestClasses.compactBody, classes.compactTextCell)}>
+            <h3 className={classNames(aiDigestClasses.compactTitle, classes.compactTitle)}>
               <a href={aiDigestItemLinkUrl(postUrl, "title", slot)} className={classes.titleLink}>
                 {post.title}
               </a>
             </h3>
-            <a href={aiDigestItemLinkUrl(postUrl, "byline", slot)} className={classes.compactByline}>
+            <a href={aiDigestItemLinkUrl(postUrl, "byline", slot)} className={classNames(aiDigestClasses.compactMetadata, classes.compactByline)}>
               {formatPostAuthors(post)}
             </a>
             {preview ? (
@@ -1057,12 +932,12 @@ function CompactPost({ post, item, slot, classes }: {
               />
             ) : excerpt && (
               <a href={aiDigestItemLinkUrl(postUrl, "excerpt", slot)} className={classes.textLink}>
-                <p className={classes.compactExcerpt}>{excerpt}</p>
+                <p className={classes.compactPreviewBody}>{excerpt}</p>
               </a>
             )}
           </td>
           {imageUrl && (
-            <td className={classes.compactImageCell}>
+            <td className={classNames(aiDigestClasses.compactImageWrap, classes.compactImageCell)}>
               <a
                 href={aiDigestItemLinkUrl(postUrl, "image", slot)}
                 aria-label={`Open ${post.title}`}
@@ -1076,14 +951,14 @@ function CompactPost({ post, item, slot, classes }: {
                   width={aiDigestPresentation.compact.imageWidth}
                   height={aiDigestPresentation.compact.imageHeight}
                   alt=""
-                  className={classes.compactImage}
+                  className={classNames(aiDigestClasses.compactImage, classes.compactImage)}
                 />
               </a>
             </td>
           )}
         </tr>
         <tr>
-          <td colSpan={imageUrl ? 2 : 1} className={classes.compactFooterCell}>
+          <td colSpan={imageUrl ? 2 : 1} className={classNames(aiDigestClasses.compactFooter, classes.compactFooterCell)}>
             <ItemFooter
               readMoreUrl={aiDigestItemLinkUrl(postUrl, "readMore", slot)}
               readMoreLabel={postReadMoreLabel(post, excerpt)}
@@ -1105,17 +980,18 @@ function QuietPost({ post, isRead, slot, classes }: {
 }) {
   const postUrl = postGetPageUrl(post);
   return (
-    <div className={classes.quietItem}>
+    <div className={classNames(aiDigestClasses.quietItem, classes.quietItem)}>
       <a
         href={aiDigestItemLinkUrl(postUrl, "title", slot)}
         className={classNames(
+          aiDigestClasses.quietTitle,
           classes.quietTitleLink,
           isRead && classes.quietTitleLinkRead,
         )}
       >
         {post.title}
       </a>
-      <a href={aiDigestItemLinkUrl(postUrl, "byline", slot)} className={classes.quietByline}>
+      <a href={aiDigestItemLinkUrl(postUrl, "byline", slot)} className={classNames(aiDigestClasses.quietAuthor, classes.quietByline)}>
         {" "}{formatPostAuthors(post)}
       </a>
     </div>
@@ -1140,17 +1016,17 @@ function QuickTakeItem({ comment, item, slot, classes }: {
       width="100%"
       cellPadding={0}
       cellSpacing={0}
-      className={classes.quickTakeCard}
+      className={classNames(aiDigestClasses.card, classes.card)}
     >
       <tbody>
         <tr>
-          <td className={classes.quickTakeBody}>
+          <td className={classNames(aiDigestClasses.quickTakeBody, classes.quickTakeBody)}>
             <table
               role="presentation"
               width="100%"
               cellPadding={0}
               cellSpacing={0}
-              className={classes.quickTakeMeta}
+              className={classNames(aiDigestClasses.quickTakeMeta, classes.quickTakeMeta)}
             >
               <tbody>
                 <tr>
@@ -1159,17 +1035,17 @@ function QuickTakeItem({ comment, item, slot, classes }: {
                       href={aiDigestItemLinkUrl(commentUrl, "byline", slot)}
                       className={classes.quickTakeLink}
                     >
-                      <span className={classes.quickTakeAuthor}>
+                      <span className={classNames(aiDigestClasses.author, classes.quickTakeAuthor)}>
                         {comment.user?.displayName ?? "A LessWrong reader"}
                       </span>
-                      <span className={classes.quickTakeDate}>{" "}{formatDate(comment.postedAt)}</span>
+                      <span className={classNames(aiDigestClasses.date, classes.quickTakeDate)}>{" "}{formatDate(comment.postedAt)}</span>
                     </a>
                   </td>
                   <td className={classes.quickTakeLabelCell}>
                     <table role="presentation" cellPadding={0} cellSpacing={0}>
                       <tbody>
                         <tr>
-                          <td className={classes.quickTakeLabel}>Quick take</td>
+                          <td className={classNames(aiDigestClasses.quickTakeLabel, classes.quickTakeLabel)}>Quick take</td>
                         </tr>
                       </tbody>
                     </table>
@@ -1182,7 +1058,7 @@ function QuickTakeItem({ comment, item, slot, classes }: {
                 href={aiDigestItemLinkUrl(commentUrl, "excerpt", slot)}
                 className={classes.quickTakeLink}
               >
-                <p className={classes.quickTakeText}>{text}</p>
+                <p className={classNames(aiDigestClasses.quickTakeText, classes.quickTakeText)}>{text}</p>
               </a>
             )}
             <ItemFooter
@@ -1228,23 +1104,24 @@ function CommentBox({
       cellPadding={0}
       cellSpacing={0}
       className={classNames(
+        aiDigestClasses.comment,
         classes.commentBox,
-        nestingLevel === 0 ? classes.commentBoxRoot : classes.commentBoxReply,
+        nestingLevel === 0 ? classNames(aiDigestClasses.rootComment, classes.commentBoxRoot) : classes.commentBoxReply,
         nestingLevel > 0 && (nestingLevel % 2 === 0 ? classes.commentBoxOdd : classes.commentBoxEven),
       )}
     >
       <tbody>
         <tr>
-          <td className={classes.commentContent}>
+          <td className={aiDigestClasses.commentContent}>
             <a
               href={aiDigestItemLinkUrl(commentUrl, "threadComment", slot)}
               className={classes.commentLink}
             >
-              <div className={classes.commentByline}>
+              <div className={classNames(aiDigestClasses.commentByline, aiDigestClasses.author, classes.commentByline)}>
                 {comment.user?.displayName ?? "A LessWrong reader"}
-                <span className={classes.commentBylineDate}>{" "}{formatDate(comment.postedAt)}</span>
+                <span className={classNames(aiDigestClasses.date, classes.commentBylineDate)}>{" "}{formatDate(comment.postedAt)}</span>
               </div>
-              <div className={classes.commentText}>{text}</div>
+              <div className={classNames(aiDigestClasses.commentText, classes.commentText)}>{text}</div>
             </a>
           </td>
         </tr>
@@ -1290,18 +1167,18 @@ function DiscussionItem({
       width="100%"
       cellPadding={0}
       cellSpacing={0}
-      className={classes.discussionCard}
+      className={classNames(aiDigestClasses.card, classes.card)}
     >
       <tbody>
         <tr>
-          <td className={classes.discussionBody}>
-            <h3 className={classes.discussionThreadTitle}>
+          <td className={classNames(aiDigestClasses.discussionBody, classes.discussionBody)}>
+            <h3 className={classNames(aiDigestClasses.discussionTitle, classes.discussionThreadTitle)}>
               <a
                 href={aiDigestItemLinkUrl(commentUrl, "title", slot)}
                 className={classes.discussionThreadTitleLink}
               >
                 {prefix ? `${prefix} ` : ""}
-                <span className={classes.discussionThreadTitleSubject}>{subject}</span>
+                <span className={aiDigestClasses.discussionTitleSubject}>{subject}</span>
               </a>
             </h3>
             {roots.map((root) => (
@@ -1409,7 +1286,7 @@ function DigestSection({ section, issueId, content, classes }: {
       width="100%"
       cellPadding={0}
       cellSpacing={0}
-      className={classes.section}
+      className={classNames(aiDigestClasses.section, classes.section)}
     >
       <tbody>
         {section.title && (
@@ -1425,7 +1302,7 @@ function DigestSection({ section, issueId, content, classes }: {
                 >
                   <tbody>
                     <tr>
-                      <td className={classes.curatedHeadingLabelCell}>{section.title}</td>
+                      <td className={classNames(aiDigestClasses.curatedTitle, classes.curatedHeadingLabelCell)}>{section.title}</td>
                       <td className={classes.curatedHeadingRuleCell}>
                         <div className={classes.curatedHeadingRule}>&nbsp;</div>
                       </td>

@@ -17,6 +17,7 @@ import { Link } from "@/lib/reactRouterWrapper";
 import { nofollowKarmaThreshold } from "@/lib/instanceSettings";
 import Error404 from "@/components/common/Error404";
 import { StatusCodeSetter } from "@/components/next/StatusCodeSetter";
+import { PROFILE_PAGE_DIVIDER_CLASSES } from "./profileStyles";
 import { UserProfileTopPostsSection } from "./UserProfileTopPostsSection";
 import { ProfilePageTabbedSection } from "./ProfilePageTabbedSection";
 import { ProfilePageMobileBio, ProfilePageSidebar } from "./ProfilePageSidebar";
@@ -72,14 +73,13 @@ function ProfilePageInner({user}: {
   const currentUser = useCurrentUser();
 
   return (
-    <div className={classNames(
-      "relative box-border min-h-screen w-full overflow-hidden bg-transparent text-normal **:box-border max-lg:-mt-[50px] max-md:-mt-2.5",
-      // Cancel the centralColumn padding-top so the profile page sits flush
-      "-mt-[50px]",
-    )}>
-      <div className="block min-h-[calc(100vh_-_60px)]">
+    <div
+      // The negative margin cancels the centralColumn padding-top so the profile page sits flush
+      className="relative -mt-[50px] box-border min-h-screen w-full overflow-hidden text-normal **:box-border max-md:-mt-2.5"
+    >
+      <div className="min-h-[calc(100vh_-_60px)]">
         <main className={PROFILE_MAIN_CLASSES}>
-          <div className="mb-[15px] grid grid-cols-[1fr_auto_1fr] items-center border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] pb-2.5">
+          <div className={classNames("mb-[15px] grid grid-cols-[1fr_auto_1fr] items-center pb-2.5", PROFILE_PAGE_DIVIDER_CLASSES)}>
             <h1 className="col-2 mx-0 mt-0 mb-0.5 text-center font-header text-[2.3rem] leading-[1.1] font-normal -tracking-[0.02em] text-normal">
               <UsersNameWithModal
                 user={user}

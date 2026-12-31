@@ -28,6 +28,9 @@ const collapsedStyles = () => ({
 })
 
 const styles = defineStyles('BookAnimation', (theme: ThemeType) => ({
+  success: {
+    '& .parent-container': collapsedStyles(),
+  },
   root: {
     '& .parent-container': {
       zIndex: '2',
@@ -214,10 +217,7 @@ const BookAnimation = ({children, successContent}: {
   const { query } = useLocation();
   const success = !!query.success
   return (
-    <div className={classNames(
-      classes.root,
-      success && "[&_.parent-container_.BookAnimation-revealedContent]:opacity-100 [&_.parent-container_.BookAnimation-revealedContent]:transition-opacity [&_.parent-container_.BookAnimation-revealedContent]:delay-1000 [&_.parent-container_.BookAnimation-revealedContent]:duration-1000 lg:[&_.parent-container_.book]:transform-[rotateY(90deg)] lg:[&_.parent-container_.book]:after:opacity-0 lg:[&_.parent-container_.book-container]:left-[calc(var(--book-animation-left-offset,-100px)_+_var(--collapsed-position))]",
-    )}>
+    <div className={classNames(classes.root, success && classes.success)}>
       <div className="parent-container">
         <div className="book-container epistemology">
           <div className="book">

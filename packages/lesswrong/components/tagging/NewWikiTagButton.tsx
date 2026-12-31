@@ -10,9 +10,8 @@ import { AnalyticsContext } from '@/lib/analyticsEvents';
 import LoginPopup from "../users/LoginPopup";
 import SectionButton from "../common/SectionButton";
 import LWPopper from "../common/LWPopper";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
-import DropdownDivider from "../dropdowns/DropdownDivider";
+import SimpleDivider from "../widgets/SimpleDivider";
 
 const ADD_TAG_BUTTON_CLASSES = "z-3 -mb-2.5 flex cursor-pointer items-center text-primary-dark max-[401px]:[&_span]:hidden [&_svg]:mr-1 [&_svg]:text-primary-dark!";
 
@@ -68,18 +67,16 @@ const NewWikiTagButton = ({ hideLabel=false, className }: {
             className="mt-2 ml-3"
           >
             <Paper>
-              <DropdownMenu>
-                <div onClick={() => forceUnHover()}>
-                  <DropdownItem title="Wiki Only" to={`${getTagCreateUrl()}?type=wiki`} />
-                  <DropdownItem title="Wiki + Tag" to={getTagCreateUrl()} />
-                  <DropdownDivider />
-                  <DropdownItem 
-                    title={<span><em>What's the difference?</em></span>} 
-                    to="/w/what-s-a-wikitag"
-                    onClick={() => forceUnHover()}
-                  />
-                </div>
-              </DropdownMenu>
+              <div onClick={() => forceUnHover()}>
+                <DropdownItem title="Wiki Only" to={`${getTagCreateUrl()}?type=wiki`} />
+                <DropdownItem title="Wiki + Tag" to={getTagCreateUrl()} />
+                <SimpleDivider />
+                <DropdownItem
+                  title={<span><em>What's the difference?</em></span>}
+                  to="/w/what-s-a-wikitag"
+                  onClick={() => forceUnHover()}
+                />
+              </div>
             </Paper>
           </LWPopper>
         </SectionButton>

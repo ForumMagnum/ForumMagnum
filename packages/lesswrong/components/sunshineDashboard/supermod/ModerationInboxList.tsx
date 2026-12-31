@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import classNames from 'classnames';
 import partition from 'lodash/partition';
 import ModerationInboxItem from './ModerationInboxItem';
 import ModerationPostItem from './ModerationPostItem';
@@ -11,6 +12,7 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import Loading from '@/components/vulcan-core/Loading';
 import type { TabId } from './groupings';
+import { SECTION_TITLE_CLASSES } from './supermodClasses';
 
 // min-h-0 is required for a flex child to shrink below its content height
 const SCROLL_CONTAINER_CLASSES = "min-h-0 flex-1 overflow-y-scroll";
@@ -80,7 +82,7 @@ const TeamInboxList = ({
     />
   );
   return <>
-    <div className="flex h-9 shrink-0 items-center border-b border-grey-alpha/10 px-5 py-0 text-[13px] text-grey-700">
+    <div className="flex h-9 shrink-0 items-center border-b border-grey-alpha/10 px-5 text-[13px] text-grey-700">
       <label className="flex cursor-pointer items-center gap-1.5">
         <Checkbox
           className="p-0"
@@ -95,7 +97,7 @@ const TeamInboxList = ({
       {openUsers.length === 0 && <div className={INBOX_EMPTY_CLASSES}>No conversations waiting on moderators</div>}
       {openUsers.map(renderUser)}
       {doneThreads && <>
-        <div className="border-b border-grey-alpha/10 px-5 pt-4 pb-1.5 text-[12px] font-semibold tracking-[0.5px] text-grey-600 uppercase">Done</div>
+        <div className={classNames("border-b border-grey-alpha/10 px-5 pt-4 pb-1.5", SECTION_TITLE_CLASSES)}>Done</div>
         {doneUsers.map(renderUser)}
         {doneThreadsLoading && <Loading />}
         {doneThreadsError && <div className={INBOX_EMPTY_CLASSES} role="alert">
@@ -133,6 +135,7 @@ const ModerationInboxList = ({
   onFocusReport,
   onFocusTag,
   activeTab,
+  fullscreen,
   unloadedCount,
   onLoadUnloaded,
   loadingUnloaded,
@@ -159,6 +162,7 @@ const ModerationInboxList = ({
   onFocusReport: (reportId: string) => void;
   onFocusTag: (tagId: string) => void;
   activeTab: TabId;
+  fullscreen: boolean;
   unloadedCount: number;
   onLoadUnloaded: () => void;
   loadingUnloaded: boolean;
@@ -239,6 +243,7 @@ const ModerationInboxList = ({
               <ModerationPostItem
                 key={post._id}
                 post={post}
+                compact={fullscreen}
                 isFocused={post._id === focusedPostId}
                 onFocus={() => onFocusPost(post._id)}
               />

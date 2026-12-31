@@ -4,7 +4,7 @@ import { useForumType } from '@/components/hooks/useForumType';
 import { Link } from '@/lib/reactRouterWrapper';
 import { useIsPetrovDayRitualActive } from '../seasonal/petrovDay/petrov-day-story/useIsPetrovDayRitualActive';
 
-export const HEADER_SUBTITLE_CLASSES = "HeaderSubtitle-subtitle ml-[1em] border-l border-grey-400 pl-[1em] text-header uppercase";
+export const HEADER_SUBTITLE_CLASSES = "ml-[1em] border-l border-grey-400 pl-[1em] text-header uppercase";
 
 const HeaderSubtitle = () => {
   const { containerRef, hasSubtitleContent } = useSubtitlePortal();

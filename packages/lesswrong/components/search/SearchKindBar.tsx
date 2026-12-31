@@ -37,7 +37,7 @@ const SearchKindBar = ({enabled, onToggle, onClear, className}: {
   onToggle: (type: SearchIndexCollectionName) => void,
   className?: string,
 }) => {
-  return <div className={classNames("flex justify-between gap-1 overflow-x-auto p-1", className)} role="group" aria-label="Search content kinds">
+  return <div className={classNames("flex overflow-x-auto", className)} role="group" aria-label="Search content kinds">
     {onClear && <SearchChip Icon={GlobeAltIcon} selected={!enabled.length || enabled.length === searchKinds.length} onToggle={onClear}>All</SearchChip>}
     {searchKinds.map(({type, label, Icon}) => <SearchChip
       key={type}

@@ -35,7 +35,7 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
   documentDeletions ??= [];
 
   const content = <div className={classNames(
-    "mb-1 rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-default",
+    "mb-1 rounded-sm border border-comment-border bg-panel-default",
     !expanded && collapsedClassName,
   )}>
     <div className="flex cursor-pointer items-center px-2" onClick={_ev => setExpanded(!expanded)}>

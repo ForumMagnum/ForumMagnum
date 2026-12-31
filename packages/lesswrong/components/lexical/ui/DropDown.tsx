@@ -40,7 +40,7 @@ export function DropDownItemIconTextContainer({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={classNames("flex [&_.text]:min-w-[120px]", className)}>{children}</div>;
+  return <div className={classNames("flex", className)}>{children}</div>;
 }
 
 export function DropDownItemText({
@@ -100,7 +100,7 @@ export function DropDownItem({
     <button
       className={classNames(
         "mx-2 my-0 flex max-w-[264px] min-w-[100px] shrink-0 cursor-pointer flex-row content-center justify-between rounded-[8px] border-none p-2 text-[15px] leading-4 text-grey-1000 first:mt-2 last:mb-2 hover:bg-grey-200 disabled:cursor-default disabled:bg-grey-0 disabled:text-grey-500",
-        active ? "bg-grey-alpha/5 [&_i]:opacity-100" : "bg-grey-0",
+        active ? "bg-grey-alpha/5" : "bg-grey-0",
         wide && "w-[260px] items-center",
         className,
       )}
@@ -321,7 +321,7 @@ export default function DropDown({
         {buttonLabel && (
           <span className="text dropdown-button-text">{buttonLabel}</span>
         )}
-        {!hideChevron && <ForumIcon icon="ThickChevronDown" className="flex bg-transparent bg-contain select-none [--icon-size:8px]" />}
+        {!hideChevron && <ForumIcon icon="ThickChevronDown" className="flex select-none [--icon-size:8px]" />}
       </button>
 
       {showDropDown &&

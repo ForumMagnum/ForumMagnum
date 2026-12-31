@@ -11,20 +11,15 @@ import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 import SearchPageResults from './SearchPageResults';
 import SearchQueryInput from './SearchQueryInput';
 import ForumIcon from '../common/ForumIcon';
-import SearchKindBar, { searchKinds, toggleSearchKind } from './SearchKindBar';
+import SearchKindBar, { toggleSearchKind } from './SearchKindBar';
 import SearchKindMenu from './SearchKindMenu';
-import SearchPageFilters, { searchFilterPanelDurationMs, searchFilterPanelEasing, summarizeSearchFilters } from './SearchPageFilters';
+import SearchPageFilters, { SEARCH_FILTER_PANEL_TRANSITION_CLASSES, searchFilterPanelDurationMs, summarizeSearchFilters } from './SearchPageFilters';
 import { SearchAuthorPill, SearchFilterPills, SearchWikitagPill } from './SearchFilterPills';
 import type { Search, SearchFilterPanelState } from './useSearch';
 
+// Also in the grid's columns below, and in the widths in SearchModal
 const modalSidebarWidth = 340;
-const modalKindChipMinWidth = 88;
-const modalKindChipGap = 4;
-const modalKindChipsWidth = ((searchKinds.length + 1) * (modalKindChipMinWidth + modalKindChipGap)) - modalKindChipGap;
-const modalColumnGap = 4;
-const searchBoxEndSize = 56;
 const modalSidebarDuration = `${searchFilterPanelDurationMs}ms`;
-export const searchFilterPanelTransition = `${modalSidebarDuration} ${searchFilterPanelEasing}`;
 
 // Below md the filters open above the hits, and SearchPageFilters animates
 // their height. A closed panel is laid out at height 0, so it can be measured,
@@ -45,99 +40,6 @@ const narrowSidebarFold = {
 const shownHeaderHeight = () => `calc(var(${HEADER_PINNED_PROPERTY}, 0) * var(--header-height))`;
 
 const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
-  modal: {
-    '--header-height': '0px',
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    maxHeight: '100%',
-    minHeight: 0,
-    overflowY: 'auto',
-    overscrollBehavior: 'contain',
-    margin: 0,
-    padding: 0,
-    '&::-webkit-scrollbar, & .SearchLayout-hits::-webkit-scrollbar, & .SearchLayout-narrowScroll::-webkit-scrollbar': {
-      width: 12,
-    },
-    '&::-webkit-scrollbar-track, & .SearchLayout-hits::-webkit-scrollbar-track, & .SearchLayout-narrowScroll::-webkit-scrollbar-track': {
-      marginBottom: 6,
-    },
-    '&::-webkit-scrollbar-thumb, & .SearchLayout-hits::-webkit-scrollbar-thumb, & .SearchLayout-narrowScroll::-webkit-scrollbar-thumb': {
-      backgroundColor: theme.palette.greyAlpha(0.45),
-      borderRadius: 6,
-      border: '2px solid transparent',
-      backgroundClip: 'padding-box',
-    },
-    // While the sidebar's column grows or shrinks, its rows keep their full
-    // width and get clipped, instead of being laid out again at every width.
-    // On close they stay visible until the column has shrunk.
-    '& $sidebar': {
-      minWidth: 0,
-      overflowX: 'hidden',
-      transition: 'visibility 0s',
-      '&[hidden]': {
-        display: 'block', visibility: 'hidden',
-        transition: `visibility 0s ${modalSidebarDuration}`,
-      },
-      '@media (prefers-reduced-motion: reduce)': {transition: 'none', '&[hidden]': {transition: 'none'}},
-      position: 'static',
-      alignSelf: 'start',
-      maxHeight: 'calc(100% - 8px)',
-      marginTop: 8,
-      padding: '0 0 4px',
-      scrollbarGutter: 'auto',
-    },
-    '& .SearchLayout-searchBoxRow': {gap: 8, marginBottom: 4},
-    '& .SearchLayout-withSearchBoxEnd': {paddingRight: searchBoxEndSize + 8},
-    '& .SearchLayout-topBar': {position: 'static', padding: '8px 12px 4px 0', backgroundColor: theme.palette.background.paper},
-    '& .SearchLayout-searchInputArea': {padding: '2px 10px', gap: '4px 6px'},
-    '& .SearchLayout-kinds': {margin: 0, padding: '2px 0', gap: 0},
-    '& .SearchLayout-kinds > button': {minWidth: 0},
-    '& .SearchLayout-layout': {
-      flex: 1,
-      gap: modalColumnGap,
-      minHeight: 200,
-      padding: '0 0 0 12px',
-      overflow: 'hidden',
-      alignItems: 'stretch',
-      gridTemplateRows: 'minmax(0, 1fr)',
-      gridTemplateColumns: `${modalSidebarWidth}px minmax(0, 1fr)`,
-      transition: `grid-template-columns ${searchFilterPanelTransition}, column-gap ${searchFilterPanelTransition}`,
-      '@media (prefers-reduced-motion: reduce)': {transition: 'none'},
-      gridTemplateAreas: '"sidebar results"',
-    },
-    // Only the hits scroll, so the search bar stays put above them.
-    '& .SearchLayout-results': {display: 'flex', flexDirection: 'column', minHeight: 0},
-    '& .SearchLayout-hits': {
-      flex: 1,
-      minHeight: 0,
-      overflowY: 'auto',
-      overscrollBehavior: 'contain',
-      // The scrollbar's room is kept when the hits fit, so they don't widen when it goes away.
-      scrollbarGutter: 'stable',
-      padding: '0 0 12px 0',
-      '& [data-search-key]': {scrollMarginTop: 8},
-    },
-    [breakpoints.up('md')]: {
-      '& $sidebar > *': {minWidth: modalSidebarWidth - 16},
-      '& .SearchLayout-kinds': {gap: modalKindChipGap},
-      '& .SearchLayout-kinds > button': {flex: '1 1 0', justifyContent: 'center', maxWidth: 160, padding: '4px 6px'},
-      '& .SearchLayout-kindsArea': {
-        [`@container (width >= ${modalKindChipsWidth}px)`]: {'& .SearchLayout-kinds': {display: 'flex'}, '& .SearchLayout-kindMenu': {display: 'none'}},
-      },
-    },
-    [breakpoints.down('sm')]: {
-      margin: 0,
-      overflowY: 'hidden',
-      padding: '0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left))',
-      '& .SearchLayout-topBar': {padding: '8px 0'},
-      // Not a scroller of its own, so the wheel over the filters scrolls them away with the hits.
-      '& $sidebar': {maxHeight: 'none', marginTop: 0, overflow: 'visible', '& > *': {padding: '0 0 4px'}},
-      '& .SearchLayout-hits': {flex: 'none', overflow: 'visible', padding: 0},
-      '& .SearchLayout-searchBoxRow': {gap: 4, marginBottom: 8},
-      '& .SearchLayout-withSearchBoxEnd': {paddingRight: searchBoxEndSize + 4},
-    },
-  },
   sidebar: {
     gridArea: "sidebar",
     "&[hidden]": {display: "none"},
@@ -165,8 +67,7 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       scrollbarGutter: "auto",
       marginTop: 0,
       backgroundColor: "transparent",
-      // Repeated with $modal to override the modal's styles for the sidebar
-      '&, $modal &': narrowSidebarFold,
+      '&': narrowSidebarFold,
       // The gap below the panel is a transparent border inside it, so it folds away with it.
       '& > *': {
         padding: "4px 0 8px",
@@ -176,25 +77,34 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
       },
     },
   },
-  filtersClosed: {
-    '&$modal .SearchLayout-layout': {
-      gridTemplateColumns: '0px minmax(0, 1fr)',
-      gridTemplateAreas: '"sidebar results"',
-      columnGap: 0,
-      [breakpoints.down('sm')]: {
-        rowGap: 0,
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateAreas: '"controls" "hits"',
-      },
+  sidebarInModal: {
+    // While the sidebar's column grows or shrinks, its rows keep their full
+    // width and get clipped, instead of being laid out again at every width.
+    // On close they stay visible until the column has shrunk.
+    minWidth: 0,
+    overflowX: 'hidden',
+    transition: 'visibility 0s',
+    '&[hidden]': {
+      display: 'block', visibility: 'hidden',
+      transition: `visibility 0s ${modalSidebarDuration}`,
     },
-    '& .SearchLayout-layout': {
-      gridTemplateColumns: 'minmax(0, 760px)',
-      gridTemplateAreas: '"results"',
-      justifyContent: 'center',
-      [breakpoints.down('sm')]: {
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateAreas: '"controls" "sidebar" "hits"',
-      },
+    '@media (prefers-reduced-motion: reduce)': {transition: 'none', '&[hidden]': {transition: 'none'}},
+    position: 'static',
+    alignSelf: 'start',
+    maxHeight: 'calc(100% - 8px)',
+    marginTop: 8,
+    padding: '0 0 4px',
+    scrollbarGutter: 'auto',
+    [breakpoints.up('md')]: {
+      '& > *': {minWidth: modalSidebarWidth - 16},
+    },
+    [breakpoints.down('sm')]: {
+      // Not a scroller of its own, so the wheel over the filters scrolls them away with the hits.
+      maxHeight: 'none',
+      marginTop: 0,
+      padding: 0,
+      overflow: 'visible',
+      '& > *': {padding: '0 0 4px'},
     },
   },
   input: {
@@ -220,7 +130,9 @@ const styles = defineStyles("SearchLayout", (theme: ThemeType) => ({
   },
 }));
 
-const ROOT_CLASSES = "mx-auto -mt-[50px] mb-auto box-border w-full px-6 pt-0 pb-16 max-md:-mt-2.5 max-md:px-2 max-md:pb-10";
+const ROOT_CLASSES = "mx-auto -mt-[50px] mb-auto box-border w-full px-6 pb-16 max-md:-mt-2.5 max-md:px-2 max-md:pb-10";
+const MODAL_ROOT_CLASSES = "flex h-full flex-col overflow-y-auto overscroll-contain [--header-height:0px] max-md:overflow-y-hidden max-md:pr-[max(8px,env(safe-area-inset-right))] max-md:pl-[max(8px,env(safe-area-inset-left))]";
+const MODAL_SCROLLBAR_CLASSES = "[&::-webkit-scrollbar]:w-3 [&::-webkit-scrollbar-thumb]:rounded-[6px] [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-grey-alpha/45 [&::-webkit-scrollbar-thumb]:bg-clip-padding [&::-webkit-scrollbar-track]:mb-1.5";
 
 function canScrollFurther(from: Element, panel: Element, deltaY: number): boolean {
   for (let element: Element | null = from; element; element = element.parentElement) {
@@ -240,9 +152,12 @@ function forwardWheelToResults(event: React.WheelEvent<HTMLElement>, results: HT
   results.scrollBy({top: event.deltaY * unit});
 }
 
-function SearchFiltersButton({panel, active}: {panel: SearchFilterPanelState, active: boolean}) {
+function SearchFiltersButton({panel, active, className}: {panel: SearchFilterPanelState, active: boolean, className?: string}) {
   return (
-    <button type="button" className="SearchLayout-filtersButton group/filters-button inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-none border-none bg-transparent px-3 py-0.5 type-body2 text-[14px] font-medium whitespace-nowrap text-tab-inactive transition-[color] duration-200 hover:text-tab-inactive-hover focus-visible:outline focus-visible:-outline-offset-1 focus-visible:outline-grey-500 aria-expanded:text-normal motion-reduce:transition-none" aria-expanded={panel.open} aria-controls={panel.id}
+    <button type="button" className={classNames(
+      "group/filters-button inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-none border-none bg-transparent px-3 py-0.5 type-body2 text-[14px] font-medium whitespace-nowrap text-tab-inactive transition-[color] duration-200 hover:text-tab-inactive-hover focus-visible:outline focus-visible:-outline-offset-1 focus-visible:outline-grey-500 aria-expanded:text-normal motion-reduce:transition-none",
+      className,
+    )} aria-expanded={panel.open} aria-controls={panel.id}
       aria-label={active ? "Filters, some set" : undefined} onClick={panel.toggleOpen}>
       <span className="relative inline-flex">
         <AdjustmentsHorizontalIcon aria-hidden="true" className="size-4" />
@@ -285,16 +200,24 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
   const clearKinds = () => setState(previous => ({...previous, kinds: []}));
   const toggleKind = (type: SearchIndexCollectionName) => setState(previous => ({...previous, kinds: toggleSearchKind(previous.kinds, type)}));
 
-  const topBar = <div className="SearchLayout-topBar sticky top-[calc(var(--header-pinned,0)_*_var(--header-height))] z-10 box-border bg-[color:var(--page-background,var(--lw-background-color-default))] px-0 pt-4 pb-3 transition-[top] duration-200 ease-in-out motion-reduce:transition-none max-md:tw-static max-md:pb-2 max-md:[grid-area:controls]">
+  const topBar = <div className={classNames(
+    "z-10 box-border",
+    isModal
+      ? "bg-paper pt-2 pr-3 pb-1 max-md:pr-0 max-md:pb-2"
+      : "sticky top-[calc(var(--header-pinned,0)_*_var(--header-height))] bg-[color:var(--page-background,var(--lw-background-color-default))] pt-4 pb-3 transition-[top] duration-200 ease-in-out motion-reduce:transition-none max-md:tw-static max-md:pb-2 max-md:[grid-area:controls]",
+  )}>
     <form className={classNames(
-      // Author pills wrap the field onto more lines; the buttons beside it stay level with its first line.
-      "SearchLayout-searchBoxRow relative mb-2.5 flex w-full items-center gap-3 max-md:mb-2 [&>.SearchLayout-filtersButton]:mt-1.5 [&>.SearchLayout-filtersButton]:self-start",
-      !!searchBoxEnd && "SearchLayout-withSearchBoxEnd pr-[68px]",
+      "relative flex w-full items-center",
+      isModal ? "mb-1 gap-2 max-md:mb-2 max-md:gap-1" : "mb-2.5 gap-3 max-md:mb-2",
+      !!searchBoxEnd && "pr-16 max-md:pr-[60px]",
     )} role="search" onSubmit={(event) => {
       event.preventDefault();
       if (window.matchMedia('(pointer: coarse)').matches) inputRef.current?.blur();
     }}>
-      <div className="SearchLayout-searchInputArea box-border flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1 bg-paper px-3.5 py-0.5">
+      <div className={classNames(
+        "box-border flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-y-1 bg-paper py-0.5",
+        isModal ? "gap-x-1.5 px-2.5" : "gap-x-2.5 px-3.5",
+      )}>
         <ForumIcon icon="Search" className="shrink-0 text-dim [--icon-size:20px]" />
         <SearchQueryInput
           ref={inputRef}
@@ -312,38 +235,51 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
           {state.filters.tagIds.map(tagId => <SearchWikitagPill key={tagId} tagId={tagId} onRemove={search.removeTag} />)}
         </SearchFilterPills>}
       </div>
-      {isDesktop && isModal && <SearchFiltersButton panel={search.filterPanel} active={hasPanelFilters} />}
+      {isDesktop && isModal && <SearchFiltersButton
+        panel={search.filterPanel}
+        active={hasPanelFilters}
+        // Author pills wrap the field onto more lines; the button beside it stays level with its first line.
+        className="mt-1.5 self-start"
+      />}
       {searchBoxEnd && <div className="absolute top-0 right-0 flex h-11 w-14 items-center justify-center">{searchBoxEnd}</div>}
     </form>
     <div className="flex items-center gap-2">
-      <div
-        // The kind chips would squish if they had less than 96px each, plus the
-        // gaps between them, so below that they fold into one menu button.
-        className="SearchLayout-kindsArea @container min-w-0 flex-auto @min-[616px]:[&_.SearchLayout-kindMenu]:hidden @max-[616px]:[&_.SearchLayout-kinds]:hidden"
-      >
-        <SearchKindBar className={classNames(
-          "SearchLayout-kinds my-1 justify-start gap-2 max-md:m-0",
+      {/* When there isn't room for all of the kind chips, they fold into one menu button. On the page
+          and in the narrow modal, that's below (searchKinds.length + 1) * (96 + 8) - 8 = 616px,
+          and in the wide modal below (searchKinds.length + 1) * (88 + 4) - 4 = 548px. */}
+      <div className="@container min-w-0 flex-auto">
+        <SearchKindBar className={isModal
+          ? "py-0.5 max-md:@max-[616px]:hidden md:gap-1 md:@max-[548px]:hidden [&>button]:min-w-0 max-md:[&>button]:flex-[0_1_96px] md:[&>button]:max-w-40 md:[&>button]:flex-1 md:[&>button]:px-1.5 md:[&>button]:py-1"
           // Just above the fold width the chips give up a few pixels rather than scroll.
-          "[&>button]:min-w-min [&>button]:flex-[0_1_96px]",
+          : "my-1 gap-2 p-1 max-md:my-0 @max-[616px]:hidden [&>button]:min-w-min [&>button]:flex-[0_1_96px]"
+        } enabled={state.kinds} onClear={clearKinds} onToggle={toggleKind} />
+        <SearchKindMenu className={classNames(
+          "my-1 max-md:my-0",
+          isModal ? "max-md:@min-[616px]:hidden md:@min-[548px]:hidden" : "@min-[616px]:hidden",
         )} enabled={state.kinds} onClear={clearKinds} onToggle={toggleKind} />
-        <SearchKindMenu className="SearchLayout-kindMenu mx-0 my-1 max-md:m-0" enabled={state.kinds} onClear={clearKinds} onToggle={toggleKind} />
       </div>
       {!(isDesktop && isModal) && <SearchFiltersButton panel={search.filterPanel} active={hasPanelFilters} />}
     </div>
   </div>;
-  const filters = <SearchPageFilters search={search} className={classes.sidebar}
+  const filters = <SearchPageFilters search={search} className={classNames(classes.sidebar, isModal && classes.sidebarInModal)}
     onWheel={isDesktop ? (event) => forwardWheelToResults(event, isModal ? hitsRef.current : window) : undefined} />;
-  const hits = <div ref={hitsRef} className="SearchLayout-hits max-md:contents">
+  const hits = <div ref={hitsRef} className={classNames(
+    "max-md:contents",
+    // Only the hits scroll, so the search bar stays put above them. The scrollbar's room is
+    // kept when the hits fit, so they don't widen when it goes away.
+    isModal && "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 [scrollbar-gutter:stable]",
+    isModal && MODAL_SCROLLBAR_CLASSES,
+  )}>
     <SearchPageResults search={search} compact={isModal} scrollRoot={scrollRoot} />
   </div>;
 
   if (isNarrowModal) {
-    return <div className={classNames(ROOT_CLASSES, classes.modal)}>
+    return <div className={classNames(MODAL_ROOT_CLASSES, MODAL_SCROLLBAR_CLASSES)}>
       <div {...search.navigation.handlers}>{topBar}</div>
       <div
         ref={narrowScrollRef}
         // Below md the filters open above the hits as a section that scrolls away with them; only the bar stays put.
-        className="SearchLayout-narrowScroll min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(16px,env(safe-area-inset-bottom))]"
+        className={classNames(MODAL_SCROLLBAR_CLASSES, "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(16px,env(safe-area-inset-bottom))]")}
       >
         {filters}
         <div {...search.navigation.handlers}>{hits}</div>
@@ -351,17 +287,33 @@ export default function SearchLayout({search, presentation, autoFocus, searchBox
     </div>;
   }
 
-  return <div className={classNames(
-    ROOT_CLASSES,
-    isModal && classes.modal,
-    !search.filterPanel.open && classes.filtersClosed,
-  )}>
-    <div className="SearchLayout-layout grid grid-cols-[minmax(340px,1fr)_minmax(0,760px)_minmax(0,1fr)] items-start gap-6 [grid-template-areas:'sidebar_results_.'] max-[1400px]:grid-cols-[340px_minmax(0,760px)] max-[1400px]:justify-center max-[1400px]:[grid-template-areas:'sidebar_results'] max-md:auto-rows-[max-content] max-md:grid-cols-[minmax(0,1fr)] max-md:content-start max-md:gap-0 max-md:[grid-template-areas:'controls'_'sidebar'_'hits']">
-      {filters}
-      <div className="SearchLayout-results min-w-0 [grid-area:results] max-md:contents" {...search.navigation.handlers}>
-        {topBar}
-        {hits}
-      </div>
+  const columns = <>
+    {filters}
+    <div className={classNames(
+      "min-w-0 [grid-area:results]",
+      isModal ? "flex min-h-0 flex-col" : "max-md:contents",
+    )} {...search.navigation.handlers}>
+      {topBar}
+      {hits}
     </div>
+  </>;
+
+  if (isModal) {
+    return <div className={classNames(MODAL_ROOT_CLASSES, MODAL_SCROLLBAR_CLASSES)}>
+      <div className={classNames(
+        "grid min-h-[200px] flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden pl-3 transition-[grid-template-columns,column-gap] [grid-template-areas:'sidebar_results']",
+        SEARCH_FILTER_PANEL_TRANSITION_CLASSES,
+        search.filterPanel.open ? "grid-cols-[340px_minmax(0,1fr)] gap-x-1" : "grid-cols-[0px_minmax(0,1fr)] gap-x-0",
+      )}>{columns}</div>
+    </div>;
+  }
+
+  return <div className={ROOT_CLASSES}>
+    <div className={classNames(
+      "grid items-start gap-6 max-[1400px]:justify-center max-md:auto-rows-[max-content] max-md:grid-cols-[minmax(0,1fr)] max-md:content-start max-md:gap-0 max-md:[grid-template-areas:'controls'_'sidebar'_'hits']",
+      search.filterPanel.open
+        ? "grid-cols-[minmax(340px,1fr)_minmax(0,760px)_minmax(0,1fr)] [grid-template-areas:'sidebar_results_.'] max-[1400px]:grid-cols-[340px_minmax(0,760px)] max-[1400px]:[grid-template-areas:'sidebar_results']"
+        : "grid-cols-[minmax(0,760px)] justify-center [grid-template-areas:'results']",
+    )}>{columns}</div>
   </div>;
 }

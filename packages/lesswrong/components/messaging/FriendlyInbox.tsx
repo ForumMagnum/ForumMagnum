@@ -273,9 +273,9 @@ const FriendlyInbox = ({currentUserId, conversationId, view = "userConversations
           )}
           {!selectedConversation && (
             <div className={classNames(
-              "bottom-[10%] m-auto flex w-fit flex-col items-center gap-[25px]",
-              // The below two lines make it look more visually centered
-              "relative",
+              "m-auto flex w-fit flex-col items-center gap-[25px]",
+              // Makes it look more visually centered
+              "relative bottom-[10%]",
             )}>
               <div>
                 <ForumIcon icon="LightbulbChat" className="text-grey-600 [--icon-size:100px]" />

@@ -1,5 +1,8 @@
 import React, { useCallback, useRef, useState } from "react";
 import classNames from "classnames";
+import { defineStyles } from "@/components/hooks/defineStyles";
+import { useStyles } from "@/components/hooks/useStyles";
+import { hideSpoilers } from "@/themes/stylePiping";
 
 const spoilerClassNames = new Set(["spoilers", "spoiler", "spoiler-v2"]);
 
@@ -8,6 +11,17 @@ export const containsSpoilerClassName = (classes: string[]) =>
 
 export const removeSpoilerClassNames = (classes: string[]) =>
   classes.filter(className => !spoilerClassNames.has(className));
+
+const styles = defineStyles("SpoilerBlock", (theme: ThemeType) => ({
+  // An inline spoiler can wrap across lines, which an absolutely-positioned
+  // overlay can't cover reliably, so it's hidden by recoloring instead.
+  inlineHidden: {
+    "&&": hideSpoilers(theme),
+    "&&::selection, && ::selection": {
+      backgroundColor: "transparent",
+    },
+  },
+}));
 
 const interactiveElementSelector = 'a, button, input, select, textarea, summary, [role="button"]';
 
@@ -83,6 +97,7 @@ interface SpoilerBlockProps {
  * doesn't count.
  */
 const SpoilerBlock = ({ attributes, children, inline = false, hasBlockChildren = false }: SpoilerBlockProps) => {
+  const classes = useStyles(styles);
   const [hovering, setHovering] = useState(false);
   const [hoveredChildIndex, setHoveredChildIndex] = useState<number | null>(null);
   const [tapRevealed, setTapRevealed] = useState(false);
@@ -149,9 +164,7 @@ const SpoilerBlock = ({ attributes, children, inline = false, hasBlockChildren =
         // Leaves a light grey background over the revealed spoiler to make it
         // more obvious where it started and ended.
         wholeBlockRevealed && "bg-panel-revealed-spoiler-block",
-        // An inline spoiler can wrap across lines, which an absolutely-positioned
-        // overlay can't cover reliably, so it's hidden by recoloring instead.
-        inline && !wholeBlockRevealed && "bg-panel-spoiler-block! text-(color:--lw-background-color-panel-spoiler-block)! caret-always-white! **:text-(color:--lw-background-color-panel-spoiler-block)! [&_canvas]:opacity-0! [&_code]:bg-panel-spoiler-block! [&_iframe]:opacity-0! [&_img]:opacity-0! [&_svg]:opacity-0! [&_video]:opacity-0! [&_a]:[&::after]:text-(color:--lw-background-color-panel-spoiler-block)! [&::selection]:bg-transparent! **:[&::selection]:bg-transparent!",
+        inline && !wholeBlockRevealed && classes.inlineHidden,
       )}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}

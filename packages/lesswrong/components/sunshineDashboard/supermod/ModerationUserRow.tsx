@@ -5,6 +5,7 @@ import FlagIcon from '@/lib/vendor/@material-ui/icons/src/Flag';
 import DescriptionIcon from '@/lib/vendor/@material-ui/icons/src/Description'
 import MessageIcon from '@/lib/vendor/@material-ui/icons/src/Message'
 import LWTooltip from '@/components/common/LWTooltip';
+import { FOCUSED_LIST_ITEM_CLASSES, getKarmaColorClass, LIST_ITEM_CLASSES } from './supermodClasses';
 
 const ICON_CLASSES = "relative top-[3px] mr-[3px] size-[13px] text-grey-500";
 
@@ -26,16 +27,15 @@ const ModerationUserRow = ({
   children: React.ReactNode;
 }) => {
   const karma = user.karma;
-  const karmaClass = karma < 0 ? "text-error-main" : karma < 10 ? "text-grey-600" : "text-primary-main";
+  const karmaClass = getKarmaColorClass(karma);
 
   return (
     <div
       className={classNames(
-        "flex min-w-0 cursor-pointer items-center overflow-hidden border-b border-b-grey-alpha/10 px-5 py-3 transition-[background-color] duration-100 max-md:flex-wrap max-md:gap-y-1 max-md:py-2.5 max-md:pr-3",
-        user.sunshineFlagged ? "bg-panel-sunshine-flagged-user" : "hover:bg-grey-50",
-        // 20 - 3 to account for border
-        isFocused ? "border-l-[3px] border-l-primary-main pl-[17px] max-md:pl-[9px]" : "max-md:pl-3",
-        isFocused && !user.sunshineFlagged && "bg-grey-100",
+        LIST_ITEM_CLASSES,
+        "max-md:flex-wrap max-md:gap-y-1 max-md:py-2.5 max-md:pr-3",
+        isFocused ? classNames(FOCUSED_LIST_ITEM_CLASSES, "max-md:pl-[9px]") : "max-md:pl-3",
+        user.sunshineFlagged && "bg-panel-sunshine-flagged-user!",
       )}
       onClick={onOpen}
     >

@@ -9,8 +9,12 @@ import SpoilerBlock, {
   removeSpoilerClassNames,
 } from "@/components/contents/SpoilerBlock";
 
+jest.mock("@/components/hooks/useStyles", () => ({
+  useStyles: () => ({ inlineHidden: "SpoilerBlock-inlineHidden" }),
+}));
+
 const REVEALED_CLASS = "bg-panel-revealed-spoiler-block";
-const INLINE_HIDDEN_CLASS = "bg-panel-spoiler-block!";
+const INLINE_HIDDEN_CLASS = "SpoilerBlock-inlineHidden";
 const OVERLAY_SELECTOR = '[aria-hidden="true"]';
 
 type PointerType = "mouse" | "touch";

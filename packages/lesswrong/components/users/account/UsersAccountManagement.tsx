@@ -35,7 +35,7 @@ const UsersAccountManagement = ({terms: { slug }}: {
 
   return (
     <DummyFormGroup label={"Deactivate account"} startCollapsed={true}>
-      <div className="flex flex-col gap-4 px-0 py-2">
+      <div className="flex flex-col gap-4 py-2">
         <DeactivateAccountSection user={user} />
         <DeleteAccountSection user={user} />
       </div>

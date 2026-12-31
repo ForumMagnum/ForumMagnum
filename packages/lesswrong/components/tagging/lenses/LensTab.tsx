@@ -95,7 +95,7 @@ const LensTab = ({ lens, isSelected, getSelectedLensUrlPath, switchLens }: {
           "m-0 inline-flex min-h-12 max-w-[264px] min-w-max shrink-0 cursor-pointer appearance-none items-center justify-center rounded-none rounded-t-[6px] align-middle font-medium whitespace-normal no-underline outline-none select-none [-webkit-tap-highlight-color:transparent] max-md:h-full max-md:min-h-auto max-md:py-0.5 md:border md:border-transparent",
           isSelected ? "relative overflow-hidden bg-transparent" : "bg-grey-alpha/10 opacity-70 dark:bg-grey-alpha/15",
           // This entire block is to get us a rounded border with a gradient fade to the bottom, while keeping the lens the same height as the non-selected ones
-          isSelected && "md:before:pointer-events-none md:before:absolute md:before:inset-0 md:before:rounded-t-[6px] md:before:border-t md:before:border-r md:before:border-b-0 md:before:border-l md:before:border-grey-400 md:before:mask-[linear-gradient(to_bottom,var(--lw-color-grey-alpha)_0%,transparent_100%)]",
+          isSelected && "md:before:pointer-events-none md:before:absolute md:before:inset-0 md:before:rounded-t-[6px] md:before:border md:before:border-b-0 md:before:border-grey-400 md:before:mask-[linear-gradient(to_bottom,var(--lw-color-grey-alpha)_0%,transparent_100%)]",
         )}>
           <span className="inline-flex w-full flex-col items-center justify-center">
             <span className="-mb-px px-3 pt-[3px] pb-0 max-md:-mt-0.5 max-md:w-full max-md:px-1.5 max-md:pt-0">

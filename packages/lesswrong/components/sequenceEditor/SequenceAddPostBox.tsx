@@ -124,7 +124,7 @@ const SequenceAddPostBox = ({ onAdd, onClose, getChapterNameForPost }: {
     </>;
   };
 
-  return <div className="mx-0 my-2 rounded-[8px] border border-grey-alpha/14 bg-panel-default">
+  return <div className="my-2 rounded-[8px] border border-grey-alpha/14 bg-panel-default">
     <div className="flex items-start gap-2 border-b border-grey-alpha/10 px-3 py-2">
       <div className="min-w-0 grow">
         <SearchAutoComplete

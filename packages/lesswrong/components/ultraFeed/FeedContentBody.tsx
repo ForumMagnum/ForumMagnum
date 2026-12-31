@@ -283,14 +283,14 @@ const FeedContentBody = ({
           </div>
           {wasTruncated && !isExpanded && isRead && (
             <div className={classNames(
-              "hidden max-md:pointer-events-none max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-1 max-md:block max-md:bg-[linear-gradient(to_bottom,transparent_0%,var(--lw-background-color-ultra-feed-read-background-mobile)_100%)] max-md:opacity-80",
+              "pointer-events-none absolute inset-x-0 bottom-0 z-1 bg-[linear-gradient(to_bottom,transparent_0%,var(--lw-background-color-ultra-feed-read-background-mobile)_100%)] opacity-80 md:hidden",
               // LessWrong body2 lineHeight is 19.8px, so 3 lines = ~60px
-              "max-md:h-[60px]",
+              "h-[60px]",
             )} />
           )}
           {actionText && wasTruncated && !isExpanded && (
             <span 
-              className="hidden max-md:absolute max-md:right-2 max-md:bottom-0 max-md:z-2 max-md:inline-block max-md:cursor-pointer max-md:bg-ultra-feed-read-background-mobile max-md:pr-1 max-md:pl-2 max-md:font-sans max-md:[font-size:inherit] max-md:text-ultra-feed-dim"
+              className="absolute right-2 bottom-0 z-2 cursor-pointer bg-ultra-feed-read-background-mobile pr-1 pl-2 font-sans [font-size:inherit] text-ultra-feed-dim md:hidden"
               onClick={handleActionClick}
             >
               {actionText}

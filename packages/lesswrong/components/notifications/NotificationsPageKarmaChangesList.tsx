@@ -1,5 +1,4 @@
 import React from 'react';
-import classNames from 'classnames';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useCurrentUser } from '../common/withUser';
 import Loading from '../vulcan-core/Loading';
@@ -12,8 +11,8 @@ import { NewReactions } from '../users/karmaChanges/NewReactions';
 import { UserKarmaChangesQuery } from '../users/karmaChanges/KarmaChangeNotifier';
 import { useNavigate } from '@/lib/routeUtil';
 
-const SECTION_HEADER_CLASSES = "border-b border-grey-alpha/10 px-4 pt-3 pb-1.5 text-[12px] font-semibold tracking-[0.05em] text-dim55 uppercase";
-const EMPTY_CLASSES = "px-4 py-8 text-center text-[14px] text-dim55";
+const SECTION_HEADER_CLASSES = "border-b border-grey-alpha/10 px-4 pt-3 pb-1.5 type-body2 text-[12px] font-semibold tracking-[0.05em] text-dim55 uppercase";
+const EMPTY_CLASSES = "px-4 py-8 text-center type-body2 text-[14px] text-dim55";
 
 function KarmaChangeItemRow({link, scoreChange, addedReacts, description}: {
   link: string;
@@ -70,21 +69,21 @@ const NotificationsPageKarmaChangesList = () => {
   }
 
   if (!karmaChanges) {
-    return <div className={classNames(EMPTY_CLASSES, "type-body2")}>No karma changes to show</div>;
+    return <div className={EMPTY_CLASSES}>No karma changes to show</div>;
   }
 
   const { posts, comments, tagRevisions } = karmaChanges;
   const hasAny = (posts?.length ?? 0) > 0 || (comments?.length ?? 0) > 0 || (tagRevisions?.length ?? 0) > 0;
 
   if (!hasAny) {
-    return <div className={classNames(EMPTY_CLASSES, "type-body2")}>No karma changes in the current period</div>;
+    return <div className={EMPTY_CLASSES}>No karma changes in the current period</div>;
   }
 
   return (
     <ul className="m-0 list-none p-0">
       {posts && posts.length > 0 && (
         <>
-          <li className={classNames(SECTION_HEADER_CLASSES, "type-body2")}>Posts</li>
+          <li className={SECTION_HEADER_CLASSES}>Posts</li>
           {posts.map((postChange) => (
             <KarmaChangeItemRow
               key={postChange._id}
@@ -98,7 +97,7 @@ const NotificationsPageKarmaChangesList = () => {
       )}
       {comments && comments.length > 0 && (
         <>
-          <li className={classNames(SECTION_HEADER_CLASSES, "type-body2")}>Comments</li>
+          <li className={SECTION_HEADER_CLASSES}>Comments</li>
           {comments.map((commentChange) => (
             <KarmaChangeItemRow
               key={commentChange._id}
@@ -117,7 +116,7 @@ const NotificationsPageKarmaChangesList = () => {
       )}
       {tagRevisions && tagRevisions.length > 0 && (
         <>
-          <li className={classNames(SECTION_HEADER_CLASSES, "type-body2")}>Tag Revisions</li>
+          <li className={SECTION_HEADER_CLASSES}>Tag Revisions</li>
           {tagRevisions.map((tagChange) => (
             <KarmaChangeItemRow
               key={tagChange._id}

@@ -181,10 +181,10 @@ export function CommentsComposer({
         placeholder={placeholder}
       />
       <Button
-        className="group/send-button absolute top-2 right-2.5 bg-transparent hover:hover:bg-transparent"
+        className="group/send-button absolute top-2 right-2.5 bg-transparent hover:bg-transparent!"
         onClick={submitComment}
         disabled={!canSubmit}>
-        <SendIcon className="inline-block size-5 align-[-10px] opacity-50 transition-opacity duration-200 ease-linear group-hover/send-button:text-grey-alpha/85 group-hover/send-button:opacity-100 group-disabled/send-button:opacity-30 group-disabled/send-button:group-hover/send-button:opacity-30 group-disabled/send-button:group-hover/send-button:filter-none" />
+        <SendIcon className="inline-block size-5 align-[-10px] opacity-50 transition-opacity duration-200 ease-linear group-hover/send-button:text-grey-alpha/85 group-hover/send-button:opacity-100 group-disabled/send-button:opacity-30" />
       </Button>
     </>
   );

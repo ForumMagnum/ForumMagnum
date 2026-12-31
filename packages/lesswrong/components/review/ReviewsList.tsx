@@ -49,7 +49,7 @@ export const ReviewsList = ({title, defaultSort, reviewYear}: {
     if (sortReviews === "new") return -(new Date(obj.postedAt))
   })
   
-  return <div className="-mt-6 bg-translucent-background px-4 pt-0 pb-4">
+  return <div className="-mt-6 bg-translucent-background px-4 pb-4">
         <SectionTitle title={title}>
           <Select
             value={sortReviews}

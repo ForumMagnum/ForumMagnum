@@ -67,7 +67,7 @@ const PostsPagePostFooter = ({post, sequenceId}: {
         }
       </>
     }
-    {sequenceId && <div className="m-auto w-[640px] max-md:w-full max-md:max-w-[720px]">
+    {sequenceId && <div className="m-auto w-[640px] max-md:w-full max-md:max-w-column">
       {('sequence' in post) && <AnalyticsContext pageSectionContext="bottomSequenceNavigation">
         <BottomNavigation post={post}/>
       </AnalyticsContext>}

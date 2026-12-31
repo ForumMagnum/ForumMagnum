@@ -5,16 +5,13 @@
   --breakpoint-md: 960px;
   --breakpoint-lg: 1280px;
   --breakpoint-xl: 1920px;
+  --breakpoint-full-nav: 1424px;
   --container-post-column: 682px;
+  --container-column: 720px;
   --container-section: 765px;
-  --text-body1: 18.2px;
-  --text-body1--line-height: 26px;
+  --container-llm-chat-sidebar: 500px;
   --text-body2: 15.08px;
   --text-body2--line-height: 19.8px;
-  --text-small-text: 13px;
-  --text-small-text--line-height: 18.2px;
-  --text-tiny-text: 9.75px;
-  --text-tiny-text--line-height: 18.2px;
   --font-research-sans: var(--font-geist-sans, "freight-sans-pro"), GreekFallback, Calibri, "Gill Sans", "Gill Sans MT", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-research-mono: var(--font-geist-mono, "source-code-pro"), ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --font-weight-normal: 400;
@@ -26,52 +23,43 @@
   --ease-out: ease-out;
   --ease-in-out: ease-in-out;
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --z-index-frontpage-books: 0;
+  --color-debate-participant-1: #1192e8;
+  --color-debate-participant-2: #198038;
+  --color-debate-participant-3: #b28600;
+  --color-debate-participant-4: #9f1853;
+  --color-debate-participant-5: #a56eff;
+  --color-debate-participant-6: #6C7BFF;
+  --shadow-elevation-0: none;
+  --shadow-elevation-1: 0px 1px 3px 0px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 1px 1px 0px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 2px 1px -1px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
+  --shadow-elevation-2: 0px 1px 5px 0px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 2px 2px 0px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 3px 1px -2px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
+  --shadow-elevation-3: 0px 1px 8px 0px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 3px 4px 0px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 3px 3px -2px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
+  --shadow-elevation-6: 0px 3px 5px -1px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 6px 10px 0px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 1px 18px 0px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
+  --shadow-elevation-8: 0px 5px 5px -3px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 8px 10px 1px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 3px 14px 2px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
+  --shadow-elevation-10: 0px 6px 6px -3px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 10px 14px 1px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 4px 18px 3px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
+  --shadow-elevation-12: 0px 7px 8px -4px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 12px 17px 2px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 5px 22px 4px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
+  --shadow-elevation-16: 0px 8px 10px -5px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 16px 24px 2px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 6px 30px 5px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
+  --shadow-elevation-24: 0px 11px 15px -7px light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0px 24px 38px 3px light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0px 9px 46px 8px light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12));
   --z-index-frontpage-splash-image: 0;
-  --z-index-sequence-banner: 0;
-  --z-index-review-expand-button: 1;
   --z-index-review-voting-canvas: 1;
-  --z-index-best-of-less-wrong-admin-header: 1;
-  --z-index-mod-top-bar: 1;
   --z-index-spotlight-item: 1;
-  --z-index-editor-presence-list: 1;
-  --z-index-posts-page-splash-header: 1;
   --z-index-single-column-section: 2;
   --z-index-spotlight-item-close-button: 2;
-  --z-index-comments-menu: 2;
   --z-index-sequences-page-content: 2;
-  --z-index-sequences-image-scrim: 2;
-  --z-index-link-card: 2;
   --z-index-posts-vote: 2;
   --z-index-post-item-author: 2;
-  --z-index-single-line-comment-meta: 3;
-  --z-index-post-item-title: 3;
-  --z-index-sidebar-hover-over: 3;
-  --z-index-sidebar-action-menu: 3;
-  --z-index-comment-permalink-icon: 3;
-  --z-index-new-wiki-tag-button: 3;
   --z-index-review-voting-menu: 4;
-  --z-index-single-line-comment-hover: 4;
-  --z-index-question-page-whitescreen: 4;
-  --z-index-textbox: 5;
-  --z-index-styled-map-popup: 6;
   --z-index-next-unread: 999;
   --z-index-sunshine-sidebar: 1000;
   --z-index-reactions-footer: 1001;
   --z-index-intercom-button: 1030;
   --z-index-drawer: 1400;
   --z-index-modal: 1450;
-  --z-index-ultrafeed-modal: 1350;
-  --z-index-blurred-background-modal: 1350;
-  --z-index-confirm-logout-modal: 1351;
   --z-index-overflow-nav-buttons: 1352;
   --z-index-language-model-chat-button: 1030;
   --z-index-side-comment-box: 1040;
   --z-index-language-model-chat: 1041;
   --z-index-narration-player: 1042;
-  --z-index-post-item-menu: 1050;
   --z-index-snackbar: 1400;
-  --z-index-tab-navigation: 1101;
   --z-index-hide-table-of-contents-button: 1200;
   --z-index-header: 1300;
   --z-index-karma-change-notifier: 1400;
@@ -82,35 +70,34 @@
   --z-index-lw-popper: 10000;
   --z-index-lw-popper-tooltip: 10001;
   --z-index-login-dialog: 10002;
-  --z-index-ultrafeed-modal-header: 1600;
   --z-index-ultrafeed-bottom-bar: 1700;
-  --z-index-search-bar: 100000;
   --z-index-comment-box-popup: 10000000001;
   --z-index-petrov-day-button: 6;
   --z-index-petrov-day-loss: 1000000;
-  --text-color-normal: var(--lw-text-color-normal);
   --text-color-primary: var(--lw-text-color-primary);
   --text-color-secondary: var(--lw-text-color-secondary);
+  --text-color-normal: var(--lw-text-color-normal);
+  --text-color-max-intensity: var(--lw-text-color-max-intensity);
+  --text-color-disabled: var(--lw-text-color-disabled);
+  --text-color-slightly-intense: var(--lw-text-color-slightly-intense);
+  --text-color-slightly-intense2: var(--lw-text-color-slightly-intense2);
+  --text-color-slightly-dim: var(--lw-text-color-slightly-dim);
+  --text-color-slightly-dim2: var(--lw-text-color-slightly-dim2);
   --text-color-dim: var(--lw-text-color-dim);
   --text-color-dim40: var(--lw-text-color-dim40);
   --text-color-dim45: var(--lw-text-color-dim45);
   --text-color-dim55: var(--lw-text-color-dim55);
   --text-color-dim60: var(--lw-text-color-dim60);
-  --text-color-slightly-dim: var(--lw-text-color-slightly-dim);
-  --text-color-slightly-dim2: var(--lw-text-color-slightly-dim2);
-  --text-color-slightly-intense: var(--lw-text-color-slightly-intense);
-  --text-color-slightly-intense2: var(--lw-text-color-slightly-intense2);
-  --text-color-max-intensity: var(--lw-text-color-max-intensity);
-  --text-color-always-light-grey: var(--lw-text-color-always-light-grey);
-  --text-color-inverted-background-text: var(--lw-text-color-inverted-background-text);
-  --text-color-warning: var(--lw-text-color-warning);
-  --text-color-error: var(--lw-text-color-error);
-  --text-color-error2: var(--lw-text-color-error2);
-  --text-color-primary-alert: var(--lw-text-color-primary-alert);
-  --text-color-amber: var(--lw-text-color-amber);
-  --text-color-jargon-term: var(--lw-text-color-jargon-term);
   --text-color-chars-added: var(--lw-text-color-chars-added);
   --text-color-chars-removed: var(--lw-text-color-chars-removed);
+  --text-color-inverted-background-text: var(--lw-text-color-inverted-background-text);
+  --text-color-primary-alert: var(--lw-text-color-primary-alert);
+  --text-color-error: var(--lw-text-color-error);
+  --text-color-error2: var(--lw-text-color-error2);
+  --text-color-warning: var(--lw-text-color-warning);
+  --text-color-amber: var(--lw-text-color-amber);
+  --text-color-always-light-grey: var(--lw-text-color-always-light-grey);
+  --text-color-jargon-term: var(--lw-text-color-jargon-term);
   --text-color-header: var(--lw-text-color-header);
   --text-color-tab-inactive: var(--lw-text-color-tab-inactive);
   --text-color-tab-inactive-hover: var(--lw-text-color-tab-inactive-hover);
@@ -118,14 +105,18 @@
   --background-color-default: var(--lw-background-color-default);
   --background-color-paper: var(--lw-background-color-paper);
   --background-color-page-active-area-background: var(--lw-background-color-page-active-area-background);
+  --background-color-profile-page-background: var(--lw-background-color-profile-page-background);
+  --background-color-hover: var(--lw-background-color-hover);
   --background-color-translucent-background: var(--lw-background-color-translucent-background);
-  --background-color-primary-translucent: var(--lw-background-color-primary-translucent);
-  --background-color-warning-translucent: var(--lw-background-color-warning-translucent);
   --background-color-diff-inserted: var(--lw-background-color-diff-inserted);
   --background-color-diff-deleted: var(--lw-background-color-diff-deleted);
-  --background-color-hover: var(--lw-background-color-hover);
-  --background-color-profile-page-background: var(--lw-background-color-profile-page-background);
+  --background-color-primary-translucent: var(--lw-background-color-primary-translucent);
+  --background-color-warning-translucent: var(--lw-background-color-warning-translucent);
   --background-color-panel-default: var(--lw-background-color-panel-default);
+  --background-color-panel-translucent: var(--lw-background-color-panel-translucent);
+  --background-color-panel-translucent2: var(--lw-background-color-panel-translucent2);
+  --background-color-panel-translucent3: var(--lw-background-color-panel-translucent3);
+  --background-color-panel-translucent4: var(--lw-background-color-panel-translucent4);
   --background-color-panel-hover-highlight-grey: var(--lw-background-color-panel-hover-highlight-grey);
   --background-color-panel-posts-item-hover: var(--lw-background-color-panel-posts-item-hover);
   --background-color-panel-darken02: var(--lw-background-color-panel-darken02);
@@ -137,14 +128,11 @@
   --background-color-panel-darken15: var(--lw-background-color-panel-darken15);
   --background-color-panel-darken20: var(--lw-background-color-panel-darken20);
   --background-color-panel-darken40: var(--lw-background-color-panel-darken40);
-  --background-color-panel-translucent: var(--lw-background-color-panel-translucent);
-  --background-color-panel-translucent2: var(--lw-background-color-panel-translucent2);
-  --background-color-panel-translucent3: var(--lw-background-color-panel-translucent3);
-  --background-color-panel-translucent4: var(--lw-background-color-panel-translucent4);
   --background-color-panel-comment-node-even: var(--lw-background-color-panel-comment-node-even);
   --background-color-panel-comment-node-odd: var(--lw-background-color-panel-comment-node-odd);
   --background-color-panel-comment-node-root: var(--lw-background-color-panel-comment-node-root);
   --background-color-panel-comment-moderator-hat: var(--lw-background-color-panel-comment-moderator-hat);
+  --background-color-panel-comment-highlight-animation: var(--lw-background-color-panel-comment-highlight-animation);
   --background-color-panel-metaculus-background: var(--lw-background-color-panel-metaculus-background);
   --background-color-panel-spoiler-block: var(--lw-background-color-panel-spoiler-block);
   --background-color-panel-revealed-spoiler-block: var(--lw-background-color-panel-revealed-spoiler-block);
@@ -192,6 +180,9 @@
   --color-link-color: var(--lw-color-link-color);
   --color-link-visited: var(--lw-color-link-visited);
   --color-review-winner: var(--lw-color-review-winner);
+  --color-review-active-progress: var(--lw-color-review-active-progress);
+  --color-review-progress-bar: var(--lw-color-review-progress-bar);
+  --color-comment-border: var(--lw-color-comment-border);
   --color-arbital-green: var(--lw-color-arbital-green);
   --color-editor-focus-ring: var(--lw-color-editor-focus-ring);
   --color-editor-modal-overlay: var(--lw-color-editor-modal-overlay);
@@ -261,27 +252,28 @@
 @utility tw-static { position: static; }
 @utility tw-size-full { width: 100%; height: 100%; }
 @utility tw-text-justify { text-align: justify; }
-@utility type-body1 { font-size: 18.2px; line-height: 26px; font-weight: 400; font-family: var(--lw-font-sans); color: var(--lw-text-color-primary); }
-@utility type-body2 { font-weight: 400; font-size: 15.08px; line-height: 19.8px; font-family: var(--lw-font-sans); color: var(--lw-text-color-primary); }
-@utility type-small-text { font-family: var(--lw-font-sans); font-weight: 400; font-size: 13px; line-height: 18.2px; }
-@utility type-tiny-text { font-weight: 400; font-size: 9.75px; line-height: 18.2px; }
-@utility type-comment { font-family: var(--lw-font-sans); font-variant-numeric: var(--lw-content-numerals); --lw-bold-weight: var(--lw-comment-bold-weight); }
 @utility type-post { font-family: var(--lw-font-serif); font-variant-numeric: var(--lw-content-numerals); }
+@utility type-comment { font-family: var(--lw-font-sans); font-variant-numeric: var(--lw-content-numerals); --lw-bold-weight: var(--lw-comment-bold-weight); }
 @utility type-content-numerals { font-variant-numeric: var(--lw-content-numerals); }
 @utility type-content-notice { font-style: italic; color: var(--lw-color-grey-600); font-size: .9em; margin-bottom: 20px; word-break: break-word; }
+@utility type-body1 { font-size: 18.2px; line-height: 26px; font-weight: 400; font-family: var(--lw-font-sans); color: var(--lw-text-color-primary); }
+@utility type-body2 { font-weight: 400; font-size: 15.08px; line-height: 19.8px; font-family: var(--lw-font-sans); color: var(--lw-text-color-primary); }
+@utility type-headline { font-size: 1.5rem; font-weight: 400; font-family: var(--lw-font-serif); line-height: 1.35417em; color: var(--lw-text-color-primary); }
+@utility type-chapter-title { font-family: var(--lw-font-serif); font-size: 1.2em; text-transform: uppercase; color: var(--lw-color-grey-600); }
+@utility type-large-chapter-title { font-family: var(--lw-font-serif); font-size: 18.2px; margin: 1.5em 0 .5em 0; color: var(--lw-color-grey-800); }
+@utility type-small-text { font-family: var(--lw-font-sans); font-weight: 400; font-size: 13px; line-height: 18.2px; }
+@utility type-tiny-text { font-weight: 400; font-size: 9.75px; line-height: 18.2px; }
 @utility type-display0 { color: var(--lw-color-grey-700); font-size: 20.8px; margin-top: 1em; font-weight: 400; line-height: 1.20588em; }
 @utility type-display1 { color: var(--lw-color-grey-800); font-size: 26px; margin-top: 1em; font-weight: 400; font-family: var(--lw-font-sans); line-height: 1.20588em; }
 @utility type-display2 { color: var(--lw-color-grey-800); font-size: 36.4px; margin-top: 1em; font-weight: var(--lw-display-weight); font-family: var(--lw-font-sans); line-height: 1.13333em; margin-left: -.02em; }
 @utility type-display3 { color: var(--lw-color-grey-800); margin-top: 1.2em; font-size: 39px; font-weight: var(--lw-display-weight); font-family: var(--lw-font-sans); letter-spacing: -.02em; line-height: 1.30357em; margin-left: -.02em; }
 @utility type-display4 { color: var(--lw-color-grey-800); font-size: 7rem; font-weight: 300; font-family: var(--lw-font-sans); letter-spacing: -.04em; line-height: 1.14286em; margin-left: -.04em; }
-@utility type-headline { font-size: 1.5rem; font-weight: 400; font-family: var(--lw-font-serif); line-height: 1.35417em; color: var(--lw-text-color-primary); }
 @utility type-title { font-size: 18px; font-weight: 500; margin-bottom: 3px; font-family: var(--lw-font-header); line-height: 1.16667em; color: var(--lw-text-color-primary); }
+@utility type-code { font-family: var(--lw-font-mono); font-size: .7em; font-weight: 400; background-color: var(--lw-color-grey-100); border-radius: 2px; padding-top: 3px; padding-bottom: 3px; line-height: 1.42; }
 @utility type-subheading { font-size: 15px; color: var(--lw-color-grey-600); font-weight: 400; font-family: var(--lw-font-serif); line-height: 1.5em; }
 @utility type-subtitle { font-size: 16px; font-weight: 600; margin-bottom: 6.5px; }
-@utility type-chapter-title { font-family: var(--lw-font-serif); font-size: 1.2em; text-transform: uppercase; color: var(--lw-color-grey-600); }
-@utility type-large-chapter-title { font-family: var(--lw-font-serif); font-size: 18.2px; margin: 1.5em 0 .5em 0; color: var(--lw-color-grey-800); }
-@utility type-code { font-family: var(--lw-font-mono); font-size: .7em; font-weight: 400; background-color: var(--lw-color-grey-100); border-radius: 2px; padding-top: 3px; padding-bottom: 3px; line-height: 1.42; }
 @utility type-small-caps { font-variant-caps: small-caps; }
+@utility border-b-item-separator { border-bottom: var(--lw-item-separator); }
 @custom-variant hover (&:hover);
 @custom-variant dark {
   &:where(.theme-dark, .theme-dark *) { @slot; }

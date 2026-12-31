@@ -11,8 +11,9 @@ import { SideItem } from "../contents/SideItems";
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 
-const JARGON_TERM_CLASSES = "cursor-pointer pt-0.5 text-[1.1rem] capitalize";
-const PINNED_PIN_ICON_CLASSES = "GlossarySidebar-pinnedPinIcon block text-grey-900 opacity-50 group-hover/glossary-container:text-jargon-term group-hover/glossary-container:opacity-100! group-hover/glossary-container:brightness-93";
+const JARGON_TERM_CLASSES = "cursor-pointer pt-0.5 type-body2 type-post text-[1.1rem] capitalize";
+const PIN_ICON_CLASSES = "-mt-px mr-2 cursor-pointer [--icon-size:18px] group-hover/glossary-container:text-jargon-term";
+const PINNED_PIN_ICON_CLASSES = "block text-grey-900 opacity-85 group-hover/glossary-container:opacity-100! group-hover/glossary-container:brightness-93";
 
 const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCount, unapprovedTermsCount}: {
   post: PostsWithNavigationAndRevision | PostsWithNavigation,
@@ -70,7 +71,6 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
       >
         <div className={classNames(
           JARGON_TERM_CLASSES,
-          "type-body2 type-post",
           jargonTerm.approved ? "text-grey-800" : "text-grey-400",
         )}>{jargonTerm.term}</div>
       </JargonTooltip>
@@ -94,7 +94,6 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
       >
         <div className={classNames(
           JARGON_TERM_CLASSES,
-          "type-body2 type-post",
           jargonTerm.approved ? "text-grey-800" : "text-grey-400",
         )}>{jargonTerm.term}</div>
       </JargonTooltip>
@@ -129,7 +128,7 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
         </h3> 
         <ForumIcon icon="Dictionary" className={classNames(
           // icon should be semi-transparent by default, escalatingly visible when hovering over the glossary container or over itself, directly
-          "GlossarySidebar-pinIcon -mt-px mr-2 cursor-pointer [--icon-size:18px] group-hover/glossary-container:text-jargon-term",
+          PIN_ICON_CLASSES,
           displayAsPinned ? PINNED_PIN_ICON_CLASSES : "text-grey-600 opacity-0 group-hover/glossary-container:opacity-70! hover:opacity-70!",
         )} />
       </div>
@@ -140,7 +139,7 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
     <LWTooltip title={<div>Pin to {displayAsPinned ? 'hide' : 'show'} a hacky AI generated glossary<br/> that the author doesn't endorse<div><em>(Opt/Alt + Shift + G)</em></div></div>} inlineBlock={false} placement='top-end' popperClassName="mb-3">
       <div className="mb-3 flex items-start" onClick={(e) => setShowAllTerms(e, !showAllTerms, 'unapprovedGlossaryClick')}  {...unapprovedHoverHandlers}>
         <ForumIcon icon="Dictionary" className={classNames(
-          "GlossarySidebar-pinIcon -mt-px mr-2 cursor-pointer [--icon-size:18px] group-hover/glossary-container:text-jargon-term",
+          PIN_ICON_CLASSES,
           displayAsPinned ? PINNED_PIN_ICON_CLASSES : "text-grey-600 opacity-40 group-hover/glossary-container:opacity-70! hover:opacity-70!",
         )} />
         {displayAsPinned && <p className="my-0 mr-1.5 type-body2 type-post font-semibold">Glossary (Auto)</p>}
@@ -165,7 +164,7 @@ const GlossarySidebar = ({post, showAllTerms, setShowAllTerms, approvedTermsCoun
           "z-1 pt-[30px] pb-5 max-lg:hidden",
           // Hide other side items behind the glossary sidebar when it's pinned and we're scrolling down
           "bg-page-active-area-background",
-          displayAsPinned && "sticky top-[100px] [&_.GlossarySidebar-pinIcon]:opacity-50 [&_.GlossarySidebar-pinnedPinIcon]:opacity-85",
+          displayAsPinned && "sticky top-[100px]",
         )} ref={glossaryContainerRef}>
           <div className={classNames(
             // Hide the overflow fade when hovering over the glossary container

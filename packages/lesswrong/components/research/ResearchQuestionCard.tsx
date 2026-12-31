@@ -127,7 +127,7 @@ export const ResearchQuestionCard = ({ conversationId, prompt, answers, actionab
   const interactive = actionable && !answered && !submitted;
 
   return (
-    <div className="mx-0 my-2 rounded-[12px] border border-research-warm/14 bg-research-chat-surface px-3.5 pt-3 pb-3.5 font-research-sans [corner-shape:squircle]">
+    <div className="my-2 rounded-[12px] border border-research-warm/14 bg-research-chat-surface px-3.5 pt-3 pb-3.5 font-research-sans [corner-shape:squircle]">
       <div className="mb-2.5 flex items-center gap-[7px]">
         <span className="font-research-mono text-[12px] text-primary-main select-none">?</span>
         <span className="font-research-mono text-[10.5px] tracking-[0.06em] text-research-warm/50 uppercase">Question{prompt.questions.length > 1 ? 's' : ''} for you</span>

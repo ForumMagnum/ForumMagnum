@@ -3,8 +3,8 @@ import TextField, { TextFieldProps } from '@/lib/vendor/@material-ui/core/src/Te
 import classNames from 'classnames';
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
 
-const TEXT_FIELD_CLASSES = classNames(
-  "MuiTextField-textField w-[350px] text-[15px]",
+export const TEXT_FIELD_CLASSES = classNames(
+  "w-[350px] text-[15px]",
   // leaving 30px so that the "clear" button for select forms has room
   "max-md:w-[calc(100%_-_30px)]",
 );
@@ -96,7 +96,7 @@ export function MuiTextField<T extends string | string[] | number | null | undef
         ...InputLabelProps
       }}
       className={classNames(
-        className ?? TEXT_FIELD_CLASSES,
+        className ?? classNames("MuiTextField-textField", TEXT_FIELD_CLASSES),
         fullWidth && "w-full",
       )}
       disabled={disabled}

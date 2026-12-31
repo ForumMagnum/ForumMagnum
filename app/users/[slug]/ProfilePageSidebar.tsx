@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useState, Suspense } from "react";
 import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import { PROFILE_PAGE_READ_MORE_LINK_CLASSES } from "./profileStyles";
+import { PROFILE_PAGE_DIVIDER_CLASSES, PROFILE_PAGE_READ_MORE_LINK_CLASSES } from "./profileStyles";
 import { useCurrentUser } from "@/components/common/withUser";
 import { getCollapsedBioHtml } from "./userProfilePageUtil";
 import UsersNameWithModal from "@/components/ultraFeed/UsersNameWithModal";
@@ -69,7 +69,7 @@ export function ProfilePageSidebar({user, bioNoFollow}: {
   const canMessageUser = !!currentUser && !isOwnProfile;
 
   return <aside className="sticky top-20 flex-[0_0_300px] self-start max-[631px]:hidden">
-    <div className="flex items-baseline justify-between border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] pb-1.5">
+    <div className={classNames("flex items-baseline justify-between pb-1.5", PROFILE_PAGE_DIVIDER_CLASSES)}>
       <h4 className="m-0 text-[12px] leading-[1.1] font-normal tracking-[0.8px] text-normal uppercase max-[631px]:hidden">
         <UsersNameWithModal
           user={user}
@@ -152,10 +152,10 @@ export function ProfilePageMobileBio({user, bioNoFollow}: {
 
   if (!bioHtml && !user) return null;
 
-  return <div className="mx-0 mt-0 mb-[30px] hidden border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] px-0 py-[30px] max-[631px]:block">
+  return <div className={classNames("mb-[30px] hidden py-[30px] max-[631px]:block", PROFILE_PAGE_DIVIDER_CLASSES)}>
     <div className="mb-2.5 flex items-baseline justify-between gap-3">
       <h4 className="m-0 text-[13px] font-normal tracking-[0.8px] text-normal uppercase">{userGetDisplayName(user, forumType)}</h4>
-      <div className="m-0 flex items-center gap-3">
+      <div className="flex items-center gap-3">
         {canSubscribeToUser ? (
           <UserNotifyDropdown
             user={user}

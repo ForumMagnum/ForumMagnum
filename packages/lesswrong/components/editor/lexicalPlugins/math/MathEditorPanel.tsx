@@ -158,7 +158,7 @@ function MathEditorPanel({
       className="z-1001 flex max-h-[calc(100vh_-_16px)] max-w-[calc(100%_-_16px)] flex-col overflow-y-auto rounded-[4px] bg-panel-tooltip-background2 shadow-[0_10px_20px_--alpha(var(--lw-color-grey-alpha)/19%),0_6px_6px_--alpha(var(--lw-color-grey-alpha)/23%)]"
       style={{ ...floatingStyles, visibility: isPositioned ? 'visible' : 'hidden' }}
     >
-      <div className="flex items-center justify-between px-3 pt-2 pb-0 text-[13px] leading-5 text-always-white">
+      <div className="flex items-center justify-between px-3 pt-2 text-[13px] leading-5 text-always-white">
         <span>LaTeX</span>
         <LWTooltip
           title={'Type your equation in LaTeX.\nEnter to submit, Esc to cancel, Shift+Enter for newline'}

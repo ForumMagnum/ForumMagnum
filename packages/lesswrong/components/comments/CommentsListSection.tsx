@@ -105,7 +105,7 @@ const CommentsListSection = ({
   return (
     <div className={classNames(
       "relative mx-auto mt-0 mb-[15px] font-normal type-content-numerals",
-      !tag && "max-w-[720px]",
+      !tag && "max-w-column",
     )}>
       <div id="comments"/>
 
@@ -114,7 +114,7 @@ const CommentsListSection = ({
         && (!post?.draft || userIsDebateParticipant || userIsAdmin(currentUser))
         && <div
           id="posts-thread-new-comment"
-          className="relative mb-[1.3em] rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] print:hidden"
+          className="relative mb-[1.3em] rounded-sm border border-comment-border print:hidden"
         >
           <div className="mt-3 pl-3 type-body2 font-semibold">New Comment</div>
           {post?.isEvent && !!post.rsvps?.length && (

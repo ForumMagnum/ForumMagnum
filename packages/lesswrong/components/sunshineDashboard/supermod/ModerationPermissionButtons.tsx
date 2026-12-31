@@ -55,10 +55,15 @@ const ModerationPermissionButtons = ({
       <div
         key={field}
         className={classNames(
-          "flex cursor-pointer items-center justify-start gap-2 text-[12px] transition-all duration-150 hover:bg-grey-50 [&.active]:border-error-main [&.active]:bg-error-light [&.active]:text-error-contrast-text [&.active]:hover:bg-error-main",
-          collapsed ? "rounded-none border-none bg-transparent px-0 py-0.5" : "rounded-[4px] border bg-paper py-1 pr-2 pl-1",
-          (!highlightStyle || highlightStyle === 'subtleOutline') && "border-grey-300 hover:border-grey-400",
-          permissionDisabled && "active",
+          "flex cursor-pointer items-center justify-start gap-2 text-[12px] transition-all duration-150",
+          collapsed ? "border-none py-0.5" : "rounded-[4px] border py-1 pr-2 pl-1",
+          permissionDisabled
+            ? "border-error-main bg-error-light text-error-contrast-text hover:bg-error-main"
+            : classNames(
+              "hover:bg-grey-50",
+              !collapsed && "bg-paper",
+              (!highlightStyle || highlightStyle === 'subtleOutline') && "border-grey-300 hover:border-grey-400",
+            ),
           highlightStyle && MODERATOR_ACTION_HIGHLIGHT_CLASSES[highlightStyle],
         )}
         onClick={onClick}

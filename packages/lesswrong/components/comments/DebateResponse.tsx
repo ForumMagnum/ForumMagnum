@@ -2,7 +2,6 @@ import React, {useRef, useState} from 'react';
 import {useCurrentUser} from '../common/withUser';
 import {DebateResponseWithReplies} from './DebateResponseBlock';
 import classNames from 'classnames';
-import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import {useVote} from '../votes/withVote';
 import {getVotingSystemByName} from '../../lib/voting/getVotingSystem';
 import type { ContentItemBodyImperative } from '../contents/contentBodyUtil';
@@ -17,12 +16,12 @@ import { commentBottomComponents } from '@/lib/voting/votingSystemComponents';
 import type { VotingSystemName } from '@/lib/voting/votingSystemNames';
 
 const PARTICIPANT_BORDER_CLASSES = [
-  safeForDarkMode("border-[#1192e8]"),
-  safeForDarkMode("border-[#198038]"),
-  safeForDarkMode("border-[#b28600]"),
-  safeForDarkMode("border-[#9f1853]"),
-  safeForDarkMode("border-[#a56eff]"),
-  safeForDarkMode("border-[#6c7bff]"),
+  "border-debate-participant-1",
+  "border-debate-participant-2",
+  "border-debate-participant-3",
+  "border-debate-participant-4",
+  "border-debate-participant-5",
+  "border-debate-participant-6",
 ];
 
 const getParticipantBorderStyle = (participantIndex: number) =>

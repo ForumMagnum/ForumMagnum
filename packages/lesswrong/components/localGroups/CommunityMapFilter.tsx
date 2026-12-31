@@ -21,7 +21,7 @@ import SimpleDivider from "../widgets/SimpleDivider";
 
 const availableFilters = groupTypes.map(t => t.shortName);
 
-const FILTER_SECTION_CLASSES = "flex items-center px-4 py-2 max-md:inline-block max-md:grow max-md:px-[22px]";
+export const MAP_FILTER_SECTION_CLASSES = "flex items-center px-4 py-2 max-md:inline-block max-md:grow max-md:px-[22px]";
 const ACTION_ICON_CLASSES = "relative top-0.5 ml-2 size-[0.7em] cursor-pointer";
 
 export const createFallBackDialogHandler = (
@@ -125,22 +125,22 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           );
         })}
       </div>
-      <SimpleDivider className="mt-0" />
+      <SimpleDivider />
       <div className="mb-2 max-md:flex">
         <div
-          className={FILTER_SECTION_CLASSES}
+          className={MAP_FILTER_SECTION_CLASSES}
         >
           <span className="max-md:hidden">
             {groupIcon}
           </span>
-          <span className={classNames("hidden max-md:block", !showGroups && "opacity-30")} onClick={toggleGroups}>
+          <span className={classNames("block md:hidden", !showGroups && "opacity-30")} onClick={toggleGroups}>
             {groupIcon}
           </span>
           <span className="ml-2.5 type-body2 max-md:hidden">Groups</span>
           <span className="ml-auto max-md:hidden">
             <TooltipSpan title="Create New Group">
               <AddIcon
-                className={classNames(ACTION_ICON_CLASSES, "max-md:hidden")}
+                className={ACTION_ICON_CLASSES}
                 onClick={createFallBackDialogHandler(
                   openDialog, "GroupFormDialog",
                   ({onClose}) => <GroupFormDialog onClose={onClose}/>,
@@ -153,7 +153,6 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
                 onClick={toggleGroups}
                 className={classNames(
                   ACTION_ICON_CLASSES,
-                  "cursor-pointer",
                   showGroups ? "text-grey-alpha/40" : "text-normal",
                 )}
               />
@@ -161,18 +160,18 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           </span>
         </div>
         <div 
-          className={FILTER_SECTION_CLASSES}>
+          className={MAP_FILTER_SECTION_CLASSES}>
           <span className="max-md:hidden">
             {eventIcon}
           </span>
-          <span className={classNames("hidden max-md:block", !showEvents && "opacity-30")} onClick={toggleEvents}>
+          <span className={classNames("block md:hidden", !showEvents && "opacity-30")} onClick={toggleEvents}>
             {eventIcon}
           </span>
           <span className="ml-2.5 type-body2 max-md:hidden"> Events </span>
           <span className="ml-auto max-md:hidden">
             {currentUser && <TooltipSpan title="Create New Event">
               <AddIcon
-                className={classNames(ACTION_ICON_CLASSES, "max-md:hidden")}
+                className={ACTION_ICON_CLASSES}
                 onClick={() => navigate({ pathname: '/newPost', search: `?eventForm=true`})}
               />
             </TooltipSpan>}
@@ -181,7 +180,6 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
                 onClick={toggleEvents}
                 className={classNames(
                   ACTION_ICON_CLASSES,
-                  "cursor-pointer",
                   showEvents ? "text-grey-alpha/40" : "text-normal",
                 )}
               />
@@ -189,18 +187,18 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           </span>
         </div>
         <div
-          className={FILTER_SECTION_CLASSES}
+          className={MAP_FILTER_SECTION_CLASSES}
         >
           <span className="max-md:hidden">
             {personIcon}
           </span>
-          <span className={classNames("hidden max-md:block", !showIndividuals && "opacity-30")} onClick={toggleIndividuals}>
+          <span className={classNames("block md:hidden", !showIndividuals && "opacity-30")} onClick={toggleIndividuals}>
             {personIcon}
           </span>
           <span className="ml-2.5 type-body2 max-md:hidden"> Individuals </span>
           <span className="ml-auto max-md:hidden">
             <TooltipSpan title="Add your location to the map">
-              <AddIcon className={classNames(ACTION_ICON_CLASSES, "max-md:hidden")} onClick={
+              <AddIcon className={ACTION_ICON_CLASSES} onClick={
                 createFallBackDialogHandler(
                   openDialog, "SetPersonalMapLocationDialog",
                   ({onClose}) => <SetPersonalMapLocationDialog onClose={onClose} />,
@@ -213,7 +211,6 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
                 onClick={toggleIndividuals}
                 className={classNames(
                   ACTION_ICON_CLASSES,
-                  "cursor-pointer",
                   showIndividuals ? "text-grey-alpha/40" : "text-normal",
                 )}
               />
@@ -223,19 +220,19 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
       </div>
       <SimpleDivider className="max-md:hidden" />
       <div
-        className="mb-2 flex cursor-pointer items-center px-4 py-2 max-md:hidden max-md:grow max-md:px-[22px]"
+        className="mb-2 flex cursor-pointer items-center px-4 py-2 max-md:hidden"
         onClick={createFallBackDialogHandler(
           openDialog, "EventNotificationsDialog",
           ({onClose}) => <EventNotificationsDialog onClose={onClose} />,
           currentUser
         )}
       >
-        <EmailIcon className="relative top-0 ml-0 size-[0.7em] cursor-pointer" />
-        <span className="ml-2.5 type-body2 max-md:hidden"> Subscribe to events</span>
+        <EmailIcon className="size-[0.7em]" />
+        <span className="ml-2.5 type-body2"> Subscribe to events</span>
       </div>
       {showHideMap && <span>
         <TooltipSpan title="Hide the map from the frontpage">
-          <div className={classNames(FILTER_SECTION_CLASSES, "bg-panel-darken05")}>
+          <div className={classNames(MAP_FILTER_SECTION_CLASSES, "bg-panel-darken05")}>
             {/* <CloseIcon />  */}
             <span
               className="ml-auto cursor-pointer type-body2 text-[1rem] max-md:hidden"

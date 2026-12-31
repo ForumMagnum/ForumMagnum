@@ -211,7 +211,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
               >
                 <ContentType type={type.name} label={type.label} />
               </div>}
-              <div className="mb-0 shadow-default">
+              <div className="shadow-default">
                 {!groupPosts.length && isFriendlyUI() && <PostsLoading placeholderCount={10} />}
                 {groupPosts.map((post, i) =>
                   <PostsTimeBlockItem

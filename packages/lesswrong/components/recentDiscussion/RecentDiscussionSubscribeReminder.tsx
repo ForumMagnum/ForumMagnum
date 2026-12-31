@@ -21,7 +21,7 @@ import Loading from "../vulcan-core/Loading";
 import AnalyticsInViewTracker from "../common/AnalyticsInViewTracker";
 import { safeForDarkMode } from '../hooks/defineStyles';
 
-const ROOT_CLASSES = "relative mx-auto mb-8 max-w-[500px] bg-panel-recent-discussion-thread p-4 shadow-default";
+const ROOT_CLASSES = "relative mx-auto mb-8 max-w-[500px] bg-panel-recent-discussion-thread p-4 type-body2 shadow-default";
 const MESSAGE_CLASSES = "flex items-start text-[18px] leading-[1.75]";
 const SUBSCRIBE_BUTTON_CLASSES = "mx-auto mt-[18px] mb-0 block bg-primary-main text-[15px] text-always-white";
 
@@ -121,7 +121,7 @@ const RecentDiscussionSubscribeReminder = () => {
   
   
   if (loading) {
-    return <div className={classNames(ROOT_CLASSES, "type-body2")}>
+    return <div className={ROOT_CLASSES}>
       <Loading/>
     </div>
   } else if (subscriptionConfirmed) {
@@ -154,7 +154,7 @@ const RecentDiscussionSubscribeReminder = () => {
       </div>;
     return <AnalyticsWrapper branch="logged-out">
       {subscribeTextNode}
-      <div className="mx-auto mt-0 -mb-1 max-w-[252px]">
+      <div className="mx-auto -mb-1 max-w-[252px]">
         <LoginForm startingState="signup" />
       </div>
       {adminUiMessage}
@@ -293,7 +293,7 @@ const RecentDiscussionSubscribeReminder = () => {
 const AnalyticsWrapper = ({children, branch}: {children: React.ReactNode, branch: string}) => {
   return <AnalyticsContext pageElementContext="subscribeReminder" branch={branch}>
     <AnalyticsInViewTracker eventProps={{inViewType: "subscribeReminder"}}>
-      <div className={classNames(ROOT_CLASSES, "type-body2")}>
+      <div className={ROOT_CLASSES}>
         {children}
       </div>
     </AnalyticsInViewTracker>

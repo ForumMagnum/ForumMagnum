@@ -11,10 +11,6 @@ import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
 import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
 
-const tocGapClass = "ToCColumn-gap1";
-const tocClass = "ToCColumn-toc";
-const tocScrollerClass = "ToCColumn-stickyBlockScroller";
-
 const TOC_REFRESH_DEBOUNCE_MS = 300;
 
 const EMPTY_TOC_DATA: ToCData = {
@@ -27,7 +23,7 @@ const EDITOR_TOC_SCROLLER_CLASS_NAME = 'EditorToCStickyBlockScroller';
 const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) => ({
   editorLayout: {
     // Hover-to-reveal ToC — match published page behavior (MultiToCLayout.root)
-    [`&:has(.${tocGapClass}:hover) .${HOVER_CLASSNAME}, &:has(.${tocClass}:hover) .${HOVER_CLASSNAME}`]: {
+    [`&:has(.ToCColumn-gap1:hover) .${HOVER_CLASSNAME}, &:has(.ToCColumn-toc:hover) .${HOVER_CLASSNAME}`]: {
       opacity: 1,
     },
     // Match the published post page grid (MultiToCLayout) centering,
@@ -77,7 +73,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
         display: 'none',
       },
     },
-    [`& .${tocClass}`]: {
+    '& .ToCColumn-toc': {
       marginTop: -50,
     },
     '& #editor-settings-portal': {
@@ -85,7 +81,7 @@ const editorStyles = defineStyles("DynamicTableOfContents", (theme: ThemeType) =
       maxWidth: 320,
       minHeight: 1,
     },
-    [`& .${tocScrollerClass}`]: {
+    '& .ToCColumn-stickyBlockScroller': {
       top: 0,
       height: 'calc(100vh - 12px)',
       transition: 'top 0.2s ease-in-out, height 0.2s ease-in-out',
@@ -161,7 +157,7 @@ export const DynamicTableOfContents = ({title, rightColumnChildren, children}: {
   const classes = useStyles(editorStyles);
   const [latestHtml, setLatestHtml] = useState<string | null>(null);
   useEffect(() => {
-    const scroller = document.querySelector<HTMLElement>(`.${tocScrollerClass}`);
+    const scroller = document.querySelector<HTMLElement>('.ToCColumn-stickyBlockScroller');
     if (!scroller) return;
     scroller.classList.add(EDITOR_TOC_SCROLLER_CLASS_NAME);
     return () => scroller.classList.remove(EDITOR_TOC_SCROLLER_CLASS_NAME);

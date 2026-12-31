@@ -5,8 +5,7 @@ import { UltraFeedSettingsType } from "./ultraFeedSettingsTypes";
 import classNames from "classnames";
 
 const COMMENT_ITEM_CLASSES = "relative border-b-2 border-b-grey-alpha/5 last:border-b-0 dark:border-b dark:border-b-grey-alpha/20";
-const READ_ITEM_CLASSES = "max-md:border-r-2 max-md:border-l-2 max-md:border-r-grey-200 max-md:border-l-grey-200";
-const FIRST_ITEM_READ_CLASSES = "max-md:first:border-t-2 max-md:first:border-t-grey-200";
+const READ_ITEM_CLASSES = "max-md:border-r-2 max-md:border-l-2 max-md:border-r-grey-200 max-md:border-l-grey-200 max-md:first:border-t-2 max-md:first:border-t-grey-200";
 
 type CompressedItem = UltraFeedComment | { placeholder: true; hiddenComments: UltraFeedComment[] };
 
@@ -80,11 +79,7 @@ const UltraFeedThreadCommentsList = ({
           
           return (
             <div 
-              className={classNames(
-                COMMENT_ITEM_CLASSES,
-                allRead && READ_ITEM_CLASSES,
-                commentIndex === 0 && allRead && FIRST_ITEM_READ_CLASSES,
-              )}
+              className={classNames(COMMENT_ITEM_CLASSES, allRead && READ_ITEM_CLASSES)}
               key={`placeholder-${commentIndex}`}
             >
               <UltraFeedCompressedCommentsItem
@@ -119,11 +114,7 @@ const UltraFeedThreadCommentsList = ({
           return (
             <div 
               key={cId} 
-              className={classNames(
-                COMMENT_ITEM_CLASSES,
-                isRead && READ_ITEM_CLASSES,
-                commentIndex === 0 && isRead && FIRST_ITEM_READ_CLASSES,
-              )}
+              className={classNames(COMMENT_ITEM_CLASSES, isRead && READ_ITEM_CLASSES)}
             >
               <UltraFeedCommentItem
                 comment={item}

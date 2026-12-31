@@ -72,7 +72,7 @@ const SelectableList = ({
   ItemComponent,
 }: SelectableListProps<PostsList | CommentsList>) => {
   return (
-    <div className="list-none p-0">
+    <div className="list-none">
       {items.map((item, i) => (
         <div key={item._id} className="group/list-item-wrapper">
           <div className="relative flex items-start">

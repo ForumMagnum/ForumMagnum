@@ -1,5 +1,4 @@
 import React, { useMemo, useState, type ReactNode } from 'react';
-import classNames from 'classnames';
 import { getConversationEventChunks, isPlainRecord } from './conversationEventFormat';
 import { ConversationEventRow, MetaLine } from './ConversationEventRow';
 import {
@@ -11,7 +10,7 @@ import {
 import type { ConversationEvent } from './hooks/useConversationStream';
 
 const HEADER_CLASSES = "flex w-full min-w-0 cursor-pointer items-baseline gap-[7px] rounded-[6px] border-none bg-transparent py-px pr-1 pl-0 text-left font-research-mono text-[11.5px] leading-[18px] text-dim transition-[background-color] duration-120 ease-standard hover:bg-research-warm/4";
-const GLYPH_CLASSES = "flex-none -translate-y-px select-none";
+const GLYPH_CLASSES = "flex-none -translate-y-px text-primary-main select-none";
 const BODY_CLASSES = "ml-[3px] flex min-w-0 flex-col gap-0.5 border-l border-research-warm/12 pl-2.5";
 
 export interface TranscriptItemsListProps {
@@ -88,7 +87,7 @@ const ToolGroupRow = ({ entries }: { entries: TranscriptRunEntry<ConversationEve
         }}
         onMouseDown={(e) => e.preventDefault()}
       >
-        <span className={classNames(GLYPH_CLASSES, "text-primary-main")}>{expanded ? '▾' : '▸'}</span>
+        <span className={GLYPH_CLASSES}>{expanded ? '▾' : '▸'}</span>
         <span className="min-w-0 flex-1 truncate">
           {label}
           {failedCount > 0 ? <span className="text-error-main"> · {failedCount} failed</span> : null}
@@ -156,7 +155,7 @@ const SubagentRow = ({
         }}
         onMouseDown={(e) => e.preventDefault()}
       >
-        <span className={classNames(GLYPH_CLASSES, "text-primary-main")}>{expanded ? '▾' : '▸'}</span>
+        <span className={GLYPH_CLASSES}>{expanded ? '▾' : '▸'}</span>
         <span className="flex-none font-semibold text-research-warm/60">
           {running ? '◌ ' : ''}
           {agentLabel}

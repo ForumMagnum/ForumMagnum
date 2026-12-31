@@ -28,9 +28,16 @@ interface FundraisingThermometerProps {
  * By adjusting "width" (and anchoring to right: 0),
  * we reveal the unblurred background from the left.
  */
-const BLURRED_OVERLAY_CLASSES = "absolute inset-y-0 right-0 backdrop-blur-[10px]";
+const BLURRED_OVERLAY_CLASSES = "absolute inset-y-0 right-0 w-full backdrop-blur-[10px]";
 
-const HEADER_CLASSES = "my-0 font-header text-[1.6rem] transition-[color] duration-200 ease-in-out group-hover/fundraising-thermometer:text-review-winner group-hover/fundraising-thermometer:text-shadow-[0px_0px_1px_var(--lw-color-review-winner)]";
+// Each stage's overlay starts to shrink when the one before it is done
+const STAGE_OVERLAY_CLASSES = [
+  "animate-[fundraiserFill_1.3s_ease_forwards]",
+  "animate-[fundraiserFill_1.3s_ease_forwards_1.3s] opacity-0",
+  "animate-[fundraiserFill_1.3s_ease_forwards_2.6s] opacity-0",
+];
+
+const HEADER_CLASSES = "font-header text-[1.6rem] transition-[color] duration-200 ease-in-out group-hover/fundraising-thermometer:text-review-winner group-hover/fundraising-thermometer:text-shadow-[0px_0px_1px_var(--lw-color-review-winner)]";
 
 const BACKGROUND_IMAGE_CLASSES = classNames(
   "h-full bg-cover bg-center bg-no-repeat",
@@ -102,18 +109,13 @@ const FundraisingThermometer: React.FC<
     setShowConfetti(false);
   };
 
-  // Stage overlay widths: blur covers `(100 - finalPctX)%` from the right
-  const stage1Width = 100 - finalPct1;
-  const stage2Width = 100 - finalPct2;
-  const stage3Width = 100 - finalPct3;
-
   return (
     <>
       <div className={classNames("group/fundraising-thermometer", onPost && "-mt-3")}>
         <div className="flex w-full items-end justify-between pb-1.5 text-[1.2rem] backdrop-blur-[3px] max-sm:flex-col max-sm:items-start">
           {onPost ? (
             <span
-              className={classNames(HEADER_CLASSES, onPost && "max-sm:hidden")}
+              className={classNames(HEADER_CLASSES, "max-sm:hidden")}
             >
               Fundraiser Progress
             </span>
@@ -147,12 +149,7 @@ const FundraisingThermometer: React.FC<
            * A fixed-aspect container for the background thermometer,
            * with a single background-image and a pair of overlay divs on top.
            */
-          className="relative aspect-765/100 w-full overflow-hidden rounded-[5px] bg-cover bg-center bg-no-repeat [--stage1Overlay:100] [--stage2Overlay:100] [--stage3Overlay:100] max-sm:aspect-300/40"
-          style={{
-            ['--stage1Overlay' as any]: stage1Width,
-            ['--stage2Overlay' as any]: stage2Width,
-            ['--stage3Overlay' as any]: stage3Width,
-          }}
+          className="relative aspect-765/100 w-full overflow-hidden rounded-[5px] bg-cover bg-center bg-no-repeat max-sm:aspect-300/40"
         >
           <div className={classNames(
             "absolute top-0 left-0 flex h-full w-[300%]",
@@ -174,7 +171,7 @@ const FundraisingThermometer: React.FC<
 
           {/* Fundraiser header with a button (either "Donate" or "Fundraiser over") */}
           <div className={classNames(
-            "relative z-10 flex h-full w-full items-center justify-end px-6 py-0 text-grey-0",
+            "relative z-10 flex h-full w-full items-center justify-end px-6 text-grey-0",
             // keep this above the blur to allow clicking
             "pointer-events-auto",
           )}>
@@ -191,33 +188,12 @@ const FundraisingThermometer: React.FC<
             </Link>
           </div>
 
-          {/* Stage 1 overlay */}
-          {finalPct1 > 0 && (
-            <div className={classNames(
-              BLURRED_OVERLAY_CLASSES,
-              "w-full animate-[fundraiserFillStage1_1.3s_ease_forwards]",
-            )} />
-          )}
-
-          {/* Stage 2 overlay */}
-          {finalPct2 > 0 && (
-            <div className={classNames(
-              BLURRED_OVERLAY_CLASSES,
-              "w-full opacity-0",
-              // start 1.3s after stage1
-              "animate-[fundraiserFillStage2_1.3s_ease_forwards_1.3s]",
-            )} />
-          )}
-
-          {/* Stage 3 overlay */}
-          {finalPct3 > 0 && (
-            <div className={classNames(
-              BLURRED_OVERLAY_CLASSES,
-              "w-full opacity-0",
-              // start 2.6s after stage1
-              "animate-[fundraiserFillStage3_1.3s_ease_forwards_2.6s]",
-            )} />
-          )}
+          {/* The blur covers what's left of each stage's goal, from the right */}
+          {[finalPct1, finalPct2, finalPct3].map((finalPct, stage) => finalPct > 0 && <div
+            key={stage}
+            className={classNames(BLURRED_OVERLAY_CLASSES, STAGE_OVERLAY_CLASSES[stage])}
+            style={{ ['--fundraiser-overlay' as any]: 100 - finalPct }}
+          />)}
         </div>
       </div>
 
@@ -228,13 +204,6 @@ const FundraisingThermometer: React.FC<
               "pointer-events-none fixed top-0 left-0 z-9999 flex h-screen w-screen flex-col items-center justify-center bg-always-black text-always-white transition-[opacity,visibility] duration-1000 ease-in-out",
               showCountdown ? "visible opacity-100" : "invisible opacity-0",
             )}
-            // On mobile we can occasionally paint before the JSS style node is inserted (maybe itself a bug),
-            // which causes a brief flash of unstyled text which fades out. This ensures it starts hidden
-            // even if the stylesheet isn't attached yet.
-            style={{
-              opacity: showCountdown ? 1 : 0,
-              visibility: showCountdown ? 'visible' : 'hidden',
-            }}
           >
             <div className="text-center font-header text-[4rem] [&>div]:first:mb-[1rem] [&>div]:first:text-[2.5rem] [&>div]:last:text-[3rem] [&>div]:last:text-error-main">
               <div>Dawn of</div>

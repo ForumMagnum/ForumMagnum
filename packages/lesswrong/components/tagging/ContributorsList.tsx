@@ -83,7 +83,7 @@ export const HeadingContributorsList = ({topContributors, smallContributors, onH
   smallContributors: NonnullDocumentContributorWithStats[]
   onHoverContributor: (userId: string|null) => void
 }) => {
-  return <span className="inline max-md:text-[15px]">
+  return <span className="max-md:text-[15px]">
     <span>Edited by </span>
     <ContributorsList
       contributors={topContributors}

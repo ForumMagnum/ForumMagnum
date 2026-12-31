@@ -111,7 +111,7 @@ const LocalStorageCheckVisible = (props: LocalStorageCheckProps & {
         }
       }}>Restore Autosave</a>
     </div>
-    <div className="max-h-[1.5em] overflow-hidden px-1 py-0 text-[1.1rem] leading-[1.5em] text-grey-500">
+    <div className="max-h-[1.5em] overflow-hidden px-1 text-[1.1rem] leading-[1.5em] text-grey-500">
       <LocalStorageCheckPreview contents={restorableDocument ?? newPostRestorableDocument}/>
     </div>
 

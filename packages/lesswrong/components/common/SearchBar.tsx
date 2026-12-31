@@ -13,7 +13,7 @@ import { isSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl'
 import { useStateResetOn } from '../hooks/useStateResetOn';
 import { useEventListener } from '../hooks/useEventListener';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
-import { HEADER_BUTTON_CLASSES } from '../layout/headerButtonStyles';
+import { HEADER_ICON_BUTTON_CLASSES } from '../layout/headerButtonStyles';
 import { env } from '@/lib/vendor/ckeditor5-util/env';
 import classNames from 'classnames';
 
@@ -86,8 +86,8 @@ const SearchBar = ({onSetIsActive}: {
   return <div className="flex min-w-12 shrink-0 items-center">
     <IconButton aria-label="Search" aria-haspopup="dialog" aria-expanded={inputOpen}
       aria-keyshortcuts="Meta+k Control+k"
-      onClick={handleSearchTap} className={classNames(HEADER_BUTTON_CLASSES, "shrink-0 px-3 py-1.5 text-header")}>
-      <ForumIcon icon="Search" className="SearchBar-searchIcon [--icon-size:24px]" />
+      onClick={handleSearchTap} className={classNames(HEADER_ICON_BUTTON_CLASSES, "shrink-0 text-header")}>
+      <ForumIcon icon="Search" className="[--icon-size:24px]" />
     </IconButton>
     {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLink={() => setInputOpen(false)} />}
   </div>;

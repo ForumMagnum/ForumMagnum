@@ -26,7 +26,7 @@ const NavigationDrawer = ({open, handleClose, toc}: {
       <div className="h-full w-[55px] border-r border-grey-alpha/10 bg-grey-100 pt-4 pb-2 text-grey-600 md:hidden">
         <TabNavigationMenuCompressed onClickSection={handleClose}/>
       </div>
-      <div className="absolute left-[55px] h-full max-w-[247px] overflow-y-auto py-4 pr-0 pl-4 md:hidden">
+      <div className="absolute left-[55px] h-full max-w-[247px] overflow-y-auto py-4 pl-4 md:hidden">
         <TableOfContentsList
           tocSections={toc.sections}
           title={null}

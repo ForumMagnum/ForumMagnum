@@ -26,6 +26,7 @@ import ForumIcon from '../common/ForumIcon';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { lowPriorityContext } from '@/lib/apollo/batchContexts';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
+import { SMALL_TAG_CHIP_CLASSES } from './tagChipStyles';
 
 type FooterTagListPost = Pick<PostsList, '_id'|'tags'|'curatedDate'|'frontpageDate'|'reviewedByUserId'|'isEvent'|'postCategory'> & {
   postedAt?: string
@@ -89,7 +90,6 @@ const FooterTagList = ({
   link=true,
   highlightAutoApplied=false,
   allowTruncate=false,
-  overrideMargins=false,
   appendElement,
   annualReviewMarketInfo,
   align = "left",
@@ -107,7 +107,6 @@ const FooterTagList = ({
   link?: boolean,
   highlightAutoApplied?: boolean,
   allowTruncate?: boolean,
-  overrideMargins?: boolean,
   appendElement?: ReactNode,
   annualReviewMarketInfo?: AnnualReviewMarketInfo,
   align?: "left" | "right",
@@ -217,7 +216,7 @@ const FooterTagList = ({
         <div className={classNames(
           "cursor-pointer rounded-sm px-1.5 py-[4.5px] font-normal type-content-numerals",
           neverCoreStyling ? "text-slightly-intense2" : "text-grey-600",
-          smallText && "mb-0 pt-px pb-0.5 text-[12px]",
+          smallText && SMALL_TAG_CHIP_CLASSES,
           !noBackground && "border border-grey-alpha/15 bg-panel-default",
         )}>
           {label}
@@ -318,7 +317,6 @@ const FooterTagList = ({
         // Truncate to 1 row (webkit-line-clamp would be ideal here but it adds an ellipsis
         // which can't be removed)
         showAll ? "flex" : "inline-flex max-h-[33px] overflow-hidden",
-        overrideMargins && "my-0",
       )}
     >
       {innerContent}

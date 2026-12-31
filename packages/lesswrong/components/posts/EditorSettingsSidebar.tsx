@@ -49,86 +49,17 @@ import { ClaudeSparkIcon } from "../icons/claudeSparkIcon";
 import ClaudeOnboardingModal from "./ClaudeOnboardingModal";
 import { getClassName } from '@/lib/jssStyles';
 import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
-import type { styles as muiCheckboxStyles } from '@/lib/vendor/@material-ui/core/src/Checkbox/Checkbox';
 import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
 import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
 import type { styles as muiInputLabelStyles } from '@/lib/vendor/@material-ui/core/src/InputLabel/InputLabel';
 import type { styles as muiSelectStyles } from '@/lib/vendor/@material-ui/core/src/Select/Select';
 import type { MuiSvgIconStyles } from '@/components/icons/SvgIcon';
 
-const muiCheckboxRootClass = getClassName<typeof muiCheckboxStyles>("MuiCheckbox", "root");
 const muiSvgIconRootClass = getClassName<MuiSvgIconStyles>("MuiSvgIcon", "root");
-const muiTextFieldClass = "MuiTextField-textField";
 const muiInputBaseInputClass = getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input");
 const muiInputUnderlineClass = getClassName<typeof muiInputStyles>("MuiInput", "underline");
 const muiSelectClass = getClassName<typeof muiSelectStyles>("MuiSelect", "select");
-const clearInputClass = "ClearInput-formComponentClear";
-const usersSearchInputClass = "UsersSearchInput-input";
-const singleUsersItemChipClass = "SingleUsersItem-chip";
-const editableUsersListEditorClass = "EditableUsersList-listEditor";
-const coauthorsEditorClass = "CoauthorsListEditor-root";
-const editableUsersListClass = "EditableUsersList-list";
-const coauthorsListClass = "CoauthorsListEditor-list";
 const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
-  submitArea: {
-    marginBottom: 14,
-    display: "flex",
-    flexDirection: "column",
-    gap: 10,
-    '& .PostSubmit-submitButtons': {
-      marginLeft: 0,
-      display: "flex",
-      flexDirection: "column",
-      gap: 8,
-      width: "100%",
-    },
-    '& .PostSubmit-formButton': {
-      fontFamily: "var(--lw-font-sans)",
-      fontSize: 13,
-      fontWeight: 500,
-      marginLeft: "0 !important",
-      width: "100%",
-      justifyContent: "center",
-      borderRadius: 6,
-      padding: "7px 12px",
-      textTransform: "none",
-      boxShadow: "none",
-      letterSpacing: 0,
-    },
-    '& .PostSubmit-submitButton': {
-      background: theme.palette.buttons.alwaysPrimary,
-      color: theme.palette.text.alwaysWhite,
-      "&:hover": {
-        background: theme.palette.primary.dark,
-        boxShadow: "none",
-      },
-    },
-    '& .PostSubmit-secondaryButton': {
-      color: theme.palette.greyAlpha(0.68),
-      background: "transparent",
-      border: theme.palette.greyBorder("1px", 0.14),
-      "&:hover": {
-        background: theme.palette.greyAlpha(0.04),
-      },
-    },
-    '& .PostSubmit-feedbackRow': {
-      order: 1,
-      "& > *": {
-        width: "50%",
-      },
-    },
-    '& .SubmitToFrontpageCheckbox-checkboxLabel': {
-      fontFamily: "var(--lw-font-sans)",
-      fontSize: 13,
-      color: theme.palette.greyAlpha(0.68),
-    },
-    [`& .${muiCheckboxRootClass}`]: {
-      padding: 4,
-    },
-    [`& .${muiCheckboxRootClass} .${muiSvgIconRootClass}`]: {
-      fontSize: 18,
-    },
-  },
   panel: {
     // Form controls don't inherit this by default
     '& input, & textarea': {
@@ -138,9 +69,6 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     borderRadius: 12,
     padding: "0 12px",
     background: theme.palette.background.pageActiveAreaBackground,
-    "& > .EditorSettingsSidebar-accordionSection:last-child": {
-      borderBottom: "none",
-    },
     // Base font size for all panel content
     fontSize: 13,
     "& p": {
@@ -150,7 +78,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     },
     // ── Global sidebar form-element overrides ──
     // Text fields
-    [`& .${muiTextFieldClass}`]: {
+    '& .MuiTextField-textField': {
       width: "100%",
     },
     [`& .${muiInputBaseInputClass}`]: {
@@ -174,7 +102,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       fontSize: 13,
     },
     // ClearInput (the × button next to selects)
-    [`& .${clearInputClass}`]: {
+    '& .ClearInput-formComponentClear': {
       display: "inline-flex",
       alignItems: "center",
       "& span": {
@@ -220,7 +148,7 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       },
     },
     // User search inputs (coauthors, sharing)
-    [`& .${usersSearchInputClass}`]: {
+    '& .UsersSearchInput-input': {
       fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       [`& .${muiSvgIconRootClass}`]: {
@@ -229,18 +157,18 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       },
     },
     // User chips
-    [`& .${singleUsersItemChipClass}`]: {
+    '& .SingleUsersItem-chip': {
       minHeight: 24,
       height: "auto",
       fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
     },
     // Sortable user lists
-    [`& .${coauthorsEditorClass}, & .${editableUsersListEditorClass}`]: {
+    '& .CoauthorsListEditor-root, & .EditableUsersList-listEditor': {
       flexDirection: "column",
       gap: 4,
     },
-    [`& .${coauthorsListClass}, & .${editableUsersListClass}`]: {
+    '& .CoauthorsListEditor-list, & .EditableUsersList-list': {
       gap: 4,
     },
   },
@@ -256,11 +184,11 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     padding: "14px 12px 12px",
     marginBottom: 14,
     // User list layout
-    [`& .${coauthorsEditorClass}, & .${editableUsersListEditorClass}`]: {
+    '& .CoauthorsListEditor-root, & .EditableUsersList-listEditor': {
       flexDirection: "column",
     },
     // User search inputs
-    [`& .${usersSearchInputClass}`]: {
+    '& .UsersSearchInput-input': {
       fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       [`& .${muiSvgIconRootClass}`]: {
@@ -274,14 +202,14 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       fontSize: 13,
       padding: 0,
     },
-    [`& .${usersSearchInputClass}.${muiInputUnderlineClass}:before`]: {
+    [`& .UsersSearchInput-input.${muiInputUnderlineClass}:before`]: {
       borderBottom: "none !important",
     },
     [`& .${muiInputUnderlineClass}:after`]: {
       transform: "scaleX(0)",
     },
     // User chips
-    [`& .${singleUsersItemChipClass}`]: {
+    '& .SingleUsersItem-chip': {
       minHeight: 24,
       height: "auto",
       fontFamily: "var(--lw-font-sans)",
@@ -332,22 +260,23 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
   },
 }));
 
-const ACCORDION_SECTION_CLASSES = "EditorSettingsSidebar-accordionSection border-b border-grey-alpha/8";
-const ACCORDION_HEADER_CLASSES = "flex cursor-pointer items-center justify-between px-0 py-[11px] text-[13px] font-medium tracking-[0.02em] text-grey-alpha/60 transition-[color] duration-150 select-none hover:text-grey-alpha/87";
+const ACCORDION_SECTION_CLASSES = "border-b border-grey-alpha/8 last:border-b-0";
+const ACCORDION_HEADER_CLASSES = "flex cursor-pointer items-center justify-between py-[11px] type-comment text-[13px] font-medium tracking-[0.02em] text-grey-alpha/60 transition-[color] duration-150 select-none hover:text-grey-alpha/87";
 
 // Puts a select's ClearInput (×) on the same row as the select, rather than
 // letting the full-width select push it onto its own line
-const SELECT_FIELD_WRAPPER_CLASSES = "flex items-end [&_.ClearInput-formComponentClear]:mb-1.5 [&_.MuiTextField-textField]:min-w-0 [&_.MuiTextField-textField]:flex-1";
+const SELECT_FIELD_WRAPPER_CLASSES = "my-1.5 flex items-end [&_.ClearInput-formComponentClear]:mb-1.5 [&_.MuiTextField-textField]:min-w-0 [&_.MuiTextField-textField]:flex-1";
 
-const TOGGLE_ROW_CLASSES = "group/toggle-row flex cursor-pointer items-center justify-between px-0 py-[11px] select-none";
+const TOGGLE_ROW_CLASSES = "group/toggle-row flex cursor-pointer items-center justify-between py-[11px] select-none";
 const TOGGLE_LABEL_CLASSES = "flex-1 pr-3 text-[13px] leading-[1.3] text-grey-alpha/68 group-hover/toggle-row:text-grey-alpha/87";
 const TOGGLE_CLASSES = "relative h-[18px] w-8 shrink-0 rounded-[9px] transition-[background-color] duration-200";
 const TOGGLE_HANDLE_CLASSES = "absolute top-0.5 size-3.5 rounded-full bg-always-white transition-[left] duration-200";
 const SHARE_LINK_BUTTON_CONTAINER_CLASSES = "flex items-center justify-between gap-1";
-const SHARE_LINK_BUTTON_CLASSES = "mt-4 mb-3.5 flex w-1/2 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border-none bg-primary-main px-3 py-2 text-[13px] font-semibold text-always-white transition-all duration-150 hover:bg-primary-dark";
-const CLAUDE_ONBOARDING_LINK_CLASSES = "mt-1 flex items-center gap-[5px] border-none bg-transparent p-0 text-[12px] text-grey-alpha/60";
+const SHARING_BUTTON_CLASSES = "mt-4 mb-3.5 flex w-1/2 items-center justify-center gap-1.5 rounded-[8px] border-none px-3 py-2 type-comment text-[13px] font-semibold text-always-white transition-all duration-150";
+const SHARE_LINK_BUTTON_CLASSES = classNames(SHARING_BUTTON_CLASSES, "cursor-pointer bg-primary-main hover:bg-primary-dark");
+const CLAUDE_ONBOARDING_LINK_CLASSES = "mt-1 flex items-center gap-[5px] border-none bg-transparent p-0 type-comment text-[12px] text-grey-alpha/60";
 const COMPACT_SELECT_CLASSES = "text-[13px] [&_.MuiInput-underline]:before:border-b-grey-alpha/12! [&_.MuiInput-underline]:after:border-b-primary-main [&_.MuiSelect-icon]:text-[18px] [&_.MuiSelect-icon]:text-grey-alpha/40";
-const DISABLED_MESSAGE_CLASSES = "px-0 py-1.5 text-center text-[12px] text-grey-alpha/45 italic";
+const DISABLED_MESSAGE_CLASSES = "py-1.5 text-center text-[12px] text-grey-alpha/45 italic";
 
 export type EditorSettingsSidebarStyles = typeof styles;
 
@@ -408,7 +337,7 @@ function AccordionSection({ title, defaultOpen = false, children, className, con
 
   return (
     <div className={classNames(ACCORDION_SECTION_CLASSES, className)}>
-      <div className={classNames(ACCORDION_HEADER_CLASSES, "type-comment")} onClick={() => setOpen(!open)}>
+      <div className={ACCORDION_HEADER_CLASSES} onClick={() => setOpen(!open)}>
         {title}
         <ForumIcon
           icon="ChevronRight"
@@ -445,7 +374,7 @@ function SharingPermissionSelect({ field, settingsKey, label, disabled }: {
 }) {
   const settings = field.state.value ?? defaultSharingSettings;
   return (
-    <div className="flex items-center justify-between px-0 py-1">
+    <div className="flex items-center justify-between py-1">
       {label && <div className="text-[13px] text-grey-alpha/68">{label}</div>}
       <Select
         className={classNames(
@@ -492,12 +421,7 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
 
   if (!isConnected) {
     return (
-      <span className={classNames(
-        "mt-4 mb-3.5 flex w-1/2 cursor-default items-center justify-center gap-1.5 rounded-[8px] border-none bg-grey-alpha/30 px-3 py-2 type-comment text-[13px] font-semibold text-always-white no-underline transition-all duration-150",
-        // By default, links get opacity 0.5 in our codebase, but we want this to feel more like a button
-        "hover:opacity-100",
-        className,
-      )}>
+      <span className={classNames(SHARING_BUTTON_CLASSES, "cursor-default bg-grey-alpha/30", className)}>
         {inner}
       </span>
     );
@@ -509,7 +433,10 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
       target="_blank"
       rel="noopener noreferrer"
       className={classNames(
-        "mt-4 mb-3.5 flex w-1/2 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border-none bg-share-with-claude px-3 py-2 type-comment text-[13px] font-semibold text-always-white no-underline transition-all duration-150 hover:bg-share-with-claude-hover hover:opacity-100",
+        SHARING_BUTTON_CLASSES,
+        "cursor-pointer bg-share-with-claude no-underline hover:bg-share-with-claude-hover",
+        // By default, links get opacity 0.5 in our codebase, but we want this to feel more like a button
+        "hover:opacity-100",
         className,
       )}
       onClick={() => {
@@ -535,7 +462,7 @@ function ClaudeConnectionStatus({ currentUser, postId }: { currentUser: UsersCur
 
   if (isConnected) {
     return (
-      <span className={classNames(CLAUDE_ONBOARDING_LINK_CLASSES, "type-comment")}>
+      <span className={CLAUDE_ONBOARDING_LINK_CLASSES}>
         <ClaudeSparkIcon className="size-3" />
         Claude connected
       </span>
@@ -545,7 +472,7 @@ function ClaudeConnectionStatus({ currentUser, postId }: { currentUser: UsersCur
   return (
     <button
       type="button"
-      className={classNames(CLAUDE_ONBOARDING_LINK_CLASSES, "type-comment")}
+      className={CLAUDE_ONBOARDING_LINK_CLASSES}
       onClick={() => {
         captureEvent("claudeOnboardingStarted", { postId });
         openDialog({
@@ -602,7 +529,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
               const shareLinkButton = (
                 <button
                   type="button"
-                  className={classNames(SHARE_LINK_BUTTON_CLASSES, "type-comment")}
+                  className={SHARE_LINK_BUTTON_CLASSES}
                   onClick={() => {
                     field.handleChange({
                       ...settings,
@@ -636,7 +563,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
                   text={postGetAbsoluteEditUrl(postId, forumType, linkSharingKey)}
                   onCopy={() => flash("Link copied")}
                 >
-                  <button type="button" className={classNames(SHARE_LINK_BUTTON_CLASSES, "type-comment")}>
+                  <button type="button" className={SHARE_LINK_BUTTON_CLASSES}>
                     <ForumIcon icon="Link" className="[--icon-size:14px]" />
                     Copy link
                   </button>
@@ -688,7 +615,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
         )}
 
         {/* Co-Authors */}
-        <div className="mx-0 my-3.5 h-px bg-grey-alpha/10" />
+        <div className="my-3.5 h-px bg-grey-alpha/10" />
         <div>
           <form.Field name="coauthorUserIds">
             {(field) => (
@@ -962,7 +889,7 @@ const EditorSettingsSidebar = ({
   const content = (
     <div className="EditorSettingsSidebar-root fixed top-(--editor-right-rail-top) right-[86px] z-1 h-max max-h-(--editor-right-rail-height) w-[300px] scrollbar-none overflow-y-auto bg-panel-default pr-0.5 pl-1.5 transition-[top,height] duration-200 ease-in-out max-md:hidden [&::-webkit-scrollbar]:w-0">
       {mode === "publish" && <>
-        <div className={classes.submitArea}>
+        <div className="EditorSettingsSidebar-submitArea mb-3.5 flex flex-col gap-2.5">
           <form.Subscribe selector={(s) => ({ canSubmit: s.canSubmit, isSubmitting: s.isSubmitting, draft: s.values.draft })}>
             {({ canSubmit, isSubmitting, draft }) => {
               const draftLabel = (isSubmitting && draft) ? "Saving…" : (!draft ? "Move to Drafts" : "Save Draft");
@@ -1093,7 +1020,7 @@ const EditorSettingsSidebar = ({
             type="button"
             className={classNames(
               ACCORDION_HEADER_CLASSES,
-              "w-full border-none bg-transparent text-left type-comment [font-family:inherit]",
+              "w-full border-none bg-transparent px-0 text-left [font-family:inherit]",
             )}
             onClick={openVersionHistory}
           >
@@ -1225,7 +1152,7 @@ const EditorSettingsSidebar = ({
               </form.Field>
             </div>}
 
-          <div className={classNames(SELECT_FIELD_WRAPPER_CLASSES, "my-1.5")}>
+          <div className={SELECT_FIELD_WRAPPER_CLASSES}>
             <form.Field name="stickyPriority">
               {(field) => (
                 <FormComponentSelect
@@ -1290,7 +1217,7 @@ const EditorSettingsSidebar = ({
             </div>
           )}
 
-          <div className={classNames(SELECT_FIELD_WRAPPER_CLASSES, "my-1.5")}>
+          <div className={SELECT_FIELD_WRAPPER_CLASSES}>
             <form.Field name="status">
               {(field) => <FormComponentSelect field={field} options={postStatusLabels} label="Status" />}
             </form.Field>
@@ -1364,7 +1291,7 @@ const EditorSettingsSidebar = ({
             </form.Field>
           </div>
 
-          <div className={classNames(SELECT_FIELD_WRAPPER_CLASSES, "my-1.5")}>
+          <div className={SELECT_FIELD_WRAPPER_CLASSES}>
             <form.Field name="votingSystem">
               {(field) => (
                 <FormComponentSelect

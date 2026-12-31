@@ -64,10 +64,10 @@ const RecentDiscussionThread = ({
   const highlightClasses = classNames("overflow-hidden", post.commentCount === null && "pb-4");
   return (
     <div ref={viewTrackingRef} className={classNames(
-      "relative mb-8 min-h-[58px] rounded-sm bg-panel-recent-discussion-thread shadow-default backdrop-filter-none dark:backdrop-blur-[10px]",
-      cardStyle && "RecentDiscussionThread-cardStyle border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]",
+      "relative mb-8 min-h-[58px] rounded-sm bg-panel-recent-discussion-thread shadow-default dark:backdrop-blur-[10px]",
+      cardStyle && "border border-comment-border",
     )}>
-      <div className="mb-1 rounded-sm px-4 pt-[18px] max-sm:px-3.5 max-sm:pt-4 [.RecentDiscussionThread-cardStyle_&]:px-3 [.RecentDiscussionThread-cardStyle_&]:pt-3">
+      <div className={classNames("mb-1 rounded-sm", cardStyle ? "px-3 pt-3" : "px-4 pt-[18px] max-sm:px-3.5 max-sm:pt-4")}>
         <div className="pb-2.5 type-post">
           {post.group && <PostsGroupDetails post={post} documentId={post.group._id} inRecentDiscussion={true} />}
           <div className="flex">
@@ -89,8 +89,8 @@ const RecentDiscussionThread = ({
           <PostsHighlight post={post} maxLengthWords={maxLengthWords ?? lastVisitedAt ? 50 : 170} smallerFonts={smallerFonts} />
         </div>
       </div>
-      <div className="mx-1 pb-px [.RecentDiscussionThread-cardStyle_&]:mr-0">
-        <div className="mt-3 mb-2 ml-3 max-md:mx-0 max-md:mb-0 [.RecentDiscussionThread-cardStyle_&]:mr-0 [.RecentDiscussionThread-cardStyle_&]:ml-2">
+      <div className={classNames("pb-px", cardStyle ? "ml-1" : "mx-1")}>
+        <div className={classNames("mt-3 mb-2 max-md:mb-0", cardStyle ? "ml-2" : "ml-3 max-md:ml-0")}>
           <CommentPool
             comments={comments ?? undefined}
             treeOptions={treeOptions}

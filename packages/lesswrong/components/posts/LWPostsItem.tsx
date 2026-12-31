@@ -36,28 +36,19 @@ import PostReadCheckbox from "./PostReadCheckbox";
 import PostMostValuableCheckbox from "./PostMostValuableCheckbox";
 import { ResponseIcon } from "./PostsPage/RSVPs";
 import { maybeDate } from '@/lib/utils/dateUtils';
-import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
 import AnimatedExpansion from '../common/AnimatedExpansion';
 import AnimatedCollapse from '../common/AnimatedCollapse';
 import { InteractionWrapper, useClickableCell } from '../common/useClickableCell';
 import { TooltipGroup } from '../common/TooltipGroup';
 import PostsItemTooltipTray, { postsItemTooltipPlacements } from './PostsItemTooltipTray';
 
-export const LW_POSTS_ITEM_CLASSES = "relative min-w-0 max-sm:w-full hover:[&_.PostsItemTrailingButtons-actions]:opacity-20 hover:[&_.PostsItemTrailingButtons-archiveButton]:opacity-20";
+export const LW_POSTS_ITEM_CLASSES = "relative min-w-0 hover:[&_.PostsItemTrailingButtons-actions]:opacity-20 hover:[&_.PostsItemTrailingButtons-archiveButton]:opacity-20";
 
-export const LW_POSTS_ITEM_BACKGROUND_CLASSES = classNames(
-  "w-full bg-panel-banner-ad-translucent backdrop-filter-none dark:backdrop-blur-[10px]",
-  isIfAnyoneBuildsItFrontPage("bg-panel-banner-ad-translucent-deep"),
-);
+export const LW_POSTS_ITEM_BACKGROUND_CLASSES = "w-full bg-panel-banner-ad-translucent backdrop-filter-none dark:backdrop-blur-[10px]";
 
-export const LW_POSTS_ITEM_ROW_CLASSES = "relative flex cursor-pointer flex-nowrap items-center py-2.5 pr-2.5 pl-1.5 max-sm:flex-wrap max-sm:py-2 max-sm:pl-[5px]";
+export const LW_POSTS_ITEM_ROW_CLASSES = "relative flex! cursor-pointer flex-nowrap items-center py-2.5 pl-1.5 max-sm:flex-wrap max-sm:pl-[5px]";
 
-export const LW_POSTS_ITEM_BOTTOM_BORDER_CLASSES = classNames(
-  "border-b-2 border-grey-alpha/5 dark:border-b dark:border-grey-alpha/20",
-  isIfAnyoneBuildsItFrontPage("border-b-0"),
-);
-
-export const LW_POSTS_ITEM_TITLE_CLASSES = "mr-3 min-h-[26px] max-w-fit flex-1500 overflow-hidden text-ellipsis max-sm:-order-1 max-sm:h-auto max-sm:w-full max-sm:max-w-none max-sm:flex-initial max-sm:pr-2 sm:relative sm:top-[3px] [&_a]:hover:opacity-100 [&_a]:active:opacity-100";
+export const LW_POSTS_ITEM_TITLE_CLASSES = "mr-3 min-h-[26px] max-w-fit flex-1500 overflow-hidden text-ellipsis max-sm:-order-1 max-sm:h-auto max-sm:w-full max-sm:max-w-none max-sm:flex-initial max-sm:pr-2 sm:relative [&_a]:hover:opacity-100 [&_a]:active:opacity-100";
 const NEW_COMMENTS_SECTION_CLASSES = "mb-[1.3em] w-full cursor-pointer px-4 pt-2 max-sm:p-0";
 const RSVP_COUNT_CLASSES = "relative -top-0.5 text-[1rem] font-[300] text-grey-alpha/90";
 
@@ -118,27 +109,18 @@ const LWPostsItem = (props: PostsItemConfig) => {
 
   return (
     <AnalyticsContext {...analyticsProps}>
-      <div className={classNames(
-        "flex items-center justify-between",
-        isIfAnyoneBuildsItFrontPage("flex-col after:h-0.5 after:w-full dark:after:backdrop-blur-[10px]"),
-      )}>
+      <div className="flex items-center justify-between">
         {showReadCheckbox && <div className="mr-2.5">
           <PostReadCheckbox post={post} width={14} />
         </div>}
         <div className={classNames(
-          "relative min-w-0 hover:[&_.PostsItemTrailingButtons-actions]:opacity-20 hover:[&_.PostsItemTrailingButtons-archiveButton]:opacity-20",
-          !showReadCheckbox && "max-sm:w-full",
+          LW_POSTS_ITEM_CLASSES,
           className,
-          !translucentBackground && "backdrop-filter-none dark:backdrop-blur-[10px]",
-          !translucentBackground && isIfAnyoneBuildsItFrontPage("bg-panel-banner-ad-translucent-deep"),
-          !translucentBackground && !showReadCheckbox && "w-full",
-          !translucentBackground && !renderComments && "bg-panel-banner-ad-translucent",
-          showReadCheckbox && !translucentBackground && "w-[calc(100%_-_24px)]",
-          translucentBackground && "w-full backdrop-blur-[1px]",
-          translucentBackground && !renderComments && "bg-panel-translucent",
-          showBottomBorder && LW_POSTS_ITEM_BOTTOM_BORDER_CLASSES,
+          translucentBackground ? "backdrop-blur-[1px]" : "backdrop-filter-none dark:backdrop-blur-[10px]",
+          showReadCheckbox && !translucentBackground ? "w-[calc(100%_-_24px)]" : "w-full",
           renderComments && "bg-grey-50 max-sm:px-1",
-          isRead && !showReadCheckbox && isIfAnyoneBuildsItFrontPage("bg-panel-banner-ad-translucent dark:backdrop-blur-[10px]"),
+          !renderComments && (translucentBackground ? "bg-panel-translucent" : "bg-panel-banner-ad-translucent"),
+          showBottomBorder && "border-b-item-separator",
         )}
         >
           <TooltipGroup anchorRef={rowRef} tray={<PostsItemTooltipTray />}>
@@ -152,9 +134,10 @@ const LWPostsItem = (props: PostsItemConfig) => {
                 post={post}
                 placement={postsItemTooltipPlacements.post}
                 className={classNames(
-                  "relative flex! cursor-pointer flex-nowrap items-center py-2.5 pl-1.5 hover:bg-panel-posts-item-hover max-sm:flex-wrap max-sm:pl-[5px] dark:hover:bg-panel-banner-ad-translucent-heavy",
+                  LW_POSTS_ITEM_ROW_CLASSES,
+                  "hover:bg-panel-posts-item-hover dark:hover:bg-panel-banner-ad-translucent-heavy",
                   undimReadTitleOnHoverClass,
-                  !!resumeReading ? "pr-0" : "pr-2.5",
+                  resumeReading ? "pr-0" : "pr-2.5",
                   dense ? "pt-[7px] pb-2" : "max-sm:py-2",
                   !!tagRel && "ml-7",
                 )}
@@ -173,8 +156,8 @@ const LWPostsItem = (props: PostsItemConfig) => {
                 </PostsItem2MetaInfo>}
 
                 <span className={classNames(
-                  "mr-3 min-h-[26px] max-w-fit flex-1500 overflow-hidden text-ellipsis max-sm:-order-1 max-sm:h-auto max-sm:w-full max-sm:max-w-none max-sm:flex-initial max-sm:pr-2 sm:relative [&_a]:hover:opacity-100 [&_a]:active:opacity-100",
-                  !!resumeReading ? "-top-[5px]" : "sm:top-[3px]",
+                  LW_POSTS_ITEM_TITLE_CLASSES,
+                  resumeReading ? "-top-[5px]" : "sm:top-[3px]",
                 )}>
                   <AnalyticsTracker
                       eventType={"postItem"}
@@ -225,10 +208,7 @@ const LWPostsItem = (props: PostsItemConfig) => {
                   </>}
                 </PostsItem2MetaInfo>}
 
-                {showAuthor && <PostsItem2MetaInfo className={classNames(
-                  "z-post-item-author mr-3 max-w-fit flex-1000! truncate max-sm:ml-0 max-sm:w-auto max-sm:justify-end [&_a]:hover:opacity-100 [&_a]:active:opacity-100",
-                  isIfAnyoneBuildsItFrontPage("text-dim60"),
-                )}>
+                {showAuthor && <PostsItem2MetaInfo className="z-post-item-author mr-3 max-w-fit flex-1000! truncate max-sm:ml-0 max-sm:w-auto max-sm:justify-end [&_a]:hover:opacity-100 [&_a]:active:opacity-100">
                   <InteractionWrapper className="contents">
                     <PostsUserAndCoauthors post={post} abbreviateIfLong={true} newPromotedComments={hasNewPromotedComments} tooltipPlacement={postsItemTooltipPlacements.user}/>
                   </InteractionWrapper>
@@ -252,7 +232,7 @@ const LWPostsItem = (props: PostsItemConfig) => {
                     <PostsItemIcons post={post} />
                   </div>}
 
-                  {<div className="mr-2 hidden w-[18px] cursor-pointer opacity-50 max-sm:block">
+                  {<div className="mr-2 w-[18px] cursor-pointer opacity-50 sm:hidden">
                     {!resumeReading && <InteractionWrapper className="contents">
                       <PostActionsButton post={post} autoPlace />
                     </InteractionWrapper>}
@@ -297,7 +277,7 @@ const LWPostsItem = (props: PostsItemConfig) => {
                     <BookmarkButton documentId={post._id} collectionName="Posts" initial={post.isBookmarked}/>
                   </InteractionWrapper>
                 </div>}
-                <div className="relative right-2.5 hidden cursor-pointer align-middle opacity-75 max-sm:inline-block">
+                <div className="relative right-2.5 inline-block cursor-pointer align-middle opacity-75 sm:hidden">
                   {showDismissButton && <InteractionWrapper className="contents">
                     <DismissButton {...{showDismissButton, onDismiss}} />
                   </InteractionWrapper>}

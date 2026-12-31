@@ -36,7 +36,7 @@ const ReviewVotingExpandedPost = ({post, setExpandedPost}: {
 
   if (!newPost) return null
 
-  return <div className="mx-auto my-0 max-w-post-column">
+  return <div className="mx-auto max-w-post-column">
     <div className="mb-[30px] flex cursor-pointer items-center type-body2 text-grey-400 hover:opacity-50" onClick={() => setExpandedPost(null)}>
       Back <KeyboardBackspaceIcon className="ml-3 rotate-180"/>
     </div>

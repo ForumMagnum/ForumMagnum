@@ -222,10 +222,10 @@ const AllWikiTagsPage = () => {
         <div className="absolute top-[78px] right-5">
           <NewWikiTagButton />
         </div>
-        <div className="relative mx-auto my-0 max-w-[900px] px-2.5">
+        <div className="relative mx-auto max-w-[900px] px-2.5">
           <div className="mb-5 flex flex-col gap-8">
             <div className="flex shrink-0 flex-col gap-2">
-              <div className="mb-0 font-header text-[4rem] font-[300]">Concepts</div>
+              <div className="font-header text-[4rem] font-[300]">Concepts</div>
             </div>
 
             <div className="relative flex h-full w-full max-w-[600px] flex-col items-start">

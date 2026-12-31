@@ -92,7 +92,7 @@ export const ConversationTranscript = ({
   return (
     <div className={classNames(
       RESEARCH_SCROLLBARS_CLASSES,
-      "min-h-0 flex-1 overflow-y-auto pt-2.5 pr-0.5 pb-3 pl-0 [overflow-anchor:none]",
+      "min-h-0 flex-1 overflow-y-auto pt-2.5 pr-0.5 pb-3 [overflow-anchor:none]",
     )} ref={scrollRef} onScroll={onScroll}>
       <div
         className="flex flex-col"
@@ -100,7 +100,7 @@ export const ConversationTranscript = ({
         style={maxContentWidth ? { maxWidth: maxContentWidth, marginLeft: 'auto', marginRight: 'auto', width: '100%' } : undefined}
       >
         {events.length === 0 && !turnInFlight ? (
-          <div className="px-0 py-2 text-[13px] text-dim italic">
+          <div className="py-2 text-[13px] text-dim italic">
             {status === 'loading' ? 'Loading transcript…' : 'No output yet.'}
           </div>
         ) : null}

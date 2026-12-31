@@ -20,8 +20,8 @@ const SequenceTitleAndAuthor = ({sequence, showAuthor, clampTitle}: {
 }) => {
   return <>
     <div className={classNames(
-      "mb-0 overflow-hidden pt-0.5 text-[16px] leading-none type-small-caps hover:text-inherit hover:no-underline",
-      clampTitle && "[display:-webkit-box] max-h-[34px] text-ellipsis [-webkit-box-orient:vertical] [-webkit-line-clamp:2]",
+      "overflow-hidden pt-0.5 text-[16px] leading-none normal-nums type-small-caps hover:text-inherit hover:no-underline",
+      clampTitle && "line-clamp-2 max-h-[34px] text-ellipsis",
     )}>
       {sequence.draft && <span className={classNames("uppercase", safeForDarkMode("text-[rgba(100,169,105,0.9)]"))}>[Draft] </span>}
       {sequence.title}
@@ -71,7 +71,7 @@ const SequencesGridItem = ({sequence, showAuthor=false, linked=true, image}: {
     </div>
   </>;
 
-  return <div className="flex flex-col pb-0 type-post shadow-default hover:text-normal hover:shadow-more-focused max-[715px]:w-[335px]! max-[400px]:w-full!">
+  return <div className="flex flex-col type-post shadow-default hover:text-normal hover:shadow-more-focused max-[715px]:w-[335px]! max-[400px]:w-full!">
     {linked
       ? <div {...eventHandlers}>
           <LinkCard to={getCollectionOrSequenceUrl(sequence)}>

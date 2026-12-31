@@ -185,7 +185,7 @@ const SourcesSection = ({ sources, metaInfo, itemType }: SourcesSectionProps) =>
   
   return (
     <div className="mb-3 border-b border-grey-alpha/15 pb-3 text-[16px] leading-[1.5]">
-      <span className="mr-1 inline text-[16px] text-secondary italic">Shown to you because</span>
+      <span className="mr-1 text-[16px] text-secondary italic">Shown to you because</span>
       {sources.map((source, index) => {
         let label = sourceLabels[source];
         // Only comment threads have isParentPostRead context
@@ -194,7 +194,7 @@ const SourcesSection = ({ sources, metaInfo, itemType }: SourcesSectionProps) =>
         }
         
         const tooltip = sourceTooltips[source];
-        const tagContent = <span className="inline text-[16px] text-primary italic">{label}</span>;
+        const tagContent = <span className="text-[16px] text-primary italic">{label}</span>;
         const isLast = index === sources.length - 1;
         
         if (tooltip) {

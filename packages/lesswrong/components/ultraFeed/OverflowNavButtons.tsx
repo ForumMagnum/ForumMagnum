@@ -36,12 +36,12 @@ export const OverflowNavButtons = ({ nav, onCollapse, applyCommentStyle }: Props
     onBottom();
   }, [onBottom, captureEvent]);
 
+  const onlyUp = showUp && !showDown;
   const containerClass = classNames(
-    showUp && !showDown ? "absolute bottom-0 max-md:bottom-6" : "sticky bottom-32 float-right -mr-16 max-md:-mr-1 max-md:w-fit",
-    showUp && !showDown && !applyCommentStyle && "-right-12 max-md:right-3",
+    onlyUp ? "absolute bottom-0 max-md:bottom-6" : "sticky bottom-32 float-right -mr-16 max-md:-mr-1 max-md:w-fit",
     /* unfortunate to need to adjust between post and comment items,
     but better than having to force containing components to be structured exactly the same */
-    showUp && !showDown && applyCommentStyle && "-right-16 max-md:-right-1",
+    onlyUp && (applyCommentStyle ? "-right-16 max-md:-right-1" : "-right-12 max-md:right-3"),
   );
 
   return (

@@ -35,7 +35,7 @@ const PostsItemWrapper = ({documentId, addItem, removeItem, disabled = false, si
 
   if (document && !loading) {
     return <div className={classNames(
-      "group/posts-item-wrapper flex items-center justify-between border-b-2 border-grey-alpha/5 pb-[5px] dark:border-b dark:border-grey-alpha/20",
+      "group/posts-item-wrapper flex items-center justify-between border-b-item-separator pb-[5px]",
       disabled && "cursor-default opacity-30",
     )}>
       {draggable && <DragIcon className="pointer-events-none mr-2 cursor-pointer text-grey-alpha/50"/>}

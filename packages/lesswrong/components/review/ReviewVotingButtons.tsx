@@ -8,15 +8,10 @@ import { SyntheticQualitativeVote } from './ReviewVotingPage';
 import LWTooltip from "../common/LWTooltip";
 import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
-const VOTE_CLASSES: Record<number, string> = {
-  1: safeForDarkMode("text-[rgba(125,70,70,0.87)]"),
-  2: safeForDarkMode("text-[rgba(125,70,70,0.87)]"),
-  3: safeForDarkMode("text-[rgba(125,70,70,0.87)]"),
-  4: "text-grey-700",
-  5: safeForDarkMode("text-[rgba(70,125,70,0.87)]"),
-  6: safeForDarkMode("text-[rgba(70,125,70,0.87)]"),
-  7: safeForDarkMode("text-[rgba(70,125,70,0.87)]"),
-};
+function getVoteColorClass(vote: number) {
+  if (vote === DEFAULT_QUALITATIVE_VOTE) return "text-grey-700";
+  return vote < DEFAULT_QUALITATIVE_VOTE ? safeForDarkMode("text-[rgba(125,70,70,0.87)]") : safeForDarkMode("text-[rgba(70,125,70,0.87)]");
+}
 
 const ReviewVotingButtons = ({post, dispatch, currentUserVote, costTotal}: {post: PostsMinimumInfo, dispatch: any, currentUserVote: SyntheticQualitativeVote|null, costTotal?: number}) => {
   const currentUser = useCurrentUser()
@@ -59,7 +54,7 @@ const ReviewVotingButtons = ({post, dispatch, currentUserVote, costTotal}: {post
                   "mr-0.5 inline-block w-[26px] cursor-pointer rounded-sm border border-grey-alpha/10 py-[3px] text-center type-small-text hover:bg-grey-alpha/7.5",
                   selection !== i && "bg-panel-default",
                   selection === i && isDefaultVote && "bg-grey-alpha/7.5",
-                  (selection === i && !isDefaultVote) ? "bg-grey-alpha/50 text-inverted-background-text" : VOTE_CLASSES[i],
+                  (selection === i && !isDefaultVote) ? "bg-grey-alpha/50 text-inverted-background-text" : getVoteColorClass(i),
                 )}
                 onClick={createClickHandler(i)}
               >

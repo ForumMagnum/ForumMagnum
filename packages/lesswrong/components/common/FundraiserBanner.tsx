@@ -54,7 +54,7 @@ const FundraiserBanner = () => {
     >
       <div className="absolute inset-0 bg-[url(https://res.cloudinary.com/lesswrong-2-0/image/upload/v1764741742/habryka_Art_nouveau_cityscape_sci-fi_victorian_solarpunk_citysc_efcc5189-1666-4dd3-b487-2bdaae4cddb2_e86mhl.png)] bg-cover bg-position-[center_40%] brightness-80 transition-[filter] duration-200 group-hover/root-hoverable:brightness-90" />
       <div className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--lw-color-always-black)_50%,transparent)_0%,color-mix(in_srgb,var(--lw-color-always-black)_25%,transparent)_60%,color-mix(in_srgb,var(--lw-color-always-black)_40%,transparent)_100%)] transition-[background-color] duration-200 group-hover/root-hoverable:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--lw-color-always-black)_40%,transparent)_0%,color-mix(in_srgb,var(--lw-color-always-black)_15%,transparent)_60%,color-mix(in_srgb,var(--lw-color-always-black)_30%,transparent)_100%)]" />
-      <div className="relative flex h-full items-center justify-between px-7 py-0 max-md:px-4">
+      <div className="relative flex h-full items-center justify-between px-7 max-md:px-4">
         <div className="flex items-baseline gap-[5px]">
           <span className="text-[13px] font-medium text-always-white text-shadow-[0_1px_3px_color-mix(in_srgb,var(--lw-color-always-black)_60%,transparent)] max-md:text-[12px]">
             LessWrong & Lighthaven are fundraising for 2026

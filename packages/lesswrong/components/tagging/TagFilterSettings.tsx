@@ -65,7 +65,7 @@ const TagFilterSettingsInner = ({
             setTagFilter({tagId, tagName, filterMode: defaultFilterMode})
           }
         }}>
-          <span className="mb-1 cursor-pointer rounded-sm border border-grey-200 bg-panel-default px-2.5 py-2 font-bold backdrop-filter-none dark:border-grey-alpha/7 dark:bg-always-black/30 dark:backdrop-blur-[4px]">+</span>
+          <span className="mb-1 cursor-pointer rounded-sm border border-grey-200 bg-panel-default px-2.5 py-2 font-bold dark:border-grey-alpha/7 dark:bg-always-black/30 dark:backdrop-blur-[4px]">+</span>
         </AddTagButton>
       </div>
       {flexWrapEndGrow && <div className="grow-9999999" />}

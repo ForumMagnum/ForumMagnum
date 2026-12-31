@@ -143,6 +143,8 @@ const ScoringParamInput = ({ field, draft, defaultDraft, onChange }: {
   const currentUser = useCurrentUser();
   const { name, label, description, step } = field;
   const disabled = !currentUser && frontpageScoringParamSpecs[name].requiresLogin;
+  const isOverridden = isDraftOverridden(draft, defaultDraft);
+  const validBorder = isOverridden ? "border-primary-main focus:border-primary-main" : "border-grey-400 focus:border-grey-800";
   return <label className="flex items-center justify-between gap-2 text-[1rem]">
     <LWTooltip title={disabled ? `Log in to use this setting. ${description}` : description} placement="top">
       <span>{label}</span>
@@ -154,10 +156,8 @@ const ScoringParamInput = ({ field, draft, defaultDraft, onChange }: {
         "w-[72px] rounded-sm border bg-default px-1.5 py-[3px] text-right [font-family:inherit] text-[1rem] text-primary",
         // The global styles remove the border from every focused input
         "focus:border",
-        isDraftValid(name, draft) && !isDraftOverridden(draft, defaultDraft) && "border-grey-400 focus:border-grey-800",
-        isDraftOverridden(draft, defaultDraft) && "font-semibold",
-        isDraftOverridden(draft, defaultDraft) && isDraftValid(name, draft) && "border-primary-main focus:border-primary-main",
-        !isDraftValid(name, draft) && "border-error-main focus:border-error-main",
+        isDraftValid(name, draft) ? validBorder : "border-error-main focus:border-error-main",
+        isOverridden && "font-semibold",
       )}
       value={draft}
       placeholder={defaultDraft}

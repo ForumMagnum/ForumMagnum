@@ -39,9 +39,13 @@ const UsersCurrentUpdateMutation = gql(`
   }
 `);
 
-const SELECTED_ANTI_CLASSES = "rounded-[6px] bg-selected-anti-reaction";
 const VIEW_BUTTON_CLASSES = "ml-1.5 size-[18px] cursor-pointer hover:opacity-50";
 const ICON_SECTION_CLASSES = "mr-[7px] mb-1.5 flex flex-wrap border-b border-grey-alpha/10 pb-1.5";
+
+export const getReactionVoteClasses = (vote: VoteOnReactionType|null) => vote && classNames(
+  "rounded-[6px]",
+  vote === "disagreed" ? "bg-selected-anti-reaction" : "bg-panel-darken10",
+);
 
 const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
   getCurrentUserReactionVote: (name: EmojiReactName, quote: QuoteLocator|null) => VoteOnReactionType|null,
@@ -111,8 +115,7 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
     return <LWTooltip title={tooltip(reaction)} key={`icon-${reaction.name}`}>
       <div className={classNames(
         "m-0.5 cursor-pointer p-1 hover:bg-panel-darken04",
-        (currentUserVote==="created" || currentUserVote==="seconded") && "rounded-[6px] bg-panel-darken10",
-        currentUserVote==="disagreed" && SELECTED_ANTI_CLASSES,
+        getReactionVoteClasses(currentUserVote),
       )}
         onClick={_ev => toggleReaction(reaction.name, quote)}
       >
@@ -130,11 +133,7 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
         onClick={_ev => toggleReaction(reaction.name, quote)}
         key={reaction.name}
       >
-        <span className={classNames(
-          "m-px p-[3px]",
-          (currentUserVote==="created" || currentUserVote==="seconded") && "rounded-[6px] bg-panel-darken10",
-          currentUserVote==="disagreed" && SELECTED_ANTI_CLASSES,
-        )}>
+        <span className={classNames("m-px p-[3px]", getReactionVoteClasses(currentUserVote))}>
           <ReactionIcon react={reaction.name} size={size}/>
         </span>
         <span className={classNames(

@@ -147,7 +147,7 @@ const ResearchProjectList = () => {
     <div className="flex h-full min-h-0 flex-col bg-research-canvas font-research-sans">
       <a className="fixed top-3.5 left-[18px] rounded-[6px] px-2 py-1 font-research-mono text-[11px] text-dim no-underline hover:bg-research-warm/5 hover:text-primary" href="/">← LessWrong</a>
       <div className={classNames(RESEARCH_SCROLLBARS_CLASSES, "min-h-0 flex-1 overflow-y-auto")}>
-        <div className="mx-auto my-0 flex max-w-[640px] flex-col gap-7 px-6 pt-[11vh] pb-24">
+        <div className="mx-auto flex max-w-[640px] flex-col gap-7 px-6 pt-[11vh] pb-24">
           <div className="flex flex-col gap-1.5">
             <span className={RESEARCH_EYEBROW_CLASSES}>Research workspace</span>
             <h1 className="m-0 font-header text-[32px] font-normal text-primary">Projects</h1>
@@ -285,7 +285,7 @@ function ClaudeCodeTokenSetup({
   };
 
   return (
-    <div className="flex flex-col gap-1 rounded-[12px] border border-research-warm/8 bg-research-canvas p-[18px] shadow-[0_1px_2px_light-dark(rgba(68,52,36,0.04),rgba(246,238,226,0.04))] [corner-shape:squircle]">
+    <div className="flex flex-col gap-1 rounded-[12px] border border-research-warm/8 bg-research-canvas p-[18px] shadow-[0_1px_2px_--alpha(var(--lw-color-research-warm)/4%)] [corner-shape:squircle]">
       <div className="mb-0.5 text-[14px] font-semibold text-primary">
         {tokenIsSet ? 'Replace Claude Code token' : 'Set up your Claude Code token'}
       </div>

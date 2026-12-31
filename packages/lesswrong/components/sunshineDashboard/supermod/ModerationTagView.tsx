@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import DoneIcon from '@/lib/vendor/@material-ui/icons/src/Done';
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear';
@@ -16,6 +17,7 @@ import ForumIcon from '@/components/common/ForumIcon';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import type { InboxAction } from './inboxReducer';
 import { useTagReviewActions } from './useTagReviewActions';
+import { EMPTY_PANEL_CLASSES, SECTION_TITLE_CLASSES, TOOLBAR_BUTTON_CLASSES, TOOLBAR_BUTTON_ICON_CLASSES } from './supermodClasses';
 
 const TagPostsQuery = gql(`
   query multiTagRelModerationTagViewQuery($selector: TagRelSelector, $limit: Int) {
@@ -30,7 +32,6 @@ const TagPostsQuery = gql(`
 const TAG_POSTS_LIMIT = 20;
 
 const ROOT_CLASSES = "flex h-full flex-col overflow-hidden";
-const BUTTON_CLASSES = "flex min-w-auto items-center gap-1 px-3 py-1.5 text-[13px]";
 
 const TagPostsList = ({ tagRels }: { tagRels: TagRelFragment[] }) => {
   return <>
@@ -82,7 +83,7 @@ const ModerationTagView = ({
   if (!tag) {
     return (
       <div className={ROOT_CLASSES}>
-        <div className="p-10 text-center text-[14px] text-grey-600">
+        <div className={EMPTY_PANEL_CLASSES}>
           Select a wikitag to review
         </div>
       </div>
@@ -93,13 +94,13 @@ const ModerationTagView = ({
     <div className={ROOT_CLASSES}>
       <div className="shrink-0 border-b border-grey-alpha/20 bg-paper p-4">
         <div className="flex flex-wrap gap-2">
-          <Button onClick={approveTag} className={BUTTON_CLASSES}>
-            <DoneIcon className="mr-1 w-3.5" />
+          <Button onClick={approveTag} className={TOOLBAR_BUTTON_CLASSES}>
+            <DoneIcon className={TOOLBAR_BUTTON_ICON_CLASSES} />
             Approve
             <KeystrokeDisplay keystroke="A" withMargin />
           </Button>
-          <Button onClick={deleteTag} className={BUTTON_CLASSES}>
-            <ClearIcon className="mr-1 w-3.5" />
+          <Button onClick={deleteTag} className={TOOLBAR_BUTTON_CLASSES}>
+            <ClearIcon className={TOOLBAR_BUTTON_ICON_CLASSES} />
             Delete
             <KeystrokeDisplay keystroke="D" withMargin />
           </Button>
@@ -118,7 +119,7 @@ const ModerationTagView = ({
           </ContentStyles>
           : <div className="text-[14px] text-grey-600">No description</div>
         }
-        <div className="mt-6 mb-2 text-[12px] font-semibold tracking-[0.5px] text-grey-600 uppercase">
+        <div className={classNames("mt-6 mb-2", SECTION_TITLE_CLASSES)}>
           {tag.postCount} {tag.postCount === 1 ? 'post' : 'posts'}
         </div>
         <TagPosts tag={tag} />

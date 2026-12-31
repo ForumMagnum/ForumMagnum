@@ -8,6 +8,7 @@ import CompareRevisions from "../../revisions/CompareRevisions";
 import TagRevisionItemShortMetadata from "../TagRevisionItemShortMetadata";
 import ForumIcon from "../../common/ForumIcon";
 import ContentStyles from "../../common/ContentStyles";
+import { HISTORY_ICON_CLASSES } from "./historyIconClasses";
 
 const LensRevisionItem = ({tag, collapsed, lens, revision, noContainer = false, showIcon = false}: {
   tag: TagBasicInfo,
@@ -48,13 +49,11 @@ const LensRevisionItem = ({tag, collapsed, lens, revision, noContainer = false, 
   return (noContainer
     ? contents
     : <SingleLineFeedEvent
-        icon={showIcon ? <ForumIcon className="opacity-50 [--icon-size:16px]" icon="Edit"/> : undefined}
+        icon={showIcon ? <ForumIcon className={HISTORY_ICON_CLASSES} icon="Edit"/> : undefined}
         frame expands expanded={expanded || !collapsed} setExpanded={setExpanded}
         tooltip={!(expanded || !collapsed) && diffBody}
       >
-        <div>
-          {contents}
-        </div>
+        {contents}
       </SingleLineFeedEvent>
   );
 }

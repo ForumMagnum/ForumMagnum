@@ -7,7 +7,7 @@ import { ALL_COOKIES, ONLY_NECESSARY_COOKIES } from "../../../lib/cookies/utils"
 import CookieDialog from "./CookieDialog";
 import { Typography } from "../Typography";
 
-const BUTTON_CLASSES = "mr-1.5 text-[14px] whitespace-nowrap text-always-white normal-case shadow-none sm:mb-0";
+const BUTTON_CLASSES = "mr-1.5 text-[14px] whitespace-nowrap text-always-white normal-case shadow-none";
 
 const CookieBanner = () => {
   const { openDialog } = useDialog();
@@ -21,7 +21,7 @@ const CookieBanner = () => {
   }
   return (
     <div className={classNames(
-      "fixed inset-x-0 bottom-0 flex flex-row items-center justify-center bg-grey-800 p-4 max-sm:grid max-sm:flex-col max-sm:p-3.5 dark:bg-grey-900",
+      "fixed inset-x-0 bottom-0 flex items-center justify-center bg-grey-800 p-4 max-sm:grid max-sm:p-3.5 dark:bg-grey-900",
       // Appear above sunshine sidebar
       "z-1001",
     )}>
@@ -40,7 +40,7 @@ const CookieBanner = () => {
         </a>{" "}
         for more control, or review our cookie policy <a href="/cookiePolicy">here</a>.
       </Typography>
-      <div className="mt-0 ml-6 flex items-end max-sm:mt-3 max-sm:ml-0">
+      <div className="ml-6 flex items-end max-sm:mt-3 max-sm:ml-0">
         <Button className={classNames(BUTTON_CLASSES, "bg-grey-600 hover:bg-grey-700")} variant="contained" onClick={handleReject}>
           Reject
         </Button>

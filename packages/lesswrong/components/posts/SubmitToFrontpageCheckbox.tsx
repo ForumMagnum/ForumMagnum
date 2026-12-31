@@ -39,8 +39,8 @@ export const SubmitToFrontpageCheckbox = ({ field, label, tooltip }: {
   return <div className="max-md:order-1 max-md:w-full">
     <TooltipSpan title={displayedTooltip}>
       <div className="flex items-center max-md:w-full max-md:max-w-none max-md:justify-end max-md:pr-6">
-        <InputLabel className="SubmitToFrontpageCheckbox-checkboxLabel mt-[3px] cursor-pointer align-middle font-sans text-[14px] leading-[1.25em] text-grey-680">
-          <Checkbox checked={!!field.state.value} onClick={handleClick} className="p-1.5" />
+        <InputLabel className="mt-[3px] cursor-pointer align-middle font-sans text-[13px] leading-[1.25em] text-grey-alpha/68">
+          <Checkbox checked={!!field.state.value} onClick={handleClick} className="p-1 [&_svg]:text-[18px]" />
           {displayedLabel}
         </InputLabel>
       </div>

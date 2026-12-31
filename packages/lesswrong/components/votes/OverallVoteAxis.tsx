@@ -124,7 +124,7 @@ const OverallVoteAxis = ({
         <span className={classNames(
           "inline-block h-6 pt-0",
           className,
-          showBox && "ml-2 min-w-[60px] rounded-[2px] text-center outline outline-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]",
+          showBox && "ml-2 min-w-[60px] rounded-[2px] text-center outline outline-comment-border",
           deferButtons && "px-3.5",
         )}>
           {!deferButtons && <TooltipIfEnabled

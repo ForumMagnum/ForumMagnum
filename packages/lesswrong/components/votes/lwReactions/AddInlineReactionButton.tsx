@@ -64,7 +64,7 @@ const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, 
       </span>
     </LWTooltip>
     {open && <div className={classNames(
-      "absolute -top-[30px] left-0 max-w-[350px] bg-page-active-area-background pt-3 font-sans shadow-[0_1px_5px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_2px_2px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_1px_-2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))]",
+      "absolute -top-[30px] left-0 max-w-[350px] bg-page-active-area-background pt-3 font-sans shadow-elevation-2",
       paletteClassName,
     )}>
       <ReactionsPalette

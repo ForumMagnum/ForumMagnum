@@ -83,7 +83,7 @@ const CookieCategory = ({
           open ? "max-h-[200px] overflow-auto" : "max-h-0 overflow-hidden",
         )}
       >
-        <Typography variant="body2" className="px-0 py-2 font-normal">
+        <Typography variant="body2" className="py-2 font-normal">
           {explanation}
         </Typography>
         {uniqueThirdPartyNames.map((name) => (

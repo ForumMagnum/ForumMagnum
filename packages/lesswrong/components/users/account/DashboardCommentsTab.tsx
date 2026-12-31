@@ -4,7 +4,7 @@ import CommentsDraftList from '../../comments/CommentsDraftList';
 import RecentComments from '../../comments/RecentComments';
 import { useLocation } from '@/lib/routeUtil';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { DASHBOARD_TAB_SECTION_HEADER_CLASSES, DASHBOARD_TAB_SECTION_LABEL_CLASSES } from './dashboardTabStyles';
+import DashboardTabSection, { DashboardTabDivider } from './DashboardTabSection';
 import PostsListSortDropdown from '../../posts/PostsListSortDropdown';
 
 /** The dashboard offers a deliberately small subset of the comment sort orders */
@@ -40,24 +40,18 @@ const DashboardCommentsTab = ({userId}: {userId: string}) => {
   return (
     <AnalyticsContext pageElementContext="dashboardCommentsTab">
       {/* Draft comments section */}
-      <div className="mb-8">
-        <div className={DASHBOARD_TAB_SECTION_HEADER_CLASSES}>
-          <div className={DASHBOARD_TAB_SECTION_LABEL_CLASSES}>Drafts</div>
-        </div>
+      <DashboardTabSection label="Drafts">
         <CommentsDraftList
           userId={userId}
           initialLimit={10}
           silentIfEmpty
         />
-      </div>
+      </DashboardTabSection>
 
-      <div className="my-6 border-t border-grey-alpha/8" />
+      <DashboardTabDivider />
 
       {/* Published comments section */}
-      <div className="mb-8">
-        <div className={DASHBOARD_TAB_SECTION_HEADER_CLASSES}>
-          <div className={DASHBOARD_TAB_SECTION_LABEL_CLASSES}>Published</div>
-        </div>
+      <DashboardTabSection label="Published">
         <div className="mb-3 flex items-center gap-3">
           {(['all', 'quickTakes', 'regular'] as const).map((f) => (
             <button
@@ -89,7 +83,7 @@ const DashboardCommentsTab = ({userId}: {userId: string}) => {
           selector={getCommentSelector(userId, filter, sortBy)}
           limit={10}
         />
-      </div>
+      </DashboardTabSection>
     </AnalyticsContext>
   );
 };

@@ -47,7 +47,7 @@ const SettingsSelectRow = ({
   controlsBelowSelect,
 }: SettingsSelectRowProps) => {
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-grey-alpha/6 px-0 py-3 last:border-b-0 max-sm:flex-col max-sm:items-start max-sm:gap-2">
+    <div className="flex items-center justify-between gap-6 border-b border-grey-alpha/6 py-3 last:border-b-0 max-sm:flex-col max-sm:items-start max-sm:gap-2">
       <div className="min-w-0 flex-1">
         <div className="text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
         {description && <div className="mt-0.5 text-[12.5px] leading-[1.45] text-grey-500">{description}</div>}

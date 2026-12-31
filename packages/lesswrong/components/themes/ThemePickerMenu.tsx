@@ -10,9 +10,8 @@ import { isMobile } from '../../lib/utils/isMobile'
 import { useNavigate } from '@/lib/routeUtil';
 import { Card } from '@/components/widgets/Paper';
 import LWTooltip from "../common/LWTooltip";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
-import DropdownDivider from "../dropdowns/DropdownDivider";
+import SimpleDivider from "../widgets/SimpleDivider";
 import ForumIcon from "../common/ForumIcon";
 
 const ThemePickerMenu = ({children}: {
@@ -62,14 +61,14 @@ const ThemePickerMenu = ({children}: {
 
   const submenu = (
     <Card>
-      <DropdownMenu>
+      <div>
           <>
             {isLW && <>
               <DropdownItem
                 title="Custom Front Page"
                 onClick={openCustomizeSidebar}
               />
-              <DropdownDivider />
+              <SimpleDivider />
             </>}
             {getThemeMetadata().map((themeMetadata: ThemeMetadata) =>
               <DropdownItem
@@ -83,7 +82,7 @@ const ThemePickerMenu = ({children}: {
               />
             )}
           </>
-      </DropdownMenu>
+      </div>
     </Card>
   );
 

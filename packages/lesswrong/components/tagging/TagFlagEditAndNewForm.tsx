@@ -3,12 +3,11 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { DialogContent } from "@/components/widgets/DialogContent";
 import { DialogTitle } from "@/components/widgets/DialogTitle";
 import { useForm } from '@tanstack/react-form';
-import classNames from 'classnames';
 import React from 'react';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { EditorFormComponent, useEditorFormCallbacks } from '../editor/EditorFormComponent';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/formButtonClasses';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import Error404 from "../common/Error404";
 import LWDialog from "../common/LWDialog";
@@ -200,7 +199,7 @@ const TagFlagEditAndNewForm = ({ initialData, onClose }: {
                 <Button
                   type="submit"
                   disabled={!canSubmit || isSubmitting}
-                  className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
+                  className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
                 >
                   Submit
                 </Button>

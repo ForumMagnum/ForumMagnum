@@ -5,7 +5,7 @@
  *    unlayered styles beat layered ones regardless of specificity, so if these
  *    were layered then even a global `a { color: ... }` would beat `text-dim`.
  *  - JSS styles with a negative stylePriority go before this stylesheet, and the
- *    rest go after it. (See insertStyleNodeAtCorrectPosition.)
+ *    rest go after it. (See getEmbeddedStyleLoaderScript.)
  *  - Preflight (Tailwind's CSS reset) is not imported, because it would restyle
  *    every JSS component on the site.
  */
@@ -15,3 +15,9 @@
 
 @source "../components";
 @source "../../../app";
+
+/* The bold weight of ETBook, for the "A" in the count of answers on a question */
+@font-face {
+  font-family: "ETBookBold";
+  src: url("https://res.cloudinary.com/lesswrong-2-0/raw/upload/v1504470690/et-book-bold-line-figures_piiabg.woff") format("woff");
+}

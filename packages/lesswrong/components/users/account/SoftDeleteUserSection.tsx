@@ -30,7 +30,7 @@ const SoftDeleteUserSection = ({ userId }: { userId: string }) => {
     }
   }, [mutate, userId, flash]);
   return (
-    <div className="px-0 py-3">
+    <div className="py-3">
       <div className="mb-2 text-[13px] text-grey-600">
         Replace PII with a "deleted-DATE" marker and clear auth. User will be unable to log in.
       </div>

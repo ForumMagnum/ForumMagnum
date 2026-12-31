@@ -34,7 +34,7 @@ export const researchSharedStyles = defineStyles("ResearchShared", () => ({
   },
 }), { stylePriority: -1 });
 
-export const RESEARCH_SCROLLBARS_CLASSES = "scrollbar-thin [scrollbar-color:light-dark(rgba(68,52,36,0.18),rgba(246,238,226,0.18))_transparent] [&::-webkit-scrollbar]:size-[9px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-research-warm/16 [&::-webkit-scrollbar-thumb]:bg-clip-padding hover:[&::-webkit-scrollbar-thumb]:bg-research-warm/26 [&::-webkit-scrollbar-track]:bg-transparent";
+export const RESEARCH_SCROLLBARS_CLASSES = "scrollbar-thin [scrollbar-color:--alpha(var(--lw-color-research-warm)/18%)_transparent] [&::-webkit-scrollbar]:size-[9px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-research-warm/16 [&::-webkit-scrollbar-thumb]:bg-clip-padding hover:[&::-webkit-scrollbar-thumb]:bg-research-warm/26 [&::-webkit-scrollbar-track]:bg-transparent";
 export const RESEARCH_EYEBROW_CLASSES = "font-research-mono text-[11px] font-semibold tracking-[0.08em] text-dim uppercase";
 
 export const RESEARCH_TEXT_INPUT_CLASSES = classNames(
@@ -45,5 +45,4 @@ export const RESEARCH_TEXT_INPUT_CLASSES = classNames(
   safeForDarkMode("focus:shadow-[0_0_0_3px_rgba(95,155,101,0.16)]"),
 );
 
-export const RESEARCH_PRIMARY_BUTTON_CLASSES = "inline-flex cursor-pointer appearance-none items-center justify-center gap-1.5 rounded-[10px] border-none bg-primary-main px-4 py-2 font-research-sans text-[13px] leading-[1.2] font-semibold whitespace-nowrap text-primary-contrast-text shadow-[0_1px_2px_light-dark(rgba(68,52,36,0.12),rgba(246,238,226,0.12))] transition-[background-color,box-shadow,transform,translate,rotate,scale] duration-120 ease-standard [corner-shape:squircle] hover:bg-primary-dark active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:bg-research-warm/10 disabled:text-dim disabled:shadow-none";
-export const RESEARCH_COMPACT_ROW_CLASSES = "box-border flex min-h-[26px] w-full items-center gap-[7px] overflow-hidden rounded-[8px] border-none bg-transparent px-2 py-[3px] text-left font-research-sans text-[13px] leading-[1.3] whitespace-nowrap text-primary transition-[background-color,color] duration-120 ease-standard";
+export const RESEARCH_PRIMARY_BUTTON_CLASSES = "inline-flex cursor-pointer appearance-none items-center justify-center gap-1.5 rounded-[10px] border-none bg-primary-main px-4 py-2 font-research-sans text-[13px] leading-[1.2] font-semibold whitespace-nowrap text-primary-contrast-text shadow-[0_1px_2px_--alpha(var(--lw-color-research-warm)/12%)] transition-[background-color,box-shadow,transform,translate,rotate,scale] duration-120 ease-standard [corner-shape:squircle] hover:bg-primary-dark active:translate-y-[0.5px] disabled:cursor-not-allowed disabled:bg-research-warm/10 disabled:text-dim disabled:shadow-none";

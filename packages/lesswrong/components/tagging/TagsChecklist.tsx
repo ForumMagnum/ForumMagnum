@@ -4,7 +4,7 @@ import LWTooltip from "../common/LWTooltip";
 import LoadMore from "../common/LoadMore";
 import ForumIcon from "../common/ForumIcon";
 import KeystrokeDisplay from "@/components/sunshineDashboard/supermod/KeystrokeDisplay";
-import { TAG_CHIP_CLASSES } from '@/components/tagging/tagChipStyles';
+import { SELECTED_TAG_CHIP_CLASSES, SMALL_TAG_CHIP_CLASSES, TAG_CHIP_CLASSES } from '@/components/tagging/tagChipStyles';
 
 export interface ChecklistTag {
   _id: string;
@@ -79,8 +79,9 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
           <div
             key={tagChecklistItem.tag._id}
             className={classNames(
-              "TagsChecklist-selectedTag relative inline-flex cursor-default items-baseline gap-x-1 rounded-sm border border-grey-200 bg-grey-200 px-1.5 py-[5px] font-normal text-slightly-intense2 type-content-numerals",
-              smallText && "mb-0 pt-px pb-0.5 text-[12px]",
+              SELECTED_TAG_CHIP_CLASSES,
+              "TagsChecklist-selectedTag relative",
+              smallText && SMALL_TAG_CHIP_CLASSES,
               i === tagsToDisplay.length - 1 && "TagsChecklist-finalTag mr-2",
             )}
           >
@@ -114,7 +115,7 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
               className={classNames(
                 TAG_CHIP_CLASSES,
                 "TagsChecklist-tag border-grey-alpha/8 text-grey-500 hover:border-grey-300 hover:text-grey-800",
-                smallText && "mb-0 pt-px pb-0.5 text-[12px]",
+                smallText && SMALL_TAG_CHIP_CLASSES,
                 i === tagsToDisplay.length - 1 && "TagsChecklist-finalTag mr-2",
                 shortcut && "relative inline-flex items-baseline",
               )}

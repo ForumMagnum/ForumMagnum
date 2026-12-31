@@ -8,14 +8,13 @@ import ReportCommentDropdownItem from "./ReportCommentDropdownItem";
 import DeleteCommentDropdownItem from "./DeleteCommentDropdownItem";
 import RetractCommentDropdownItem from "./RetractCommentDropdownItem";
 import BanUserFromAllPostsDropdownItem from "./BanUserFromAllPostsDropdownItem";
-import DropdownDivider from "../DropdownDivider";
+import SimpleDivider from "../../widgets/SimpleDivider";
 import MoveToAlignmentCommentDropdownItem from "./MoveToAlignmentCommentDropdownItem";
 import SuggestAlignmentCommentDropdownItem from "./SuggestAlignmentCommentDropdownItem";
 import BanUserFromAllPersonalPostsDropdownItem from "./BanUserFromAllPersonalPostsDropdownItem";
 import MoveToAnswersDropdownItem from "./MoveToAnswersDropdownItem";
 import ToggleIsModeratorCommentDropdownItem from "./ToggleIsModeratorCommentDropdownItem";
 import PinToProfileDropdownItem from "./PinToProfileDropdownItem";
-import DropdownMenu from "../DropdownMenu";
 import CopyMarkdownDropdownItem from "../CopyMarkdownDropdownItem";
 import ShortformFrontpageDropdownItem from "./ShortformFrontpageDropdownItem";
 import QuickTakeTagsDropdownItem from "./QuickTakeTagsDropdownItem";
@@ -94,7 +93,7 @@ const CommentActions = ({comment, post, tag, showEdit}: {
   </>;
 
   return (
-    <DropdownMenu>
+    <div>
       {!commentAuthorActionsAreModeratorOnly && editItems}
       <CommentSubscriptionsDropdownItem comment={comment} post={post} />
       {!comment.draft && <BookmarkDropdownItem documentId={comment._id} collectionName="Comments" preventMenuClose />}
@@ -106,7 +105,7 @@ const CommentActions = ({comment, post, tag, showEdit}: {
       {postDetails &&
         (ownsPost || userCanModeratePost(currentUser, postDetails).canModerate) &&
         postDetails.user &&
-          <DropdownDivider />
+          <SimpleDivider />
       }
 
       {!commentAuthorActionsAreModeratorOnly && commentAuthorItems}
@@ -116,7 +115,7 @@ const CommentActions = ({comment, post, tag, showEdit}: {
       <BanUserFromAllPostsDropdownItem comment={comment} post={postDetails} />
       <BanUserFromAllPersonalPostsDropdownItem comment={comment} post={postDetails} />
       {showModeratorSubmenu && <ModeratorActionsSubmenu>{moderatorItems}</ModeratorActionsSubmenu>}
-    </DropdownMenu>
+    </div>
   );
 }
 

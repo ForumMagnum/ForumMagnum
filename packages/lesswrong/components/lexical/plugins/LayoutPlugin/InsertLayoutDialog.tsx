@@ -15,6 +15,8 @@ import {useState} from 'react';
 import Button from '../../ui/Button';
 import DropDown, {DropDownItem, DropDownItemText} from '../../ui/DropDown';
 import {INSERT_LAYOUT_COMMAND} from './LayoutPlugin';
+import { LEXICAL_TOOLBAR_ITEM_CLASSES } from '../../styles/toolbarStyles';
+import classNames from 'classnames';
 
 const LAYOUTS = [
   {label: '2 columns (equal width)', value: '1fr 1fr'},
@@ -42,7 +44,7 @@ export default function InsertLayoutDialog({
   return (
     <>
       <DropDown
-        buttonClassName="mb-2.5 flex w-full shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none bg-grey-200 p-2 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed"
+        buttonClassName={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "mb-2.5 w-full bg-grey-200")}
         buttonLabel={buttonLabel}>
         {LAYOUTS.map(({label, value}) => (
           <DropDownItem

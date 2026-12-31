@@ -22,49 +22,53 @@ function getCarouselSections() {
       minorTitle: "ACX Everywhere",
       subtitle: <div>Many cities have regular Astral Codex Ten meetup groups. Twice a year, we  advertise their upcoming meetup so that irregular attendees can attend and new readers can learn about them. <Link 
       to="/posts/6umEbXvotXicRPvGs/meetups-everywhere-2025-times-and-places">Learn more here.</Link></div>,
-      buttonText: "ACX"
+      buttonText: "ACX",
+      filterKey: "SSC",
+      activeButtonClasses: safeForDarkMode("bg-[#5f86c9] text-always-white"),
+      markerClasses: safeForDarkMode("[&_svg]:fill-[#5f86c9]!"),
     },
     {
       minorTitle: "If Anyone Builds It",
       subtitle: <div>
         <div><Link to="/posts/mve2bunf6YfTeiAvd/meetup-month-1#If_Anyone_Builds_It_reading_groups">If Anyone Builds It, Everyone Dies</Link> is launching September 16th. You can <Link to="https://airtable.com/appgM36VHCg9MDEU3/shr4mK6ihTss27kzI">sign up here</Link> to get help facilitating a reading group.</div>
-        <Link to={`/newPost?eventForm=true&IFANYONE=true`} target="_blank" rel="noopener noreferrer" className={classNames(
-          CREATE_EVENT_BUTTON_CLASSES,
-          "type-comment",
-        )}>
+        <Link to={`/newPost?eventForm=true&IFANYONE=true`} target="_blank" rel="noopener noreferrer" className={CREATE_EVENT_BUTTON_CLASSES}>
           <span className="mx-2 text-[16px] font-[900]">+</span> CREATE READING GROUP
         </Link>
       </div>,
       buttonText: "If Anyone Builds It",
-      shortButtonText: "If Anyone"
+      shortButtonText: "If Anyone",
+      filterKey: "IFANYONE",
+      activeButtonClasses: safeForDarkMode("bg-[#b64d4d] text-always-white"),
+      markerClasses: safeForDarkMode("[&_svg]:fill-[#b64d4d]!"),
     },
     {
       title: "Petrov Day",
       subtitle: <div>
         <div>September 26th is the day Stanislav Petrov didn't destroy the world. Host a <Link to="/posts/mve2bunf6YfTeiAvd/meetup-month-1#Petrov_Day">ceremony</Link> observing the day's significance.</div>
-        <Link to={`/newPost?eventForm=true&PETROV=true`} target="_blank" rel="noopener noreferrer" className={classNames(
-          CREATE_EVENT_BUTTON_CLASSES,
-          "type-comment",
-        )}>
+        <Link to={`/newPost?eventForm=true&PETROV=true`} target="_blank" rel="noopener noreferrer" className={CREATE_EVENT_BUTTON_CLASSES}>
           <span className="mx-2 text-[16px] font-[900]">+</span> CREATE PETROV EVENT</Link>
       </div>,
       linkText: "Petrov Day",
       buttonText: "Petrov Day",
-      shortButtonText: "Petrov"
+      shortButtonText: "Petrov",
+      filterKey: "PETROV",
+      activeButtonClasses: "bg-[light-dark(#444,#eee)] text-grey-100",
+      markerClasses: "[&_svg]:fill-[light-dark(#444,#eee)]!",
     },
     {
       minorTitle: "LessWrong Meetups",
       subtitle: <div>Apart from the specific highlighted events this month, LessWrong has regular meetups in many cities. <Link to="/posts/mve2bunf6YfTeiAvd/meetup-month-1">Learn more here.</Link></div>,
-      buttonText: "LW"
+      buttonText: "LW",
+      filterKey: "LW",
     }
   ]
 }
 
-const ROOT_CLASSES = "group/meetup-month-banner absolute top-0 right-0 h-screen w-[50vw] max-[1425px]:hidden [&_.StyledMapPopup-markerPageLink]:text-normal dark:[&_.mapboxgl-canvas]:filter-[invert(1)_brightness(2.5)] [&_.mapboxgl-ctrl-bottom-left]:hidden [&_.mapboxgl-ctrl-bottom-right]:hidden [&_.mapboxgl-ctrl-top-left]:hidden [&_.mapboxgl-ctrl-top-right]:hidden [&_.mapboxgl-popup-content]:bg-panel-default";
+const ROOT_CLASSES = "group/meetup-month-banner absolute top-0 right-0 h-screen w-[50vw] max-full-nav:hidden [&_.StyledMapPopup-markerPageLink]:text-normal dark:[&_.mapboxgl-canvas]:filter-[invert(1)_brightness(2.5)] [&_.mapboxgl-ctrl-bottom-left]:hidden [&_.mapboxgl-ctrl-bottom-right]:hidden [&_.mapboxgl-ctrl-top-left]:hidden [&_.mapboxgl-ctrl-top-right]:hidden [&_.mapboxgl-popup-content]:bg-panel-default";
 const MAP_GRADIENT_CLASSES = "pointer-events-none absolute top-0 right-0 z-1 h-full w-full bg-[radial-gradient(ellipse_at_top,transparent_30%,var(--lw-background-color-default)_100%)] transition-opacity duration-300 ease-out";
 const MAP_GRADIENT_RIGHT_CLASSES = "pointer-events-none absolute top-0 right-0 z-1 h-full w-full bg-[linear-gradient(to_left,transparent_35%,var(--lw-background-color-default)_70%)] transition-opacity duration-300 ease-out min-[1620px]:bg-[linear-gradient(to_left,transparent_40%,var(--lw-background-color-default)_100%)]";
 const ZOOM_BUTTON_CLASSES = "size-[30px] cursor-pointer opacity-30 hover:opacity-100 [&_svg]:fill-grey-400 dark:[&_svg]:fill-grey-0";
-const CREATE_EVENT_BUTTON_CLASSES = "inline-block cursor-pointer border-none pt-2.5 text-[15px] text-primary-main dark:text-primary-light";
+const CREATE_EVENT_BUTTON_CLASSES = "inline-block cursor-pointer border-none pt-2.5 type-comment text-[15px] text-primary-main dark:text-primary-light";
 
 export const MeetupMonthQuery = gql(`
   query meetupMonthQuery {
@@ -115,13 +119,8 @@ export default function MeetupMonthBannerInner() {
   const [currentCarouselIndex, setCurrentCarouselIndex] = useState(3)
   const [nextCarouselIndex, setNextCarouselIndex] = useState<number | null>(null)
 
-  
-  const acxCarouselIndex = 1 
-  const ifanyoneCarouselIndex = 2 
-  const petrovCarouselIndex = 3 
-  const lwCarouselIndex = 4
   const activeIndex = nextCarouselIndex ?? currentCarouselIndex
-  const filterKey = activeIndex === acxCarouselIndex ? 'SSC' : activeIndex === ifanyoneCarouselIndex ? 'IFANYONE' : activeIndex === petrovCarouselIndex ? 'PETROV' : activeIndex === lwCarouselIndex ? 'LW' : undefined
+  const {filterKey, markerClasses} = carouselSections[activeIndex]
 
   const renderedMarkers = useMemo(() => {
     if (filterKey) {
@@ -237,30 +236,21 @@ export default function MeetupMonthBannerInner() {
               <div
                 className={classNames(
                   "mb-2.5 flex cursor-pointer items-center rounded-[4px] px-2.5 py-[7px] font-sans text-[14px] font-normal transition-opacity duration-100 ease-out hover:opacity-50 [&_a]:underline! [&_a]:hover:no-underline!",
-                  !isActive && "bg-grey-400",
-                  index === acxCarouselIndex && isActive && safeForDarkMode("bg-[#5f86c9]"),
-                  index === ifanyoneCarouselIndex && isActive && safeForDarkMode("bg-[#b64d4d]"),
-                  index === petrovCarouselIndex && isActive && "bg-[light-dark(#444,#eee)]",
-                  index === petrovCarouselIndex && isActive ? "text-grey-100" : "text-always-white",
-                  isActive && index !== acxCarouselIndex && index !== ifanyoneCarouselIndex && index !== petrovCarouselIndex && "bg-primary-main",
+                  isActive ? (section.activeButtonClasses ?? "bg-primary-main text-always-white") : "bg-grey-400 text-always-white",
                 )}
                 key={index}
                 onClick={() => {
                   handleMeetupTypeClick(index);
                 }}
               >
-                <span className="inline-block max-[1525px]:hidden">{section.buttonText}</span>
-                <span className="hidden max-[1525px]:inline-block">{section.shortButtonText ?? section.buttonText}</span>
+                <span className="max-[1525px]:hidden">{section.buttonText}</span>
+                <span className="min-[1525px]:hidden">{section.shortButtonText ?? section.buttonText}</span>
               </div>
             );
           })}
         </div>
       </div>
-      <span className={classNames(
-        filterKey === 'SSC' && safeForDarkMode("[&_svg]:fill-[#5f86c9]!"),
-        filterKey === 'IFANYONE' && safeForDarkMode("[&_svg]:fill-[#b64d4d]!"),
-        filterKey === 'PETROV' && "[&_svg]:fill-[light-dark(#444,#eee)]!",
-      )}>
+      <span className={markerClasses}>
         <WrappedReactMapGL
           {...viewport}
           width="100%"

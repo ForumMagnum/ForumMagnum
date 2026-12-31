@@ -18,7 +18,7 @@ export const FormComponentCheckboxGroup = ({ field, label, options }: {
   }, [value, field]);
 
   return (
-    <div className="px-0 py-2">
+    <div className="py-2">
       <div className="mb-2 text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
       <div className="flex flex-wrap gap-1.5">
         {options.map(option => {

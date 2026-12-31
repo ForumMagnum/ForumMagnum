@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
@@ -20,6 +21,7 @@ import RenderNearViewport from './RenderNearViewport';
 import ErrorBoundary from './ErrorBoundary';
 import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
+import { RIGHT_COLUMN_WIDTH_CLASSES } from '../posts/PostsPage/constants';
 
 import dynamic from 'next/dynamic';
 import { IsReturningVisitorContextProvider } from '@/components/layout/IsReturningVisitorContextProvider';
@@ -83,7 +85,7 @@ const LWHome = ({ spotlight }: {
             <LWHomePosts>
               <SideItemsContainer>
                 <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-full w-[300px] max-lg:w-[50px] max-sm:w-[5px]">
+                  <div className={classNames("pointer-events-none absolute inset-y-0 left-full", RIGHT_COLUMN_WIDTH_CLASSES)}>
                     <SideItemsSidebar />
                   </div>
                   <QuickTakesSection />

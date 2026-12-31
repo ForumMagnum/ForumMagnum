@@ -21,7 +21,7 @@ const CommentBottomCaveats = ({comment}: {
   
   return <>
     { blockedReplies &&
-      <div className="px-0 py-[5px]">
+      <div className="py-[5px]">
         A moderator has deactivated replies on this comment{" "}
         {!blockIsForever && comment.repliesBlockedUntil && <>until <CalendarDate date={comment.repliesBlockedUntil}/></>}
       </div>

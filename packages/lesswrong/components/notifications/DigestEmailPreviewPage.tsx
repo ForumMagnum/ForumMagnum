@@ -340,7 +340,7 @@ export default function DigestEmailPreviewPage() {
 
   return (
     <SingleColumnSection className="w-[calc(100vw_-_48px)]! max-w-[1180px]! max-md:w-[calc(100vw_-_24px)]!">
-      <header className="mx-0 mt-9 mb-[22px] border-b border-grey-alpha/20">
+      <header className="mt-9 mb-[22px] border-b border-grey-alpha/20">
         <div className="text-[11px] font-bold tracking-[0.14em] text-grey-600 uppercase">Internal tool</div>
         <h1 className="mx-0 mt-[5px] mb-1.5 text-[30px] leading-[1.15]">AI digest workbench</h1>
         <p className="mx-0 mt-0 mb-5 max-w-[720px] text-[14px] text-grey-600">
@@ -406,7 +406,7 @@ export default function DigestEmailPreviewPage() {
             </label>
           </div>
 
-          <div className="mx-0 -mt-[7px] mb-[18px] flex items-center justify-end gap-2 text-[11px] text-grey-600 max-sm:flex-col max-sm:items-stretch">
+          <div className="-mt-[7px] mb-[18px] flex items-center justify-end gap-2 text-[11px] text-grey-600 max-sm:flex-col max-sm:items-stretch">
             <span>Clear counted history for {activeSlug} from the last</span>
             <input
               className="box-border h-[30px] w-16 rounded-sm border border-grey-alpha/20 bg-panel-default px-[7px] py-[5px] text-normal"
@@ -497,7 +497,7 @@ export default function DigestEmailPreviewPage() {
             </aside>
 
             <main className="min-w-0 border border-grey-alpha/20 bg-panel-default">
-              <div className="flex min-h-12 items-center justify-between gap-4 border-b border-grey-alpha/20 px-3.5 py-0 max-md:flex-col max-md:items-start max-md:p-3">
+              <div className="flex min-h-12 items-center justify-between gap-4 border-b border-grey-alpha/20 px-3.5 max-md:flex-col max-md:items-start max-md:p-3">
                 <div className="min-w-0 truncate text-[13px] font-semibold">
                   {selectedSampleSummary?.subject ?? "Select a stored sample"}
                 </div>

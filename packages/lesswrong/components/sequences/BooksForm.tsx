@@ -1,10 +1,9 @@
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { useForm } from "@tanstack/react-form";
-import classNames from "classnames";
 import React from "react";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/TanStackSubmit";
+import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/formButtonClasses";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { PostsListEditor } from "@/components/form-components/PostsListEditor";
 import { SequencesListEditor } from "@/components/form-components/SequencesListEditor";
@@ -256,7 +255,7 @@ export const BooksForm = ({
 
       <div className="form-submit">
         <Button
-          className={classNames(FORM_BUTTONS_CANCEL_BUTTON_CLASSES, "form-cancel")}
+          className={FORM_BUTTONS_CANCEL_BUTTON_CLASSES}
           onClick={(e) => {
             e.preventDefault();
             onCancel?.();
@@ -270,7 +269,7 @@ export const BooksForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
+              className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
             >
               Submit
             </Button>

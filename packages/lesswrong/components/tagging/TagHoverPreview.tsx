@@ -74,17 +74,16 @@ export const TagHoverPreview = ({
     >
       <Link
         className={classNames(
-          !showPostCount && "after:relative after:-top-[9px] after:mr-0 after:ml-0.5 after:rounded-[50%] after:border-[1.2px] after:bg-default after:p-px after:text-[0px] after:leading-[0] visited:after:bg-link-visited [&.visited]:after:bg-link-visited",
-          !showPostCount && !isRedLink && "after:border-link-color visited:after:border-link-visited [&.visited]:after:border-link-visited",
+          !showPostCount && PREVIEW_LINK_CLASSES,
           isRead && "visited",
-          isRedLink && "text-error-main! [&::after]:border-[1.2px] [&::after]:border-error-main",
+          isRedLink && "text-error-main! [&::after]:border-[1.2px] [&::after]:border-error-main!",
         )}
         to={linkTarget}
       >
         {tagName ?? children}
       </Link>
       {!!(showPostCount && tag?.postCount) &&
-        <span className="relative mr-0 ml-[3px] text-[0.9em] text-secondary-main">({tag?.postCount})</span>
+        <span className="relative ml-[3px] text-[0.9em] text-secondary-main">({tag?.postCount})</span>
       }
     </TagsTooltip>
   );

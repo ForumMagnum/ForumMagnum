@@ -102,7 +102,7 @@ export const CurationNoticesItem = ({curationNotice}: {
 
   const { _id, contents, commentId, deleted, userId } = curationNotice;
 
-  return <div className="relative mb-5 cursor-default border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-page-active-area-background px-3 pt-1 pb-6">
+  return <div className="relative mb-5 cursor-default border border-comment-border bg-page-active-area-background px-3 pt-1 pb-6">
     {edit ? 
       <div>
         <BasicFormStyles>

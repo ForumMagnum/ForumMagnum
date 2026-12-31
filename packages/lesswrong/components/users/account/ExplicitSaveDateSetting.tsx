@@ -37,7 +37,7 @@ const ExplicitSaveDateSetting = ({
   };
 
   return (
-    <div className="border-b border-grey-alpha/6 px-0 py-3 last:border-b-0">
+    <div className="border-b border-grey-alpha/6 py-3 last:border-b-0">
       <div className="flex items-center gap-2">
         <DatePicker
           label={label}

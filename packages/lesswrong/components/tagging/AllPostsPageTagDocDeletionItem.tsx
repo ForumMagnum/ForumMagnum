@@ -47,7 +47,7 @@ export const AllPostsPageTagDocDeletionItem = ({tag, documentDeletion}: {
 }) => {
   const actionText = documentDeletion.netChange;
 
-  return <div className="mb-4 ml-2 rounded-l-[2px] rounded-r-none border-t border-r-0 border-b border-l border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-comment-node-even p-3">
+  return <div className="mb-4 ml-2 rounded-l-[2px] rounded-r-none border border-r-0 border-comment-border bg-panel-comment-node-even p-3">
     <span className="mr-3 text-[1.16rem] font-semibold text-normal type-content-numerals">
       <UsersName documentId={documentDeletion.userId ?? undefined} />
     </span>

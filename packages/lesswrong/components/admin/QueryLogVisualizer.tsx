@@ -59,7 +59,7 @@ export const QueryLogVisualizer = () => {
   }, []);
 
   return (
-    <div className="mx-auto my-0 max-w-[1780px] p-5">
+    <div className="mx-auto max-w-[1780px] p-5">
       <div className="mb-[30px]">
         <h1 className="mb-5 text-[28px] font-semibold">Query Log Waterfall Visualizer</h1>
         

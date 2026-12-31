@@ -7,7 +7,7 @@ import CloudinaryImage2 from "../common/CloudinaryImage2";
 
 export type ProfileImageFallback = "initials";
 
-const LOADING_PLACEHOLDER_CLASSES = "animate-[profile-image-loader_1s_infinite] bg-grey-500 bg-[linear-gradient(90deg,rgba(0,0,0,0)_33%,rgba(255,255,255,0.25)_50%,rgba(0,0,0,0)_66%)] bg-size-[300%_100%]";
+const LOADING_PLACEHOLDER_CLASSES = "animate-[profile-image-loader_1s_infinite] rounded-[50%] bg-grey-500 bg-[linear-gradient(90deg,rgba(0,0,0,0)_33%,rgba(255,255,255,0.25)_50%,rgba(0,0,0,0)_66%)] bg-size-[300%_100%]";
 
 const MIN_HUE = 100;
 const MAX_HUE = 360;
@@ -96,7 +96,7 @@ const UsersProfileImage = ({user, size, fallback="initials", className}: {
     return (
       <picture className="flex items-center">
         <div
-          className={classNames(LOADING_PLACEHOLDER_CLASSES, "rounded-[50%]", className)}
+          className={classNames(LOADING_PLACEHOLDER_CLASSES, className)}
           style={{width: size, height: size}}
         />
       </picture>
@@ -110,7 +110,7 @@ const UsersProfileImage = ({user, size, fallback="initials", className}: {
         height={size}
         imgProps={{q: "100", dpr: "2"}}
         publicId={user.profileImageId}
-        className={classNames(LOADING_PLACEHOLDER_CLASSES, "rounded-[50%]", className)}
+        className={classNames(LOADING_PLACEHOLDER_CLASSES, className)}
         wrapperClassName="flex items-center"
       />
     );

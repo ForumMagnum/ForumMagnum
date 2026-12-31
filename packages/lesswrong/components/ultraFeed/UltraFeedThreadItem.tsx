@@ -354,7 +354,7 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
     {postExpanded && !post && loading && <div className="relative flex h-[200px] items-center justify-center bg-panel-default after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-grey-alpha/5">
       <Loading />
     </div>}
-    {postExpanded && post && <div className="relative border-b-2 border-grey-alpha/5 dark:border-b dark:border-grey-alpha/20">
+    {postExpanded && post && <div className="relative border-b-item-separator">
       <UltraFeedPostItem 
         post={post} 
         index={-1} 
@@ -363,7 +363,7 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
         isHighlightAnimating={postIsAnimating}
       />
     </div>}
-    <div className="rounded-[4px] backdrop-filter-none dark:backdrop-blur-[8px]">
+    <div className="rounded-[4px] dark:backdrop-blur-[8px]">
       {comments.length > 0 && <div className="flex flex-col gap-4">
         <div className="flex flex-col">
           <UltraFeedThreadCommentsList

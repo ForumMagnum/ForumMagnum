@@ -181,8 +181,8 @@ export default function LlmRunPage({ runId }: { runId: string }) {
         expandAll
         ignoreUrl
       />}
-      {isRunning && <div className="mt-1 mr-0 mb-0 ml-5 text-[14px]"><Loading className="m-0 w-auto [&_div]:size-1.5" /></div>}
-      {run.status === "failed" && <div className="mt-1 mr-0 mb-0 ml-5 text-[14px] text-error-main">
+      {isRunning && <div className="mt-1 ml-5 text-[14px]"><Loading className="m-0 w-auto [&_div]:size-1.5" /></div>}
+      {run.status === "failed" && <div className="mt-1 ml-5 text-[14px] text-error-main">
         {modelFullName} couldn't finish this reply.
         {run.error && <span className="mt-0.5 block font-mono text-[12.5px] text-dim60">{run.error}</span>}
       </div>}

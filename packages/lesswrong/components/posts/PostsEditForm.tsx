@@ -27,7 +27,7 @@ import { getPageTitleString } from '@/lib/pageTitle';
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import { usePathname } from 'next/navigation';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
-import { CENTRAL_COLUMN_WIDTH } from './PostsPage/constants';
+import { CENTRAL_COLUMN_WIDTH, RIGHT_COLUMN_WIDTH_CLASSES } from './PostsPage/constants';
 import { breakpoints } from '@/lib/breakpoints';
 
 const UsersCurrentPostRateLimitQuery = gql(`
@@ -221,7 +221,7 @@ const PostsEditFormInner = ({ documentId, version }: {
     createPortal to render the EditorSettingsSidebar into this target, since it needs
     access to the TanStack form API which is created inside PostForm. */}
     <div id="editor-settings-portal" />
-    <div className="w-[300px] max-lg:w-[50px] max-sm:w-[5px]"/>
+    <div className={RIGHT_COLUMN_WIDTH_CLASSES}/>
     <SideItemsSidebar />
   </>;
 

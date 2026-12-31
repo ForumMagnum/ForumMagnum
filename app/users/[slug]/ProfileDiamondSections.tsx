@@ -9,9 +9,9 @@ import { Link } from "@/lib/reactRouterWrapper";
 import PostsTooltip from "@/components/posts/PostsPreviewTooltip/PostsTooltip";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
-import { PROFILE_PAGE_READ_MORE_LINK_CLASSES } from "./profileStyles";
+import { PROFILE_PAGE_DIVIDER_CLASSES, PROFILE_PAGE_READ_MORE_LINK_CLASSES } from "./profileStyles";
 
-const DIAMONDS_SECTION_HEADER_CLASSES = "mb-2 flex h-5 items-center justify-between border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] pb-1.5";
+const DIAMONDS_SECTION_HEADER_CLASSES = classNames("mb-2 flex h-5 items-center justify-between pb-1.5", PROFILE_PAGE_DIVIDER_CLASSES);
 const DIAMONDS_SECTION_TITLE_CLASSES = "text-[13px] font-semibold tracking-[0.8px] text-dim uppercase";
 const DIAMONDS_SECTION_COUNT_CLASSES = "font-normal tracking-[0] normal-case";
 const DIAMOND_LINK_CLASSES = "block size-2.5 no-underline [clip-path:polygon(50%_0%,100%_50%,50%_100%,0%_50%)] hover:opacity-50";
@@ -153,7 +153,7 @@ export default function ProfileDiamondSections({ userId }: {
                 <LoadMore
                   {...postDiamondsLoadMoreProps}
                   totalCount={undefined}
-                  className="font-sans text-[14px] font-normal text-primary-main! no-underline hover:opacity-67"
+                  className={classNames(PROFILE_PAGE_READ_MORE_LINK_CLASSES, "text-primary-main!")}
                   loadingClassName="mr-0"
                   message="Show all"
                 />
@@ -176,7 +176,7 @@ export default function ProfileDiamondSections({ userId }: {
                     to={postUrl}
                     className={classNames(
                       DIAMOND_LINK_CLASSES,
-                      isGold ? "border-[light-dark(#b8860b,#daa520)] bg-[light-dark(#b8860b,#daa520)]" : "bg-primary-main",
+                      isGold ? "bg-[light-dark(#b8860b,#daa520)]" : "bg-primary-main",
                     )}
                     style={getDiamondKarmaStyle(post.karma, isGold)}
                   />
@@ -201,7 +201,7 @@ export default function ProfileDiamondSections({ userId }: {
                 <LoadMore
                   {...commentDiamondsLoadMoreProps}
                   totalCount={undefined}
-                  className="font-sans text-[14px] font-normal text-primary-main! no-underline hover:opacity-67"
+                  className={classNames(PROFILE_PAGE_READ_MORE_LINK_CLASSES, "text-primary-main!")}
                   loadingClassName="mr-0"
                   message="Show all"
                 />

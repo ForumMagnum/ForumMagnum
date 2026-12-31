@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import classNames from 'classnames';
 import type { UndoHistoryItem, InboxAction } from './inboxReducer';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import { UNDO_QUEUE_DURATION } from './constants';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
+import { SECTION_TITLE_CLASSES } from './supermodClasses';
 
 const ProgressBar = ({ expiresAt, totalDuration }: { expiresAt: number; totalDuration: number }) => {
   const now = useCurrentTime();
@@ -90,7 +92,7 @@ const ModerationUndoHistory = ({
     <div className="flex flex-col overflow-auto border-t border-grey-alpha/20 p-5">
       <div className="mb-4 last:mb-0">
         <div className="flex items-baseline justify-between gap-2">
-          <div className="mb-2 text-[12px] font-semibold tracking-[0.5px] text-grey-600 uppercase">Undo Queue</div>
+          <div className={classNames("mb-2", SECTION_TITLE_CLASSES)}>Undo Queue</div>
           {undoQueue.length > 0 && (
             <div className="cursor-pointer text-[11px] font-normal whitespace-nowrap text-grey-500 hover:text-grey-800" onClick={handleMarkAllDone}>
               Mark all done

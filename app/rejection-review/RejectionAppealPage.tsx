@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import classNames from "classnames";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
@@ -57,8 +56,7 @@ const CreateRejectionAppealMutation = gql(`
   }
 `);
 
-const BUTTON_CLASSES = "inline-block cursor-pointer rounded-[4px] border-none px-5 py-[9px] text-[14px] font-medium transition-[opacity,background-color] duration-100";
-const PRIMARY_BUTTON_CLASSES = "ml-auto bg-primary-main text-always-white hover:opacity-90 disabled:cursor-default disabled:opacity-50";
+const BUTTON_CLASSES = "ml-auto inline-block cursor-pointer rounded-[4px] border-none bg-primary-main px-5 py-[9px] type-comment text-[14px] font-medium text-always-white transition-[opacity,background-color] duration-100 hover:opacity-90 disabled:cursor-default disabled:opacity-50";
 const END_STATE_HEADING_CLASSES = "mt-0 mb-2.5 text-[18px] font-semibold";
 const SUMMARY_LABEL_CLASSES = "mt-2.5 mb-0.5 text-[13px] text-dim";
 
@@ -191,7 +189,7 @@ const ClarificationNote = () => {
 
 const ViewConversationButton = ({ conversationId }: { conversationId: string }) => {
   return <Link
-    className={classNames(BUTTON_CLASSES, PRIMARY_BUTTON_CLASSES, "type-comment")}
+    className={BUTTON_CLASSES}
     to={conversationGetPageUrl({ _id: conversationId })}
   >
     View conversation
@@ -204,7 +202,7 @@ const SubmittedState = ({ item, reasons, explanation, conversationId }: {
   explanation: string,
   conversationId: string | null,
 }) => {
-  return <div className="px-0 pt-4 pb-1 text-center">
+  return <div className="pt-4 pb-1 text-center">
     <h2 className={END_STATE_HEADING_CLASSES}>Your review request has been submitted</h2>
     <p className="mt-0 mb-5 leading-[1.6]">
       Your request has been filed. Moderators make a best effort attempt to review messages quickly. If the decision
@@ -225,7 +223,7 @@ const SubmittedState = ({ item, reasons, explanation, conversationId }: {
 };
 
 const AlreadyAppealedState = ({ appeal }: { appeal: RejectionAppealsUserInfo }) => {
-  return <div className="px-0 pt-4 pb-1 text-center">
+  return <div className="pt-4 pb-1 text-center">
     <h2 className={END_STATE_HEADING_CLASSES}>You've already requested a review of this rejection</h2>
     <p className="mt-0 mb-5 leading-[1.6]">
       {appeal.status && <>Status: {APPEAL_STATUS_LABELS[appeal.status]}</>}
@@ -240,7 +238,7 @@ const AlreadyAppealedState = ({ appeal }: { appeal: RejectionAppealsUserInfo }) 
 };
 
 const NotAppealableState = ({ reason }: { reason?: string | null }) => {
-  return <div className="px-0 pt-4 pb-1 text-center">
+  return <div className="pt-4 pb-1 text-center">
     <p className="mt-0 mb-5 leading-[1.6]">
       {reason ?? "We couldn't find a rejected post or comment to review from this link. Please reply in your conversation with us."}
     </p>
@@ -333,7 +331,7 @@ const RejectionAppealPage = () => {
         onToggle={() => setAcknowledgedMisunderstandings(!acknowledgedMisunderstandings)}
       />}
       <Step number={hasMisunderstandings ? 3 : 2} title="Explain why you think it was a mistake">
-        <label htmlFor="rejection-review-explanation" className="mt-0 mb-3 block">
+        <label htmlFor="rejection-review-explanation" className="mb-3 block">
           In your own words, tell us why you think the rejection was a mistake.
         </label>
         <textarea
@@ -349,7 +347,7 @@ const RejectionAppealPage = () => {
             notify you.
           </span>
           <button
-            className={classNames(BUTTON_CLASSES, PRIMARY_BUTTON_CLASSES, "type-comment")}
+            className={BUTTON_CLASSES}
             onClick={() => void submit()}
             disabled={!canSubmit}
           >

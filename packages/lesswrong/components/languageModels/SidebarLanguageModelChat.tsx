@@ -13,7 +13,7 @@ const SidebarLanguageModelChat = ({onClose}: {
 
   const title = currentConversation?.title ?? PLACEHOLDER_TITLE;
 
-  return <div className="sticky top-0 flex h-screen w-[500px] min-w-[500px] flex-col border-l border-grey-300 bg-panel-default max-lg:hidden">
+  return <div className="sticky top-0 flex h-screen w-llm-chat-sidebar min-w-llm-chat-sidebar flex-col border-l border-grey-300 bg-panel-default max-lg:hidden">
     <div className="relative flex shrink-0 justify-between bg-grey-100 px-5 py-2">
       <div className="mt-1 mr-[5px] flex flex-row flex-wrap items-baseline gap-x-2.5 gap-y-[5px] type-body2 font-semibold">
         {title}

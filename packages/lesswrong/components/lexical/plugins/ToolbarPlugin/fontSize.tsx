@@ -23,6 +23,8 @@ import {
 import React from 'react';
 import { AddSignIcon } from '../../icons/AddSignIcon';
 import { MinusSignIcon } from '../../icons/MinusSignIcon';
+import { LEXICAL_TOOLBAR_ITEM_CLASSES } from '../../styles/toolbarStyles';
+import classNames from 'classnames';
 
 function parseFontSize(input: string): [number, string] | null {
   const match = input.match(/^(\d+(?:\.\d+)?)(px|pt)$/);
@@ -148,13 +150,10 @@ export default function FontSize({
             isKeyboardInput(e),
           );
         }}
-        className="mr-[3px] flex shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none bg-transparent p-0 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed"
+        className={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "mr-[3px] bg-transparent p-0!")}
         aria-label="Decrease font size"
         title={`Decrease font size (${SHORTCUTS.DECREASE_FONT_SIZE})`}>
-        <MinusSignIcon
-          // For bold, italic, etc
-          className="flex size-[18px] align-[-0.25em] opacity-60"
-        />
+        <MinusSignIcon className="flex size-[18px] align-[-0.25em] opacity-60" />
       </button>
 
       <input
@@ -186,7 +185,7 @@ export default function FontSize({
             isKeyboardInput(e),
           );
         }}
-        className="ml-[3px] flex shrink-0 cursor-pointer items-center justify-between rounded-[10px] border-none bg-transparent p-0 align-middle hover:not-disabled:bg-grey-200 focus:outline-2 focus:outline-primary-main disabled:cursor-not-allowed"
+        className={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "ml-[3px] bg-transparent p-0!")}
         aria-label="Increase font size"
         title={`Increase font size (${SHORTCUTS.INCREASE_FONT_SIZE})`}>
         <AddSignIcon className="flex size-[18px] align-[-0.25em] opacity-60" />

@@ -9,7 +9,7 @@ import { sanitize } from "@/lib/utils/sanitize";
 const MAX_TOOL_RESULT_CHARACTERS = 5000;
 const MAX_SITE_MARKERS = 3;
 const ROW_CLASSES = "flex min-w-0 list-none items-center gap-2 text-[14px] leading-5 text-dim60 [&::-webkit-details-marker]:hidden";
-const ICON_CLASSES = "LlmTranscript-icon shrink-0 text-grey-500 [--icon-size:14px]";
+const ICON_CLASSES = "shrink-0 text-grey-500 [--icon-size:14px]";
 const META_CLASSES = "flex shrink-0 items-center gap-1.5 text-[13px] whitespace-nowrap text-grey-500";
 const CHEVRON_CLASSES = "size-0 border-t-4 border-r-0 border-b-4 border-l-[5px] border-t-transparent border-b-transparent border-l-grey-600 transition-transform duration-150 [details[open]>summary_&]:rotate-90";
 const BODY_CLASSES = "pt-0.5 pr-0 pb-2 pl-[22px] text-[13.5px] leading-[1.5] [&_ol]:m-0 [&_ol]:pl-[18px]";
@@ -53,7 +53,7 @@ const LlmTranscript = ({ entries, finalResponse, isRunning, initialVisibleSteps 
 
   return <div>
     {visibleSteps.map((step, index) => <TranscriptStepItem key={index} step={step} isRunning={isRunning} />)}
-    {isRunning && steps.length === 0 && <div className={classNames(ROW_CLASSES, "px-0 py-[5px]")}>
+    {isRunning && steps.length === 0 && <div className={classNames(ROW_CLASSES, "py-[5px]")}>
       <span className={SHIMMER_CLASSES}>Starting</span>
     </div>}
     {isCollapsed && <button className="mt-1 ml-[22px] cursor-pointer border-none bg-transparent p-0 type-body2 text-lw-tertiary-main hover:opacity-70" onClick={() => setShowAll(true)}>
@@ -76,9 +76,9 @@ const TranscriptStepItem = ({ step, isRunning }: { step: TranscriptStep, isRunni
 const ModelTextStepItem = ({ text }: { text: string }) => {
   const [expanded, setExpanded] = useState(false);
   const toggleExpanded = () => setExpanded(!expanded);
-  return <div className="px-0 py-[5px]">
+  return <div className="py-[5px]">
     <div
-      className="flex cursor-pointer gap-2 font-[family-name:'cronos-pro',serif] text-[15px] leading-[1.5] text-dim60 [&_.LlmTranscript-icon]:mt-[3px] [&_p]:mx-0 [&_p]:mt-0 [&_p]:mb-[0.5em] [&_p]:last:mb-0"
+      className="flex cursor-pointer gap-2 font-[family-name:'cronos-pro',serif] text-[15px] leading-[1.5] text-dim60 [&_p]:mx-0 [&_p]:mt-0 [&_p]:mb-[0.5em] [&_p]:last:mb-0"
       role="button"
       tabIndex={0}
       aria-expanded={expanded}
@@ -90,7 +90,7 @@ const ModelTextStepItem = ({ text }: { text: string }) => {
         }
       }}
     >
-      <ForumIcon icon="LightbulbChat" className={ICON_CLASSES} />
+      <ForumIcon icon="LightbulbChat" className={classNames(ICON_CLASSES, "mt-[3px]")} />
       <div
         className={classNames("min-w-0", !expanded && "line-clamp-3")}
         dangerouslySetInnerHTML={{ __html: sanitize(getMarkdownItNoMathjax().render(text)) }}
@@ -104,8 +104,8 @@ const ToolStepItem = ({ step, isRunning }: { step: ToolStep, isRunning: boolean 
   const { result, links } = step;
 
   if (result?.type === "toolError") {
-    return <div className={classNames(ROW_CLASSES, "px-0 py-[5px]")}>
-      <ForumIcon icon="Warning" className="LlmTranscript-icon shrink-0 text-error-main [--icon-size:14px]" />
+    return <div className={classNames(ROW_CLASSES, "py-[5px]")}>
+      <ForumIcon icon="Warning" className="shrink-0 text-error-main [--icon-size:14px]" />
       <span className="shrink-0 text-error-main">{description.failedLabel}</span>
       {description.detail && <span className="min-w-0 truncate text-grey-500">{description.detail}</span>}
       <span className="flex max-w-[40%] shrink-0 items-center gap-1.5 overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-error-main">{result.text}</span>
@@ -113,7 +113,7 @@ const ToolStepItem = ({ step, isRunning }: { step: ToolStep, isRunning: boolean 
   }
 
   if (!result) {
-    return <div className={classNames(ROW_CLASSES, "px-0 py-[5px]")}>
+    return <div className={classNames(ROW_CLASSES, "py-[5px]")}>
       <ForumIcon icon={description.icon} className={ICON_CLASSES} />
       <span className={classNames("shrink-0", isRunning && SHIMMER_CLASSES)}>
         {isRunning ? description.inProgressLabel : description.label}
@@ -124,13 +124,13 @@ const ToolStepItem = ({ step, isRunning }: { step: ToolStep, isRunning: boolean 
 
   const textOutput = links.length ? null : getResultText(result);
   if (!links.length && textOutput === null) {
-    return <div className={classNames(ROW_CLASSES, "px-0 py-[5px]")}>
+    return <div className={classNames(ROW_CLASSES, "py-[5px]")}>
       <ForumIcon icon={description.icon} className={ICON_CLASSES} />
       <span className="shrink-0">{description.label}</span>
       {description.detail && <span className="min-w-0 truncate text-grey-500">{description.detail}</span>}
     </div>;
   }
-  return <details className="px-0 py-[5px]">
+  return <details className="py-[5px]">
     <summary className={classNames(ROW_CLASSES, "cursor-pointer hover:text-normal")}>
       <ForumIcon icon={description.icon} className={ICON_CLASSES} />
       <span className="shrink-0">{description.label}</span>
@@ -150,7 +150,7 @@ const ToolStepItem = ({ step, isRunning }: { step: ToolStep, isRunning: boolean 
 };
 
 const SourcesStepItem = ({ sources }: { sources: LinkResult[] }) => {
-  return <details className="px-0 py-[5px]">
+  return <details className="py-[5px]">
     <summary className={classNames(ROW_CLASSES, "cursor-pointer hover:text-normal")}>
       <ForumIcon icon="ListBullet" className={ICON_CLASSES} />
       <span className="shrink-0">{sources.length} {sources.length === 1 ? "source" : "sources"}</span>

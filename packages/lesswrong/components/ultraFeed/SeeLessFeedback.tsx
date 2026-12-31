@@ -72,7 +72,7 @@ const SeeLessFeedback = ({ onUndo, onFeedbackChange }: SeeLessFeedbackProps) => 
   ];
 
   return (
-    <div className="mx-auto my-0 max-w-[500px]">
+    <div className="mx-auto max-w-[500px]">
       <div className="flex flex-col items-center gap-3">
         <div className="flex flex-wrap items-center justify-center">
           <span className="text-center text-[14px] text-normal">

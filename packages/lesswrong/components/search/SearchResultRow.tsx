@@ -13,9 +13,7 @@ export default function SearchResultRow({href, label, icon, compact, className, 
 }) {
   return <div className={classNames(
     "relative",
-    !!icon && "max-md:pr-2 max-md:pl-9",
-    !!icon && !compact && "py-2.5 pr-4 pl-[42px] max-md:py-2",
-    !!compact && "py-1 pr-2 pl-9",
+    compact ? "py-1 pr-2 pl-9" : !!icon && "py-2.5 pr-4 pl-[42px] max-md:py-2 max-md:pr-2 max-md:pl-9",
   )} onPointerEnter={onPointerEnter}>
     <SearchResultLink href={href} label={label} />
     {icon}

@@ -116,7 +116,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
 
   return <AnalyticsContext pageElementContext={POST_PREVIEW_ELEMENT_CONTEXT}>
       <Card className="LWPostsPreviewTooltip-root relative w-[400px] max-sm:hidden [&_.expand]:cursor-pointer [&_.expand]:text-[1rem] [&_.expand]:text-grey-600 [&_img]:max-h-[200px]">
-        <div className="flex items-center justify-between px-3 pt-3 pb-0">
+        <div className="flex items-center justify-between px-3 pt-3">
           <div className={classNames(
             "flex-1",
             // Flex item holding title + metadata line. Needs explicit minWidth: 0
@@ -189,7 +189,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
             </div>
           : loading
             ? <Loading/>
-            : <div onClick={() => setExpanded(true)} className="max-h-[450px] px-3 py-0">
+            : <div onClick={() => setExpanded(true)} className="max-h-[450px] px-3">
                 <ContentStyles contentType="postHighlight" className="mt-5 mr-1 mb-3 text-[1.1rem] wrap-anywhere [&_.dialogue-message-header]:relative! [&_h1]:text-[1.2rem] [&_h2]:text-[1.2rem] [&_h3]:text-[1.1rem] [&_hr]:hidden [&_img]:hidden [&_li]:text-[1.1rem]">
                   <ContentItemBody
                     dangerouslySetInnerHTML={{__html: truncatedHighlight }}

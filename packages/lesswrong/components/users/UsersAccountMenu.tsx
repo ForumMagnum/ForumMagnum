@@ -26,7 +26,7 @@ export const LWUsersAccountMenu = () => {
   return (
     <div>
       <Button data-testid="user-signup-button" onClick={handleClick} className={HEADER_BUTTON_CLASSES}>
-        <span className="UsersAccountMenu-userButton text-[14px] font-normal text-header opacity-80">
+        <span className="text-[14px] font-normal text-header opacity-80">
           Login
         </span>
       </Button>

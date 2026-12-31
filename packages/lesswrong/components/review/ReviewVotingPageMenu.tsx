@@ -14,7 +14,7 @@ import LWTooltip from "../common/LWTooltip";
 import Loading from "../vulcan-core/Loading";
 import { MenuItem } from "../common/Menus";
 
-const POST_COUNT_CLASSES = "mr-auto ml-2.5 whitespace-pre text-grey-600";
+const POST_COUNT_CLASSES = "mr-auto ml-2.5 whitespace-pre text-grey-600 type-content-numerals";
 const HIGHLIGHTED_POST_COUNT_CLASSES = "mr-2 cursor-pointer text-primary-main";
 const SORT_ARROW_CLASSES = "relative top-0.5 mr-1.5 cursor-pointer rounded-sm p-1 hover:bg-panel-darken20";
 
@@ -65,6 +65,13 @@ export const sortingInfo: Record<string, {title: string, description: string}> =
   },
 }
 
+const SortOptionLabel = ({sort}: {sort: string}) => {
+  const {title, description} = sortingInfo[sort];
+  return <LWTooltip title={description} placement="left">
+    <span><span className="mr-[3px] text-grey-600">Sort by</span> {title}</span>
+  </LWTooltip>;
+};
+
 export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTotal, setSortPosts, sortPosts, sortReversed, setSortReversed, postsLoading, postsResults}: {
   reviewPhase: ReviewPhase,
   loading: boolean,
@@ -113,10 +120,10 @@ export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTot
         <div className="sticky top-0 z-review-voting-menu flex flex-wrap items-center justify-between border-b border-grey-alpha/15 bg-panel-default p-2">
 
           {/* TODO: Remove this if we haven't seen the error in awhile. I think I've fixed it but... model uncertainty */}
-          {!postsResults && !postsLoading && <div className={classNames(POST_COUNT_CLASSES, "type-content-numerals")}>ERROR: Please Refresh</div>}
+          {!postsResults && !postsLoading && <div className={POST_COUNT_CLASSES}>ERROR: Please Refresh</div>}
 
           {sortedPosts && 
-            <div className={classNames(POST_COUNT_CLASSES, "type-content-numerals")}>
+            <div className={POST_COUNT_CLASSES}>
               {reviewPhase === "NOMINATIONS" && <><span className={HIGHLIGHTED_POST_COUNT_CLASSES}>{nominatedPostCount}</span> ({reviewedPostCount})</>}
               {reviewPhase !== "NOMINATIONS" && <><span className={HIGHLIGHTED_POST_COUNT_CLASSES}>{reviewedPostCount}</span> ({nominatedPostCount})</>}
             </div>
@@ -146,60 +153,40 @@ export const ReviewVotingPageMenu = ({reviewPhase, loading, sortedPosts, costTot
               disableUnderline
               >
               {reviewPhase === "NOMINATIONS" && <MenuItem value={'needsPreliminaryVote'}>
-                <LWTooltip placement="left" title={sortingInfo['needsPreliminaryVote'].description}>
-                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['needsPreliminaryVote'].title}</span>
-                </LWTooltip>
+                <SortOptionLabel sort="needsPreliminaryVote" />
               </MenuItem>}
               {reviewPhase === "REVIEWS" && 
                 <MenuItem value={'needsReview'}>
-                  <LWTooltip title={sortingInfo['needsReview'].description} placement="left">
-                    <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['needsReview'].title}</span>
-                  </LWTooltip>
+                  <SortOptionLabel sort="needsReview" />
                 </MenuItem>
               }
               {reviewPhase === "REVIEWS" && <MenuItem value={'reviewVoteScoreHighKarma'}>
-                <LWTooltip title={sortingInfo['reviewVoteScoreHighKarma'].description} placement="left">
-                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['reviewVoteScoreHighKarma'].title}</span>
-                </LWTooltip>
+                <SortOptionLabel sort="reviewVoteScoreHighKarma" />
               </MenuItem>}
               <MenuItem value={'yourVote'}>
-                <LWTooltip title={sortingInfo['yourVote'].description} placement="left">
-                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['yourVote'].title}</span>
-                </LWTooltip>
+                <SortOptionLabel sort="yourVote" />
               </MenuItem>
               <MenuItem value={'yourKarmaVote'}>
-                <LWTooltip title={sortingInfo['yourKarmaVote'].description} placement="left">
-                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['yourKarmaVote'].title}</span>
-                </LWTooltip>
+                <SortOptionLabel sort="yourKarmaVote" />
               </MenuItem>
               <MenuItem value={'reviewCount'}>
-                <LWTooltip title={sortingInfo['reviewCount'].description} placement="left">
-                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['reviewCount'].title}</span>
-                </LWTooltip>
+                <SortOptionLabel sort="reviewCount" />
               </MenuItem>
               {reviewPhase === "NOMINATIONS" && 
                 <MenuItem value={'positiveReviewVoteCount'}>
-                  <LWTooltip title={sortingInfo['positiveReviewVoteCount'].description} placement="left">
-                    <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['positiveReviewVoteCount'].title}</span>
-                  </LWTooltip>
+                  <SortOptionLabel sort="positiveReviewVoteCount" />
                 </MenuItem>
               }
               <MenuItem value={'lastCommentedAt'}>
-                <LWTooltip title={sortingInfo['lastCommentedAt'].description} placement="left">
-                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['lastCommentedAt'].title}</span>
-                </LWTooltip>
+                <SortOptionLabel sort="lastCommentedAt" />
               </MenuItem>
               {reviewPhase === "VOTING" && 
                 <MenuItem value={'needsFinalVote'}>
-                  <LWTooltip title={sortingInfo['needsFinalVote'].description} placement="left">
-                    <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['needsFinalVote'].title}</span>
-                  </LWTooltip>
+                  <SortOptionLabel sort="needsFinalVote" />
                 </MenuItem>
               }
               {reviewPhase === "COMPLETE" && <MenuItem value={'finalReviewVoteScoreHighKarma'}>
-                <LWTooltip title={sortingInfo['finalReviewVoteScoreHighKarma'].description} placement="left">
-                  <span><span className="mr-[3px] text-grey-600">Sort by</span> {sortingInfo['finalReviewVoteScoreHighKarma'].title}</span>
-                </LWTooltip>
+                <SortOptionLabel sort="finalReviewVoteScoreHighKarma" />
               </MenuItem>}
             </Select>
           </div>

@@ -76,7 +76,7 @@ export default function KatexEquationAlterer({
           />
         </ErrorBoundary>
       </div>
-      <div className="mt-5 mb-0 flex flex-row justify-end overflow-hidden">
+      <div className="mt-5 flex flex-row justify-end overflow-hidden">
         <Button onClick={onClick}>Confirm</Button>
       </div>
     </>

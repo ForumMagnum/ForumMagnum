@@ -9,6 +9,7 @@ import TagRevisionItemShortMetadata from "./TagRevisionItemShortMetadata";
 import TagDiscussionButton from "./TagDiscussionButton";
 import ContentStyles from "../common/ContentStyles";
 import ForumIcon from "../common/ForumIcon";
+import { HISTORY_ICON_CLASSES } from "./history/historyIconClasses";
 
 const TagRevisionItem = ({
   tag,
@@ -63,13 +64,11 @@ const TagRevisionItem = ({
   return noContainer
     ? contents
     : <SingleLineFeedEvent
-        icon={showIcon ? <ForumIcon className="opacity-50 [--icon-size:16px]" icon="Edit"/> : undefined}
+        icon={showIcon ? <ForumIcon className={HISTORY_ICON_CLASSES} icon="Edit"/> : undefined}
         frame expands expanded={expanded || !collapsed} setExpanded={setExpanded}
         tooltip={!(expanded || !collapsed) && diffBody}
       >
-        <div>
-          {contents}
-        </div>
+        {contents}
       </SingleLineFeedEvent>
 }
 

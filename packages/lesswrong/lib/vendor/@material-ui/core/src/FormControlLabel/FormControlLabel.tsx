@@ -50,14 +50,6 @@ export const styles = defineStyles("MuiFormControlLabel", theme => ({
     '&$disabled': {
       color: theme.palette.text.disabled,
     },
-    // Doubled to override the `type-body1` class that Typography adds, because
-    // Tailwind's stylesheet comes after this one
-    '&&': {
-      fontFamily: "var(--lw-font-sans)",
-      fontSize: 14.3,
-      fontWeight: 400,
-      lineHeight: "19.5px",
-    },
   },
 }), {stylePriority: -10});
 

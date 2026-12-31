@@ -313,7 +313,7 @@ export function InsertImageDialog({
               data-test-id="image-modal-file-upload"
             />
           </div>
-          <div className="mx-0 mt-5 mb-2 flex items-center gap-3 text-[13px] text-grey-600 before:flex-1 before:border-t before:border-grey-alpha/12 after:flex-1 after:border-t after:border-grey-alpha/12">or use a link</div>
+          <div className="mt-5 mb-2 flex items-center gap-3 text-[13px] text-grey-600 before:flex-1 before:border-t before:border-grey-alpha/12 after:flex-1 after:border-t after:border-grey-alpha/12">or use a link</div>
           <TextField
             id={urlId}
             label="Image URL"

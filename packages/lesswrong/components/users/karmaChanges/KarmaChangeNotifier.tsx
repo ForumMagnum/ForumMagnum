@@ -18,14 +18,10 @@ import DeferRender from '@/components/common/DeferRender';
 import { useLocation } from '@/lib/routeUtil';
 import { canonicalizePath } from '@/lib/generated/routeManifest';
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
-import { isIfAnyoneBuildsItFrontPage } from '@/components/seasonal/styles';
 import { usePageVisibility } from '@/components/hooks/usePageVisibility';
-import { HEADER_BUTTON_CLASSES } from '../../layout/headerButtonStyles';
+import { HEADER_ICON_BUTTON_CLASSES } from '../../layout/headerButtonStyles';
 
-const STAR_ICON_CLASSES = classNames(
-  "KarmaChangeNotifier-starIcon text-header",
-  isIfAnyoneBuildsItFrontPage("text-grey-1000"),
-);
+const STAR_ICON_CLASSES = "text-header";
 
 export const UserKarmaChangesQuery = gql(`
   query KarmaChangeNotifier($documentId: String) {
@@ -150,7 +146,7 @@ const KarmaChangeNotifierLoaded = ({className, onOpen, notificationOpen}: {
   return <AnalyticsContext pageSection="karmaChangeNotifer">
     <div className={classNames("flex items-center", className)}>
       <div ref={anchorEl}>
-        <IconButton onClick={handleToggle} className={classNames(HEADER_BUTTON_CLASSES, "px-3 py-1.5")}>
+        <IconButton onClick={handleToggle} className={HEADER_ICON_BUTTON_CLASSES}>
           {starIsHollow
             ? <ForumIcon icon="KarmaOutline" className={STAR_ICON_CLASSES}/>
             : <Badge badgeContent={
@@ -183,7 +179,7 @@ const KarmaChangeNotifierPlaceholder = ({className}: {
   className?: string
 }) => {
   return <div className={classNames("flex items-center", className)}>
-    <IconButton className={classNames(HEADER_BUTTON_CLASSES, "px-3 py-1.5")}>
+    <IconButton className={HEADER_ICON_BUTTON_CLASSES}>
       <ForumIcon icon="KarmaOutline" className={STAR_ICON_CLASSES}/>
     </IconButton>
   </div>

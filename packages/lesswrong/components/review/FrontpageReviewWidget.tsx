@@ -17,10 +17,10 @@ import ReviewProgressVoting from "./ReviewProgressVoting";
 import ReviewProgressNominations from "./ReviewProgressNominations";
 import ReviewOverviewTooltip from "./ReviewOverviewTooltip";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
-import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const BLOCK_TEXT_CLASSES = "z-1 whitespace-nowrap text-inverted-background-text";
 const PROGRESS_CLASSES = "relative mb-0.5 flex! justify-between p-1 hover:opacity-90 hover:shadow-[0_0_10px_--alpha(var(--lw-color-grey-alpha)/10%)]";
+const PROGRESS_BAR_CLASSES = "absolute top-0 left-0 h-full bg-review-progress-bar";
 const ACTION_BUTTON_ROW_CLASSES = "flex items-center justify-end text-right";
 const ACTION_BUTTON_SHAPE_CLASSES = "ml-2.5 inline-block rounded-sm px-2.5 py-[7px] text-center max-sm:ml-1.5 max-sm:px-[7px]";
 const ACTION_BUTTON_CTA_CLASSES = "border border-primary-main bg-primary-main text-inverted-background-text";
@@ -108,7 +108,7 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
         <li>Any user registered before {reviewYear} can vote in the review</li>
         <li>The end result will be compiled into a canonical sequence</li>
       </ul>
-      {activeRange === "REVIEWS" && <div><em>{voteEndDate.fromNow()} remaining</em></div>}
+      {activeRange === "VOTING" && <div><em>{voteEndDate.fromNow()} remaining</em></div>}
     </>
 
   if (!reviewPostPath) {
@@ -116,22 +116,16 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
     console.error("No review announcement post path set")
   }
 
-  const activeProgressColor = isAF ? safeForDarkMode("bg-[rgba(63,81,181,0.5)]") : safeForDarkMode("bg-[rgba(127,175,131,0.5)]");
-  const progressBarClasses = classNames(
-    "absolute top-0 left-0 h-full",
-    isAF ? safeForDarkMode("bg-[#3f51b5]") : safeForDarkMode("bg-[rgba(127,175,131,0.7)]"),
-  );
-
   const reviewTimeline = <div className="-mt-2 mb-1.5 flex type-content-numerals">
     <div className="mr-0.5 grow basis-0">
       <LWTooltip placement="bottom-start" title={nominationsTooltip} className={classNames(
         PROGRESS_CLASSES,
-        activeRange === "NOMINATIONS" ? activeProgressColor : "bg-grey-alpha/14",
+        activeRange === "NOMINATIONS" ? "bg-review-active-progress" : "bg-grey-alpha/14",
       )}>
         <div className={classNames(BLOCK_TEXT_CLASSES, "mr-2.5")}>Nomination Voting</div>
         <div className={classNames(BLOCK_TEXT_CLASSES, "max-md:hidden")}>{nominationEndDateDisplay.format('MMM Do')}</div>
         {activeRange === "NOMINATIONS" && <div
-          className={progressBarClasses}
+          className={PROGRESS_BAR_CLASSES}
           style={{width: `${dateFraction(currentDate, nominationStartDate, nominationEndDate)}%`}}
         />}
       </LWTooltip>
@@ -139,21 +133,21 @@ const FrontpageReviewWidget = ({showFrontpageItems=true, reviewYear, className}:
     <div className="mr-0.5 grow-2 basis-0">
       <LWTooltip placement="bottom-start" title={reviewTooltip} className={classNames(
         PROGRESS_CLASSES,
-        activeRange === "REVIEWS" ? activeProgressColor : "bg-grey-alpha/14",
+        activeRange === "REVIEWS" ? "bg-review-active-progress" : "bg-grey-alpha/14",
       )}>
         <div className={classNames(BLOCK_TEXT_CLASSES, "mr-2.5")}>Discussion</div>
         <div className={classNames(BLOCK_TEXT_CLASSES, "max-md:hidden")}>{reviewEndDateDisplay.format('MMM Do')}</div>
-        {activeRange === "REVIEWS" && <div className={progressBarClasses} style={{width: `${dateFraction(currentDate, nominationEndDate, reviewEndDate)}%`}}/>}
+        {activeRange === "REVIEWS" && <div className={PROGRESS_BAR_CLASSES} style={{width: `${dateFraction(currentDate, nominationEndDate, reviewEndDate)}%`}}/>}
       </LWTooltip>   
     </div>
     <div className="grow basis-0">
       <LWTooltip placement="bottom-start" title={voteTooltip} className={classNames(
         PROGRESS_CLASSES,
-        activeRange === "VOTING" ? activeProgressColor : "bg-grey-alpha/14",
+        activeRange === "VOTING" ? "bg-review-active-progress" : "bg-grey-alpha/14",
       )}>
         <div className={classNames(BLOCK_TEXT_CLASSES, "mr-2.5")}>Final Voting</div>
         <div className={classNames(BLOCK_TEXT_CLASSES, "max-md:hidden")}>{voteEndDateDisplay.format('MMM Do')}</div>
-        {activeRange === "VOTING" && <div className={progressBarClasses} style={{width: `${dateFraction(currentDate, reviewEndDate, voteEndDate)}%`}}/>}
+        {activeRange === "VOTING" && <div className={PROGRESS_BAR_CLASSES} style={{width: `${dateFraction(currentDate, reviewEndDate, voteEndDate)}%`}}/>}
       </LWTooltip>
     </div>
   </div>

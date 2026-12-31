@@ -331,7 +331,7 @@ export function ProfilePageTabbedSection({user}: {
   return <div className="min-h-screen min-w-0 flex-1 max-[631px]:flex-auto">
     <div className="mb-1.5 flex items-baseline justify-between max-[631px]:flex-col max-[631px]:gap-0" ref={tabsRef}>
       <div className="flex w-full items-baseline justify-between max-[631px]:mb-4">
-        <div className="m-0 flex gap-[22px]">
+        <div className="flex gap-[22px]">
           {allTabs.map((tab) => availableTabIds.includes(tab.id) && (
             <button
               key={tab.id}

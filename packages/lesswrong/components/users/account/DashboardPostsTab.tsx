@@ -10,7 +10,7 @@ import SectionButton from '../../common/SectionButton';
 import DescriptionIcon from '@/lib/vendor/@material-ui/icons/src/Description';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { DASHBOARD_TAB_SECTION_HEADER_CLASSES, DASHBOARD_TAB_SECTION_LABEL_CLASSES } from './dashboardTabStyles';
+import DashboardTabSection, { DashboardTabDivider } from './DashboardTabSection';
 import PostsListSortDropdown from '../../posts/PostsListSortDropdown';
 
 /** The dashboard offers a deliberately small subset of the post sort orders */
@@ -37,57 +37,53 @@ const DashboardPostsTab = ({userId, isOwnAccount}: {userId: string, isOwnAccount
   return (
     <AnalyticsContext pageElementContext="dashboardPostsTab">
       {/* Drafts section */}
-      <div className="mb-8">
-        <div className={DASHBOARD_TAB_SECTION_HEADER_CLASSES}>
-          <div className={DASHBOARD_TAB_SECTION_LABEL_CLASSES}>Drafts</div>
-          {isOwnAccount && currentUser && userCanPost(currentUser) && (
-            <Link to="/newPost">
-              <SectionButton>
-                <DescriptionIcon /> New Post
-              </SectionButton>
-            </Link>
-          )}
-        </div>
+      <DashboardTabSection label="Drafts" controls={
+        isOwnAccount && currentUser && userCanPost(currentUser) && (
+          <Link to="/newPost">
+            <SectionButton>
+              <DescriptionIcon /> New Post
+            </SectionButton>
+          </Link>
+        )
+      }>
         <DraftsList
           limit={5}
           userId={userId}
           hideHeaderRow
           showAllDraftsLink={false}
         />
-      </div>
+      </DashboardTabSection>
 
-      <div className="my-6 border-t border-grey-alpha/8" />
+      <DashboardTabDivider />
 
       {/* Published section */}
-      <div className="mb-8">
-        <div className={DASHBOARD_TAB_SECTION_HEADER_CLASSES}>
-          <div className={DASHBOARD_TAB_SECTION_LABEL_CLASSES}>Published</div>
-          <div className={classNames(
-            "flex items-center gap-3",
-            // Drop the dropdown button's trailing padding so the control lines up with
-            // the right edge of the post rows below it
-            "[&_button]:pr-0",
-          )}>
-            <QueryLink
-              query={{includeEvents: includeEvents ? undefined : 'true'}}
-              merge
-              scroll={false}
-              className={classNames(
-                "flex cursor-pointer items-center font-sans text-[13px] transition-[color] duration-120 hover:text-grey-900",
-                includeEvents ? "text-grey-900" : "text-grey-500",
-              )}
-            >
-              <Checkbox classes={{root: "py-0 pr-1.5 pl-0"}} checked={includeEvents} />
-              Include events
-            </QueryLink>
-            <PostsListSortDropdown value={currentPostSortingMode} options={DASHBOARD_SORT_ORDERS} />
-          </div>
+      <DashboardTabSection label="Published" controls={
+        <div className={classNames(
+          "flex items-center gap-3",
+          // Drop the dropdown button's trailing padding so the control lines up with
+          // the right edge of the post rows below it
+          "[&_button]:pr-0",
+        )}>
+          <QueryLink
+            query={{includeEvents: includeEvents ? undefined : 'true'}}
+            merge
+            scroll={false}
+            className={classNames(
+              "flex cursor-pointer items-center font-sans text-[13px] transition-[color] duration-120 hover:text-grey-900",
+              includeEvents ? "text-grey-900" : "text-grey-500",
+            )}
+          >
+            <Checkbox classes={{root: "py-0 pr-1.5 pl-0"}} checked={includeEvents} />
+            Include events
+          </QueryLink>
+          <PostsListSortDropdown value={currentPostSortingMode} options={DASHBOARD_SORT_ORDERS} />
         </div>
+      }>
         <PostsList2
           terms={postTerms}
           hideAuthor
         />
-      </div>
+      </DashboardTabSection>
     </AnalyticsContext>
   );
 };

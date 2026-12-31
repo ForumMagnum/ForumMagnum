@@ -16,8 +16,8 @@ import {
 } from './types';
 import { CoordinateEditingView } from './CoordinateEditor';
 
-const NAV_BUTTON_CLASSES = "cursor-pointer rounded-sm border border-grey-alpha/10 bg-transparent px-3 py-1 text-[12px] hover:bg-grey-alpha/5 disabled:cursor-default disabled:opacity-30";
-const MODE_TOGGLE_CLASSES = "cursor-pointer rounded-sm border border-grey-alpha/10 px-2.5 py-[3px] text-[11px] hover:bg-grey-alpha/5";
+const NAV_BUTTON_CLASSES = "cursor-pointer rounded-sm border border-grey-alpha/10 bg-transparent px-3 py-1 type-body2 text-[12px] hover:bg-grey-alpha/5 disabled:cursor-default disabled:opacity-30";
+const MODE_TOGGLE_CLASSES = "cursor-pointer rounded-sm border border-grey-alpha/10 px-2.5 py-[3px] type-body2 text-[11px] hover:bg-grey-alpha/5";
 
 const ALL_STATUSES: PostProcessingStatus[] = ['needs-selection', 'needs-upscale', 'needs-coordinates', 'review'];
 
@@ -171,7 +171,6 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
               <button
                 className={classNames(
                   MODE_TOGGLE_CLASSES,
-                  "type-body2",
                   editMode === 'images' ? "bg-grey-alpha/12 font-semibold" : "bg-transparent",
                 )}
                 onClick={() => setEditMode('images')}
@@ -181,7 +180,6 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
               <button
                 className={classNames(
                   MODE_TOGGLE_CLASSES,
-                  "type-body2",
                   editMode === 'coordinates' ? "bg-grey-alpha/12 font-semibold" : "bg-transparent",
                 )}
                 onClick={() => setEditMode('coordinates')}
@@ -189,13 +187,13 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
                 Coordinates
               </button>
             </>}
-            <button className={classNames(NAV_BUTTON_CLASSES, "type-body2")} onClick={goPrev} disabled={currentIndex <= 0}>
+            <button className={NAV_BUTTON_CLASSES} onClick={goPrev} disabled={currentIndex <= 0}>
               Prev (k)
             </button>
             <span style={{fontSize: 12, alignSelf: 'center'}}>
               {currentIndex + 1}/{filteredPosts.length}
             </span>
-            <button className={classNames(NAV_BUTTON_CLASSES, "type-body2")} onClick={goNext} disabled={currentIndex >= filteredPosts.length - 1}>
+            <button className={NAV_BUTTON_CLASSES} onClick={goNext} disabled={currentIndex >= filteredPosts.length - 1}>
               Next (j)
             </button>
           </div>

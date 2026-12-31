@@ -95,7 +95,7 @@ const TagEditsTimeBlock = ({before, after, reportEmpty}: {
     </div>
     {tagUpdatesInTimeBlock.map(tagUpdates => <SingleLineTagUpdates
       key={tagUpdates.tag._id}
-      collapsedClassName="border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-banner-ad-translucent! backdrop-filter-none dark:border-transparent dark:backdrop-blur-[10px]"
+      collapsedClassName="border border-comment-border bg-panel-banner-ad-translucent! dark:border-transparent dark:backdrop-blur-[10px]"
       tag={tagUpdates.tag}
       revisionIds={tagUpdates.revisionIds}
       commentIds={tagUpdates.commentIds}

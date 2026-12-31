@@ -33,7 +33,7 @@ const NewTagItem = ({tag}: {
     ? truncate(tag.description?.html, tag.descriptionTruncationCount || 4, "paragraphs", suffix)
     : tag.description?.html;
 
-  return <div className="mb-4 rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))] bg-panel-default p-3">
+  return <div className="mb-4 rounded-sm border border-comment-border bg-panel-default p-3">
     <Link to={tagUrl} className="type-display2 mt-0 mb-2 block type-post text-[1.75rem]">
       {tag.name}
     </Link>

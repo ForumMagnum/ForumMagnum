@@ -52,7 +52,7 @@ export const RouteRootClient = ({fullscreen, children}: {
       }
       rightSidebar={
         renderSunshineSidebar && <div className={classNames(
-          "hidden [grid-area:rightSidebar] lg:block",
+          "[grid-area:rightSidebar] max-lg:hidden",
           // Reserve the sidebar's column before its deferred content and queries load.
           "w-[210px]",
         )}>
@@ -69,7 +69,7 @@ export const RouteRootClient = ({fullscreen, children}: {
         // Make sure the background extends to the bottom of the page, I'm sure there is a better way to do this
         // but almost all pages are bigger than this anyway so it's not that important
         "min-h-[calc(100vh_-_var(--header-height))]",
-        fullscreen ? "h-full p-0" : "pt-[50px] max-md:px-2 max-md:pt-2.5",
+        fullscreen ? "h-full" : "pt-[50px] max-md:px-2 max-md:pt-2.5",
       )}>
         <ErrorBoundary>
           <SuspenseWrapper name="Route" fallback={<DelayedLoading/>}>
@@ -94,9 +94,8 @@ function LeftAndRightSidebarsWrapper({sidebarsEnabled, fullscreen, leftSidebar, 
   const navigationHasIconOnlyVersion = isLW;
 
   return <div className={classNames(
-    sidebarsEnabled && "supports-[grid-template-areas:'title']:grid supports-[grid-template-areas:'title']:grid-cols-[minmax(0,min-content)_minmax(0,1fr)_minmax(0,min-content)_minmax(0,7fr)_minmax(0,min-content)] supports-[grid-template-areas:'title']:[grid-template-areas:'navSidebar_..._main_imageGap_rightSidebar']",
-    !navigationHasIconOnlyVersion && sidebarsEnabled && "max-lg:block",
-    navigationHasIconOnlyVersion && sidebarsEnabled && "max-md:block",
+    sidebarsEnabled && "grid grid-cols-[minmax(0,min-content)_minmax(0,1fr)_minmax(0,min-content)_minmax(0,7fr)_minmax(0,min-content)] [grid-template-areas:'navSidebar_..._main_imageGap_rightSidebar']",
+    sidebarsEnabled && (navigationHasIconOnlyVersion ? "max-md:block" : "max-lg:block"),
     fullscreen && "grow basis-0 overflow-auto max-sm:overflow-visible",
   )}>
     {leftSidebar}

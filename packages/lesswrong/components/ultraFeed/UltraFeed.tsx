@@ -222,7 +222,7 @@ const UltraFeedContent = ({
         </UltraFeedObserverProvider>
         
         {userIsAdminOrMod(currentUser) && (
-          <div className="hidden max-md:fixed max-md:right-[18px] max-md:bottom-[18px] max-md:z-intercom-button max-md:flex max-md:size-[42px] max-md:cursor-pointer max-md:items-center max-md:justify-center max-md:rounded-[8px] max-md:bg-primary-main max-md:text-always-white max-md:shadow-default max-md:hover:bg-primary-dark max-md:active:scale-95" onClick={handleOpenQuickTakeDialog}>
+          <div className="fixed right-[18px] bottom-[18px] z-intercom-button flex size-[42px] cursor-pointer items-center justify-center rounded-[8px] bg-primary-main text-always-white shadow-default hover:bg-primary-dark active:scale-95 md:hidden" onClick={handleOpenQuickTakeDialog}>
             <ForumIcon icon="Plus" className="[--icon-size:24px]" />
           </div>
         )}

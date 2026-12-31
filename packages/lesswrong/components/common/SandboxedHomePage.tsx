@@ -15,9 +15,8 @@ import { UnreadNotificationCountsQuery, useUnreadNotifications } from '../hooks/
 import { NotificationsListMultiQuery } from '../notifications/NotificationsListMultiQuery';
 import { SuspenseWrapper } from './SuspenseWrapper';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
+import { safeForDarkMode } from '../hooks/defineStyles';
 import { HOME_DESIGN_DEFAULT_BUILT_IN_VALUE, HOME_DESIGN_DEFAULT_CLASSIC_VALUE, HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
-
-// allowNonThemeColors
 
 const homePageDesignByPublicIdQuery = gql(`
   query HomePageDesignByPublicId($publicId: String!) {
@@ -504,7 +503,7 @@ function SandboxedHomePageContent() {
       />
       {!designChat.isOpen && (
         <button
-          className="absolute right-6 bottom-6 z-[calc(--theme(--z-index-lw-popper)-1)] flex cursor-pointer items-center gap-2 border border-[rgba(95,155,101,0.5)] bg-[rgba(248,244,238,0.96)] px-4 py-[9px] font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[11px] font-bold tracking-[0.16em] text-[#37623b] uppercase shadow-[0_1px_0_rgba(23,20,17,0.06)] hover:border-[#5f9b65] hover:bg-[#5f9b65] hover:text-[#2d5331] max-lg:fixed max-lg:right-[calc(16px_+_env(safe-area-inset-right,0px))] max-lg:bottom-[calc(16px_+_env(safe-area-inset-bottom,0px))]"
+          className={safeForDarkMode("absolute right-6 bottom-6 z-[calc(--theme(--z-index-lw-popper)-1)] flex cursor-pointer items-center gap-2 border border-[rgba(95,155,101,0.5)] bg-[rgba(248,244,238,0.96)] px-4 py-[9px] font-[family-name:'gill-sans-nova','Gill_Sans','Helvetica_Neue',sans-serif] text-[11px] font-bold tracking-[0.16em] text-[#37623b] uppercase shadow-[0_1px_0_rgba(23,20,17,0.06)] hover:border-[#5f9b65] hover:bg-[#5f9b65] hover:text-[#2d5331] max-lg:fixed max-lg:right-[calc(16px_+_env(safe-area-inset-right,0px))] max-lg:bottom-[calc(16px_+_env(safe-area-inset-bottom,0px))]")}
           onClick={() => {
             const url = new URL(window.location.href);
             url.searchParams.set('openCustomize', '1');

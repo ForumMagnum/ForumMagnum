@@ -53,8 +53,8 @@ const AutoEmailSubscribeCheckbox = () => {
 
   const label = <span>Email me replies <span className="max-sm:hidden">to all my comments</span></span>
 
-  const switchElement = <span className="flex cursor-pointer items-center type-body2 type-comment leading-[18px] [&_.ToggleSwitch-root]:h-4! [&_.ToggleSwitch-root]:w-[26px]! [&_.ToggleSwitch-root]:min-w-[26px]! [&_.ToggleSwitch-switchOn]:-left-1" onClick={handleToggle}>
-    <ToggleSwitch className="mr-2 opacity-75 [&_.ToggleSwitch-handle]:size-3" value={checked} />
+  const switchElement = <span className="flex cursor-pointer items-center type-body2 type-comment leading-[18px]" onClick={handleToggle}>
+    <ToggleSwitch smallVersion className="mr-2 opacity-75" value={checked} />
     <span className="text-lw-tertiary-main">{label}</span>
   </span>
 

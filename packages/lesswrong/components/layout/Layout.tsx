@@ -50,9 +50,6 @@ import { getHomeDesignActiveSnapshot, subscribeToHomeDesignActive } from '../com
 import { usePathname } from 'next/navigation';
 import { breakpoints } from '@/lib/breakpoints';
 
-const headerRootClass = "Header-root";
-const centralColumnClass = "RouteRootClient-centralColumn";
-
 const HailboxWrapper = dynamic(() => import("./HailboxWrapper"), { ssr: false });
 const LanguageModelLauncherButton = dynamic(() => import("../languageModels/LanguageModelLauncherButton"), { ssr: false });
 const SidebarLanguageModelChat = dynamic(() => import("../languageModels/SidebarLanguageModelChat"), { ssr: false });
@@ -116,13 +113,13 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     // toggled in PageBackgroundWrapper which lives above the Activity
     // boundary, so it correctly reflects the current route even when
     // cacheComponents keeps old page trees in the DOM.
-    [`.home-design-active .${headerRootClass}`]: {
+    '.home-design-active .Header-root': {
       display: 'none !important',
     },
     '.home-design-active .Header-headerHeight': {
       '--header-height': '0px',
     },
-    [`.home-design-active .${centralColumnClass}`]: {
+    '.home-design-active .RouteRootClient-centralColumn': {
       paddingTop: '0 !important',
     },
     '.home-design-active .home-design-hide-llm-chat': {
@@ -135,7 +132,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     'body:has(.home-design-active) #intercom-outer-frame, body:has(.home-design-active) #intercom-container, body:has(.home-design-active) .intercom-lightweight-app, body:has(.home-design-active) #hailbox-outer-frame': {
       display: 'none !important',
     },
-    [`.research-active .${headerRootClass}`]: {
+    '.research-active .Header-root': {
       display: 'none !important',
     },
     // Zero out the header-height custom property for the whole research
@@ -150,7 +147,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     '.research-active': {
       '--header-height': '0px',
     },
-    [`.research-active .${centralColumnClass}`]: {
+    '.research-active .RouteRootClient-centralColumn': {
       paddingTop: '0 !important',
     },
     'body:has(.research-active)': {

@@ -43,7 +43,7 @@ const SetSideItemVisibility = () => {
   
   const {sideCommentMode, setSideCommentMode, inlineReactsMode, setInlineReactsMode} = sideItemVisibility;
   const sideCommentsSubmenu = <Paper>
-    <span className="hidden p-2 max-sm:block">
+    <span className="block p-2 sm:hidden">
       Side-comments require a larger screen
     </span>
     {sideCommentModes.map(mode =>
@@ -92,7 +92,7 @@ const SetSideItemVisibility = () => {
         <span>
           Side-comments
         </span>
-        <span className="absolute top-3 right-3 hidden text-dim40 max-sm:block">
+        <span className="absolute top-3 right-3 text-dim40 sm:hidden">
           Hidden
         </span>
         <span className={CURRENT_SELECTION_PREVIEW_CLASSES}>

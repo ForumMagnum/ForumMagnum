@@ -31,7 +31,7 @@ export function ReviewResultsTableDisplay({
   context,
 }: ReviewResultsTableDisplayProps): JSX.Element {
   return (
-    <div className="overflow-x-auto px-0 py-2">
+    <div className="overflow-x-auto py-2">
       <table className="w-full table-fixed border-collapse border-none!">
         <tbody>
           {results.map((entry) => (

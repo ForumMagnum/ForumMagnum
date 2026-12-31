@@ -3,6 +3,7 @@ import { truncateWithGrace } from '../../lib/editor/ellipsize';
 import classNames from 'classnames';
 import { ContentItemBody } from "../contents/ContentItemBody";
 
+// The same as the max-h-[600px] below
 const TRUNCATION_MAX_HEIGHT = 600;
 
 // ContentItemTruncated: Wrapper around ContentItemBody with options for

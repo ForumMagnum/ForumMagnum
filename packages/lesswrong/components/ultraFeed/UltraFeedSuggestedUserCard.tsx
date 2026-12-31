@@ -11,7 +11,7 @@ import { AnalyticsContext } from '../../lib/analyticsEvents';
 import { useCurrentUserId } from '../common/withUser';
 import { useNavigate } from '../../lib/routeUtil';
 
-const ROOT_CLASSES = "box-border flex h-[152px] min-h-[140px] w-full cursor-pointer flex-col overflow-hidden rounded-[8px] border border-grey-300 bg-panel-default p-4 text-[14px] leading-[19.5px] font-[450] text-primary transition-shadow duration-200 hover:shadow-default";
+const ROOT_CLASSES = "box-border flex h-[152px] min-h-[140px] w-full cursor-pointer flex-col overflow-hidden rounded-[8px] border border-grey-300 bg-panel-default p-4 type-post text-[14px] leading-[19.5px] font-[450] text-primary transition-shadow duration-200 hover:shadow-default";
 
 const UltraFeedSuggestedUserCard = ({ 
   user, 
@@ -49,13 +49,13 @@ const UltraFeedSuggestedUserCard = ({
   }, [navigate, profileUrl]);
 
   if (!user?._id) {
-    return <div className={classNames(ROOT_CLASSES, "type-post")}>User not found</div>;
+    return <div className={ROOT_CLASSES}>User not found</div>;
   }
 
   
   return (
     <AnalyticsContext pageElementContext="suggestedUserCard" userIdDisplayed={user._id}>
-      <div className={classNames(ROOT_CLASSES, "type-post")} onClick={handleCardClick}>
+      <div className={ROOT_CLASSES} onClick={handleCardClick}>
         <div className="mb-2 flex items-center justify-between gap-2">
           <div className="min-w-0 flex-auto cursor-pointer truncate text-[1.8rem] leading-[1.2] font-normal text-inherit no-underline hover:opacity-70">
             {displayName}

@@ -21,7 +21,7 @@ import { getAppealStatusByContentId, type TeamInboxThread } from './teamInboxThr
 import { SCROLLBARS_PRETTY_CLASSES } from '@/components/common/scrollbarStyles';
 
 const USER_PANEL_KEY = 'supermod.panelOpen.userColumn';
-const USER_PANEL_TOGGLE_CLASSES = "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-grey-alpha/20 bg-transparent px-2 py-0.5 text-[12px] text-grey-700 hover:bg-grey-alpha/8 max-md:hidden";
+const USER_PANEL_TOGGLE_CLASSES = "type-comment inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm border border-grey-alpha/20 bg-transparent px-2 py-0.5 text-[12px] text-grey-700 hover:bg-grey-alpha/8 max-md:hidden";
 const CONTENT_LIST_COLUMN_CLASSES = "min-w-0 border-r border-r-grey-alpha/20 max-md:border-r-0 max-md:border-b max-md:border-b-grey-alpha/20";
 
 const ModerationUserDetailView = ({ 
@@ -113,12 +113,12 @@ const ModerationUserDetailView = ({
   return (
     <div className="flex h-full w-full min-w-0 flex-col bg-paper max-md:overflow-y-auto" ref={rootRef}>
       <div className={classNames(
-        "hidden flex-wrap items-center gap-2 border-b border-grey-alpha/20 bg-grey-50 px-3 py-2.5 text-[13px] text-grey-600 max-md:flex",
-        !userPanelOpen && "md:box-border md:flex md:h-9 md:shrink-0 md:flex-nowrap md:overflow-hidden md:px-3 md:py-0 md:whitespace-nowrap",
+        "flex flex-wrap items-center gap-2 border-b border-grey-alpha/20 bg-grey-50 px-3 py-2.5 text-[13px] text-grey-600",
+        userPanelOpen ? "md:hidden" : "md:box-border md:h-9 md:shrink-0 md:flex-nowrap md:overflow-hidden md:py-0 md:whitespace-nowrap",
       )}>
         {!userPanelOpen && <button
           type="button"
-          className={classNames(USER_PANEL_TOGGLE_CLASSES, "type-comment")}
+          className={USER_PANEL_TOGGLE_CLASSES}
           onClick={toggleUserPanel}
           aria-expanded={false}
           title="Show the user's notes, stats and bio"
@@ -133,7 +133,10 @@ const ModerationUserDetailView = ({
       </div>
       <div className={classNames(
         "grid grid-cols-[minmax(0,1fr)] md:min-h-0 md:flex-1 md:grid-rows-[minmax(0,1fr)]",
-        userPanelOpen ? "md:grid-cols-[minmax(150px,var(--supermod-user-column-width,300px))_0_minmax(150px,var(--supermod-content-list-column-width,1fr))_0_minmax(150px,1fr)_0_minmax(150px,var(--supermod-sidebar-column-width,400px))]" : "md:grid-cols-[minmax(150px,var(--supermod-content-list-column-width,1fr))_0_minmax(150px,1fr)_0_minmax(150px,var(--supermod-sidebar-column-width,400px))]",
+        "[--supermod-content-columns:minmax(var(--supermod-min-panel-width),var(--supermod-content-list-column-width,1fr))_0_minmax(var(--supermod-min-panel-width),1fr)_0_minmax(var(--supermod-min-panel-width),var(--supermod-sidebar-column-width,400px))]",
+        userPanelOpen
+          ? "md:grid-cols-[minmax(var(--supermod-min-panel-width),var(--supermod-user-column-width,300px))_0_var(--supermod-content-columns)]"
+          : "md:grid-cols-(--supermod-content-columns)",
       )} style={columnWidthStyle}>
         <div className={classNames(
           "flex flex-col border-r border-r-grey-alpha/20 max-md:order-1 max-md:border-r-0 max-md:border-b max-md:border-b-grey-alpha/20",
@@ -142,7 +145,7 @@ const ModerationUserDetailView = ({
           <div className="shrink-0 border-b border-grey-alpha/20 bg-grey-50 px-3.5 py-1.5 max-md:hidden">
             <button
               type="button"
-              className={classNames(USER_PANEL_TOGGLE_CLASSES, "type-comment")}
+              className={USER_PANEL_TOGGLE_CLASSES}
               onClick={toggleUserPanel}
               aria-expanded={true}
             >
@@ -188,7 +191,7 @@ const ModerationUserDetailView = ({
           "flex flex-col",
           mobileSidebarOpen ? "max-md:fixed max-md:inset-x-0 max-md:top-(--header-height) max-md:bottom-0 max-md:z-3 max-md:flex max-md:bg-paper" : "max-md:hidden",
         )}>
-          <div className="hidden max-md:flex max-md:shrink-0 max-md:items-center max-md:justify-between max-md:border-b max-md:border-grey-alpha/20 max-md:px-3 max-md:py-2.5 max-md:text-[14px] max-md:font-semibold">
+          <div className="flex shrink-0 items-center justify-between border-b border-grey-alpha/20 px-3 py-2.5 text-[14px] font-semibold md:hidden">
             <span>All actions</span>
             <span className="cursor-pointer text-primary-main" onClick={() => setMobileSidebarUserId(null)}>Close</span>
           </div>
@@ -214,7 +217,7 @@ const ModerationUserDetailView = ({
           </div>
         </div>
       </div>
-      <div className="hidden max-md:contents">
+      <div className="contents md:hidden">
         <ModerationMobileUserActionBar
           user={user}
           currentUser={currentUser}

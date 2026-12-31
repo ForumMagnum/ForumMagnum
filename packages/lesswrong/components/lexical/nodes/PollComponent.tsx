@@ -105,8 +105,8 @@ function PollOptionComponent({option, index, options, totalVotes, withPollNode}:
       <button
         disabled={options.length < 3}
         className={classNames(
-          "relative z-0 ml-1.5 flex size-7 rounded-[5px] border-none bg-transparent bg-position-[6px_6px] bg-no-repeat opacity-30 before:absolute before:top-1.5 before:left-[13px] before:block before:h-[15px] before:w-0.5 before:-rotate-45 before:bg-grey-550 after:absolute after:top-1.5 after:left-[13px] after:block after:h-[15px] after:w-0.5 after:rotate-45 after:bg-grey-550",
-          options.length < 3 ? "cursor-not-allowed hover:bg-transparent hover:opacity-30" : "cursor-pointer hover:bg-grey-200 hover:opacity-100",
+          "relative z-0 ml-1.5 flex size-7 rounded-[5px] border-none bg-transparent opacity-30 before:absolute before:top-1.5 before:left-[13px] before:block before:h-[15px] before:w-0.5 before:-rotate-45 before:bg-grey-550 after:absolute after:top-1.5 after:left-[13px] after:block after:h-[15px] after:w-0.5 after:rotate-45 after:bg-grey-550",
+          options.length < 3 ? "cursor-not-allowed" : "cursor-pointer hover:bg-grey-200 hover:opacity-100",
         )}
         aria-label="Remove"
         onClick={() => {

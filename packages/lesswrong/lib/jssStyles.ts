@@ -41,83 +41,12 @@ export function getJss() {
   });
 }
 
-const getStyleNodePriority = (styleNode: Element) => parseInt(styleNode.getAttribute('data-priority') || '0', 10);
-
-/**
- * Takes a detached style element, and inserts it into the DOM as a child of
- * the `head` element, at a position determined by the precedence-affecting
- * options in `styleDefinition`.
- *
- * Style elements are children of the `head` tag, in between a style tag with ID
- * "jss-insertion-start" and a style tag with ID "jss-insertion-end", except for
- * base styles, which are before Tailwind's stylesheet. They are
- * sorted first by priority, which is both passed to this function as a number
- * and present on all style nodes as a string in the `data-priority` attribute.
- * Styles with the same priority are sorted by name, which is passed as the
- * `name` parameter and is present on the style nodes as the `data-name`
- * attribute.
- *
- * Styles from server rendering are inserted by the script in embedStyles.ts,
- * which has to put them in the same order.
- */
-function insertStyleNodeAtCorrectPosition(styleNode: HTMLStyleElement, name: string, priority: number) {
-  // TODO: maybe switch back to only scanning the head for the styles with data-priority
-  // if I can figure out how to get the insertion-point tags into the head without them being duplicated
-  // const head = document.head;
-  const startNode = document.getElementById('jss-insertion-start');
-  const endNode = document.getElementById('jss-insertion-end');
-
-  if (!startNode || !endNode) {
-    throw new Error('Insertion point markers not found');
-  }
-
-  styleNode.setAttribute('data-priority', priority.toString());
-  styleNode.setAttribute('data-name', name);
-
-  const styleNodes = Array.from(document.querySelectorAll('style[data-priority]'));
-  let left = 0;
-  let right = styleNodes.length - 1;
-
-  while (left <= right) {
-    const mid = Math.floor((left + right) / 2);
-    const midNode = styleNodes[mid] as HTMLStyleElement;
-    const midPriority = getStyleNodePriority(midNode);
-    const midName = midNode.getAttribute('data-name') || '';
-  
-    if (midPriority < priority || (midPriority === priority && midName < name)) {
-      left = mid + 1;
-    } else if (midPriority > priority || (midPriority === priority && midName > name)) {
-      right = mid - 1;
-    } else {
-      // Equal priority and name, insert after this node
-      midNode.insertAdjacentElement('afterend', styleNode);
-      return;
-    }
-  }
-
-  // If we didn't find an exact match, insert at the position determined by 'left'
-  const nextNode = left < styleNodes.length ? styleNodes[left] : null;
-  const nextIsBaseStyle = !!nextNode && isBaseStylePriority(getStyleNodePriority(nextNode));
-  if (isBaseStylePriority(priority) && !nextIsBaseStyle) {
-    const tailwindNode = document.querySelector('head [data-precedence]');
-    (tailwindNode ?? startNode).insertAdjacentElement('beforebegin', styleNode);
-  } else if (nextNode) {
-    nextNode.insertAdjacentElement('beforebegin', styleNode);
-  } else {
-    endNode.insertAdjacentElement('beforebegin', styleNode);
-  }
-}
-
-
 export function createAndInsertStyleNode(theme: ThemeType, styleDefinition: StyleDefinition): HTMLStyleElement {
-  const stylesStr = styleNodeToString(theme, styleDefinition);
-  const styleNode = document.createElement("style");
-  styleNode.append(document.createTextNode(stylesStr));
-  styleNode.setAttribute("data-name", styleDefinition.name);
-  styleNode.setAttribute("data-priority", styleDefinition.name);
-  styleNode.setAttribute("data-theme-name", theme.themeOptions.name);
-  insertStyleNodeAtCorrectPosition(styleNode, styleDefinition.name, styleDefinition.options?.stylePriority ?? 0);
-  return styleNode;
+  return window._insertStyleNode(
+    styleDefinition.name,
+    styleDefinition.options?.stylePriority ?? 0,
+    styleNodeToString(theme, styleDefinition),
+  );
 }
 
 export function styleNodeToString(theme: ThemeType, styleDefinition: StyleDefinition): string {

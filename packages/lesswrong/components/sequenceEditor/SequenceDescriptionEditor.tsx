@@ -3,9 +3,8 @@ import { useForm } from "@tanstack/react-form";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { type ContentsKey, contentsKey, isSameContents } from "../editor/AutoSavedEditorField";
 import { sanitizeEditableFieldValues } from "../tanstack-form-components/helpers";
-import { SEQUENCE_EDITOR_BUTTON_CLASSES, SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES, SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES } from "./editorButtonStyles";
+import { SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES, SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES } from "./editorButtonStyles";
 import { useSequenceEditor } from "./SequenceEditorContext";
-import classNames from 'classnames';
 
 type DescriptionContents = SequencesEdit["contents"];
 
@@ -221,10 +220,10 @@ const SequenceDescriptionEditor = () => {
       className="mt-1 flex min-h-9 justify-end gap-2"
     >
       {(descriptionIsDirty || isSaving) && <>
-        <button className={classNames(SEQUENCE_EDITOR_BUTTON_CLASSES, SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES)} disabled={isSaving} onClick={cancel}>
+        <button className={SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES} disabled={isSaving} onClick={cancel}>
           Cancel
         </button>
-        <button className={classNames(SEQUENCE_EDITOR_BUTTON_CLASSES, SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES)} disabled={isSaving} onClick={save}>
+        <button className={SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES} disabled={isSaving} onClick={save}>
           {isSaving ? "Saving…" : (sequence.draft ? "Save" : "Publish changes")}
         </button>
       </>}

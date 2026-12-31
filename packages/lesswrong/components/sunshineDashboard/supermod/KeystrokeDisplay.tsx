@@ -18,7 +18,7 @@ const KeystrokeDisplay = ({
   return (
     <span
       className={classNames(
-        // minWidth (not width): labels after chips line up at KEYSTROKE_GUTTER, longer keystrokes grow
+        // min-w (not w): labels after chips line up, longer keystrokes grow
         "KeystrokeDisplay-root inline-flex h-[18px] min-w-8 shrink-0 items-center justify-center rounded-sm border px-1 py-0 font-sans text-[10px] whitespace-nowrap",
         activeContext ? "border-error-dark bg-error-dark text-error-contrast-text" : "border-grey-300 bg-grey-100 text-grey-600",
         withMargin && "ml-2",

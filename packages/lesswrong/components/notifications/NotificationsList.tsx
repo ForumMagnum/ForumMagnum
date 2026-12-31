@@ -57,7 +57,7 @@ const NotificationsList = ({terms, closeMenu}: {
         )}
         {results.length >= 20 &&
           <div
-            className="m-0 cursor-pointer p-0 text-[14px] hover:bg-grey-alpha/10"
+            className="cursor-pointer text-[14px] hover:bg-grey-alpha/10"
             onClick={() => loadMore()}
           >
             <div className="w-full p-4 text-center">

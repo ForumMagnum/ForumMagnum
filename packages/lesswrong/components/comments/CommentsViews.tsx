@@ -24,8 +24,8 @@ const CommentsViews = ({post, setRestoreScrollPos}: {post?: PostsDetails, setRes
   // because we're on Waking Up, which doesn't put permalinked comments at the top, this function
   // returns zero.)
   const permalinkedCommentHeight = () => {
-    const commentHeight = document.querySelector(".CommentPermalink-root")?.scrollHeight || 0;
-    const dividerEl = document.querySelector(".CommentPermalink-dividerMargins");
+    const commentHeight = document.querySelector('.CommentPermalink-root')?.scrollHeight || 0;
+    const dividerEl = document.querySelector('.CommentPermalink-dividerMargins');
     const dividerMarginBottom = dividerEl ? parseInt(getComputedStyle(dividerEl).marginBottom) : 0;
     return commentHeight + dividerMarginBottom;
   }

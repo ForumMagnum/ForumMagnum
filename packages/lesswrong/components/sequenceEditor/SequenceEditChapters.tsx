@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from "react";
-import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
@@ -23,7 +22,7 @@ const SequenceEditChaptersQuery = gql(`
   }
 `);
 
-const ADD_BUTTON_CLASSES = "flex cursor-pointer items-center gap-1 rounded-[8px] border border-grey-alpha/14 bg-transparent py-1.5 pr-3 pl-2 text-[14px] font-medium text-grey-alpha/70 hover:bg-grey-alpha/4 hover:text-grey-alpha/90";
+const ADD_BUTTON_CLASSES = "flex cursor-pointer items-center gap-1 rounded-[8px] border border-grey-alpha/14 bg-transparent py-1.5 pr-3 pl-2 type-comment text-[14px] font-medium text-grey-alpha/70 hover:bg-grey-alpha/4 hover:text-grey-alpha/90";
 
 function chapterName(chapters: EditableChapter[], chapter: EditableChapter): string {
   if (chapter.title) return `“${chapter.title}”`;
@@ -112,18 +111,18 @@ const SequenceEditChaptersInner = ({ sequenceId, initialChapters, refetchChapter
       />
     : null;
 
-  const addPostButton = (chapterId: string) => <button className={classNames(ADD_BUTTON_CLASSES, "type-comment")} onClick={() => setAddingPostToChapterId(chapterId)}>
+  const addPostButton = (chapterId: string) => <button className={ADD_BUTTON_CLASSES} onClick={() => setAddingPostToChapterId(chapterId)}>
     <ForumIcon icon="Plus" className="[--icon-size:18px]" /> Add post
   </button>;
 
-  const addChapterButton = <button className={classNames(ADD_BUTTON_CLASSES, "type-comment")} onClick={addChapter}>
+  const addChapterButton = <button className={ADD_BUTTON_CLASSES} onClick={addChapter}>
     <ForumIcon icon="Plus" className="[--icon-size:18px]" /> Add chapter
   </button>;
 
   if (!chapters.length) {
     return <div>
       <div className="mt-3 flex gap-2">
-        <button className={classNames(ADD_BUTTON_CLASSES, "type-comment")} onClick={() => setFocusTitleOfChapterId(editing.addChapter())}>
+        <button className={ADD_BUTTON_CLASSES} onClick={() => setFocusTitleOfChapterId(editing.addChapter())}>
           <ForumIcon icon="Plus" className="[--icon-size:18px]" /> Add chapter
         </button>
       </div>
@@ -169,7 +168,7 @@ const SequenceEditChaptersInner = ({ sequenceId, initialChapters, refetchChapter
       onMove={applyMove}
       renderItem={renderPost}
       renderRegion={renderChapter}
-      renderEmptyRegion={() => <div className="border-b-2 border-grey-alpha/5 px-1 py-3 text-[14px] text-grey-alpha/45 dark:border-b dark:border-grey-alpha/20">No posts yet</div>}
+      renderEmptyRegion={() => <div className="border-b-item-separator px-1 py-3 text-[14px] text-grey-alpha/45">No posts yet</div>}
     />
     {!chapterless && <div className="mt-7">{addChapterButton}</div>}
   </div>;

@@ -111,9 +111,9 @@ const ModerationActionButtons = ({user, currentUser, addToUndoQueue, dispatch, h
 
   return (
     <div className={classNames(
-      // Room for the highlight ring, which the scrolling section body would otherwise clip
       "mt-2 flex items-start gap-2",
-      collapsed ? "mb-0 p-0 *:first:pl-1" : "mb-3 p-px",
+      // p-px is room for the highlight ring, which the scrolling section body would otherwise clip
+      collapsed ? "*:first:pl-1" : "mb-3 p-px",
     )}>
       <div className={ACTION_COLUMN_CLASSES}>
         <ModerationActionButtonList buttons={restrictiveActionButtons} highlightedActions={highlightedActions} collapsed={collapsed} />

@@ -11,7 +11,7 @@ import { ExpandedDate } from "@/components/common/FormatDate";
 import { useTimezone } from "@/components/common/withTimezone";
 import { useCurrentTime } from "@/lib/utils/TimeProvider";
 import { Link } from "@/lib/reactRouterWrapper";
-import { PROFILE_PAGE_SORT_PANEL_HEADER_CLASSES, PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES, PROFILE_PAGE_EMPTY_STATE_CONTAINER_CLASSES, PROFILE_PAGE_EMPTY_STATE_DESCRIPTION_CLASSES, PROFILE_PAGE_EMPTY_STATE_IMAGE_CLASSES, PROFILE_PAGE_ARTICLE_LINK_CLASSES, TabPanel } from "./profileStyles";
+import { PROFILE_PAGE_DIVIDER_CLASSES, PROFILE_PAGE_SORT_PANEL_HEADER_CLASSES, PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES, PROFILE_PAGE_EMPTY_STATE_CONTAINER_CLASSES, PROFILE_PAGE_EMPTY_STATE_DESCRIPTION_CLASSES, PROFILE_PAGE_EMPTY_STATE_IMAGE_CLASSES, PROFILE_PAGE_ARTICLE_LINK_CLASSES, TabPanel } from "./profileStyles";
 import LoadMore from "@/components/common/LoadMore";
 import { cssUrl, formatReadableDate, getListPostImageUrl, getPostSummary } from "./userProfilePageUtil";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -175,7 +175,7 @@ export function ProfilePageAllPostsTabContents({user, settings}: {
       const authorLine = isCoauthoredOnly ? getProfilePostAuthorLine(post, forumType) : null;
 
       return (
-        <article key={post._id} className="block overflow-visible border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] px-0 pt-3.5 pb-[15px] last-of-type:border-b-0 hover:opacity-100 max-[631px]:py-3">
+        <article key={post._id} className={classNames("block overflow-visible pt-3.5 pb-[15px] last-of-type:border-b-0 hover:opacity-100 max-[631px]:py-3", PROFILE_PAGE_DIVIDER_CLASSES)}>
           <Link
             to={postGetPageUrl(post)}
             className={PROFILE_PAGE_ARTICLE_LINK_CLASSES}
@@ -199,8 +199,8 @@ export function ProfilePageAllPostsTabContents({user, settings}: {
                       hasListImage ? "min-h-0 flex-[1_1_0]" : "min-h-auto flex-none",
                     )}>
                       <p className={classNames(
-                        "relative z-1 m-0 overflow-hidden font-serif text-[14px] leading-[1.48] font-normal whitespace-pre-wrap text-slightly-dim2 transition-opacity duration-150 after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-[1lh] after:w-[5.2em] after:bg-profile-page-background after:mask-[linear-gradient(to_right,transparent,light-dark(black,white))] max-[751px]:[display:-webkit-box] max-[751px]:max-h-none max-[751px]:text-ellipsis max-[751px]:[-webkit-box-orient:vertical] max-[751px]:after:hidden",
-                        hasListImage ? "max-h-[round(down,100%,1lh)] max-[751px]:[-webkit-line-clamp:2]" : "[display:-webkit-box] max-h-none text-ellipsis [-webkit-box-orient:vertical] [-webkit-line-clamp:3] after:hidden",
+                        "relative z-1 m-0 overflow-hidden font-serif text-[14px] leading-[1.48] font-normal whitespace-pre-wrap text-slightly-dim2 transition-opacity duration-150 after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-[1lh] after:w-[5.2em] after:bg-profile-page-background after:mask-[linear-gradient(to_right,transparent,light-dark(black,white))] max-[751px]:max-h-none max-[751px]:text-ellipsis max-[751px]:after:hidden",
+                        hasListImage ? "max-h-[round(down,100%,1lh)] max-[751px]:line-clamp-2" : "line-clamp-3 text-ellipsis after:hidden",
                       )}>{summary}</p>
                     </div>
                   )}

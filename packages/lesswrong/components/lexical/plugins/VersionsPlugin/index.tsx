@@ -33,6 +33,8 @@ import classNames from 'classnames';
 import Button from '../../ui/Button';
 import Modal from '../../ui/Modal';
 
+const VERSION_ROW_CLASSES = "flex w-full cursor-pointer items-center justify-between border-t-0 border-r-0 border-b border-l-0 border-grey-200 px-4 py-3 hover:not-disabled:bg-grey-100 disabled:cursor-default disabled:text-grey-620 disabled:italic";
+
 interface Version {
   name: string;
   timestamp: number;
@@ -244,7 +246,7 @@ function VersionsModal({
         {/* Version list */}
         <div className="max-h-[300px] overflow-y-auto rounded-[4px] border border-grey-300">
           {versions.length === 0 ? (
-            <button className="flex w-full cursor-pointer items-center justify-between border-t-0 border-r-0 border-b border-l-0 border-grey-200 bg-grey-0 px-4 py-3 hover:not-disabled:bg-grey-100 disabled:cursor-default disabled:text-grey-620 disabled:italic" disabled={true}>
+            <button className={classNames(VERSION_ROW_CLASSES, "bg-grey-0")} disabled={true}>
               Add a snapshot to get started
             </button>
           ) : (
@@ -256,7 +258,7 @@ function VersionsModal({
                   key={version.name}
                   onClick={() => setSelectedVersion(idx)}
                   className={classNames(
-                    "flex w-full cursor-pointer items-center justify-between border-t-0 border-r-0 border-b border-l-0 border-grey-200 px-4 py-3 hover:not-disabled:bg-grey-100 disabled:cursor-default disabled:text-grey-620 disabled:italic",
+                    VERSION_ROW_CLASSES,
                     isSelected ? "bg-primary-light" : "bg-grey-0",
                   )}>
                   Snapshot at {new Date(version.timestamp).toLocaleString()}

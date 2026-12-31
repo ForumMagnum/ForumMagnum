@@ -28,6 +28,7 @@ import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import ContentStyles from "@/components/common/ContentStyles";
 import { ContentItemBody } from "@/components/contents/ContentItemBody";
 import FormatDate from "@/components/common/FormatDate";
+import { aiDigestClasses } from "./aiDigestClasses";
 import ForumIcon from "@/components/common/ForumIcon";
 import SectionTitle from "@/components/common/SectionTitle";
 import Loading from "@/components/vulcan-core/Loading";
@@ -84,21 +85,15 @@ function previewBodyStyles(theme: ThemeType, { margin, fontSize, lineHeight }: {
 }
 
 const styles = defineStyles("AiDigestIssueView", (theme: ThemeType) => ({
-  previewBody: previewBodyStyles(theme, {
-    margin: aiDigestPresentation.headline.excerptMargin,
-    fontSize: aiDigestPresentation.headline.excerptFontSize,
-    lineHeight: aiDigestPresentation.headline.excerptLineHeight,
-  }),
-  compactPreviewBody: previewBodyStyles(theme, {
-    margin: aiDigestPresentation.compact.excerptMargin,
-    fontSize: aiDigestPresentation.compact.excerptFontSize,
-    lineHeight: aiDigestPresentation.compact.excerptLineHeight,
-  }),
+  excerpt: aiDigestPresentation.headline.excerpt,
+  compactExcerpt: aiDigestPresentation.compact.excerpt,
+  previewBody: previewBodyStyles(theme, aiDigestPresentation.headline.excerpt),
+  compactPreviewBody: previewBodyStyles(theme, aiDigestPresentation.compact.excerpt),
 }));
 
-const CARD_CLASSES = "overflow-hidden rounded-[6px] bg-[light-dark(#fffdf9,#2d2d2b)]";
+const CARD_CLASSES = classNames(aiDigestClasses.card, "overflow-hidden bg-[light-dark(#fffdf9,#2d2d2b)]");
 const TITLE_LINK_CLASSES = "text-normal no-underline hover:text-primary-main";
-const EMPHASIZED_METADATA_AUTHOR_CLASSES = "text-[15px] font-semibold text-normal";
+const EMPHASIZED_METADATA_AUTHOR_CLASSES = classNames(aiDigestClasses.author, "text-normal");
 const MISSING_ITEM_CLASSES = "px-0 py-3.5 text-[12px] text-grey-600 italic";
 
 function ItemMetadata({
@@ -143,9 +138,9 @@ function ItemFooter({
   reason?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-[light-dark(#efe9dc,#4a4844)] pt-2.5">
-      <a href={url} className="shrink-0 text-[14px] text-[light-dark(#5f9b65,#8bbf91)] no-underline hover:underline">{label}</a>
-      {reason && <div className="min-w-0 flex-[1_1_220px] text-right text-[12px] leading-[1.4] text-balance text-grey-600 italic max-sm:basis-full max-sm:text-left">{reason}</div>}
+    <div className={classNames(aiDigestClasses.footer, "flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-[light-dark(#efe9dc,#4a4844)]")}>
+      <a href={url} className={classNames(aiDigestClasses.readMore, "shrink-0 text-[light-dark(#5f9b65,#8bbf91)] no-underline hover:underline")}>{label}</a>
+      {reason && <div className={classNames(aiDigestClasses.reason, "min-w-0 flex-[1_1_220px] text-right leading-[1.4] text-balance text-grey-600 italic max-sm:basis-full max-sm:text-left")}>{reason}</div>}
     </div>
   );
 }
@@ -157,17 +152,18 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
 
   if (item.placement === "quiet") {
     return (
-      <div className="leading-[1.35]">
+      <div className={aiDigestClasses.quietItem}>
         <a
           href={postUrl}
           className={classNames(
-            "font-header text-[16px] font-medium no-underline hover:text-primary-main",
+            aiDigestClasses.quietTitle,
+            "font-header no-underline hover:text-primary-main",
             item.isRead ? "text-dim55" : "text-normal",
           )}
         >
           {post.title}
         </a>
-        <span className="ml-2 text-[13px] text-grey-600">{formatPostAuthors(post)}</span>
+        <span className={classNames(aiDigestClasses.quietAuthor, "ml-2 text-grey-600")}>{formatPostAuthors(post)}</span>
       </div>
     );
   }
@@ -189,8 +185,8 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
       <article
         className={classNames(CARD_CLASSES, "grid", imageUrl ? "grid-cols-[minmax(0,1fr)_112px]" : "grid-cols-[1fr]")}
       >
-        <div className="min-w-0 pt-4 pr-4 pb-2 pl-5">
-          <h3 className="mx-0 mt-0 mb-1 font-header text-[17px] leading-[1.25] font-medium">
+        <div className={classNames(aiDigestClasses.compactBody, "min-w-0")}>
+          <h3 className={classNames(aiDigestClasses.compactTitle, "font-header")}>
             <a href={postUrl} className={TITLE_LINK_CLASSES}>{post.title}</a>
           </h3>
           <ItemMetadata
@@ -198,7 +194,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
             postedAt={post.postedAt}
             permalinkUrl={postUrl}
             permalinkLabel={`Permalink to ${post.title}`}
-            className="mb-2 text-[12.5px] leading-[1.4]"
+            className={classNames(aiDigestClasses.compactMetadata, "leading-[1.4]")}
           />
           {preview ? (
             <ContentStyles contentType="post">
@@ -209,16 +205,16 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
             </ContentStyles>
           ) : excerpt && (
             <a href={postUrl} className="text-inherit no-underline">
-              <p className="mx-0 mt-0 mb-2.5 type-post text-[14px] leading-[1.45]">{excerpt}</p>
+              <p className={classNames(classes.compactExcerpt, "type-post")}>{excerpt}</p>
             </a>
           )}
         </div>
         {imageUrl && (
-          <a href={postUrl} className="pt-4 pr-5 pb-2 pl-0" aria-label={`Read ${post.title}`}>
-            <img className="block h-[76px] w-full rounded-sm object-cover" src={imageUrl} alt="" />
+          <a href={postUrl} className={aiDigestClasses.compactImageWrap} aria-label={`Read ${post.title}`}>
+            <img className={classNames(aiDigestClasses.compactImage, "w-full")} src={imageUrl} alt="" />
           </a>
         )}
-        <div className="col-span-full px-5 pt-0 pb-3.5">
+        <div className={classNames(aiDigestClasses.compactFooter, "col-span-full")}>
           <ItemFooter
             url={postUrl}
             label={postReadMoreLabel(post, excerpt)}
@@ -245,11 +241,11 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
     <article className={CARD_CLASSES}>
       {imageUrl && (
         <a href={postUrl} aria-label={`Read ${post.title}`}>
-          <img className="block h-[220px] w-full object-cover" src={imageUrl} alt="" />
+          <img className={aiDigestClasses.headlineImage} src={imageUrl} alt="" />
         </a>
       )}
-      <div className="px-6 pt-5 pb-3.5">
-        <h2 className="mx-0 mt-0 mb-1.5 font-header text-[22px] leading-[1.2] font-medium -tracking-[0.3px]">
+      <div className={aiDigestClasses.headlineBody}>
+        <h2 className={classNames(aiDigestClasses.headlineTitle, "font-header")}>
           <a href={postUrl} className={TITLE_LINK_CLASSES}>{post.title}</a>
         </h2>
         <ItemMetadata
@@ -257,7 +253,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
           postedAt={post.postedAt}
           permalinkUrl={postUrl}
           permalinkLabel={`Permalink to ${post.title}`}
-          className="mb-3 text-[13px] leading-[1.4]"
+          className={aiDigestClasses.headlineMetadata}
         />
         {preview ? (
           <ContentStyles contentType="post">
@@ -268,7 +264,7 @@ function PostItem({ post, item }: { post: AiDigestEmailPost; item: AiDigestItem 
           </ContentStyles>
         ) : excerpt && (
           <a href={postUrl} className="text-inherit no-underline">
-            <p className="mx-0 mt-0 mb-3 type-post text-[16px] leading-[1.55]">{excerpt}</p>
+            <p className={classNames(classes.excerpt, "type-post")}>{excerpt}</p>
           </a>
         )}
         <ItemFooter
@@ -296,21 +292,21 @@ function QuickTakeItem({
   );
   return (
     <article className={CARD_CLASSES}>
-      <div className="px-4 pt-3.5 pb-3">
-        <div className="mb-2 flex items-center justify-between gap-3">
+      <div className={aiDigestClasses.quickTakeBody}>
+        <div className={classNames(aiDigestClasses.quickTakeMeta, "flex items-center justify-between gap-3")}>
           <ItemMetadata
             author={comment.user?.displayName ?? "A LessWrong reader"}
             postedAt={comment.postedAt}
             permalinkUrl={commentPermalinkUrl}
             permalinkLabel="Permalink to this quick take"
-            className="min-w-0 text-[13px] leading-[1.2]"
+            className={classNames(aiDigestClasses.date, "min-w-0 leading-[1.2]")}
             authorClassName={EMPHASIZED_METADATA_AUTHOR_CLASSES}
           />
-          <span className="shrink-0 rounded-sm bg-[light-dark(#e5eadc,#303a2f)] px-[7px] pt-0.5 pb-[3px] text-[11px] leading-[1.2] font-semibold text-[light-dark(#647259,#aab7a0)] uppercase">Quick take</span>
+          <span className={classNames(aiDigestClasses.quickTakeLabel, "shrink-0 bg-[light-dark(#e5eadc,#303a2f)] text-[light-dark(#647259,#aab7a0)] uppercase")}>Quick take</span>
         </div>
         {text && (
           <a href={commentUrl} className="text-inherit no-underline">
-            <p className="mx-0 mt-0 mb-3 text-[15px] leading-[1.5]">{text}</p>
+            <p className={aiDigestClasses.quickTakeText}>{text}</p>
           </a>
         )}
         <ItemFooter url={commentUrl} label="Read more" reason={item.reason} />
@@ -344,23 +340,27 @@ function CommentBox({
   return (
     <div
       className={classNames(
-        "mx-0 mt-0 rounded-sm border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]",
-        nestingLevel === 0 ? "mb-2.5" : "mr-0 mb-1.5 ml-2 rounded-l-sm rounded-r-none border-r-0 max-[400px]:mb-[5px] max-[400px]:ml-[5px]",
-        nestingLevel === 0 && !(nestingLevel > 0) && "bg-panel-comment-node-root",
-        nestingLevel > 0 && (nestingLevel % 2 === 0 ? "bg-panel-comment-node-odd" : "bg-panel-comment-node-even"),
+        aiDigestClasses.comment,
+        "border border-comment-border",
+        nestingLevel === 0
+          ? classNames(aiDigestClasses.rootComment, "bg-panel-comment-node-root")
+          : classNames(
+            "mb-1.5 ml-2 rounded-r-none border-r-0 max-[400px]:mb-[5px] max-[400px]:ml-[5px]",
+            nestingLevel % 2 === 0 ? "bg-panel-comment-node-odd" : "bg-panel-comment-node-even",
+          ),
       )}
     >
-      <div className="px-3 pt-2.5 pb-3">
+      <div className={aiDigestClasses.commentContent}>
         <ItemMetadata
           author={comment.user?.displayName ?? "A LessWrong reader"}
           postedAt={comment.postedAt}
           permalinkUrl={getCommentUrl(comment)}
           permalinkLabel="Permalink to this comment"
-          className="mb-2 text-[13px] leading-[1.3]"
+          className={classNames(aiDigestClasses.commentByline, aiDigestClasses.date, "leading-[1.3]")}
           authorClassName={EMPHASIZED_METADATA_AUTHOR_CLASSES}
         />
         <a href={commentUrl} className="text-inherit no-underline">
-          <div className="text-[15px] leading-[1.5]">{text}</div>
+          <div className={aiDigestClasses.commentText}>{text}</div>
         </a>
       </div>
       {node.children.map((reply) => (
@@ -390,11 +390,11 @@ function DiscussionItem({
   const { prefix, subject } = threadTitle(comment);
   return (
     <article className={CARD_CLASSES}>
-      <div className="px-[22px] pt-[18px] pb-5">
-        <h3 className="mx-0 mt-0 mb-2.5 type-post text-[16px] leading-[1.3] font-normal italic">
+      <div className={aiDigestClasses.discussionBody}>
+        <h3 className={classNames(aiDigestClasses.discussionTitle, "type-post italic")}>
           <a href={commentUrl} className="text-[light-dark(#4d4a43,#b3aea3)] no-underline hover:text-primary-main">
             {prefix ? `${prefix} ` : ""}
-            <span className="font-medium">{subject}</span>
+            <span className={aiDigestClasses.discussionTitleSubject}>{subject}</span>
           </a>
         </h3>
         {roots.map((root) => (
@@ -443,16 +443,16 @@ function DigestSection({
   content: DigestContentLookup;
 }) {
   return (
-    <section className="mt-9">
+    <section className={aiDigestClasses.section}>
       {section.title && (section.kind === "curated"
-        ? <div className="m-0 flex items-center text-[11px] leading-[1.2] font-semibold tracking-[1.8px] text-[light-dark(#8a8577,#a8a397)] uppercase after:ml-3 after:h-px after:flex-1 after:bg-[light-dark(#d8d1c0,#535049)]">{section.title}</div>
+        ? <div className={classNames(aiDigestClasses.curatedTitle, "flex items-center text-[light-dark(#8a8577,#a8a397)] after:ml-3 after:h-px after:flex-1 after:bg-[light-dark(#d8d1c0,#535049)]")}>{section.title}</div>
         : <SectionTitle title={section.title} noTopMargin noBottomPadding />)}
       {section.items.map((item, index) => (
         <div
-          className={classNames(
-            section.kind === "curated" && (index === 0 ? "mt-3.5" : "mt-3"),
-            section.kind !== "curated" && "mt-6",
-          )}
+          className={section.kind === "curated"
+            ? (index === 0 ? "mt-3.5" : "mt-3")
+            : "mt-6"
+          }
           key={itemKey(item)}
         >
           <DigestItem item={item} content={content} />
@@ -470,7 +470,7 @@ function CustomPromptCard({ personalInstructions }: { personalInstructions: stri
   const isTruncated = preview.length < personalInstructions.replace(/\s+/g, " ").trim().length;
   return (
     <div className="mt-3.5 rounded-[6px] bg-panel-darken05 px-5 pt-[15px] pb-4 text-[13px] leading-[1.55] text-grey-800">
-      <div className="mb-1.5 text-[12px] leading-[1.2] font-semibold tracking-[1.4px] text-grey-600 uppercase">Your custom prompt</div>
+      <div className={classNames(aiDigestClasses.customPromptLabel, "text-grey-600")}>Your custom prompt</div>
       <span className="whitespace-pre-wrap italic">
         {expanded ? personalInstructions : preview}
       </span>
@@ -519,10 +519,10 @@ export function AiDigestIssueView({
 
   return (
     <div className="text-normal">
-      <aside className="mt-[22px] rounded-[6px] bg-[light-dark(#e5eadc,#303a2f)] px-5 pt-[17px] pb-[18px]">
-        <div className="mb-2 text-[12px] leading-[1.2] font-semibold tracking-[1.4px] text-[light-dark(#596650,#aab7a0)] uppercase">AI Note · {spec.aiNote.modelName}</div>
+      <aside className={classNames(aiDigestClasses.aiNote, aiDigestClasses.aiNoteBox, "bg-[light-dark(#e5eadc,#303a2f)]")}>
+        <div className={classNames(aiDigestClasses.aiNoteLabel, "text-[light-dark(#596650,#aab7a0)]")}>AI Note · {spec.aiNote.modelName}</div>
         {spec.aiNote.paragraphs.map((paragraph, index) => (
-          <p className="mx-0 mt-2.5 mb-0 font-[family-name:'cronos-pro','Trebuchet_MS',Calibri,sans-serif] text-[15px] leading-[1.5] first-of-type:mt-0" key={index}>{paragraph}</p>
+          <p className={classNames(aiDigestClasses.aiNoteParagraph, "font-[family-name:'cronos-pro','Trebuchet_MS',Calibri,sans-serif] first-of-type:mt-0")} key={index}>{paragraph}</p>
         ))}
       </aside>
       {personalInstructions && (

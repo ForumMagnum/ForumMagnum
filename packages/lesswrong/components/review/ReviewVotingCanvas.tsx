@@ -258,7 +258,7 @@ const ReviewVotingCanvas = () => {
   return (
     <div className="pointer-events-none absolute top-0 right-0 z-2 h-screen w-[57vw] overflow-hidden max-[1225px]:hidden">
       <div className="pointer-events-none absolute top-0 right-0 h-full w-[57vw] max-md:hidden">
-        <CloudinaryImage2 className="absolute -top-[70px] -right-[334px] -ml-[22px] h-auto w-full [-webkit-mask-image:radial-gradient(ellipse_at_center_top,var(--lw-color-always-black)_55%,transparent_70%)] max-[1800px]:right-[calc(((100vw_-_1800px)_*_0.1)_-_334px)] max-[1425px]:-right-[334px]" publicId="uncleOli_inoyl6" darkPublicId="wizardman_otvnpj"/>
+        <CloudinaryImage2 className="absolute -top-[70px] -right-[334px] -ml-[22px] h-auto w-full [-webkit-mask-image:radial-gradient(ellipse_at_center_top,var(--lw-color-always-black)_55%,transparent_70%)] max-[1800px]:right-[calc(((100vw_-_1800px)_*_0.1)_-_334px)] max-full-nav:-right-[334px]" publicId="uncleOli_inoyl6" darkPublicId="wizardman_otvnpj"/>
       </div>
       <h3 className="pointer-events-auto absolute top-[300px] right-[calc(500px_-_(260px_-_(100vw_-_1800px))_*_0.5)] z-review-voting-canvas w-[300px] text-center font-header text-[30px] font-bold text-grey-alpha/70 max-[1800px]:top-[270px] max-[1800px]:right-[260px] max-[1700px]:right-[220px] max-[1700px]:text-[28px] max-[1600px]:right-[200px] max-[1600px]:w-[250px] max-[1550px]:top-[225px] max-[1550px]:right-[200px] max-[1550px]:w-60 max-[1520px]:top-[225px] max-[1520px]:w-[175px] max-[1475px]:right-[100px] max-[1475px]:w-[250px] max-[1475px]:text-[26px] max-[1350px]:top-[625px] max-[1350px]:w-[225px] max-[1350px]:text-[26px]">LESSWRONG needs YOU to VOTE</h3>
 
@@ -267,12 +267,12 @@ const ReviewVotingCanvas = () => {
           {...(canAddHeart ? {onMouseMove, onMouseOut, onClick} : {})}
           ref={headerRef}
           className={classNames(
-            "pointer-events-auto absolute top-0 right-0 z-1 h-full w-[calc(100vw_-_1100px)] opacity-0 transition-opacity duration-250 hover:opacity-100 max-[1425px]:w-[calc(100vw_-_914px)]",
+            "pointer-events-auto absolute top-0 right-0 z-1 h-full w-[calc(100vw_-_1100px)] opacity-0 transition-opacity duration-250 hover:opacity-100 max-full-nav:w-[calc(100vw_-_914px)]",
             hoverPos && !(isAddingHeart || isRemovingHeart) && "cursor-none!",
             (isAddingHeart || isRemovingHeart) && "cursor-wait!",
           )}
         >
-            <div className="relative z-1 h-screen w-[calc(100vw_-_1100px)] max-[1425px]:w-[calc(100vw_-_914px)] max-md:hidden">
+            <div className="relative z-1 h-screen w-[calc(100vw_-_1100px)] max-full-nav:w-[calc(100vw_-_914px)] max-md:hidden">
               <DeferRender ssr={false}>
                 {hearts.map((heart) => (
                   <Heart

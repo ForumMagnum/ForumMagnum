@@ -10,7 +10,7 @@ import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useSequenceEditor } from "./SequenceEditorContext";
 import Input from "@/lib/vendor/@material-ui/core/src/Input";
 
-const BANNER_BUTTON_CLASSES = "cursor-pointer rounded-[6px] border-none bg-image-upload px-3 py-1.5 text-[13px] font-medium text-inverted-background-text hover:bg-image-upload-hover";
+const BANNER_BUTTON_CLASSES = "cursor-pointer rounded-[6px] border-none bg-image-upload px-3 py-1.5 type-comment text-[13px] font-medium text-inverted-background-text hover:bg-image-upload-hover";
 
 /** The title a new sequence is created with, before its author names it. */
 export const NEW_SEQUENCE_TITLE = "Untitled Sequence";
@@ -145,10 +145,10 @@ export const SequenceBannerControls = () => {
   });
 
   return <div className="absolute top-4 left-4 z-sequences-page-content flex gap-2">
-    <button className={classNames(BANNER_BUTTON_CLASSES, "type-comment")} onClick={uploadImage}>
+    <button className={BANNER_BUTTON_CLASSES} onClick={uploadImage}>
       {sequence.bannerImageId ? "Change banner" : "Add banner"}
     </button>
-    {sequence.bannerImageId && <button className={classNames(BANNER_BUTTON_CLASSES, "type-comment")} onClick={() => updateSequence({ bannerImageId: null })}>
+    {sequence.bannerImageId && <button className={BANNER_BUTTON_CLASSES} onClick={() => updateSequence({ bannerImageId: null })}>
       Remove banner
     </button>}
   </div>;

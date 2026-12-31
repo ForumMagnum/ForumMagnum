@@ -33,7 +33,7 @@ const TagPreviewFragmentQuery = gql(`
 const getLatestPostsName = () => isFriendlyUI() ? 'Frontpage Posts' : 'Recent Posts';
 const INPUT_PAUSE_MILLISECONDS = 1500;
 
-const FILTER_BUTTON_CLASSES = "mr-4 inline-block cursor-pointer select-none";
+const FILTER_BUTTON_CLASSES = "mr-4 inline-block cursor-pointer type-small-text select-none";
 const SELECTED_CLASSES = "-my-1 rounded-[2px] bg-panel-hover-highlight-grey px-2 py-1 text-max-intensity";
 
 const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChangeMode, onRemove, description}: {
@@ -127,7 +127,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
   // Show a `+` in front of the custom "other" input if there's a custom additive value (rather than multiplicative)
   const showPlusSign = typeof otherValue === 'number' && otherValue >= 1;
 
-  return <span {...eventHandlers} className="inline-block max-w-[180px] grow rounded-sm border border-grey-200 bg-panel-default px-2.5 py-2 text-center font-normal text-primary-main type-content-numerals shadow-default backdrop-filter-none dark:border-grey-alpha/7 dark:bg-always-black/30 dark:backdrop-blur-[4px]">
+  return <span {...eventHandlers} className="inline-block max-w-[180px] grow rounded-sm border border-grey-200 bg-panel-default px-2.5 py-2 text-center font-normal text-primary-main type-content-numerals shadow-default dark:border-grey-alpha/7 dark:bg-always-black/30 dark:backdrop-blur-[4px]">
     <AnalyticsContext pageElementContext="tagFilterMode" tagId={tagId} tagName={label}>
       {tag ? (
         <>
@@ -145,7 +145,6 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
             <LWTooltip title={filterModeToTooltip("Hidden")}>
               <span className={classNames(
                 FILTER_BUTTON_CLASSES,
-                "type-small-text",
                 mode==="Hidden" ? SELECTED_CLASSES : "text-grey-500",
               )} onClick={_ev => setMode("Hidden")}>
                 Hidden
@@ -155,7 +154,6 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
               <span
                 className={classNames(
                   FILTER_BUTTON_CLASSES,
-                  "type-small-text",
                   [0.5, "Reduced"].includes(mode) ? SELECTED_CLASSES : "text-grey-500",
                 )}
                 onClick={_ev => setMode(reducedVal)}
@@ -167,7 +165,6 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
               <LWTooltip title={filterModeToTooltip("Default")}>
                 <span className={classNames(
                   FILTER_BUTTON_CLASSES,
-                  "type-small-text",
                   (mode===0 || mode==="Default") ? SELECTED_CLASSES : "text-grey-500",
                 )} onClick={_ev => setMode("Default")}>
                   Default
@@ -177,7 +174,6 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
             <LWTooltip title={filterModeToTooltip(25)}>
               <span className={classNames(
                 FILTER_BUTTON_CLASSES,
-                "type-small-text",
                 [25, "Subscribed"].includes(mode) ? SELECTED_CLASSES : "text-grey-500",
               )} onClick={_ev => setMode(25)}>
               {userHasNewTagSubscriptions(currentUser) ? "Subscribed" : "Promoted"}
@@ -185,7 +181,7 @@ const FilterModeRawComponent = ({tagId="", label, mode, canRemove=false, onChang
             </LWTooltip>
             <LWTooltip title={"Enter a custom karma filter. Values between 0 and 1 are multiplicative, other values are absolute changes to the karma of the post."}>
               {showPlusSign && <span>+</span>}
-              <span className="mr-4 inline-block cursor-pointer type-small-text text-grey-500 select-none">
+              <span className={classNames(FILTER_BUTTON_CLASSES, "text-grey-500")}>
                 <Input
                   placeholder="Other"
                   type="number"

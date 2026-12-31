@@ -3,14 +3,13 @@ import { debateEditorPlaceholder, getDefaultEditorPlaceholder, linkpostEditorPla
 import { getLSHandlers, getLSKeyPrefix } from '../editor/localStorageHandlers';
 import { userCanCreateCommitMessages } from '../../lib/betas';
 import { useCurrentUser } from '../common/withUser';
-import { Editor, EditorChangeEvent, getUserDefaultEditor, getInitialEditorContents, getBlankEditorContents, EditorContents, isBlank, EditorTypeString, styles, shouldSubmitContents, isValidEditorType, autosaveInterval, type LegacyEditorTypeString } from './Editor';
+import { Editor, EditorChangeEvent, getUserDefaultEditor, getInitialEditorContents, getBlankEditorContents, EditorContents, isBlank, EditorTypeString, shouldSubmitContents, isValidEditorType, autosaveInterval, type LegacyEditorTypeString } from './Editor';
 import { editorTypeHasCollaboration, isCollaborative, PostCategory } from '../../lib/collections/posts/helpers';
 import { DynamicTableOfContentsContext } from '../common/sharedContexts';
 import { AppendToEditorContext } from './AppendToEditorContext';
 import { useDebouncedCallback, useStabilizedCallback } from '../hooks/useDebouncedCallback';
 import { useMessages } from '../common/withMessages';
 import { CKEditorPortalProvider } from '../editor/CKEditorPortalProvider';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { FieldValueSetter } from '@/components/tanstack-form-components/BaseAppForm';
 import LastEditedInWarning from "./LastEditedInWarning";
 import LocalStorageCheck from "./LocalStorageCheck";
@@ -26,8 +25,6 @@ const getPostPlaceholder = (post: PostsBase) => {
   if (effectiveCategory === "linkpost") return linkpostEditorPlaceholder;
   return getDefaultEditorPlaceholder();
 };
-
-const definedStyles = defineStyles('EditorFormComponent', styles);
 
 type EditorSubmitCallback = () => Promise<void>;
 interface EditorSuccessOptions {
@@ -162,7 +159,6 @@ function InnerEditorFormComponent<S, R>({
   addGetContentsCallback,
   getLocalStorageId,
 }: EditorFormComponentProps<S, R>) {
-  const classes = useStyles(definedStyles);
   const { flash } = useMessages();
   const currentUser = useCurrentUser();
   const editorRef = useRef<Editor|null>(null);
@@ -481,7 +477,6 @@ function InnerEditorFormComponent<S, R>({
     <CKEditorPortalProvider>
     {isValidEditorType(contents.type) && <Editor
       ref={editorRef}
-      _classes={classes}
       currentUser={currentUser}
       label={label}
       formType={formType}

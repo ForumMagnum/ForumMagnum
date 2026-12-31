@@ -25,17 +25,18 @@ const ModerationTabs = ({
 
   const separatorAfter = new Set(['curation', 'all', 'classifiedPosts']);
   const daysSinceLastCuration = lastCuratedDate ? (now.getTime() - new Date(lastCuratedDate).getTime()) / (1000 * 60 * 60 * 24) : null;
+  const curationOverdue = daysSinceLastCuration !== null && daysSinceLastCuration > 2.5;
 
   return (
     <div className="sticky top-0 z-2 flex overflow-x-auto overflow-y-hidden border-b border-grey-alpha/20 bg-paper">
-      {tabs.map((tab, index) => (
-        <React.Fragment key={tab.group}>
+      {tabs.map((tab, index) => {
+        const isActive = activeTab === tab.group;
+        return <React.Fragment key={tab.group}>
           <div
             className={classNames(
               "shrink-0 cursor-pointer border-b-2 px-2 py-3 text-[14px] font-medium whitespace-nowrap transition-all duration-150",
-              activeTab === tab.group ? "border-b-primary-main text-primary-main hover:bg-transparent" : "border-transparent hover:bg-grey-50",
-              tab.count && activeTab !== tab.group && "text-grey-700 hover:text-grey-900",
-              !tab.count && activeTab !== tab.group && "text-grey-400 hover:text-grey-600",
+              isActive ? "border-b-primary-main text-primary-main" : "border-transparent hover:bg-grey-50",
+              !isActive && (tab.count ? "text-grey-700 hover:text-grey-900" : "text-grey-400 hover:text-grey-600"),
               index === 0 && "pl-4",
               index === tabs.length - 1 && "pr-4",
             )}
@@ -46,9 +47,7 @@ const ModerationTabs = ({
               ? lastCuratedDate != null && (
                 <span className={classNames(
                   "ml-1.5 text-[13px] font-normal",
-                  !(daysSinceLastCuration != null && daysSinceLastCuration > 2.5) && activeTab !== tab.group && "text-grey-600",
-                  activeTab === tab.group && !(daysSinceLastCuration != null && daysSinceLastCuration > 2.5) && "text-primary-main",
-                  daysSinceLastCuration != null && daysSinceLastCuration > 2.5 && "text-error-main",
+                  curationOverdue ? "text-error-main" : isActive ? "text-primary-main" : "text-grey-600",
                 )}>
                   (<FormatDate date={lastCuratedDate} />)
                 </span>
@@ -56,7 +55,7 @@ const ModerationTabs = ({
               : tab.count > 0 && (
                 <span className={classNames(
                   "ml-1.5 text-[13px] font-normal",
-                  activeTab === tab.group ? "text-primary-main" : "text-grey-600",
+                  isActive ? "text-primary-main" : "text-grey-600",
                 )}>
                   ({tab.count})
                 </span>
@@ -64,8 +63,8 @@ const ModerationTabs = ({
             }
           </div>
           {separatorAfter.has(tab.group) && <div className="mx-4 my-3 w-px shrink-0 self-stretch bg-grey-alpha/20" />}
-        </React.Fragment>
-      ))}
+        </React.Fragment>;
+      })}
     </div>
   );
 };

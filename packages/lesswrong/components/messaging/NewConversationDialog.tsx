@@ -121,7 +121,7 @@ const NewConversationDialog = ({isModInbox = false, onClose}: {
             }}
           >
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="mb-[15px] flex items-center gap-4 px-5 py-0 max-sm:mb-3">
+              <div className="mb-[15px] flex items-center gap-4 px-5 max-sm:mb-3">
                 <div className="flex min-h-12 max-w-[625px] flex-1 items-center bg-grey-120 p-1">
                   <ForumIcon icon="Search" className="mr-1.5 ml-3 text-grey-600 [--icon-size:16px]" />
                   <div className={classes.searchInputContents}>

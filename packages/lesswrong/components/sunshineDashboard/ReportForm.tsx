@@ -1,10 +1,9 @@
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { DialogContent } from "@/components/widgets/DialogContent";
 import { useForm } from '@tanstack/react-form';
-import classNames from 'classnames';
 import React from 'react';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/formButtonClasses';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import LWDialog from "../common/LWDialog";
 import { useMutation } from "@apollo/client/react";
@@ -96,7 +95,7 @@ const ReportForm = ({ postId, commentId, reportedUserId, onClose, onSubmit, titl
                 <Button
                   type="submit"
                   disabled={!canSubmit || isSubmitting}
-                  className={classNames(FORM_BUTTONS_SUBMIT_BUTTON_CLASSES, "primary-form-submit-button")}
+                  className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
                 >
                   Submit
                 </Button>

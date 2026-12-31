@@ -88,7 +88,7 @@ export const GlobePopup = ({document, screenCoords, onClose}: {
       }}
       style={floatingStyles}
       className={classNames(
-        "relative max-w-[250px] rounded-[5px]! bg-grey-200 p-2.5 shadow-[0_6px_6px_-3px_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_10px_14px_1px_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_4px_18px_3px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))]",
+        "relative max-w-[250px] rounded-[5px]! bg-grey-200 p-2.5 shadow-elevation-10",
         commentBodyClassName,
       )}
     >

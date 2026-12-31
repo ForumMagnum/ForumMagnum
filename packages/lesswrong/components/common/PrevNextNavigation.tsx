@@ -2,7 +2,7 @@ import React from 'react';
 import { useForumType } from '@/components/hooks/useForumType';
 import classNames from 'classnames';
 
-const BUTTON_CLASSES = "cursor-pointer border-none bg-transparent p-0 text-lw-tertiary-main hover:opacity-50 disabled:cursor-default disabled:text-grey-400 disabled:opacity-100 dark:text-grey-1000";
+const BUTTON_CLASSES = "cursor-pointer border-none bg-transparent p-0 type-body2 text-lw-tertiary-main hover:opacity-50 disabled:cursor-default disabled:text-grey-400 disabled:opacity-100 dark:text-grey-1000";
 
 export interface PrevNextNavigationProps {
   onPrevious?: () => void,
@@ -16,13 +16,14 @@ export interface PrevNextNavigationProps {
 const PrevNextNavigation = ({ onPrevious, onNext, onNextHoverChange, pageIndex = 0, canGoNext = true, className }: PrevNextNavigationProps) => {
   const { isAF } = useForumType();
   const onFirstPage = pageIndex === 0;
+  const buttonClassName = classNames(BUTTON_CLASSES, isAF && "font-medium");
   return <div className={classNames(
     "flex min-h-5 grow items-center gap-5",
     // Opt out of the bullet that SectionFooter puts after each of its children
     "after:mx-0! after:content-['']!",
     className,
   )}>
-    <button type="button" className={classNames(BUTTON_CLASSES, "type-body2", isAF ? "font-medium" : "font-normal")} onClick={onPrevious} disabled={onFirstPage}>
+    <button type="button" className={buttonClassName} onClick={onPrevious} disabled={onFirstPage}>
       Prev
     </button>
     <span className={classNames(
@@ -33,7 +34,7 @@ const PrevNextNavigation = ({ onPrevious, onNext, onNextHoverChange, pageIndex =
     </span>
     <button
       type="button"
-      className={classNames(BUTTON_CLASSES, "type-body2", isAF ? "font-medium" : "font-normal")}
+      className={buttonClassName}
       onClick={onNext}
       onPointerEnter={() => onNextHoverChange?.(true)}
       onPointerLeave={() => onNextHoverChange?.(false)}

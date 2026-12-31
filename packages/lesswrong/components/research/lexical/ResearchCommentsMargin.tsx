@@ -336,7 +336,7 @@ function ThreadCard({
       ref={refCallback}
       className={classNames(
         "group/margin-card pointer-events-auto absolute inset-x-0 box-border cursor-pointer rounded-[8px] border bg-research-canvas px-2.5 py-2 font-research-sans text-[13px] leading-[1.45] text-primary [transition:top_160ms_ease,border-color_120ms_cubic-bezier(0.4,0,0.2,1),box-shadow_120ms_cubic-bezier(0.4,0,0.2,1)] hover:border-research-warm/20",
-        active ? "border-primary-main shadow-[0_2px_10px_light-dark(rgba(68,52,36,0.08),rgba(246,238,226,0.08))]" : "border-research-warm/10",
+        active ? "border-primary-main shadow-[0_2px_10px_--alpha(var(--lw-color-research-warm)/8%)]" : "border-research-warm/10",
       )}
       style={{ top }}
       onClick={() => onJumpToMark(thread)}

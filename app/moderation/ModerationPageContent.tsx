@@ -369,7 +369,7 @@ export default function ModerationPageContent(props: Props) {
             Previous
           </Link>
         )}
-        <span className="mx-1.5 my-0 text-[12px] text-dim">
+        <span className="mx-1.5 text-[12px] text-dim">
           Page {currentPage} of {totalPages} ({totalCount} total)
         </span>
         {currentPage >= totalPages ? (
@@ -391,7 +391,7 @@ export default function ModerationPageContent(props: Props) {
   };
 
   return (
-    <div className="mx-auto my-0 max-w-[1400px] p-4 max-[769px]:p-2">
+    <div className="mx-auto max-w-[1400px] p-4 max-[769px]:p-2">
       <div className="mb-4">
         <h1 className="mb-3 text-[28px] font-semibold text-primary">Moderation Log</h1>
       </div>
@@ -434,7 +434,7 @@ export default function ModerationPageContent(props: Props) {
         {/* Moderator Comments Feed */}
         <div className="overflow-hidden rounded-[4px] bg-page-active-area-background">
           <h2 className="m-0 bg-panel-default p-3 text-[14px] font-semibold text-primary">Moderator Comments ({moderatorCommentsCount})</h2>
-          <div className="px-3 pt-0 pb-3">
+          <div className="px-3 pb-3">
             <div className="*:mb-2">
               {commentsLoading ? (
                 <Loading />

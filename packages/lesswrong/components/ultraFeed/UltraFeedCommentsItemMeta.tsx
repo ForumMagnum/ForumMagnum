@@ -131,7 +131,7 @@ const ReplyingToTitle = ({comment, position, enabled, onPostTitleClick, highligh
     <div 
       className={classNames(
         position === 'metarow' && "relative mr-2 ml-auto line-clamp-1 max-w-[70%] cursor-pointer rounded-[4px] px-2 py-0.5 break-all transition-[background-color] max-md:mr-5 max-md:hidden",
-        position === 'above' && "mr-4 mb-2 line-clamp-2 hidden cursor-pointer rounded-[4px] px-0 py-1 text-[1.3rem] leading-[19.8px] text-dim italic transition-[background-color] max-md:inline",
+        position === 'above' && "mr-4 mb-2 cursor-pointer overflow-hidden rounded-[4px] py-1 text-[1.3rem] leading-[19.8px] text-dim italic transition-[background-color] md:hidden",
         highlighted ? "bg-primary-main/23 transition-none" : "bg-transparent duration-1500 ease-out",
       )}
     >

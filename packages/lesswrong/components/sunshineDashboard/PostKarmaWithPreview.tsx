@@ -12,6 +12,8 @@ const PostKarmaWithPreview = ({post, displayTitle, reviewedAt}: {
   displayTitle: boolean,
   reviewedAt?: Date
 }) => {
+  const isNew = !reviewedAt || new Date(post.postedAt) > reviewedAt;
+
   return (
     <PostsTooltip
       post={post}
@@ -21,10 +23,8 @@ const PostKarmaWithPreview = ({post, displayTitle, reviewedAt}: {
       <span className={classNames("mr-2 whitespace-nowrap", displayTitle && "block")}>
         <Link
           className={classNames(
-            (!reviewedAt || new Date(post.postedAt) > reviewedAt) && "text-primary-main",
-            (!reviewedAt || new Date(post.postedAt) > reviewedAt) && !post.draft && "font-semibold",
-            post.draft && "font-normal opacity-60",
-            !post.draft && !(!reviewedAt || new Date(post.postedAt) > reviewedAt) && "text-grey-900",
+            isNew ? "text-primary-main" : !post.draft && "text-grey-900",
+            post.draft ? "font-normal opacity-60" : isNew && "font-semibold",
           )}
           to={postGetPageUrl(post)}
         >

@@ -244,14 +244,7 @@ const NotificationsPageItem = ({notification, lastNotificationsCheck}: {
             {notification.type ? getPageNotificationIcon(notification.type) : null}
           </span>
           <div className="flex min-w-0 flex-1 items-baseline gap-3">
-            <div className={classNames(
-              "min-w-0 flex-1 type-body2 text-[14px] leading-5 text-normal",
-              // Two-line ellipsis hack. Webkit-specific (doesn't work in Firefox),
-              // inherited from old-Material-UI (where it also doesn't work in Firefox,
-              // the symptom being that the ellipses are missing but the layout is
-              // otherwise fine).
-              "line-clamp-2 text-ellipsis",
-            )}>
+            <div className="line-clamp-2 min-w-0 flex-1 type-body2 text-[14px] leading-5 text-ellipsis text-normal">
               {renderMessage()}
             </div>
             {notification.createdAt && (

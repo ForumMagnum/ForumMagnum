@@ -24,7 +24,7 @@ const SettingsToggleRow = ({
 
   return (
     <div className={classNames(
-      "flex items-center justify-between gap-6 border-b border-grey-alpha/6 px-0 py-3 last:border-b-0",
+      "flex items-center justify-between gap-6 border-b border-grey-alpha/6 py-3 last:border-b-0",
       disabled && "pointer-events-none opacity-45",
     )}>
       <div className="min-w-0 flex-1 cursor-pointer" onClick={onToggle}>

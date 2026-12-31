@@ -67,7 +67,7 @@ export const ResearchIconPicker = ({ anchor, onSelect, onClear, onClose }: Resea
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <div ref={popoverRef} className="fixed z-1000 flex w-[352px] flex-col overflow-hidden rounded-[10px] border border-research-warm/16 bg-research-canvas font-research-sans shadow-[0_6px_24px_light-dark(rgba(68,52,36,0.16),rgba(246,238,226,0.16))]" style={{ left: Math.max(8, left), top: Math.max(8, top) }}>
+    <div ref={popoverRef} className="fixed z-1000 flex w-[352px] flex-col overflow-hidden rounded-[10px] border border-research-warm/16 bg-research-canvas font-research-sans shadow-[0_6px_24px_--alpha(var(--lw-color-research-warm)/16%)]" style={{ left: Math.max(8, left), top: Math.max(8, top) }}>
       <div className="flex flex-none items-center gap-1.5 border-b border-research-warm/8 px-2 py-1.5">
         <input
           type="text"

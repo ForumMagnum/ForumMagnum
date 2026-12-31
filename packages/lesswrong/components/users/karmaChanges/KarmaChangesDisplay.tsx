@@ -191,11 +191,11 @@ function RowTooltipContent({ title, subtitle, bodyHtml, bodyContentType, addedRe
   const truncatedBodyHtml = hasBody ? truncate(bodyHtml, 100, "words") : null;
 
   return <Card className="relative w-[400px] [&_img]:max-h-[200px]">
-    {hasHeader && <div className="px-3 pt-3 pb-0">
+    {hasHeader && <div className="px-3 pt-3">
       {title && <div className="-mb-1.5 font-serif text-[16.9px] leading-[1.7rem] text-normal">{title}</div>}
       {subtitle && <div className="ml-0.5 type-body2 text-[1.1rem] text-grey-600">{subtitle}</div>}
     </div>}
-    {truncatedBodyHtml && bodyContentType && <div className="max-h-[450px] px-3 py-0">
+    {truncatedBodyHtml && bodyContentType && <div className="max-h-[450px] px-3">
       <ContentStyles
         contentType={bodyContentType}
         className={bodyContentType === "comment" ? "my-3 mr-1 wrap-anywhere [&_hr]:hidden [&_img]:hidden" : "mt-5 mr-1 mb-3 text-[1.1rem] wrap-anywhere [&_h1]:text-[1.2rem] [&_h2]:text-[1.2rem] [&_h3]:text-[1.1rem] [&_hr]:hidden [&_img]:hidden [&_li]:text-[1.1rem]"}

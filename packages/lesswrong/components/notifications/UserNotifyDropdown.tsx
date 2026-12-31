@@ -9,7 +9,6 @@ import EAButton from "../ea-forum/EAButton";
 import ForumIcon from "../common/ForumIcon";
 import PopperCard from "../common/PopperCard";
 import LWClickAwayListener from "../common/LWClickAwayListener";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import NotifyMeToggleDropdownItem from "../dropdowns/NotifyMeToggleDropdownItem";
 
 /**
@@ -66,7 +65,7 @@ const UserNotifyDropdown = ({user, popperPlacement="bottom-start", className}: {
         className="mt-1.5"
       >
         <LWClickAwayListener onClickAway={() => handleSetOpen(false)}>
-          <DropdownMenu className="w-[220px] max-w-screen">
+          <div className="w-[220px] max-w-screen">
             {userHasSubscribeTabFeed(currentUser, forumType) && <NotifyMeToggleDropdownItem
               document={user}
               title="Include in Subscribed tab"
@@ -85,7 +84,7 @@ const UserNotifyDropdown = ({user, popperPlacement="bottom-start", className}: {
               useCheckboxIcon={!isFriendlyUI()}
               subscriptionType="newUserComments"
             />
-          </DropdownMenu>
+          </div>
         </LWClickAwayListener>
       </PopperCard>
     </div>

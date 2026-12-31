@@ -1,7 +1,6 @@
-import { defineStyles } from '../hooks/defineStyles';
+import { defineStyles, safeForDarkMode } from '../hooks/defineStyles';
 import { postBodyStyles, smallPostStyles, commentBodyStyles, commentPointerEventsStyles } from '../../themes/stylePiping'
 import classNames from 'classnames';
-import { researchAccentTint } from '../research/researchStyleUtils';
 import { breakpoints } from '@/lib/breakpoints';
 import { getClassName } from '@/lib/jssStyles';
 import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
@@ -9,6 +8,10 @@ import type { LexicalContentEditableStyles } from '@/components/lexical/ui/conte
 const lexicalCommentRootClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "rootComment");
 const lexicalCommentPlaceholderClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "placeholderComment");
 const lexicalPlaceholderClass = getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "placeholder");
+
+function researchAccentTint(alpha: number) {
+  return safeForDarkMode(`rgba(95, 155, 101, ${alpha})`);
+}
 
 /**
  * Research-document editor styling. Inherits the full postBodyStyles surface
@@ -150,35 +153,6 @@ export const styles = defineStyles("ContentStyles", (theme: ThemeType) => ({
       fontSize: '1.35rem'
     }
   },
-  ultraFeedPost: {
-    marginTop: 0,
-    marginBottom: 0,
-    '& p:first-child': {
-      marginTop: '0 !important',
-    },
-    '& p:last-child': {
-      marginBottom: '0 !important',
-    },
-    // Hide a single leading br in first paragraph, unless it's a br pair
-    '& p:first-child:not(:has(> br:first-child + br)) > br:first-child': {
-      display: 'none !important',
-    },
-    // Hide a single trailing br in last paragraph, unless it's a br pair
-    '& p:last-child:not(:has(> br + br:last-child)) > br:last-child': {
-      display: 'none !important',
-    },
-    [breakpoints.down('sm')]: {
-      '& h1, & h2, & h3, & h4': {
-        marginBlockStart: "0 !important",
-      },
-      '& img, & iframe': {
-        maxWidth: '100%',
-        height: 'auto',
-      },
-      '& blockquote, & li': {
-      }
-    },
-  },
 }), { stylePriority: -1 });
 
 export type ContentStylesDefinition = typeof styles;
@@ -223,6 +197,7 @@ export const commentContentStyles = defineStyles("ContentStylesComment", (theme:
       fontSize: '1.0rem'
     }
   },
+  // Used with commentBody for comments, and without it for posts
   ultraFeed: {
     marginTop: 0,
     marginBottom: 0,
@@ -243,14 +218,18 @@ export const commentContentStyles = defineStyles("ContentStylesComment", (theme:
     [breakpoints.down('sm')]: {
       '& h1, & h2, & h3, & h4': {
         marginBlockStart: "0 !important",
-        fontFamily: "var(--lw-font-sans)",
       },
       '& img, & iframe': {
         maxWidth: '100%',
         height: 'auto',
       },
-      '& blockquote, & li': {
-      }
+    },
+  },
+  ultraFeedComment: {
+    [breakpoints.down('sm')]: {
+      '& h4': {
+        fontFamily: "var(--lw-font-sans)",
+      },
     },
   },
 }), { stylePriority: -1 });
@@ -287,11 +266,11 @@ export function contentStylesClassnames(
     (contentType==="postHighlight" || contentType==="answer") && classes.smallPost,
     contentType==="postHighlight" && classes.postHighlight,
     contentType==="debateResponse" && classes.debateResponseBody,
-    contentType==="ultraFeedPost" && classes.ultraFeedPost,
     commentBodyContentTypes.includes(contentType) && commentClasses.commentBody,
     contentType==="commentExceptPointerEvents" && commentClasses.commentBodyExceptPointerEvents,
     contentType==="tag" && commentClasses.tagBody,
     contentType==="llmChat" && commentClasses.llmChat,
-    contentType==="ultraFeed" && commentClasses.ultraFeed,
+    (contentType==="ultraFeed" || contentType==="ultraFeedPost") && commentClasses.ultraFeed,
+    contentType==="ultraFeed" && commentClasses.ultraFeedComment,
   );
 }

@@ -11,8 +11,6 @@ import { focusLexicalEditorWhenReady } from "../editor/focusLexicalEditor";
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
-const commentEditorHeightClass = "EditorFormComponent-commentEditorHeight";
-
 const COLLAPSED_HEIGHT = 40;
 
 const styles = defineStyles("QuickTakesEntry", () => ({
@@ -38,16 +36,16 @@ const styles = defineStyles("QuickTakesEntry", () => ({
       overflow: 'hidden',
       borderRadius: 3,
     },
-    [`& .${commentEditorHeightClass}`]: {
+    '& .EditorFormComponent-commentEditorHeight': {
       minHeight: 'unset'
     },
-    [`& .${commentEditorHeightClass} .ck.ck-content`]: {
+    '& .EditorFormComponent-commentEditorHeight .ck.ck-content': {
       minHeight: 'unset'
     },
     '--lexical-comment-min-height': `${COLLAPSED_HEIGHT}px`,
     '--lexical-comment-placeholder-top': '25%',
     '--lexical-comment-placeholder-transform': 'translateY(-50%)',
-    [`& .${commentEditorHeightClass} [contenteditable="true"]`]: {
+    '& .EditorFormComponent-commentEditorHeight [contenteditable="true"]': {
       minHeight: COLLAPSED_HEIGHT,
       maxHeight: COLLAPSED_HEIGHT,
       overflow: 'hidden',
@@ -134,7 +132,7 @@ const QuickTakesEntry = ({currentUser, defaultExpanded = false, defaultFocus = f
   const showNewUserMessage = !currentUser?.reviewedByUserId;
   return <div className={classNames("rounded-sm border-none bg-panel-banner-ad-translucent-strong", className)} ref={ref}>
     {/* TODO: Write a better message for new users */}
-    {expanded && showNewUserMessage && <div className="border-none bg-transparent px-2.5 pt-2.5 pb-0 text-[14px] text-grey-600 italic">Quick Takes is an excellent place for your first contribution!</div>}
+    {expanded && showNewUserMessage && <div className="px-2.5 pt-2.5 text-[14px] text-grey-600 italic">Quick Takes is an excellent place for your first contribution!</div>}
     <div
       className={classNames(
         "[&_.ck-placeholder]:before:font-sans [&_.ck-placeholder]:before:text-[14px] [&_.ck-placeholder]:before:font-medium",

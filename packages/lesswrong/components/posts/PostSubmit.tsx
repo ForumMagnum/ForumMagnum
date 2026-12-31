@@ -12,29 +12,25 @@ import { useRapidPostingConfirmation } from './useRapidPostingConfirmation';
 import { useNavigate } from '@/lib/routeUtil';
 import { useRequestPostFeedback } from '@/components/hooks/useSupportChat';
 
-const FORM_BUTTON_CLASSES = "PostSubmit-formButton ml-[5px] pb-1 font-sans text-[16px] font-medium hover:bg-panel-darken05";
-const SECONDARY_BUTTON_CLASSES = "PostSubmit-secondaryButton text-dim40";
+const FORM_BUTTON_CLASSES = "w-full rounded-[6px] px-3 py-[7px] text-[13px] normal-case";
+const SECONDARY_BUTTON_CLASSES = classNames(FORM_BUTTON_CLASSES, "border border-grey-alpha/14 text-grey-alpha/68! hover:bg-grey-alpha/4");
 
 export type PostSubmitProps = {
   formApi: TypedFormApi<EditablePost, PostSubmitMeta>,
   disabled: boolean;
   submitLabel?: string,
-  cancelLabel?: string,
   saveDraftLabel?: string,
   feedbackLabel?: string,
   claudeButton?: React.ReactNode,
-  cancelCallback?: (document: EditablePost) => void,
 }
 
 export const PostSubmit = ({
   formApi,
   disabled,
   submitLabel = "Submit",
-  cancelLabel = "Cancel",
   saveDraftLabel = "Save as draft",
   feedbackLabel = "Request Feedback",
   claudeButton,
-  cancelCallback,
 }: PostSubmitProps) => {
   const { isLW, forumType } = useForumType();
   const currentUser = useCurrentUser();
@@ -79,73 +75,55 @@ export const PostSubmit = ({
   const feedbackTitle = `Request feedback from our editor.  If you don't see a notification pop up next to the Intercom icon in a few seconds, try opening Intercom and check the "Messages" panel to see if there's a new conversation there.`
 
   return (
-    <React.Fragment>
-      {!!cancelCallback &&
-        <div>
-          <Button
-            className={classNames(
-              SECONDARY_BUTTON_CLASSES,
-              "form-cancel PostSubmit-formButton ml-[5px]! pb-1 font-sans text-[16px] font-medium hover:bg-panel-darken05",
-            )}
-            onClick={(e) => {
-              e.preventDefault();
-              cancelCallback(document)
-            }}
-          >
-            {cancelLabel}
-          </Button>
-        </div>
-      }
-      <div className="PostSubmit-submitButtons ml-auto">
-        <Button
-          type={isRejected ? "button" : "submit"}
-          onClick={onSubmitClick}
-          disabled={!isRejected && buttonsDisabled}
-          className={classNames(
-            FORM_BUTTON_CLASSES,
-            "primary-form-submit-button PostSubmit-submitButton text-secondary-main",
-          )}
-        >
-          {isRejected ? "Request Review" : submitLabel}
-        </Button>
-        {(showFeedbackButton || claudeButton) && (
-          <div className="PostSubmit-feedbackRow flex w-full items-center gap-1">
-            {showFeedbackButton && (
-              <LWTooltip title={feedbackTitle}>
-                <Button type="submit"
-                  className={classNames(FORM_BUTTON_CLASSES, SECONDARY_BUTTON_CLASSES)}
-                  disabled={buttonsDisabled}
-                  onClick={async () => {
-                    captureEvent("feedbackRequestButtonClicked")
-                    if (!!document.title) {
-                      await formApi.handleSubmit({
-                        successCallback: (createdPost: PostsEditMutationFragment) => {
-                          requestPostFeedback(createdPost);
-                        },
-                        // The redirect here is both undesirable and might interfere with Intercom displaying the message prompt
-                        skipRedirect: true,
-                      });
-                    }
-                  }}
-                >
-                  {feedbackLabel}
-                </Button>
-              </LWTooltip>
-            )}
-            {claudeButton}
-          </div>
+    <div className="flex flex-col gap-2">
+      <Button
+        type={isRejected ? "button" : "submit"}
+        onClick={onSubmitClick}
+        disabled={!isRejected && buttonsDisabled}
+        className={classNames(
+          FORM_BUTTON_CLASSES,
+          "primary-form-submit-button PostSubmit-submitButton bg-always-primary text-always-white! hover:bg-primary-dark",
         )}
-        <Button type="submit"
-          className={classNames(FORM_BUTTON_CLASSES, SECONDARY_BUTTON_CLASSES)}
-          onClick={async () => {
-            formApi.setFieldValue('draft', true);
-            await formApi.handleSubmit();
-          }}
-          disabled={buttonsDisabled}
-        >
-          {saveDraftLabel}
-        </Button>
-      </div>
-    </React.Fragment>
+      >
+        {isRejected ? "Request Review" : submitLabel}
+      </Button>
+      {(showFeedbackButton || claudeButton) && (
+        <div className="order-1 flex items-center gap-1">
+          {showFeedbackButton && (
+            <LWTooltip title={feedbackTitle} className="w-1/2">
+              <Button type="submit"
+                className={SECONDARY_BUTTON_CLASSES}
+                disabled={buttonsDisabled}
+                onClick={async () => {
+                  captureEvent("feedbackRequestButtonClicked")
+                  if (!!document.title) {
+                    await formApi.handleSubmit({
+                      successCallback: (createdPost: PostsEditMutationFragment) => {
+                        requestPostFeedback(createdPost);
+                      },
+                      // The redirect here is both undesirable and might interfere with Intercom displaying the message prompt
+                      skipRedirect: true,
+                    });
+                  }
+                }}
+              >
+                {feedbackLabel}
+              </Button>
+            </LWTooltip>
+          )}
+          {claudeButton}
+        </div>
+      )}
+      <Button type="submit"
+        className={SECONDARY_BUTTON_CLASSES}
+        onClick={async () => {
+          formApi.setFieldValue('draft', true);
+          await formApi.handleSubmit();
+        }}
+        disabled={buttonsDisabled}
+      >
+        {saveDraftLabel}
+      </Button>
+    </div>
   );
 }

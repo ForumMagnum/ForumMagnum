@@ -28,7 +28,8 @@ const FrontpagePostScoreBreakdownQuery = gql(`
   }
 `);
 
-const SCORE_CLASSES = "cursor-default pr-2 text-right text-[13px] font-semibold text-primary-main";
+const SCORE_BASE_CLASSES = "cursor-default pr-2 text-right text-[13px]";
+const SCORE_CLASSES = classNames(SCORE_BASE_CLASSES, "font-semibold text-primary-main");
 const SECTION_TITLE_CLASSES = "mt-2 mb-0.5 font-semibold text-primary";
 
 function formatNumber(value: number): string {
@@ -116,10 +117,7 @@ const PostsListDebugScore = ({ item, settings }: {
     popperClassName="rounded-sm bg-paper shadow-lw-card"
     clickable
   >
-    <div className={classNames(
-      "cursor-default pr-2 text-right text-[13px]",
-      notes.length > 0 ? "font-normal text-dim" : "font-semibold text-primary-main",
-    )}>
+    <div className={notes.length > 0 ? classNames(SCORE_BASE_CLASSES, "font-normal text-dim") : SCORE_CLASSES}>
       {breakdown.filteredScore.toPrecision(3)}
     </div>
   </LWTooltip>;

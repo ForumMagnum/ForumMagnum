@@ -4,6 +4,7 @@ import CompareRevisions from "../../revisions/CompareRevisions";
 import ContentStyles from "../../common/ContentStyles";
 import ForumIcon from "../../common/ForumIcon";
 import TagRevisionItemShortMetadata from "../TagRevisionItemShortMetadata";
+import { HISTORY_ICON_CLASSES } from "./historyIconClasses";
 
 const SummaryRevisionItem = ({tag, collapsed, revision}: {
   tag: TagBasicInfo,
@@ -41,7 +42,7 @@ const SummaryRevisionItem = ({tag, collapsed, revision}: {
   </ContentStyles>
 
   return <SingleLineFeedEvent
-    icon={<ForumIcon className="opacity-50 [--icon-size:16px]" icon="Edit"/>}
+    icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="Edit"/>}
     frame expands expanded={expanded || !collapsed} setExpanded={setExpanded}
     tooltip={(collapsed && !expanded) && diffBody}
   >

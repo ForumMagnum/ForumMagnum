@@ -51,8 +51,8 @@ const CancelResearchConversationFromChatViewMutation = gql(`
 
 const FULLSCREEN_CONTENT_MAX_WIDTH = 780;
 
-const HEADER_BUTTON_CLASSES = "shrink-0 cursor-pointer rounded-[6px] border-none bg-transparent font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap text-dim hover:bg-research-warm/6 hover:text-primary";
-const ICON_BUTTON_CLASSES = "flex size-[22px] items-center justify-center p-0";
+const HEADER_BUTTON_CLASSES = "shrink-0 cursor-pointer rounded-[6px] border-none font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap hover:bg-research-warm/6 hover:text-primary";
+const ICON_BUTTON_CLASSES = classNames(HEADER_BUTTON_CLASSES, "flex size-[22px] items-center justify-center p-0");
 
 interface ConversationChatViewProps {
   conversationId: string;
@@ -177,7 +177,7 @@ export const ConversationChatView = ({
         <span className="min-w-0 truncate text-primary">{title}</span>
         <span className="flex-1" />
         {turnInFlight ? (
-          <button type="button" className="shrink-0 cursor-pointer rounded-[6px] border-none bg-transparent px-1.5 py-0.5 font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap text-dim hover:bg-research-warm/6 hover:text-primary" onClick={handleCancel}>
+          <button type="button" className={classNames(HEADER_BUTTON_CLASSES, "bg-transparent px-1.5 py-0.5 text-dim")} onClick={handleCancel}>
             ■ stop
           </button>
         ) : null}
@@ -186,7 +186,6 @@ export const ConversationChatView = ({
           type="button"
           className={classNames(
             ICON_BUTTON_CLASSES,
-            "shrink-0 cursor-pointer rounded-[6px] border-none font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap hover:bg-research-warm/6 hover:text-primary",
             filesOpen ? "bg-research-warm/10 text-primary" : "bg-transparent text-dim",
           )}
           onClick={() => setFilesOpen((v) => !v)}
@@ -198,7 +197,7 @@ export const ConversationChatView = ({
         </button>
         <button
           type="button"
-          className={classNames(HEADER_BUTTON_CLASSES, ICON_BUTTON_CLASSES)}
+          className={classNames(ICON_BUTTON_CLASSES, "bg-transparent text-dim")}
           onClick={onOpenInDocument}
           title="Open at its place in the document"
           aria-label="Open in document"
@@ -207,7 +206,7 @@ export const ConversationChatView = ({
         </button>
         <button
           type="button"
-          className={classNames(HEADER_BUTTON_CLASSES, ICON_BUTTON_CLASSES)}
+          className={classNames(ICON_BUTTON_CLASSES, "bg-transparent text-dim")}
           onClick={onToggleFullscreen}
           title={variant === 'fullscreen' ? 'Exit full screen (Esc)' : 'Open full screen'}
           aria-label={variant === 'fullscreen' ? 'Exit full screen' : 'Open full screen'}
@@ -216,7 +215,7 @@ export const ConversationChatView = ({
         </button>
         <button
           type="button"
-          className={classNames(HEADER_BUTTON_CLASSES, ICON_BUTTON_CLASSES)}
+          className={classNames(ICON_BUTTON_CLASSES, "bg-transparent text-dim")}
           onClick={onClose}
           title="Close"
           aria-label="Close"

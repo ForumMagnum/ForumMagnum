@@ -25,8 +25,8 @@ const ModerationActionButton = ({label, keystroke, tooltip, onClick, active=fals
     <LWTooltip title={tooltip} placement="left">
       <div
         className={classNames(
-          "flex cursor-pointer items-center justify-start gap-2 rounded-[4px] border-none bg-paper py-1 pr-1.5 pl-1 text-[12px] transition-all duration-150 hover:bg-grey-50 [&.active]:border-error-main [&.active]:bg-error-light [&.active]:text-error-contrast-text [&.active]:hover:bg-error-main",
-          active && "active",
+          "flex cursor-pointer items-center justify-start gap-2 rounded-[4px] border-none py-1 pr-1.5 pl-1 text-[12px] transition-all duration-150",
+          active ? "bg-error-light text-error-contrast-text hover:bg-error-main" : "bg-paper hover:bg-grey-50",
           highlightStyle && MODERATOR_ACTION_HIGHLIGHT_CLASSES[highlightStyle],
         )}
         onClick={onClick}

@@ -39,7 +39,7 @@ const PostsPageRecommendationItem = ({post, disableAnalytics, className}: {
       onClick={onClick}
       ref={ref}
       className={classNames(
-        "relative flex cursor-pointer items-baseline gap-2.5 px-0 py-2.5 font-sans text-[13px] font-medium text-grey-600 hover:bg-grey-100",
+        "relative flex cursor-pointer items-baseline gap-2.5 py-2.5 font-sans text-[13px] font-medium text-grey-600 hover:bg-grey-100",
         className,
       )}
     >

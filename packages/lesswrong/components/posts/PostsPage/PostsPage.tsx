@@ -66,7 +66,7 @@ import PostsPageDate from "./PostsPageDate";
 import PostPageReviewButton from "./PostPageReviewButton";
 import HoveredReactionContextProvider from "../../votes/lwReactions/HoveredReactionContextProvider";
 import FixedPositionToCHeading from '../TableOfContents/PostFixedPositionToCHeading';
-import { RECOMBEE_RECOMM_ID_QUERY_PARAM, SHARE_POPUP_QUERY_PARAM } from './constants';
+import { RECOMBEE_RECOMM_ID_QUERY_PARAM, RIGHT_COLUMN_WIDTH_CLASSES, SHARE_POPUP_QUERY_PARAM } from './constants';
 import { getPostDescription, getStructuredData } from './structuredData';
 import { StructuredData } from '@/components/common/StructuredData';
 import { LWCommentCount } from '../TableOfContents/LWCommentCount';
@@ -84,8 +84,7 @@ const HIDE_TOC_WORDCOUNT_LIMIT = 300
 const MAX_ANSWERS_AND_REPLIES_QUERIED = 10000
 const emptyArray: readonly any[] = [];
 
-// Also used in PostsCompareRevisions
-const BOTTOM_OF_POST_SUBSCRIBE_CLASSES = "my-10 flex justify-center rounded-[5px] border border-[light-dark(rgba(72,94,144,0.16),rgba(255,255,255,.2))]";
+const BOTTOM_OF_POST_SUBSCRIBE_CLASSES = "my-10 flex justify-center rounded-[5px] border border-comment-border";
 
 const getDebateResponseBlocks = (responses: readonly CommentsList[], replies: readonly CommentsList[]) => responses.map(debateResponse => ({
   comment: debateResponse,
@@ -482,7 +481,7 @@ const PostsPage = ({fullPost, postPreload, sequenceIdFromUrl, refetch, embedded,
   </>;
 
   const rightColumnChildren = <>
-    <div className="w-[300px] max-lg:w-[50px] max-sm:w-[5px]"/>
+    <div className={RIGHT_COLUMN_WIDTH_CLASSES}/>
     <SideItemsSidebar/>
   </>;
 

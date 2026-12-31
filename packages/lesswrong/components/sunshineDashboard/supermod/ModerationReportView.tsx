@@ -14,9 +14,9 @@ import ModerationUserBioColumn from './ModerationUserBioColumn';
 import type { InboxAction } from './inboxReducer';
 import { getReportSubject } from './reports';
 import { useReportActions } from './useReportActions';
+import { EMPTY_PANEL_CLASSES, TOOLBAR_BUTTON_CLASSES, TOOLBAR_BUTTON_ICON_CLASSES } from './supermodClasses';
 
 const ROOT_CLASSES = "flex h-full flex-col overflow-hidden";
-const BUTTON_CLASSES = "flex min-w-auto items-center gap-1 px-3 py-1.5 text-[13px]";
 
 const ReportedContent = ({ report }: { report: UnclaimedReportsList }) => {
   const { comment, post, reportedUser } = report;
@@ -63,7 +63,7 @@ const ModerationReportView = ({
   if (!report) {
     return (
       <div className={ROOT_CLASSES}>
-        <div className="p-10 text-center text-[14px] text-grey-600">
+        <div className={EMPTY_PANEL_CLASSES}>
           Select a report to review
         </div>
       </div>
@@ -85,19 +85,19 @@ const ModerationReportView = ({
           {/* Opens in a new tab, since the inbox only reads the user param when it first loads */}
           <Link to={`/admin/supermod?user=${subject.author._id}`} target="_blank">Review user in Supermod</Link>
         </div>}
-        {report.description && <div className="mx-0 mt-3 mb-2 text-[15px] whitespace-pre-wrap italic">"{report.description}"</div>}
+        {report.description && <div className="mt-3 mb-2 text-[15px] whitespace-pre-wrap italic">"{report.description}"</div>}
         <div className="mb-1 text-[13px] text-grey-600">
           Reported by <UsersName user={report.user} />, <FormatDate date={report.createdAt} /> ago
           {report.reportedAsSpam && <span className="font-medium text-error-main"> · Reported as spam</span>}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button onClick={markAsReviewed} className={BUTTON_CLASSES}>
-            <DoneIcon className="mr-1 w-3.5" />
+          <Button onClick={markAsReviewed} className={TOOLBAR_BUTTON_CLASSES}>
+            <DoneIcon className={TOOLBAR_BUTTON_ICON_CLASSES} />
             Mark Reviewed
             <KeystrokeDisplay keystroke="R" withMargin />
           </Button>
-          {(report.comment || report.post) && <Button onClick={deleteContent} className={BUTTON_CLASSES}>
-            <DeleteIcon className="mr-1 w-3.5" />
+          {(report.comment || report.post) && <Button onClick={deleteContent} className={TOOLBAR_BUTTON_CLASSES}>
+            <DeleteIcon className={TOOLBAR_BUTTON_ICON_CLASSES} />
             Delete {report.comment ? 'Comment' : 'Post'} (Spam)
             <KeystrokeDisplay keystroke="D" withMargin />
           </Button>}

@@ -21,6 +21,9 @@ import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 
+export const LOCATION_DIALOG_REMOVE_CLASSES = "mr-auto -ml-1 text-error-main";
+export const LOCATION_DIALOG_SUBMIT_CLASSES = "text-secondary-main uppercase";
+
 const MAX_NOTIFICATION_RADIUS = 300;
 
 const suggestionToGoogleMapsLocation = (suggestion: Suggest) => {
@@ -106,7 +109,7 @@ const EventNotificationsDialog = ({ onClose }: {
             value={distance}
             margin="dense"
             onChange={(e) => setDistance(parseFloat(e.target.value))}
-            endAdornment={<InputAdornment disableTypography className="ml-0" position="end">km</InputAdornment>}
+            endAdornment={<InputAdornment className="ml-0" position="end">km</InputAdornment>}
             onBlur={() => setDistance(distance > MAX_NOTIFICATION_RADIUS ? MAX_NOTIFICATION_RADIUS : (distance < 0 ? 0 : distance))}
             inputProps={{
               step: MAX_NOTIFICATION_RADIUS_STEPSIZE,
@@ -128,7 +131,7 @@ const EventNotificationsDialog = ({ onClose }: {
           </InputLabel>
         </div>
         <DialogActions className="mt-6">
-          {currentUser?.nearbyEventsNotifications && <a className="mr-auto -ml-1 text-error-main" onClick={()=>{
+          {currentUser?.nearbyEventsNotifications && <a className={LOCATION_DIALOG_REMOVE_CLASSES} onClick={()=>{
             void updateCurrentUser({
               nearbyEventsNotifications: false,
               nearbyEventsNotificationsLocation: null, 
@@ -139,7 +142,7 @@ const EventNotificationsDialog = ({ onClose }: {
           }}>
             Stop notifying me
           </a>}
-          <a className="text-secondary-main uppercase" onClick={()=>{
+          <a className={LOCATION_DIALOG_SUBMIT_CLASSES} onClick={()=>{
             void updateCurrentUser({
               nearbyEventsNotifications: true,
               nearbyEventsNotificationsLocation: location, 

@@ -2,7 +2,6 @@ import React, { useRef, useState } from "react";
 import classNames from "classnames";
 import LWPopper from "../common/LWPopper";
 import LWClickAwayListener from "../common/LWClickAwayListener";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
 import { Paper } from "../widgets/Paper";
 import ForumIcon from "../common/ForumIcon";
@@ -42,7 +41,7 @@ const SequenceEditMenu = ({ items, label, className }: {
     <LWPopper open={open} anchorEl={anchorRef.current} placement="bottom-end" className="z-header!">
       <LWClickAwayListener onClickAway={() => setOpen(false)}>
         <Paper>
-          <DropdownMenu>
+          <div>
             {items.map((item, index) => <DropdownItem
               key={index}
               title={item.title}
@@ -52,7 +51,7 @@ const SequenceEditMenu = ({ items, label, className }: {
                 item.onClick();
               }}
             />)}
-          </DropdownMenu>
+          </div>
         </Paper>
       </LWClickAwayListener>
     </LWPopper>

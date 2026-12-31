@@ -49,7 +49,7 @@ const MultiToCLayout = ({segments, tocRowMap = [], showSplashPageHeader = false,
       // descendants (eg vote buttons and reaction icons on comments) after the
       // first page break are misplaced or invisible.
       "print:block",
-      embedded ? "grid-cols-[0px_0px_1fr_minmax(0,720px)_minmax(5px,1fr)_0px_0px]" : "grid-cols-[0px_minmax(200px,270px)_minmax(35px,0.5fr)_minmax(min-content,720px)_minmax(10px,30px)_50px_minmax(0px,0.5fr)] max-md:grid-cols-[0px_0px_1fr_minmax(0,720px)_minmax(5px,1fr)_min-content_0px] lg:grid-cols-[0px_minmax(200px,270px)_minmax(35px,0.5fr)_minmax(min-content,720px)_minmax(10px,30px)_min-content_minmax(0px,0.5fr)]",
+      embedded ? "grid-cols-[0px_0px_1fr_minmax(0,--theme(--container-column))_minmax(5px,1fr)_0px_0px]" : "grid-cols-[0px_minmax(200px,270px)_minmax(35px,0.5fr)_minmax(min-content,--theme(--container-column))_minmax(10px,30px)_50px_minmax(0px,0.5fr)] max-md:grid-cols-[0px_0px_1fr_minmax(0,--theme(--container-column))_minmax(5px,1fr)_min-content_0px] lg:grid-cols-[0px_minmax(200px,270px)_minmax(35px,0.5fr)_minmax(min-content,--theme(--container-column))_minmax(10px,30px)_min-content_minmax(0px,0.5fr)]",
     )} style={{ gridTemplateAreas, gridTemplateRows }}>
       {segments.map((segment,i) => <React.Fragment key={i}>
         {segment.toc && tocVisible && <>

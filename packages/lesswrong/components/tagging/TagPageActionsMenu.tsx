@@ -9,7 +9,6 @@ import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions.ts';
 import { useMessages } from '../common/withMessages';
 import { captureException } from '@/lib/sentryWrapper';
 import ForumIcon from "../common/ForumIcon";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import { MenuItem } from "../common/Menus";
 import LWTooltip from "../common/LWTooltip";
 import AnalyticsTracker from "../common/AnalyticsTracker";
@@ -94,7 +93,7 @@ const TagPageActionsMenu = ({tagOrLens, handleEditClick, createLens}: {
   }
 
   return <AnalyticsTracker eventType="tagPageTripleDotClicked" captureOnClick>
-    <DropdownMenu>
+    <div>
       {!!handleEditClick && <MenuItem onClick={handleEditClick}>
         <ForumIcon icon="Edit" className={MENU_ICON_CLASSES}/>
         Edit
@@ -114,6 +113,6 @@ const TagPageActionsMenu = ({tagOrLens, handleEditClick, createLens}: {
         <ForumIcon className="ml-1.5 text-grey-alpha/50 [--icon-size:16px]" icon="InfoCircle"/>
         </LWTooltip>
       </MenuItem>}
-    </DropdownMenu>
+    </div>
   </AnalyticsTracker>
 }

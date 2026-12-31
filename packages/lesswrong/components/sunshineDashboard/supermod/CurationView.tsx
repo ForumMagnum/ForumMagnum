@@ -6,6 +6,7 @@ import BasicFormStyles from '@/components/form-components/BasicFormStyles';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen/gql';
 import Loading from '@/components/vulcan-core/Loading';
+import { EMPTY_PANEL_CLASSES } from './supermodClasses';
 
 const ROOT_CLASSES = "flex h-full flex-col overflow-hidden";
 
@@ -29,7 +30,7 @@ const CurationPostView = ({post, currentUser}: {
   if (!post) {
     return (
       <div className={ROOT_CLASSES}>
-        <div className="p-10 text-center text-[14px] text-grey-600">Select a post to review</div>
+        <div className={EMPTY_PANEL_CLASSES}>Select a post to review</div>
       </div>
     );
   }
@@ -39,12 +40,12 @@ const CurationPostView = ({post, currentUser}: {
   return (
     <div className={ROOT_CLASSES}>
       <div className="max-h-1/2 shrink-0 overflow-auto border-b border-grey-alpha/20 bg-paper px-4 pt-3.5 pb-2.5">
-        <div className="mx-auto my-0 w-[680px] max-w-full">
+        <div className="mx-auto w-[680px] max-w-full">
           {loading && <Loading/>}
           {curationNotices.map(notice => (
             <CurationNoticesItem key={notice._id} curationNotice={notice} />
           ))}
-          <div className="mb-0 text-[12px] font-semibold text-grey-600 uppercase">
+          <div className="text-[12px] font-semibold text-grey-600 uppercase">
             {curationNotices.length > 0 ? 'New Curation Notice' : 'Write Curation Notice'}
           </div>
           <BasicFormStyles>

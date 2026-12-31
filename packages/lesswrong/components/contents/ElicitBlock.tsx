@@ -198,7 +198,7 @@ const ElicitBlock = ({questionId = "IyWNjzc5P"}: {
       hideTitle && "opacity-0",
     )}>
       <div className="whitespace-nowrap">1%</div>
-      <div className="px-2.5 py-0">
+      <div className="px-2.5">
         {data?.ElicitBlockData?.title || (loading ? null : "Can't find Question Title on Elicit")}
         {!loading && predictionsHidden && <a onClick={()=>setRevealed(true)}>
           {" "}(Reveal)

@@ -14,7 +14,7 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { RecommendationsAlgorithm } from "@/lib/collections/users/recommendationSettings";
 
-const SECTION_CLASSES = "mx-auto mt-0 mb-[60px] max-w-[720px]";
+const SECTION_CLASSES = "mx-auto mb-[60px] max-w-column";
 const SECTION_HEADING_CLASSES = "mb-4 text-[20px] font-semibold text-grey-1000";
 
 const PostBottomRecommendations = ({post, hasTableOfContents}: {
@@ -66,7 +66,7 @@ const PostBottomRecommendations = ({post, hasTableOfContents}: {
   return (
     <AnalyticsContext pageSectionContext="postPageFooterRecommendations">
       <div className={classNames(
-        "mt-[60px] bg-transparent px-0 pt-[60px] pb-20 max-md:-mx-2",
+        "mt-[60px] bg-transparent pt-[60px] pb-20 max-md:-mx-2",
         // make the background flush with the sides of the screen on mobile
         "max-md:px-2",
       )} ref={preloadRef}>

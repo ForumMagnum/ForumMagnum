@@ -1,4 +1,3 @@
-import classNames from 'classnames';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
@@ -8,6 +7,7 @@ import { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm
 import { EditablePost } from '@/lib/collections/posts/helpers';
 import Loading from "../vulcan-core/Loading";
 import { MenuItem } from "../common/Menus";
+import { TEXT_FIELD_CLASSES } from "./MuiTextField";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
@@ -43,12 +43,6 @@ const PodcastEpisodeCreateFragmentMutation = gql(`
     }
   }
 `);
-
-const PODCAST_EPISODE_NAME_CLASSES = classNames(
-  "w-[350px] text-[15px]",
-  // leaving 30px so that the "clear" button for select forms has room
-  "max-md:w-[calc(100%_-_30px)]",
-);
 
 export const PodcastEpisodeInput = ({ field, document }: {
   field: TypedFieldApi<string | null | undefined>;
@@ -194,7 +188,7 @@ export const PodcastEpisodeInput = ({ field, document }: {
         </div>
         <div>
           <Input
-            className={PODCAST_EPISODE_NAME_CLASSES}
+            className={TEXT_FIELD_CLASSES}
             placeholder={'Podcast episode player script URL'}
             onChange={(e) => updateEpisodeLink(e.target.value)}
             error={!validEpisodeLink}
@@ -206,7 +200,7 @@ export const PodcastEpisodeInput = ({ field, document }: {
         : <>
             <div>
               <Input
-                className={PODCAST_EPISODE_NAME_CLASSES}
+                className={TEXT_FIELD_CLASSES}
                 placeholder={'Podcast episode Buzzsprout ID'}
                 onChange={(e) => setExternalEpisodeId(e.target.value)}
                 value={externalEpisodeId}
@@ -215,7 +209,7 @@ export const PodcastEpisodeInput = ({ field, document }: {
             </div>
             <div>
               <Input
-                className={PODCAST_EPISODE_NAME_CLASSES}
+                className={TEXT_FIELD_CLASSES}
                 placeholder={'Podcast episode title'}
                 onChange={(e) => setEpisodeTitle(e.target.value)}
                 { ...episodeTitleProps }
@@ -223,7 +217,7 @@ export const PodcastEpisodeInput = ({ field, document }: {
             </div>
             <div>
               <Input
-                className={PODCAST_EPISODE_NAME_CLASSES}
+                className={TEXT_FIELD_CLASSES}
                 placeholder={'Podcast episode internal ID'}
                 onChange={(e) => syncPodcastEpisodeId(e.target.value)}
                 value={podcastEpisodeId}

@@ -1,5 +1,5 @@
 import { getForumTheme } from '../themes/forumTheme';
-import { getTailwindThemeCss } from '@/themes/tailwindTheme';
+import { getTailwindThemeCss, getThemeVariables } from '@/themes/tailwindTheme';
 import { compile } from 'tailwindcss';
 import { topLevelStyleDefinitions } from '@/components/hooks/defineStyles';
 import type { JssStyles } from '@/lib/jssStyles';
@@ -182,6 +182,25 @@ describe('JSS', () => {
       console.error(`Broken cross-component CSS class references (these selectors will silently fail to match):\n${brokenRefs.join("\n")}`);
       brokenRefs.length.should.equal(0);
     }
+  });
+});
+
+describe('theme variables', () => {
+  /**
+   * If the name of a variable is misspelled, the property is silently left at
+   * its inherited or initial value.
+   */
+  it('are defined if something refers to them', () => {
+    const theme = getForumTheme({name: "default", siteThemeOverride: {}}, "LessWrong");
+    const source = ["packages/lesswrong/components", "packages/lesswrong/themes", "app"]
+      .flatMap(enumerateFiles)
+      .filter(file => /\.(tsx?|css)$/.test(file))
+      .map(file => fs.readFileSync(file, 'utf-8'))
+      .join("\n");
+    const setByComponents = [...source.matchAll(/(--lw-[\w-]+)['"]?\]?:/g)].map(([, name]) => name);
+    const definedVariables = new Set([...Object.keys(getThemeVariables(theme)), ...setByComponents]);
+    const referencedVariables = new Set([...source.matchAll(/--lw-[\w-]+/g)].map(([name]) => name));
+    expect([...referencedVariables].filter(name => !definedVariables.has(name))).toEqual([]);
   });
 });
 

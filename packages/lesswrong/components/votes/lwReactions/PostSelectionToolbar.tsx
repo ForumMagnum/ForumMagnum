@@ -19,7 +19,7 @@ const MARGIN_BUTTON_SIZE = 32;
 const MARGIN_TOOLBAR_DISTANCE = 8;
 const MARGIN_TOOLBAR_WIDTH = 2 * MARGIN_BUTTON_SIZE;
 
-const FLOATING_CLASSES = "rounded-[8px] bg-page-active-area-background shadow-[0_1px_5px_0_light-dark(rgba(0,0,0,0.2),rgba(255,255,255,0.2)),0_2px_2px_0_light-dark(rgba(0,0,0,0.14),rgba(255,255,255,0.14)),0_3px_1px_-2px_light-dark(rgba(0,0,0,0.12),rgba(255,255,255,0.12))]";
+const FLOATING_CLASSES = "rounded-[8px] bg-page-active-area-background shadow-elevation-2";
 const ENABLED_BUTTON_CLASSES = "cursor-pointer hover:bg-panel-darken08";
 
 function preserveSelection(event: React.SyntheticEvent) {

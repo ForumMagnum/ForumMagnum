@@ -10,18 +10,20 @@ import { ExpandedDate } from "@/components/common/FormatDate";
 import { useTimezone } from "@/components/common/withTimezone";
 import { useCurrentTime } from "@/lib/utils/TimeProvider";
 import { Link } from "@/lib/reactRouterWrapper";
-import { PROFILE_PAGE_ARTICLE_LINK_CLASSES } from "./profileStyles";
+import { PROFILE_PAGE_ARTICLE_LINK_CLASSES, PROFILE_PAGE_DIVIDER_CLASSES } from "./profileStyles";
 import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { cleanPostPreviewText, cssUrl, DEFAULT_PREVIEWS, formatReadableDate, getDefaultPreview } from "./userProfilePageUtil";
 import times from "lodash/times";
 import { seededShuffle } from "@/lib/random";
 
 const TOP_POSTS_LABEL_CLASSES = "m-0 p-0 text-[13px] font-normal tracking-[0.8px] text-dim uppercase";
-const POST_ARTICLE_CLASSES = "mt-0 grid grid-cols-6 gap-[25px] overflow-visible border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] pb-[30px] text-inherit no-underline hover:opacity-100 max-[751px]:flex max-[751px]:flex-col-reverse max-[751px]:gap-4";
-const POST_ARTICLE_TOP_CLASSES = "group/post-article-top grid-cols-6";
+const POST_ARTICLE_CLASSES = classNames(
+  "group/post-article-top grid grid-cols-6 gap-[25px] overflow-visible pb-[30px] text-inherit no-underline hover:opacity-100 max-[751px]:flex max-[751px]:flex-col-reverse max-[751px]:gap-4",
+  PROFILE_PAGE_DIVIDER_CLASSES,
+);
 const POST_CONTENT_CLASSES = "col-[1/4] ml-0 flex aspect-3/2 min-w-0 flex-col overflow-hidden pl-0 transition-opacity duration-150 max-[751px]:aspect-auto max-[751px]:h-auto max-[751px]:max-h-none max-[751px]:w-full";
 const POST_IMAGE_CLASSES = "col-[4/7] flex aspect-3/2 items-center justify-center rounded-[4px] bg-cover bg-center text-[14px] text-[light-dark(rgba(255,255,255,.87),rgba(0,0,0,.92))] mix-blend-multiply transition-opacity duration-150 max-[751px]:aspect-auto max-[751px]:h-[220px] max-[751px]:w-full max-[631px]:h-[200px] dark:mix-blend-normal";
-const POST_TITLE_CLASSES = "mx-0 mt-0 mb-[18px] line-clamp-4 max-w-full shrink-0 pl-0 font-header font-normal -tracking-[0.02em] wrap-break-word whitespace-normal text-normal transition-opacity duration-150 group-hover/post-article-top:opacity-84";
+const POST_TITLE_CLASSES = "mx-0 mt-0 mb-[18px] line-clamp-4 max-w-full shrink-0 font-header text-[44px] leading-[1.1] font-normal -tracking-[0.02em] wrap-break-word whitespace-normal text-normal transition-opacity duration-150 group-hover/post-article-top:opacity-84";
 const POST_SUMMARY_WRAPPER_CLASSES = "mb-2.5 min-h-0 flex-[1_1_0] font-serif text-[15px] leading-[1.6] text-slightly-dim2 max-[751px]:mb-4 max-[751px]:min-h-auto max-[751px]:flex-none";
 const POST_SUMMARY_CLASSES = "relative m-0 max-h-[round(down,100%,1lh)] overflow-hidden font-serif text-[16.8px] leading-[1.6] font-normal whitespace-pre-line text-slightly-dim2 after:pointer-events-none after:absolute after:right-0 after:bottom-0 after:h-[1lh] after:w-[6em] after:bg-profile-page-background after:mask-[linear-gradient(to_right,transparent,black)] max-[901px]:wrap-break-word max-[751px]:line-clamp-4 max-[751px]:max-h-none max-[751px]:text-ellipsis dark:after:mask-[linear-gradient(to_right,transparent,white)]";
 const POST_META_BAR_CLASSES = "flex shrink-0 items-baseline gap-2.5 text-[13px] text-dim";
@@ -162,7 +164,7 @@ export function UserProfileTopPostsSectionInner({user, topPosts}: {
 
   return (
     <>
-      <div className="mt-[25px] mb-[15px] ml-0 pl-0">
+      <div className="mt-[25px] mb-[15px]">
         <LWTooltip title={topPostsTooltipTitle} placement="bottom">
           <span className={classNames(TOP_POSTS_LABEL_CLASSES, "block max-[631px]:hidden")}>Top posts</span>
           <span className={classNames(TOP_POSTS_LABEL_CLASSES, "hidden max-[631px]:block")}>Top post</span>
@@ -171,7 +173,7 @@ export function UserProfileTopPostsSectionInner({user, topPosts}: {
 
       <TopPostBigArticle post={topPost} topPostDefaultImages={topPostDefaultImages} />
 
-      <div className="mt-[30px] grid grid-cols-6 gap-[25px] border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))] pb-[30px] max-[631px]:hidden">
+      <div className={classNames("mt-[30px] grid grid-cols-6 gap-[25px] pb-[30px] max-[631px]:hidden", PROFILE_PAGE_DIVIDER_CLASSES)}>
         {smallArticles.map((post, idx) => <TopPostSmallArticle
           key={post ? post._id : idx}
           post={post}
@@ -192,10 +194,10 @@ function TopPostBigArticle({post, topPostDefaultImages}: {
   if (post) {
     return <Link
       to={postGetPageUrl(post)}
-      className={classNames(POST_ARTICLE_CLASSES, POST_ARTICLE_TOP_CLASSES)}
+      className={POST_ARTICLE_CLASSES}
     >
       <div className={POST_CONTENT_CLASSES}>
-        <h2 className={classNames(POST_TITLE_CLASSES, "text-[44px] leading-[1.1]")}>
+        <h2 className={POST_TITLE_CLASSES}>
           {post.title}
         </h2>
         <div className={POST_SUMMARY_WRAPPER_CLASSES}>
@@ -216,9 +218,9 @@ function TopPostBigArticle({post, topPostDefaultImages}: {
       ></div>
     </Link>
   } else {
-    return <div className={classNames(POST_ARTICLE_CLASSES, POST_ARTICLE_TOP_CLASSES)}>
+    return <div className={POST_ARTICLE_CLASSES}>
       <div className={POST_CONTENT_CLASSES}>
-        <h2 className={classNames(POST_TITLE_CLASSES, "text-[44px] leading-[1.1]")}>{" "}</h2>
+        <h2 className={POST_TITLE_CLASSES}>{" "}</h2>
         <div className={POST_SUMMARY_WRAPPER_CLASSES}>
           <p className={POST_SUMMARY_CLASSES} />
         </div>

@@ -67,9 +67,3 @@ export const narrationPlayerStyles = defineStyles("NarrationPlayer", (theme: The
     },
   };
 });
-
-export const NARRATION_PLAYER_SOURCE_OPTION_CLASSES = "cursor-pointer rounded-full border-none px-2.5 py-[3px] [font-family:inherit] text-[12px] font-semibold transition-[background-color,color] duration-120 ease-out hover:text-normal";
-export const NARRATION_PLAYER_SOURCE_OPTION_CHOSEN_CLASSES = "bg-panel-default text-normal shadow-[0_1px_2px_light-dark(rgba(0,0,0,0.15),rgba(0,0,0,0.5))]";
-export const NARRATION_PLAYER_ICON_BUTTON_CLASSES = "NarrationPlayer-iconButton flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent p-0 [font-family:inherit] text-grey-alpha/50 transition-[background-color,color] duration-120 ease-out hover:not-disabled:bg-grey-alpha/7 hover:not-disabled:text-normal disabled:cursor-default disabled:opacity-40 [&_svg]:size-5";
-export const NARRATION_PLAYER_SKIP_BUTTON_CLASSES = "[&.NarrationPlayer-iconButton]:[&_svg]:size-6";
-export const NARRATION_PLAYER_TIME_CLASSES = "min-w-10 shrink-0 text-center text-[12px] text-dim tabular-nums sm:min-w-0 sm:text-[11px] sm:leading-3.5";

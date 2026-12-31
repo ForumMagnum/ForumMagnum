@@ -5,6 +5,7 @@ import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import LWDialog from '../common/LWDialog';
 import { useSearch } from './useSearch';
 import SearchLayout from './SearchLayout';
+import { SEARCH_FILTER_PANEL_TRANSITION_CLASSES } from './SearchPageFilters';
 import { keepsArrowKeys } from './useSearchPageNavigation';
 import { isSpecialClick } from '@/lib/utils/eventUtils';
 
@@ -86,14 +87,18 @@ const SearchDialog = ({onClose, onFollowLink}: {onClose: () => void, onFollowLin
   });
 
   return <div ref={viewportRef} className={classNames(
-    "pointer-events-none absolute inset-x-0 top-[var(--search-viewport-top,0px)] box-border flex h-[var(--search-viewport-height,100dvh)] items-start justify-end py-3 pr-3 pl-[152px] motion-reduce:transition-none max-md:items-stretch max-md:px-2 max-md:pt-[max(8px,env(safe-area-inset-top))] max-md:pb-2 md:pr-[clamp(0px,calc(100%_-_944px),12px)] md:has-[.SearchModal-frameWide]:pl-0",
+    "pointer-events-none absolute inset-x-0 top-[var(--search-viewport-top,0px)] box-border flex h-[var(--search-viewport-height,100dvh)] items-start justify-end py-3 max-md:items-stretch max-md:px-2 max-md:pt-[max(8px,env(safe-area-inset-top))] max-md:pb-2 md:pr-[clamp(0px,calc(100%_-_944px),12px)]",
     // Open filters take the room on the left, so the results keep their width from md up.
-    "transition-[padding-left] duration-320 ease-[cubic-bezier(0.2,0,0,1)]",
+    search.filterPanel.open ? "md:pl-0" : "md:pl-[152px]",
+    "transition-[padding-left]",
+    SEARCH_FILTER_PANEL_TRANSITION_CLASSES,
   )}>
     <div className={classNames(
-      "pointer-events-auto relative isolate flex h-full min-h-0 w-full flex-col transition-[max-width] duration-320 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
-      // Exactly the filter column wider, so the results keep their width while it opens.
-      search.filterPanel.open ? "SearchModal-frameWide max-w-[944px] max-md:max-w-[600px]" : "max-w-[600px]",
+      "pointer-events-auto relative isolate flex h-full min-h-0 w-full flex-col transition-[max-width]",
+      SEARCH_FILTER_PANEL_TRANSITION_CLASSES,
+      // Exactly the filter column wider (its 340px and a 4px gap, in SearchLayout), so the results
+      // keep their width while it opens.
+      search.filterPanel.open ? "max-w-[944px] max-md:max-w-[600px]" : "max-w-[600px]",
     )} role="dialog" aria-modal="true" aria-label="Search" onKeyDown={containSearchFocus}
       onClick={(event) => followsInAppLink(event) && onFollowLink()}>
       <div className="relative flex min-h-0 flex-1">
