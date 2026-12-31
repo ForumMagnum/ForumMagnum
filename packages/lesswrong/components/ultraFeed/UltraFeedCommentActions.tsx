@@ -2,6 +2,7 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback } from "react";
 import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
+import CopyLinkDropdownItem from "../dropdowns/CopyLinkDropdownItem";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import NotifyMeToggleDropdownItem from "../dropdowns/NotifyMeToggleDropdownItem";
@@ -32,11 +33,6 @@ const UltraFeedCommentActions = ({ comment, post, closeMenu, showEdit, onSeeLess
   const handleOpenInNewTab = useCallback((ev: React.MouseEvent) => {
     ev.preventDefault();
     window.open(url, "_blank", "noopener,noreferrer");
-    closeMenu?.();
-  }, [url, closeMenu]);
-
-  const handleCopyLink = useCallback(() => {
-    void navigator.clipboard.writeText(window.location.origin + url);
     closeMenu?.();
   }, [url, closeMenu]);
 
@@ -72,11 +68,7 @@ const UltraFeedCommentActions = ({ comment, post, closeMenu, showEdit, onSeeLess
         icon="ArrowRight"
         onClick={handleOpenInNewTab}
       />
-      <DropdownItem
-        title="Copy link"
-        icon="Link"
-        onClick={handleCopyLink}
-      />
+      <CopyLinkDropdownItem path={url} />
       <EditCommentDropdownItem comment={comment} showEdit={showEdit} />
       <QuickTakeTagsDropdownItem comment={comment} />
     </DropdownMenu>
