@@ -45,6 +45,25 @@ export function createNeuronpediaEmbedHtml(match: string): string {
 			`;
 }
 
+export function createOwidEmbedHtml(match: string, slug: string): string {
+	const escapedMatch = escapeHtmlAttribute(match);
+	const escapedSlug = escapeHtmlAttribute(slug);
+	return `
+				<div data-owid-slug="${escapedSlug}" class="owid-preview">
+					<iframe style="height: 400px; width: 100%; border: none;" src="https://${escapedMatch}"/>
+				</div>
+			`;
+}
+
+export function createEstimakerEmbedHtml(match: string): string {
+	const escapedMatch = escapeHtmlAttribute(match);
+	return `
+				<div class="estimaker-preview">
+					<iframe style="height: 400px; width: 100%; border: none;" src="https://${escapedMatch}"/>
+				</div>
+			`;
+}
+
 const embedConfig = {
 	toolbar: [ 'comment' ],
 	previewsInData: true,
@@ -113,24 +132,12 @@ const embedConfig = {
 		{
 			name: 'OWID',
 			url: /^ourworldindata\.org\/grapher\/([\w-]+).*/,
-			html: ([match, slug]: RegExpMatchArray) => {
-				return `
-					<div data-owid-slug="${slug}" class="owid-preview">
-						<iframe style="height: 400px; width: 100%; border: none;" src="https://${match}"/>
-					</div>
-				`
-			}
+			html: ([match, slug]: RegExpMatchArray) => createOwidEmbedHtml(match, slug)
 		},
 		{
 			name: 'Estimaker',
 			url: /^estimaker\.app\/_\/([\w-]+).*/,
-			html: ([match]: RegExpMatchArray) => {
-				return `
-					<div class="estimaker-preview">
-						<iframe style="height: 400px; width: 100%; border: none;" src="https://${match}"/>
-					</div>
-				`
-			}
+			html: ([match]: RegExpMatchArray) => createEstimakerEmbedHtml(match)
 		},
 		{
 			name: 'Viewpoints',
