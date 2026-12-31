@@ -1,6 +1,6 @@
 import { MiddlewareConfig, NextRequest, NextResponse } from 'next/server'
 import { randomId } from './packages/lesswrong/lib/random';
-import { getMarkdownPathname } from './packages/lesswrong/lib/routeChecks/markdownVersionRoutes';
+import { getMarkdownPathname, matchMarkdownPathname } from './packages/lesswrong/lib/routeChecks/markdownVersionRoutes';
 import { STATUS_CODE_LOOPBACK_HEADER, findStatusCodeInStream, fixLoopbackUrl } from './packages/lesswrong/lib/routeChecks/statusCodeLoopback';
 import { buildCachedPostPath, getCacheablePostPagePath } from './packages/lesswrong/lib/postPageCache/cachedPostRoute';
 import { postPageCacheConfig } from './packages/lesswrong/lib/postPageCache/config';
@@ -21,9 +21,10 @@ function urlIsAbsolute(url: string): boolean {
 
 /**
  * Nextjs proxy. Because nextjs only allows a single proxy function,
- * this is three middlewares jammed into one: One for canonicalizing the
+ * this is four middlewares jammed into one: One for canonicalizing the
  * capitalization of route names, one for assigning a clientId cookie to clients
- * that don't have one, and one that handles http status codes and redirects.
+ * that don't have one, one that handles http status codes and redirects, and
+ * one that sends people who open a Markdown page's address to the normal page.
  *
  * Handling of http status codes is a terrible hack where we look for the
  * <StatusCodeSetter> component, and delay forwarding the response to the client
@@ -36,6 +37,10 @@ export async function middleware(request: NextRequest) {
   const legacyWikiRedirectUrl = getLegacyWikiRedirectUrl(request);
   if (legacyWikiRedirectUrl) {
     return NextResponse.redirect(legacyWikiRedirectUrl, 301);
+  }
+
+  if (request.nextUrl.pathname.startsWith("/api/")) {
+    return getNormalPageRewriteResponse(request) ?? NextResponse.next();
   }
 
   const clientIdCookie = request.cookies.get(CLIENT_ID_COOKIE);
@@ -288,6 +293,19 @@ function getMarkdownUnavailableRewriteResponse(request: NextRequest, addedClient
   return response;
 }
 
+/**
+ * For a browser opening the address of a Markdown page, unless it asked for
+ * Markdown. The route this rewrites to redirects to the normal page; it's a
+ * route because finding that page can take a database lookup.
+ */
+function getNormalPageRewriteResponse(request: NextRequest): NextResponse | null {
+  const { pathname, search } = request.nextUrl;
+  if (!matchMarkdownPathname(pathname) || getMarkdownNegotiationMode(request)) {
+    return null;
+  }
+  return NextResponse.rewrite(new URL(`${pathname.replace("/api/", "/api/normalPage/")}${search}`, request.url));
+}
+
 function addVaryHeader(response: NextResponse, headerName: string) {
   const existingVary = response.headers.get("vary");
   if (!existingVary) {
@@ -394,6 +412,13 @@ export const config: MiddlewareConfig = {
         { type: 'header', key: 'next-router-state-tree' },
         { type: 'header', key: 'rsc' },
       ],
+    },
+    // Browsers opening an API address as a page (see getNormalPageRewriteResponse).
+    // Next doesn't run the middleware again on addresses it rewrites to, so this
+    // doesn't include normal pages that are being served as Markdown.
+    {
+      source: "/api/:path+",
+      has: [{ type: 'header', key: 'sec-fetch-dest', value: 'document' }],
     },
     // Every path on the legacy wiki's domain, including the ones excluded
     // above, so that none of this site is served there (see

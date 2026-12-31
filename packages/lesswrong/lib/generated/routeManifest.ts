@@ -195,6 +195,14 @@ export const routeTrie = {
         "markdown-unavailable": {
           "hasRoute": true
         },
+        "normalPage": {
+          "catchAll": {
+            "paramName": "path",
+            "child": {
+              "hasRoute": true
+            }
+          }
+        },
         "post": {
           "dynamicChild": {
             "paramName": "idOrSlug",
@@ -671,6 +679,7 @@ export const routeTrie = {
         "hpmor": "hpmor",
         "latest": "latest",
         "markdown-unavailable": "markdown-unavailable",
+        "normalpage": "normalPage",
         "post": "post",
         "rationality": "rationality",
         "recent": "recent",

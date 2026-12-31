@@ -61,3 +61,35 @@ export function getMarkdownPathname(pathname: string): string | null {
   }
   return null;
 }
+
+interface MarkdownPageMatch {
+  /** The path of the normal page, with `:param` segments, and with a query if the page needs one */
+  pagePattern: string
+  params: Record<string, string>
+}
+
+function getMarkdownPattern(pagePattern: string, getMarkdownRoutePath: (params: Record<string, string>) => string): string {
+  const placeholders = Array.from(pagePattern.matchAll(/:(\w+)/g), ([placeholder, name]) => [name, placeholder]);
+  return getMarkdownRoutePath(Object.fromEntries(placeholders));
+}
+
+const pagesByMarkdownPattern = [
+  ...routeMarkdownEntries.map(([routePattern, getMarkdownRoutePath]) => {
+    const pagePattern = routePatternToReactRouterPath(routePattern);
+    return { pagePattern, markdownPattern: getMarkdownPattern(pagePattern, getMarkdownRoutePath) };
+  }),
+  { pagePattern: "/allPosts?sortedBy=new&timeframe=allTime", markdownPattern: "/api/latest" },
+  { pagePattern: "/allPosts?sortedBy=magic&timeframe=allTime", markdownPattern: "/api/recent" },
+  { pagePattern: "/allPosts?filter=curated&sortedBy=new&timeframe=allTime", markdownPattern: "/api/curated" },
+];
+
+/** The opposite of getMarkdownPathname. Null if the address isn't the Markdown version of a page. */
+export function matchMarkdownPathname(markdownPathname: string): MarkdownPageMatch | null {
+  for (const { pagePattern, markdownPattern } of pagesByMarkdownPattern) {
+    const match = matchPath<Record<string, string>>(markdownPathname, { path: markdownPattern, exact: true, strict: false, sensitive: true });
+    if (match) {
+      return { pagePattern, params: match.params };
+    }
+  }
+  return null;
+}
