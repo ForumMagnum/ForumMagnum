@@ -20,7 +20,10 @@ export const LLM_FAMILIES: LlmFamily[] = [
   {
     name: "Claude Opus",
     accountSlug: "opus",
-    versions: [{ name: "Opus5.5", fullName: "Claude Opus 5.5", gatewayModelId: "anthropic/claude-opus-5.5", retired: false }],
+    versions: [
+      { name: "Opus5.6", fullName: "Claude Opus 5.6", gatewayModelId: "anthropic/claude-opus-5.6", retired: false },
+      { name: "Opus5.5", fullName: "Claude Opus 5.5", gatewayModelId: "anthropic/claude-opus-5.5", retired: false },
+    ],
   },
   {
     name: "Claude Fable",
