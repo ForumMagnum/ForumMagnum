@@ -97,6 +97,12 @@ const LOOKAHEAD_CHARACTERS = 1500;
  * jump, the audio element can be slightly short of where it was told to go.
  */
 const SKIP_END_TOLERANCE_MS = 50;
+/**
+ * How many segments in a row can be passed over because their audio couldn't
+ * be loaded. If more than this fail, the problem probably isn't with the
+ * segments, and playback stops with an error.
+ */
+const MAX_FAILED_SEGMENTS_PASSED_OVER = 2;
 /** After the reader scrolls, how long before the page is scrolled to follow the narration again */
 const USER_SCROLL_GRACE_MS = 5000;
 const POST_CONTENT_ELEMENT_ID = "postContent";
@@ -141,6 +147,11 @@ interface LoadedSegmentAudio {
   audioUrl: string
   durationMs: number
   timings: NarrationSegmentTimings
+}
+
+interface PlayableSegment {
+  segment: PreparedSegment
+  audio: LoadedSegmentAudio
 }
 
 interface SegmentDuration {
@@ -826,6 +837,46 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
     }
   }, [findFollowingSegment, loadSegmentAudio, loadHeardAudio]);
 
+  /**
+   * Loads the audio of a segment that's about to be played, and requests what
+   * follows it. If its audio can't be loaded, that's reported, and it's passed
+   * over for the segment after it. A recording is never passed over, because
+   * its one segment is the whole post. Null if playback was redirected in the
+   * meantime.
+   */
+  const loadPlayableSegment = useCallback(async (
+    segment: PreparedSegment,
+    playedSound: NarrationSound,
+    commandToken: number,
+    remainingFailures: number,
+  ): Promise<PlayableSegment|null> => {
+    const engine = engineRef.current;
+    const loadingAudio = loadSegmentAudio(segment, playedSound);
+    // What follows is requested along with the segment, not once the segment
+    // has arrived. An item's first segment is short, and generating the long
+    // one after it can take longer than the first takes to play.
+    // A failure here will come up again, and be reported, when playback gets there.
+    void loadWhatFollows(segment, playedSound).catch(() => {});
+    try {
+      return { segment, audio: await loadingAudio };
+    } catch (error) {
+      if (commandToken !== engine.commandToken) {
+        return null;
+      }
+      const canPassOver = remainingFailures > 0 && !segment.preparedNarration.isRecording;
+      const following = canPassOver ? await findFollowingSegment(segment, playedSound) : null;
+      if (commandToken !== engine.commandToken) {
+        return null;
+      }
+      if (!following) {
+        throw error;
+      }
+      captureException(error);
+      setStatusMessage("Skipping a part that couldn't be loaded…");
+      return await loadPlayableSegment(following, playedSound, commandToken, remainingFailures - 1);
+    }
+  }, [findFollowingSegment, loadSegmentAudio, loadWhatFollows]);
+
   /** Makes an item the one that the player shows the timeline of. A comment is also expanded, if it wasn't. */
   const showItem = useCallback((item: NarrationItem) => {
     if (getItemKey(item) !== getItemKey(latestRef.current.currentItem)) {
@@ -863,31 +914,30 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       }
       const targetSegment = { item: target.item, preparedNarration, segmentIndex };
       const targetIsHeard = getSegmentHeardFraction(targetSegment, playedSound.skipSettings) > 0;
-      const playedSegment = targetIsHeard ? targetSegment : await findFollowingSegment(targetSegment, playedSound);
+      const requestedSegment = targetIsHeard ? targetSegment : await findFollowingSegment(targetSegment, playedSound);
       if (commandToken !== engine.commandToken) {
         return;
       }
-      if (!playedSegment) {
+      if (!requestedSegment) {
         engine.pendingTarget = null;
         setStatusMessage(null);
         setPhase("ended");
         return;
       }
-      showItem(playedSegment.item);
+      showItem(requestedSegment.item);
 
       setStatusMessage(targetRecording ? "Loading recording…" : "Generating audio…");
-      const loadingSegmentAudio = loadSegmentAudio(playedSegment, playedSound);
-      // What follows is requested along with the segment, not once the segment
-      // has arrived. An item's first segment is short, and generating the long
-      // one after it can take longer than the first takes to play.
-      // A failure here will come up again, and be reported, when playback gets there.
-      void loadWhatFollows(playedSegment, playedSound).catch(() => {});
-      const segmentAudio = await loadingSegmentAudio;
+      const playable = await loadPlayableSegment(requestedSegment, playedSound, commandToken, MAX_FAILED_SEGMENTS_PASSED_OVER);
+      if (!playable) {
+        return;
+      }
+      const { segment: playedSegment, audio: segmentAudio } = playable;
       const heardAudio = await loadHeardAudio(playedSegment, segmentAudio, playedSound.skipSettings);
       if (commandToken !== engine.commandToken) {
         return;
       }
-      const offsetMs = targetIsHeard
+      showItem(playedSegment.item);
+      const offsetMs = playedSegment === targetSegment
         ? getOffsetMs(segmentAudio, heardAudio, blockIndex, fraction)
         : getTimeAfterHearing(heardAudio.skips, 0);
 
@@ -922,7 +972,7 @@ export function useNarrationPlayback({ postId, postHasBody, settings, recording,
       setPhase("error");
       setErrorMessage(error instanceof Error ? error.message : String(error));
     }
-  }, [ensurePrepared, findFollowingSegment, loadSegmentAudio, loadHeardAudio, loadWhatFollows, showItem]);
+  }, [ensurePrepared, findFollowingSegment, loadPlayableSegment, loadHeardAudio, showItem]);
 
   /** Goes on from the end of a segment to what's played after it, if there's anything left */
   const playWhatFollows = useCallback(() => {

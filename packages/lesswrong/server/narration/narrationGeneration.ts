@@ -2,7 +2,7 @@ import { put } from "@vercel/blob";
 import { loadByIds } from "@/lib/loaders";
 import { accessFilterSingle } from "@/lib/utils/schemaUtils";
 import { isCommentNarratable } from "@/lib/narration/narratableComments";
-import type { NarrationScript, NarrationVoiceSettings } from "@/lib/narration/narrationTypes";
+import type { NarrationScript, NarrationScriptBlock, NarrationVoiceSettings } from "@/lib/narration/narrationTypes";
 import NarrationRecordingAlignments from "@/server/collections/narrationRecordingAlignments/collection";
 import NarrationScripts from "@/server/collections/narrationScripts/collection";
 import NarrationSegments from "@/server/collections/narrationSegments/collection";
@@ -300,18 +300,28 @@ async function claimSegmentAudio(key: SegmentAudioKey): Promise<DbNarrationSegme
   return claimedAudio;
 }
 
+/**
+ * The text that the speech model is given for some blocks. The model takes
+ * anything in square brackets as a direction for how to speak ("[whispering]"),
+ * and doesn't say it, so they're changed to parentheses. The text has to stay
+ * the same length, because the blocks' spans are offsets into it.
+ */
+function getSpeechModelText(blocks: NarrationScriptBlock[]): string {
+  return getNarrationSegmentText(blocks).replaceAll("[", "(").replaceAll("]", ")");
+}
+
 async function synthesizeAndStoreSegmentAudio(
   claimedAudio: DbNarrationSegmentAudio,
   { segment, narrationScript, settings }: SegmentAudioKey,
 ): Promise<FinishedNarrationSegmentAudio|null> {
   const { blocks } = await fetchNarrationScript(narrationScript.scriptUrl);
   const segmentBlocks = blocks.slice(segment.startBlockIndex, segment.endBlockIndex);
-  const segmentText = getNarrationSegmentText(segmentBlocks);
+  const segmentText = getSpeechModelText(segmentBlocks);
 
   const speech = await synthesizeSpeechWithTimestamps({
     text: segmentText,
-    previousText: getNarrationSegmentText(blocks.slice(0, segment.startBlockIndex)).slice(-CONTEXT_CHARACTERS) || null,
-    nextText: getNarrationSegmentText(blocks.slice(segment.endBlockIndex)).slice(0, CONTEXT_CHARACTERS) || null,
+    previousText: getSpeechModelText(blocks.slice(0, segment.startBlockIndex)).slice(-CONTEXT_CHARACTERS) || null,
+    nextText: getSpeechModelText(blocks.slice(segment.endBlockIndex)).slice(0, CONTEXT_CHARACTERS) || null,
     settings,
   });
   const { timings, durationMs } = buildSegmentTimings(segmentBlocks, segment.startBlockIndex, segmentText, speech.alignment);
