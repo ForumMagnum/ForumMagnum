@@ -24,6 +24,7 @@ import PlaygroundNodes from '../lexical/nodes/PlaygroundNodes';
 import PlaygroundEditorTheme from '../lexical/themes/PlaygroundEditorTheme';
 import { ToolbarContext } from '../lexical/context/ToolbarContext';
 import { buildEditorExportMap } from './lexicalDomExport';
+import { buildEditorImportMap } from './lexicalDomImport';
 import { HorizontalRuleExtension } from '@lexical/extension';
 import ErrorBoundary from '../common/ErrorBoundary';
 import DeferRender from '../common/DeferRender';
@@ -388,6 +389,7 @@ const LexicalEditor = ({
         $initialEditorState: null,
         html: {
           export: buildEditorExportMap(),
+          import: buildEditorImportMap(),
         },
         name: '@lexical/playground',
         namespace: 'Playground',

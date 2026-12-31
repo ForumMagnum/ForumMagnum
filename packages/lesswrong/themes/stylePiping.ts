@@ -586,6 +586,19 @@ const baseBodyStyles = (theme: ThemeType) => ({
     textAlign: 'right',
     minWidth: 25,
   },
+  // Indented lines are saved as spans with an inline `white-space: pre-wrap`, which would let them wrap.
+  '& pre.code-block span[style*="white-space"]': {
+    whiteSpace: 'inherit !important',
+  },
+  // Some saved content has code blocks nested directly inside code blocks, from an old HTML import bug.
+  '& pre.code-block pre.code-block': {
+    padding: 0,
+    margin: 0,
+    overflowX: 'visible',
+    '&::before': {
+      display: 'none',
+    },
+  },
   '& span.math-tex': {
     display: "inline-block",
   },

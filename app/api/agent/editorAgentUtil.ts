@@ -15,6 +15,7 @@ import {
 import { $isMathNode } from "@/components/editor/lexicalPlugins/math/MathNode";
 import allLexicalNodes from "@/components/lexical/nodes/allLexicalNodes";
 import { buildTextNodeExportMap } from "@/components/editor/lexicalDomExport";
+import { buildEditorImportMap } from "@/components/editor/lexicalDomImport";
 import { randomId } from "@/lib/random";
 import { sleep } from "@/lib/utils/asyncUtils";
 import { getLatestRev } from "@/server/editor/utils";
@@ -379,6 +380,7 @@ export function createHeadlessEditor(errorLabel: string): LexicalEditor {
     nodes: allLexicalNodes,
     html: {
       export: buildTextNodeExportMap(),
+      import: buildEditorImportMap(),
     },
     onError: (error) => {
       throw error;
