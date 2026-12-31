@@ -3827,7 +3827,6 @@ interface MultiDocument {
   score: number;
   afBaseScore: number | null;
   afExtendedScore: any;
-  afVoteCount: number | null;
 }
 
 interface SingleMultiDocumentInput {
@@ -6534,9 +6533,6 @@ interface Revision {
   baseScore: number;
   extendedScore: any;
   score: number;
-  afBaseScore: number | null;
-  afExtendedScore: any;
-  afVoteCount: number | null;
 }
 
 interface RevisionExcerpt {
@@ -7080,7 +7076,6 @@ interface Tag {
   score: number;
   afBaseScore: number | null;
   afExtendedScore: any;
-  afVoteCount: number | null;
 }
 
 interface SingleTagInput {

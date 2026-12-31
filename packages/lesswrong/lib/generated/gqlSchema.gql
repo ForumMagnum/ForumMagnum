@@ -4296,7 +4296,6 @@ type MultiDocument {
   score: Float!
   afBaseScore: Float
   afExtendedScore: JSON
-  afVoteCount: Float
 }
 
 enum MultiDocumentCollectionName {
@@ -7104,9 +7103,6 @@ type Revision {
   baseScore: Float!
   extendedScore: JSON
   score: Float!
-  afBaseScore: Float
-  afExtendedScore: JSON
-  afVoteCount: Float
 }
 
 type RevisionExcerpt {
@@ -7691,7 +7687,6 @@ type Tag {
   score: Float!
   afBaseScore: Float
   afExtendedScore: JSON
-  afVoteCount: Float
 }
 
 input SingleTagInput {

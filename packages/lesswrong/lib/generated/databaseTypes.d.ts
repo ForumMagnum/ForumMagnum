@@ -1535,7 +1535,7 @@ type RevisionsCollection = PgCollection<"Revisions">;
 interface DbRevision extends DbObject {
   __collectionName?: "Revisions"
   afBaseScore: number | null
-  afExtendedScore: any | null
+  afExtendedScore: any
   afVoteCount: number | null
   autosaveTimeoutStart: Date | null
   baseScore: number

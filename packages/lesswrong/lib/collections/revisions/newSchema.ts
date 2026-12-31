@@ -520,9 +520,9 @@ const schema = {
   baseScore: DEFAULT_BASE_SCORE_FIELD,
   extendedScore: DEFAULT_EXTENDED_SCORE_FIELD,
   score: DEFAULT_SCORE_FIELD,
-  afBaseScore: DEFAULT_AF_BASE_SCORE_FIELD,
-  afExtendedScore: DEFAULT_AF_EXTENDED_SCORE_FIELD,
-  afVoteCount: DEFAULT_AF_VOTE_COUNT_FIELD,
+  afBaseScore: { database: DEFAULT_AF_BASE_SCORE_FIELD.database },
+  afExtendedScore: { database: DEFAULT_AF_EXTENDED_SCORE_FIELD.database },
+  afVoteCount: { database: DEFAULT_AF_VOTE_COUNT_FIELD.database },
 } satisfies Record<string, CollectionFieldSpecification<"Revisions">>;
 
 export default schema;

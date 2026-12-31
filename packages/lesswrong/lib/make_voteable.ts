@@ -164,6 +164,16 @@ export const DEFAULT_INACTIVE_FIELD = {
   },
 } satisfies CollectionFieldSpecification<VoteableCollectionName>;
 
+// Tabs opened before the client stopped using these fields still query them, and
+// a query fails entirely if it has a field that isn't in the schema.
+// TODO: Once those tabs are gone, make the fields that use this database-only.
+export function hiddenFromApi<T extends CollectionFieldSpecification<VoteableCollectionName> & {graphql: object}>(field: T) {
+  return {
+    ...field,
+    graphql: { ...field.graphql, canRead: [], forceIncludeInExecutableSchema: true },
+  };
+}
+
 export const DEFAULT_AF_BASE_SCORE_FIELD = {
   database: {
     type: "DOUBLE PRECISION",
