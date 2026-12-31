@@ -20,140 +20,16 @@ import {
 } from '@/components/lexical/plugins/CommentPlugin/CommentPluginComponents';
 import { SUGGESTION_SUMMARY_KIND } from '@/components/editor/lexicalPlugins/suggestedEdits/Utils';
 import { formatSuggestionSummary } from '@/components/editor/lexicalPlugins/suggestedEdits/suggestionSummaryUtils';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import { useResearchCommentsMarginHostOptional } from './researchCommentsMarginContext';
-import { researchMono, researchTransition, researchWarmAlpha, researchCanvas, researchUiSans, researchRadius } from '../researchStyleUtils';
 
 const CARD_GAP = 10;
 const DEFAULT_CARD_HEIGHT = 90;
 
-const styles = defineStyles('ResearchCommentsMargin', (theme: ThemeType) => ({
-  card: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    boxSizing: 'border-box',
-    pointerEvents: 'auto',
-    background: researchCanvas(theme),
-    border: `1px solid ${researchWarmAlpha(0.1)}`,
-    borderRadius: researchRadius.sm,
-    padding: '8px 10px',
-    fontFamily: researchUiSans,
-    fontSize: 13,
-    lineHeight: 1.45,
-    color: theme.palette.text.primary,
-    cursor: 'pointer',
-    transition: `top 160ms ease, border-color ${researchTransition}, box-shadow ${researchTransition}`,
-    '&:hover': {
-      borderColor: researchWarmAlpha(0.2),
-    },
-  },
-  cardActive: {
-    borderColor: theme.palette.primary.main,
-    boxShadow: `0 2px 10px ${researchWarmAlpha(0.08)}`,
-  },
-  quote: {
-    fontFamily: theme.palette.fonts.serifStack,
-    fontStyle: 'italic',
-    fontSize: 12,
-    color: theme.palette.text.dim,
-    borderLeft: `2px solid ${researchWarmAlpha(0.15)}`,
-    paddingLeft: 7,
-    marginBottom: 6,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  commentRow: {
-    marginBottom: 6,
-    '&:last-child': {
-      marginBottom: 0,
-    },
-  },
-  commentHeader: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 6,
-    minWidth: 0,
-  },
-  author: {
-    fontWeight: 600,
-    fontSize: 12.5,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  time: {
-    flex: 'none',
-    fontFamily: researchMono,
-    fontSize: 9.5,
-    color: researchWarmAlpha(0.4),
-  },
-  content: {
-    overflowWrap: 'anywhere',
-    whiteSpace: 'pre-wrap',
-  },
-  contentDeleted: {
-    color: theme.palette.text.dim,
-    fontStyle: 'italic',
-  },
-  actions: {
-    position: 'absolute',
-    top: 5,
-    right: 6,
-    display: 'flex',
-    gap: 2,
-    opacity: 0,
-    transition: `opacity ${researchTransition}`,
-    '$card:hover &': {
-      opacity: 1,
-    },
-  },
-  actionButton: {
-    width: 20,
-    height: 20,
-    padding: 0,
-    border: 'none',
-    borderRadius: researchRadius.xs,
-    background: researchCanvas(theme),
-    color: theme.palette.text.dim,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    '&:hover': {
-      color: theme.palette.text.primary,
-      background: researchWarmAlpha(0.06),
-    },
-  },
-  actionIcon: {
-    '--icon-size': '13px',
-  },
-  composerWrap: {
-    position: 'relative',
-    marginTop: 6,
-    borderTop: `1px solid ${researchWarmAlpha(0.07)}`,
-    paddingTop: 6,
-    '& [contenteditable="true"]': {
-      fontSize: 12.5,
-      background: researchWarmAlpha(0.04),
-    },
-    '& > div': {
-      margin: '6px 0 0',
-    },
-    '& > button': {
-      right: 6,
-      top: 19,
-      padding: 0,
-      width: 24,
-      height: 24,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-  },
-}));
+const COMMENT_HEADER_CLASSES = "flex min-w-0 items-baseline gap-1.5";
+const AUTHOR_CLASSES = "truncate text-[12.5px] font-semibold";
+const TIME_CLASSES = "flex-none font-research-mono text-[9.5px] text-research-warm/40";
+const ACTION_BUTTON_CLASSES = "flex size-5 cursor-pointer items-center justify-center rounded-[6px] border-none bg-research-canvas p-0 text-dim hover:bg-research-warm/6 hover:text-primary";
 
 interface ThreadAnchors {
   anchors: Map<string, number>;
@@ -206,7 +82,6 @@ function computeCardTops(
 }
 
 export default function ResearchCommentsMargin() {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const host = useResearchCommentsMarginHostOptional();
   const { commentStore } = useCommentStoreContext();
@@ -434,7 +309,6 @@ function ThreadCard({
   onRejectSuggestion: (thread: Thread) => void;
   submitReply: (comment: Comment, isInlineComment: boolean, thread?: Thread) => void;
 }) {
-  const classes = useStyles(styles);
   const refCallback = useCallback(
     (el: HTMLElement | null) => registerCardEl(thread.id, el),
     [registerCardEl, thread.id],
@@ -460,11 +334,14 @@ function ThreadCard({
   return (
     <div
       ref={refCallback}
-      className={classNames(classes.card, active && classes.cardActive)}
+      className={classNames(
+        "group/margin-card pointer-events-auto absolute inset-x-0 box-border cursor-pointer rounded-[8px] border bg-research-canvas px-2.5 py-2 font-research-sans text-[13px] leading-[1.45] text-primary [transition:top_160ms_ease,border-color_120ms_cubic-bezier(0.4,0,0.2,1),box-shadow_120ms_cubic-bezier(0.4,0,0.2,1)] hover:border-research-warm/20",
+        active ? "border-primary-main shadow-[0_2px_10px_--alpha(var(--lw-color-research-warm)/8%)]" : "border-research-warm/10",
+      )}
       style={{ top }}
       onClick={() => onJumpToMark(thread)}
     >
-      <div className={classes.actions}>
+      <div className="absolute top-[5px] right-1.5 flex gap-0.5 opacity-0 transition-opacity duration-120 ease-standard group-hover/margin-card:opacity-100">
         {isSuggestion ? (
           <div onClick={(e) => e.stopPropagation()}>
             <SuggestionStatusOrActions
@@ -478,47 +355,47 @@ function ThreadCard({
           <>
             <button
               type="button"
-              className={classes.actionButton}
+              className={ACTION_BUTTON_CLASSES}
               onClick={(e) => { e.stopPropagation(); onResolve(thread); }}
               title="Resolve thread"
               aria-label="Resolve thread"
             >
-              <ForumIcon icon="Check" className={classes.actionIcon} />
+              <ForumIcon icon="Check" className="[--icon-size:13px]" />
             </button>
             <button
               type="button"
-              className={classes.actionButton}
+              className={ACTION_BUTTON_CLASSES}
               onClick={(e) => { e.stopPropagation(); onDelete(thread); }}
               title="Delete thread"
               aria-label="Delete thread"
             >
-              <ForumIcon icon="Close" className={classes.actionIcon} />
+              <ForumIcon icon="Close" className="[--icon-size:13px]" />
             </button>
           </>
         )}
       </div>
       {isSuggestion && summaryComment ? (
-        <div className={classes.commentRow}>
-          <div className={classes.commentHeader}>
-            <span className={classes.author}>{summaryComment.author}</span>
-            <span className={classes.time}>{moment(summaryComment.timeStamp).fromNow()}</span>
+        <div className="mb-1.5 last:mb-0">
+          <div className={COMMENT_HEADER_CLASSES}>
+            <span className={AUTHOR_CLASSES}>{summaryComment.author}</span>
+            <span className={TIME_CLASSES}>{moment(summaryComment.timeStamp).fromNow()}</span>
           </div>
-          {summaryText ? <div className={classes.content}>{summaryText}</div> : null}
+          {summaryText ? <div className="wrap-anywhere whitespace-pre-wrap">{summaryText}</div> : null}
         </div>
       ) : null}
-      {thread.quote ? <div className={classes.quote}>{thread.quote}</div> : null}
+      {thread.quote ? <div className="mb-1.5 truncate border-l-2 border-research-warm/15 pl-[7px] font-serif text-[12px] text-dim italic">{thread.quote}</div> : null}
       {visibleComments.map((comment) => (
-        <div key={comment.id} className={classes.commentRow}>
-          <div className={classes.commentHeader}>
-            <span className={classes.author}>{comment.author}</span>
-            <span className={classes.time}>{moment(comment.timeStamp).fromNow()}</span>
+        <div key={comment.id} className="mb-1.5 last:mb-0">
+          <div className={COMMENT_HEADER_CLASSES}>
+            <span className={AUTHOR_CLASSES}>{comment.author}</span>
+            <span className={TIME_CLASSES}>{moment(comment.timeStamp).fromNow()}</span>
           </div>
-          <div className={classNames(classes.content, comment.deleted && classes.contentDeleted)}>
+          <div className={classNames("wrap-anywhere whitespace-pre-wrap", comment.deleted && "text-dim italic")}>
             {comment.content}
           </div>
         </div>
       ))}
-      <div className={classes.composerWrap} onClick={(e) => e.stopPropagation()}>
+      <div className="relative mt-1.5 border-t border-research-warm/7 pt-1.5 [&_[contenteditable='true']]:bg-research-warm/4 [&_[contenteditable='true']]:text-[12.5px] [&>button]:top-[19px] [&>button]:right-1.5 [&>button]:flex [&>button]:size-6 [&>button]:items-center [&>button]:justify-center [&>button]:p-0 [&>div]:mx-0 [&>div]:mt-1.5 [&>div]:mb-0" onClick={(e) => e.stopPropagation()}>
         <CommentsComposer
           submitAddComment={submitReply}
           thread={thread}

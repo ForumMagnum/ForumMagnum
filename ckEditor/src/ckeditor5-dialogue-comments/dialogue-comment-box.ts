@@ -13,6 +13,7 @@ import {
 	type DowncastConversionApi,
 } from 'ckeditor5';
 import { ELEMENTS as FOOTNOTE_ELEMENTS } from '../ckeditor5-footnote/src/constants';
+import { ckEditorClasses } from '../../../packages/lesswrong/lib/generated/ckEditorClasses';
 
 type DialoguesConfig = AnyBecauseTodo;
 
@@ -255,7 +256,7 @@ class SimpleBoxEditing extends Plugin {
         } );
         conversion.for( 'dataDowncast' ).elementToElement( {
             model: 'dialogueMessage',
-            view: getDataDowncastViewGenerator('dialogue-message ContentStyles-debateResponseBody', [
+            view: getDataDowncastViewGenerator(ckEditorClasses.dialogueMessage, [
                 'message-id',
                 'user-id',
                 'display-name',
@@ -429,16 +430,16 @@ function inputEditingDowncastViewGenerator(
 ): ContainerElement {
     const editor = this.editor;
 
-    const buttonAttributes = { type: 'button', class: 'CommentsNewForm-formButton MuiButton-root MuiButtonBase-root' };
+    const buttonAttributes = { type: 'button', class: ckEditorClasses.dialogueButton };
     const button = createButtonElement(viewWriter, buttonAttributes, editor);
 
     const userDisplayName = getUserDisplayName(modelElement);
-    const headerAttributes = { class: 'dialogue-message-input-header CommentUserName-author UsersNameDisplay-noColor' };
+    const headerAttributes = { class: ckEditorClasses.dialogueInputHeader };
     const headerElement = createHeaderElement(viewWriter, 'div', headerAttributes, userDisplayName);
 
     const userOrder = getUserOrder(modelElement);
     const userId = modelElement.getAttribute('user-id');
-    const sectionAttributes = { class: 'dialogue-message-input ContentStyles-debateResponseBody', 'user-order': userOrder, 'user-id': userId, 'display-name': userDisplayName };
+    const sectionAttributes = { class: ckEditorClasses.dialogueInput, 'user-order': userOrder, 'user-id': userId, 'display-name': userDisplayName };
     const section = viewWriter.createContainerElement( 'section', sectionAttributes ) as AnyBecauseTodo;
 
     viewWriter.insert(viewWriter.createPositionAt(section, 0), button);
@@ -452,12 +453,12 @@ function messageEditingDowncastViewGenerator(
 	{ writer: viewWriter }: DowncastConversionApi
 ) {
     const userOrder = getUserOrder(modelElement);
-    const sectionAttributes = { class: 'dialogue-message ContentStyles-debateResponseBody', 'user-order': userOrder };
+    const sectionAttributes = { class: ckEditorClasses.dialogueMessage, 'user-order': userOrder };
     const section = viewWriter.createContainerElement( 'section', sectionAttributes );
 
     const userDisplayName = getUserDisplayName(modelElement);
     const headerAttributes = {
-        class: 'dialogue-message-header CommentUserName-author UsersNameDisplay-noColor',
+        class: ckEditorClasses.dialogueHeader,
         contenteditable: 'false'
     };
     const headerElement = createHeaderElement(viewWriter, 'section', headerAttributes, userDisplayName);

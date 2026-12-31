@@ -3,31 +3,8 @@ import { useForm } from "@tanstack/react-form";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { type ContentsKey, contentsKey, isSameContents } from "../editor/AutoSavedEditorField";
 import { sanitizeEditableFieldValues } from "../tanstack-form-components/helpers";
-import { defineStyles, useStyles } from "../hooks/useStyles";
-import { primaryEditorButtonStyles, secondaryEditorButtonStyles } from "./editorButtonStyles";
+import { SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES, SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES } from "./editorButtonStyles";
 import { useSequenceEditor } from "./SequenceEditorContext";
-
-/**
- * The top margin matches the description's in reading mode (SequencesPage);
- * the bottom margin puts the reading-mode gap before the chapters after the
- * buttons instead. The button row keeps its height when empty, so the page
- * doesn't shift when the buttons appear.
- */
-const styles = defineStyles("SequenceDescriptionEditor", (theme: ThemeType) => ({
-  root: {
-    marginTop: 16,
-    marginBottom: 28,
-  },
-  buttonRow: {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: 8,
-    minHeight: 36,
-    marginTop: 4,
-  },
-  cancelButton: secondaryEditorButtonStyles(theme),
-  saveButton: primaryEditorButtonStyles(theme),
-}));
 
 type DescriptionContents = SequencesEdit["contents"];
 
@@ -126,7 +103,6 @@ function useDescriptionChangeTracking({ getContentsCallback, savedContentsRef, s
  * the editor, by changing its key, to show it.
  */
 const SequenceDescriptionEditor = () => {
-  const classes = useStyles(styles);
   const { sequence, saveSequenceNow, descriptionDraftRef, descriptionIsDirty, setDescriptionIsDirty } = useSequenceEditor();
   const [editorKey, setEditorKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
@@ -205,7 +181,12 @@ const SequenceDescriptionEditor = () => {
     setEditorKey((key) => key + 1);
   };
 
-  return <div className={classes.root}>
+  return <div
+    // The top margin matches the description's in reading mode (SequencesPage);
+    // the bottom margin puts the reading-mode gap before the chapters after the
+    // buttons instead.
+    className="mt-4 mb-7"
+  >
     <div
       onFocusCapture={captureBaseline}
       onPointerDownCapture={captureBaseline}
@@ -234,12 +215,15 @@ const SequenceDescriptionEditor = () => {
         />}
       </form.Field>
     </div>
-    <div className={classes.buttonRow}>
+    <div
+      // The height is so that the page doesn't shift when the buttons appear
+      className="mt-1 flex min-h-9 justify-end gap-2"
+    >
       {(descriptionIsDirty || isSaving) && <>
-        <button className={classes.cancelButton} disabled={isSaving} onClick={cancel}>
+        <button className={SEQUENCE_EDITOR_BUTTON_SECONDARY_CLASSES} disabled={isSaving} onClick={cancel}>
           Cancel
         </button>
-        <button className={classes.saveButton} disabled={isSaving} onClick={save}>
+        <button className={SEQUENCE_EDITOR_BUTTON_PRIMARY_CLASSES} disabled={isSaving} onClick={save}>
           {isSaving ? "Saving…" : (sequence.draft ? "Save" : "Publish changes")}
         </button>
       </>}

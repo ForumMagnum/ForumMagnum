@@ -5,7 +5,6 @@ import { useCurrentUser } from '../common/withUser';
 import { DialogContent } from "@/components/widgets/DialogContent";
 import { useNavigate } from '../../lib/routeUtil';
 import { useForm } from '@tanstack/react-form';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
 import { localGroupTypeFormOptions } from '@/lib/collections/localgroups/groupTypes';
 import { MultiSelectButtons } from '@/components/form-components/MultiSelectButtons';
@@ -58,35 +57,6 @@ const localGroupsEditQuery = gql(`
   }
 `);
 
-const styles = defineStyles('GroupFormDialog', (theme: ThemeType) => ({
-  localGroupForm: {
-    "& div": {
-      fontFamily: theme.typography.fontFamily,
-    },
-    "& .editor": {
-      minHeight: 50,
-      fontSize: "1.1rem",
-      position: "relative",
-    },
-    "& .form-submit": {
-      marginTop: 10,
-      textAlign: "right",
-    },
-    "& .form-component-select": {
-      "& label": {
-        display: "none",
-      },
-      "& .form-component-clear": {
-        display: "none"
-      },
-    },
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 const LocalGroupForm = ({
   initialData,
   isOnline: initialIsOnline,
@@ -99,7 +69,6 @@ const LocalGroupForm = ({
   onSuccess: (group: any) => void;
 }) => {
   const { isLW } = useForumType();
-  const classes = useStyles(styles);
   const formType = initialData ? 'edit' : 'new';
 
   const {
@@ -170,7 +139,7 @@ const LocalGroupForm = ({
       e.stopPropagation();
       void form.handleSubmit();
     }}>
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="name">
           {(field) => (
             <MuiTextField
@@ -181,7 +150,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="nameInAnotherLanguage">
           {(field) => (
             <MuiTextField
@@ -192,7 +161,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="organizerIds">
           {(field) => (
             <FormUserMultiselect
@@ -203,7 +172,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="contents">
           {(field) => (
             <EditorFormComponent
@@ -223,7 +192,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      {isLW && <div className={classes.fieldWrapper}>
+      {isLW && <div className="my-4">
         <form.Field name="types">
           {(field) => (
             <MultiSelectButtons
@@ -235,7 +204,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>}
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="isOnline" listeners={{
           onChange: ({ value, fieldApi }) => {
             if (value === false) {
@@ -259,7 +228,7 @@ const LocalGroupForm = ({
             return null;
           }
 
-          return <div className={classes.fieldWrapper}>
+          return <div className="my-4">
             <form.Field name="googleLocation">
               {(field) => (
                 <LocationFormComponent
@@ -273,7 +242,7 @@ const LocalGroupForm = ({
         }}
       </form.Subscribe>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="contactInfo">
           {(field) => (
             <MuiTextField
@@ -284,7 +253,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="facebookLink">
           {(field) => (
             <MuiTextField
@@ -295,7 +264,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="facebookPageLink">
           {(field) => (
             <MuiTextField
@@ -306,7 +275,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="meetupLink">
           {(field) => (
             <MuiTextField
@@ -317,7 +286,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="slackLink">
           {(field) => (
             <MuiTextField
@@ -328,7 +297,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="website">
           {(field) => (
             <MuiTextField
@@ -339,7 +308,7 @@ const LocalGroupForm = ({
         </form.Field>
       </div>
 
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="bannerImageId">
           {(field) => (
             <LWTooltip inlineBlock={false} placement="left-start" title='Recommend 1640x856 px, 1.91:1 aspect ratio (same as Facebook)'>
@@ -355,7 +324,7 @@ const LocalGroupForm = ({
 
       {/* Made a deliberate choice to get rid of the form group surrounding this single field */}
       {formType === 'edit' && userIsAdminOrMod(currentUser) && (
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="deleted">
             {(field) => (
               <FormComponentCheckbox
@@ -390,7 +359,6 @@ const GroupFormDialog = ({ onClose, documentId, isOnline }: {
   const currentUser = useCurrentUser();
   const { flash } = useMessages();
   const navigate = useNavigate();
-  const classes = useStyles(styles);
 
   const { loading, data } = useQuery(localGroupsEditQuery, {
     variables: { documentId: documentId },
@@ -416,7 +384,7 @@ const GroupFormDialog = ({ onClose, documentId, isOnline }: {
     open={true}
     onClose={onClose}
   >
-    <DialogContent className={classes.localGroupForm}>
+    <DialogContent className="[&_.editor]:relative [&_.editor]:min-h-[50px] [&_.editor]:text-[1.1rem] [&_.form-component-select_.form-component-clear]:hidden [&_.form-component-select_label]:hidden [&_.form-submit]:mt-2.5 [&_.form-submit]:text-right [&_div]:font-sans">
       <LocalGroupForm
         initialData={initialData}
         isOnline={isOnline}
@@ -428,6 +396,5 @@ const GroupFormDialog = ({ onClose, documentId, isOnline }: {
 }
 
 export default GroupFormDialog;
-
 
 

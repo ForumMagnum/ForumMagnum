@@ -1,5 +1,5 @@
 import React, { ReactNode } from 'react';
-import { descriptionStyles } from './SpotlightDescriptionStyles';
+import { spotlightDescriptionRules } from './SpotlightDescriptionStyles';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -11,10 +11,7 @@ const styles = defineStyles('SpotlightEditorStyles', (theme: ThemeType) => ({
         display: "flex",
         flexWrap: "wrap",
       },
-      '& .input-description': {
-        width: "100%",
-        ...descriptionStyles(theme),
-      },
+      '& .input-description': spotlightDescriptionRules(theme),
       '& .input-spotlightImageId, & .input-darkImageId, & .input-spotlightSplashImageUrl': {
         width: "50%"
       },

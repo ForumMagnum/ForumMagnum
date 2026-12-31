@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { getReviewPhase, REVIEW_YEAR } from '../../lib/reviewUtils';
 import sortBy from 'lodash/sortBy';
 import PostsItem from "../posts/PostsItem";
@@ -11,9 +12,6 @@ import ReviewDashboardButtons from "./ReviewDashboardButtons";
 import PostInteractionStripe from "./PostInteractionStripe";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const PostsReviewVotingListMultiQuery = gql(`
   query multiPostQuickReviewPage2022Query($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -26,89 +24,7 @@ const PostsReviewVotingListMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('QuickReviewPage2022', (theme: ThemeType) => ({
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: `
-      minmax(10px, 0.5fr) minmax(100px, 740px) minmax(30px, 0.5fr) minmax(300px, 740px) minmax(30px, 0.5fr)
-    `,
-    gridTemplateAreas: `
-    "... leftColumn ... rightColumn ..."
-    `,
-    paddingBottom: 175,
-    alignItems: "start",
-    [breakpoints.down('sm')]: {
-      display: "block"
-    }
-  },
-  leftColumn: {
-    gridArea: "leftColumn",
-    position: "sticky",
-    top: 72,
-    paddingLeft: 24,
-    paddingRight: 36,
-    [breakpoints.down('sm')]: {
-      gridArea: "unset",
-      paddingLeft: 0,
-      paddingRight: 0,
-      overflow: "unset",
-      height: "unset",
-      position: "unset"
-    }
-  },
-  rightColumn: {
-    gridArea: "rightColumn",
-    [breakpoints.down('sm')]: {
-      gridArea: "unset"
-    },
-  },
-  root: {
-    display: "flex"
-  },
-  menu: {
-    position: "sticky",
-    top:0,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    ...theme.typography.body2,
-    backgroundColor: theme.palette.panelBackground.default,
-    zIndex: theme.zIndexes.reviewVotingMenu,
-    padding: 10,
-    marginBottom: 2,
-    // background: theme.palette.grey[310],
-    flexWrap: "wrap"
-  },
-  sortingOptions: {
-    whiteSpace: "pre",
-    display: "flex",
-    [breakpoints.down('xs')]: {
-      paddingTop: 12,
-      paddingLeft: 4
-    }
-  },
-  reviewProgressBar: {
-    marginRight: "auto"
-  },
-  postRoot: {
-    position: "relative",
-    paddingLeft: 6,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    borderBottomWidth: 2,
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-  },
-  loading: {
-    opacity: .5
-  },  
-  loadMore: {
-    ...theme.typography.body2,
-    color: theme.palette.primary.main,
-    marginRight: "auto"
-  }
-}));
-
 export const QuickReviewPage2022 = () => {
-  const classes = useStyles(styles);
   const reviewYear = REVIEW_YEAR
   const [expandedPost, setExpandedPost] = useState<PostsReviewVotingList|null>(null)
   const [truncatePosts, setTruncatePosts] = useState<boolean>(true)
@@ -140,8 +56,8 @@ export const QuickReviewPage2022 = () => {
     }
   }
 
-  return <div className={classes.grid}>
-    <div className={classes.leftColumn}>
+  return <div className="grid grid-cols-[minmax(10px,0.5fr)_minmax(100px,740px)_minmax(30px,0.5fr)_minmax(300px,740px)_minmax(30px,0.5fr)] items-start pb-[175px] [grid-template-areas:'..._leftColumn_..._rightColumn_...'] max-md:block">
+    <div className="sticky top-[72px] pr-9 pl-6 [grid-area:leftColumn] max-md:tw-static max-md:h-auto max-md:overflow-visible max-md:px-0 max-md:[grid-area:unset]">
       {!expandedPost && <div>
         <FrontpageReviewWidget showFrontpageItems={false} reviewYear={reviewYear}/>
         <ReviewPhaseInformation reviewYear={reviewYear} reviewPhase={"REVIEWS"}/>
@@ -156,13 +72,13 @@ export const QuickReviewPage2022 = () => {
         setExpandedPost={setExpandedPost}
       />}
     </div>
-    <div className={classes.rightColumn}>
-      <div className={classes.menu}>
+    <div className="[grid-area:rightColumn] max-md:[grid-area:unset]">
+      <div className="sticky top-0 z-review-voting-menu mb-0.5 flex flex-wrap items-center justify-between bg-panel-default p-2.5 type-body2">
         Top Unreviewed Posts
       </div>
-      <div className={loading ? classes.loading : undefined}>
+      <div className={classNames(loading && "opacity-50")}>
         {truncatedPostsResults.map(post => {
-          return <div key={post._id} onClick={() => setExpandedPost(post)} className={classes.postRoot}>
+          return <div key={post._id} onClick={() => setExpandedPost(post)} className="relative border-b-2 border-grey-alpha/5 bg-page-active-area-background pl-1.5 dark:border-b-grey-alpha/20">
             <PostsItem 
               post={post} 
               showKarma={false}
@@ -173,7 +89,7 @@ export const QuickReviewPage2022 = () => {
         })}
       </div>
       <SectionFooter>
-        <div className={classes.loadMore}>
+        <div className="mr-auto type-body2 text-primary-main">
           {loading && <Loading/>}
           <a onClick={() => handleLoadMore()}>Load More ({truncatedPostsResults.length}/{totalCount})</a>
         </div>

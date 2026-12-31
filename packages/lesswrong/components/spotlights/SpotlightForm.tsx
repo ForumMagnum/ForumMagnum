@@ -2,12 +2,11 @@ import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlacehold
 import { useForm } from "@tanstack/react-form";
 import classNames from "classnames";
 import React from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { ImageUpload } from "@/components/form-components/ImageUpload";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/formButtonClasses";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
@@ -39,21 +38,6 @@ const SpotlightEditQueryFragmentMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('SpotlightForm', (theme: ThemeType) => ({
-  defaultFormSection: {
-    display: 'flex',
-    flexWrap: 'wrap',
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  descriptionField: {
-    width: '100%',
-  },
-  submitButton: submitButtonStyles(theme),
-}));
-
 export const SpotlightForm = ({
   initialData,
   descriptionOnly,
@@ -63,11 +47,9 @@ export const SpotlightForm = ({
   descriptionOnly?: boolean;
   onSuccess: (doc: SpotlightEditQueryFragment) => void;
 }) => {
-  const classes = useStyles(formStyles);
-
   const formType = initialData ? 'edit' : 'new';
 
-  const inputFieldClass = classNames('form-input', classes.fieldWrapper);
+  const inputFieldClass = "form-input";
 
   const {
     onSubmitCallback,
@@ -148,7 +130,7 @@ export const SpotlightForm = ({
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      <div className={classes.defaultFormSection}>
+      <div className="flex flex-wrap">
         {!descriptionOnly && <>
           <div className={classNames('input-documentId', inputFieldClass)}>
             <form.Field name="documentId">
@@ -360,8 +342,7 @@ export const SpotlightForm = ({
           </div>
         </>}
 
-
-        <div className={classNames("form-component-EditorFormComponent", 'input-description', inputFieldClass, classes.descriptionField)}>
+        <div className={classNames("form-component-EditorFormComponent input-description w-full", inputFieldClass)}>
           <form.Field name="description">
             {(field) => (
               <EditorFormComponent
@@ -413,7 +394,7 @@ export const SpotlightForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
             >
               Submit
             </Button>

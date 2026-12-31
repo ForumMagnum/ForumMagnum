@@ -14,7 +14,7 @@ import classNames from 'classnames';
 import { useCurrentUser } from '../common/withUser';
 import {AnalyticsContext} from "../../lib/analyticsEvents";
 import { hasEventsSetting, siteNameWithArticleSetting, taglineSetting, nofollowKarmaThreshold } from '@/lib/instanceSettings';
-import { separatorBulletStyles } from '../common/SectionFooter';
+import { SEPARATOR_BULLETS_CLASSES } from '../common/SectionFooter';
 import { getSortOrderOptions } from '../../lib/collections/posts/dropdownOptions';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { useMessages } from '../common/withMessages';
@@ -57,9 +57,6 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
 import CommentsDraftList from '../comments/CommentsDraftList';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const UsersProfileMultiQuery = gql(`
   query multiUserUsersProfileQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -72,88 +69,7 @@ const UsersProfileMultiQuery = gql(`
   }
 `);
 
-export const sectionFooterLeftStyles = {
-  flexGrow: 1,
-  display: "flex",
-  '&&:after': {
-    content: '""'
-  }
-}
-
-const styles = defineStyles('UsersProfile', (theme: ThemeType) => ({
-  profilePage: {
-    marginLeft: "auto",
-    [breakpoints.down('sm')]: {
-      paddingTop: 10,
-      margin: 0,
-    }
-  },
-  usernameTitle: {
-    ...theme.typography.display3,
-    ...theme.typography.headerStyle,
-    marginTop: 0,
-  },
-  deletedUserName: {
-    textDecoration: "line-through",
-  },
-  userInfo: {
-    display: "flex",
-    flexWrap: "wrap",
-    color: theme.palette.lwTertiary.main,
-    marginTop: 8,
-    [breakpoints.up('sm')]: {
-      ...separatorBulletStyles(theme),
-    },
-    [breakpoints.down('sm')]: {
-      ...separatorBulletStyles(theme, 0.375),
-    },
-  },
-  meta: {
-    ...sectionFooterLeftStyles,
-    [breakpoints.down('sm')]: {
-      width: "100%",
-      marginBottom: 8,
-    }
-  },
-  icon: {
-    '&$specificalz': {
-      fontSize: 18,
-      color: theme.palette.icon.dim,
-      marginRight: 4
-    }
-  },
-  actions: {
-    marginLeft: 20,
-  },
-  bio: {
-    marginTop: 24,
-  },
-  postsTitle: {
-    cursor: "pointer"
-  },
-  // Dark Magick
-  // https://giphy.com/gifs/psychedelic-art-phazed-12GGadpt5aIUQE
-  specificalz: {},
-  userMetaInfo: {
-    display: "inline-flex"
-  },
-  copyIcon: {
-    fontSize: 14
-  },
-  subscribeButton: {
-    display: "flex",
-  },
-  commentSorting: {
-    marginRight: 30,
-    [breakpoints.down('xs')]: {
-      marginRight: 0,
-    },
-  },
-  dialogueButton: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-}))
+const ICON_CLASSES = "mr-1 text-[18px] text-grey-alpha/50";
 
 export const getUserFromResults = <T extends UsersMinimumInfo>(results: Array<T>|null|undefined): T|null => {
   // HOTFIX: Filtering out invalid users
@@ -165,7 +81,6 @@ const UsersProfileFn = ({terms, slug}: {
   slug: string,
 }) => {
   const { isAF, forumType } = useForumType();
-  const classes = useStyles(styles);
   const [showSettings, setShowSettings] = useState(false);
 
   const currentUser = useCurrentUser();
@@ -213,38 +128,38 @@ const UsersProfileFn = ({terms, slug}: {
     const userPostCount = !isAF ? postCount || 0 : afPostCount || 0
     const userCommentCount = !isAF ? commentCount || 0 : afCommentCount || 0
 
-      return <div className={classes.meta}>
+      return <div className="flex grow after:content-['']! max-md:mb-2 max-md:w-full">
 
-        { !isAF && <TooltipSpan title={`${userKarma} karma`} className={classes.userMetaInfo}>
-          <StarIcon className={classNames(classes.icon, classes.specificalz)}/>
+        { !isAF && <TooltipSpan title={`${userKarma} karma`} className="inline-flex">
+          <StarIcon className={ICON_CLASSES}/>
           <MetaInfo title="Karma">
             {userKarma}
           </MetaInfo>
         </TooltipSpan>}
 
-        {!!userAfKarma && <TooltipSpan title={`${userAfKarma} karma${(!isAF) ? " on alignmentforum.org" : ""}`} className={classes.userMetaInfo}>
-          <OmegaIcon className={classNames(classes.icon, classes.specificalz)}/>
+        {!!userAfKarma && <TooltipSpan title={`${userAfKarma} karma${(!isAF) ? " on alignmentforum.org" : ""}`} className="inline-flex">
+          <OmegaIcon className="mr-1 text-[18px]! text-grey-alpha/50"/>
           <MetaInfo title="Alignment Karma">
             {userAfKarma}
           </MetaInfo>
         </TooltipSpan>}
 
-        <TooltipSpan title={`${userPostCount} posts`} className={classes.userMetaInfo}>
-          <DescriptionIcon className={classNames(classes.icon, classes.specificalz)}/>
+        <TooltipSpan title={`${userPostCount} posts`} className="inline-flex">
+          <DescriptionIcon className={ICON_CLASSES}/>
           <MetaInfo title="Posts">
             {userPostCount}
           </MetaInfo>
         </TooltipSpan>
 
-        <TooltipSpan title={`${userCommentCount} comments`} className={classes.userMetaInfo}>
-          <MessageIcon className={classNames(classes.icon, classes.specificalz)}/>
+        <TooltipSpan title={`${userCommentCount} comments`} className="inline-flex">
+          <MessageIcon className={ICON_CLASSES}/>
           <MetaInfo title="Comments">
             { userCommentCount }
           </MetaInfo>
         </TooltipSpan>
 
-        <TooltipSpan title={`${tagRevisionCount||0} wikitag edit${tagRevisionCount === 1 ? '' : 's'}`} className={classes.userMetaInfo}>
-          <PencilIcon className={classNames(classes.icon, classes.specificalz)}/>
+        <TooltipSpan title={`${tagRevisionCount||0} wikitag edit${tagRevisionCount === 1 ? '' : 's'}`} className="inline-flex">
+          <PencilIcon className={ICON_CLASSES}/>
           <MetaInfo>
             { tagRevisionCount||0 }
           </MetaInfo>
@@ -254,7 +169,7 @@ const UsersProfileFn = ({terms, slug}: {
 
   const render = () => {
     if (loading) {
-      return <div className={classNames("page", "users-profile", classes.profilePage)}>
+      return <div className="page users-profile ml-auto max-md:m-0 max-md:pt-2.5">
         <Loading/>
       </div>
     }
@@ -317,25 +232,26 @@ const UsersProfileFn = ({terms, slug}: {
     const showMessageButton = currentUser?._id !== user._id
 
     return (
-      <div className={classNames("page", "users-profile", classes.profilePage)}>
+      <div className="page users-profile ml-auto max-md:m-0 max-md:pt-2.5">
         <StatusCodeSetter status={200}/>
         <StructuredData generate={() => getUserStructuredData(user, forumType)}/>
         <AnalyticsContext pageContext={"userPage"}>
           {/* Bio Section */}
           <SingleColumnSection>
-            <div className={classNames(classes.usernameTitle, {
-              [classes.deletedUserName]: user.deleted
-            })}>
+            <div className={classNames("type-display3 mt-0 font-header", user.deleted && "line-through")}>
               {username}
             </div>
             {user.deleted && "(account deleted)"}
-            <Typography variant="body2" className={classes.userInfo}>
+            <Typography variant="body2" className={classNames(
+              SEPARATOR_BULLETS_CLASSES,
+              "mt-2 flex flex-wrap text-lw-tertiary-main max-md:[--separator-bullet-spacing:6px]",
+            )}>
               { renderMeta() }
               { currentUser?.isAdmin &&
                 <div>
                   <LWTooltip title="Click to copy userId" placement="right">
                     <CopyToClipboard text={user._id} onCopy={()=>flash({messageString:"userId copied!"})}>
-                      <CopyIcon className={classes.copyIcon} />
+                      <CopyIcon className="text-[14px]" />
                     </CopyToClipboard>
                   </LWTooltip>
                 </div>
@@ -349,7 +265,7 @@ const UsersProfileFn = ({terms, slug}: {
               </NewConversationButton> }
               { showMessageButton && (
                 <div
-                  className={classes.subscribeButton}
+                  className="flex"
                   onClick={() => openDialog({ 
                     name: "NewDialogueDialog", 
                     contents: ({onClose}) => <NewDialogueDialog
@@ -364,7 +280,7 @@ const UsersProfileFn = ({terms, slug}: {
               { <UserNotifyDropdown 
                 user={user} 
                 popperPlacement="bottom-end"
-                className={classes.subscribeButton} 
+                className="flex"
               /> }
               {userCanEditUser(currentUser, user) && <Link to={userGetEditUrl(user, currentUser)}>
                 Account Settings
@@ -372,7 +288,7 @@ const UsersProfileFn = ({terms, slug}: {
             </Typography>
 
             {user.htmlBio && <ContentStyles contentType="post">
-              <ContentItemBody className={classes.bio} dangerouslySetInnerHTML={{__html: user.htmlBio }} description={`user ${user._id} bio`} nofollow={(user.karma || 0) < nofollowKarmaThreshold.get(forumType)}/>
+              <ContentItemBody className="mt-6" dangerouslySetInnerHTML={{__html: user.htmlBio }} description={`user ${user._id} bio`} nofollow={(user.karma || 0) < nofollowKarmaThreshold.get(forumType)}/>
             </ContentStyles>}
           </SingleColumnSection>
 
@@ -414,7 +330,7 @@ const UsersProfileFn = ({terms, slug}: {
           }
           {/* Posts Section */}
           <SingleColumnSection>
-            <div className={classes.postsTitle} onClick={() => setShowSettings(!showSettings)}>
+            <div className="cursor-pointer" onClick={() => setShowSettings(!showSettings)}>
               <SectionTitle title={"Posts"}>
                 <SettingsButton label={`Sorted by ${ getSortOrderOptions()[currentPostSortingMode].label }`}/>
               </SectionTitle>
@@ -460,7 +376,7 @@ const UsersProfileFn = ({terms, slug}: {
               <RecentComments selector={{ afSubmissions: { authorIsUnreviewed: null, userId: user._id } }} limit={5}/>
             </SingleColumnSection>}
             <SingleColumnSection>
-              <SectionTitle title={<Link to={`${userGetProfileUrl(user)}/replies`}>Comments</Link>} rootClassName={classes.commentSorting}>
+              <SectionTitle title={<Link to={`${userGetProfileUrl(user)}/replies`}>Comments</Link>} rootClassName="mr-[30px] max-sm:mr-0">
                 <AnalyticsContext pageElementContext='userProfileCommentSort'>
                   Sorted by <CommentsSortBySelector setRestoreScrollPos={setRestoreScrollPos} />
                 </AnalyticsContext>

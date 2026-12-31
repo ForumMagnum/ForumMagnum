@@ -1,90 +1,10 @@
 import React, { useState } from 'react';
-import { tagStyle, smallTagTextStyle } from './FooterTag';
 import classNames from 'classnames';
 import LWTooltip from "../common/LWTooltip";
 import LoadMore from "../common/LoadMore";
 import ForumIcon from "../common/ForumIcon";
 import KeystrokeDisplay from "@/components/sunshineDashboard/supermod/KeystrokeDisplay";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TagsChecklist", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 8,
-    display: "flex",
-    flexWrap: "wrap"
-  },
-  checkbox: {
-    padding: "0 8px 2px 0",
-    '& svg': {
-      height:14,
-      width: 14
-    }
-  },
-  tag: {
-    ...tagStyle(theme),
-    backgroundColor: "unset",
-    color: theme.palette.grey[500],
-    border: theme.palette.border.extraFaint,
-    '&:hover': {
-      border: theme.palette.border.grey300,
-      color: theme.palette.grey[800]
-    },
-  },
-  tagWithShortcut: {
-    display: 'inline-flex',
-    alignItems: 'baseline',
-    position: 'relative',
-  },
-  selectedTag: {
-    display: 'inline-flex',
-    alignItems: 'baseline',
-    position: 'relative',
-    columnGap: 4,
-    ...tagStyle(theme),
-    cursor: 'default'
-  },
-  smallTag: {
-    ...smallTagTextStyle(theme),
-    "& .TagsChecklist-removeTag svg": {
-      top: 2
-    },
-  },
-  finalTag: {
-    marginRight: 8,
-  },
-  removeTag: {
-    background: 'transparent',
-    color: 'inherit',
-    width: 15,
-    '&:hover': {
-      opacity: 0.5
-    },
-    '& svg': {
-      position: 'absolute',
-      top: 7,
-      right: 6,
-      width: 13,
-      height: 13,
-    },
-  },
-  loadMore: {
-    color: theme.palette.grey[500],
-    whiteSpace: "nowrap",
-  },
-  smallLoadMore: {
-    fontSize: 13,
-    fontWeight: 600,
-  },
-  loadingSpinner: {
-    display: 'inline-block',
-    marginLeft: 8,
-    '& svg': {
-      width: 14,
-      height: 14,
-    },
-  },
-}));
+import { SELECTED_TAG_CHIP_CLASSES, SMALL_TAG_CHIP_CLASSES, TAG_CHIP_CLASSES } from '@/components/tagging/tagChipStyles';
 
 export interface ChecklistTag {
   _id: string;
@@ -113,7 +33,6 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
   shortNames?: boolean,
   keyboardShortcuts?: Record<string, string>,
 }) => {
-  const classes = useStyles(styles);
   const [loadMoreClicked, setLoadMoreClicked] = useState(false);
 
   const getTagsToDisplay = (): TagsChecklistItem[] => {
@@ -159,17 +78,22 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
         return tagChecklistItem.selected ? (
           <div
             key={tagChecklistItem.tag._id}
-            className={classNames(classes.selectedTag, {
-              [classes.smallTag]: smallText,
-              [classes.finalTag]: i === tagsToDisplay.length - 1,
-            })}
+            className={classNames(
+              SELECTED_TAG_CHIP_CLASSES,
+              "TagsChecklist-selectedTag relative",
+              smallText && SMALL_TAG_CHIP_CLASSES,
+              i === tagsToDisplay.length - 1 && "TagsChecklist-finalTag mr-2",
+            )}
           >
             {getTagName(tagChecklistItem)}
             {shortcut ? (
               <KeystrokeDisplay keystroke={shortcut} withMargin />
             ) : null}
             <button
-              className={classes.removeTag} 
+              className={classNames(
+                "w-[15px] bg-transparent text-inherit hover:opacity-50 [&_svg]:absolute [&_svg]:right-1.5 [&_svg]:size-[13px]",
+                smallText ? "[&_svg]:top-0.5" : "[&_svg]:top-[7px]",
+              )}
               onClick={() => handleOnTagRemoved(tagChecklistItem.tag, selectedTagIds)}
             >
               <ForumIcon icon="Close" />
@@ -188,11 +112,13 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
             hideOnTouchScreens
           >
             <div
-              className={classNames(classes.tag, {
-                [classes.smallTag]: smallText,
-                [classes.finalTag]: i === tagsToDisplay.length - 1,
-                [classes.tagWithShortcut]: shortcut,
-              })}
+              className={classNames(
+                TAG_CHIP_CLASSES,
+                "TagsChecklist-tag border-grey-alpha/8 text-grey-500 hover:border-grey-300 hover:text-grey-800",
+                smallText && SMALL_TAG_CHIP_CLASSES,
+                i === tagsToDisplay.length - 1 && "TagsChecklist-finalTag mr-2",
+                shortcut && "relative inline-flex items-baseline",
+              )}
               onClick={() => handleOnTagSelected(tagChecklistItem.tag, selectedTagIds)}
             >
               {getTagName(tagChecklistItem)}
@@ -206,9 +132,7 @@ const TagsChecklist = ({onTagSelected = () => {}, onTagRemoved = () => {}, selec
       {shouldDisplayLoadMore && <LoadMore
         message={`${numHidden} more`}
         loadMore={() => setLoadMoreClicked(true)}
-        className={classNames(classes.loadMore, {
-          [classes.smallLoadMore]: smallText,
-        })}
+        className={classNames("whitespace-nowrap text-grey-500!", smallText && "text-[13px] font-semibold")}
       />}
     </>
   );

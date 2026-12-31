@@ -104,19 +104,12 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
     position: "relative",
     left: -1
   },
-  header2: {
-    gridArea: "header2",
-    ...theme.typography.display1,
-    ...theme.typography.postStyle,
-  },
   price: {
     fontSize: theme.typography.body1.fontSize,
     fontWeight: 600,
   },
   bookTitle: {
     position: "relative",
-    ...theme.typography.display2,
-    ...theme.typography.postStyle,
     marginTop: 0,
     marginBottom: 16
   },
@@ -136,7 +129,6 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
   },
 
   bookCheckout: {
-    ...theme.typography.commentStyle,
     gridArea: "bookCheckout",
     display: "flex",
     textAlign: "center",
@@ -239,13 +231,11 @@ const styles = defineStyles('Book2019Landing', (theme: ThemeType) => ({
     fontSize: "1.3rem",
   },
   availabilityNotice: {
-    ...theme.typography.commentStyle,
     fontSize: '1rem',
     marginTop: 8,
     color: theme.palette.text.dim60,
   },
   faqLink: {
-    ...theme.typography.commentStyle,
     fontWeight: "1rem",
     marginTop: 8,
     color: theme.palette.primary.main
@@ -279,7 +269,7 @@ const Book2019Landing = () => {
       </div>
       <div className={classes.wrapper}>
         <div className={classes.title}>
-          <div className={classes.bookTitle}>
+          <div className={classNames("type-display2 type-post", classes.bookTitle)}>
             The Engines of Cognition
           </div>
           <div className={classes.essaysBy}>

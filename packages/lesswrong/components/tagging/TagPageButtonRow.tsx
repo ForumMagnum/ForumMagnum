@@ -22,101 +22,8 @@ import { ContentItemBody } from "../contents/ContentItemBody";
 import ForumIcon from "../common/ForumIcon";
 import { TagOrLensLikeButton } from "./lenses/LensTab";
 import { TagPageActionsMenuButton } from "./TagPageActionsMenu";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const PODCAST_ICON_SIZE = 20;
-const PODCAST_ICON_PADDING = 3;
-
-const styles = defineStyles("TagPageButtonRow", (theme: ThemeType) => ({
-  buttonsRow: {
-    ...theme.typography.body2,
-    color: theme.palette.grey[700],
-    display: "flex",
-    flexWrap: "wrap",
-    columnGap: 16,
-    '& svg': {
-      height: 20,
-      width: 20,
-      marginBottom: 1, // JP it's fine, stop adjusting single pixels
-      cursor: "pointer",
-      color: theme.palette.grey[700]
-    },
-    "@media print": {
-      display: "none",
-    },
-  },
-  headerSubforumLink: {
-    alignItems: "center",
-    marginRight: 16,
-    display: "none",
-    [breakpoints.down('sm')]: {
-      display: "flex",
-    },
-  },
-  likeButtonWrapper: {
-    fontSize: 12,
-  },
-  buttonTooltip: {
-    display: "flex",
-    alignItems: "center",
-  },
-  button: {
-    display: "flex",
-    alignItems: "center",
-  },
-  buttonLabel: {
-    [breakpoints.down('sm')]: {
-      display: "none"
-    }
-  },
-  lockIcon: {
-    display: "flex",
-    alignItems: "center",
-    '&:hover': {
-      opacity: 1
-    },
-    '& svg': {
-      color: theme.palette.grey[600],
-    }
-  },
-  subscribeToWrapper: {
-    display: "flex !important",
-    marginLeft: -2,
-    marginRight: -5,
-    '& .MuiListItemIcon-root': {
-      marginRight: "unset !important",
-    },
-  },
-  subscribeTo: {
-  },
-  helpImprove: {
-    [breakpoints.down('sm')]: {
-      display: "none"
-    },
-    marginLeft: 'auto',
-    color: theme.palette.grey[700],
-    ...theme.typography.italic,
-  },
-  newLensIcon: {},
-  togglePodcastContainer: {
-    alignSelf: 'center',
-    color: theme.palette.text.dim3,
-    height: PODCAST_ICON_SIZE,
-  },
-  audioIcon: {
-    width: PODCAST_ICON_SIZE + (PODCAST_ICON_PADDING * 2) + "px !important",
-    height: PODCAST_ICON_SIZE + (PODCAST_ICON_PADDING * 2) + "px !important",
-    padding: PODCAST_ICON_PADDING,
-    transform: `translateY(-3px)`,
-    marginRight: -3
-  },
-  audioIconOn: {
-    background: theme.palette.icon.dim05,
-    borderRadius: theme.borderRadius.small,
-  },
-}));
+const LOCK_ICON_CLASSES = "flex items-center hover:opacity-100 [&_svg]:text-grey-600!";
 
 /**
  * Returns whether the current user can edit the tag, and if not, why not.
@@ -147,7 +54,6 @@ const TagPageButtonRow = ({tag, selectedLens, editing, setEditing, hideLabels = 
   showEmbeddedPlayer?: boolean;
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   const currentUser = useCurrentUser();
   const { tag: beginnersGuideContentTag } = useTagBySlug("tag-cta-popup", "TagFragment");
@@ -222,7 +128,7 @@ const TagPageButtonRow = ({tag, selectedLens, editing, setEditing, hideLabels = 
 
   // Audio toggle element
   const audioToggle = isTagAllowedType3Audio(tag, forumType) && toggleEmbeddedPlayer && (
-    <LWTooltip title={'Listen to this page'} className={classes.togglePodcastContainer}>
+    <LWTooltip title={'Listen to this page'} className="h-5 self-center text-grey-600">
       <a href="#" onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -230,9 +136,12 @@ const TagPageButtonRow = ({tag, selectedLens, editing, setEditing, hideLabels = 
       }}>
         <ForumIcon 
           icon="VolumeUp" 
-          className={classNames(classes.audioIcon, {[classes.audioIconOn]: showEmbeddedPlayer})} 
+          className={classNames(
+            "-mr-[3px] size-[26px]! -translate-y-[3px] p-[3px]",
+            showEmbeddedPlayer && "rounded-sm bg-grey-alpha/8",
+          )}
         />
-        <span className={classes.buttonLabel}>
+        <span className="max-md:hidden">
           {!hideLabels && "Listen"}
         </span>
       </a>
@@ -240,35 +149,39 @@ const TagPageButtonRow = ({tag, selectedLens, editing, setEditing, hideLabels = 
   );
 
   return <AnalyticsContext pageSectionContext="tagPageButtonRow">
-    <div className={classNames(classes.buttonsRow, className)}>
+    <div className={classNames(
+      "flex flex-wrap gap-x-4 type-body2 text-grey-700 print:hidden [&_svg]:size-5 [&_svg]:cursor-pointer [&_svg]:text-grey-700",
+      // JP it's fine, stop adjusting single pixels
+      "[&_svg]:mb-px",
+      className,
+    )}>
       {audioToggle}
       {!editing && <LWTooltip
-        className={classes.buttonTooltip}
+        className="flex! items-center"
         title={editTooltip}
       >
-        {canEdit ? (<a className={classes.button} onClick={handleEditClick}>
+        {canEdit ? (<a className="flex items-center" onClick={handleEditClick}>
           <EditOutlinedIcon />
-          <span className={classes.buttonLabel}>
+          <span className="max-md:hidden">
             {!hideLabels && "Edit"}
           </span>
-        </a>) : (<a className={classes.lockIcon} onClick={() => {}}><LockIcon className={classes.lockIcon}/>
-          <span className={classes.buttonLabel}>
+        </a>) : (<a className={LOCK_ICON_CLASSES} onClick={() => {}}><LockIcon className={LOCK_ICON_CLASSES}/>
+          <span className="max-md:hidden">
             {!hideLabels && "Edit"}
           </span>
         </a>)}
       </LWTooltip>}
       <Link
-        className={classes.button}
+        className="flex items-center"
         to={tagGetHistoryUrl(tag)}
       >
-        <HistoryIcon /><span className={classes.buttonLabel}>
+        <HistoryIcon /><span className="max-md:hidden">
           {!hideLabels && "History"}
         </span>
       </Link>
-      {!userHasNewTagSubscriptions(currentUser) && !tag.wikiOnly && !editing && <LWTooltip title="Get notifications when posts are added to this tag." className={classes.subscribeToWrapper}>
+      {!userHasNewTagSubscriptions(currentUser) && !tag.wikiOnly && !editing && <LWTooltip title="Get notifications when posts are added to this tag." className="-mr-[5px] -ml-0.5 flex! [&_.MuiListItemIcon-root]:mr-0!">
         <NotifyMeButton
           document={tag}
-          className={classes.subscribeTo}
           showIcon
           hideLabel={hideLabels}
           hideLabelOnMobile
@@ -277,12 +190,12 @@ const TagPageButtonRow = ({tag, selectedLens, editing, setEditing, hideLabels = 
           subscriptionType={subscriptionTypes.newTagPosts}
         />
       </LWTooltip>}
-      <div className={classes.button}><TagDiscussionButton tag={tag} hideLabel={hideLabels} hideLabelOnMobile hideParens /></div>
-      {selectedLens && <div className={classes.likeButtonWrapper}>
+      <div className="flex items-center"><TagDiscussionButton tag={tag} hideLabel={hideLabels} hideLabelOnMobile hideParens /></div>
+      {selectedLens && <div className="text-[12px]">
         <TagOrLensLikeButton lens={selectedLens} isSelected={true} stylingVariant="buttonRow" />
       </div>}
       {!userHasNewTagSubscriptions(currentUser) && !hideLabels && <LWTooltip
-        className={classes.helpImprove}
+        className="ml-auto text-grey-700 italic max-md:hidden"
         title={editTooltip}
       >
         <a onClick={handleEditClick}>

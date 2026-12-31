@@ -23,9 +23,7 @@ import DashboardWikiEditsTab from './DashboardWikiEditsTab';
 import DashboardSubscriptionsTab from './DashboardSubscriptionsTab';
 import DashboardGroupsTab from './DashboardGroupsTab';
 import { hasEventsSetting } from '@/lib/instanceSettings';
-import { defineStyles, useStyles } from '../../hooks/useStyles';
 import classNames from 'classnames';
-import { breakpoints } from '@/lib/breakpoints';
 
 const TargetUserBySlugQuery = gql(`
   query UsersAccountTargetUser($slug: String!) {
@@ -34,62 +32,6 @@ const TargetUserBySlugQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('UsersAccount', (theme: ThemeType) => ({
-  root: {
-    width: '90%',
-    maxWidth: 960,
-    margin: 'auto',
-    marginBottom: 100,
-    [breakpoints.down('xs')]: {
-      width: '100%',
-      paddingLeft: 16,
-      paddingRight: 16,
-    },
-  },
-  header: {
-    paddingTop: 48,
-    paddingBottom: 32,
-    [breakpoints.down('xs')]: {
-      paddingTop: 28,
-      paddingBottom: 20,
-    },
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 400,
-    fontFamily: theme.typography.headerStyle?.fontFamily,
-    color: theme.palette.grey[900],
-    margin: 0,
-    letterSpacing: '-0.01em',
-  },
-  subtitle: {
-    fontSize: 14,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[500],
-    marginTop: 6,
-  },
-  profileLink: {
-    fontWeight: 500,
-    color: theme.palette.primary.main,
-  },
-  layout: {
-    display: 'flex',
-    gap: 40,
-    [breakpoints.down('xs')]: {
-      flexDirection: 'column',
-      gap: 16,
-    },
-  },
-  contentArea: {
-    flexGrow: 1,
-    minWidth: 0,
-    paddingBottom: 24,
-  },
-  hiddenTab: {
-    display: 'none',
-  },
-}));
 
 const SETTINGS_TAB_PREFIX = 'settings-';
 
@@ -140,7 +82,6 @@ function getSettingsSubTab(tab: DashboardTabId): SettingsTabId {
 
 const UsersAccount = ({slug}: {slug: string | null}) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { query } = useLocation();
   const navigate = useNavigate();
@@ -222,24 +163,24 @@ const UsersAccount = ({slug}: {slug: string | null}) => {
     : null;
 
   return (
-    <div className={classes.root}>
-      <div className={classes.header}>
-        <h1 className={classes.title}>
+    <div className="mx-auto mt-auto mb-[100px] w-[90%] max-w-[960px] max-sm:w-full max-sm:px-4">
+      <div className="pt-12 pb-8 max-sm:pt-7 max-sm:pb-5">
+        <h1 className="m-0 font-header text-[28px] font-normal -tracking-[0.01em] text-grey-900">
           {isOwnAccount ? 'Dashboard' : `${targetUser.displayName} — Account Settings`}
         </h1>
-        <div className={classes.subtitle}>
+        <div className="mt-1.5 text-[14px] text-grey-500">
           {isOwnAccount
             ? 'Manage your content, subscriptions, and account settings'
             : 'Manage account, profile, and preferences'
           }
           {' · '}
-          <Link to={userGetProfileUrl(targetUser)} className={classes.profileLink}>
+          <Link to={userGetProfileUrl(targetUser)} className="font-medium text-primary-main">
             View {isOwnAccount ? 'your ' : ''}public profile
           </Link>
         </div>
       </div>
 
-      <div className={classes.layout}>
+      <div className="flex gap-10 max-sm:flex-col max-sm:gap-4">
         <DashboardSidebar
           activeTab={activeTab}
           onTabChange={setActiveTab}
@@ -247,7 +188,7 @@ const UsersAccount = ({slug}: {slug: string | null}) => {
           showGroupsTab={visibility.showGroupsTab}
         />
 
-        <div className={classes.contentArea}>
+        <div className="min-w-0 grow pb-6">
           {activeTab === 'posts' && (
             <DashboardPostsTab userId={targetUser._id} isOwnAccount={isOwnAccount} />
           )}
@@ -267,7 +208,7 @@ const UsersAccount = ({slug}: {slug: string | null}) => {
             <DashboardGroupsTab userId={targetUser._id} />
           )}
           {settingsFormMounted && (
-            <div className={classNames(!onSettingsTab && classes.hiddenTab)}>
+            <div className={classNames(!onSettingsTab && "hidden")}>
               <UsersEditForm
                 terms={{slug: targetSlug}}
                 accountManagement={accountManagement}

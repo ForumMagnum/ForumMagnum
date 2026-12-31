@@ -5,7 +5,6 @@ import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
 import { QuoteLocator } from '@/lib/voting/namesAttachedReactions';
 import { CommentOnSelectionContext } from '@/components/comments/CommentOnSelection';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import LWPopper from '@/components/common/LWPopper';
 import LWTooltip from '@/components/common/LWTooltip';
@@ -15,67 +14,13 @@ import { VotingProps } from '../votingProps';
 import { InlineReactionTooltip } from './AddInlineReactionButton';
 import { useNamesAttachedReactionsVoting } from './NamesAttachedReactionsVoteOnComment';
 
+// The size of the buttons in the margin (`size-8`)
 const MARGIN_BUTTON_SIZE = 32;
 const MARGIN_TOOLBAR_DISTANCE = 8;
 const MARGIN_TOOLBAR_WIDTH = 2 * MARGIN_BUTTON_SIZE;
 
-const styles = defineStyles('PostSelectionToolbar', (theme: ThemeType) => ({
-  toolbar: {
-    display: 'flex',
-    color: theme.palette.icon.dim,
-    userSelect: 'none',
-  },
-  floatingToolbar: {
-    padding: 4,
-    borderRadius: 8,
-    background: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: theme.shadows[2],
-  },
-  button: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 44,
-    height: 44,
-    padding: 0,
-    border: 'none',
-    borderRadius: 4,
-    background: 'transparent',
-    color: 'inherit',
-  },
-  marginButton: {
-    width: MARGIN_BUTTON_SIZE,
-    height: MARGIN_BUTTON_SIZE,
-  },
-  enabledButton: {
-    cursor: 'pointer',
-    '&:hover': {
-      background: theme.palette.panelBackground.darken08,
-    },
-  },
-  disabledButton: {
-    cursor: 'default',
-    opacity: 0.25,
-  },
-  reactIcon: {
-    // Drawn with thin lines, so at the same color as the solid comment icon it
-    // looks fainter.
-    color: theme.palette.icon.slightlyDim4,
-  },
-  palette: {
-    width: 'min(350px, calc(100vw - 16px))',
-    maxHeight: 'calc(100dvh - 16px)',
-    overflowY: 'auto',
-    borderRadius: 8,
-    paddingTop: 12,
-    background: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: theme.shadows[2],
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    '& .ReactionsPalette-reactionPaletteScrollRegion': {
-      maxWidth: '100%',
-    },
-  },
-}));
+const FLOATING_CLASSES = "rounded-[8px] bg-page-active-area-background shadow-elevation-2";
+const ENABLED_BUTTON_CLASSES = "cursor-pointer hover:bg-panel-darken08";
 
 function preserveSelection(event: React.SyntheticEvent) {
   // Safari clears native selections on press, before a click can be handled.
@@ -132,7 +77,6 @@ const PostSelectionToolbar = ({range, contentElement, quote, voteProps, disabled
   onClose: () => void,
   onClickAwayFromPalette: () => void,
 }) => {
-  const classes = useStyles(styles);
   const onClickComment = useContext(CommentOnSelectionContext);
   const { captureEvent } = useTracking();
   const { getCurrentUserReactionVote, toggleReaction } = useNamesAttachedReactionsVoting(voteProps);
@@ -166,7 +110,10 @@ const PostSelectionToolbar = ({range, contentElement, quote, voteProps, disabled
     onClose();
   };
 
-  const buttonClassName = classNames(classes.button, inMargin && classes.marginButton);
+  const buttonClassName = classNames(
+    "flex items-center justify-center rounded-[4px] border-none bg-transparent p-0 text-inherit",
+    inMargin ? "size-8" : "size-11",
+  );
 
   // Both anchors are Popper virtual elements: their bounding rects follow the
   // selected text when the page scrolls or reflows. When floating, prefer below
@@ -183,7 +130,10 @@ const PostSelectionToolbar = ({range, contentElement, quote, voteProps, disabled
     updateRef={updateRef}
   >
     {paletteOpen ? <LWClickAwayListener onClickAway={onClickAwayFromPalette}>
-      <div className={classes.palette}>
+      <div className={classNames(
+        FLOATING_CLASSES,
+        "max-h-[calc(100dvh_-_16px)] w-[min(350px,calc(100vw_-_16px))] overflow-y-auto pt-3 [&_.ReactionsPalette-reactionPaletteScrollRegion]:max-w-full",
+      )}>
         <ReactionsPalette
           getCurrentUserReactionVote={getCurrentUserReactionVote}
           toggleReaction={react}
@@ -192,7 +142,7 @@ const PostSelectionToolbar = ({range, contentElement, quote, voteProps, disabled
       </div>
     </LWClickAwayListener> : <AnalyticsContext pageElementContext="selectedTextToolbar">
       <div
-        className={classNames(classes.toolbar, !inMargin && classes.floatingToolbar)}
+        className={classNames("flex text-grey-alpha/50 select-none", !inMargin && [FLOATING_CLASSES, "p-1"])}
         role="toolbar"
         aria-label="Selected text actions"
         onPointerDown={preserveSelection}
@@ -201,7 +151,7 @@ const PostSelectionToolbar = ({range, contentElement, quote, voteProps, disabled
         {onClickComment && <LWTooltip title={<p>Click to comment on the selected text</p>} hideOnTouchScreens>
           <button
             type="button"
-            className={classNames(buttonClassName, classes.enabledButton)}
+            className={classNames(buttonClassName, ENABLED_BUTTON_CLASSES)}
             aria-label="Comment on selected text"
             onClick={comment}
           >
@@ -211,12 +161,17 @@ const PostSelectionToolbar = ({range, contentElement, quote, voteProps, disabled
         <LWTooltip title={<InlineReactionTooltip disabled={disabled} />} hideOnTouchScreens>
           <button
             type="button"
-            className={classNames(buttonClassName, disabled ? classes.disabledButton : classes.enabledButton)}
+            className={classNames(buttonClassName, disabled ? "cursor-default opacity-25" : ENABLED_BUTTON_CLASSES)}
             aria-label="React to selected text"
             aria-disabled={disabled}
             onClick={disabled ? undefined : onPaletteOpen}
           >
-            <ForumIcon icon="AddReaction" className={classes.reactIcon} />
+            <ForumIcon
+              icon="AddReaction"
+              // Drawn with thin lines, so at the same color as the solid comment icon it
+              // looks fainter.
+              className="text-grey-alpha/60"
+            />
           </button>
         </LWTooltip>
       </div>

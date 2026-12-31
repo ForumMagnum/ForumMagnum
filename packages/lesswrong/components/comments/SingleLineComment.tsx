@@ -7,7 +7,7 @@ import withErrorBoundary from '../common/withErrorBoundary';
 import { commentGetKarma } from '../../lib/collections/comments/helpers'
 import { isMobile } from '../../lib/utils/isMobile'
 import { CommentTreeOptions } from './commentTree';
-import { metaNoticeStyles } from "./CommentsItem/metaNoticeStyles";
+import { metaNoticeClassName } from "./CommentsItem/metaNoticeStyles";
 import FormatDate from "../common/FormatDate";
 import ShowParentComment from "./ShowParentComment";
 import CommentUserName from "./CommentsItem/CommentUserName";
@@ -17,126 +17,12 @@ import ContentStyles from "../common/ContentStyles";
 import LWPopper from "../common/LWPopper";
 import CommentPool from "./CommentPool/CommentPool";
 import { truncatedInitialStates } from "./CommentPool/standardInitialStates";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
-export const SINGLE_LINE_PADDING_TOP = 5
-
-export const singleLineStyles = (theme: ThemeType) => ({
-  borderRadius: 3,
-  backgroundColor: theme.palette.panelBackground.singleLineComment,
-  '&:hover': {
-    backgroundColor: theme.palette.panelBackground.singleLineCommentHovered,
-  },
-  marginTop: 0,
-  marginBottom: 0,
-  paddingLeft: 8,
-  paddingRight: 8,
-  color: theme.palette.text.dim60,
-  whiteSpace: "nowrap"
-})
-
-const styles = defineStyles("SingleLineComment", (theme: ThemeType) => ({
-  root: {
-    position: "relative",
-    cursor: "pointer",
-  },
-  placeholder: {
-    height: 30,
-  },
-  commentInfo: {
-    display: "flex",
-    ...singleLineStyles(theme)
-  },
-  username: {
-    display:"inline-block",
-    padding: SINGLE_LINE_PADDING_TOP,
-    '& a, & a:hover': {
-      color: theme.palette.link.unmarked,
-    },
-    fontWeight: 600,
-    marginRight: 10,
-  },
-  parentComment: {
-    position: "relative",
-    top: 5,
-  },
-  leadingInfo: {
-    display:"inline-block",
-    textAlign: "center",
-    paddingTop: SINGLE_LINE_PADDING_TOP,
-    paddingRight: SINGLE_LINE_PADDING_TOP,
-    flexGrow: 0,
-    flexShrink: 0,
-  },
-  date: {
-    display:"inline-block",
-    padding: SINGLE_LINE_PADDING_TOP,
-    paddingRight: 8,
-    paddingLeft: 8
-  },
-  llmText: {
-    fontFamily: '"cronos-pro", serif',
-  },
-  truncatedHighlight: {
-    padding: SINGLE_LINE_PADDING_TOP,
-    display: "inline",
-    flexGrow: 1,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    // Safari shows a native tooltip with the full text of ellipsis-truncated
-    // elements, which duplicates our hover preview. An empty block-level
-    // pseudo-element suppresses it.
-    '&::after': {
-      content: '""',
-      display: "block",
-    },
-
-    marginTop: 0,
-    marginBottom: 0,
-    '& *': {
-      display: "inline"
-    },
-    '& blockquote, & br, & figure, & img': {
-      display: "none"
-    },
-    '& p': {
-      marginRight: 6
-    },
-    '& strong': {
-      fontWeight: theme.typography.body2.fontWeight
-    }
-  },
-  isAnswer: {
-    fontSize: theme.typography.body2.fontSize,
-    lineHeight: theme.typography.body2.lineHeight,
-    '& a, & a:hover': {
-      textShadow:"none",
-      color: theme.typography.body1.color,
-      backgroundImage: "none"
-    }
-  },
-  odd: {
-    backgroundColor: theme.palette.panelBackground.default,
-    '&:hover': {
-      backgroundColor: theme.palette.panelBackground.singleLineCommentOddHovered,
-    }
-  },
-  metaNotice: {
-    ...metaNoticeStyles(theme),
-    marginRight: 8
-  },
-  postTitle: {
-    ...metaNoticeStyles(theme),
-    marginRight: 20
-  },
-  preview: {
-    width: 400,
-    boxShadow: theme.palette.boxShadow.lwCard,
-  },
-  deemphasize: {
-    opacity: 0.5
-  }
-}))
+const ROOT_CLASSES = "SingleLineComment-commentInfo my-0 flex rounded-sm px-2 whitespace-nowrap text-dim60";
+const LEADING_INFO_CLASSES = "inline-block shrink-0 grow-0 pt-[5px] pr-[5px] text-center";
+const EVEN_CLASSES = "bg-grey-140 hover:bg-grey-300 dark:bg-transparent";
+const ODD_CLASSES = "SingleLineComment-odd bg-panel-default hover:bg-grey-110";
+const META_NOTICE_CLASSES = classNames("mr-2", metaNoticeClassName);
 
 const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, showDescendentCount }: {
   treeOptions: CommentTreeOptions,
@@ -147,7 +33,6 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
   showDescendentCount?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const {anchorEl, hover, eventHandlers} = useHover();
   
   if (!comment) return null
@@ -164,40 +49,47 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
   const deempphasizeComment = !!deemphasizeCommentsExcludingUserIds && !deemphasizeCommentsExcludingUserIds.has(comment.userId ?? '')
 
   return (
-    <div className={classes.root} {...eventHandlers}>
+    <div className="relative cursor-pointer" {...eventHandlers}>
       <ContentStyles
         contentType={comment.answer ? "post" : "comment"}
         className={classNames(
-          classes.commentInfo,
-          comment.answer && classes.isAnswer,
-          ((effectiveNestingLevel%2) !== 0) && classes.odd,
-          deempphasizeComment && classes.deemphasize
+          ROOT_CLASSES,
+          (effectiveNestingLevel%2) === 0 ? EVEN_CLASSES : ODD_CLASSES,
+          comment.answer && "text-body2 [&_a]:bg-none [&_a]:text-primary [&_a]:text-shadow-none [&_a]:hover:text-primary",
+          deempphasizeComment && "opacity-50",
         )}
       >
         {post && <CommentShortformIcon comment={comment} post={post} simple/>}
 
-        {isParentHidden && <span className={classes.parentComment}>
+        {isParentHidden && <span className="relative top-[5px]">
           <ShowParentComment />
         </span>}
-        {!comment.draft && <span className={classes.leadingInfo}>
+        {!comment.draft && <span className={LEADING_INFO_CLASSES}>
           {commentGetKarma(comment, forumType)}
         </span>}
-        {comment.draft && <span className={classes.leadingInfo}>
+        {comment.draft && <span className={LEADING_INFO_CLASSES}>
           [Draft]
         </span>}
         <CommentUserName
           comment={comment}
           simple
-          className={classes.username}
+          className="mr-2.5 inline-block p-[5px] font-semibold [&_a]:text-normal [&_a]:hover:text-normal"
         />
-        {!hideSingleLineMeta && <span className={classes.date}>
+        {!hideSingleLineMeta && <span className="inline-block px-2 py-[5px]">
           <FormatDate date={comment.postedAt} tooltip={false}/>
         </span>}
-        {renderHighlight && <ContentStyles contentType="comment" className={classNames(classes.truncatedHighlight, isModelText && classes.llmText)}> 
-          {singleLinePostTitle && <span className={classes.postTitle}>{post?.title}</span>}
-          { comment.nominatedForReview && !hideSingleLineMeta && <span className={classes.metaNotice}>Nomination</span>}
-          { comment.reviewingForReview && !hideSingleLineMeta && <span className={classes.metaNotice}>Review</span>}
-          { comment.promoted && !hideSingleLineMeta && <span className={classes.metaNotice}>Pinned</span>}
+        {renderHighlight && <ContentStyles contentType="comment" className={classNames(
+          "my-0 inline grow overflow-hidden p-[5px] text-ellipsis **:inline [&_blockquote]:hidden [&_br]:hidden [&_figure]:hidden [&_img]:hidden [&_p]:mr-1.5 [&_strong]:font-normal",
+          // Safari shows a native tooltip with the full text of ellipsis-truncated
+          // elements, which duplicates our hover preview. An empty block-level
+          // pseudo-element suppresses it.
+          "after:block",
+          isModelText && "font-[family-name:'cronos-pro',serif]",
+        )}>
+          {singleLinePostTitle && <span className={classNames("mr-5", metaNoticeClassName)}>{post?.title}</span>}
+          { comment.nominatedForReview && !hideSingleLineMeta && <span className={META_NOTICE_CLASSES}>Nomination</span>}
+          { comment.reviewingForReview && !hideSingleLineMeta && <span className={META_NOTICE_CLASSES}>Review</span>}
+          { comment.promoted && !hideSingleLineMeta && <span className={META_NOTICE_CLASSES}>Pinned</span>}
           {contentToRender}
         </ContentStyles>}
         {showDescendentCount && comment.descendentCount>0 && <PostsItemComments
@@ -213,7 +105,7 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
         placement="bottom-end"
         clickable={false}
       >
-          <div className={classes.preview}>
+          <div className="w-[400px] shadow-lw-card">
             <CommentPool
               comments={[comment]}
               treeOptions={{
@@ -237,14 +129,13 @@ const SingleLineComment = ({treeOptions, comment, nestingLevel, isParentHidden, 
 export const SingleLineCommentPlaceholder = ({nestingLevel}: {
   nestingLevel: number
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.root}>
+  return <div className="relative cursor-pointer">
     <ContentStyles
       contentType={"comment"}
       className={classNames(
-        classes.placeholder,
-        classes.commentInfo,
-        ((nestingLevel%2) !== 0) && classes.odd,
+        ROOT_CLASSES,
+        "h-[30px]",
+        (nestingLevel%2) === 0 ? EVEN_CLASSES : ODD_CLASSES,
       )}
     >{" "}</ContentStyles>
   </div>
@@ -256,5 +147,3 @@ export default registerComponent('SingleLineComment', SingleLineComment, {
     treeOptions: "shallow",
   },
 });
-
-

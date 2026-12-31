@@ -8,25 +8,11 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
 import LWDialog from "../../common/LWDialog";
 import { useCurrentUser } from '../../common/withUser';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('DeleteCommentDialog', (theme: ThemeType) => ({
-  subtitle: {
-  },
-  deleteWithoutTrace: {
-    marginRight:"auto"
-  },
-  modalTextField: {
-    marginTop: 10,
-  },
-}))
 
 const DeleteCommentDialog = ({comment, onClose}: {
   comment: CommentsListBase,
   onClose?: () => void,
 }) => {
-  const classes = useStyles(styles);
   const [deletedReason, setDeletedReason] = useState("");
   const {moderateCommentMutation} = useModerateComment();
   const { flash } = useMessages();
@@ -70,7 +56,7 @@ const DeleteCommentDialog = ({comment, onClose}: {
           What is your reason for deleting this comment?
         </DialogTitle>
         <DialogContent>
-          <p className={classes.subtitle}><em>
+          <p><em>
             {isDeletingOwnComment ? (
               "(If you delete publicly, the reason will be displayed below the comment. If you delete without a trace, the comment will be removed without any public indication.)"
             ) : (
@@ -81,7 +67,7 @@ const DeleteCommentDialog = ({comment, onClose}: {
           <TextField
             id="comment-menu-item-delete-reason"
             label="Reason for deleting (optional)"
-            className={classes.modalTextField}
+            className="mt-2.5"
             value={deletedReason}
             onChange={(event) => setDeletedReason(event.target.value)}
             fullWidth
@@ -89,7 +75,7 @@ const DeleteCommentDialog = ({comment, onClose}: {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleDelete} className={classes.deleteWithoutTrace}>
+          <Button onClick={handleDelete} className="mr-auto">
             Delete Without Trace
           </Button>
           <Button onClick={onClose}>

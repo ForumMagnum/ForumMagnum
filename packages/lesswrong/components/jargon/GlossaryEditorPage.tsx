@@ -16,8 +16,6 @@ import Row from "../common/Row";
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
 
 const PostsEditQueryFragmentMultiQuery = gql(`
   query multiPostGlossaryEditorPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean, $version: String) {
@@ -30,24 +28,8 @@ const PostsEditQueryFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("GlossaryEditorPage", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle
-  },
-  glossary: {
-    marginTop: 4,
-    background: theme.palette.background.pageActiveAreaBackground,
-    padding: 16,
-    paddingBottom: 32,
-  },
-  post: {
-    marginBottom: 32,
-  }
-}));
-
 export const GlossaryEditorPage = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const { query } = useLocation();
@@ -76,18 +58,18 @@ export const GlossaryEditorPage = () => {
     </SingleColumnSection>;
   }
 
-  return <div className={classes.root}>
+  return <div>
     <SingleColumnSection>
       <SectionTitle title="Glossary Editor" />
       <ContentStyles contentType="post">
         <><p>Edit the glossary for your posts.</p><br/><br/></>
       </ContentStyles>
-      {posts.map(post => <div key={post._id} className={classes.post}>
+      {posts.map(post => <div key={post._id} className="mb-8">
         <Row justifyContent="space-between">
           <PostsTitle post={post} showIcons={false}/>
           {showAll && <UsersNameDisplay user={post.user}/>}
         </Row>
-        <div className={classes.glossary}>
+        <div className="mt-1 bg-page-active-area-background px-4 pt-4 pb-8">
           <GlossaryEditForm document={post} showTitle={false}/>
         </div>
       </div>)}

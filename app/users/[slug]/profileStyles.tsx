@@ -1,123 +1,19 @@
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import classNames from "classnames";
 
-export const profileStyles = defineStyles("ProfilePage", (theme: ThemeType) => ({
-  emptyStateContainer: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-    justifyContent: "flex-start",
-    padding: "16px 0 32px",
-    textAlign: "left",
-    width: "100%",
-  },
-  emptyStateImage: {
-    marginTop: 8,
-    width: "100%",
-    maxWidth: 380,
-    overflow: "hidden",
-    "& img": {
-      width: "100%",
-      height: "auto",
-      opacity: 0.85,
-      display: "block",
-      filter: "none",
-      mixBlendMode: theme.dark ? "normal" : "multiply",
-    },
-  },
-  emptyStateDescription: {
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 15,
-    fontWeight: 400,
-    color: theme.palette.text.dim,
-    lineHeight: 1.5,
-    margin: 0,
-    fontStyle: "italic",
-  },
-  sortPanelSection: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 2,
-  },
-  sortPanelHeader: {
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 13,
-    fontWeight: 600,
-    fontStyle: "italic",
-    color: theme.palette.text.dim,
-    marginBottom: 6,
-  },
-  sortPanelOption: {
-    display: "block",
-    width: "fit-content",
-    padding: "4px 0 4px 16px",
-    textAlign: "left",
-    background: "none",
-    border: "none",
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 14,
-    color: theme.palette.text.dim40,
-    cursor: "pointer",
-    transition: "color 0.15s ease",
-    "&:hover": {
-      color: theme.palette.text.normal,
-    },
-  },
-  sortPanelOptionSelected: {
-    color: theme.palette.text.normal,
-  },
-  articleLink: {
-    textDecoration: "none",
-    color: "inherit",
-    display: "block",
-    "&:hover": {
-      opacity: 1,
-    },
-  },
-  profileFeedTopMargin: {
-    marginTop: 16,
-  },
-  readMore: {
-    textAlign: "left",
-    marginTop: 12,
-  },
-  readMoreLink: {
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 14,
-    color: theme.palette.primary.main,
-    textDecoration: "none",
-    fontWeight: 400,
-    "&:hover": {
-      opacity: 0.67,
-    },
-  },
-}));
-
-const tabPanelStyles = defineStyles("TabPanel", (theme: ThemeType) => ({
-  tabPanel: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 8,
-    animation: "$slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-    "@media (max-width: 630px)": {
-      order: 1,
-    },
-  },
-  "@keyframes slideIn": {
-    from: {
-      opacity: 0,
-      transform: "translateY(10px)",
-    },
-    to: {
-      opacity: 1,
-      transform: "translateY(0)",
-    },
-  },
-}));
+export const PROFILE_PAGE_DIVIDER_CLASSES = "border-b border-[light-dark(rgba(140,110,70,.14),--alpha(var(--lw-color-grey-alpha)/28%))]";
+export const PROFILE_PAGE_EMPTY_STATE_CONTAINER_CLASSES = "flex w-full flex-col items-start justify-start px-0 pt-4 pb-8 text-left";
+export const PROFILE_PAGE_EMPTY_STATE_IMAGE_CLASSES = "mt-2 w-full max-w-[380px] overflow-hidden [&_img]:block [&_img]:h-auto [&_img]:w-full [&_img]:opacity-85 [&_img]:mix-blend-multiply [&_img]:filter-none dark:[&_img]:mix-blend-normal";
+export const PROFILE_PAGE_EMPTY_STATE_DESCRIPTION_CLASSES = "m-0 text-[15px] leading-[1.5] font-normal text-dim italic";
+export const PROFILE_PAGE_SORT_PANEL_HEADER_CLASSES = "mb-1.5 text-[13px] font-semibold text-dim italic";
+export const PROFILE_PAGE_SORT_PANEL_OPTION_CLASSES = "block w-fit cursor-pointer border-none bg-transparent py-1 pr-0 pl-4 text-left font-sans text-[14px] transition-[color] duration-150 hover:text-normal";
+export const PROFILE_PAGE_ARTICLE_LINK_CLASSES = "block text-inherit no-underline hover:opacity-100";
+export const PROFILE_PAGE_READ_MORE_LINK_CLASSES = "font-sans text-[14px] font-normal text-primary-main no-underline hover:opacity-67";
 
 export function TabPanel({className, children}: {className?: string, children: React.ReactNode}) {
-  const classes = useStyles(tabPanelStyles);
-  return <div className={classNames(className, classes.tabPanel)}>
+  return <div className={classNames(
+    "flex animate-[profileTabSlideIn_0.4s_cubic-bezier(0.4,0,0.2,1)] flex-col gap-2 max-[631px]:order-1",
+    className,
+  )}>
     {children}
   </div>;
 }

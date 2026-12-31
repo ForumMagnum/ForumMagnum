@@ -5,20 +5,12 @@ import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import { useConvertDocument } from './useConvertDocument';
 import Loading from "../vulcan-core/Loading";
 import { MenuItem } from "../common/Menus";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("EditorTypeSelect", (theme: ThemeType) => ({
-  select: {
-  },
-}));
 
 const EditorTypeSelect = ({value, setValue, isCollaborative}: {
   value: EditorContents,
   setValue: (change: EditorChangeEvent) => void,
   isCollaborative?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const {convertDocument, loading, error} = useConvertDocument({
     onCompleted: (result: EditorContents) => {
@@ -35,7 +27,7 @@ const EditorTypeSelect = ({value, setValue, isCollaborative}: {
   return <>
     {loading && <Loading/>}
     <Select
-      className={classes.select} disableUnderline
+      className="EditorTypeSelect-select" disableUnderline
       value={value.type}
       onChange={(e) => {
         const targetFormat = e.target.value as EditorTypeString;

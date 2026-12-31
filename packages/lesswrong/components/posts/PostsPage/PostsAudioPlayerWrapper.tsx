@@ -5,17 +5,6 @@ import classNames from 'classnames';
 import { isPostAllowedGeneratedAudio } from '../../../lib/collections/posts/helpers';
 import PostsPodcastPlayer from "./PostsPodcastPlayer";
 import T3AudioPlayer from "./T3AudioPlayer";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PostsAudioPlayerWrapper', (theme: ThemeType) => ({
-  embeddedPlayer: {
-    marginBottom: "30px"
-  },
-  hideEmbeddedPlayer: {
-    display: "none"
-  },
-}));
 
 export const postHasAudioPlayer = (post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes, forumType: ForumTypeString) => {
   return (('podcastEpisode' in post) && post.podcastEpisode)
@@ -33,7 +22,6 @@ export const PostsPodcastPlayerWithFallback = ({
   postId,
   showEmbeddedPlayer,
 }: PostsPodcastPlayerWithFallbackProps) => {
-  const classes = useStyles(styles);
   const [failedEpisodeLink, setFailedEpisodeLink] = useState<string | null>(null);
 
   // Some legacy podcast hosts remove their embed scripts while Type3 retains
@@ -46,7 +34,7 @@ export const PostsPodcastPlayerWithFallback = ({
     />;
   }
 
-  return <div className={classNames(classes.embeddedPlayer, { [classes.hideEmbeddedPlayer]: !showEmbeddedPlayer })}>
+  return <div className={classNames("mb-[30px]", !showEmbeddedPlayer && "hidden")}>
     <PostsPodcastPlayer
       podcastEpisode={podcastEpisode}
       postId={postId}

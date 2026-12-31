@@ -1,6 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback } from "react";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
@@ -48,7 +47,7 @@ const UltraFeedCommentActions = ({ comment, post, closeMenu, showEdit, onSeeLess
   const isOwnComment = currentUserId && (comment.userId === currentUserId);
 
   return (
-    <DropdownMenu>
+    <div>
       {!isOwnComment &&
         <NotifyMeToggleDropdownItem
           document={comment.user}
@@ -79,7 +78,7 @@ const UltraFeedCommentActions = ({ comment, post, closeMenu, showEdit, onSeeLess
       />
       <EditCommentDropdownItem comment={comment} showEdit={showEdit} />
       <QuickTakeTagsDropdownItem comment={comment} />
-    </DropdownMenu>
+    </div>
   );
 };
 

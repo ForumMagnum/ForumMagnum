@@ -20,7 +20,7 @@ const styles = defineStyles("ExcalidrawFontFaces", () => ({
       fontFamily: family,
       src: `url('${src}') format('woff2')`,
       fontDisplay: 'swap',
-      ...(unicodeRange && { unicodeRange }),
+      unicodeRange: unicodeRange ?? 'U+0-10FFFF',
     })),
   },
 }));

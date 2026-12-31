@@ -1,53 +1,14 @@
 import React, { useCallback, useEffect } from 'react';
+import classNames from 'classnames';
 import { useTracking } from "../../lib/analyticsEvents";
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { SHOW_LLM_CHAT_COOKIE } from '@/lib/cookies/cookies';
 import ForumIcon from "../common/ForumIcon";
 import { isE2E } from '@/lib/executionEnvironment';
-import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
-import { bottomClearOfNarrationPlayer } from '../narration/narrationPlayerLayout';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("LanguageModelLauncherButton", (theme: ThemeType) => ({
-  root: {
-    position: "fixed",
-    bottom: bottomClearOfNarrationPlayer(20),
-    right: 80,
-    zIndex: theme.zIndexes.languageModelChatButton,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: "50%",
-    width: 48,
-    height: 48,
-    padding: 10,
-    cursor: "pointer",
-    // TODO: Currently the shadow and animation effects on hover don't show up in darkmode
-    boxShadow: `0 1px 6px 0 ${theme.palette.greyAlpha(0.06)}, 0 2px 32px 0 ${theme.palette.greyAlpha(0.16)}`,
-    "&:hover": {
-      boxShadow: `0 6px 8px ${theme.palette.greyAlpha(0.2)}`
-    },
-    [breakpoints.down('sm')]: {
-      display: "none"
-    },
-    ...(theme.palette.intercom ? {
-      color: theme.palette.text.alwaysBlack,
-      backgroundColor: theme.palette?.intercom?.buttonBackground ?? theme.palette.grey[100],
-    } : {
-      backgroundColor: theme.palette.grey[100],
-    })
-  },
-  icon: {
-    witdh: 24,
-    height: 24,
-  }
-}));
 
 export const LanguageModelLauncherButton = ({onClick}: {
   onClick: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking(); //it is virtuous to add analytics tracking to new components
   const [cookies, setCookie] = useCookiesWithConsent([SHOW_LLM_CHAT_COOKIE]);
 
@@ -64,8 +25,12 @@ export const LanguageModelLauncherButton = ({onClick}: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div className={classes.root} onClick={openLlmChat}>
-    <ForumIcon icon="Sparkles" className={classes.icon} />
+  return <div className={classNames(
+    "fixed right-20 bottom-[max(20px,calc(var(--narration-corner-height,0px)_+_12px))] z-language-model-chat-button flex size-12 cursor-pointer items-center justify-center rounded-full bg-[light-dark(#f5f5f5,#424242)]! p-2.5 text-always-black hover:shadow-[0_6px_8px_--alpha(var(--lw-color-grey-alpha)/20%)] max-md:hidden",
+    // TODO: Currently the shadow and animation effects on hover don't show up in darkmode
+    "shadow-[0_1px_6px_0_--alpha(var(--lw-color-grey-alpha)/6%),0_2px_32px_0_--alpha(var(--lw-color-grey-alpha)/16%)]",
+  )} onClick={openLlmChat}>
+    <ForumIcon icon="Sparkles" />
   </div>;
 }
 

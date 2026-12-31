@@ -14,8 +14,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useMutation } from '@apollo/client/react';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { CHECKBOX_SIZE, ModerationTemplateSunshineItem } from './ModerationTemplateSunshineItem';
+import { ModerationTemplateSunshineItem } from './ModerationTemplateSunshineItem';
 import { ModerationTemplatesForm } from '../moderationTemplates/ModerationTemplateForm';
 import ForumIcon from '../common/ForumIcon';
 import LWTooltip from '../common/LWTooltip';
@@ -23,7 +22,6 @@ import { useCurrentUser } from '../common/withUser';
 import { getBrowserLocalStorage } from '../editor/localStorageHandlers';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import { isInTextInput } from './supermod/helpers';
-import { KEYSTROKE_GUTTER } from './supermod/constants';
 import type { TemplateType } from '@/lib/collections/moderationTemplates/constants';
 
 const ModerationTemplatesListQuery = gql(`
@@ -130,172 +128,10 @@ function getGroupLabelUpdateOptions(template: ModerationTemplateFragment, newGro
   };
 }
 
-const styles = defineStyles('GroupedModerationTemplateList', (theme: ThemeType) => ({
-  root: {
-    marginTop: 32,
-    opacity: 0.5,
-    display: 'flex',
-    flexDirection: 'column',
-    "&:hover": {
-      opacity: 1,
-    },
-    // Typing in the search box doesn't count as hovering, so keep the list lit while it has focus
-    "&:focus-within": {
-      opacity: 1,
-    },
-  },
-  onlyHighlightedList: {
-    marginTop: 0,
-    opacity: 1,
-    '& .ModerationTemplateSunshineItem-templateItem': {
-      paddingLeft: 0,
-      gap: 8,
-    },
-    '& .ModerationTemplateSunshineItem-checkbox': {
-      marginLeft: (KEYSTROKE_GUTTER - CHECKBOX_SIZE) / 2,
-      marginRight: (KEYSTROKE_GUTTER - CHECKBOX_SIZE) / 2,
-    },
-  },
-  listHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 4,
-    marginBottom: 8,
-  },
-  // Collapsed state reads as an unopened search field: icon on the left,
-  // greyed placeholder, underlined like the open input
-  collapsedSearch: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    padding: '4px 0',
-    marginBottom: 8,
-    borderBottom: `1px solid ${theme.palette.grey[300]}`,
-    cursor: 'pointer',
-  },
-  collapsedSearchPlaceholder: {
-    fontSize: 13,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.grey[500],
-  },
-  searchIcon: {
-    height: 16,
-    width: 16,
-    cursor: 'pointer',
-    color: theme.palette.grey[600],
-    '&:hover': {
-      color: theme.palette.grey[900],
-    },
-  },
-  searchInput: {
-    flex: 1,
-    padding: '4px 8px',
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    fontSize: 13,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    backgroundColor: theme.palette.background.paper,
-    color: theme.palette.text.normal,
-    outline: 'none',
-    // Necessary to override the default input styling which removes the border if the input is focused
-    '&:focus': {
-      border: `1px solid ${theme.palette.grey[300]}`,
-    },
-  },
-  noSearchResults: {
-    color: theme.palette.grey[600],
-    fontSize: 13,
-    fontStyle: 'italic',
-  },
-  templateGroup: {
-    marginBottom: 8,
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  templateGroupDropTarget: {
-    backgroundColor: theme.palette.greyAlpha(0.05),
-    outline: `1px dashed ${theme.palette.greyAlpha(0.3)}`,
-    borderRadius: 4,
-  },
-  templateGroupHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 2,
-    cursor: 'pointer',
-    marginBottom: 2,
-    marginLeft: -4,
-    '&:hover': {
-      opacity: 0.7,
-    },
-  },
-  templateGroupLabel: {
-    fontSize: 11,
-    fontWeight: 600,
-    lineHeight: '16px',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
-    color: theme.palette.grey[600],
-  },
-  templateGroupExpandIcon: {
-    height: 12,
-    width: 12,
-    flexShrink: 0,
-    color: theme.palette.grey[600],
-  },
-  // Sized to take the label's place in the header without reflowing the row
-  groupNameInput: {
-    flex: 1,
-    minWidth: 0,
-    padding: '1px 4px',
-    fontSize: 11,
-    fontWeight: 600,
-    lineHeight: '16px',
-    letterSpacing: '0.5px',
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.text.normal,
-    backgroundColor: theme.palette.background.paper,
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    outline: 'none',
-    '&:focus': {
-      border: `1px solid ${theme.palette.grey[300]}`,
-    },
-  },
-  draggedTemplate: {
-    position: 'relative',
-    zIndex: 2,
-    opacity: 0.7,
-  },
-  addTemplateButton: {
-    marginLeft: 'auto',
-    flexShrink: 0,
-    display: 'flex',
-    alignItems: 'center',
-  },
-  addTemplateIcon: {
-    height: 14,
-    width: 14,
-    color: theme.palette.grey[600],
-    '&:hover': {
-      color: theme.palette.grey[900],
-    },
-  },
-  newTemplateForm: {
-    marginTop: 4,
-    marginBottom: 8,
-    paddingLeft: 12,
-    paddingRight: 0,
-    marginLeft: -6,
-    marginRight: -6,
-    border: theme.palette.border.normal,
-    borderRadius: 4,
-    backgroundColor: theme.palette.background.paper,
-    '& .vulcan-form': {
-      marginTop: -16
-    },
-  },
-}));
+const SEARCH_ICON_CLASSES = "cursor-pointer text-grey-600 [--icon-size:16px] hover:text-grey-900";
+const TEMPLATE_GROUP_HEADER_CLASSES = "mb-0.5 -ml-1 flex cursor-pointer items-center gap-0.5 hover:opacity-70";
+const TEMPLATE_GROUP_LABEL_CLASSES = "text-[11px] leading-4 font-semibold tracking-[0.5px] text-grey-600 uppercase";
+const TEMPLATE_GROUP_EXPAND_ICON_CLASSES = "shrink-0 text-grey-600 [--icon-size:12px]";
 
 const TemplateSearchBar = ({searchOpen, searchQuery, focusToken, onOpen, onClose, onQueryChange, onKeyDown}: {
   searchOpen: boolean,
@@ -307,7 +143,6 @@ const TemplateSearchBar = ({searchOpen, searchQuery, focusToken, onOpen, onClose
   onQueryChange: (query: string) => void,
   onKeyDown: (event: React.KeyboardEvent) => void,
 }) => {
-  const classes = useStyles(styles);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -319,26 +154,35 @@ const TemplateSearchBar = ({searchOpen, searchQuery, focusToken, onOpen, onClose
   if (!searchOpen) {
     return (
       <LWTooltip title="Search templates (/)" placement="left">
-        <div className={classes.collapsedSearch} onClick={onOpen}>
-          <ForumIcon icon="Search" className={classes.searchIcon} />
-          <span className={classes.collapsedSearchPlaceholder}>Search templates...</span>
+        <div
+          // Collapsed state reads as an unopened search field: icon on the left,
+          // greyed placeholder, underlined like the open input
+          className="mb-2 flex cursor-pointer items-center gap-1.5 border-b border-grey-300 py-1"
+          onClick={onOpen}
+        >
+          <ForumIcon icon="Search" className={SEARCH_ICON_CLASSES} />
+          <span className="text-[13px] text-grey-500">Search templates...</span>
         </div>
       </LWTooltip>
     );
   }
 
   return (
-    <div className={classes.listHeader}>
+    <div className="mb-2 flex items-center justify-end gap-1">
       <input
         ref={inputRef}
-        className={classes.searchInput}
+        className={classNames(
+          "flex-1 rounded-[4px] border border-grey-300 bg-paper px-2 py-1 font-sans text-[13px] text-normal outline-none",
+          // Necessary to override the default input styling which removes the border if the input is focused
+          "focus:border focus:border-grey-300",
+        )}
         type="text"
         placeholder="Search templates..."
         value={searchQuery}
         onChange={(e) => onQueryChange(e.target.value)}
         onKeyDown={onKeyDown}
       />
-      <ForumIcon icon="Close" className={classes.searchIcon} onClick={onClose} />
+      <ForumIcon icon="Close" className={SEARCH_ICON_CLASSES} onClick={onClose} />
     </div>
   );
 };
@@ -351,7 +195,6 @@ const DraggableTemplateItem = ({template, onTemplateClick, highlighted, selected
   checked?: boolean,
   onHideTemplate: (template: ModerationTemplateFragment) => void,
 }) => {
-  const classes = useStyles(styles);
   const {attributes, listeners, setNodeRef, setActivatorNodeRef, transform, isDragging} = useDraggable({
     id: template._id,
   });
@@ -372,7 +215,7 @@ const DraggableTemplateItem = ({template, onTemplateClick, highlighted, selected
   return (
     <div
       ref={setRefs}
-      className={classNames({[classes.draggedTemplate]: isDragging})}
+      className={classNames(isDragging && "relative z-2 opacity-70")}
       style={{transform: CSS.Translate.toString(transform)}}
     >
       <ModerationTemplateSunshineItem
@@ -402,7 +245,6 @@ const TemplateGroup = ({group, templatesInGroup, expanded, onToggleExpanded, onT
   insertedTemplateIds?: Set<string>,
   selectedTemplateId: string | null,
 }) => {
-  const classes = useStyles(styles);
   const {setNodeRef, isOver} = useDroppable({id: group});
   const [draftName, setDraftName] = useState<string | null>(null);
   const isRenaming = draftName !== null;
@@ -417,17 +259,21 @@ const TemplateGroup = ({group, templatesInGroup, expanded, onToggleExpanded, onT
   };
 
   return (
-    <div ref={setNodeRef} className={classNames(classes.templateGroup, {[classes.templateGroupDropTarget]: isOver})}>
+    <div ref={setNodeRef} className={classNames(
+      "mb-2 flex flex-col",
+      isOver && "rounded-[4px] bg-grey-alpha/5 outline outline-grey-alpha/30 outline-dashed",
+    )}>
       <div
-        className={classes.templateGroupHeader}
+        className={TEMPLATE_GROUP_HEADER_CLASSES}
         onClick={() => !isRenaming && onToggleExpanded(group, !expanded)}
       >
-        <ForumIcon icon={expanded ? "ExpandLess" : "ExpandMore"} className={classes.templateGroupExpandIcon} />
+        <ForumIcon icon={expanded ? "ExpandLess" : "ExpandMore"} className={TEMPLATE_GROUP_EXPAND_ICON_CLASSES} />
         {isRenaming
           // Renaming relabels every template in the group, so it's edited in place rather
           // than one template at a time through the template form.
           ? <input
-              className={classes.groupNameInput}
+              // Sized to take the label's place in the header without reflowing the row
+              className="min-w-0 flex-1 rounded-[4px] border border-grey-300 bg-paper px-1 py-px font-sans text-[11px] leading-4 font-semibold tracking-[0.5px] text-normal outline-none focus:border focus:border-grey-300"
               type="text"
               autoFocus
               value={draftName}
@@ -445,11 +291,11 @@ const TemplateGroup = ({group, templatesInGroup, expanded, onToggleExpanded, onT
                 }
               }}
             />
-          : <span className={classes.templateGroupLabel} onDoubleClick={() => setDraftName(group)}>{group}</span>}
-        <LWTooltip title="New template in this group" placement="left" className={classes.addTemplateButton}>
+          : <span className={TEMPLATE_GROUP_LABEL_CLASSES} onDoubleClick={() => setDraftName(group)}>{group}</span>}
+        <LWTooltip title="New template in this group" placement="left" className="ml-auto flex! shrink-0 items-center">
           <ForumIcon
             icon="Plus"
-            className={classes.addTemplateIcon}
+            className="text-grey-600 [--icon-size:14px] hover:text-grey-900"
             onClick={(e) => {
               e.stopPropagation();
               onAddTemplate(group);
@@ -480,13 +326,11 @@ const HiddenTemplatesSection = ({hiddenTemplates, expanded, onToggleExpanded, on
   onTemplateClick: (template: ModerationTemplateFragment) => void,
   onUnhideTemplate: (template: ModerationTemplateFragment) => void,
 }) => {
-  const classes = useStyles(styles);
-
   return (
-    <div className={classes.templateGroup}>
-      <div className={classes.templateGroupHeader} onClick={() => onToggleExpanded(!expanded)}>
-        <ForumIcon icon={expanded ? "ExpandLess" : "ExpandMore"} className={classes.templateGroupExpandIcon} />
-        <span className={classes.templateGroupLabel}>{HIDDEN_TEMPLATES_LABEL} ({hiddenTemplates.length})</span>
+    <div className="mb-2 flex flex-col">
+      <div className={TEMPLATE_GROUP_HEADER_CLASSES} onClick={() => onToggleExpanded(!expanded)}>
+        <ForumIcon icon={expanded ? "ExpandLess" : "ExpandMore"} className={TEMPLATE_GROUP_EXPAND_ICON_CLASSES} />
+        <span className={TEMPLATE_GROUP_LABEL_CLASSES}>{HIDDEN_TEMPLATES_LABEL} ({hiddenTemplates.length})</span>
       </div>
       {expanded && hiddenTemplates.map(template => (
         <ModerationTemplateSunshineItem
@@ -533,7 +377,6 @@ const GroupedModerationTemplateList = ({ collectionName, onTemplateClick, highli
   // Called when Escape is pressed in the search; closes the sidebar section containing the list
   onEscape?: () => void,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [newTemplateGroup, setNewTemplateGroup] = useState<string | null>(null);
   const [groupExpandedOverrides, setGroupExpandedOverrides] = useState<Record<string, boolean>>({});
@@ -650,7 +493,7 @@ const GroupedModerationTemplateList = ({ collectionName, onTemplateClick, highli
       templates.filter(template => highlightedTemplateIds?.has(template._id))
     ).flatMap(([, templatesInGroup]) => templatesInGroup);
     if (highlightedTemplates.length === 0) return null;
-    return <div className={classNames(classes.root, classes.onlyHighlightedList)}>
+    return <div className="flex flex-col [&_.ModerationTemplateSunshineItem-checkbox]:mx-2.5 [&_.ModerationTemplateSunshineItem-templateItem]:gap-2 [&_.ModerationTemplateSunshineItem-templateItem]:pl-0">
       {highlightedTemplates.map(template => (
         <ModerationTemplateSunshineItem
           key={template._id}
@@ -737,7 +580,10 @@ const GroupedModerationTemplateList = ({ collectionName, onTemplateClick, highli
     collisionDetection={pointerWithin}
     onDragEnd={handleTemplateDragEnd}
   >
-    <div className={classes.root}>
+    <div
+      // Typing in the search box doesn't count as hovering, so keep the list lit while it has focus
+      className="mt-8 flex flex-col opacity-50 focus-within:opacity-100 hover:opacity-100"
+    >
       {templates.length > 0 && (
         <TemplateSearchBar
           searchOpen={searchOpen}
@@ -761,7 +607,7 @@ const GroupedModerationTemplateList = ({ collectionName, onTemplateClick, highli
           onHideTemplate={handleHideTemplate}
           onAddTemplate={handleAddTemplate}
           newTemplateForm={newTemplateGroup === group && (
-            <div className={classes.newTemplateForm}>
+            <div className="-mx-1.5 mt-1 mb-2 rounded-[4px] border border-grey-alpha/20 bg-paper pl-3 [&_.vulcan-form]:-mt-4">
               <ModerationTemplatesForm
                 initialCollectionName={collectionName}
                 initialGroupLabel={group === UNGROUPED_TEMPLATES_LABEL ? undefined : group}
@@ -787,7 +633,7 @@ const GroupedModerationTemplateList = ({ collectionName, onTemplateClick, highli
         />
       )}
       {lowercaseQuery && visibleGroups.length === 0 && hiddenTemplates.length === 0 && (
-        <div className={classes.noSearchResults}>No templates match “{searchQuery.trim()}”</div>
+        <div className="text-[13px] text-grey-600 italic">No templates match “{searchQuery.trim()}”</div>
       )}
     </div>
   </DndContext>;

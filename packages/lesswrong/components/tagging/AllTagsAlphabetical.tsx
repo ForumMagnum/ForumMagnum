@@ -11,8 +11,6 @@ import SectionButton from "../common/SectionButton";
 import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const TagPreviewFragmentMultiQuery = gql(`
   query multiTagAllTagsAlphabeticalQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -25,25 +23,8 @@ const TagPreviewFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("AllTagsAlphabetical", (theme: ThemeType) => ({
-  root: {
-    margin: "auto",
-    maxWidth: 1000
-  },
-  alphabetical: {
-    columns: 5,
-    columnWidth: 225,
-    columnGap: 0,
-    background: theme.palette.panelBackground.default,
-    padding: 20,
-    marginBottom: 24,
-    borderRadius: theme.borderRadius.default,
-  }
-}))
-
 const AllTagsAlphabetical = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { data, loading } = useQuery(TagPreviewFragmentMultiQuery, {
     variables: {
       selector: { allTagsHierarchical: {} },
@@ -59,7 +40,7 @@ const AllTagsAlphabetical = () => {
   const alphabetical = _sortBy(results, tag=>tag.name)
 
   return (
-    <div className={classes.root}>
+    <div className="m-auto max-w-[1000px]">
       <SectionTitle
         title={`All Wikitags (${loading ? "loading" : results?.length})`}
         anchor={`all-wikitags`}
@@ -74,7 +55,7 @@ const AllTagsAlphabetical = () => {
         }
       </SectionTitle>
       {loading && <Loading/>}
-      <div className={classes.alphabetical}>
+      <div className="mb-6 columns-5 gap-x-0 bg-panel-default p-5 [column-width:225px]">
         {alphabetical.map(tag => <TagsListItem key={tag._id} tag={tag} postCount={6}/>)}
       </div>
     </div>

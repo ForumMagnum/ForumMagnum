@@ -1,5 +1,4 @@
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import { DisplayFeedCommentThread } from './ultraFeedTypes';
@@ -8,12 +7,6 @@ import UltraFeedThreadItem from './UltraFeedThreadItem';
 import { UltraFeedSettingsType, DEFAULT_SETTINGS } from './ultraFeedSettingsTypes';
 
 const FEEDBACK_COMMENT_ID = '9tCBbuxcFKveZGbuR';
-
-const styles = defineStyles("UltraFeedFeedback", (theme: ThemeType) => ({
-  feedbackContainer: {
-    marginBottom: 12,
-  },
-}));
 
 const SingleCommentQuery = gql(`
   query SingleCommentForFeedback($documentId: String!) {
@@ -26,8 +19,6 @@ const SingleCommentQuery = gql(`
 `);
 
 const UltraFeedFeedback = () => {
-  const classes = useStyles(styles);
-
   const { data, loading } = useQuery(SingleCommentQuery, {
     variables: { documentId: FEEDBACK_COMMENT_ID },
   });
@@ -35,10 +26,10 @@ const UltraFeedFeedback = () => {
   const comment = data?.comment?.result;
 
   if (loading) {
-    return <div className={classes.feedbackContainer}><Loading /></div>;
+    return <div className="mb-3"><Loading /></div>;
   }
   if (!comment || !comment._id) {
-    return <div className={classes.feedbackContainer}>Error loading feedback comment.</div>;
+    return <div className="mb-3">Error loading feedback comment.</div>;
   }
   
   const thread: DisplayFeedCommentThread = {
@@ -69,7 +60,7 @@ const UltraFeedFeedback = () => {
   };
 
   return (
-    <div className={classes.feedbackContainer}>
+    <div className="mb-3">
       <UltraFeedThreadItem thread={thread} index={0} settings={settings} startReplyingTo={comment._id}/>
     </div>
   );

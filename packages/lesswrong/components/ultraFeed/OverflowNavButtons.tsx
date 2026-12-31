@@ -3,70 +3,11 @@ import ArrowUpwardIcon from '@/lib/vendor/@material-ui/icons/src/ArrowUpward';
 import ArrowDownwardIcon from '@/lib/vendor/@material-ui/icons/src/ArrowDownward';
 import UnfoldLessIcon from '@/lib/vendor/@material-ui/icons/src/UnfoldLess';
 import type { OverflowNavResult } from './OverflowNavObserverContext'
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 import { useTracking } from '../../lib/analyticsEvents';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('OverflowNavButtons', (theme: ThemeType) => ({
-  base: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: "8px",
-    zIndex: theme.zIndexes.overflowNavButtons,
-  },
-  both: {
-    position: 'sticky',
-    bottom: 128,
-    float: 'right',
-    marginRight: -64,
-    [breakpoints.down('sm')]: {
-      width: "fit-content",
-      marginRight: -4,
-    },
-  },
-  onlyUp: {
-    position: 'absolute',
-    right: -48,
-    bottom: 0,
-    [breakpoints.down('sm')]: {
-      right: 12,
-      bottom: 24,
-    },
-  },
-  commentOnlyUp: {
-    /* unfortunate to need to adjust between post and comment items,
-    but better than having to force containing components to be structured exactly the same */
-    right: -64,
-    [breakpoints.down('sm')]: {
-      right: -4,
-    },
-  },
-  button: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: theme.palette.type === 'dark' ? theme.palette.grey[400] : theme.palette.panelBackground.tooltipBackground2,
-    borderRadius: '40%',
-    opacity: theme.palette.type === 'dark' ? 0.8 : 0.4,
-    color: theme.palette.text.alwaysWhite,
-    width: 36,
-    height: 36,
-    cursor: 'pointer',
-    transition: 'opacity 0.5s ease',
-    // would be nice to have hover effect, but it gets stuck as applied which is worse than not having it
-    // '&:hover': {
-    //   opacity: 0.7,
-    // },
-  },
-  hidden: {
-    opacity: '0 !important',
-    pointerEvents: 'none',
-  },
-  fontSmall: {
-    fontSize: 20,
-  },
-}));
+// would be nice to have hover effect, but it gets stuck as applied which is worse than not having it
+const BUTTON_CLASSES = "flex size-9 cursor-pointer items-center justify-center rounded-[40%] bg-panel-tooltip-background2 text-always-white opacity-40 transition-opacity duration-500 dark:bg-grey-400 dark:opacity-80";
 
 interface Props {
   nav: OverflowNavResult;
@@ -77,7 +18,6 @@ interface Props {
 
 export const OverflowNavButtons = ({ nav, onCollapse, applyCommentStyle }: Props) => {
   const { showUp, showDown, scrollToTop: onTop, scrollToBottom: onBottom } = nav;
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
 
   const handleCollapse = useCallback(() => {
@@ -96,20 +36,30 @@ export const OverflowNavButtons = ({ nav, onCollapse, applyCommentStyle }: Props
     onBottom();
   }, [onBottom, captureEvent]);
 
-  const containerClass = (showUp && !showDown)
-    ? classNames(classes.onlyUp, { [classes.commentOnlyUp]: applyCommentStyle })
-    : classes.both;
+  const onlyUp = showUp && !showDown;
+  const containerClass = classNames(
+    onlyUp ? "absolute bottom-0 max-md:bottom-6" : "sticky bottom-32 float-right -mr-16 max-md:-mr-1 max-md:w-fit",
+    /* unfortunate to need to adjust between post and comment items,
+    but better than having to force containing components to be structured exactly the same */
+    onlyUp && (applyCommentStyle ? "-right-16 max-md:-right-1" : "-right-12 max-md:right-3"),
+  );
 
   return (
-    <div className={classNames(classes.base, containerClass)}>
-      {onCollapse && <div onClick={handleCollapse} className={classes.button}>
+    <div className={classNames("z-overflow-nav-buttons flex flex-col gap-2", containerClass)}>
+      {onCollapse && <div onClick={handleCollapse} className={BUTTON_CLASSES}>
         <UnfoldLessIcon />
       </div>}
-      <div onClick={handleScrollToTop} className={classNames(classes.button, { [classes.hidden]: !showUp })}>
-        <ArrowUpwardIcon className={classes.fontSmall} />
+      <div onClick={handleScrollToTop} className={classNames(
+        BUTTON_CLASSES,
+        !showUp && "pointer-events-none opacity-0!",
+      )}>
+        <ArrowUpwardIcon className="text-[20px]" />
       </div>
-      <div onClick={handleScrollToBottom} className={classNames(classes.button, { [classes.hidden]: !showDown })}>
-        <ArrowDownwardIcon className={classes.fontSmall} />
+      <div onClick={handleScrollToBottom} className={classNames(
+        BUTTON_CLASSES,
+        !showDown && "pointer-events-none opacity-0!",
+      )}>
+        <ArrowDownwardIcon className="text-[20px]" />
       </div>
     </div>
   );

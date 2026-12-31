@@ -19,7 +19,7 @@ import { TypedReactFormApi, TypedFieldApi } from "../tanstack-form-components/Ba
 import { AddOnSubmitCallback, AddOnSuccessCallback, EditorFormComponent } from "../editor/EditorFormComponent";
 import { CoauthorsListEditor } from "../form-components/CoauthorsListEditor";
 import { SocialPreviewUpload } from "../form-components/SocialPreviewUpload";
-import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
+import { FormComponentDatePicker, type DatePickerStyles } from "../form-components/FormComponentDateTime";
 import { FormComponentSelect } from "../form-components/FormComponentSelect";
 import { MuiTextField } from "../form-components/MuiTextField";
 import { PodcastEpisodeInput } from "../form-components/PodcastEpisodeInput";
@@ -47,169 +47,69 @@ import { PostVersionHistoryDialog } from "../editor/PostVersionHistory";
 import { ToggleSwitch } from "../common/ToggleSwitch";
 import { ClaudeSparkIcon } from "../icons/claudeSparkIcon";
 import ClaudeOnboardingModal from "./ClaudeOnboardingModal";
-import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
+import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
+import type { styles as muiInputBaseStyles } from '@/lib/vendor/@material-ui/core/src/InputBase/InputBase';
+import type { styles as muiInputLabelStyles } from '@/lib/vendor/@material-ui/core/src/InputLabel/InputLabel';
+import type { styles as muiSelectStyles } from '@/lib/vendor/@material-ui/core/src/Select/Select';
+import type { MuiSvgIconStyles } from '@/components/icons/SvgIcon';
 
+const muiSvgIconRootClass = getClassName<MuiSvgIconStyles>("MuiSvgIcon", "root");
+const muiInputBaseInputClass = getClassName<typeof muiInputBaseStyles>("MuiInputBase", "input");
+const muiInputUnderlineClass = getClassName<typeof muiInputStyles>("MuiInput", "underline");
+const muiSelectClass = getClassName<typeof muiSelectStyles>("MuiSelect", "select");
 const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
-  root: {
-    zIndex: 1,
-    width: 300,
-    position: "fixed",
-    top: "var(--editor-right-rail-top)",
-    right: 86,
-    maxHeight: "var(--editor-right-rail-height)",
-    height: "max-content",
-    overflowY: "auto",
-    scrollbarWidth: "none",
-    "&::-webkit-scrollbar": {
-      width: 0,
-    },
-    paddingLeft: 6,
-    paddingRight: 2,
-    transition: "top 0.2s ease-in-out, height 0.2s ease-in-out",
-    background: theme.palette.panelBackground.default,
-    [breakpoints.down("sm")]: {
-      display: "none",
-    },
-  },
-  submitArea: {
-    marginBottom: 14,
-    display: "flex",
-    flexDirection: "column",
-    gap: 10,
-    "& .PostSubmit-submitButtons": {
-      marginLeft: 0,
-      display: "flex",
-      flexDirection: "column",
-      gap: 8,
-      width: "100%",
-    },
-    "& .PostSubmit-formButton": {
-      ...theme.typography.commentStyle,
-      fontSize: 13,
-      fontWeight: 500,
-      marginLeft: "0 !important",
-      width: "100%",
-      justifyContent: "center",
-      borderRadius: 6,
-      padding: "7px 12px",
-      textTransform: "none",
-      boxShadow: "none",
-      letterSpacing: 0,
-    },
-    "& .PostSubmit-submitButton": {
-      background: theme.palette.buttons.alwaysPrimary,
-      color: theme.palette.text.alwaysWhite,
-      "&:hover": {
-        background: theme.palette.primary.dark,
-        boxShadow: "none",
-      },
-    },
-    "& .PostSubmit-secondaryButton": {
-      color: theme.palette.greyAlpha(0.68),
-      background: "transparent",
-      border: theme.palette.greyBorder("1px", 0.14),
-      "&:hover": {
-        background: theme.palette.greyAlpha(0.04),
-      },
-    },
-    "& .PostSubmit-feedbackRow": {
-      order: 1,
-      "& > *": {
-        width: "50%",
-      },
-    },
-    "& .SubmitToFrontpageCheckbox-checkboxLabel": {
-      ...theme.typography.commentStyle,
-      fontSize: 13,
-      color: theme.palette.greyAlpha(0.68),
-    },
-    "& .MuiCheckbox-root": {
-      padding: 4,
-    },
-    "& .MuiCheckbox-root .MuiSvgIcon-root": {
-      fontSize: 18,
-    },
-  },
-  actionHeader: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 2,
-    marginBottom: 2,
-  },
-  actionTitle: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    fontWeight: 700,
-    letterSpacing: "0.07em",
-    textTransform: "uppercase",
-    color: theme.palette.greyAlpha(0.58),
-  },
-  actionSubtitle: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.72),
-  },
-  submitButtons: {
-    width: "100%",
-  },
-  frontpageCheckbox: {
-    marginTop: 6,
-    paddingTop: 8,
-    borderTop: theme.palette.greyBorder("1px", 0.1),
-  },
-  accordionSection: {
-    borderBottom: theme.palette.greyBorder("1px", 0.08),
-  },
   panel: {
+    // Form controls don't inherit this by default
+    '& input, & textarea': {
+      fontVariantNumeric: 'inherit',
+    },
     border: theme.palette.greyBorder("1px", 0.08),
     borderRadius: 12,
     padding: "0 12px",
     background: theme.palette.background.pageActiveAreaBackground,
-    "& > $accordionSection:last-child": {
-      borderBottom: "none",
-    },
-    // Base font for all panel content
-    ...theme.typography.commentStyle,
+    // Base font size for all panel content
     fontSize: 13,
     "& p": {
-      ...theme.typography.commentStyle,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       margin: "4px 0",
     },
     // ── Global sidebar form-element overrides ──
     // Text fields
-    "& .MuiTextField-textField": {
+    '& .MuiTextField-textField': {
       width: "100%",
     },
-    "& .MuiInputBase-input": {
-      ...theme.typography.commentStyle,
+    [`& .${muiInputBaseInputClass}`]: {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
     },
-    "& .MuiInput-underline:before": {
+    [`& .${muiInputUnderlineClass}:before`]: {
       borderBottomColor: theme.palette.greyAlpha(0.15),
     },
-    "& .MuiInput-underline:after": {
+    [`& .${muiInputUnderlineClass}:after`]: {
       borderBottomColor: theme.palette.primary.main,
     },
-    "& .MuiInputLabel-root": {
-      ...theme.typography.commentStyle,
+    [`& .${getClassName<typeof muiInputLabelStyles>("MuiInputLabel", "root")}`]: {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       color: theme.palette.greyAlpha(0.5),
     },
     // Select dropdowns
-    "& .MuiSelect-select": {
-      ...theme.typography.commentStyle,
+    [`& .${muiSelectClass}`]: {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
     },
     // ClearInput (the × button next to selects)
-    "& .ClearInput-formComponentClear": {
+    '& .ClearInput-formComponentClear': {
       display: "inline-flex",
       alignItems: "center",
       "& span": {
         position: "static",
         top: "auto",
         padding: "2px 6px",
-        ...theme.typography.commentStyle,
+        fontFamily: "var(--lw-font-sans)",
         fontSize: 11,
         color: theme.palette.greyAlpha(0.3),
         cursor: "pointer",
@@ -219,17 +119,17 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
       },
     },
     // Date picker labels
-    "& .DatePicker-label": {
-      ...theme.typography.commentStyle,
+    [`& .${getClassName<DatePickerStyles>("DatePicker", "label")}`]: {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       color: theme.palette.greyAlpha(0.5),
     },
-    "& .DatePicker-input": {
-      ...theme.typography.commentStyle,
+    [`& .${getClassName<DatePickerStyles>("DatePicker", "input")}`]: {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
     },
-    "& .DatePicker-timezone": {
-      ...theme.typography.commentStyle,
+    [`& .${getClassName<DatePickerStyles>("DatePicker", "timezone")}`]: {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 11,
       color: theme.palette.greyAlpha(0.4),
     },
@@ -239,145 +139,44 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
         minHeight: 60,
         maxHeight: 200,
       },
-      "& .LexicalContentEditable-root": {
+      [`& .${getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "root")}`]: {
         maxHeight: 200,
         overflowY: "auto",
       },
-      "& .LexicalContentEditable-rootComment": {
+      [`& .${getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "rootComment")}`]: {
         "--lexical-comment-min-height": "50px",
       },
     },
     // User search inputs (coauthors, sharing)
-    "& .UsersSearchInput-input": {
-      ...theme.typography.commentStyle,
+    '& .UsersSearchInput-input': {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
-      "& .MuiSvgIcon-root": {
+      [`& .${muiSvgIconRootClass}`]: {
         fontSize: 18,
         color: theme.palette.greyAlpha(0.35),
       },
     },
     // User chips
-    "& .SingleUsersItem-chip": {
+    '& .SingleUsersItem-chip': {
       minHeight: 24,
       height: "auto",
-      ...theme.typography.commentStyle,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
     },
     // Sortable user lists
-    "& .CoauthorsListEditor-root, & .EditableUsersList-listEditor": {
+    '& .CoauthorsListEditor-root, & .EditableUsersList-listEditor': {
       flexDirection: "column",
       gap: 4,
     },
-    "& .CoauthorsListEditor-list, & .EditableUsersList-list": {
+    '& .CoauthorsListEditor-list, & .EditableUsersList-list': {
       gap: 4,
     },
   },
-  accordionHeader: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "11px 0",
-    cursor: "pointer",
-    userSelect: "none",
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 500,
-    letterSpacing: "0.02em",
-    color: theme.palette.greyAlpha(0.6),
-    transition: "color 0.15s ease",
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.87),
-    },
-  },
-  accordionIcon: {
-    fontSize: 14,
-    color: theme.palette.greyAlpha(0.35),
-    transition: "transform 0.2s ease, color 0.15s ease",
-  },
-  accordionIconOpen: {
-    transform: "rotate(90deg)",
-    color: theme.palette.greyAlpha(0.6),
-  },
-  accordionContent: {
-    paddingBottom: 14,
-  },
-  sectionActionButton: {
-    width: "100%",
-    border: "none",
-    background: "none",
-    textAlign: "left",
-    fontFamily: "inherit",
-  },
-  tagSection: {
-    minHeight: 106,
-  },
-  fieldWrapper: {
-    marginTop: 6,
-    marginBottom: 6,
-  },
-  // Puts a select's ClearInput (×) on the same row as the select, rather than
-  // letting the full-width select push it onto its own line
-  selectFieldWrapper: {
-    display: "flex",
-    alignItems: "flex-end",
-    "& .MuiTextField-textField": {
-      flex: 1,
-      minWidth: 0,
-    },
-    "& .ClearInput-formComponentClear": {
-      marginBottom: 6,
-    },
-  },
-  // Toggle switch styles
-  toggleRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "11px 0",
-    cursor: "pointer",
-    userSelect: "none",
-    "&:hover": {
-      "& $toggleLabel": {
-        color: theme.palette.greyAlpha(0.87),
-      },
-    },
-  },
-  toggleLabel: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.68),
-    lineHeight: "1.3",
-    flex: 1,
-    paddingRight: 12,
-  },
-  toggle: {
-    width: 32,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: theme.palette.greyAlpha(0.18),
-    position: "relative",
-    transition: "background-color 0.2s ease",
-    flexShrink: 0,
-  },
-  toggleOn: {
-    backgroundColor: theme.palette.primary.main,
-  },
-  toggleHandle: {
-    width: 14,
-    height: 14,
-    borderRadius: "50%",
-    backgroundColor: theme.palette.text.alwaysWhite,
-    position: "absolute",
-    top: 2,
-    left: 2,
-    transition: "left 0.2s ease",
-  },
-  toggleHandleOn: {
-    left: 16,
-  },
   // Sharing panel styles
   sharingPanel: {
-    ...theme.typography.commentStyle,
+    '& input, & textarea': {
+      fontVariantNumeric: 'inherit',
+    },
     fontSize: 13,
     background: theme.palette.panelBackground.default,
     border: theme.palette.greyBorder("1px", 0.14),
@@ -385,405 +184,101 @@ const styles = defineStyles("EditorSettingsSidebar", (theme: ThemeType) => ({
     padding: "14px 12px 12px",
     marginBottom: 14,
     // User list layout
-    "& .CoauthorsListEditor-root, & .EditableUsersList-listEditor": {
+    '& .CoauthorsListEditor-root, & .EditableUsersList-listEditor': {
       flexDirection: "column",
     },
     // User search inputs
-    "& .UsersSearchInput-input": {
-      ...theme.typography.commentStyle,
+    '& .UsersSearchInput-input': {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
-      "& .MuiSvgIcon-root": {
+      [`& .${muiSvgIconRootClass}`]: {
         fontSize: 18,
         color: theme.palette.greyAlpha(0.35),
       },
       padding: 0,
     },
-    "& .MuiInputBase-input": {
-      ...theme.typography.commentStyle,
+    [`& .${muiInputBaseInputClass}`]: {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       padding: 0,
     },
-    "& .UsersSearchInput-input.MuiInput-underline:before": {
+    [`& .UsersSearchInput-input.${muiInputUnderlineClass}:before`]: {
       borderBottom: "none !important",
     },
-    "& .MuiInput-underline:after": {
+    [`& .${muiInputUnderlineClass}:after`]: {
       transform: "scaleX(0)",
     },
     // User chips
-    "& .SingleUsersItem-chip": {
+    '& .SingleUsersItem-chip': {
       minHeight: 24,
       height: "auto",
-      ...theme.typography.commentStyle,
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
     },
   },
-  sharingSection: {},
-  sharingSectionFlex: {
-    display: "flex",
-    alignItems: "end",
-    justifyContent: "space-between",
-    gap: 8,
-    "& .EditableUsersList-listEditor": {
-      minWidth: 0,
-    },
-  },
-  sharingDivider: {
-    height: 1,
-    background: theme.palette.greyAlpha(0.1),
-    margin: "14px 0",
-  },
-  sectionLabel: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    fontWeight: 600,
-    color: theme.palette.greyAlpha(0.5),
-    marginBottom: 8,
-  },
-  shareLinkButtonContainer: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 4,
-  },
-  shareLinkButton: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    width: "50%",
-    padding: "8px 12px",
-    marginTop: 16,
-    marginBottom: 14,
-    borderRadius: 8,
-    border: "none",
-    background: theme.palette.primary.main,
-    cursor: "pointer",
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 600,
-    color: theme.palette.text.alwaysWhite,
-    transition: "all 0.15s ease",
-    "&:hover": {
-      background: theme.palette.primary.dark,
-    },
-  },
-  openInClaudeButton: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    width: "50%",
-    padding: "8px 12px",
-    marginTop: 16,
-    marginBottom: 14,
-    borderRadius: 8,
-    border: "none",
-    background: theme.palette.buttons.shareWithClaude,
-    cursor: "pointer",
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 600,
-    color: theme.palette.text.alwaysWhite,
-    textDecoration: "none",
-    transition: "all 0.15s ease",
-    "&:hover": {
-      background: theme.palette.buttons.shareWithClaudeHover,
-      // By default, links get opacity 0.5 in our codebase, but we want this to feel more like a button
-      opacity: 'initial',
-    },
-  },
-  openInClaudeButtonDisabled: {
-    background: theme.palette.greyAlpha(0.3),
-    cursor: "default",
-    "&:hover": {
-      background: theme.palette.greyAlpha(0.3),
-    },
-  },
-  openInClaudeButtonTooltip: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    width: "100%",
-  },
-  publishClaudeButton: {
-    width: "auto",
-    flex: 1,
-    marginTop: 0,
-    marginBottom: 0,
-    borderRadius: 6,
-    padding: "7px 12px",
-    height: 36,
-    boxSizing: "border-box",
-  },
-  shareLinkIcon: {
-    fontSize: 15,
-  },
-  copyLinkIcon: {
-    fontSize: 14,
-  },
-  claudeOnboardingLink: {
-    display: "flex",
-    alignItems: "center",
-    gap: 5,
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.6),
-    marginTop: 4,
-    background: "none",
-    border: "none",
-    padding: 0,
-  },
-  claudeOnboardingIcon: {
-    width: 12,
-    height: 12,
-  },
-  claudeOnboardingIconDisconnected: {
-    "& path": {
-      fill: theme.palette.greyAlpha(0.4),
-    },
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.8),
-    },
-    cursor: "pointer",
-  },
-  linkSharingStatus: {
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.5),
-    marginTop: 8,
-  },
-  linkSharingDot: {
-    width: 6,
-    height: 6,
-    borderRadius: "50%",
-    flexShrink: 0,
-  },
-  linkSharingDotOn: {
-    background: theme.palette.lwTertiary.main,
-  },
-  linkSharingDotOff: {
-    background: theme.palette.greyAlpha(0.25),
-  },
-  textButton: {
-    ...theme.typography.commentStyle,
-    display: "inline",
-    background: "none",
-    border: "none",
-    padding: 0,
-    cursor: "pointer",
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.45),
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.7),
-    },
-  },
-  permissionRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "4px 0",
-  },
-  permissionLabel: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.68),
-  },
-  permissionSelect: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    minWidth: 90,
-    "& .MuiSelect-select": {
-      ...theme.typography.commentStyle,
-      fontSize: 13,
-      padding: "2px 24px 2px 6px",
-    },
-    "& .MuiSelect-icon": {
-      fontSize: 18,
-      color: theme.palette.greyAlpha(0.4),
-    },
-    "& .MuiInput-underline:before": {
-      borderBottomColor: theme.palette.greyAlpha(0.12),
-    },
-    "& .MuiInput-underline:after": {
-      borderBottomColor: theme.palette.primary.main,
-    },
-  },
-  disabledMessage: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.45),
-    fontStyle: "italic",
-    textAlign: "center",
-    padding: "6px 0",
-  },
-  sectionText: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.68),
-  },
-  // Moderation section
-  moderationStyleRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  moderationStyleLabel: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.68),
-    flexShrink: 0,
-  },
   moderationStyleSelect: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
     flex: 1,
     minWidth: 0,
-    "& .MuiSelect-select": {
-      ...theme.typography.commentStyle,
+    [`& .${muiSelectClass}`]: {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
       padding: "4px 24px 4px 6px",
       whiteSpace: "nowrap",
       overflow: "hidden",
       textOverflow: "ellipsis",
     },
-    "& .MuiSelect-icon": {
-      fontSize: 18,
-      color: theme.palette.greyAlpha(0.4),
-    },
-    "& .MuiInput-underline:before": {
-      borderBottomColor: theme.palette.greyAlpha(0.12),
-    },
-    "& .MuiInput-underline:after": {
-      borderBottomColor: theme.palette.primary.main,
-    },
-  },
-  moderationGuidelinesLabel: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.68),
-    marginBottom: 4,
   },
   socialPreviewCard: {
     marginBottom: 10,
     // Card title text
-    "& .SocialPreviewUpload-cardTitle": {
-      ...theme.typography.commentStyle,
+    '& .SocialPreviewUpload-cardTitle': {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 13,
       fontWeight: 700,
     },
     // Description editor
-    "& .SocialPreviewUpload-descriptionWrapper": {
+    '& .SocialPreviewUpload-descriptionWrapper': {
       minHeight: 40,
     },
-    "& .SocialPreviewUpload-description": {
-      ...theme.typography.commentStyle,
+    '& .SocialPreviewUpload-description': {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
       maxHeight: 56,
     },
     // Revert button
-    "& .SocialPreviewUpload-revertButton": {
-      ...theme.typography.commentStyle,
+    '& .SocialPreviewUpload-revertButton': {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 11,
     },
     // Image upload button
-    "& .ImageUpload2-button": {
-      ...theme.typography.commentStyle,
+    '& .ImageUpload2-button': {
+      fontFamily: "var(--lw-font-sans)",
       fontSize: 12,
       padding: "4px 10px",
       margin: "2px 0",
     },
   },
-  socialPreviewCardTitle: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    fontWeight: 700,
-    letterSpacing: "0.07em",
-    textTransform: "uppercase",
-    color: theme.palette.greyAlpha(0.58),
-    marginBottom: 10,
-  },
-  editorGuideLink: {
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    padding: "14px 2px",
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    color: theme.palette.greyAlpha(0.45),
-    transition: "color 0.15s ease",
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.75),
-    },
-  },
-  editorGuideIcon: {
-    fontSize: 16,
-  },
-  importInfo: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.6),
-    lineHeight: "1.4",
-    marginBottom: 8,
-  },
-  importInput: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    width: "100%",
-    backgroundColor: theme.palette.greyAlpha(0.04),
-    borderRadius: 6,
-    padding: "8px 8px",
-    color: theme.palette.text.normal,
-    outline: "none",
-    "&::placeholder": {
-      color: theme.palette.greyAlpha(0.35),
-    },
-  },
-  importButton: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 600,
-    width: "100%",
-    padding: "7px 12px",
-    borderRadius: 6,
-    border: "none",
-    background: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 8,
-    transition: "background 0.15s ease",
-    "&:hover": {
-      background: theme.palette.primary.dark,
-    },
-    "&:disabled": {
-      opacity: 0.5,
-      cursor: "not-allowed",
-    },
-  },
-  importError: {
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    color: theme.palette.error.main,
-    marginTop: 4,
-  },
-  importFooter: {
-    ...theme.typography.commentStyle,
-    fontSize: 11,
-    color: theme.palette.greyAlpha(0.45),
-    fontStyle: "italic",
-    marginTop: 6,
-  },
-  importLoadingDots: {
-    marginTop: -8,
-  },
 }));
+
+const ACCORDION_SECTION_CLASSES = "border-b border-grey-alpha/8 last:border-b-0";
+const ACCORDION_HEADER_CLASSES = "flex cursor-pointer items-center justify-between py-[11px] type-comment text-[13px] font-medium tracking-[0.02em] text-grey-alpha/60 transition-[color] duration-150 select-none hover:text-grey-alpha/87";
+
+// Puts a select's ClearInput (×) on the same row as the select, rather than
+// letting the full-width select push it onto its own line
+const SELECT_FIELD_WRAPPER_CLASSES = "my-1.5 flex items-end [&_.ClearInput-formComponentClear]:mb-1.5 [&_.MuiTextField-textField]:min-w-0 [&_.MuiTextField-textField]:flex-1";
+
+const TOGGLE_ROW_CLASSES = "group/toggle-row flex cursor-pointer items-center justify-between py-[11px] select-none";
+const TOGGLE_LABEL_CLASSES = "flex-1 pr-3 text-[13px] leading-[1.3] text-grey-alpha/68 group-hover/toggle-row:text-grey-alpha/87";
+const TOGGLE_CLASSES = "relative h-[18px] w-8 shrink-0 rounded-[9px] transition-[background-color] duration-200";
+const TOGGLE_HANDLE_CLASSES = "absolute top-0.5 size-3.5 rounded-full bg-always-white transition-[left] duration-200";
+const SHARE_LINK_BUTTON_CONTAINER_CLASSES = "flex items-center justify-between gap-1";
+const SHARING_BUTTON_CLASSES = "mt-4 mb-3.5 flex w-1/2 items-center justify-center gap-1.5 rounded-[8px] border-none px-3 py-2 type-comment text-[13px] font-semibold text-always-white transition-all duration-150";
+const SHARE_LINK_BUTTON_CLASSES = classNames(SHARING_BUTTON_CLASSES, "cursor-pointer bg-primary-main hover:bg-primary-dark");
+const CLAUDE_ONBOARDING_LINK_CLASSES = "mt-1 flex items-center gap-[5px] border-none bg-transparent p-0 type-comment text-[12px] text-grey-alpha/60";
+const COMPACT_SELECT_CLASSES = "text-[13px] [&_.MuiInput-underline]:before:border-b-grey-alpha/12! [&_.MuiInput-underline]:after:border-b-primary-main [&_.MuiSelect-icon]:text-[18px] [&_.MuiSelect-icon]:text-grey-alpha/40";
+const DISABLED_MESSAGE_CLASSES = "py-1.5 text-center text-[12px] text-grey-alpha/45 italic";
+
+export type EditorSettingsSidebarStyles = typeof styles;
 
 function getFooterTagListPostInfo(post: EditablePost) {
   const {
@@ -838,19 +333,21 @@ function AccordionSection({ title, defaultOpen = false, children, className, con
   className?: string;
   contentClassName?: string;
 }) {
-  const classes = useStyles(styles);
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className={classNames(classes.accordionSection, className)}>
-      <div className={classes.accordionHeader} onClick={() => setOpen(!open)}>
+    <div className={classNames(ACCORDION_SECTION_CLASSES, className)}>
+      <div className={ACCORDION_HEADER_CLASSES} onClick={() => setOpen(!open)}>
         {title}
         <ForumIcon
           icon="ChevronRight"
-          className={classNames(classes.accordionIcon, { [classes.accordionIconOpen]: open })}
+          className={classNames(
+            "[--icon-size:14px] [transition:rotate_0.2s_ease,color_0.15s_ease]",
+            open ? "rotate-90 text-grey-alpha/60" : "text-grey-alpha/35",
+          )}
         />
       </div>
-      {open && <div className={classNames(classes.accordionContent, contentClassName)}>{children}</div>}
+      {open && <div className={classNames("pb-3.5", contentClassName)}>{children}</div>}
     </div>
   );
 }
@@ -859,12 +356,11 @@ function SidebarToggle({ field, label }: {
   field: TypedFieldApi<boolean | null | undefined>;
   label: string;
 }) {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.toggleRow} onClick={() => field.handleChange(!field.state.value)}>
-      <span className={classes.toggleLabel}>{label}</span>
-      <div className={classNames(classes.toggle, { [classes.toggleOn]: !!field.state.value })}>
-        <div className={classNames(classes.toggleHandle, { [classes.toggleHandleOn]: !!field.state.value })} />
+    <div className={TOGGLE_ROW_CLASSES} onClick={() => field.handleChange(!field.state.value)}>
+      <span className={TOGGLE_LABEL_CLASSES}>{label}</span>
+      <div className={classNames(TOGGLE_CLASSES, !!field.state.value ? "bg-primary-main" : "bg-grey-alpha/18")}>
+        <div className={classNames(TOGGLE_HANDLE_CLASSES, !!field.state.value ? "left-4" : "left-0.5")} />
       </div>
     </div>
   );
@@ -876,13 +372,15 @@ function SharingPermissionSelect({ field, settingsKey, label, disabled }: {
   label?: string;
   disabled?: boolean;
 }) {
-  const classes = useStyles(styles);
   const settings = field.state.value ?? defaultSharingSettings;
   return (
-    <div className={classes.permissionRow}>
-      {label && <div className={classes.permissionLabel}>{label}</div>}
+    <div className="flex items-center justify-between py-1">
+      {label && <div className="text-[13px] text-grey-alpha/68">{label}</div>}
       <Select
-        className={classes.permissionSelect}
+        className={classNames(
+          COMPACT_SELECT_CLASSES,
+          "min-w-[90px] type-comment! [&_.MuiSelect-select]:py-0.5! [&_.MuiSelect-select]:pr-6! [&_.MuiSelect-select]:pl-1.5! [&_.MuiSelect-select]:font-sans [&_.MuiSelect-select]:text-[13px]",
+        )}
         value={settings[settingsKey]}
         disabled={disabled}
         onChange={(e) => field.handleChange({
@@ -908,7 +406,6 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
   className?: string;
 }) {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   const isConnected = !!currentUser?.claudeLinkedAt;
   const linkSharingKey = form.state.values.linkSharingKey ?? undefined;
@@ -916,15 +413,15 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
   const tooltip = isConnected ? CLAUDE_BUTTON_TOOLTIP_ENABLED : CLAUDE_BUTTON_TOOLTIP_DISABLED;
 
   const inner = (
-    <LWTooltip className={classes.openInClaudeButtonTooltip} title={tooltip}>
-      <ForumIcon icon="OpenInNew" className={classes.shareLinkIcon} />
+    <LWTooltip className="flex! w-full items-center justify-center gap-1.5" title={tooltip}>
+      <ForumIcon icon="OpenInNew" className="[--icon-size:15px]" />
       Claude
     </LWTooltip>
   );
 
   if (!isConnected) {
     return (
-      <span className={classNames(classes.openInClaudeButton, classes.openInClaudeButtonDisabled, className)}>
+      <span className={classNames(SHARING_BUTTON_CLASSES, "cursor-default bg-grey-alpha/30", className)}>
         {inner}
       </span>
     );
@@ -935,7 +432,13 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
       href={claudeUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={classNames(classes.openInClaudeButton, className)}
+      className={classNames(
+        SHARING_BUTTON_CLASSES,
+        "cursor-pointer bg-share-with-claude no-underline hover:bg-share-with-claude-hover",
+        // By default, links get opacity 0.5 in our codebase, but we want this to feel more like a button
+        "hover:opacity-100",
+        className,
+      )}
       onClick={() => {
         captureEvent("shareWithClaudeClicked", { postId, panel });
         const settings = form.state.values.sharingSettings ?? defaultSharingSettings;
@@ -953,15 +456,14 @@ function ShareWithClaudeButton({ form, postId, currentUser, canEditSharingSettin
 }
 
 function ClaudeConnectionStatus({ currentUser, postId }: { currentUser: UsersCurrent | null; postId: string }) {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   const { captureEvent } = useTracking();
   const isConnected = !!currentUser?.claudeLinkedAt;
 
   if (isConnected) {
     return (
-      <span className={classes.claudeOnboardingLink}>
-        <ClaudeSparkIcon className={classes.claudeOnboardingIcon} />
+      <span className={CLAUDE_ONBOARDING_LINK_CLASSES}>
+        <ClaudeSparkIcon className="size-3" />
         Claude connected
       </span>
     );
@@ -970,7 +472,7 @@ function ClaudeConnectionStatus({ currentUser, postId }: { currentUser: UsersCur
   return (
     <button
       type="button"
-      className={classes.claudeOnboardingLink}
+      className={CLAUDE_ONBOARDING_LINK_CLASSES}
       onClick={() => {
         captureEvent("claudeOnboardingStarted", { postId });
         openDialog({
@@ -979,7 +481,7 @@ function ClaudeConnectionStatus({ currentUser, postId }: { currentUser: UsersCur
         });
       }}
     >
-      <ClaudeSparkIcon className={classNames(classes.claudeOnboardingIcon, classes.claudeOnboardingIconDisconnected)} />
+      <ClaudeSparkIcon className="size-3 cursor-pointer hover:text-grey-alpha/80 [&_path]:fill-grey-alpha/40" />
       Connect Claude to LW Docs
     </button>
   );
@@ -999,14 +501,14 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
   const linkSharingKey = form.state.values.linkSharingKey ?? undefined;
 
   return (
-    <div className={classes.sharingPanel}>
-      <div className={classes.actionHeader}>
-        <div className={classes.actionTitle}>Sharing</div>
+    <div className={classNames("type-content-numerals", classes.sharingPanel)}>
+      <div className="mb-0.5 flex flex-col gap-0.5">
+        <div className="text-[12px] font-bold tracking-[0.07em] text-grey-alpha/58 uppercase">Sharing</div>
       </div>
 
       {canShare ? <>
         {/* Share link section */}
-        <div className={classes.sharingSection}>
+        <div>
           <form.Field name="sharingSettings">
             {(field) => {
               const settings = field.state.value ?? defaultSharingSettings;
@@ -1014,7 +516,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
 
               if (!postId) {
                 return (
-                  <div className={classes.disabledMessage}>
+                  <div className={DISABLED_MESSAGE_CLASSES}>
                   Save this post first to share a link
                 </div>
                 );
@@ -1027,7 +529,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
               const shareLinkButton = (
                 <button
                   type="button"
-                  className={classes.shareLinkButton}
+                  className={SHARE_LINK_BUTTON_CLASSES}
                   onClick={() => {
                     field.handleChange({
                       ...settings,
@@ -1040,7 +542,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
                       .catch(() => flash("Failed to copy link"));
                   }}
                 >
-                  <ForumIcon icon="Link" className={classes.shareLinkIcon} />
+                  <ForumIcon icon="Link" className="[--icon-size:15px]" />
                   Share link
                 </button>
               );
@@ -1051,7 +553,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
 
               if (!linkEnabled) {
                 return <>
-                  <div className={classes.shareLinkButtonContainer}>{shareLinkButton}{shareWithClaudeButton}</div>
+                  <div className={SHARE_LINK_BUTTON_CONTAINER_CLASSES}>{shareLinkButton}{shareWithClaudeButton}</div>
                   <ClaudeConnectionStatus currentUser={currentUser} postId={postId} />
                 </>;
               }
@@ -1061,15 +563,15 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
                   text={postGetAbsoluteEditUrl(postId, forumType, linkSharingKey)}
                   onCopy={() => flash("Link copied")}
                 >
-                  <button type="button" className={classes.shareLinkButton}>
-                    <ForumIcon icon="Link" className={classes.copyLinkIcon} />
+                  <button type="button" className={SHARE_LINK_BUTTON_CLASSES}>
+                    <ForumIcon icon="Link" className="[--icon-size:14px]" />
                     Copy link
                   </button>
                 </CopyToClipboard>
               );
 
               return <>
-                <div className={classes.shareLinkButtonContainer}>{copyLinkButton}{shareWithClaudeButton}</div>
+                <div className={SHARE_LINK_BUTTON_CONTAINER_CLASSES}>{copyLinkButton}{shareWithClaudeButton}</div>
                 <ClaudeConnectionStatus currentUser={currentUser} postId={postId} />
               </>;
             }}
@@ -1083,7 +585,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
         </div>
 
         {/* Shared users section */}
-        <div className={classes.sharingSectionFlex}>
+        <div className="flex items-end justify-between gap-2 [&_.EditableUsersList-listEditor]:min-w-0">
           <form.Field name="shareWithUsers">
             {(field) => (
               <EditableUsersList
@@ -1107,14 +609,14 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
         </div>
 
         {!canEditSharingSettings && (
-          <div className={classes.disabledMessage}>
+          <div className={DISABLED_MESSAGE_CLASSES}>
             Only the post's author can change sharing permissions
           </div>
         )}
 
         {/* Co-Authors */}
-        <div className={classes.sharingDivider} />
-        <div className={classes.sharingSection}>
+        <div className="my-3.5 h-px bg-grey-alpha/10" />
+        <div>
           <form.Field name="coauthorUserIds">
             {(field) => (
               <CoauthorsListEditor
@@ -1126,7 +628,7 @@ function SharingPanel({ form, canShare, canEditSharingSettings, flash, currentUs
           </form.Field>
         </div>
       </> : (
-        <div className={classes.disabledMessage}>
+        <div className={DISABLED_MESSAGE_CLASSES}>
           You need to be logged in to use sharing features
         </div>
       )}
@@ -1149,7 +651,6 @@ const importGoogleDocSidebarMutation = gql(`
 `);
 
 function GoogleDocImportSection({ postId }: { postId: string }) {
-  const classes = useStyles(styles);
   const [googleDocUrl, setGoogleDocUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { captureEvent } = useTracking();
@@ -1223,28 +724,28 @@ function GoogleDocImportSection({ postId }: { postId: string }) {
 
   return (
     <AccordionSection title="Import Google Doc">
-      <div className={classes.importInfo}>
+      <div className="mb-2 text-[12px] leading-[1.4] text-grey-alpha/60">
         Paste a link to a publicly accessible Google Doc (sharing set to "Anyone with the link can view")
       </div>
       <form onSubmit={handleImportClick}>
         <input
-          className={classes.importInput}
+          className="w-full rounded-[6px] bg-grey-alpha/4 p-2 type-comment text-[13px] text-normal outline-none placeholder:text-grey-alpha/35"
           type="url"
           placeholder="https://docs.google.com/document/d/..."
           value={googleDocUrl}
           onChange={(e) => setGoogleDocUrl(e.target.value)}
         />
-        {errorMessage && <div className={classes.importError}>{errorMessage}</div>}
+        {errorMessage && <div className="mt-1 text-[12px] text-error-main">{errorMessage}</div>}
         <button
           type="button"
-          className={classes.importButton}
+          className="mt-2 flex w-full cursor-pointer items-center justify-center rounded-[6px] border-none bg-primary-main px-3 py-[7px] type-comment text-[13px] font-semibold text-always-white transition-[background-color] duration-150 hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!canImport || mutationLoading}
           onClick={handleImportClick}
         >
-          {mutationLoading ? <Loading className={classes.importLoadingDots} /> : "Import"}
+          {mutationLoading ? <Loading className="-mt-2" /> : "Import"}
         </button>
       </form>
-      <div className={classes.importFooter}>
+      <div className="mt-1.5 text-[11px] text-grey-alpha/45 italic">
         This will overwrite any unsaved changes, but you can still restore saved versions from "Version history"
       </div>
     </AccordionSection>
@@ -1260,7 +761,6 @@ const convertDocumentEditorTypeMutation = gql(`
 function MarkdownEditorToggle({ form }: {
   form: TypedReactFormApi<EditablePost & { title: string }, PostSubmitMeta>;
 }) {
-  const classes = useStyles(styles);
   const contents = form.state.values.contents;
   const currentType = contents?.originalContents?.type;
   const isMarkdown = currentType === "markdown";
@@ -1297,12 +797,12 @@ function MarkdownEditorToggle({ form }: {
   }, [loading, postId, contents, isMarkdown, convertEditorType]);
 
   return (
-    <div className={classes.toggleRow} onClick={handleToggle}>
-      <span className={classes.toggleLabel}>
+    <div className={TOGGLE_ROW_CLASSES} onClick={handleToggle}>
+      <span className={TOGGLE_LABEL_CLASSES}>
         {loading ? "Converting…" : "Markdown editor"}
       </span>
-      <div className={classNames(classes.toggle, { [classes.toggleOn]: isMarkdown })}>
-        <div className={classNames(classes.toggleHandle, { [classes.toggleHandleOn]: isMarkdown })} />
+      <div className={classNames(TOGGLE_CLASSES, isMarkdown ? "bg-primary-main" : "bg-grey-alpha/18")}>
+        <div className={classNames(TOGGLE_HANDLE_CLASSES, isMarkdown ? "left-4" : "left-0.5")} />
       </div>
     </div>
   );
@@ -1383,13 +883,13 @@ const EditorSettingsSidebar = ({
   }, [captureEvent, initialData, openDialog, postId]);
 
   const publishClaudeButton = postId ? (
-    <ShareWithClaudeButton form={form} postId={postId} currentUser={currentUser} canEditSharingSettings={canEditSharingSettings} panel="publish" className={classes.publishClaudeButton} />
+    <ShareWithClaudeButton form={form} postId={postId} currentUser={currentUser} canEditSharingSettings={canEditSharingSettings} panel="publish" className="my-0! box-border h-9 w-auto flex-1 rounded-[6px]! px-3 py-[7px]" />
   ) : undefined;
 
   const content = (
-    <div className={classes.root}>
+    <div className="EditorSettingsSidebar-root fixed top-(--editor-right-rail-top) right-[86px] z-1 h-max max-h-(--editor-right-rail-height) w-[300px] scrollbar-none overflow-y-auto bg-panel-default pr-0.5 pl-1.5 transition-[top,height] duration-200 ease-in-out max-md:hidden [&::-webkit-scrollbar]:w-0">
       {mode === "publish" && <>
-        <div className={classes.submitArea}>
+        <div className="EditorSettingsSidebar-submitArea mb-3.5 flex flex-col gap-2.5">
           <form.Subscribe selector={(s) => ({ canSubmit: s.canSubmit, isSubmitting: s.isSubmitting, draft: s.values.draft })}>
             {({ canSubmit, isSubmitting, draft }) => {
               const draftLabel = (isSubmitting && draft) ? "Saving…" : (!draft ? "Move to Drafts" : "Save Draft");
@@ -1404,7 +904,7 @@ const EditorSettingsSidebar = ({
                     saveDraftLabel={draftLabel}
                   />
                 : <>
-                    <div className={classes.submitButtons}>
+                    <div className="w-full">
                       <PostSubmit
                         formApi={form}
                         disabled={disabled}
@@ -1415,7 +915,7 @@ const EditorSettingsSidebar = ({
                       />
                     </div>
                     {postId && <ClaudeConnectionStatus currentUser={currentUser} postId={postId} />}
-                    {!isEvent && <div className={classes.frontpageCheckbox}>
+                    {!isEvent && <div className="mt-1.5 border-t border-grey-alpha/10 pt-2">
                       <form.Field name="submitToFrontpage">
                         {(field) => <SubmitToFrontpageCheckbox field={field} />}
                       </form.Field>
@@ -1427,7 +927,7 @@ const EditorSettingsSidebar = ({
 
         {canSeeSocialPreview && (
           <div className={classes.socialPreviewCard}>
-            <div className={classes.socialPreviewCardTitle}>Social Preview</div>
+            <div className="EditorSettingsSidebar-socialPreviewCardTitle mb-2.5 text-[12px] font-bold tracking-[0.07em] text-grey-alpha/58 uppercase">Social Preview</div>
             <form.Field name="socialPreview">
               {(field) => (
                 <form.Subscribe selector={(state) => state.values.contents?.originalContents}>
@@ -1451,9 +951,9 @@ const EditorSettingsSidebar = ({
         />
       )}
 
-      {mode === "settings" && <div className={classes.panel}>
+      {mode === "settings" && <div className={classNames("type-content-numerals", classes.panel)}>
         {canSeeTags && (
-          <AccordionSection title="Wikitags" defaultOpen contentClassName={classes.tagSection}>
+          <AccordionSection title="Wikitags" defaultOpen contentClassName="min-h-[106px]">
             <form.Field name="tagRelevance">
               {() => (
                 <FooterTagList
@@ -1473,17 +973,17 @@ const EditorSettingsSidebar = ({
         )}
 
         {canSeeMarkdownToggle && (
-          <div className={classes.accordionSection}>
+          <div className={ACCORDION_SECTION_CLASSES}>
             <MarkdownEditorToggle form={form} />
           </div>
         )}
 
         {userIsMemberOf(currentUser, "alignmentForum") && (
-          <div className={classes.accordionSection}>
+          <div className={ACCORDION_SECTION_CLASSES}>
             <form.Field name="af">
               {(field) => (
-                <div className={classes.toggleRow} onClick={() => field.handleChange(!field.state.value)}>
-                  <span className={classes.toggleLabel}>Alignment Forum Post</span>
+                <div className={TOGGLE_ROW_CLASSES} onClick={() => field.handleChange(!field.state.value)}>
+                  <span className={TOGGLE_LABEL_CLASSES}>Alignment Forum Post</span>
                   <ToggleSwitch value={!!field.state.value} smallVersion />
                 </div>
               )}
@@ -1493,7 +993,7 @@ const EditorSettingsSidebar = ({
 
         {canSeeHighlight && (
           <AccordionSection title="Custom Highlight">
-            <p className={classes.sectionText}><em>Admin only. Changes the post hover text.</em></p>
+            <p className="text-[12px] text-grey-alpha/68"><em>Admin only. Changes the post hover text.</em></p>
             <form.Field name="customHighlight">
               {(field) => (
                 <EditorFormComponent
@@ -1515,10 +1015,13 @@ const EditorSettingsSidebar = ({
           </AccordionSection>
         )}
 
-        <div className={classes.accordionSection}>
+        <div className={ACCORDION_SECTION_CLASSES}>
           <button
             type="button"
-            className={classNames(classes.accordionHeader, classes.sectionActionButton)}
+            className={classNames(
+              ACCORDION_HEADER_CLASSES,
+              "w-full border-none bg-transparent px-0 text-left [font-family:inherit]",
+            )}
             onClick={openVersionHistory}
           >
             Version History
@@ -1529,11 +1032,11 @@ const EditorSettingsSidebar = ({
           <form.Subscribe selector={(s) => s.values.draft}>
             {(draft) => !draft && (
               <AccordionSection title="Advanced">
-                <div className={classes.toggleRow} onClick={() => setIsMajorUpdate(!isMajorUpdate)}>
-                  <span className={classes.toggleLabel}>Publish as major update</span>
+                <div className={TOGGLE_ROW_CLASSES} onClick={() => setIsMajorUpdate(!isMajorUpdate)}>
+                  <span className={TOGGLE_LABEL_CLASSES}>Publish as major update</span>
                   <ToggleSwitch value={isMajorUpdate} smallVersion />
                 </div>
-                <p className={classes.sectionText}>
+                <p className="text-[12px] text-grey-alpha/68">
                   <em>When you next publish changes, existing comments will be marked as responses to the previous version of the post.</em>
                 </p>
               </AccordionSection>
@@ -1543,13 +1046,13 @@ const EditorSettingsSidebar = ({
 
         <AccordionSection title="Moderation">
         {!isDialogue && (
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="moderationStyle">
               {(field) => (
-                <div className={classes.moderationStyleRow}>
-                  <div className={classes.moderationStyleLabel}>Style</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="shrink-0 text-[13px] text-grey-alpha/68">Style</div>
                   <Select
-                    className={classes.moderationStyleSelect}
+                    className={classNames(COMPACT_SELECT_CLASSES, classes.moderationStyleSelect, "type-comment!")}
                     value={field.state.value ?? ""}
                     onChange={(e) => field.handleChange(e.target.value as string)}
                     displayEmpty
@@ -1564,7 +1067,7 @@ const EditorSettingsSidebar = ({
           </div>
         )}
 
-        <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+        <div className="form-component-EditorFormComponent my-1.5">
           <form.Field name="moderationGuidelines">
             {(field) => (
               <EditorFormComponent
@@ -1586,7 +1089,7 @@ const EditorSettingsSidebar = ({
         </div>
 
         {!isDialogue && (
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="ignoreRateLimits">
               {(field) => (
                 <LWTooltip title="Allow rate-limited users to comment freely on this post" placement="left-start" inlineBlock={false}>
@@ -1598,7 +1101,7 @@ const EditorSettingsSidebar = ({
         )}
 
         {userCanCommentLock(currentUser, { ...form.state.values, userId: form.state.values.userId ?? null }) && (
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="commentsLocked">
               {(field) => (
                 <SidebarToggle field={field} label="Lock comments" />
@@ -1608,7 +1111,7 @@ const EditorSettingsSidebar = ({
         )}
 
         {userCanCommentLock(currentUser, { ...form.state.values, userId: form.state.values.userId ?? null }) && (
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="commentsLockedToAccountsCreatedAfter">
               {(field) => (
                 <FormComponentDatePicker field={field} label="Lock comments from accounts created after" />
@@ -1618,7 +1121,7 @@ const EditorSettingsSidebar = ({
         )}
 
         {userIsAdmin(currentUser) && (
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="hideFrontpageComments">
               {(field) => (
                 <SidebarToggle field={field} label="Hide frontpage comments" />
@@ -1629,27 +1132,27 @@ const EditorSettingsSidebar = ({
         </AccordionSection>
 
         {canSeeAdmin && <AccordionSection title="Admin Controls">
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="sticky">
               {(field) => <SidebarToggle field={field} label="Sticky" />}
             </form.Field>
           </div>
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="metaSticky">
                 {(field) => <SidebarToggle field={field} label="Sticky (Meta)" />}
               </form.Field>
             </div>
           )}
 
-          {(userIsAdmin(currentUser) || userIsMemberOf(currentUser, "alignmentForumAdmins")) && <div className={classes.fieldWrapper}>
+          {(userIsAdmin(currentUser) || userIsMemberOf(currentUser, "alignmentForumAdmins")) && <div className="my-1.5">
               <form.Field name="afSticky">
                 {(field) => <SidebarToggle field={field} label="Sticky (Alignment)" />}
               </form.Field>
             </div>}
 
-          <div className={classNames(classes.fieldWrapper, classes.selectFieldWrapper)}>
+          <div className={SELECT_FIELD_WRAPPER_CLASSES}>
             <form.Field name="stickyPriority">
               {(field) => (
                 <FormComponentSelect
@@ -1664,42 +1167,42 @@ const EditorSettingsSidebar = ({
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="unlisted">
               {(field) => <SidebarToggle field={field} label="Make only accessible via link" />}
             </form.Field>
           </div>
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="legacy">
                 {(field) => <SidebarToggle field={field} label="Legacy" />}
               </form.Field>
             </div>
           )}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="disableRecommendation">
               {(field) => <SidebarToggle field={field} label="Exclude from Recommendations" />}
             </form.Field>
           </div>
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="forceAllowType3Audio">
                 {(field) => <SidebarToggle field={field} label="Force allow type3 audio" />}
               </form.Field>
             </div>
           )}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="defaultRecommendation">
               {(field) => <SidebarToggle field={field} label="Include in default recommendations" />}
             </form.Field>
           </div>
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="slug">
                 {(field) => <MuiTextField field={field} label="Slug" updateOnBlur />}
               </form.Field>
@@ -1707,21 +1210,21 @@ const EditorSettingsSidebar = ({
           )}
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="postedAt">
                 {(field) => <FormComponentDatePicker field={field} label="Posted at" />}
               </form.Field>
             </div>
           )}
 
-          <div className={classNames(classes.fieldWrapper, classes.selectFieldWrapper)}>
+          <div className={SELECT_FIELD_WRAPPER_CLASSES}>
             <form.Field name="status">
               {(field) => <FormComponentSelect field={field} options={postStatusLabels} label="Status" />}
             </form.Field>
           </div>
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="userId">
                 {(field) => (
                   <LWTooltip title="The user id of the author" placement="left-start" inlineBlock={false}>
@@ -1732,14 +1235,14 @@ const EditorSettingsSidebar = ({
             </div>
           )}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="authorIsUnreviewed">
               {(field) => <SidebarToggle field={field} label="Author is unreviewed" />}
             </form.Field>
           </div>
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="readTimeMinutesOverride">
                 {(field) => (
                   <LWTooltip title="By default, this is calculated from the word count. Enter a value to override." placement="left-start" inlineBlock={false}>
@@ -1751,44 +1254,44 @@ const EditorSettingsSidebar = ({
           )}
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="canonicalSource">
                 {(field) => <MuiTextField field={field} label="Canonical source" updateOnBlur />}
               </form.Field>
             </div>
           )}
 
-          {userIsAdmin(currentUser) && <div className={classes.fieldWrapper}>
+          {userIsAdmin(currentUser) && <div className="my-1.5">
               <form.Field name="manifoldReviewMarketId">
                 {(field) => <MuiTextField field={field} label="Manifold review market ID" updateOnBlur />}
               </form.Field>
             </div>}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="noIndex">
               {(field) => <SidebarToggle field={field} label="No index" />}
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="onlyVisibleToLoggedIn">
               {(field) => <SidebarToggle field={field} label="Hide from logged-out users" />}
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="onlyVisibleToEstablishedAccounts">
               {(field) => <SidebarToggle field={field} label="Hide from logged-out & new accounts" />}
             </form.Field>
           </div>
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="hideFromRecentDiscussions">
               {(field) => <SidebarToggle field={field} label="Hide from recent discussions" />}
             </form.Field>
           </div>
 
-          <div className={classNames(classes.fieldWrapper, classes.selectFieldWrapper)}>
+          <div className={SELECT_FIELD_WRAPPER_CLASSES}>
             <form.Field name="votingSystem">
               {(field) => (
                 <FormComponentSelect
@@ -1801,7 +1304,7 @@ const EditorSettingsSidebar = ({
           </div>
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="feedId">
                 {(field) => <MuiTextField field={field} label="Feed ID" updateOnBlur />}
               </form.Field>
@@ -1809,7 +1312,7 @@ const EditorSettingsSidebar = ({
           )}
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="feedLink">
                 {(field) => <MuiTextField field={field} label="Feed link" updateOnBlur />}
               </form.Field>
@@ -1817,21 +1320,21 @@ const EditorSettingsSidebar = ({
           )}
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="curatedDate">
                 {(field) => <FormComponentDatePicker field={field} label="Curated date" />}
               </form.Field>
             </div>
           )}
 
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="metaDate">
               {(field) => <FormComponentDatePicker field={field} label="Meta date" />}
             </form.Field>
           </div>
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="reviewForCuratedUserId">
                 {(field) => <MuiTextField field={field} label="Curated Review UserId" updateOnBlur />}
               </form.Field>
@@ -1839,7 +1342,7 @@ const EditorSettingsSidebar = ({
           )}
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="commentSortOrder">
                 {(field) => <MuiTextField field={field} label="Comment sort order" updateOnBlur />}
               </form.Field>
@@ -1847,7 +1350,7 @@ const EditorSettingsSidebar = ({
           )}
 
           {userIsAdmin(currentUser) && (
-            <div className={classes.fieldWrapper}>
+            <div className="my-1.5">
               <form.Field name="hideAuthor">
                 {(field) => <SidebarToggle field={field} label="Hide author" />}
               </form.Field>
@@ -1857,7 +1360,7 @@ const EditorSettingsSidebar = ({
 
         {canSeeAudio && (
           <AccordionSection title="Audio">
-          <div className={classes.fieldWrapper}>
+          <div className="my-1.5">
             <form.Field name="podcastEpisodeId">
               {(field) => (
                 <PodcastEpisodeInput field={field} document={form.state.values} />
@@ -1869,8 +1372,8 @@ const EditorSettingsSidebar = ({
       </div>
       }
 
-      {mode === "settings" && <Link to={tagGetUrl({ slug: "guide-to-the-lesswrong-editor" })} className={classes.editorGuideLink}>
-        <ForumIcon icon="QuestionMarkCircle" className={classes.editorGuideIcon} />
+      {mode === "settings" && <Link to={tagGetUrl({ slug: "guide-to-the-lesswrong-editor" })} className="flex items-center gap-1.5 px-0.5 py-3.5 text-[13px] text-grey-alpha/45 transition-[color] duration-150 hover:text-grey-alpha/75">
+        <ForumIcon icon="QuestionMarkCircle" className="[--icon-size:16px]" />
         Editor Guide
       </Link>}
     </div>

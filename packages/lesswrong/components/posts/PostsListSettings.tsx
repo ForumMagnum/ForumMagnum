@@ -15,9 +15,6 @@ import { timeframeLabels, timeframeSettings as defaultTimeframes, TimeframeSetti
 import { TooltipSpan } from '../common/FMTooltip';
 import MetaInfo from "../common/MetaInfo";
 import SettingsColumn from "../common/SettingsColumn";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 type Filters = 'all'|'questions'|'meta'|'frontpage'|'curated'|'events'|'linkpost';
 
@@ -100,38 +97,7 @@ const FILTERS_ALL: ForumOptions<Partial<Record<Filters, SettingsOption>>> = {
 
 const getFilters = (forumType: ForumTypeString) => forumSelect(FILTERS_ALL, forumType)
 
-const styles = defineStyles('PostsListSettings', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    marginBottom: 8,
-    flexWrap: "wrap",
-    background: theme.palette.panelBackground.default,
-    padding: "12px 24px 8px 12px",
-    borderRadius: theme.borderRadius.default,
-    [breakpoints.down('xs')]: {
-      flexDirection: "column",
-      flexWrap: "nowrap",
-    },
-  },
-  hidden: {
-    display: "none", // Uses CSS to show/hide
-    overflow: "hidden",
-  },
-  checkbox: {
-    padding: "1px 12px 0 0"
-  },
-  checkboxGroup: {
-    display: "flex",
-    alignItems: "center",
-    [breakpoints.down('xs')]: {
-      marginBottom: 16,
-      flex: `1 0 100%`,
-      order: 0
-    }
-  },
-}))
+const CHECKBOX_GROUP_CLASSES = "flex items-center max-sm:order-0 max-sm:mb-4 max-sm:flex-[1_0_100%]";
 
 const USER_SETTING_NAMES = {
   timeframe: 'allPostsTimeframe',
@@ -156,7 +122,6 @@ const PostsListSettings = ({persistentSettings, hidden, currentTimeframe, curren
   showTimeframe?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
 
@@ -169,7 +134,10 @@ const PostsListSettings = ({persistentSettings, hidden, currentTimeframe, curren
   }
 
   return (
-      <div className={classNames(classes.root, {[classes.hidden]: hidden})}>
+      <div className={classNames(
+        "mb-2 flex-wrap items-start justify-between bg-panel-default pt-3 pr-6 pb-2 pl-3 max-sm:flex-col max-sm:flex-nowrap",
+        hidden ? "hidden overflow-hidden" : "flex",
+      )}>
         {showTimeframe && <SettingsColumn
           type={'timeframe'}
           title={'Timeframe:'}
@@ -206,13 +174,13 @@ const PostsListSettings = ({persistentSettings, hidden, currentTimeframe, curren
             placement="left-start"
           >
             <QueryLink
-              className={classes.checkboxGroup}
+              className={CHECKBOX_GROUP_CLASSES}
               onClick={() => setSetting('showLowKarma', !currentShowLowKarma)}
               query={{karmaThreshold: (currentShowLowKarma ? DEFAULT_LOW_KARMA_THRESHOLD : MAX_LOW_KARMA_THRESHOLD)}}
               merge
               rel="nofollow"
             >
-              <Checkbox classes={{root: classes.checkbox}} checked={currentShowLowKarma} />
+              <Checkbox classes={{root: "pt-px pr-3 pb-0 pl-0"}} checked={currentShowLowKarma} />
 
               <MetaInfo>
                 Show Low Karma
@@ -228,13 +196,13 @@ const PostsListSettings = ({persistentSettings, hidden, currentTimeframe, curren
             placement="left-start"
           >
             <QueryLink
-              className={classes.checkboxGroup}
+              className={CHECKBOX_GROUP_CLASSES}
               onClick={() => setSetting('showEvents', !currentIncludeEvents)}
               query={{includeEvents: !currentIncludeEvents}}
               merge
               rel="nofollow"
             >
-              <Checkbox classes={{root: classes.checkbox}} checked={currentIncludeEvents}/>
+              <Checkbox classes={{root: "pt-px pr-3 pb-0 pl-0"}} checked={currentIncludeEvents}/>
 
               <MetaInfo>
                 Show Events

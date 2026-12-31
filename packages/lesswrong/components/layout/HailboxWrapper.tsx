@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Hailbox, type HailboxProps } from 'hailbox';
 import { useForumType } from '@/components/hooks/useForumType';
 import { registerComponent } from '@/lib/vulcan-lib/components';
@@ -9,29 +10,8 @@ import { useLocation } from '@/lib/routeUtil';
 import withErrorBoundary from '@/components/common/withErrorBoundary';
 import { useCookiePreferences } from '@/components/hooks/useCookiesWithConsent';
 import { isStandaloneRoute } from '@/lib/routeChecks';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useAbstractThemeOptions, useThemeColor } from '@/components/themes/useTheme';
 import { defaultZIndexes } from '@/themes/zIndexes';
-import { bottomClearOfNarrationPlayer } from '@/components/narration/narrationPlayerLayout';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('HailboxWrapper', (theme: ThemeType) => ({
-  root: {
-    // Match the Intercom launcher this replaces, and LanguageModelLauncherButton beside it
-    "& .hailbox-launcher": {
-      color: theme.palette.text.alwaysBlack,
-      backgroundColor: theme.palette.intercom.buttonBackground,
-      boxShadow: `0 1px 6px 0 ${theme.palette.greyAlpha(0.06)}, 0 2px 32px 0 ${theme.palette.greyAlpha(0.16)}`,
-      "&:hover": {
-        boxShadow: `0 6px 8px ${theme.palette.greyAlpha(0.2)}`,
-      },
-      bottom: bottomClearOfNarrationPlayer(20),
-    },
-    [breakpoints.down('sm')]: {
-      display: "none",
-    },
-  },
-}));
 
 const hailboxColorSchemes: Record<UserThemeSetting, NonNullable<HailboxProps['colorScheme']>> = {
   default: "light",
@@ -43,7 +23,6 @@ const HailboxWrapper = () => {
   const { forumType } = useForumType();
   const currentUser = useCurrentUser();
   const { pathname } = useLocation();
-  const classes = useStyles(styles);
   const { cookiePreferences } = useCookiePreferences();
   const themeOptions = useAbstractThemeOptions();
   const accentColor = useThemeColor(theme => theme.palette.primary.main);
@@ -60,7 +39,11 @@ const HailboxWrapper = () => {
     return null;
   }
 
-  return <div id="hailbox-outer-frame" className={classes.root}>
+  return <div id="hailbox-outer-frame" className={classNames(
+    "[&_.hailbox-launcher]:hover:shadow-[0_6px_8px_--alpha(var(--lw-color-grey-alpha)/20%)]",
+    // Match the Intercom launcher this replaces, and LanguageModelLauncherButton beside it
+    "max-md:hidden [&_.hailbox-launcher]:bottom-[max(20px,calc(var(--narration-corner-height,0px)_+_12px))] [&_.hailbox-launcher]:bg-[light-dark(#f5f5f5,#424242)]! [&_.hailbox-launcher]:text-always-black [&_.hailbox-launcher]:shadow-[0_1px_6px_0_--alpha(var(--lw-color-grey-alpha)/6%),0_2px_32px_0_--alpha(var(--lw-color-grey-alpha)/16%)]",
+  )}>
     <Hailbox
       apiUrl={hailboxUrl}
       title={`Chat with the ${forumTitleSetting.get(forumType)} team`}

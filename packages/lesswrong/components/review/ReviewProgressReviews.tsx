@@ -7,8 +7,6 @@ import range from 'lodash/range';
 import LWTooltip from "../common/LWTooltip";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentReviewProgressReviewsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -21,38 +19,9 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ReviewProgressReviews', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-  },
-  text: {
-    ...theme.typography.body2,
-    marginLeft: 10,
-    color: theme.palette.grey[600],
-    fontSize: "1rem"
-  },
-  icon: {
-    width: 20,
-    color: theme.palette.grey[500]
-  },
-  filledIcon: {
-    width: 20,
-    color: theme.palette.grey[600],
-  },
-  extraIcon: {
-    width: 22,
-    color: theme.palette.primary.light,
-  },
-  highlightedIcon: {
-    color: theme.palette.primary.main,
-  }
-}));
-
 export const ReviewProgressReviews = ({reviewYear}: {
   reviewYear: ReviewYear
 }) => {
-  const classes = useStyles(styles);
   const TARGET_NUM = 3
 
   const currentUser = useCurrentUser()
@@ -82,16 +51,15 @@ export const ReviewProgressReviews = ({reviewYear}: {
       <div>Help inform voters by writing {TARGET_NUM} reviews. Reviews with 10+ karma will appear on the Best of LessWrong page.</div>}
       <p><em>{totalReviews ? `You've written ${totalReviews} review${totalReviews === 1 ? "" : "s"}${totalReviews >= TARGET_NUM ? "!" : "."} ${reviewCountMessage}` : "You haven't written any reviews yet."}</em></p>
     </div>} placement="top">
-    <div className={classes.root}>
+    <div className="flex items-center">
       {reviewsResults.map(review => {
-        return <CheckBoxTwoToneIcon className={classes.filledIcon} key={review._id}/>
+        return <CheckBoxTwoToneIcon className="w-5 text-grey-600" key={review._id}/>
       })}
-      {range(0, uncheckedBoxes).map(i => <CheckBoxOutlineBlankIcon className={classes.icon} key={i}/>) }
+      {range(0, uncheckedBoxes).map(i => <CheckBoxOutlineBlankIcon className="w-5 text-grey-500" key={i}/>) }
     </div>
   </LWTooltip>
 }
 
 export default ReviewProgressReviews;
-
 
 

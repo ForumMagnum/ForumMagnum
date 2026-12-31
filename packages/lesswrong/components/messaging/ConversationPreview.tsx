@@ -5,8 +5,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
 import MessageItem from "./MessageItem";
 import { useCurrentUser } from '../common/withUser';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const messageListFragmentMultiQuery = gql(`
   query multiMessageConversationPreviewQuery($selector: MessageSelector, $limit: Int, $enableTotal: Boolean) {
@@ -39,21 +37,6 @@ const ConversationsListQuery = gql(`
   }
 `);
 
-const styles = defineStyles("ConversationPreview", (theme: ThemeType) => ({
-  root: {
-    padding: 8,
-    maxWidth: 700,
-    [breakpoints.down('xs')]: {
-      display: "none"
-    },
-  },
-  title: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    marginBottom: 8
-  }
-}))
-
 /**
  * Hover preview for a conversation, optionally taking the ID of a message within that conversation.
  * The most recent `count` messages will be loaded; if a message is not specified or the message
@@ -68,7 +51,6 @@ const ConversationPreview = ({conversationId, messageId, showTitle=true, count=1
   count?: number,
   showFullWidth?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()!;
   const { loading: conversationLoading, data } = useQuery(ConversationsListQuery, {
     variables: { documentId: conversationId },
@@ -105,8 +87,8 @@ const ConversationPreview = ({conversationId, messageId, showTitle=true, count=1
 
   const loading = (conversationLoading && !conversation) || (messageId && singleMessageLoading && !singleMessage);
 
-  return <div className={classes.root}>
-    { conversation && showTitle && <div className={classes.title}>{ conversationGetTitle(conversation, currentUser) }</div>}
+  return <div className="max-w-[700px] p-2 max-sm:hidden">
+    { conversation && showTitle && <div className="mb-2 type-body2 type-content-numerals">{ conversationGetTitle(conversation, currentUser) }</div>}
     { loading && <Loading />}
     
     { !loading && (

@@ -1,30 +1,14 @@
 import React from 'react';
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('SunshineListTitle', (theme: ThemeType) => ({
-  root: {
-    borderTop: theme.palette.border.normal,
-    padding: 12,
-    fontWeight: 600,
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  }
-}))
 
 const SunshineListTitle = ({children}: {
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
-
-  return <Typography variant="body2" className={classes.root}>
+  return <Typography variant="body2" className="flex items-center justify-between border-t border-grey-alpha/20 p-3 font-semibold">
     { children }
   </Typography>
 };
 
 export default SunshineListTitle;
-
 
 

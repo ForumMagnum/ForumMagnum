@@ -2,122 +2,6 @@ import React, { useRef } from 'react';
 import classNames from 'classnames';
 import keycode from 'keycode';
 import CancelIcon from '@/lib/vendor/@material-ui/core/src/internal/svg-icons/Cancel';
-import { emphasize, fade } from '@/lib/vendor/@material-ui/core/src/styles/colorManipulator';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-
-export const styles = defineStyles("Chip", theme => {
-  const height = 32;
-  const backgroundColor =
-    theme.palette.type === 'light' ? theme.palette.grey[300] : theme.palette.grey[700];
-  const deleteIconColor = fade(theme.palette.text.primary, 0.26);
-
-  return {
-    /* Styles applied to the root element. */
-    root: {
-      fontFamily: theme.typography.fontFamily,
-      fontSize: '0.8125rem',
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      height,
-      backgroundColor,
-      borderRadius: height / 2,
-      whiteSpace: 'nowrap',
-      transition: 'background-color 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
-      // label will inherit this from root, then `clickable` class overrides this for both
-      cursor: 'default',
-      // We disable the focus ring for mouse, touch and keyboard users.
-      outline: 'none',
-      textDecoration: 'none',
-      border: 'none', // Remove `button` border
-      padding: 0, // Remove `button` padding
-      verticalAlign: 'middle',
-      color: theme.palette.text.normal, //Necessary because this uses getContrastText() which produces a non-theme color
-    },
-    /* Styles applied to the root element if `onClick` is defined or `clickable={true}`. */
-    clickable: {
-      WebkitTapHighlightColor: 'transparent', // Remove grey highlight
-      cursor: 'pointer',
-      '&:hover, &:focus': {
-        backgroundColor: emphasize(backgroundColor, 0.08),
-      },
-      '&:active': {
-        boxShadow: theme.shadows[1],
-        backgroundColor: emphasize(backgroundColor, 0.12),
-      },
-    },
-    /* Styles applied to the root element if `onDelete` is defined. */
-    deletable: {
-      '&:focus': {
-        backgroundColor: emphasize(backgroundColor, 0.08),
-      },
-    },
-    /* Styles applied to the root element if `onDelete` and `color="primary"` is defined. */
-    deletableColorPrimary: {
-      '&:focus': {
-        backgroundColor: emphasize(theme.palette.primary.main, 0.2),
-      },
-    },
-    /* Styles applied to the root element if `onDelete` and `color="secondary"` is defined. */
-    deletableColorSecondary: {
-      '&:focus': {
-        backgroundColor: emphasize(theme.palette.secondary.main, 0.2),
-      },
-    },
-    /* Styles applied to the root element if `variant="outlined"`. */
-    outlined: {
-      backgroundColor: 'transparent',
-      border: `1px solid ${theme.palette.greyAlpha(0.23)}`,
-      '$clickable&:hover, $clickable&:focus, $deletable&:focus': {
-        backgroundColor: fade(theme.palette.text.primary, 0.08),
-      },
-    },
-    /* Styles applied to the root element if `variant="outlined"` and `color="primary"`. */
-    outlinedPrimary: {
-      color: theme.palette.primary.main,
-      border: `1px solid ${theme.palette.primary.main}`,
-      '$clickable&:hover, $clickable&:focus, $deletable&:focus': {
-        backgroundColor: fade(theme.palette.primary.main, 0.08),
-      },
-    },
-    /* Styles applied to the root element if `variant="outlined"` and `color="secondary"`. */
-    outlinedSecondary: {
-      color: theme.palette.secondary.main,
-      border: `1px solid ${theme.palette.secondary.main}`,
-      '$clickable&:hover, $clickable&:focus, $deletable&:focus': {
-        backgroundColor: fade(theme.palette.secondary.main, 0.08),
-      },
-    },
-    /* Styles applied to the `icon` element. */
-    icon: {
-      color: theme.palette.type === 'light' ? theme.palette.grey[700] : theme.palette.grey[300],
-      marginLeft: 4,
-      marginRight: -8,
-    },
-    /* Styles applied to the label `span` element`. */
-    label: {
-      display: 'flex',
-      alignItems: 'center',
-      paddingLeft: 12,
-      paddingRight: 12,
-      userSelect: 'none',
-      whiteSpace: 'nowrap',
-      cursor: 'inherit',
-    },
-    /* Styles applied to the `deleteIcon` element. */
-    deleteIcon: {
-      // Remove grey highlight
-      WebkitTapHighlightColor: 'transparent',
-      color: deleteIconColor,
-      cursor: 'pointer',
-      height: 'auto',
-      margin: '0 4px 0 -8px',
-      '&:hover': {
-        color: fade(deleteIconColor, 0.4),
-      },
-    },
-  };
-});
 
 /**
  * Derived from material-UI's Chip component (with a bunch of unused stuff
@@ -132,7 +16,6 @@ export function Chip(props: {
   variant?: 'default' | 'outlined';
 } & React.HTMLAttributes<HTMLDivElement>) {
   const chipRef = useRef<HTMLDivElement|null>(null);
-  const classes = useStyles(styles);
   const handleDeleteIconClick = (event: React.MouseEvent) => {
     // Stop the event from bubbling up to the `Chip`
     event.stopPropagation();
@@ -197,12 +80,12 @@ export function Chip(props: {
   } = props;
 
   const className = classNames(
-    classes.root,
-    {
-      [classes.clickable]: onClick || clickable,
-      [classes.deletable]: onDelete,
-      [classes.outlined]: variant === 'outlined',
-    },
+    "inline-flex h-8 items-center justify-center rounded-[16px] p-0 align-middle font-sans text-[0.8125rem] whitespace-nowrap text-normal no-underline transition-[background-color,box-shadow] duration-300 ease-standard outline-none",
+    variant === 'outlined' ? "border border-grey-alpha/23 bg-transparent" : "border-none bg-grey-300 dark:bg-grey-700",
+    (onClick || clickable) ? "cursor-pointer [-webkit-tap-highlight-color:transparent] focus:bg-[light-dark(rgb(206,206,206),rgb(195,195,195))] active:bg-[light-dark(rgb(197,197,197),rgb(187,187,187))] active:shadow-elevation-1" : "cursor-default",
+    (onClick || clickable) && variant !== 'outlined' && "hover:bg-[light-dark(rgb(206,206,206),rgb(195,195,195))]",
+    onDelete && (variant === 'outlined' ? "focus:bg-grey-alpha/8!" : "focus:bg-[light-dark(rgb(206,206,206),rgb(195,195,195))]!"),
+    variant === 'outlined' && (onClick || clickable) && "hover:bg-grey-alpha/8! focus:bg-grey-alpha/8!",
     classNameProp,
   );
 
@@ -210,7 +93,7 @@ export function Chip(props: {
   if (onDelete) {
 
     deleteIcon = <CancelIcon
-      className={classes.deleteIcon}
+      className="my-0 mr-1 -ml-2 h-auto cursor-pointer text-grey-alpha/26 [-webkit-tap-highlight-color:transparent] hover:text-grey-alpha/40"
       onClick={handleDeleteIconClick}
     />
   }
@@ -232,7 +115,7 @@ export function Chip(props: {
       ref={chipRef}
       {...other}
     >
-      <span className={classes.label}>{label}</span>
+      <span className="Chip-label flex cursor-[inherit] items-center px-3 whitespace-nowrap select-none">{label}</span>
       {deleteIcon}
     </div>
   );

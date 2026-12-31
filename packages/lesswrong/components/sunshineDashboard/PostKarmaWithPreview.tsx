@@ -4,44 +4,15 @@ import { Link } from '../../lib/reactRouterWrapper';
 import classNames from 'classnames';
 import PostsTooltip from "../posts/PostsPreviewTooltip/PostsTooltip";
 import FormatDate from "../common/FormatDate";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('PostKarmaWithPreview', (theme: ThemeType) => ({
-  root: {
-    marginRight: 8,
-    whiteSpace: "nowrap"
-  },
-  draft: {
-    opacity: .6,
-    '&&': {
-      fontWeight: 400
-    }
-  },
-  default: {
-    color: theme.palette.grey[900],
-  },
-  titleDisplay: {
-    display: "block"
-  },
-  scoreTitleFormat: {
-    width: 30,
-    marginRight: 8,
-    display: "inline-block",
-    textAlign: "center"
-  },
-  highlight: {
-    color: theme.palette.primary.main,
-    fontWeight: 600
-  }
-}))
+const SCORE_TITLE_FORMAT_CLASSES = "mr-2 inline-block w-[30px] text-center";
 
 const PostKarmaWithPreview = ({post, displayTitle, reviewedAt}: {
   post: SunshinePostsList,
   displayTitle: boolean,
   reviewedAt?: Date
 }) => {
-  const classes = useStyles(styles);
+  const isNew = !reviewedAt || new Date(post.postedAt) > reviewedAt;
 
   return (
     <PostsTooltip
@@ -49,21 +20,18 @@ const PostKarmaWithPreview = ({post, displayTitle, reviewedAt}: {
       placement={displayTitle ? "right-start" : "bottom-start"}
       clickable
     >
-      <span className={classNames(classes.root, {
-        [classes.titleDisplay]: displayTitle,
-      })}>
+      <span className={classNames("mr-2 whitespace-nowrap", displayTitle && "block")}>
         <Link
-          className={classNames({
-            [classes.highlight]: !reviewedAt || new Date(post.postedAt) > reviewedAt,
-            [classes.draft]: post.draft,
-            [classes.default]: !post.draft,
-          })}
+          className={classNames(
+            isNew ? "text-primary-main" : !post.draft && "text-grey-900",
+            post.draft ? "font-normal opacity-60" : isNew && "font-semibold",
+          )}
           to={postGetPageUrl(post)}
         >
-          {displayTitle && <span className={classes.scoreTitleFormat}>
+          {displayTitle && <span className={SCORE_TITLE_FORMAT_CLASSES}>
             <FormatDate date={post.postedAt} />
           </span>}
-          <span className={displayTitle ? classes.scoreTitleFormat : undefined}>
+          <span className={classNames(displayTitle && SCORE_TITLE_FORMAT_CLASSES)}>
             {post.baseScore}
           </span>
           {displayTitle && post.title}

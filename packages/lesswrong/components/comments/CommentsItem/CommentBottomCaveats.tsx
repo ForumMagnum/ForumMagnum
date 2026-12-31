@@ -5,23 +5,11 @@ import { commentIsHiddenPendingReview } from '../../../lib/collections/comments/
 import moment from 'moment';
 import CalendarDate from "../../common/CalendarDate";
 import MetaInfo from "../../common/MetaInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("CommentBottomCaveats", (theme: ThemeType) => ({
-  caveatText: {
-    flexGrow: 1,
-  },
-  blockedReplies: {
-    padding: "5px 0",
-  },
-}));
 
 const CommentBottomCaveats = ({comment}: {
   comment: CommentsList,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const now = useCurrentTime();
   const blockedReplies = comment.repliesBlockedUntil && new Date(comment.repliesBlockedUntil) > now;
   
@@ -33,18 +21,18 @@ const CommentBottomCaveats = ({comment}: {
   
   return <>
     { blockedReplies &&
-      <div className={classes.blockedReplies}>
+      <div className="py-[5px]">
         A moderator has deactivated replies on this comment{" "}
         {!blockIsForever && comment.repliesBlockedUntil && <>until <CalendarDate date={comment.repliesBlockedUntil}/></>}
       </div>
     }
     {comment.retracted
-      && <MetaInfo className={classes.caveatText}>
+      && <MetaInfo className="grow">
         [This comment is no longer endorsed by its author]
       </MetaInfo>
     }
     {commentIsHiddenPendingReview(comment, forumType) && !comment.rejected
-      && <MetaInfo className={classes.caveatText}>
+      && <MetaInfo className="grow">
         [This comment will not be visible to other users until the moderation team has reviewed it.]
       </MetaInfo>
     }

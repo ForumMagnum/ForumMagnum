@@ -91,7 +91,7 @@ const styles = defineStyles("Layout", (theme: ThemeType) => ({
     p: pBodyStyle(theme),
     '.mapboxgl-popup': {
       willChange: 'auto !important',
-      zIndex: theme.zIndexes.styledMapPopup
+      zIndex: 6
     },
     // Font fallback to ensure that all greek letters just directly render as Arial
     '@font-face': [{
@@ -333,25 +333,10 @@ const LlmSidebarWrapper = ({children}: {
   </div>
 }
 
-const pageBackgroundWrapperStyles = defineStyles("PageBackgroundWrapper", (theme: ThemeType) => ({
-  wrapper: {
-    position: 'relative',
-  },
-  fullscreen: {
-    // The min height of 600px here is so that the page doesn't shrink down completely when the keyboard is open on mobile.
-    // I chose 600 as being a bit smaller than the smallest phone screen size, although it's hard to find a good reference
-    // for this. Here is one site with a good list from 2018: https://mediag.com/blog/popular-screen-resolutions-designing-for-all/
-    height: "max(100vh, 600px)",
-    display: "flex",
-    flexDirection: "column",
-  },
-}))
-
 function PageBackgroundWrapper({children}: {
   children: React.ReactNode
 }) {
   const { isAF, isLW, forumType } = useForumType();
-  const classes = useStyles(pageBackgroundWrapperStyles);
   const pathname = usePrerenderablePathname();
   const { query } = useLocation();
   const isHomeDesignActive = useSyncExternalStore(
@@ -362,12 +347,14 @@ function PageBackgroundWrapper({children}: {
   const isSandboxedHomePage = isLW && isHomeRoute(pathname, forumType) && (!!query.theme || isHomeDesignActive);
 
   return <div id="wrapper" className={classNames(
-    "wrapper", classes.wrapper, {
-      'alignment-forum': isAF,
-      [classes.fullscreen]: isFullscreenRoute(pathname),
-      'home-design-active': isSandboxedHomePage,
-      'research-active': isResearchRoute(pathname),
-    },
+    "wrapper relative",
+    isAF && "alignment-forum",
+    // The min height of 600px here is so that the page doesn't shrink down completely when the keyboard is open on mobile.
+    // I chose 600 as being a bit smaller than the smallest phone screen size, although it's hard to find a good reference
+    // for this. Here is one site with a good list from 2018: https://mediag.com/blog/popular-screen-resolutions-designing-for-all/
+    isFullscreenRoute(pathname) && "flex h-[max(100vh,600px)] flex-col",
+    isSandboxedHomePage && "home-design-active",
+    isResearchRoute(pathname) && "research-active",
   )}>
     {children}
   </div>

@@ -1,38 +1,8 @@
 import React, { ReactNode } from "react";
+import classNames from 'classnames';
 import { tenPercentPledgeDiamond, trialPledgeDiamond } from "../ea-forum/users/DisplayNameWithMarkers";
 import { TypedFieldApi } from "@/components/tanstack-form-components/BaseAppForm";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { FormComponentFriendlyTextInput } from "./FormComponentFriendlyTextInput";
-import { breakpoints } from "@/lib/breakpoints";
-
-const styles = defineStyles('FormComponentFriendlyDisplayNameInput', (theme: ThemeType) => ({
-  inputRow: {
-    display: "flex",
-    gap: `12px`,
-    [breakpoints.down("xs")]: {
-      gap: `6px`,
-    },
-  },
-  formInput: {
-    flex: "1",
-  },
-  blurb: {
-    marginTop: 8,
-    fontWeight: 450,
-    color: theme.palette.grey[600],
-    marginRight: 28, // Make it wrap so the text flows better
-    ["@media(max-width: 715px)"]: {
-      marginRight: 0,
-    },
-  },
-  link: {
-    textDecoration: "underline",
-    textUnderlineOffset: "4px",
-    "&:hover": {
-      textDecoration: "underline",
-    },
-  },
-}));
 
 export const FormComponentFriendlyDisplayNameInput = ({
   field,
@@ -47,8 +17,6 @@ export const FormComponentFriendlyDisplayNameInput = ({
   className?: string;
   label?: string;
 }) => {
-  const classes = useStyles(styles);
-
   const value = field.state.value;
 
   const blurbContent = (
@@ -56,7 +24,7 @@ export const FormComponentFriendlyDisplayNameInput = ({
       If you have taken the {tenPercentPledgeDiamond}10% Pledge or {trialPledgeDiamond}Trial Pledge, consider adding a
       diamond to your name to show others.{" "}
       <a
-        className={classes.link}
+        className="underline underline-offset-4 hover:underline"
         href="https://www.givingwhatwecan.org/pledge"
         target="_blank"
         rel="noopener noreferrer"
@@ -68,10 +36,14 @@ export const FormComponentFriendlyDisplayNameInput = ({
 
   return (
     <div>
-      <div className={classes.inputRow}>
-        <FormComponentFriendlyTextInput value={value ?? null} updateCurrentValue={field.handleChange} {...props} className={classes.formInput} />
+      <div className="flex gap-3 max-sm:gap-1.5">
+        <FormComponentFriendlyTextInput value={value ?? null} updateCurrentValue={field.handleChange} {...props} className="flex-1" />
       </div>
-      <div className={classes.blurb}>{blurbContent}</div>
+      <div className={classNames(
+        "mt-2 font-[450] text-grey-600 max-[716px]:mr-0",
+        // Make it wrap so the text flows better
+        "mr-7",
+      )}>{blurbContent}</div>
     </div>
   );
 };

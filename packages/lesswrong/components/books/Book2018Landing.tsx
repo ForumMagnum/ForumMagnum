@@ -70,7 +70,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
   essaysBy: {
     alignItems: "flex-end",
     fontSize: "20px",
-    color: theme.palette.text.grey,
+    color: theme.palette.grey[650],
     marginBottom: "18px"
   },
 
@@ -80,7 +80,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
 
   authorList: {
     gridArea: "authorList",
-    color: theme.palette.text.grey,
+    color: theme.palette.grey[650],
   },
 
   mainQuoteContainer: {
@@ -101,7 +101,7 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
     gridArea: "mainQuoteAuthor",
     fontSize: "22px",
     lineHeight: "1.4em",
-    color: theme.palette.text.grey,
+    color: theme.palette.grey[650],
   },
 
   buyButton: {
@@ -109,12 +109,11 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
   },
 
   amazonButton: {
-    ...theme.typography.commentStyle,
     height: '36px',
     background: theme.palette.buttons.bookCheckoutButton,
     paddingLeft: 16,
     paddingRight: 16,
-    color: theme.palette.buttons.primaryDarkText,
+    color: theme.palette.text.alwaysWhite,
     fontSize: '14px',
     border: 0,
     fontWeight: '500',
@@ -161,7 +160,6 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
   },
 
   sampleButton: {
-   ...theme.typography.commentStyle,
     height: '36px',
     background: "#e4c161",
     paddingLeft: 16,
@@ -195,7 +193,6 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
     `
   },
   availabilityNotice: {
-    ...theme.typography.commentStyle,
     height: 36,
     fontSize: '0.83rem',
     color: theme.palette.text.dim60,
@@ -225,7 +222,6 @@ const styles = defineStyles('Book2018Landing', (theme: ThemeType) => ({
     justifyContent: 'flex-end'
   },
   faqLink: {
-    ...theme.typography.commentStyle,
     display: 'flex',
     alignItems: 'center',
     height: 36,
@@ -394,14 +390,14 @@ const Book2018Landing = () => {
             </p>
             <div>
               <div className={classes.buyButton}>
-                <a className={classes.amazonButton} href="http://www.amazon.com/Map-that-Reflects-Territory-LessWrong/dp/1736128507/ref=sr_1_1?keywords=a+map+that+reflects+the+territory">
+                <a className={classNames("type-comment", classes.amazonButton)} href="http://www.amazon.com/Map-that-Reflects-Territory-LessWrong/dp/1736128507/ref=sr_1_1?keywords=a+map+that+reflects+the+territory">
                   Buy on Amazon  
                 </a>
-                <Link className={classes.faqLink} to="/posts/TTPux7QFBpKxZtMKE/the-lesswrong-book-is-available-for-pre-order">
+                <Link className={classNames("type-comment", classes.faqLink)} to="/posts/TTPux7QFBpKxZtMKE/the-lesswrong-book-is-available-for-pre-order">
                   Read the FAQ
                 </Link>
               </div>
-              <div className={classes.availabilityNotice}>
+              <div className={classNames("type-comment", classes.availabilityNotice)}>
                 (International orders temporarily out of stock.) 
               </div>
             </div>
@@ -503,7 +499,7 @@ const Book2018Landing = () => {
         bigQuoteAuthor=''
         accentColor="#e8b10e"
         bodyText={<div className={classes.sampleButtonWrapper}>
-          <button className={classes.sampleButton} type="button" onClick={() => {
+          <button className={classNames("type-comment", classes.sampleButton)} type="button" onClick={() => {
             captureEvent("readSampleClicked")
             window.open("https://drive.google.com/file/d/1CLBYmVsie-dC837lmdU5roUq5ad8CAGR/view?usp=sharing")
           }}>
@@ -513,7 +509,7 @@ const Book2018Landing = () => {
       />
 
       <div className={classes.mobileSampleButton}>
-        <button className={classes.sampleButton} type="button" onClick={() => {
+        <button className={classNames("type-comment", classes.sampleButton)} type="button" onClick={() => {
           captureEvent("readSampleClicked")
           window.open("https://drive.google.com/file/d/1CLBYmVsie-dC837lmdU5roUq5ad8CAGR/view?usp=sharing")
         }}>

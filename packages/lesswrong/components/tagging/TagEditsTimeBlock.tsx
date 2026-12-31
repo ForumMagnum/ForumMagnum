@@ -7,26 +7,8 @@ import ContentType from "../posts/PostsPage/ContentType";
 import SingleLineTagUpdates from "./SingleLineTagUpdates";
 import LoadMore from "../common/LoadMore";
 import { withDateFields } from '@/lib/utils/dateUtils';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { postsItemBackgroundStyles } from '../posts/LWPostsItem';
 
 const INITIAL_LIMIT = 5
-
-const styles = defineStyles('TagEditsTimeBlock', (theme: ThemeType) => ({
-  subtitle: {
-    marginTop: 6,
-    marginBottom: 6
-  },
-  collapsedTagUpdates: {
-    "&&": {
-      ...postsItemBackgroundStyles(theme),
-      ...(theme.dark && {
-        borderColor: "transparent",
-      }),
-    },
-  },
-}));
 
 // The server-side TagUpdatesInTimeBlock resolver enforces a one-day cap on
 // the (before - after) window. We mirror that here so we can skip the query
@@ -39,8 +21,6 @@ const TagEditsTimeBlock = ({before, after, reportEmpty}: {
   after: Date,
   reportEmpty: () => void,
 }) => {
-  const classes = useStyles(styles);
-
   const windowHours = (before.getTime() - after.getTime()) / (60 * 60 * 1000);
   const windowTooWide = windowHours > MAX_TAG_UPDATES_WINDOW_HOURS;
 
@@ -107,7 +87,7 @@ const TagEditsTimeBlock = ({before, after, reportEmpty}: {
   if (!data?.TagUpdatesInTimeBlock?.length)
     return null;
   return <div>
-    <div className={classes.subtitle}>
+    <div className="my-1.5">
       <ContentType
         type="tags"
         label={"Wikitag Page Edits and Discussion"}
@@ -115,7 +95,7 @@ const TagEditsTimeBlock = ({before, after, reportEmpty}: {
     </div>
     {tagUpdatesInTimeBlock.map(tagUpdates => <SingleLineTagUpdates
       key={tagUpdates.tag._id}
-      collapsedClassName={classes.collapsedTagUpdates}
+      collapsedClassName="border border-comment-border bg-panel-banner-ad-translucent! dark:border-transparent dark:backdrop-blur-[10px]"
       tag={tagUpdates.tag}
       revisionIds={tagUpdates.revisionIds}
       commentIds={tagUpdates.commentIds}

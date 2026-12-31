@@ -5,55 +5,19 @@ import { useHover } from '../common/withHover';
 import { Card } from "@/components/widgets/Paper";
 import HoverOver from "../common/HoverOver";
 import ContentStyles from "../common/ContentStyles";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import HoverPreviewLink from '@/components/linkPreview/HoverPreviewLink';
 import { Link } from '@/lib/reactRouterWrapper';
+import classNames from 'classnames';
 
-const sharedStyles = (theme: ThemeType) => ({
-  width: 'fit-content',
-  display: 'inline-block',
-  padding: '5px',
-  boxSizing: 'border-box',
-  paddingLeft: 6,
-  paddingRight: 6,
-  fontWeight: theme.typography.body1.fontWeight,
-  ...theme.typography.commentStyle,
-  cursor: "pointer"
-})
-
-const styles = defineStyles('PostsAnnualReviewMarketTag', (theme: ThemeType) => ({
-  expectedWinner: {
-    ...sharedStyles(theme),
-    color: theme.palette.review.winner,
-    border: '1px solid',
-    borderColor: theme.palette.review.winner,
-    borderRadius: '4px',
-  },
-  expectedLoser: {
-    ...sharedStyles(theme),
-    color: theme.palette.tag.text,
-  },
-  preview: {
-    maxWidth: 400,
-  },
-  card: {
-    padding: 16,
-    width: 450,
-    paddingTop: 8,
-  },
-  manifoldIframe: {
-    height: 405,
-    width: '100%',
-    border: 'none',
-  },
-}));
+const MARKET_OUTCOME_CLASSES = {
+  expectedWinner: "rounded-[4px] border border-review-winner text-review-winner",
+  expectedLoser: "text-slightly-intense2",
+};
 
 const PostsAnnualReviewMarketTag = ({annualReviewMarketInfo}: {
   annualReviewMarketInfo: AnnualReviewMarketInfo,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { anchorEl, hover, eventHandlers } = useHover();
 
   const year = annualReviewMarketInfo.year
@@ -67,10 +31,13 @@ const PostsAnnualReviewMarketTag = ({annualReviewMarketInfo}: {
 
   const decimalPlaces = 0;
   return <span>
-    <div className={classes[marketOutcomeClass]} {...eventHandlers}>
+    <div className={classNames(
+      MARKET_OUTCOME_CLASSES[marketOutcomeClass],
+      "box-border inline-block w-fit cursor-pointer px-1.5 py-[5px] font-normal type-content-numerals",
+    )} {...eventHandlers}>
       {<HoverOver
           title={
-            <Card className={classes.card}>
+            <Card className="w-[450px] px-4 pt-2 pb-4">
               <ContentStyles contentType="comment">
                 <p>
                   <HoverPreviewLink href={marketUrl}>
@@ -85,7 +52,7 @@ const PostsAnnualReviewMarketTag = ({annualReviewMarketInfo}: {
                 </p>
                 <div data-manifold-id={marketLongSlug} className="manifold-preview">
                   <iframe
-                    className={classes.manifoldIframe}
+                    className="h-[405px] w-full border-none"
                     src={`https://manifold.markets/embed/${marketLongSlug}`}
                   />
                 </div>
@@ -95,7 +62,7 @@ const PostsAnnualReviewMarketTag = ({annualReviewMarketInfo}: {
           tooltip={false}
           clickable={true}
         >
-        <a href={marketUrl} className={classes.preview}>
+        <a href={marketUrl} className="max-w-[400px]">
           {annualReviewMarketInfo.year} Top Fifty: {parseFloat((annualReviewMarketInfo.probability * 100).toFixed(decimalPlaces))}%
         </a>
       </HoverOver>

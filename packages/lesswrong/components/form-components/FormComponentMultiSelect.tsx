@@ -11,57 +11,6 @@ import PeopleDirectoryFilterDropdown from "../peopleDirectory/PeopleDirectoryFil
 import PeopleDirectorySelectOption from "../peopleDirectory/PeopleDirectorySelectOption";
 import { MenuItem } from "../common/Menus";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("MultiSelect", (theme: ThemeType) => ({
-  greyDropdownRoot: {
-    width: "100%",
-    minHeight: 45,
-    borderRadius: theme.borderRadius.default,
-    background: theme.palette.panelBackground.loginInput,
-    border: "none",
-    display: "flex",
-    "&:hover": {
-      background: theme.palette.panelBackground.loginInputHovered,
-    },
-    "& *:first-child": {
-      flexGrow: 1,
-    },
-  },
-  greyDropdownTitle: {
-    minHeight: 24,
-    height: "unset",
-  },
-  greyDropdownMenu: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-    padding: 8,
-    maxHeight: 400,
-    overflow: "auto",
-  },
-  sectionTitle: {
-    fontSize: 12,
-  },
-  formLabel: {
-    fontSize: 10,
-    marginBottom: 8
-  },
-  select: {
-    '& .MuiOutlinedInput-input': {
-      whiteSpace: 'pre-wrap',
-      lineHeight: '1.8rem',
-      paddingRight: 30,
-    },
-  },
-  placeholder: {
-    color: theme.palette.grey[600]
-  },
-  placeholderGrey: {
-    fontStyle: "normal",
-  },
-}));
 
 type MultiselectOption = {
   value: string,
@@ -81,16 +30,12 @@ export const MultiSelect = ({value, setValue, label, placeholder, separator, opt
   options: Array<MultiselectOption>,
   variant?: "default" | "grey",
 }) => {
-  const classes = useStyles(styles);
   const isGrey = variant === "grey";
 
   const renderValue = useCallback((selected: string[]) => {
     if (selected.length === 0) {
       return (
-        <em className={classNames(
-          classes.placeholder,
-          isGrey && classes.placeholderGrey,
-        )}>
+        <em className={classNames("text-grey-600", isGrey && "not-italic")}>
           {placeholder}
         </em>
       );
@@ -100,7 +45,7 @@ export const MultiSelect = ({value, setValue, label, placeholder, separator, opt
     return selected
       .map((s) => options.find(option => option.value === s)?.label)
       .join(separator || ", ");
-  }, [classes, isGrey, options, separator, placeholder]);
+  }, [isGrey, options, separator, placeholder]);
 
   const toggleValue = useCallback((newValue: string) => {
     const valueSet = new Set(value);
@@ -115,12 +60,12 @@ export const MultiSelect = ({value, setValue, label, placeholder, separator, opt
   if (isGrey) {
     return (
       <div>
-        {label && <SectionTitle title={label} titleClassName={classes.sectionTitle} />}
+        {label && <SectionTitle title={label} titleClassName="text-[12px]" />}
         <PeopleDirectoryFilterDropdown
           title={<span>{renderValue(value)}</span>}
-          rootClassName={classes.greyDropdownRoot}
-          titleClassName={classes.greyDropdownTitle}
-          className={classes.greyDropdownMenu}
+          rootClassName="flex min-h-[45px] w-full border-none bg-panel-login-input **:first:grow hover:bg-panel-login-input-hovered"
+          titleClassName="h-auto min-h-6"
+          className="flex max-h-[400px] flex-col gap-2 overflow-auto p-2"
         >
           {options.map((option) => (
             <PeopleDirectorySelectOption
@@ -137,9 +82,9 @@ export const MultiSelect = ({value, setValue, label, placeholder, separator, opt
     );
   }
   return <FormControl>
-    {label && <FormLabel className={classes.formLabel}>{label}</FormLabel>}
+    {label && <FormLabel className="mb-2 text-[10px]">{label}</FormLabel>}
     <Select
-      className={classes.select}
+      className="[&_.MuiOutlinedInput-input]:pr-[30px] [&_.MuiOutlinedInput-input]:leading-[1.8rem] [&_.MuiOutlinedInput-input]:whitespace-pre-wrap"
       value={value}
       input={<OutlinedInput labelWidth={0} />}
       onChange={e => {

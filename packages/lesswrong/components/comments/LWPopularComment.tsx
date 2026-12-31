@@ -5,7 +5,6 @@ import { htmlToTextDefault } from "../../lib/htmlToText";
 import { useRecordPostView } from "../hooks/useRecordPostView";
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
 import classNames from "classnames";
-import { commentBodyStyles } from "../../themes/stylePiping";
 import { useHover } from "../common/withHover";
 import { isMobile } from "../../lib/utils/isMobile";
 import SubdirectoryArrowLeft from "@/lib/vendor/@material-ui/icons/src/SubdirectoryArrowLeft";
@@ -17,100 +16,11 @@ import UsersName from "../users/UsersName";
 import CommentsItemDate from "./CommentsItem/CommentsItemDate";
 import SmallSideVote from "../votes/SmallSideVote";
 import CommentBody from "./CommentsItem/CommentBody";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("LWPopularComment", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    color: theme.palette.greyAlpha(0.5),
-    background: theme.palette.panelBackground.bannerAdTranslucentMedium,
-    backdropFilter: theme.palette.filters.bannerAdBlurHeavy,
-    borderRadius: theme.borderRadius.small,
-    border: "none",
-    padding: "10px 14px",
-  },
-  row: {
-    display: "flex",
-    alignItems: "center",
-    ...theme.typography.commentStyle,
-  },
-  wrap: {
-    [breakpoints.down('xs')]: {
-      flexWrap: "wrap",
-    },
-    rowGap: "6px",
-  },
-  postTitle: {
-    flexGrow: 1,
-    display: "inline-block",
-    [breakpoints.up('sm')]: {
-      textAlign: "right",
-      marginLeft: 8,
-    },
-    '& a, & a:hover, & a:active': {
-      color: theme.palette.primary.main,
-      '& u': {
-        textDecoration: "none"
-      }
-    },
-    fontSize: "15px",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    marginTop: 0,
-    marginBottom: 0,
-  },
-  post: {
-    whiteSpace: "nowrap",
-  },
-  postRead: {
-    color: theme.palette.text.dim55,
-  },
-  username: {
-    fontWeight: 600,
-    color: theme.palette.text.primary,
-    whiteSpace: "nowrap",
-    marginRight: 10,
-  },
-  bodyWrapper: {
-    color: theme.palette.text.bannerAdOverlay,
-  },
-  bodyCursor: {
-    cursor: "pointer",
-    color: theme.palette.text.bannerAdOverlay,
-  },
-  body: {
-    ...commentBodyStyles(theme),
-    color: theme.palette.text.bannerAdOverlay,
-  },
-  bodyCollapsed: {
-    position: "relative",
-    overflow: "hidden",
-    display: "-webkit-box",
-    "-webkit-box-orient": "vertical",
-    "-webkit-line-clamp": 2,
-    color: theme.palette.text.bannerAdOverlay,
-  },
-  hoverOver: {
-    width: 600,
-  },
-  showParentComment: {
-    paddingRight: 8,
-    cursor: "pointer",
-    color: theme.palette.text.bannerAdOverlay,
-  },
-  icon: {
-    fontSize: 12,
-    transform: "rotate(90deg)"
-  },
-}));
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 const useParentCommentLinkAndTooltip = ({ comment }: {
   comment: CommentsListWithParentMetadata,
 }) => {
-  const classes = useStyles(styles);
   const { eventHandlers, hover, anchorEl } = useHover({
     eventProps: {
       pageElementContext: "popularCommentParentTooltip",
@@ -131,7 +41,7 @@ const useParentCommentLinkAndTooltip = ({ comment }: {
       placement="bottom-start"
       clickable={false}
     >
-      <div className={classes.hoverOver}>
+      <div className="w-[600px]">
         <CommentById
           nestingLevel={1}
           commentId={comment.parentCommentId}
@@ -153,9 +63,9 @@ const useParentCommentLinkAndTooltip = ({ comment }: {
   });
 
   const parentCommentLink = (
-    <div className={classes.showParentComment} {...eventHandlers}>
+    <div className="cursor-pointer pr-2 text-grey-1000" {...eventHandlers}>
       <Link rel="nofollow" to={parentCommentUrl}>
-        <SubdirectoryArrowLeft className={classes.icon} />
+        <SubdirectoryArrowLeft className="rotate-90 text-[12px]" />
       </Link>
     </div>
   );
@@ -166,14 +76,13 @@ const useParentCommentLinkAndTooltip = ({ comment }: {
 const PopularCommentPostLink = ({ post }: {
   post: NonNullable<Pick<CommentsListWithParentMetadata, "post">["post"]>,
 }) => {
-  const classes = useStyles(styles);
   const { isRead } = useRecordPostView(post);
   return (
-    <div className={classes.postTitle}>
+    <div className="inline-block grow overflow-hidden text-[15px] text-ellipsis sm:ml-2 sm:text-right [&_a]:text-primary-main [&_a_u]:no-underline [&_a:active_u]:no-underline [&_a:hover_u]:no-underline">
       <PostsTooltip postId={post._id}>
         <Link
           to={postGetPageUrl(post)}
-          className={classNames(classes.post, {[classes.postRead]: isRead})}
+          className={classNames("whitespace-nowrap", isRead && "text-dim55")}
           eventProps={{intent: 'expandPost'}}
         >
           {post.title}
@@ -186,7 +95,7 @@ const PopularCommentPostLink = ({ post }: {
 const LWPopularComment = ({comment}: {
   comment: CommentsListWithParentMetadata,
 }) => {
-  const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const { captureEvent } = useTracking();
 
   const [expanded, setExpanded] = useState(false);
@@ -205,7 +114,7 @@ const LWPopularComment = ({comment}: {
 
   const { parentCommentLink, parentCommentTooltip } = useParentCommentLinkAndTooltip({ comment });
 
-  const username = <UsersName user={comment.user} className={classes.username} />;
+  const username = <UsersName user={comment.user} className="mr-2.5 font-semibold whitespace-nowrap text-primary" />;
 
   const commentDate = (
     <CommentsItemDate comment={comment} post={comment.post} preventDateFormatting />
@@ -223,10 +132,10 @@ const LWPopularComment = ({comment}: {
   );
   
   const commentBody = (
-    <div onClick={onClickCommentBody} className={classNames(classes.bodyWrapper, { [classes.bodyCursor]: !expanded })}>
+    <div onClick={onClickCommentBody} className={classNames("text-grey-1000", !expanded && "cursor-pointer")}>
       {expanded
-        ? <CommentBody comment={comment} className={classes.body} />
-        : <div className={classNames(classes.body, classes.bodyCollapsed)}>
+        ? <CommentBody comment={comment} className="text-grey-1000" />
+        : <div className={classNames("relative line-clamp-2 text-grey-1000", commentBodyClassName)}>
             {htmlToTextDefault(comment.contents?.html ?? undefined)}
           </div>}
     </div>
@@ -238,8 +147,8 @@ const LWPopularComment = ({comment}: {
       commentId={comment._id}
       postId={comment.post?._id}
     >
-      <div className={classes.root}>
-        <div className={classNames(classes.row, classes.wrap)}>
+      <div className="flex flex-col rounded-sm bg-panel-banner-ad-translucent-medium px-3.5 py-2.5 text-grey-alpha/50 dark:backdrop-blur-[8px]">
+        <div className="flex items-center gap-y-1.5 type-content-numerals max-sm:flex-wrap">
           {parentCommentLink}
           {username}
           {commentDate}

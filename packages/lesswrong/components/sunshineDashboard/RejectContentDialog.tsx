@@ -14,7 +14,6 @@ import { makeSortableListComponent } from '../form-components/sortableList';
 import ForumIcon from '../common/ForumIcon';
 import { getBrowserLocalStorage } from '@/components/editor/localStorageHandlers';
 import { useCurrentUser } from '../common/withUser';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import KeystrokeDisplay from './supermod/KeystrokeDisplay';
 import { useGlobalKeydown } from '../common/withGlobalKeydown';
 import { focusLexicalEditorWhenReady } from '../editor/focusLexicalEditor';
@@ -22,169 +21,8 @@ import { getDraftMessageHtml } from '@/lib/collections/messages/helpers';
 import { standardRejectionIntroHtml } from '@/lib/collections/moderationTemplates/rejectionIntro';
 import LazyLexicalEditor from '@/components/editor/LazyLexicalEditor';
 
-const styles = defineStyles('RejectContentDialog', (theme: ThemeType) => ({
-  dialogContent: {
-    width: 480,
-    backgroundColor: theme.palette.panelBackground.default,
-    padding: 12,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    overflow: 'auto',
-  },
-  searchInput: {
-    width: '100%',
-    padding: '8px 12px',
-    marginBottom: 12,
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    fontSize: 14,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    backgroundColor: theme.palette.background.paper,
-    outline: 'none',
-    // Necessary to override the default input styling which remove the border if the input is focused
-    '&:focus': {
-      border: `1px solid ${theme.palette.grey[300]}`,
-    }
-  },
-  rejectionCheckboxes: {
-    display: 'flex',
-    flexDirection: 'column',
-    overflowY: 'auto',
-  },
-  checkbox: {
-    paddingTop: 2,
-    paddingBottom: 2
-  },
-  editorContainer: {
-    marginTop: 10,
-    minHeight: 150,
-  },
-  hideEditorContainer: {
-    display: 'none'
-  },
-  defaultIntroMessage: {
-    marginTop: 10,
-    marginBottom: 10,
-    padding: 12,
-    backgroundColor: theme.palette.grey[100],
-    borderRadius: 4,
-    fontSize: 14,
-    '& p': {
-      margin: '0 0 10px 0',
-      '&:last-child': {
-        margin: 0,
-      }
-    },
-    '& a': {
-      color: theme.palette.primary.main,
-    }
-  },
-  card: {
-    padding: 12,
-    width: 500,
-  },
-  reason: {
-    '&:hover $editIcon, &:hover $hideButtonIcon': {
-      opacity: 1
-    },
-    width: '100%',
-  },
-  templateTooltip: {
-    width: '100%',
-  },
-  editIcon: {
-    height: 12,
-    color: theme.palette.grey[500],
-    opacity: 0
-  },
-  topReason: {
-    fontWeight: 600
-  },
-  nonTopReason: {
-    opacity: .6
-  },
-  dragHandle: {
-    cursor: 'grab',
-    marginRight: 8,
-    color: theme.palette.grey[400],
-    opacity: 0,
-    transition: 'opacity 0.2s ease',
-    '&:hover': {
-      color: theme.palette.grey[600],
-    },
-  },
-  dragIndicatorIcon: {
-    width: 16,
-    height: 16,
-  },
-  templateRowItem: {
-    display: 'flex',
-    alignItems: 'center',
-    borderRadius: 3,
-    '&.selected': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-  templateName: {
-    flexGrow: 1,
-  },
-  hideButton: {
-    cursor: 'pointer',
-    marginTop: 4,
-    marginLeft: 4,
-    color: theme.palette.grey[400],
-    '&:hover': {
-      color: theme.palette.error.main,
-    },
-  },
-  hideButtonIcon: {
-    height: 14,
-    width: 14,
-    opacity: 0,
-  },
-  editLink: {
-    marginTop: 4,
-  },
-  templateRow: {
-    display: 'flex',
-    alignItems: 'center',
-    '&:hover $dragHandle': {
-      opacity: 1,
-      color: theme.palette.grey[600],
-    },
-  },
-  hiddenSection: {
-    marginTop: 16,
-    paddingTop: 12,
-    borderTop: `1px solid ${theme.palette.grey[300]}`,
-  },
-  hiddenSectionHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    cursor: 'pointer',
-    fontSize: 14,
-    fontWeight: 600,
-    color: theme.palette.grey[600],
-    marginBottom: 8,
-    '&:hover': {
-      color: theme.palette.grey[900],
-    },
-  },
-  hiddenSectionIcon: {
-    marginRight: 4,
-  },
-  hiddenTemplates: {
-    paddingLeft: 24,
-  },
-  unhideButton: {
-    cursor: 'pointer',
-    marginTop: 4,
-    marginLeft: 4,
-    color: theme.palette.grey[400],
-    '&:hover': {
-      color: theme.palette.primary.main,
-    },
-  },
-}));
+const HIDE_BUTTON_ICON_CLASSES = "opacity-0 [--icon-size:14px] group-hover/reason:opacity-100";
+const TEMPLATE_ROW_CLASSES = "group/template-row flex items-center";
 
 interface TemplateConfig {
   hiddenTemplateIds: string[];
@@ -218,37 +56,36 @@ const TemplateRowContent = ({
   onHide,
   onUnhide,
 }: TemplateRowProps) => {
-  const classes = useStyles(styles);
   const templateHtml = getDraftMessageHtml({ html: template.contents?.html ?? "", displayName });
 
   return (
-    <div className={classNames(classes.reason, isTop6 ? classes.topReason : classes.nonTopReason)}>
-      <LWTooltip className={classes.templateTooltip} placement="right-end" tooltip={false} title={<Card className={classes.card}>
+    <div className={classNames("group/reason w-full", isTop6 ? "font-semibold" : "opacity-60")}>
+      <LWTooltip className="w-full" placement="right-end" tooltip={false} title={<Card className="w-[500px] p-3">
         <ContentStyles contentType='comment'>
           <ContentItemBody dangerouslySetInnerHTML={{__html: templateHtml}} />
         </ContentStyles>
       </Card>}>
-        <div className={classNames(classes.templateRowItem, { selected })}>
+        <div className={classNames("flex items-center rounded-sm", selected && "bg-grey-200")}>
           <Checkbox
             checked={selections[template.name]}
             onChange={(_, checked) => onCheckboxChange(template.name, checked)}
-            className={classes.checkbox}
+            className="py-0.5"
           />
-          <span className={classes.templateName}>{template.name}</span>
-          <Link className={classes.editLink} to={`/admin/moderationTemplates#${template._id}`} target="_blank">
-            <EditIcon className={classes.editIcon}/>
+          <span className="grow">{template.name}</span>
+          <Link className="mt-1" to={`/admin/moderationTemplates#${template._id}`} target="_blank">
+            <EditIcon className="h-3 text-grey-500 opacity-0 group-hover/reason:opacity-100"/>
           </Link>
           {onHide && (
-            <span className={classes.hideButton} onClick={() => onHide(template._id)}>
+            <span className="mt-1 ml-1 cursor-pointer text-grey-400 hover:text-error-main" onClick={() => onHide(template._id)}>
               <LWTooltip title="Hide this template" placement="right">
-                <ForumIcon icon="Close" className={classes.hideButtonIcon} />
+                <ForumIcon icon="Close" className={HIDE_BUTTON_ICON_CLASSES} />
               </LWTooltip>
             </span>
           )}
           {onUnhide && (
-            <span className={classes.unhideButton} onClick={() => onUnhide(template._id)}>
+            <span className="mt-1 ml-1 cursor-pointer text-grey-400 hover:text-primary-main" onClick={() => onUnhide(template._id)}>
               <LWTooltip title="Unhide this template" placement="right">
-                <ForumIcon icon="Eye" className={classes.hideButtonIcon} />
+                <ForumIcon icon="Eye" className={HIDE_BUTTON_ICON_CLASSES} />
               </LWTooltip>
             </span>
           )}
@@ -273,7 +110,6 @@ const SortableTemplateRowContext = createContext<SortableTemplateRowContextValue
 // Reads from context, not a closure, so SortableTemplateList can be built
 // once at module scope; rebuilding it per render remounts the dnd tree.
 const SortableTemplateRow = ({ contents: templateId }: { contents: string }) => {
-  const classes = useStyles(styles);
   const context = useContext(SortableTemplateRowContext);
   if (!context) return null;
 
@@ -284,10 +120,10 @@ const SortableTemplateRow = ({ contents: templateId }: { contents: string }) => 
   const originalIndex = visibleTemplateIds.indexOf(templateId);
 
   return (
-    <div className={classes.templateRow}>
-      <span className={classes.dragHandle}>
+    <div className={TEMPLATE_ROW_CLASSES}>
+      <span className="mr-2 cursor-grab text-grey-400 opacity-0 transition-opacity duration-200 group-hover/template-row:text-grey-600 group-hover/template-row:opacity-100 hover:text-grey-600">
         <LWTooltip title="Drag to reorder" placement="left">
-          <ForumIcon icon="DragIndicator" className={classes.dragIndicatorIcon} />
+          <ForumIcon icon="DragIndicator" className="[--icon-size:16px]" />
         </LWTooltip>
       </span>
       <TemplateRowContent
@@ -313,7 +149,6 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
   rejectContent: (reason: string) => boolean | Promise<boolean>,
   displayName?: string,
 }) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const currentUser = useCurrentUser();
   const submittingRef = useRef(false);
@@ -574,7 +409,11 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
   const dialogContent = <>
     <input
       ref={searchInputRef}
-      className={classes.searchInput}
+      className={classNames(
+        "mb-3 w-full rounded-[4px] border border-grey-300 bg-paper px-3 py-2 font-sans text-[14px] outline-none",
+        // Necessary to override the default input styling which remove the border if the input is focused
+        "focus:border focus:border-grey-300",
+      )}
       type="text"
       placeholder="Search templates..."
       value={searchQuery}
@@ -583,7 +422,7 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
     />
     <div 
       ref={checkboxesContainerRef}
-      className={classes.rejectionCheckboxes}
+      className="flex flex-col overflow-y-auto"
       style={initialHeight !== null ? { minHeight: initialHeight } : undefined}
     >
     <div ref={templateListRef}>
@@ -597,22 +436,22 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
     </div>
     
     {hiddenTemplates.length > 0 && (
-      <div className={classes.hiddenSection}>
+      <div className="mt-4 border-t border-grey-300 pt-3">
         <div 
-          className={classes.hiddenSectionHeader}
+          className="mb-2 flex cursor-pointer items-center text-[14px] font-semibold text-grey-600 hover:text-grey-900"
           onClick={() => setShowHiddenSection(!showHiddenSection)}
         >
           <ForumIcon 
             icon={showHiddenSection ? "ExpandLess" : "ExpandMore"} 
-            className={classes.hiddenSectionIcon}
+            className="mr-1"
           />
           Hidden Templates ({hiddenTemplates.length})
         </div>
         
         {showHiddenSection && (
-          <div className={classes.hiddenTemplates}>
+          <div className="pl-6">
             {hiddenTemplates.map(template => (
-              <div key={template._id} className={classes.templateRow}>
+              <div key={template._id} className={TEMPLATE_ROW_CLASSES}>
                 <TemplateRowContent
                   template={template}
                   displayName={displayName}
@@ -629,8 +468,8 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
       </div>
     )}
 
-    <div className={classNames(classes.editorContainer, { [classes.hideEditorContainer]: hideTextField })} ref={editorContainerRef}>
-      <div className={classes.defaultIntroMessage}>
+    <div className={classNames("mt-2.5 min-h-[150px]", hideTextField && "hidden")} ref={editorContainerRef}>
+      <div className="my-2.5 rounded-[4px] bg-grey-100 p-3 text-[14px] [&_a]:text-primary-main [&_p]:mx-0 [&_p]:mt-0 [&_p]:mb-2.5 [&_p]:last:m-0">
         <ContentStyles contentType='comment'>
           <ContentItemBody dangerouslySetInnerHTML={{__html: standardRejectionIntroHtml}} />
         </ContentStyles>
@@ -650,7 +489,7 @@ const RejectContentDialog = ({rejectionTemplates, onClose, rejectContent, displa
   </>
 
   const dialogElement = <Paper>
-    <div className={classes.dialogContent}>
+    <div className="w-[480px] overflow-auto bg-panel-default p-3">
       {dialogContent}
       <Button onClick={handleClick} disabled={!hasRejectedReason || submitting}>
         Reject

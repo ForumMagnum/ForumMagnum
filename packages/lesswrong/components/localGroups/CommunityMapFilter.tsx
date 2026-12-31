@@ -18,161 +18,11 @@ import GroupFormDialog from "./GroupFormDialog";
 import SetPersonalMapLocationDialog from "./SetPersonalMapLocationDialog";
 import EventNotificationsDialog from "./EventNotificationsDialog";
 import SimpleDivider from "../widgets/SimpleDivider";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const availableFilters = groupTypes.map(t => t.shortName);
 
-const styles = defineStyles('CommunityMapFilter', (theme: ThemeType) => ({
-  root: {
-    width: 120,
-    padding: "10px 10px 5px 10px",
-    borderRadius: 2,
-    marginBottom: 8,
-  },
-  filters: {
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
-    overflow: 'hidden',
-  },
-  filter: {
-    padding: 8,
-    paddingLeft: 10,
-    paddingRight: 10,
-    display: 'inline-block',
-    cursor: "pointer",
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200]
-    }
-  },
-  firstFilter: {
-    paddingLeft: 16
-  },
-  lastFilter: {
-    paddingRight: 16
-  },
-  filterChecked: {
-    backgroundColor: theme.palette.grey[500],
-    '&:hover': {
-      backgroundColor: theme.palette.grey[400]
-    }
-  },
-  checkbox: {
-    padding: 0,
-    marginRight: 5,
-    width: '0.7em',
-    height: '0.7em'
-  },
-  checkboxLabel: {
-    ...theme.typography.body2,
-  },
-  checkedLabel: {
-    color: theme.palette.text.tooltipText,
-  },
-  filterSection: {
-    display: "flex",
-    alignItems: "center",
-    padding: '8px 16px',
-    [breakpoints.down('sm')]: {
-      display: 'inline-block',
-      flexGrow: 1,
-      padding: '8px 22px'
-    }
-  },
-  actions: {
-    marginBottom: 8,
-    [breakpoints.down('sm')]: {
-      display: 'flex'
-    }
-  },
-  hideMap: {
-    width: 34,
-    padding: 5
-  },
-  buttonText: {
-    marginLeft: 10,
-    ...theme.typography.body2,
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    }
-  },
-  hideText: {
-    marginLeft: 'auto',
-    fontSize: '1rem',
-    cursor: "pointer"
-  },
-  hideSection: {
-    backgroundColor: theme.palette.panelBackground.darken05,
-  },
-  buttonIcon: {
-    width: '1.2rem',
-    height: '1.2rem',
-  },
-  actionIcon: {
-    width: '0.7em',
-    height: '0.7em',
-    marginLeft: 8,
-    position: 'relative',
-    top: 2,
-    cursor: "pointer"
-  },
-  visibilityIcon: {
-    color: theme.palette.icon.dim2,
-    cursor: "pointer",
-  },
-  addIcon: {
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    }
-  },
-  checkedVisibilityIcon: {
-    color: theme.palette.text.normal,
-  },
-  actionContainer: {
-    marginLeft: 'auto',
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    }
-  },
-  divider: {
-    marginTop: 8,
-    marginBottom: 8
-  },
-  topDivider: {
-    marginTop: 0
-  },
-  subscribeSection: {
-    cursor: "pointer",
-    marginBottom: 8,
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    }
-  },
-  subscribeIcon: {
-    marginLeft: 0,
-    top: 0
-  },
-  desktopFilter: {
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    }
-  },
-  mobileFilter: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      display: 'block'
-    },
-  },
-  mobileFilterActive: {
-    opacity: 0.3
-  },
-  bottomDivider: {
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    }
-  }
-}));
+export const MAP_FILTER_SECTION_CLASSES = "flex items-center px-4 py-2 max-md:inline-block max-md:grow max-md:px-[22px]";
+const ACTION_ICON_CLASSES = "relative top-0.5 ml-2 size-[0.7em] cursor-pointer";
 
 export const createFallBackDialogHandler = (
   openDialog: OpenDialogContextType['openDialog'],
@@ -210,7 +60,6 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
   toggleIndividuals: any,
   showIndividuals: boolean,
 }) => {
-  const classes = useStyles(styles);
   const location = useLocation();
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
@@ -247,30 +96,28 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
     flash({messageString: "Hid map from Frontpage", action: undoAction})
   }, [currentUser, flash, setShowMap, updateCurrentUser]);
 
-  const groupIcon = <GroupIconSVG className={classes.buttonIcon}/>;
-  const eventIcon = <ArrowSVG className={classes.buttonIcon}/>;
-  const personIcon = <PersonSVG className={classes.buttonIcon}/>;
-
+  const groupIcon = <GroupIconSVG className="size-[1.2rem]"/>;
+  const eventIcon = <ArrowSVG className="size-[1.2rem]"/>;
+  const personIcon = <PersonSVG className="size-[1.2rem]"/>;
 
   return (
     <Paper>
-      <div className={classes.filters}>
+      <div className="overflow-hidden rounded-t-[4px]">
         {availableFilters.map((value, i) => {
           const checked = filters.includes(value)
           return (
             <span
-              className={classNames(classes.filter, {
-                [classes.filterChecked]: checked,
-                [classes.firstFilter]: i === 0,
-                [classes.lastFilter]: i === (availableFilters.length - 1),
-              })}
+              className={classNames(
+                "inline-block cursor-pointer px-2.5 py-2",
+                checked ? "bg-grey-500 hover:bg-grey-400" : "hover:bg-grey-200",
+                i === 0 && "pl-4",
+                i === (availableFilters.length - 1) && "pr-4",
+              )}
               key={value}
               onClick={() => handleCheck(value)}
             >
               <span
-                className={classNames(classes.checkboxLabel, {
-                  [classes.checkedLabel]: checked,
-                })}
+                className={classNames("type-body2", checked && "text-always-white")}
               >
                 {value}
               </span>
@@ -278,22 +125,22 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
           );
         })}
       </div>
-      <SimpleDivider className={classNames(classes.divider, classes.topDivider)} />
-      <div className={classes.actions}>
+      <SimpleDivider />
+      <div className="mb-2 max-md:flex">
         <div
-          className={classes.filterSection}
+          className={MAP_FILTER_SECTION_CLASSES}
         >
-          <span className={classes.desktopFilter}>
+          <span className="max-md:hidden">
             {groupIcon}
           </span>
-          <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showGroups})} onClick={toggleGroups}>
+          <span className={classNames("block md:hidden", !showGroups && "opacity-30")} onClick={toggleGroups}>
             {groupIcon}
           </span>
-          <span className={classes.buttonText}>Groups</span>
-          <span className={classes.actionContainer}>
+          <span className="ml-2.5 type-body2 max-md:hidden">Groups</span>
+          <span className="ml-auto max-md:hidden">
             <TooltipSpan title="Create New Group">
               <AddIcon
-                className={classNames(classes.actionIcon, classes.addIcon)}
+                className={ACTION_ICON_CLASSES}
                 onClick={createFallBackDialogHandler(
                   openDialog, "GroupFormDialog",
                   ({onClose}) => <GroupFormDialog onClose={onClose}/>,
@@ -304,48 +151,54 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
             <TooltipSpan title="Hide groups from map">
               <VisibilityIcon 
                 onClick={toggleGroups}
-                className={classNames(classes.actionIcon, classes.visibilityIcon, {[classes.checkedVisibilityIcon]: !showGroups})}
+                className={classNames(
+                  ACTION_ICON_CLASSES,
+                  showGroups ? "text-grey-alpha/40" : "text-normal",
+                )}
               />
             </TooltipSpan>
           </span>
         </div>
         <div 
-          className={classes.filterSection}>
-          <span className={classes.desktopFilter}>
+          className={MAP_FILTER_SECTION_CLASSES}>
+          <span className="max-md:hidden">
             {eventIcon}
           </span>
-          <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showEvents})} onClick={toggleEvents}>
+          <span className={classNames("block md:hidden", !showEvents && "opacity-30")} onClick={toggleEvents}>
             {eventIcon}
           </span>
-          <span className={classes.buttonText}> Events </span>
-          <span className={classes.actionContainer}>
+          <span className="ml-2.5 type-body2 max-md:hidden"> Events </span>
+          <span className="ml-auto max-md:hidden">
             {currentUser && <TooltipSpan title="Create New Event">
               <AddIcon
-                className={classNames(classes.actionIcon, classes.addIcon)}
+                className={ACTION_ICON_CLASSES}
                 onClick={() => navigate({ pathname: '/newPost', search: `?eventForm=true`})}
               />
             </TooltipSpan>}
             <TooltipSpan title="Hide events from map">
               <VisibilityIcon
                 onClick={toggleEvents}
-                className={classNames(classes.actionIcon, classes.visibilityIcon, {[classes.checkedVisibilityIcon]: !showEvents})}
+                className={classNames(
+                  ACTION_ICON_CLASSES,
+                  showEvents ? "text-grey-alpha/40" : "text-normal",
+                )}
               />
             </TooltipSpan>
           </span>
         </div>
         <div
-          className={classes.filterSection}
+          className={MAP_FILTER_SECTION_CLASSES}
         >
-          <span className={classes.desktopFilter}>
+          <span className="max-md:hidden">
             {personIcon}
           </span>
-          <span className={classNames(classes.mobileFilter, {[classes.mobileFilterActive]: !showIndividuals})} onClick={toggleIndividuals}>
+          <span className={classNames("block md:hidden", !showIndividuals && "opacity-30")} onClick={toggleIndividuals}>
             {personIcon}
           </span>
-          <span className={classes.buttonText}> Individuals </span>
-          <span className={classes.actionContainer}>
+          <span className="ml-2.5 type-body2 max-md:hidden"> Individuals </span>
+          <span className="ml-auto max-md:hidden">
             <TooltipSpan title="Add your location to the map">
-              <AddIcon className={classNames(classes.actionIcon, classes.addIcon)} onClick={
+              <AddIcon className={ACTION_ICON_CLASSES} onClick={
                 createFallBackDialogHandler(
                   openDialog, "SetPersonalMapLocationDialog",
                   ({onClose}) => <SetPersonalMapLocationDialog onClose={onClose} />,
@@ -356,30 +209,33 @@ const CommunityMapFilter = ({setShowMap, showHideMap, toggleGroups, showGroups, 
             <TooltipSpan title="Hide individual user locations from map">
               <VisibilityIcon
                 onClick={toggleIndividuals}
-                className={classNames(classes.actionIcon, classes.visibilityIcon, {[classes.checkedVisibilityIcon]: !showIndividuals})}
+                className={classNames(
+                  ACTION_ICON_CLASSES,
+                  showIndividuals ? "text-grey-alpha/40" : "text-normal",
+                )}
               />
             </TooltipSpan>
           </span>
         </div>
       </div>
-      <SimpleDivider className={classNames(classes.divider, classes.bottomDivider)} />
+      <SimpleDivider className="max-md:hidden" />
       <div
-        className={classNames(classes.filterSection, classes.subscribeSection)}
+        className="mb-2 flex cursor-pointer items-center px-4 py-2 max-md:hidden"
         onClick={createFallBackDialogHandler(
           openDialog, "EventNotificationsDialog",
           ({onClose}) => <EventNotificationsDialog onClose={onClose} />,
           currentUser
         )}
       >
-        <EmailIcon className={classNames(classes.actionIcon, classes.subscribeIcon)} />
-        <span className={classes.buttonText}> Subscribe to events</span>
+        <EmailIcon className="size-[0.7em]" />
+        <span className="ml-2.5 type-body2"> Subscribe to events</span>
       </div>
       {showHideMap && <span>
         <TooltipSpan title="Hide the map from the frontpage">
-          <div className={classNames(classes.filterSection, classes.hideSection)}>
-            {/* <CloseIcon className={classes.buttonIcon} />  */}
+          <div className={classNames(MAP_FILTER_SECTION_CLASSES, "bg-panel-darken05")}>
+            {/* <CloseIcon />  */}
             <span
-              className={classNames(classes.buttonText, classes.hideText)}
+              className="ml-auto cursor-pointer type-body2 text-[1rem] max-md:hidden"
               onClick={handleHideMap}
             >
               Hide Map

@@ -6,143 +6,13 @@ import moment from "moment";
 import { HIDE_FUNDRAISER_BANNER_COOKIE } from "@/lib/cookies/cookies";
 import ForumIcon from "./ForumIcon";
 import { useTracking } from "../../lib/analyticsEvents";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { Link } from "@/lib/reactRouterWrapper";
 import classNames from "classnames";
-import { breakpoints } from "@/lib/breakpoints";
 
 const FUNDRAISER_LINK = "https://www.every.org/lightcone-infrastructure/f/2026-fundraiser";
 const FUNDRAISER_GOAL = 2_000_000;
 
-const BANNER_ART_URL = "https://res.cloudinary.com/lesswrong-2-0/image/upload/v1764741742/habryka_Art_nouveau_cityscape_sci-fi_victorian_solarpunk_citysc_efcc5189-1666-4dd3-b487-2bdaae4cddb2_e86mhl.png";
-
-const styles = defineStyles("FundraiserBanner", (theme: ThemeType) => ({
-  root: {
-    display: "block",
-    position: "relative",
-    height: 34,
-    overflow: "hidden",
-    textDecoration: "none",
-    cursor: "pointer",
-    opacity: 1,
-    "&:hover": {
-      textDecoration: "none",
-      opacity: 1,
-    },
-    [breakpoints.down("sm")]: {
-      height: 32,
-    },
-  },
-  rootHoverable: {
-    "&:hover $overlay": {
-      background: `linear-gradient(90deg, color-mix(in srgb, ${theme.palette.text.alwaysBlack} 40%, transparent) 0%, color-mix(in srgb, ${theme.palette.text.alwaysBlack} 15%, transparent) 60%, color-mix(in srgb, ${theme.palette.text.alwaysBlack} 30%, transparent) 100%)`,
-    },
-    "&:hover $backgroundImage": {
-      filter: "brightness(0.9)",
-    },
-  },
-  backgroundImage: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundImage: `url(${BANNER_ART_URL})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center 40%",
-    filter: "brightness(0.8)",
-    transition: "filter 0.2s ease",
-  },
-  overlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: `linear-gradient(90deg, color-mix(in srgb, ${theme.palette.text.alwaysBlack} 50%, transparent) 0%, color-mix(in srgb, ${theme.palette.text.alwaysBlack} 25%, transparent) 60%, color-mix(in srgb, ${theme.palette.text.alwaysBlack} 40%, transparent) 100%)`,
-    transition: "background 0.2s ease",
-  },
-  content: {
-    position: "relative",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    height: "100%",
-    padding: "0 28px",
-    [breakpoints.down("sm")]: {
-      padding: "0 16px",
-    },
-  },
-  leftSection: {
-    display: "flex",
-    alignItems: "baseline",
-    gap: 5,
-  },
-  rightSection: {
-    display: "flex",
-    alignItems: "center",
-    gap: 10,
-    [breakpoints.down("sm")]: {
-      gap: 6,
-    },
-  },
-  title: {
-    color: theme.palette.text.alwaysWhite,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 13,
-    fontWeight: 500,
-    textShadow: `0 1px 3px color-mix(in srgb, ${theme.palette.text.alwaysBlack} 60%, transparent)`,
-    [breakpoints.down("sm")]: {
-      fontSize: 12,
-    },
-  },
-  goalText: {
-    color: `color-mix(in srgb, ${theme.palette.text.alwaysWhite} 92%, transparent)`,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 12,
-    fontWeight: 400,
-    textShadow: `0 1px 3px color-mix(in srgb, ${theme.palette.text.alwaysBlack} 60%, transparent)`,
-    [breakpoints.down("xs")]: {
-      display: "none",
-    },
-  },
-  ctaButton: {
-    color: theme.palette.text.alwaysWhite,
-    padding: "3px 10px",
-    borderRadius: 3,
-    fontSize: 12,
-    fontWeight: 500,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    textDecoration: "none",
-    textShadow: `0 1px 2px color-mix(in srgb, ${theme.palette.text.alwaysBlack} 40%, transparent)`,
-    background: theme.palette.inverseGreyAlpha(0.15),
-    border: `1px solid ${theme.palette.inverseGreyAlpha(0.25)}`,
-    transition: "background 0.15s ease, border-color 0.15s ease",
-    "&:hover": {
-      background: theme.palette.inverseGreyAlpha(0.25),
-      borderColor: theme.palette.inverseGreyAlpha(0.4),
-    },
-    [breakpoints.down("sm")]: {
-      padding: "2px 8px",
-      fontSize: 11,
-    },
-  },
-  close: {
-    cursor: "pointer",
-    color: theme.palette.inverseGreyAlpha(0.6),
-    fontSize: 16,
-    padding: 2,
-    borderRadius: 3,
-    transition: "color 0.15s ease, background 0.15s ease",
-    "&:hover": {
-      color: theme.palette.inverseGreyAlpha(0.9),
-      background: theme.palette.inverseGreyAlpha(0.1),
-    },
-  },
-}));
-
 const FundraiserBanner = () => {
-  const classes = useStyles(styles);
   const [cookies, setCookie] = useCookiesWithConsent([HIDE_FUNDRAISER_BANNER_COOKIE]);
   const { captureEvent } = useTracking();
   const [hoveringInteractive, setHoveringInteractive] = useState(false);
@@ -177,34 +47,35 @@ const FundraiserBanner = () => {
       target="_blank"
       rel="noopener noreferrer"
       onClick={onClickBanner}
-      className={classNames(classes.root, {
-        [classes.rootHoverable]: !hoveringInteractive,
-      })}
+      className={classNames(
+        "relative block h-[34px] cursor-pointer overflow-hidden no-underline opacity-100 hover:no-underline hover:opacity-100 max-md:h-8",
+        !hoveringInteractive && "group/root-hoverable",
+      )}
     >
-      <div className={classes.backgroundImage} />
-      <div className={classes.overlay} />
-      <div className={classes.content}>
-        <div className={classes.leftSection}>
-          <span className={classes.title}>
+      <div className="absolute inset-0 bg-[url(https://res.cloudinary.com/lesswrong-2-0/image/upload/v1764741742/habryka_Art_nouveau_cityscape_sci-fi_victorian_solarpunk_citysc_efcc5189-1666-4dd3-b487-2bdaae4cddb2_e86mhl.png)] bg-cover bg-position-[center_40%] brightness-80 transition-[filter] duration-200 group-hover/root-hoverable:brightness-90" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--lw-color-always-black)_50%,transparent)_0%,color-mix(in_srgb,var(--lw-color-always-black)_25%,transparent)_60%,color-mix(in_srgb,var(--lw-color-always-black)_40%,transparent)_100%)] transition-[background-color] duration-200 group-hover/root-hoverable:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--lw-color-always-black)_40%,transparent)_0%,color-mix(in_srgb,var(--lw-color-always-black)_15%,transparent)_60%,color-mix(in_srgb,var(--lw-color-always-black)_30%,transparent)_100%)]" />
+      <div className="relative flex h-full items-center justify-between px-7 max-md:px-4">
+        <div className="flex items-baseline gap-[5px]">
+          <span className="text-[13px] font-medium text-always-white text-shadow-[0_1px_3px_color-mix(in_srgb,var(--lw-color-always-black)_60%,transparent)] max-md:text-[12px]">
             LessWrong & Lighthaven are fundraising for 2026
           </span>
-          <span className={classes.goalText}>
+          <span className="text-[12px] font-normal text-always-white/92 text-shadow-[0_1px_3px_color-mix(in_srgb,var(--lw-color-always-black)_60%,transparent)] max-sm:hidden">
             – our goal is to raise {formattedGoal} for the next year
           </span>
         </div>
 
         <div 
-          className={classes.rightSection}
+          className="flex items-center gap-2.5 max-md:gap-1.5"
           onMouseEnter={() => setHoveringInteractive(true)}
           onMouseLeave={() => setHoveringInteractive(false)}
         >
-          <span className={classes.ctaButton}>
+          <span className="rounded-sm border border-inverse-grey-alpha/25 bg-inverse-grey-alpha/15 px-2.5 py-[3px] text-[12px] font-medium text-always-white no-underline transition-[background-color,border-color] duration-150 text-shadow-[0_1px_2px_color-mix(in_srgb,var(--lw-color-always-black)_40%,transparent)] hover:border-inverse-grey-alpha/40 hover:bg-inverse-grey-alpha/25 max-md:px-2 max-md:py-0.5 max-md:text-[11px]">
             Donate
           </span>
           <ForumIcon
             icon="Close"
             onClick={onDismissBanner}
-            className={classes.close}
+            className="cursor-pointer rounded-sm p-0.5 text-inverse-grey-alpha/60 transition-[color,background-color] duration-150 [--icon-size:16px] hover:bg-inverse-grey-alpha/10 hover:text-inverse-grey-alpha/90"
           />
         </div>
       </div>

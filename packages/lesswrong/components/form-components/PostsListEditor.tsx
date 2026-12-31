@@ -11,18 +11,11 @@ const styles = defineStyles('PostsListEditor', (theme: ThemeType) => ({
       margin: "20px 0",
     },
   },
-  item: {
-    listStyle: "none",
-    position: "relative",
-    padding: 5,
-    cursor: "pointer",
-  },
 }));
 
 const SortableList = makeSortableListComponent({
   RenderItem: ({contents, removeItem}) => {
-    const classes = useStyles(styles);
-    return <li className={classes.item}>
+    return <li className="relative cursor-pointer list-none p-[5px]">
       <PostsItemWrapper documentId={contents} removeItem={removeItem} />
     </li>
   }

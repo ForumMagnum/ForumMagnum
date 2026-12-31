@@ -1,75 +1,6 @@
 import React, { useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import SettingsSaveButton from './SettingsSaveButton';
 import type { UserSettingsSaveResult } from './useAutoSavedUserSettings';
-
-const styles = defineStyles('ExplicitSaveTextSetting', (theme: ThemeType) => ({
-  root: {
-    padding: '12px 0',
-    borderBottom: `1px solid ${theme.palette.greyAlpha(0.06)}`,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[800],
-    lineHeight: 1.4,
-    marginBottom: 2,
-  },
-  description: {
-    fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[500],
-    lineHeight: 1.45,
-    marginBottom: 8,
-    '& a': {
-      color: theme.palette.primary.main,
-    },
-  },
-  inputRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-  },
-  input: {
-    width: '100%',
-    maxWidth: 400,
-    border: `1px solid ${theme.palette.greyAlpha(0.15)}`,
-    borderRadius: 6,
-    padding: '9px 12px',
-    fontSize: 14,
-    color: theme.palette.grey[900],
-    background: theme.palette.panelBackground.default,
-    transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-    fontFamily: theme.typography.fontFamily,
-    '&:hover': {
-      borderColor: theme.palette.greyAlpha(0.25),
-    },
-    '&:focus': {
-      outline: 'none',
-      borderColor: theme.palette.primary.main,
-      boxShadow: `0 0 0 3px ${theme.palette.primary.main}22`,
-    },
-    '&::placeholder': {
-      color: theme.palette.grey[400],
-    },
-  },
-  error: {
-    fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.error.main,
-    marginTop: 6,
-  },
-  note: {
-    fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[600],
-    marginTop: 6,
-  },
-}));
 
 /**
  * A text setting with a deliberate save step, for fields where committing is
@@ -100,7 +31,6 @@ const ExplicitSaveTextSetting = ({
   /** Controls beside the input that act on what's been typed, whether or not it's been saved */
   renderDraftActions?: (draft: string) => React.ReactNode;
 }) => {
-  const classes = useStyles(styles);
   const [draft, setDraft] = useState(value ?? '');
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -125,12 +55,12 @@ const ExplicitSaveTextSetting = ({
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.label}>{label}</div>
-      {description && <div className={classes.description}>{description}</div>}
-      <div className={classes.inputRow}>
+    <div className="border-b border-grey-alpha/6 py-3 last:border-b-0">
+      <div className="mb-0.5 text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
+      {description && <div className="mb-2 text-[12.5px] leading-[1.45] text-grey-500 [&_a]:text-primary-main">{description}</div>}
+      <div className="flex items-center gap-2">
         <input
-          className={classes.input}
+          className="w-full max-w-[400px] rounded-[6px] border border-grey-alpha/15 bg-panel-default px-3 py-[9px] font-sans text-[14px] text-grey-900 transition-[border-color,box-shadow] duration-150 placeholder:text-grey-400 hover:border-grey-alpha/25 focus:border-primary-main focus:shadow-[0_0_0_3px_--alpha(var(--lw-color-primary-main)/13%)] focus:outline-none"
           type={type}
           value={draft}
           placeholder={placeholder}
@@ -147,8 +77,8 @@ const ExplicitSaveTextSetting = ({
         {renderDraftActions?.(draft)}
         {isChanged && <SettingsSaveButton saving={saving} onClick={() => void handleSave()} />}
       </div>
-      {error && <div className={classes.error}>{error}</div>}
-      {note && <div className={classes.note}>{note}</div>}
+      {error && <div className="mt-1.5 text-[12.5px] text-error-main">{error}</div>}
+      {note && <div className="mt-1.5 text-[12.5px] text-grey-600">{note}</div>}
     </div>
   );
 };

@@ -1,9 +1,7 @@
 'use client';
 
 import React, { useState, useCallback, useMemo } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
-import { hideScrollBars, prettyScrollbars } from '@/themes/styleUtils';
 import { parseModeratorNotes } from './parseModeratorNotes';
 import { blurEditorOnEscape } from '@/components/editor/focusLexicalEditor';
 import { useCurrentTime } from '@/lib/utils/TimeProvider';
@@ -12,70 +10,8 @@ import ModerationSectionTitle from './ModerationSectionTitle';
 import ComposerSubmitButton from './ComposerSubmitButton';
 import type { InboxAction } from './inboxReducer';
 import { getOptimisticNotes, useAddModeratorNote } from '../useAddModeratorNote';
-
-const styles = defineStyles('ModeratorNotes', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 4,
-    maxWidth: 400,
-    width: '100%',
-    flex: '1 0 auto',
-  },
-  composer: {
-    border: theme.palette.border.faint,
-    borderRadius: 4,
-    padding: 8,
-    backgroundColor: theme.palette.background.paper,
-    '& textarea:not([aria-hidden])': {
-      maxHeight: 150,
-      ...hideScrollBars,
-    },
-  },
-  submitButton: {
-    alignSelf: 'flex-end',
-  },
-  // Fills the column's spare height. When there is none, it shrinks to the smaller of its contents and
-  // its 150px `height`: that is a flex item's automatic minimum size, which a scroll container (the inner
-  // grid) wouldn't have.
-  entriesContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: 150,
-    flex: '1 0 0',
-  },
-  entries: {
-    flex: '1 1 auto',
-    minHeight: 0,
-    display: 'grid',
-    gridTemplateColumns: '1fr minmax(0, max-content) minmax(0, max-content)',
-    alignItems: 'baseline',
-    columnGap: 8,
-    rowGap: 8,
-    alignContent: 'start',
-    overflowY: 'auto',
-    ...prettyScrollbars(theme),
-  },
-  entryDate: {
-    fontSize: 10,
-    lineHeight: 1.4,
-    color: theme.palette.grey[500],
-    textAlign: 'right',
-  },
-  entryAuthor: {
-    fontSize: 10,
-    lineHeight: 1.4,
-    color: theme.palette.grey[900],
-    maxWidth: 80,
-    textAlign: 'right',
-  },
-  entryBody: {
-    fontSize: 13,
-    lineHeight: 1.2,
-    color: theme.palette.grey[800],
-    whiteSpace: 'pre-wrap',
-  },
-}));
+import { SCROLLBARS_PRETTY_CLASSES } from '@/components/common/scrollbarStyles';
+import classNames from 'classnames';
 
 const ModeratorNotes = ({
   user,
@@ -86,7 +22,6 @@ const ModeratorNotes = ({
   currentUser: UsersCurrent;
   dispatch: React.ActionDispatch<[action: InboxAction]>;
 }) => {
-  const classes = useStyles(styles);
   const now = useCurrentTime();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const draft = drafts[user._id] ?? '';
@@ -121,9 +56,9 @@ const ModeratorNotes = ({
   }, [addNote]);
 
   return (
-    <div className={classes.root}>
+    <div className="flex w-full max-w-[400px] flex-[1_0_auto] flex-col gap-1">
       <ModerationSectionTitle>Moderator Notes</ModerationSectionTitle>
-      <div className={classes.composer} onKeyDown={handleKeyDown}>
+      <div className="rounded-[4px] border border-grey-alpha/10 bg-paper p-2 [&_textarea:not([aria-hidden])]:max-h-[150px] [&_textarea:not([aria-hidden])]:scrollbar-none [&_textarea:not([aria-hidden])]:[&::-webkit-scrollbar]:hidden" onKeyDown={handleKeyDown}>
         <Input
           value={draft}
           fullWidth
@@ -133,17 +68,25 @@ const ModeratorNotes = ({
           multiline
         />
       </div>
-      <div className={classes.submitButton}>
+      <div className="self-end">
         <ComposerSubmitButton label="Add note" disabled={!draft.trim()} onClick={addNote} />
       </div>
-      {entries.length > 0 && <div className={classes.entriesContainer}>
-        <div className={classes.entries}>
+      {entries.length > 0 && <div
+        // Fills the column's spare height. When there is none, it shrinks to the smaller of its contents and
+        // its 150px `height`: that is a flex item's automatic minimum size, which a scroll container (the inner
+        // grid) wouldn't have.
+        className="flex h-[150px] flex-[1_0_0] flex-col"
+      >
+        <div className={classNames(
+          SCROLLBARS_PRETTY_CLASSES,
+          "grid min-h-0 flex-auto grid-cols-[1fr_minmax(0,max-content)_minmax(0,max-content)] content-start items-baseline gap-2 overflow-y-auto",
+        )}>
           {entries.map((entry, index) => (
             <React.Fragment key={index}>
-              <div className={classes.entryBody}>{entry.body}</div>
-              <div className={classes.entryAuthor}>{entry.author}</div>
+              <div className="text-[13px] leading-[1.2] whitespace-pre-wrap text-grey-800">{entry.body}</div>
+              <div className="max-w-20 text-right text-[10px] leading-[1.4] text-grey-900">{entry.author}</div>
               {/* Entries with no recognizable date still need to occupy the column, to keep the grid aligned */}
-              <div className={classes.entryDate}>
+              <div className="text-right text-[10px] leading-[1.4] text-grey-500">
                 {entry.date ? <FormatDate date={entry.date} /> : entry.timestamp}
               </div>
             </React.Fragment>

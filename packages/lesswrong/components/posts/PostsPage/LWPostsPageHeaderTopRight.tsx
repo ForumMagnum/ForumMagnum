@@ -7,61 +7,7 @@ import FooterTagList from "../../tagging/FooterTagList";
 import LWPostsPageTopHeaderVote from "../../votes/LWPostsPageTopHeaderVote";
 import AudioToggle from "./AudioToggle";
 import PostActionsButton from "../../dropdowns/posts/PostActionsButton";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import type { NarrationPlayerPeekButtonHandlers } from '@/components/narration/useNarrationPlayerPeek';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('LWPostsPageHeaderTopRight', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexWrap: "nowrap",
-    alignItems: "center",
-    columnGap: 8,
-    [breakpoints.down('sm')]: {
-      top: 8,
-      right: 8
-    },
-    
-    // Ensure this is above the side-items column, which extends to the top of
-    // the page.
-    zIndex: 100,
-  },
-  rootShortform: {
-    marginTop: 12,
-    marginRight: 8
-  },
-  vote: {
-    display: 'flex',
-    flexDirection: 'row-reverse',
-    [breakpoints.down('xs')]: {
-      display: 'none'
-    }
-  },
-  postActionsButton: {
-    display: 'flex',
-    alignItems: 'center',
-    opacity: 0.3
-  },
-  tagList: {
-    marginTop: 12,
-    marginBottom: 12,
-    opacity: 0.5,
-    [breakpoints.down('xs')]: {
-      display: 'none'
-    }
-  },
-  audioToggle: {
-    opacity: 0.55,
-    display: 'flex',
-    "@media print": {
-      display: "none",
-    },
-  },
-  darkerOpacity: {
-    opacity: 0.7
-  }
-}));
 
 export const LWPostsPageHeaderTopRight = ({post, toggleEmbeddedPlayer, showEmbeddedPlayer, audioTogglePeekHandlers, higherContrast, annualReviewMarketInfo}: {
   post: PostsWithNavigation|PostsWithNavigationAndRevision|PostsListWithVotes,
@@ -71,22 +17,30 @@ export const LWPostsPageHeaderTopRight = ({post, toggleEmbeddedPlayer, showEmbed
   higherContrast?: boolean,
   annualReviewMarketInfo?: AnnualReviewMarketInfo
 }) => {
-  const classes = useStyles(styles);
   const votingSystem = getVotingSystemByName(post.votingSystem ?? 'default');
 
-  return <div className={classNames(classes.root, post.shortform && classes.rootShortform)}>
+  return <div className={classNames(
+    "flex flex-nowrap items-center gap-x-2 max-md:top-2 max-md:right-2",
+    // Ensure this is above the side-items column, which extends to the top of
+    // the page.
+    "z-100",
+    post.shortform && "mt-3 mr-2",
+  )}>
       {!post.shortform && <AnalyticsContext pageSectionContext="tagHeader">
-        <div className={classNames(classes.tagList, higherContrast && classes.darkerOpacity)}>
+        <div className={classNames("my-3 max-sm:hidden", higherContrast ? "opacity-70" : "opacity-50")}>
           <FooterTagList post={post} hideScore useAltAddTagButton align="right" noBackground neverCoreStyling tagRight={false} annualReviewMarketInfo={annualReviewMarketInfo}/>
         </div>
       </AnalyticsContext>}
-      {toggleEmbeddedPlayer && <div className={classNames(classes.audioToggle, higherContrast && classes.darkerOpacity)}>
+      {toggleEmbeddedPlayer && <div className={classNames(
+        "flex print:hidden",
+        higherContrast ? "opacity-70" : "opacity-55",
+      )}>
         <AudioToggle toggleEmbeddedPlayer={toggleEmbeddedPlayer} showEmbeddedPlayer={showEmbeddedPlayer} peekHandlers={audioTogglePeekHandlers} />
       </div>}
-      {!post.shortform && <div className={classes.vote}>
+      {!post.shortform && <div className="flex flex-row-reverse max-sm:hidden">
         <LWPostsPageTopHeaderVote post={post} votingSystem={votingSystem} /> 
       </div>}
-      <PostActionsButton post={post} className={classes.postActionsButton} flip />
+      <PostActionsButton post={post} className="flex items-center opacity-30" flip />
   </div>;
 }
 

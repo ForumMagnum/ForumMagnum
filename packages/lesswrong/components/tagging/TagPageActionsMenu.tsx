@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Menu } from '@/components/widgets/Menu';
 import { TagLens } from '@/lib/arbital/useTagLenses';
 import { MAIN_TAB_ID } from "@/lib/collections/tags/constants";
@@ -10,45 +9,18 @@ import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions.ts';
 import { useMessages } from '../common/withMessages';
 import { captureException } from '@/lib/sentryWrapper';
 import ForumIcon from "../common/ForumIcon";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import { MenuItem } from "../common/Menus";
 import LWTooltip from "../common/LWTooltip";
 import AnalyticsTracker from "../common/AnalyticsTracker";
 import { gql } from '@/lib/generated/gql-codegen';
 
-const styles = defineStyles("TagPageActionsMenu", (theme: ThemeType) => ({
-  tagPageTripleDotMenu: {
-    marginLeft: -8,
-    alignItems: "end",
-    fontSize: "30px",
-  },
-  tripleDotIcon: {
-    marginTop: 1,
-    rotate: "90deg",
-  },
-  menuIcon: {
-    color: theme.palette.grey[600],
-    marginRight: 12,
-    "--icon-size": "16px",
-  },
-  historyIcon: {
-    color: theme.palette.grey[600],
-    "--icon-size": "16px",
-  },
-  menu: {},
-  infoCircle: {
-    color: theme.palette.greyAlpha(0.5),
-    marginLeft: 6,
-    "--icon-size": "16px",
-  },
-}))
+const MENU_ICON_CLASSES = "mr-3 text-grey-600 [--icon-size:16px]";
 
 export const TagPageActionsMenuButton = ({tagOrLens, createLens, handleEditClick}: {
   tagOrLens: TagLens|undefined
   createLens: (() => void)|null,
   handleEditClick: ((reactEvent: React.MouseEvent<HTMLSpanElement>) => void)|null,
 }) => {
-  const classes = useStyles(styles);
   const [anchorEl, setAnchorEl] = useState<any>(null);
   const [everOpened, setEverOpened] = useState(false);
   const { captureEvent } = useTracking({eventType: "tagPageMenuClicked", eventProps: {tagOrLensId: tagOrLens?._id, itemType: "tag"}});
@@ -58,13 +30,13 @@ export const TagPageActionsMenuButton = ({tagOrLens, createLens, handleEditClick
 
   return <>
     <span
-      className={classes.tagPageTripleDotMenu}
+      className="-ml-2 items-end text-[30px]"
       onClick={event => {
         setAnchorEl(event.currentTarget)
         setEverOpened(true);
       }}
     >
-      <ForumIcon icon="EllipsisVertical" className={classes.tripleDotIcon}/>
+      <ForumIcon icon="EllipsisVertical" className="mt-px [rotate:90deg]"/>
     </span>
     <Menu
       onClick={() => {
@@ -73,7 +45,6 @@ export const TagPageActionsMenuButton = ({tagOrLens, createLens, handleEditClick
       }}
       open={Boolean(anchorEl)}
       anchorEl={anchorEl}
-      className={classes.menu}
     >
       {everOpened && <TagPageActionsMenu
         tagOrLens={tagOrLens}
@@ -93,7 +64,6 @@ const TagPageActionsMenu = ({tagOrLens, handleEditClick, createLens}: {
   const { flash } = useMessages();
   const apolloClient = useApolloClient();
   const isLensPage = tagOrLens._id !== MAIN_TAB_ID;
-  const classes = useStyles(styles);
   
   const [promoteLensMutation] = useMutation(gql(`
     mutation promoteLensToMain($lensId: String!) {
@@ -123,13 +93,13 @@ const TagPageActionsMenu = ({tagOrLens, handleEditClick, createLens}: {
   }
 
   return <AnalyticsTracker eventType="tagPageTripleDotClicked" captureOnClick>
-    <DropdownMenu>
+    <div>
       {!!handleEditClick && <MenuItem onClick={handleEditClick}>
-        <ForumIcon icon="Edit" className={classes.menuIcon}/>
+        <ForumIcon icon="Edit" className={MENU_ICON_CLASSES}/>
         Edit
       </MenuItem>}
       {!!createLens && <MenuItem onClick={createLens}>
-        <ForumIcon icon="Plus" className={classes.menuIcon}/>
+        <ForumIcon icon="Plus" className={MENU_ICON_CLASSES}/>
         New Lens
       </MenuItem>}
     {userIsAdminOrMod(currentUser) && isLensPage && <MenuItem onClick={promoteLens}>
@@ -140,9 +110,9 @@ const TagPageActionsMenu = ({tagOrLens, handleEditClick, createLens}: {
         <p>Summaries will not be swapped.</p>
         <p>You must be a moderator or admin to do this.</p>
       </>}>
-        <ForumIcon className={classes.infoCircle} icon="InfoCircle"/>
+        <ForumIcon className="ml-1.5 text-grey-alpha/50 [--icon-size:16px]" icon="InfoCircle"/>
         </LWTooltip>
       </MenuItem>}
-    </DropdownMenu>
+    </div>
   </AnalyticsTracker>
 }

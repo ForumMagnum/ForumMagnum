@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { useVote } from './withVote';
@@ -6,55 +7,14 @@ import { VotingSystem } from '@/lib/voting/votingSystemTypes';
 import { TooltipSpan } from '../common/FMTooltip';
 import OverallVoteButton from "./OverallVoteButton";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("LWPostsPageTopHeaderVote", (theme: ThemeType) => ({
-  voteBlockHorizontal: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    opacity: .76,
-    borderRadius: 4,
-  },
-  upvoteHorizontal: {
-    marginBottom: 2,
-    '& .VoteArrowIconSolid-root': {
-      color: theme.palette.grey[800]
-    },
-  },
-  downvoteHorizontal: {
-    '& .VoteArrowIconSolid-root': {
-      color: theme.palette.grey[800]
-    },
-  },
-  voteScoresHorizontal: {
-    margin: theme.isLW ? '-2px 8px' : '-4px 8px'
-  },
-  voteScore: {
-    color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    position: 'relative',
-    zIndex: theme.zIndexes.postsVote,
-    fontSize: '1rem',
-    fontVariantNumeric: 'lining-nums'
-  },
-  tooltip: {
-    color: theme.palette.grey[500],
-    fontSize: '1rem',
-    backgroundColor: theme.palette.panelBackground.default,
-    transition: 'opacity 150ms cubic-bezier(0.4, 0, 1, 1) 0ms',
-    marginLeft: 0,
-  },
-}));
+const TOOLTIP_CLASSES = "ml-0 bg-panel-default! text-[1rem] text-grey-500 transition-opacity duration-150 ease-[cubic-bezier(0.4,0,1,1)]";
 
 const LWPostsPageTopHeaderVote = ({post, votingSystem}: {
   post: PostsWithVotes,
   votingSystem: VotingSystem<PostsWithVotes>,
 }) => {
   const { isAF } = useForumType();
-  const classes = useStyles(styles);
   const voteProps = useVote(post, "Posts", votingSystem);
 
   const {fail, reason: whyYouCantVote} = useVoteButtonsDisabled();
@@ -69,15 +29,15 @@ const LWPostsPageTopHeaderVote = ({post, votingSystem}: {
   </div>
 
   return (
-    <div className={classes.voteBlockHorizontal}>
+    <div className="flex flex-col items-center justify-end rounded-[4px] opacity-76">
       <TooltipSpan
         title={whyYouCantVote ?? "Click-and-hold for strong vote (click twice on mobile)"}
         placement={tooltipPlacement}
         styling="tooltip"
         distance={16}
-        popperClassName={classes.tooltip}
+        popperClassName={TOOLTIP_CLASSES}
       >
-        <div className={classes.upvoteHorizontal}>
+        <div className="mb-0.5 [&_.VoteArrowIconSolid-root]:text-grey-800">
           <OverallVoteButton
             orientation="up"
             color="secondary"
@@ -88,20 +48,20 @@ const LWPostsPageTopHeaderVote = ({post, votingSystem}: {
           />
         </div>
       </TooltipSpan>
-      <div className={classes.voteScoresHorizontal}>
+      <div className={classNames("mx-2", isAF ? "-my-1" : "-my-0.5")}>
         <TooltipSpan
           title={tooltipText}
           placement={tooltipPlacement}
           styling="tooltip"
           distance={16}
-          popperClassName={classes.tooltip}
+          popperClassName={TOOLTIP_CLASSES}
         >
           {/* Have to make sure to wrap this in a div because Tooltip requires
             * a child that takes refs */}
           <div>
             <Typography
               variant="headline"
-              className={classes.voteScore}
+              className="LWPostsPageTopHeaderVote-voteScore relative z-posts-vote font-sans text-[1rem] text-grey-600 lining-nums"
             >
               {voteProps.baseScore}
             </Typography>
@@ -113,9 +73,9 @@ const LWPostsPageTopHeaderVote = ({post, votingSystem}: {
         placement={tooltipPlacement}
         styling="tooltip"
         distance={16}
-        popperClassName={classes.tooltip}
+        popperClassName={TOOLTIP_CLASSES}
       >
-        <div className={classes.downvoteHorizontal}>
+        <div className="[&_.VoteArrowIconSolid-root]:text-grey-800">
           <OverallVoteButton
             orientation="down"
             color="error"

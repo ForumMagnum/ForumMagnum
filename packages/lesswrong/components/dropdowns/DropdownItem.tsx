@@ -3,49 +3,9 @@ import ForumIcon, { ForumIconName } from "../common/ForumIcon";
 import ListItemIcon from "@/lib/vendor/@material-ui/core/src/ListItemIcon";
 import { Link } from "../../lib/reactRouterWrapper";
 import type { HashLinkProps } from "../common/HashLink";
-import classNames from "classnames";
 import { MenuItem } from "../common/Menus";
 import Loading from "../vulcan-core/Loading";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles, useStyles } from "../hooks/useStyles";
-import { breakpoints } from "@/lib/breakpoints";
-
-const styles = defineStyles("DropdownItem", (theme: ThemeType) => ({
-  root: {
-    "&:hover": {
-      opacity: 1,
-    },
-  },
-  main: {
-  },
-  noIcon: {
-  },
-  title: {
-    flexGrow: 1,
-    overflowX: "clip",
-    textOverflow: "ellipsis",
-  },
-  iconPlaceholder: {
-    width: 24,
-  },
-  afterIcon: {
-    fontSize: '16px !important',
-    marginLeft: 8,
-    color: theme.palette.grey[600],
-  },
-  sideMessage: {
-    position: "absolute",
-    right: 12,
-    top: 12,
-    color: theme.palette.text.dim40,
-    [breakpoints.down("xs")]: {
-      display: "none",
-    },
-  },
-  tooltip: {
-    display: "block",
-  },
-}));
 
 const DummyWrapper: FC<PropsWithChildren<{className?: string}>> = ({className, children}) =>
   <div className={className}>{children}</div>;
@@ -102,14 +62,13 @@ export const DropdownItem = ({
 }) => {
   const LinkWrapper = to ? rawLink ? RawLink : Link : DummyWrapper;
   const TooltipWrapper = tooltip ? LWTooltip : DummyWrapper;
-  const classes = useStyles(styles);
   return (
-    <LinkWrapper to={to!} className={classes.root}>
-      <TooltipWrapper title={tooltip!} className={classes.tooltip}>
+    <LinkWrapper to={to!} className="hover:opacity-100">
+      <TooltipWrapper title={tooltip!} className="block">
         <MenuItem
           onClick={onClick}
           disabled={disabled}
-          className={classNames(classes.main, menuItemClassName, {[classes.noIcon]: !icon})}
+          className={menuItemClassName}
         >
           {loading &&
             <ListItemIcon>
@@ -124,15 +83,15 @@ export const DropdownItem = ({
               }
             </ListItemIcon>}
             {!icon && reserveIconSpace && <ListItemIcon>
-              <span className={classes.iconPlaceholder} />
+              <span className="w-6" />
             </ListItemIcon>}
-            <span className={classes.title}>{title}</span>
+            <span className="grow overflow-x-clip text-ellipsis">{title}</span>
             {typeof afterIcon === "string"
-              ? <ForumIcon icon={afterIcon} className={classes.afterIcon} />
+              ? <ForumIcon icon={afterIcon} className="ml-2 text-grey-600 [--icon-size:16px]" />
               : afterIcon?.()
             }
             {sideMessage &&
-              <div className={classes.sideMessage}>
+              <div className="absolute top-3 right-3 text-dim40 max-sm:hidden">
                 {sideMessage}
               </div>
             }

@@ -1,67 +1,39 @@
 import React, { type CSSProperties } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 
-const styles = defineStyles("MuiPaper", (theme: ThemeType) => {
-  const elevations: Record<string,AnyBecauseHard> = {};
-  theme.shadows.forEach((shadow, index) => {
-    elevations[`elevation${index}`] = {
-      boxShadow: shadow,
-      
-      ...(theme.dark && {
-        boxShadow: "none",
-      }),
-    };
-  });
+type PaperElevation = 0|1|2|6|8|16|24|"lwCard";
 
-  return {
-    /* Styles applied to the root element. */
-    root: {
-      backgroundColor: theme.palette.background.paper,
-    },
-    rounded: {
-      borderRadius: 4,
-    },
-    ...elevations,
-  };
-}, {stylePriority: -1})
+const ELEVATION_CLASSES: Record<PaperElevation, string> = {
+  0: "shadow-none",
+  1: "shadow-elevation-1 dark:shadow-none",
+  2: "MuiPaper-elevation2 shadow-elevation-2 dark:shadow-none",
+  6: "shadow-elevation-6 dark:shadow-none",
+  8: "shadow-elevation-8 dark:shadow-none",
+  16: "shadow-elevation-16 dark:shadow-none",
+  24: "shadow-elevation-24 dark:shadow-none",
+  lwCard: "shadow-lw-card",
+};
 
 /**
  * A card with a border and a drop shadow. Based on the material-UI <Paper>
  * component.
  */
 export const Paper = ({elevation=2, square=false, className, nodeRef, style, children}: {
-  elevation?: number,
+  elevation?: PaperElevation,
   square?: boolean,
   className?: string,
   nodeRef?: React.Ref<HTMLDivElement|null>,
   style?: CSSProperties,
   children?: React.ReactNode
 }) => {
-  const classes = useStyles(styles);
   return <div
-    className={classNames(
-      classes.root,
-      !square && classes.rounded,
-      (classes as any)[`elevation${elevation}`],
-      className,
-    )} style={style}
+    className={classNames(ELEVATION_CLASSES[elevation], "bg-paper", !square && "rounded-[4px]", className)} style={style}
     ref={nodeRef}
   >
     {children}
   </div>
 }
-
-const cardStyles = defineStyles("Card", (theme) => ({
-  root: {
-    overflow: "hidden",
-  },
-  lw: {
-    borderRadius: 1,
-    boxShadow: theme.palette.boxShadow.lwCard,
-  },
-}));
 
 /**
  * A simple wrapper around <Paper>, with a different default elevation. Based
@@ -74,10 +46,11 @@ export const Card = ({raised=false, className, style, children}: {
   children?: React.ReactNode
 }) => {
   const { isLW } = useForumType();
-  const classes = useStyles(cardStyles);
+  const defaultElevation = raised ? 8 : 1;
   return <Paper
-    elevation={raised ? 8 : 1}
-    className={classNames(classes.root, { [classes.lw]: isLW }, className)}
+    elevation={isLW ? "lwCard" : defaultElevation}
+    square={isLW}
+    className={classNames("overflow-hidden", isLW && "rounded-[1px]", className)}
     style={style}
   >
     {children}

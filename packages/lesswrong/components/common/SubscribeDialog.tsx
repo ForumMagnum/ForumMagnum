@@ -21,54 +21,9 @@ import { useTracking } from "../../lib/analyticsEvents";
 import Tabs from '@/lib/vendor/@material-ui/core/src/Tabs';
 import Tab from '@/lib/vendor/@material-ui/core/src/Tab';
 import { forumSelect } from '../../lib/forumTypeUtils';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useIsAboveBreakpoint } from '../hooks/useScreenWidth';
 import LWDialog from "./LWDialog";
 import { MenuItem } from "./Menus";
-
-const styles = defineStyles("SubscribeDialog", (theme: ThemeType) => ({
-  thresholdSelector: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-evenly"
-  },
-  estimate: {
-    maxWidth: "500px"
-  },
-  content: {
-    padding: `0 ${24}px`,
-    // Stack both tabs' panels in the same grid cell, so that the dialog keeps
-    // the same size when switching between tabs
-    display: "grid",
-    "& .MuiTypography-root": {
-      color: theme.palette.text.normal,
-    },
-  },
-  tabPanel: {
-    gridArea: "1 / 1",
-  },
-  hiddenTabPanel: {
-    visibility: "hidden",
-  },
-  tabbar: {
-    marginBottom: 24
-  },
-  viewSelector: {
-    width: "100%",
-    marginBottom: 16
-  },
-  RSSLink: {
-    marginTop: 16
-  },
-  errorMsg: {
-    color: theme.palette.text.error,
-  },
-  link: {
-    textDecoration: "underline"
-  },
-  thresholdButton: {},
-  infoMsg: {},
-}));
 
 const getThresholds = (forumType: ForumTypeString) => forumSelect({
   LessWrong: [2, 30, 45, 75, 125],
@@ -145,7 +100,6 @@ const SubscribeDialog = (props: {
   open: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
@@ -225,16 +179,21 @@ const SubscribeDialog = (props: {
         indicatorColor="primary"
         textColor="primary"
         onChange={ (event, value) => selectMethod(value) }
-        className={classes.tabbar}
+        className="mb-6"
         fullWidth
       >
         <Tab label="RSS" key="tabRSS" value="rss" />
         <Tab label="Email" key="tabEmail" value="email" />
       </Tabs>
 
-      <DialogContent className={classes.content}>
-        <div className={classNames(classes.tabPanel, method !== "rss" && classes.hiddenTabPanel)}>
-          <FormControl className={classes.viewSelector}>
+      <DialogContent className={classNames(
+        "px-6 py-0! [&_.MuiTypography-root]:text-normal",
+        // Stack both tabs' panels in the same grid cell, so that the dialog keeps
+        // the same size when switching between tabs
+        "grid",
+      )}>
+        <div className={classNames("[grid-area:1/1]", method !== "rss" && "invisible")}>
+          <FormControl className="mb-4 w-full">
             <InputLabel htmlFor="subscribe-dialog-view">Feed</InputLabel>
             <Select
               value={view}
@@ -260,17 +219,16 @@ const SubscribeDialog = (props: {
                 />}
                 label={radioThreshold}
                 key={`labelKarmaThreshold${radioThreshold}`}
-                className={classes.thresholdButton}
               />
             )}
-            <DialogContentText className={classes.estimate}>
+            <DialogContentText className="max-w-[500px]">
               That's roughly { getPostsPerWeek(forumType)[threshold] } posts per week
               ({ timePerWeekFromPosts(getPostsPerWeek(forumType)[threshold]) } of reading)
             </DialogContentText>
           </div>}
 
           <TextField
-            className={classes.RSSLink}
+            className="mt-4"
             label="RSS Link"
             onFocus={autoselectRSSLink}
             onClick={autoselectRSSLink}
@@ -278,14 +236,14 @@ const SubscribeDialog = (props: {
             fullWidth />
         </div>
 
-        <div className={classNames(classes.tabPanel, method !== "email" && classes.hiddenTabPanel)}>
+        <div className={classNames("[grid-area:1/1]", method !== "email" && "invisible")}>
           <DialogContentText>
             Get an email whenever a post is added to Curated.
           </DialogContentText>
-          {!currentUser && <DialogContentText className={classes.errorMsg}>
-            You need to <a className={classes.link} href="/login">log in</a> to subscribe via Email
+          {!currentUser && <DialogContentText className="text-error!">
+            You need to <a className="underline" href="/login">log in</a> to subscribe via Email
           </DialogContentText>}
-          {currentUser && subscribedByEmail && !userEmailAddressIsVerified(currentUser) && <DialogContentText className={classes.infoMsg}>
+          {currentUser && subscribedByEmail && !userEmailAddressIsVerified(currentUser) && <DialogContentText>
             We need to confirm your email address. We sent a link to {getUserEmail(currentUser)}; click the link to activate your subscription.
           </DialogContentText>}
         </div>

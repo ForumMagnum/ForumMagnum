@@ -15,9 +15,8 @@ import { useCurrentUser } from '../common/withUser';
 import { EditTagForm } from './EditTagPage';
 import { getTagStructuredData } from "./TagPageRouter";
 import DeferRender from "../common/DeferRender";
-import { tagPageHeaderStyles, tagPostTerms } from "./TagPageUtils";
+import { tagPostTerms } from "./TagPageUtils";
 import { useStyles, defineStyles } from "../hooks/useStyles";
-import { MAX_COLUMN_WIDTH } from '../posts/PostsPage/constants';
 import { TagLens, useTagLenses } from "@/lib/arbital/useTagLenses";
 import { MAIN_TAB_ID } from "@/lib/collections/tags/constants";
 import qs from "qs";
@@ -64,7 +63,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { withDateFields } from "@/lib/utils/dateUtils";
 import type { TagBySlugQueryOptions } from "./useTag";
 import { StatusCodeSetter } from "../next/StatusCodeSetter";
-import { breakpoints } from "@/lib/breakpoints";
 
 const TagWithFlagsFragmentMultiQuery = gql(`
   query multiTagLWTagPageQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -87,146 +85,7 @@ const TagEditFragmentQuery = gql(`
   }
 `);
 
-const AUDIO_PLAYER_WIDTH = 325;
-
-const sidePaddingStyle = () => ({
-  paddingLeft: 42,
-  paddingRight: 42,
-  [breakpoints.down('xs')]: {
-    paddingLeft: '8px',
-    paddingRight: '8px',
-  },
-})
-
 const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
-  rootGivenImage: {
-    marginTop: 185,
-    [breakpoints.down('sm')]: {
-      marginTop: 130,
-    },
-  },
-  imageContainer: {
-    width: '100%',
-    '& > picture > img': {
-      height: 300,
-      objectFit: 'cover',
-      width: '100%',
-    },
-    position: 'absolute',
-    top: "var(--header-height)",
-    [breakpoints.down('sm')]: {
-      width: 'unset',
-      '& > picture > img': {
-        height: 200,
-        width: '100%',
-      },
-      left: -4,
-      right: -4,
-    },
-  },
-  centralColumn: {
-    marginLeft: "auto",
-    marginRight: "auto",
-    maxWidth: MAX_COLUMN_WIDTH,
-    [breakpoints.up('md')]: {
-      paddingLeft: 42,
-      paddingRight: 42,
-    },
-  },
-  header: {
-    paddingBottom: 5,
-    ...sidePaddingStyle(),
-    background: theme.palette.panelBackground.default,
-    borderTopLeftRadius: theme.borderRadius.default,
-    borderTopRightRadius: theme.borderRadius.default,
-  },
-  titleRow: {
-    [breakpoints.up('md')]: {
-      display: 'flex',
-      justifyContent: 'space-between',
-    }
-  },
-  title: {
-    ...theme.typography["display3"],
-    ...theme.typography["commentStyle"],
-    marginTop: 4,
-    marginBottom: 12,
-    fontWeight: 600,
-    lineHeight: 1.05,
-    [breakpoints.down('sm')]: {
-      fontSize: '27px',
-    },
-  },
-  notifyMeButton: {
-    [breakpoints.down('xs')]: {
-      marginTop: 6,
-    },
-  },
-  nonMobileButtonRow: {
-    [breakpoints.down('sm')]: {
-      // Ensure this takes priority over the properties in TagPageButtonRow
-      display: 'none !important',
-    },
-    position: 'absolute',
-    top: "calc(var(--header-height) + 10px)",
-    right: 8,
-  },
-  mobileButtonRow: {
-    [breakpoints.up('md')]: {
-      display: 'none !important',
-    },
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  editMenu: {},
-  wikiSection: {
-    paddingTop: 5,
-    ...sidePaddingStyle(),
-    marginBottom: 24,
-    background: theme.palette.panelBackground.default,
-    borderBottomLeftRadius: theme.borderRadius.default,
-    borderBottomRightRadius: theme.borderRadius.default,
-  },
-  subHeading: {
-    ...sidePaddingStyle(),
-    marginTop: -2,
-    background: theme.palette.panelBackground.default,
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
-  },
-  subHeadingInner: {
-    paddingTop: 2,
-    paddingBottom: 2,
-    borderTop: theme.palette.border.extraFaint,
-    borderBottom: theme.palette.border.extraFaint,
-  },
-  relatedTag : {
-    display: '-webkit-box',
-    "-webkit-line-clamp": 2,
-    "-webkit-box-orient": 'vertical',
-    overflow: 'hidden'
-  },
-  relatedTagLink : {
-    color: theme.palette.lwTertiary.dark
-  },
-  tagHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingBottom: 8,
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-  },
-  postsTaggedTitle: {
-    color: theme.palette.grey[600]
-  },
-  pastRevisionNotice: {
-    ...theme.typography.commentStyle,
-    fontStyle: 'italic'
-  },
-  nextLink: {
-    ...theme.typography.commentStyle
-  },
   description: {
     lineHeight: "21px",
     // These styles are for the hard-coded Bayes' Rule Guide multiple choice question and path description elements
@@ -253,74 +112,12 @@ const styles = defineStyles("LWTagPage", (theme: ThemeType) => ({
       backgroundColor: theme.palette.grey[140],
       padding: 20,
       marginTop: 20,
-      borderRadius: theme.borderRadius.small * 1.5,
-    },
-  },
-  contributorRow: {
-    ...theme.typography.body1,
-    color: theme.palette.grey[600],
-    display: 'block',
-    fontSize: '17px',
-    lineHeight: 'inherit',
-    marginBottom: 8,
-  },
-  contributorRowContent: {
-    display: 'inline',
-  },
-  lastUpdated: {
-  },
-  alternativeArrowIcon: {
-    width: 16,
-    height: 16,
-  },
-  unselectedEditForm: {
-    display: 'none',
-  },
-  selectedEditForm: {
-    display: 'block',
-  },
-  descriptionContainerEditing: {
-    display: 'none',
-  },
-  contributorRatio: {},
-  ...tagPageHeaderStyles(theme),
-  revisionNotice: {
-    ...theme.typography.body2,
-    display: 'flex',
-    alignItems: 'center',
-    color: theme.palette.error.dark,
-    fontWeight: 550,
-    marginBottom: 16,
-  },
-  historyIcon: {
-    height: 18,
-    width: 18,
-    marginRight: 4,
-  },
-  nonMobileAudioPlayer: {
-    display: 'flex',
-    position: 'absolute',
-    right: 8,
-    width: AUDIO_PLAYER_WIDTH,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  nonMobileAudioPlayerSpaceHolder: {
-    height: 100
-  },
-  mobileAudioPlayer: {
-    justifyContent: 'flex-start',
-    display: 'flex',
-    width: AUDIO_PLAYER_WIDTH,
-    '& .T3AudioPlayer-embeddedPlayer': {
-      marginBottom: 8,
-    },
-    [breakpoints.up('md')]: {
-      display: 'none',
+      borderRadius: 3 * 1.5,
     },
   },
 }));
+
+const CENTRAL_PANEL_CLASSES = "mx-auto max-w-column bg-panel-default px-[42px] max-sm:px-2";
 
 type ArbitalTagPageFragmentNames =
   | "TagPageWithArbitalContentFragment"
@@ -345,10 +142,9 @@ const PostsListHeading: FC<{
   tag: TagPageFragment|TagPageWithRevisionFragment,
   query: Record<string, string>,
 }> = ({tag, query}) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.tagHeader}>
-      <div className={classes.postsTaggedTitle}>Posts tagged <em>{tag.name}</em></div>
+    <div className="flex items-center justify-between pb-2 type-body2 type-content-numerals">
+      <div className="text-grey-600">Posts tagged <em>{tag.name}</em></div>
       <PostsListSortDropdown value={query.sortedBy || "relevance"}/>
     </div>
   );
@@ -525,7 +321,6 @@ function getTagQueryOptions(
 
 const LWTagPage = ({slug}: {slug: string}) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
 
   const currentUser = useCurrentUser();
   const { query } = useLocation();
@@ -745,18 +540,21 @@ const LWTagPage = ({slug}: {slug: string}) => {
 
   const parentAndSubTags = (tag.parentTag || tag.subTags.length)
     ? (
-      <div className={classNames(classes.subHeading,classes.centralColumn)}>
-        <div className={classes.subHeadingInner}>
-          {tag.parentTag && <div className={classes.relatedTag}>Parent Wikitag: <Link className={classes.relatedTagLink} to={tagGetUrl(tag.parentTag)}>{tag.parentTag.name}</Link></div>}
+      <div className={classNames(
+        CENTRAL_PANEL_CLASSES,
+        "-mt-0.5 type-body2 type-post",
+      )}>
+        <div className="border-t border-b border-grey-alpha/8 py-0.5">
+          {tag.parentTag && <div className="line-clamp-2">Parent Wikitag: <Link className="text-lw-tertiary-dark" to={tagGetUrl(tag.parentTag)}>{tag.parentTag.name}</Link></div>}
           {/* For subtags it would be better to:
               - put them at the bottom of the page
               - truncate the list
               for our first use case we only need a small number of subtags though, so I'm leaving it for now
           */}
-          {tag.subTags.length ? <div className={classes.relatedTag}><span>Sub-{tag.subTags.length > 1 ? "Wikitags" : "Wikitag"}:&nbsp;{
+          {tag.subTags.length ? <div className="line-clamp-2"><span>Sub-{tag.subTags.length > 1 ? "Wikitags" : "Wikitag"}:&nbsp;{
               tag.subTags.map((subTag, idx) => {
               return <Fragment key={idx}>
-                <Link className={classes.relatedTagLink} to={tagGetUrl(subTag)}>{subTag.name}</Link>
+                <Link className="text-lw-tertiary-dark" to={tagGetUrl(subTag)}>{subTag.name}</Link>
                 {idx < tag.subTags.length - 1 ? <>,&nbsp;</>: <></>}
               </Fragment>
             })}</span>
@@ -769,7 +567,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
   let editForm;
   if (selectedLens?._id === MAIN_TAB_ID) {
     editForm = editableTag ? (
-      <span className={classNames(classes.unselectedEditForm, editing && classes.selectedEditForm)}>
+      <span className={editing ? "block" : "hidden"}>
         <EditTagForm
           tag={editableTag}
           warnUnsavedChanges={true}
@@ -784,7 +582,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
     ) : <></>;
   } else if (selectedLens) {
     editForm = (
-      <span className={classNames(classes.unselectedEditForm, editing && classes.selectedEditForm)}>
+      <span className={editing ? "block" : "hidden"}>
         <EditLensForm
           lens={selectedLens}
           successCallback={async () => {
@@ -799,12 +597,12 @@ const LWTagPage = ({slug}: {slug: string}) => {
   }
 
   const tagBodySection = (
-    <div id="tagContent" className={classNames(classes.wikiSection,classes.centralColumn)}>
+    <div id="tagContent" className={classNames(CENTRAL_PANEL_CLASSES, "mb-6 pt-[5px]")}>
       <AnalyticsContext pageSectionContext="wikiSection">
         <SideItem>
           <ArbitalLinkedPagesRightSidebar tag={tag} selectedLens={selectedLens} arbitalLinkedPages={selectedLens?.arbitalLinkedPages ?? undefined} />
         </SideItem>
-        { revision && tag.description && 'user' in tag.description && <div className={classes.pastRevisionNotice}>
+        { revision && tag.description && 'user' in tag.description && <div className="italic type-content-numerals">
           You are viewing revision {tag.description.version}, last edited by <UsersNameDisplay user={tag.description.user}/>
         </div>}
         {/* <TagEditorProvider> */}
@@ -815,7 +613,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
         </DeferRender>
         {/* </TagEditorProvider> */}
         <div
-          className={classNames(editing && classes.descriptionContainerEditing)}
+          className={classNames(editing && "hidden")}
           onClick={(e) => {
             handleTripleClick(e);
             clickReadMore();
@@ -833,7 +631,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
   );
 
   const tagPostsAndCommentsSection = (
-    <div className={classes.centralColumn}>
+    <div className="mx-auto max-w-column md:px-[42px]">
       {/* disabling this for now as it clutters the page and isn't getting much use, but leaving here for future consideration of somehow restoring it */}
       {/* {editing && <TagDiscussionSection
         key={tag._id}
@@ -869,12 +667,12 @@ const LWTagPage = ({slug}: {slug: string}) => {
   );
 
   const tagHeader = (
-    <div className={classNames(classes.header,classes.centralColumn)}>
+    <div className={classNames(CENTRAL_PANEL_CLASSES, "pb-[5px]")}>
       {tag && showEmbeddedPlayer && <>
-        <span className={classNames(classes.nonMobileAudioPlayer)}>
+        <span className="absolute right-2 flex w-[325px] max-md:hidden">
           <TagAudioPlayerWrapper tag={tag} showEmbeddedPlayer={showEmbeddedPlayer} />
         </span>
-        <div className={classes.nonMobileAudioPlayerSpaceHolder} />
+        <div className="h-[100px]" />
       </>}
       {query.flagId && <span>
         <Link to={`/w/dashboard?focus=${query.flagId}`}>
@@ -884,13 +682,12 @@ const LWTagPage = ({slug}: {slug: string}) => {
           />
         </Link>
         {nextTag && <span onClick={() => setEditing(true)}><Link
-          className={classes.nextLink}
           to={tagGetUrl(nextTag, {flagId: query.flagId, edit: true})}>
             Next Tag ({nextTag.name})
         </Link></span>}
       </span>}
-      {revision && <Link to={tagGetUrl(tag, {lens: selectedLens?.slug})} className={classes.revisionNotice}>
-        <HistoryIcon className={classes.historyIcon} />
+      {revision && <Link to={tagGetUrl(tag, {lens: selectedLens?.slug})} className="mb-4 flex items-center type-body2 font-[550] text-error-dark">
+        <HistoryIcon className="mr-1 size-[18px]" />
         You are viewing version {revision} of this page.
         Click here to view the latest version.
       </Link>}
@@ -900,8 +697,8 @@ const LWTagPage = ({slug}: {slug: string}) => {
         switchLens={switchLens}
         getSelectedLensUrlPath={getSelectedLensUrlPath}
       />}
-      <div className={classes.titleRow}>
-        <Typography variant="display3" className={classes.title}>
+      <div className="md:flex md:justify-between">
+        <Typography variant="display3" className="mt-1 mb-3 type-comment leading-[1.05] font-semibold max-md:text-[27px]">
           {selectedLens?.deleted ? "[Deleted] " : ""}{displayedTagTitle}
         </Typography>
         <TagPageButtonRow
@@ -910,7 +707,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
           editing={editing}
           setEditing={setEditing}
           hideLabels={true}
-          className={classNames(classes.editMenu, classes.mobileButtonRow)}
+          className="my-2 md:hidden!"
           refetchTag={refetchTag}
           updateSelectedLens={updateSelectedLens}
           toggleEmbeddedPlayer={toggleEmbeddedPlayer}
@@ -919,21 +716,21 @@ const LWTagPage = ({slug}: {slug: string}) => {
         {!tag.wikiOnly && !editing && userHasNewTagSubscriptions(currentUser) &&
           <SubscribeButton
             tag={tag}
-            className={classes.notifyMeButton}
+            className="max-sm:mt-1.5"
             subscribeMessage="Subscribe"
             unsubscribeMessage="Subscribed"
             subscriptionType={subscriptionTypes.newTagPosts}
           />
         }
       </div>
-      {tag && <span className={classNames(classes.mobileAudioPlayer)}>
+      {tag && <span className="flex w-[325px] justify-start md:hidden [&_.T3AudioPlayer-embeddedPlayer]:mb-2">
           <TagAudioPlayerWrapper
             tag={tag}
             showEmbeddedPlayer={showEmbeddedPlayer}
           />
         </span>}
-      {(topContributors.length > 0 || smallContributors.length > 0) && <div className={classes.contributorRow}>
-        <span className={classes.contributorRowContent}>
+      {(topContributors.length > 0 || smallContributors.length > 0) && <div className="mb-2 type-body1 text-[17px] [line-height:inherit] text-grey-600">
+        <span>
           <HeadingContributorsList topContributors={topContributors} smallContributors={smallContributors} onHoverContributor={onHoverContributor} />
           {selectedLens?.textLastUpdatedAt && <>
             {' '}{'last updated '}
@@ -981,7 +778,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
       {hoveredContributorId && <style>
         {`.by_${hoveredContributorId} {background: rgba(95, 155, 101, 0.35);}`}
       </style>}
-      {tag.bannerImageId && <div className={classes.imageContainer}>
+      {tag.bannerImageId && <div className="absolute top-(--header-height) w-full max-md:-inset-x-1 max-md:w-auto [&>picture>img]:h-[300px] [&>picture>img]:w-full [&>picture>img]:object-cover max-md:[&>picture>img]:h-[200px]">
         <CloudinaryImage2
           publicId={tag.bannerImageId}
           height={300}
@@ -989,7 +786,7 @@ const LWTagPage = ({slug}: {slug: string}) => {
           responsive={{widths: [450, 900, 1500, 3000], sizes: "100vw"}}
         />
       </div>}
-      <div className={tag.bannerImageId ? classes.rootGivenImage : ''}>
+      <div className={classNames(tag.bannerImageId && "mt-[185px] max-md:mt-[130px]")}>
         {/* {originalToc} */}
         <TagPageButtonRow
           tag={tag}
@@ -997,7 +794,11 @@ const LWTagPage = ({slug}: {slug: string}) => {
           editing={editing}
           setEditing={setEditing}
           hideLabels={true}
-          className={classNames(classes.editMenu, classes.nonMobileButtonRow)}
+          className={classNames(
+            "absolute top-[calc(var(--header-height)_+_10px)] right-2",
+            // Ensure this takes priority over the properties in TagPageButtonRow
+            "max-md:hidden!",
+          )}
           refetchTag={refetchTag}
           updateSelectedLens={updateSelectedLens}
           toggleEmbeddedPlayer={toggleEmbeddedPlayer}

@@ -1,58 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('SettingsTextRow', (theme: ThemeType) => ({
-  root: {
-    padding: '12px 0',
-    borderBottom: `1px solid ${theme.palette.greyAlpha(0.06)}`,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: 500,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[800],
-    lineHeight: 1.4,
-    marginBottom: 2,
-  },
-  description: {
-    fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[500],
-    lineHeight: 1.45,
-    marginBottom: 8,
-  },
-  input: {
-    width: '100%',
-    maxWidth: 400,
-    border: `1px solid ${theme.palette.greyAlpha(0.15)}`,
-    borderRadius: 6,
-    padding: '9px 12px',
-    fontSize: 14,
-    color: theme.palette.grey[900],
-    background: theme.palette.panelBackground.default,
-    transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-    fontFamily: theme.typography.fontFamily,
-    '&:hover': {
-      borderColor: theme.palette.greyAlpha(0.25),
-    },
-    '&:focus': {
-      outline: 'none',
-      borderColor: theme.palette.primary.main,
-      boxShadow: `0 0 0 3px ${theme.palette.primary.main}22`,
-    },
-    '&::placeholder': {
-      color: theme.palette.grey[400],
-    },
-    '&:disabled': {
-      background: theme.palette.greyAlpha(0.04),
-      color: theme.palette.grey[500],
-      cursor: 'not-allowed',
-    },
-  },
-}));
 
 interface SettingsTextRowBaseProps {
   label: string;
@@ -77,7 +23,6 @@ type SettingsTextRowProps = SettingsTextRowBaseProps & (
 
 function SettingsTextRow(props: SettingsTextRowProps) {
   const { label, description, placeholder, disabled = false, value } = props;
-  const classes = useStyles(styles);
   const [draft, setDraft] = useState(String(value ?? ''));
   const [focused, setFocused] = useState(false);
 
@@ -106,11 +51,11 @@ function SettingsTextRow(props: SettingsTextRowProps) {
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.label}>{label}</div>
-      {description && <div className={classes.description}>{description}</div>}
+    <div className="border-b border-grey-alpha/6 py-3 last:border-b-0">
+      <div className="mb-0.5 text-[14px] leading-[1.4] font-medium text-grey-800">{label}</div>
+      {description && <div className="mb-2 text-[12.5px] leading-[1.45] text-grey-500">{description}</div>}
       <input
-        className={classes.input}
+        className="w-full max-w-[400px] rounded-[6px] border border-grey-alpha/15 bg-panel-default px-3 py-[9px] font-sans text-[14px] text-grey-900 transition-[border-color,box-shadow] duration-150 placeholder:text-grey-400 hover:border-grey-alpha/25 focus:border-primary-main focus:shadow-[0_0_0_3px_--alpha(var(--lw-color-primary-main)/13%)] focus:outline-none disabled:cursor-not-allowed disabled:bg-grey-alpha/4 disabled:text-grey-500"
         type={props.type ?? 'text'}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}

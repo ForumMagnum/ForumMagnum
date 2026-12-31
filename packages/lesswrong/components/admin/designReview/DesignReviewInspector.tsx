@@ -6,7 +6,6 @@ import { useMutation } from '@apollo/client/react';
 import { useCurrentUser } from '../../common/withUser';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import ErrorAccessDenied from '../../common/ErrorAccessDenied';
-import { defineStyles, useStyles } from '../../hooks/useStyles';
 import { wrapBodyInSrcdoc } from '../../common/SandboxedHomePageSrcdoc';
 import { adminHomePageDesignsQuery, setHomePageDesignVerifiedMutation, updateCommentDeletedMutation } from './designReviewQueries';
 import { MARKETPLACE_POST_ID } from '@/lib/collections/homePageDesigns/constants';
@@ -38,299 +37,12 @@ function getStatusIcon(design: Design): string {
   return '\u2022';
 }
 
-const styles = defineStyles('DesignReviewInspector', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    height: 'calc(100vh - 64px)',
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
-  sidebar: {
-    width: 320,
-    flexShrink: 0,
-    borderRight: theme.palette.greyBorder('1px', 0.15),
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-  },
-  sidebarHeader: {
-    padding: '16px 16px 0',
-    flexShrink: 0,
-  },
-  sidebarTitle: {
-    fontSize: 16,
-    fontWeight: 700,
-    margin: '0 0 12px',
-  },
-  tabs: {
-    display: 'flex',
-    gap: 2,
-    flexWrap: 'wrap',
-    marginBottom: 12,
-  },
-  tab: {
-    padding: '4px 10px',
-    fontSize: 11,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    border: 'none',
-    background: 'none',
-    cursor: 'pointer',
-    borderRadius: 4,
-    color: theme.palette.greyAlpha(0.6),
-    '&:hover': {
-      background: theme.palette.greyAlpha(0.08),
-    },
-  },
-  tabActive: {
-    background: theme.palette.greyAlpha(0.12),
-    color: theme.palette.text.normal,
-    fontWeight: 600,
-  },
-  listContainer: {
-    flex: 1,
-    overflowY: 'auto',
-  },
-  listItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    padding: '10px 16px',
-    cursor: 'pointer',
-    borderBottom: theme.palette.greyBorder('1px', 0.08),
-    '&:hover': {
-      background: theme.palette.greyAlpha(0.04),
-    },
-  },
-  listItemSelected: {
-    background: theme.palette.greyAlpha(0.08),
-  },
-  listItemIcon: {
-    fontSize: 14,
-    flexShrink: 0,
-  },
-  listItemText: {
-    flex: 1,
-    minWidth: 0,
-  },
-  listItemTitle: {
-    fontSize: 13,
-    fontWeight: 500,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  listItemMeta: {
-    fontSize: 11,
-    color: theme.palette.greyAlpha(0.5),
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  main: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-  },
-  emptyMain: {
-    flex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: theme.palette.greyAlpha(0.4),
-    fontSize: 14,
-  },
-  detailHeader: {
-    padding: 16,
-    borderBottom: theme.palette.greyBorder('1px', 0.12),
-    flexShrink: 0,
-  },
-  detailTitle: {
-    fontSize: 18,
-    fontWeight: 700,
-    margin: 0,
-  },
-  detailMeta: {
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.6),
-    marginTop: 4,
-  },
-  metaLink: {
-    color: theme.palette.primary.main,
-    textDecoration: 'none',
-    '&:hover': { textDecoration: 'underline' },
-  },
-  detailBadges: {
-    display: 'flex',
-    gap: 6,
-    marginTop: 8,
-  },
-  pill: {
-    fontSize: 11,
-    fontWeight: 600,
-    padding: '2px 8px',
-    borderRadius: 10,
-    color: theme.palette.contrastText,
-  },
-  pillPending: {
-    background: theme.palette.greyAlpha(0.4),
-  },
-  pillPassed: {
-    background: theme.palette.primary.main,
-  },
-  pillFailed: {
-    background: theme.palette.error.main,
-  },
-  pillVerified: {
-    background: theme.palette.link.primaryDim,
-  },
-  reviewMessage: {
-    fontSize: 12,
-    color: theme.palette.greyAlpha(0.7),
-    background: theme.palette.greyAlpha(0.05),
-    padding: '8px 12px',
-    borderRadius: 4,
-    marginTop: 8,
-    whiteSpace: 'pre-wrap',
-  },
-  contentArea: {
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-  },
-  contentTabs: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 0,
-    borderBottom: theme.palette.greyBorder('1px', 0.12),
-    flexShrink: 0,
-  },
-  contentTab: {
-    padding: '8px 16px',
-    fontSize: 12,
-    fontWeight: 500,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    border: 'none',
-    background: 'none',
-    cursor: 'pointer',
-    color: theme.palette.greyAlpha(0.5),
-    borderBottom: '2px solid transparent',
-    '&:hover': {
-      color: theme.palette.text.normal,
-    },
-  },
-  contentTabActive: {
-    color: theme.palette.text.normal,
-    borderBottomColor: theme.palette.primary.main,
-  },
-  contentTabsSpacer: {
-    flex: 1,
-  },
-  rpcToggleLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    marginRight: 16,
-    cursor: 'pointer',
-    userSelect: 'none',
-  },
-  rpcToggleText: {
-    fontSize: 12,
-    fontWeight: 500,
-    color: theme.palette.text.normal,
-  },
-  rpcToggleInput: {
-    position: 'absolute',
-    opacity: 0,
-    pointerEvents: 'none',
-  },
-  rpcToggleTrack: {
-    position: 'relative',
-    width: 36,
-    height: 20,
-    borderRadius: 999,
-    background: theme.palette.greyAlpha(0.25),
-    transition: 'background 150ms ease',
-    '&::after': {
-      content: '""',
-      position: 'absolute',
-      top: 2,
-      left: 2,
-      width: 16,
-      height: 16,
-      borderRadius: '50%',
-      background: theme.palette.panelBackground.default,
-      boxShadow: `0 1px 3px ${theme.palette.boxShadowColor(0.25)}`,
-      transition: 'transform 150ms ease',
-    },
-  },
-  rpcToggleTrackChecked: {
-    background: theme.palette.primary.main,
-    '&::after': {
-      transform: 'translateX(16px)',
-    },
-  },
-  previewFrame: {
-    flex: 1,
-    width: '100%',
-    border: 'none',
-  },
-  sourceContainer: {
-    flex: 1,
-    overflow: 'auto',
-    padding: 16,
-  },
-  sourceCode: {
-    fontSize: 12,
-    fontFamily: 'monospace',
-    whiteSpace: 'pre-wrap',
-    wordBreak: 'break-word',
-    margin: 0,
-    lineHeight: 1.5,
-  },
-  actionBar: {
-    padding: 12,
-    borderTop: theme.palette.greyBorder('1px', 0.12),
-    display: 'flex',
-    gap: 8,
-    alignItems: 'center',
-    flexShrink: 0,
-  },
-  actionButton: {
-    fontSize: 12,
-    fontWeight: 600,
-    padding: '6px 16px',
-    borderRadius: 4,
-    border: 'none',
-    cursor: 'pointer',
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.contrastText,
-  },
-  verifyButton: {
-    background: theme.palette.primary.main,
-    '&:hover': { background: theme.palette.primary.dark },
-  },
-  unverifyButton: {
-    background: theme.palette.warning.main,
-    '&:hover': { background: theme.palette.error.dark },
-  },
-  overrideButton: {
-    background: theme.palette.warning.main,
-    '&:hover': { background: theme.palette.error.dark },
-  },
-  actionSpacer: {
-    flex: 1,
-  },
-  commentLink: {
-    fontSize: 12,
-    color: theme.palette.primary.main,
-    textDecoration: 'none',
-    '&:hover': { textDecoration: 'underline' },
-  },
-}));
+const EMPTY_MAIN_CLASSES = "flex flex-1 items-center justify-center text-[14px] text-grey-alpha/40";
+const PILL_CLASSES = "rounded-[10px] px-2 py-0.5 text-[11px] font-semibold text-grey-0";
+const CONTENT_TAB_CLASSES = "cursor-pointer border-t-0 border-r-0 border-b-2 border-l-0 bg-transparent px-4 py-2 font-sans text-[12px] font-medium hover:text-normal";
+const ACTION_BUTTON_CLASSES = "cursor-pointer rounded-[4px] border-none px-4 py-1.5 font-sans text-[12px] font-semibold text-grey-0";
 
 const DesignReviewInspector = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [filter, setFilter] = useState<FilterTab>('needsReview');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -372,15 +84,18 @@ const DesignReviewInspector = () => {
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.sidebar}>
-        <div className={classes.sidebarHeader}>
-          <h2 className={classes.sidebarTitle}>Design Review</h2>
-          <div className={classes.tabs}>
+    <div className="flex h-[calc(100vh_-_64px)]">
+      <div className="flex w-80 shrink-0 flex-col overflow-hidden border-r border-grey-alpha/15">
+        <div className="shrink-0 px-4 pt-4">
+          <h2 className="mx-0 mt-0 mb-3 text-[16px] font-bold">Design Review</h2>
+          <div className="mb-3 flex flex-wrap gap-0.5">
             {(Object.keys(filterLabels) as FilterTab[]).map(tab => (
               <button
                 key={tab}
-                className={classNames(classes.tab, filter === tab && classes.tabActive)}
+                className={classNames(
+                  "cursor-pointer rounded-[4px] border-none px-2.5 py-1 font-sans text-[11px] hover:bg-grey-alpha/8",
+                  filter === tab ? "bg-grey-alpha/12 font-semibold text-normal" : "bg-transparent text-grey-alpha/60",
+                )}
                 onClick={() => setFilter(tab)}
               >
                 {filterLabels[tab]}
@@ -388,112 +103,121 @@ const DesignReviewInspector = () => {
             ))}
           </div>
         </div>
-        <div className={classes.listContainer}>
-          {loading && <div className={classes.emptyMain}>Loading...</div>}
+        <div className="flex-1 overflow-y-auto">
+          {loading && <div className={EMPTY_MAIN_CLASSES}>Loading...</div>}
           {filtered.map(design => (
             <div
               key={design._id}
-              className={classNames(classes.listItem, selectedId === design._id && classes.listItemSelected)}
+              className={classNames(
+                "flex cursor-pointer items-center gap-2 border-b border-grey-alpha/8 px-4 py-2.5 hover:bg-grey-alpha/4",
+                selectedId === design._id && "bg-grey-alpha/8",
+              )}
               onClick={() => { setSelectedId(design._id); setContentView('preview'); }}
             >
-              <span className={classes.listItemIcon}>{getStatusIcon(design)}</span>
-              <div className={classes.listItemText}>
-                <div className={classes.listItemTitle}>{design.title}</div>
-                <div className={classes.listItemMeta}>{design.ownerDisplayName}</div>
+              <span className="shrink-0 text-[14px]">{getStatusIcon(design)}</span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13px] font-medium">{design.title}</div>
+                <div className="truncate text-[11px] text-grey-alpha/50">{design.ownerDisplayName}</div>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className={classes.main}>
+      <div className="flex flex-1 flex-col overflow-hidden">
         {!selected ? (
-          <div className={classes.emptyMain}>Select a design to inspect</div>
+          <div className={EMPTY_MAIN_CLASSES}>Select a design to inspect</div>
         ) : (
           <>
-            <div className={classes.detailHeader}>
-              <h2 className={classes.detailTitle}>{selected.title}</h2>
-              <div className={classes.detailMeta}>
-                by <Link to={`/users/${selected.ownerSlug}`} className={classes.metaLink}>{selected.ownerDisplayName}</Link>
+            <div className="shrink-0 border-b border-grey-alpha/12 p-4">
+              <h2 className="m-0 text-[18px] font-bold">{selected.title}</h2>
+              <div className="mt-1 text-[12px] text-grey-alpha/60">
+                by <Link to={`/users/${selected.ownerSlug}`} className="text-primary-main no-underline hover:underline">{selected.ownerDisplayName}</Link>
                 {' · '}{new Date(selected.createdAt).toLocaleDateString()}
                 {' · '}{selected.source}
                 {selected.modelName && ` · ${selected.modelName}`}
                 {' · '}<code>{selected.publicId}</code>
               </div>
-              <div className={classes.detailBadges}>
-                <span className={classNames(classes.pill,
-                  selected.autoReviewPassed === null ? classes.pillPending :
-                  selected.autoReviewPassed ? classes.pillPassed : classes.pillFailed
+              <div className="mt-2 flex gap-1.5">
+                <span className={classNames(
+                  PILL_CLASSES,
+                  selected.autoReviewPassed === null ? "bg-grey-alpha/40" : selected.autoReviewPassed ? "bg-primary-main" : "bg-error-main",
                 )}>
                   {selected.autoReviewPassed === null ? 'Pending' : selected.autoReviewPassed ? 'Auto-Review Passed' : 'Auto-Review Failed'}
                 </span>
                 {selected.verified && (
-                  <span className={classNames(classes.pill, classes.pillVerified)}>Verified</span>
+                  <span className={classNames(PILL_CLASSES, "bg-[light-dark(#5caab7,#3a7883)]")}>Verified</span>
                 )}
               </div>
               {selected.autoReviewPassed === false && selected.autoReviewMessage && (
-                <div className={classes.reviewMessage}>{selected.autoReviewMessage}</div>
+                <div className="mt-2 rounded-[4px] bg-grey-alpha/5 px-3 py-2 text-[12px] whitespace-pre-wrap text-grey-alpha/70">{selected.autoReviewMessage}</div>
               )}
             </div>
 
-            <div className={classes.contentTabs}>
+            <div className="flex shrink-0 items-center gap-0 border-b border-grey-alpha/12">
               <button
-                className={classNames(classes.contentTab, contentView === 'preview' && classes.contentTabActive)}
+                className={classNames(
+                  CONTENT_TAB_CLASSES,
+                  contentView === 'preview' ? "border-b-primary-main text-normal" : "border-transparent text-grey-alpha/50",
+                )}
                 onClick={() => setContentView('preview')}
               >
                 Preview
               </button>
               <button
-                className={classNames(classes.contentTab, contentView === 'source' && classes.contentTabActive)}
+                className={classNames(
+                  CONTENT_TAB_CLASSES,
+                  contentView === 'source' ? "border-b-primary-main text-normal" : "border-transparent text-grey-alpha/50",
+                )}
                 onClick={() => setContentView('source')}
               >
                 Source
               </button>
-              <div className={classes.contentTabsSpacer} />
-              <label className={classes.rpcToggleLabel}>
-                <span className={classes.rpcToggleText}>Enable RPC</span>
+              <div className="flex-1" />
+              <label className="mr-4 flex cursor-pointer items-center gap-2 select-none">
+                <span className="text-[12px] font-medium text-normal">Enable RPC</span>
                 <input
                   type="checkbox"
-                  className={classes.rpcToggleInput}
+                  className="pointer-events-none absolute opacity-0"
                   checked={rpcEnabled}
                   onChange={(event) => setRpcEnabled(event.target.checked)}
                 />
                 <span
                   className={classNames(
-                    classes.rpcToggleTrack,
-                    rpcEnabled && classes.rpcToggleTrackChecked,
+                    "relative h-5 w-9 rounded-full transition-[background-color] duration-150 after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-panel-default after:shadow-[0_1px_3px_--alpha(var(--lw-color-grey-alpha)/25%)] after:transition-transform after:duration-150",
+                    rpcEnabled ? "bg-primary-main after:translate-x-4" : "bg-grey-alpha/25",
                   )}
                   aria-hidden
                 />
               </label>
             </div>
 
-            <div className={classes.contentArea}>
+            <div className="flex flex-1 flex-col overflow-hidden">
               {contentView === 'preview' ? (
                 <iframe
                   key={`${selected._id}-${rpcEnabled ? 'rpc' : 'no-rpc'}`}
-                  className={classes.previewFrame}
+                  className="w-full flex-1 border-none"
                   srcDoc={wrapBodyInSrcdoc(selected.html, { origin, omitRpcBridge: !rpcEnabled })}
                   sandbox="allow-scripts"
                 />
               ) : (
-                <div className={classes.sourceContainer}>
-                  <pre className={classes.sourceCode}>{selected.html}</pre>
+                <div className="flex-1 overflow-auto p-4">
+                  <pre className="m-0 font-[family-name:monospace] text-[12px] leading-[1.5] wrap-anywhere whitespace-pre-wrap">{selected.html}</pre>
                 </div>
               )}
             </div>
 
-            <div className={classes.actionBar}>
+            <div className="flex shrink-0 items-center gap-2 border-t border-grey-alpha/12 p-3">
               {!selected.verified ? (
                 <button
-                  className={classNames(classes.actionButton, classes.verifyButton)}
+                  className={classNames(ACTION_BUTTON_CLASSES, "bg-primary-main hover:bg-primary-dark")}
                   onClick={() => handleVerify(selected._id, true)}
                 >
                   Verify
                 </button>
               ) : (
                 <button
-                  className={classNames(classes.actionButton, classes.unverifyButton)}
+                  className={classNames(ACTION_BUTTON_CLASSES, "bg-warning-main hover:bg-error-dark")}
                   onClick={() => handleVerify(selected._id, false)}
                 >
                   Unverify
@@ -501,15 +225,15 @@ const DesignReviewInspector = () => {
               )}
               {selected.autoReviewPassed === false && (
                 <button
-                  className={classNames(classes.actionButton, classes.overrideButton)}
+                  className={classNames(ACTION_BUTTON_CLASSES, "bg-warning-main hover:bg-error-dark")}
                   onClick={() => handleOverride(selected)}
                 >
                   Override &amp; Restore
                 </button>
               )}
-              <div className={classes.actionSpacer} />
+              <div className="flex-1" />
               {selected.commentId && (
-                <Link to={`/posts/${MARKETPLACE_POST_ID}#${selected.commentId}`} className={classes.commentLink} target="_blank" rel="noopener noreferrer">
+                <Link to={`/posts/${MARKETPLACE_POST_ID}#${selected.commentId}`} className="text-[12px] text-primary-main no-underline hover:underline" target="_blank" rel="noopener noreferrer">
                   View marketplace comment
                 </Link>
               )}

@@ -4,11 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation } from '@apollo/client/react';
+import classNames from 'classnames';
 import moment from '@/lib/moment-timezone';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useMessages } from '@/components/common/withMessages';
 import { retryWhileSandboxWarming } from './sandboxWarming';
-import { researchMono, researchRadius, researchWarmAlpha } from './researchStyleUtils';
 import { formatBytes } from './formatBytes';
 
 const SandboxStatsQuery = gql(`
@@ -35,92 +34,20 @@ const RestartResearchSandboxMutation = gql(`
 
 const POLL_MS = 5000;
 
-const styles = defineStyles('SandboxStatsFooter', (theme: ThemeType) => ({
-  root: {
-    flex: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 14,
-    padding: '5px 12px',
-    borderTop: `1px solid ${researchWarmAlpha(0.08)}`,
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    color: theme.palette.text.dim,
-    userSelect: 'none',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-  },
-  stat: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    minWidth: 0,
-  },
-  label: {
-    color: researchWarmAlpha(0.45),
-    letterSpacing: '0.04em',
-  },
-  value: {
-    color: theme.palette.text.dim,
-  },
-  meter: {
-    flex: 'none',
-    width: 44,
-    height: 4,
-    borderRadius: 2,
-    background: researchWarmAlpha(0.12),
-    overflow: 'hidden',
-  },
-  meterFill: {
-    display: 'block',
-    height: '100%',
-    background: theme.palette.primary.main,
-    borderRadius: 2,
-  },
-  meterFillHigh: {
-    background: theme.palette.error?.main ?? theme.palette.primary.main,
-  },
-  hibernating: {
-    color: researchWarmAlpha(0.45),
-    fontStyle: 'italic',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  restartButton: {
-    marginLeft: 'auto',
-    flex: 'none',
-    border: 'none',
-    background: 'transparent',
-    borderRadius: researchRadius.xs,
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    lineHeight: 1.4,
-    color: theme.palette.text.dim,
-    padding: '2px 6px',
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.text.primary,
-      background: researchWarmAlpha(0.06),
-    },
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'default',
-    },
-  },
-}));
+const ROOT_CLASSES = "flex flex-none items-center gap-3.5 overflow-hidden border-t border-research-warm/8 px-3 py-[5px] font-research-mono text-[10.5px] whitespace-nowrap text-dim select-none";
+const LABEL_CLASSES = "tracking-[0.04em] text-research-warm/45";
 
 interface MeterProps {
   fraction: number | null;
 }
 
 const Meter = ({ fraction }: MeterProps) => {
-  const classes = useStyles(styles);
   if (fraction == null) return null;
   const pct = Math.max(0, Math.min(1, fraction)) * 100;
   return (
-    <span className={classes.meter}>
+    <span className="h-1 w-11 flex-none overflow-hidden rounded-[2px] bg-research-warm/12">
       <span
-        className={fraction >= 0.9 ? `${classes.meterFill} ${classes.meterFillHigh}` : classes.meterFill}
+        className={classNames("block h-full rounded-[2px]", fraction >= 0.9 ? "bg-error-main" : "bg-primary-main")}
         style={{ width: `${pct}%` }}
       />
     </span>
@@ -132,7 +59,6 @@ interface SandboxStatsFooterProps {
 }
 
 export const SandboxStatsFooter = ({ conversationId }: SandboxStatsFooterProps) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const { data, refetch } = useQuery(SandboxStatsQuery, {
     variables: { conversationId },
@@ -175,11 +101,11 @@ export const SandboxStatsFooter = ({ conversationId }: SandboxStatsFooterProps) 
       ? ` since ${moment(stats.hibernatingSince).format('MMM D, h:mm A')}`
       : '';
     return (
-      <div className={classes.root}>
-        <span className={classes.hibernating}>Instance hibernating{since}</span>
+      <div className={ROOT_CLASSES}>
+        <span className="overflow-hidden text-ellipsis text-research-warm/45 italic">Instance hibernating{since}</span>
         <button
           type="button"
-          className={classes.restartButton}
+          className="ml-auto flex-none cursor-pointer rounded-[6px] border-none bg-transparent px-1.5 py-0.5 font-research-mono text-[10.5px] leading-[1.4] text-dim hover:bg-research-warm/6 hover:text-primary disabled:cursor-default disabled:opacity-50"
           disabled={restarting}
           onClick={handleRestart}
           title="Resume this conversation's sandbox"
@@ -196,26 +122,26 @@ export const SandboxStatsFooter = ({ conversationId }: SandboxStatsFooterProps) 
   if (!hasAny) return null;
 
   return (
-    <div className={classes.root}>
+    <div className={ROOT_CLASSES}>
       {stats.cpuPct != null ? (
-        <span className={classes.stat}>
-          <span className={classes.label}>CPU</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className={LABEL_CLASSES}>CPU</span>
           <Meter fraction={stats.cpuPct / 100} />
-          <span className={classes.value}>{stats.cpuPct.toFixed(0)}%</span>
+          <span className="text-dim">{stats.cpuPct.toFixed(0)}%</span>
         </span>
       ) : null}
       {memFraction != null ? (
-        <span className={classes.stat}>
-          <span className={classes.label}>MEM</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className={LABEL_CLASSES}>MEM</span>
           <Meter fraction={memFraction} />
-          <span className={classes.value}>{formatBytes(stats.memUsed!)} / {formatBytes(stats.memTotal!)}</span>
+          <span className="text-dim">{formatBytes(stats.memUsed!)} / {formatBytes(stats.memTotal!)}</span>
         </span>
       ) : null}
       {diskFraction != null ? (
-        <span className={classes.stat}>
-          <span className={classes.label}>DISK</span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className={LABEL_CLASSES}>DISK</span>
           <Meter fraction={diskFraction} />
-          <span className={classes.value}>{formatBytes(stats.diskUsed!)} / {formatBytes(stats.diskTotal!)}</span>
+          <span className="text-dim">{formatBytes(stats.diskUsed!)} / {formatBytes(stats.diskTotal!)}</span>
         </span>
       ) : null}
     </div>

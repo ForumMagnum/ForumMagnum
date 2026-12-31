@@ -1,53 +1,8 @@
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import React, { type JSX } from 'react';
 
 import { getLanguageFriendlyName, normalizeCodeLang } from '@lexical/code';
 import classNames from 'classnames';
-
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LexicalCodeActionMenu', (theme: ThemeType) => ({
-  container: {
-    height: 35.8,
-    fontSize: 10,
-    color: theme.palette.greyAlpha(0.5),
-    position: 'absolute',
-    display: 'flex',
-    alignItems: 'center',
-    flexDirection: 'row',
-    userSelect: 'none',
-  },
-  highlightLanguage: {
-    marginRight: 4,
-  },
-  menuItem: {
-    border: '1px solid transparent',
-    borderRadius: 4,
-    padding: 4,
-    background: 'none',
-    cursor: 'pointer',
-    flexShrink: 0,
-    display: 'flex',
-    alignItems: 'center',
-    color: theme.palette.greyAlpha(0.5),
-    textTransform: 'uppercase',
-    '& i.format': {
-      height: 16,
-      width: 16,
-      opacity: 0.6,
-      display: 'flex',
-      color: theme.palette.greyAlpha(0.5),
-      backgroundSize: 'contain',
-    },
-    '&:hover': {
-      border: `1px solid ${theme.palette.greyAlpha(0.3)}`,
-      opacity: 0.9,
-    },
-    '&:active': {
-      backgroundColor: theme.palette.lexicalEditor.codeActionMenuBackground,
-      border: `1px solid ${theme.palette.greyAlpha(0.45)}`,
-    },
-  },
-}));
 
 export interface CodeActionMenuPosition {
   top: string;
@@ -67,7 +22,6 @@ export const CodeActionMenu = ({
   position,
   renderMenuItems,
 }: CodeActionMenuProps): JSX.Element | null => {
-  const classes = useStyles(styles);
   const normalizedLang = normalizeCodeLang(language);
   const codeFriendlyName = getLanguageFriendlyName(normalizedLang || language);
 
@@ -77,11 +31,14 @@ export const CodeActionMenu = ({
 
   return (
     <div
-      className={classNames(classes.container, 'code-action-menu-container')}
+      className="code-action-menu-container absolute flex h-[35.8px] flex-row items-center text-[10px] text-grey-alpha/50 select-none"
       style={{ ...position }}
     >
-      <div className={classes.highlightLanguage}>{codeFriendlyName}</div>
-      {renderMenuItems(classes.menuItem)}
+      <div className="mr-1">{codeFriendlyName}</div>
+      {renderMenuItems(classNames(
+        "flex shrink-0 cursor-pointer items-center rounded-[4px] border border-transparent bg-transparent p-1 text-grey-alpha/50 uppercase hover:border-grey-alpha/30 hover:opacity-90 active:border-grey-alpha/45",
+        safeForDarkMode("active:bg-[#dfe8fa]"),
+      ))}
     </div>
   );
 };

@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import classNames from "classnames";
 import { VotingProps } from "../votes/votingProps";
 import { getNormalizedReactionsListFromVoteProps, reactionsListToDisplayedNumbers } from "@/lib/voting/reactionDisplayHelpers";
@@ -14,197 +13,14 @@ import DetailedReactionOverview from "../votes/lwReactions/DetailedReactionOverv
 import { Card } from "@/components/widgets/Paper";
 import { AddReactionIcon } from '../icons/AddReactionIcon';
 import HoverOver from "../common/HoverOver";
-import { breakpoints } from "@/lib/breakpoints";
 
-const ICON_BUTTON_SIZE = 24;
-const ICON_BUTTON_SIZE_MOBILE = 26;
-
-const styles = defineStyles("CondensedFooterReactions", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  reactionIconDisplay: {
-    marginRight: '4px',
-    display: 'flex',
-    alignItems: 'center',
-  },
-  reactionIconContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  reactionIconWrapper: {
-    width: ICON_BUTTON_SIZE,
-    height: ICON_BUTTON_SIZE,
-    borderRadius: '50%',
-    backgroundColor: theme.palette.grey[200],
-    border: `2px solid ${theme.palette.background.paper}`,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-    zIndex: 2,
-    '& > *': {
-      transform: 'scale(0.9)',
-      [breakpoints.down('sm')]: {
-        transform: 'scale(0.9)',
-      },
-    },
-    [breakpoints.down('sm')]: {
-      width: ICON_BUTTON_SIZE_MOBILE,
-      height: ICON_BUTTON_SIZE_MOBILE,
-    },
-    '& + &': {
-      marginLeft: -4,
-      zIndex: 1,
-    },
-  },
-  ellipsisIconWrapper: {
-    width: ICON_BUTTON_SIZE,
-    height: ICON_BUTTON_SIZE,
-    borderRadius: '50%',
-    backgroundColor: theme.palette.grey[200],
-    border: `2px solid ${theme.palette.background.paper}`,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-    marginLeft: -8, // Overlap with the previous icon
-    zIndex: 1,
-    fontSize: 8,
-    color: theme.palette.ultraFeed.dim,
-    fontWeight: 600,
-    [breakpoints.down('sm')]: {
-      width: ICON_BUTTON_SIZE_MOBILE,
-      height: ICON_BUTTON_SIZE_MOBILE,
-    },
-  },
-  reactsAndCount: {
-    top: 1,
-    display: 'flex',
-    alignItems: 'center',
-    cursor: 'pointer',
-    fontSize: theme.typography.body2.fontSize,
-    color: theme.palette.ultraFeed.dim,
-    lineHeight: '1',
-    padding: '2px 6px',
-    borderRadius: 4,
-    transition: 'background-color 0.2s ease-in-out',
-    '&:hover': {
-      opacity: 1
-    }
-  },
-  reactsAndCountActive: {
-    backgroundColor: theme.palette.grey[200],
-  },
-  overviewPopperCard: {
-    padding: 0,
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    borderRadius: 2,
-    width: 374,
-    [breakpoints.down('sm')]: {
-      width: 304,
-    },
-  },
-  desktopPopupContentWrapper: {
-    padding: 12,
-  },
-  overviewButton: {
-    opacity: .35,
-    cursor: "pointer",
-    height: 18,
-    width: 18,
-  },
-  addReactionButton: {
-    opacity: 0.4,
-    position: "relative",
-    top: 1,
-    color: theme.palette.ultraFeed.dim,
-    display: 'flex',
-    alignItems: 'center',
-    cursor: 'pointer',
-    padding: '2px 4px',
-    borderRadius: 4,
-    transition: 'background-color 0.2s ease-in-out',
-    '&:hover': {
-      opacity: 1,
-    },
-    '& svg': {
-      height: 20,
-      width: 20,
-    },
-    [breakpoints.down('sm')]: {
-      top: 1,
-      opacity: 1,
-    },
-  },
-  addReactionButtonActive: {
-    backgroundColor: theme.palette.grey[200],
-    opacity: 1,
-  },
-  hiddenOnMobile: {
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  hiddenOnDesktop: {
-    [breakpoints.up('md')]: {
-      display: 'none',
-    },
-  },
-  addReactionDesktopExtra: {
-    marginLeft: 16,
-  },
-  mobileTabContent: {
-    padding: 12,
-  },
-  tabsContainer: {
-    display: 'flex',
-    borderBottom: `1px solid ${theme.palette.border.faint}`,
-    marginBottom: 0,
-  },
-  tabButton: {
-    flexGrow: 1,
-    textAlign: 'center',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: '8px 12px',
-    cursor: 'pointer',
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.text.secondary,
-    borderBottom: '2px solid transparent',
-    transition: 'color 0.2s ease-in-out, border-color 0.2s ease-in-out',
-    '&:hover': {
-      color: theme.palette.text.primary,
-    },
-    '& svg': {
-      height: 20,
-      width: 20,
-    }
-  },
-  tabButtonActive: {
-    color: theme.palette.primary.main,
-    fontWeight: 600,
-    borderBottomColor: theme.palette.primary.main,
-  },
-  disabledButton: {
-    opacity: 0.5,
-    cursor: 'not-allowed',
-  },
-  paletteDisabledText: {
-    padding: 16,
-    textAlign: 'center',
-    color: theme.palette.text.secondary,
-  }
-}));
+const REACTS_AND_COUNT_CLASSES = "top-px flex cursor-pointer items-center rounded-[4px] px-1.5 py-0.5 text-[15.08px] leading-none text-ultra-feed-dim transition-[background-color] duration-200 ease-in-out hover:opacity-100";
+const ADD_REACTION_CLASSES = "relative top-px flex items-center rounded-[4px] px-1 py-0.5 text-ultra-feed-dim transition-[background-color] duration-200 ease-in-out hover:opacity-100 [&_svg]:size-5";
+const OVERVIEW_POPPER_CARD_CLASSES = "w-[374px] rounded-[2px]! p-0 font-sans max-md:w-[304px]";
 
 interface CondensedFooterReactionsSharedProps {
   allowReactions: boolean;
   voteProps: VotingProps<VoteableTypeClient>;
-  classes: Record<string, string>;
   topIcon: React.ReactNode | null;
   totalReactionCount: number;
   currentUser: UsersCurrent | null;
@@ -213,7 +29,6 @@ interface CondensedFooterReactionsSharedProps {
 }
 
 const CondensedFooterReactionsDesktop = ({
-  classes,
   voteProps,
   topIcon,
   totalReactionCount,
@@ -231,15 +46,15 @@ const CondensedFooterReactionsDesktop = ({
   };
 
   const overviewContent = (
-    <Card className={classes.overviewPopperCard}>
-      <div className={classes.desktopPopupContentWrapper}>
+    <Card className={OVERVIEW_POPPER_CARD_CLASSES}>
+      <div className="p-3">
         <DetailedReactionOverview voteProps={voteProps} />
       </div>
     </Card>
   );
 
   return (
-    <div className={classes.root}>
+    <div className="flex items-center">
       {totalReactionCount > 0 && (
         <HoverOver
           title={overviewContent}
@@ -249,7 +64,7 @@ const CondensedFooterReactionsDesktop = ({
           hideOnTouchScreens={true}
         >
           <span 
-            className={classNames(classes.reactsAndCount)}
+            className={REACTS_AND_COUNT_CLASSES}
           >
             {topIcon}
             {totalReactionCount}
@@ -261,7 +76,11 @@ const CondensedFooterReactionsDesktop = ({
         <>
           <span ref={paletteAnchorEl} >
             <span
-              className={classNames(classes.addReactionButton, classes.addReactionDesktopExtra, { [classes.addReactionButtonActive]: showPalettePopup })}
+              className={classNames(
+                ADD_REACTION_CLASSES,
+                "ml-4 cursor-pointer max-md:opacity-100",
+                showPalettePopup ? "bg-grey-200 opacity-100" : "opacity-40",
+              )}
               onClick={() => setShowPalettePopup(prev => !prev)}
             >
               <AddReactionIcon />
@@ -271,8 +90,8 @@ const CondensedFooterReactionsDesktop = ({
           {paletteAnchorEl.current && showPalettePopup && (
             <LWPopper open={showPalettePopup} anchorEl={paletteAnchorEl.current} placement="bottom-end" allowOverflow={true} distance={4}>
               <LWClickAwayListener onClickAway={() => setShowPalettePopup(false)}>
-                <Card className={classes.overviewPopperCard}>
-                  <div className={classes.desktopPopupContentWrapper}>
+                <Card className={OVERVIEW_POPPER_CARD_CLASSES}>
+                  <div className="p-3">
                     <ReactionsPalette quote={null} getCurrentUserReactionVote={getCurrentUserReactionVoteMain} toggleReaction={handleToggleReactionWithClosePalette} />
                   </div>
                 </Card>
@@ -286,7 +105,6 @@ const CondensedFooterReactionsDesktop = ({
 };
 
 const CondensedFooterReactionsMobile = ({
-  classes,
   voteProps,
   topIcon,
   totalReactionCount,
@@ -301,14 +119,14 @@ const CondensedFooterReactionsMobile = ({
 
   if (!allowReactions && totalReactionCount === 0) {
     return (
-      <div className={classes.root} ref={anchorEl}>
+      <div className="flex items-center" ref={anchorEl}>
         <HoverOver
           title="Reacting not enabled on this document, e.g. posts"
           placement="top"
           tooltip={true}
         >
           <span
-            className={classNames(classes.addReactionButton, classes.disabledButton)}
+            className={classNames(ADD_REACTION_CLASSES, "cursor-not-allowed opacity-50")}
           >
             <AddReactionIcon />
           </span>
@@ -350,10 +168,13 @@ const CondensedFooterReactionsMobile = ({
   ];
 
   return (
-    <div ref={anchorEl} className={classes.root}>
+    <div ref={anchorEl} className="flex items-center">
       {totalReactionCount > 0 && (
         <span
-          className={classNames(classes.reactsAndCount, { [classes.reactsAndCountActive]: showMobilePopup && activeMobileTab === 'overview' })}
+          className={classNames(
+            REACTS_AND_COUNT_CLASSES,
+            showMobilePopup && activeMobileTab === 'overview' && "bg-grey-200",
+          )}
           onClick={() => handleMobilePopupToggle('overview')}
         >
           {topIcon}
@@ -362,7 +183,11 @@ const CondensedFooterReactionsMobile = ({
       )}
       {totalReactionCount === 0 && allowReactions && (
         <span
-          className={classNames(classes.addReactionButton, { [classes.addReactionButtonActive]: showMobilePopup && activeMobileTab === 'palette' })}
+          className={classNames(
+            ADD_REACTION_CLASSES,
+            "cursor-pointer max-md:opacity-100",
+            showMobilePopup && activeMobileTab === 'palette' ? "bg-grey-200 opacity-100" : "opacity-40",
+          )}
           onClick={() => handleMobilePopupToggle('palette')}
         >
           <AddReactionIcon />
@@ -372,24 +197,27 @@ const CondensedFooterReactionsMobile = ({
       {anchorEl.current && showMobilePopup && (
          <LWPopper open={showMobilePopup} anchorEl={anchorEl.current} placement="bottom-end" allowOverflow={true} distance={4}>
            <LWClickAwayListener onClickAway={handleClickAway}>
-             <Card className={classes.overviewPopperCard}>
-                <div className={classes.tabsContainer}>
+             <Card className={OVERVIEW_POPPER_CARD_CLASSES}>
+                <div className="flex">
                   {mobileTabs.map(tab => (
                     <div 
                       key={tab.value}
-                      className={classNames(classes.tabButton, { [classes.tabButtonActive]: activeMobileTab === tab.value })}
+                      className={classNames(
+                        "flex grow cursor-pointer items-center justify-center border-b-2 px-3 py-2 text-center text-[14px] transition-[color,border-color] duration-200 ease-in-out hover:text-primary [&_svg]:size-5",
+                        activeMobileTab === tab.value ? "border-b-primary-main font-semibold text-primary-main" : "border-transparent font-medium text-secondary",
+                      )}
                       onClick={() => handleMobilePopupToggle(tab.value)}
                     >
                       {tab.label}
                     </div>
                   ))}
                 </div>
-                <div className={classes.mobileTabContent}>
+                <div className="p-3">
                   {activeMobileTab === 'overview' && totalReactionCount > 0 && (
                     <DetailedReactionOverview voteProps={voteProps} />
                   )}
                   {activeMobileTab === 'palette' && !allowReactions && (
-                    <div className={classes.paletteDisabledText}>
+                    <div className="p-4 text-center text-secondary">
                       To leave inline reacts, open the full post
                     </div>
                   )}
@@ -416,7 +244,6 @@ const CondensedFooterReactions = ({
   allowReactions,
   className,
 }: CondensedFooterReactionsProps) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   
   const { getCurrentUserReactionVote, toggleReaction } = useNamesAttachedReactionsVoting(voteProps);
@@ -433,14 +260,18 @@ const CondensedFooterReactions = ({
   const iconReactions = showAllReactionIcons ? sortedReactions : sortedReactions.slice(0, 1);
 
   const topIconElement: React.ReactNode | null = sortedReactions.length > 0 && totalReactionCount > 0 ? (
-    <div className={classes.reactionIconContainer}>
+    <div className="relative flex items-center">
       {iconReactions.map(({ react }) => (
-        <div key={react} className={classes.reactionIconWrapper}>
+        <div key={react} className="relative z-2 flex size-6 items-center justify-center rounded-full border-2 border-grey-0 bg-grey-200 *:scale-90 max-md:size-[26px] [&+&]:z-1 [&+&]:-ml-1">
           <ReactionIcon react={react} />
         </div>
       ))}
       {!showAllReactionIcons && (
-        <div className={classes.ellipsisIconWrapper}>
+        <div className={classNames(
+          "relative z-1 flex size-6 items-center justify-center rounded-full border-2 border-grey-0 bg-grey-200 text-[8px] font-semibold text-ultra-feed-dim max-md:size-[26px]",
+          // Overlap with the previous icon
+          "-ml-2",
+        )}>
           •••
         </div>
       )}
@@ -450,7 +281,6 @@ const CondensedFooterReactions = ({
   const sharedProps: CondensedFooterReactionsSharedProps = {
     allowReactions,
     voteProps,
-    classes,
     topIcon: topIconElement,
     totalReactionCount,
     currentUser,
@@ -460,10 +290,10 @@ const CondensedFooterReactions = ({
 
   return (
     <>
-      <div className={classNames(className, classes.hiddenOnMobile)}>
+      <div className={classNames("max-md:hidden", className)}>
         <CondensedFooterReactionsDesktop {...sharedProps} />
       </div>
-      <div className={classNames(className, classes.hiddenOnDesktop)}>
+      <div className={classNames("md:hidden", className)}>
         <CondensedFooterReactionsMobile {...sharedProps} />
       </div>
     </>

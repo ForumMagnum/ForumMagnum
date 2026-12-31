@@ -3,8 +3,7 @@ import SunshineNewCommentsItem from "./SunshineNewCommentsItem";
 import SunshineListTitle from "./SunshineListTitle";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentSunshineNewCommentsListQuery($selector: CommentSelector, $limit: Int) {
@@ -16,16 +15,9 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewCommentsList', (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.panelBackground.sunshineNewComments,
-  }
-}))
-
 const SunshineNewCommentsList = ({terms}: {
   terms: CommentsViewTerms,
 }) => {
-  const classes = useStyles(styles);
   const { view, limit, ...selectorTerms } = terms;
   const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
     variables: {
@@ -39,7 +31,7 @@ const SunshineNewCommentsList = ({terms}: {
   
   if (results && results.length) {
     return (
-      <div className={classes.root}>
+      <div className={safeForDarkMode("bg-[rgba(120,120,0,0.08)]")}>
         <SunshineListTitle>
           Unreviewed Comments
         </SunshineListTitle>
@@ -56,6 +48,5 @@ const SunshineNewCommentsList = ({terms}: {
 }
 
 export default SunshineNewCommentsList
-
 
 

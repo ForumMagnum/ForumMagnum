@@ -155,7 +155,7 @@ const styles = defineStyles('LexicalEditor', (theme: ThemeType) => ({
     // of the largest line number; padding-left and gutter width adapt accordingly.
     '& .code-block': {
       backgroundColor: theme.palette.grey[100],
-      fontFamily: theme.typography.code.fontFamily,
+      fontFamily: "var(--lw-font-mono)",
       display: 'block',
       padding: '8px 8px 8px calc(var(--gutter-chars, 1) * 1ch + 25px)',
       lineHeight: 1.53,
@@ -424,7 +424,7 @@ const styles = defineStyles('LexicalEditor', (theme: ThemeType) => ({
       top: '50%',
       transform: 'translateY(-59%)',
       textDecoration: 'line-through',
-      fontFamily: theme.typography.fontFamily,
+      fontFamily: "var(--lw-font-sans)",
       color: theme.palette.background.diffInserted,
     },
     '& li:has(> ins.block-type-change.target-bullet), & li:has(> ins.block-type-change.target-number), & li:has(> ins.block-type-change.target-check)': {

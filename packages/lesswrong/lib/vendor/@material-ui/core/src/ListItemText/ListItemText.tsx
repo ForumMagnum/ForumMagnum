@@ -39,7 +39,7 @@ export const styles = defineStyles("MuiListItemText", theme => ({
   },
   /* Styles applied to the root element if `context.dense` is `true`. */
   dense: {
-    fontSize: theme.typography.pxToRem(13),
+    fontSize: "0.8125rem",
   },
   /* Styles applied to the primary `Typography` component. */
   primary: {

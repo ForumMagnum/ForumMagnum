@@ -116,7 +116,7 @@ It will start out with an empty database. (This means that some of the hardcoded
 Some relevant pieces of documentation that will help you understand aspects of the design:
 
 1. React hooks: [intro](https://reactjs.org/docs/hooks-intro.html) and [reference](https://reactjs.org/docs/hooks-reference.html)
-2. JSS styles: [intro](https://cssinjs.org/)
+2. Tailwind styles: [intro](https://tailwindcss.com/docs/styling-with-utility-classes)
 3. GraphQL: [tutorial](https://graphql.org/learn/)
 4. Apollo: [introduction](https://www.apollographql.com/docs/react/) and [hooks API reference](https://www.apollographql.com/docs/react/api/react/hooks/)
 5. Lodash: [reference](https://lodash.com/docs/4.17.15)

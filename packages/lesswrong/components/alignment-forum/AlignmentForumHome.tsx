@@ -3,7 +3,6 @@ import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userCanDo } from '../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
-import { breakpoints } from '@/lib/breakpoints';
 import AddIcon from '@/lib/vendor/@material-ui/icons/src/Add';
 import { reviewIsActive, REVIEW_YEAR } from '../../lib/reviewUtils';
 import SingleColumnSection from "../common/SingleColumnSection";
@@ -14,19 +13,8 @@ import SectionButton from "../common/SectionButton";
 import RecentDiscussionThreadsList from "../recentDiscussion/RecentDiscussionThreadsList";
 import EAPopularCommentsSection from "../ea-forum/EAPopularCommentsSection";
 import RotatingReviewWinnerSpotlight from "../review/RotatingReviewWinnerSpotlight";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("AlignmentForumHome", (theme: ThemeType) => ({
-  frontpageSequencesGridList: {
-    [breakpoints.down('smallish')]: {
-      marginTop: 40,
-    }
-  }
-}));
 
 const AlignmentForumHome = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   let recentPostsTerms = {view: 'new', limit: 10, forum: true, af: true} as const;

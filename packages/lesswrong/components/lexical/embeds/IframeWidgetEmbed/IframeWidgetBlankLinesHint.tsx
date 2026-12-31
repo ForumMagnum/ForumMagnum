@@ -1,42 +1,11 @@
 import React, { useCallback, useState } from 'react';
 import { $getRoot, type LexicalEditor, type LexicalNode } from 'lexical';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { $isSentinelParagraphNode } from '@/components/editor/lexicalPlugins/blockCursorNavigation/SentinelParagraphNode';
 import { $isIframeWidgetNode } from './IframeWidgetNode';
 import { $isBlankParagraph, replaceBlankParagraphsWithWidgetClear } from './iframeWidgetEditing';
 import { useEditorLayoutMeasurement } from './useEditorLayoutMeasurement';
 
 const MIN_BLANK_LINES_FOR_HINT = 2;
-
-const styles = defineStyles('IframeWidgetBlankLinesHint', (theme: ThemeType) => ({
-  root: {
-    position: 'absolute',
-    zIndex: 1,
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    gap: 8,
-    pointerEvents: 'none',
-    color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 12,
-    lineHeight: '16px',
-  },
-  button: {
-    pointerEvents: 'auto',
-    padding: '2px 8px',
-    border: theme.palette.greyBorder('1px', 0.2),
-    borderRadius: 4,
-    background: theme.palette.grey[0],
-    color: theme.palette.grey[800],
-    fontFamily: 'inherit',
-    fontSize: 'inherit',
-    cursor: 'pointer',
-    '&:hover': {
-      background: theme.palette.grey[200],
-    },
-  },
-}));
 
 interface BlankLinesBesideWidget {
   paragraphKeys: string[],
@@ -115,7 +84,6 @@ export function IframeWidgetBlankLinesHint({ editor, anchorElem }: {
   editor: LexicalEditor,
   anchorElem: HTMLElement,
 }) {
-  const classes = useStyles(styles);
   const [hint, setHint] = useState<BlankLinesBesideWidget | null>(null);
 
   const measure = useCallback(() => {
@@ -130,11 +98,11 @@ export function IframeWidgetBlankLinesHint({ editor, anchorElem }: {
   const { paragraphKeys, ...position } = hint;
 
   return (
-    <div className={classes.root} style={position}>
+    <div className="pointer-events-none absolute z-1 flex items-center justify-end gap-2 font-sans text-[12px] leading-4 text-grey-600" style={position}>
       <span>Blank lines only clear the widget at this window width.</span>
       <button
         type="button"
-        className={classes.button}
+        className="pointer-events-auto cursor-pointer rounded-[4px] border border-grey-alpha/20 bg-grey-0 px-2 py-0.5 [font-family:inherit] [font-size:inherit] text-grey-800 hover:bg-grey-200"
         onClick={() => replaceBlankParagraphsWithWidgetClear(editor, paragraphKeys)}
       >
         Start below widget

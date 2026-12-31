@@ -1,6 +1,5 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { allFeedItemSourceTypes } from './ultraFeedTypes';
 import type { FeedCommentMetaInfo, FeedItemSourceType, FeedPostMetaInfo, RankedItemMetadata } from './ultraFeedTypes';
 import UltraFeedScoreBreakdown from './UltraFeedScoreBreakdown';
@@ -11,80 +10,7 @@ import { commentGetPageUrlFromIds } from '@/lib/collections/comments/helpers';
 export type UltraFeedDebugSortField = 'score' | 'type' | 'title' | 'sources';
 export type UltraFeedDebugSortDirection = 'asc' | 'desc';
 
-const styles = defineStyles('UltraFeedDebugItem', (theme: ThemeType) => ({
-  root: {
-    display: 'grid',
-    gridTemplateColumns: '52px 120px minmax(0, 1fr) 190px',
-    gap: 12,
-    alignItems: 'baseline',
-    padding: '6px 8px',
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 14,
-    color: theme.palette.text.dim,
-  },
-  score: {
-    color: theme.palette.primary.main,
-    fontWeight: 600,
-    textAlign: 'right',
-  },
-  scoreText: {
-    cursor: 'default',
-  },
-  type: {
-    fontWeight: 600,
-    color: theme.palette.text.secondary,
-  },
-  title: {
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    color: theme.palette.text.primary,
-  },
-  titleLink: {
-    color: 'inherit',
-    textDecoration: 'none',
-    '&:hover': {
-      textDecoration: 'underline',
-    },
-  },
-  sources: {
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  headerRoot: {
-    display: 'grid',
-    gridTemplateColumns: '52px 120px minmax(0, 1fr) 190px',
-    gap: 12,
-    alignItems: 'baseline',
-    padding: '6px 8px',
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 12,
-    fontWeight: 700,
-    color: theme.palette.text.secondary,
-    backgroundColor: theme.palette.panelBackground.default,
-  },
-  headerButton: {
-    border: 'none',
-    padding: 0,
-    background: 'transparent',
-    color: 'inherit',
-    font: 'inherit',
-    fontWeight: 'inherit',
-    textAlign: 'left',
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.primary.main,
-    },
-  },
-  headerButtonScore: {
-    textAlign: 'right',
-  },
-}));
+const ROOT_CLASSES = "grid grid-cols-[52px_120px_minmax(0,1fr)_190px] items-baseline gap-3 border-b-item-separator px-2 py-1.5 text-[14px] text-dim";
 
 const formatScore = (metadata?: RankedItemMetadata): string => {
   return metadata ? metadata.scoreBreakdown.total.toFixed(2) : 'n/a';
@@ -105,14 +31,12 @@ const truncate = (text: string, maxLength = 160): string => {
 };
 
 const DebugContentLink = ({ url, children }: { url?: string; children: React.ReactNode }) => {
-  const classes = useStyles(styles);
-  
   if (!url) {
     return <>{children}</>;
   }
   
   return (
-    <Link to={url} className={classes.titleLink}>
+    <Link to={url} className="text-inherit no-underline hover:underline">
       {children}
     </Link>
   );
@@ -239,15 +163,15 @@ const HeaderButton = ({
   onSortChange: (field: UltraFeedDebugSortField, direction: UltraFeedDebugSortDirection) => void;
   scoreColumn?: boolean;
 }) => {
-  const classes = useStyles(styles);
   const isActive = field === sortField;
   const directionLabel = isActive ? ` ${sortDirection}` : '';
 
   return (
     <button
-      className={classNames(classes.headerButton, {
-        [classes.headerButtonScore]: scoreColumn,
-      })}
+      className={classNames(
+        "cursor-pointer border-none bg-transparent p-0 text-inherit [font:inherit] hover:text-primary-main",
+        scoreColumn ? "text-right" : "text-left",
+      )}
       onClick={() => onSortChange(field, nextDirection(sortField, sortDirection, field))}
     >
       {label}{directionLabel}
@@ -264,10 +188,8 @@ export const UltraFeedDebugHeader = ({
   sortDirection: UltraFeedDebugSortDirection;
   onSortChange: (field: UltraFeedDebugSortField, direction: UltraFeedDebugSortDirection) => void;
 }) => {
-  const classes = useStyles(styles);
-
   return (
-    <div className={classes.headerRoot}>
+    <div className="grid grid-cols-[52px_120px_minmax(0,1fr)_190px] items-baseline gap-3 border-b-item-separator bg-panel-default px-2 py-1.5 text-[12px] font-bold text-secondary">
       <HeaderButton field="score" label="Score" sortField={sortField} sortDirection={sortDirection} onSortChange={onSortChange} scoreColumn />
       <HeaderButton field="type" label="Type" sortField={sortField} sortDirection={sortDirection} onSortChange={onSortChange} />
       <HeaderButton field="title" label="Content" sortField={sortField} sortDirection={sortDirection} onSortChange={onSortChange} />
@@ -287,11 +209,10 @@ const DebugScore = ({
   commentMetaInfo?: FeedCommentMetaInfo;
   postMetaInfo?: FeedPostMetaInfo;
 }) => {
-  const classes = useStyles(styles);
-  const score = <span className={classes.scoreText}>{formatScore(metadata)}</span>;
+  const score = <span className="cursor-default">{formatScore(metadata)}</span>;
 
   return (
-    <div className={classes.score}>
+    <div className="text-right font-semibold text-primary-main">
       {metadata ? (
         <UltraFeedScoreBreakdown
           metadata={metadata}
@@ -307,24 +228,22 @@ const DebugScore = ({
 };
 
 export const UltraFeedDebugPostItem = ({ item }: { item: FeedPostFragment }) => {
-  const classes = useStyles(styles);
   const metadata: RankedItemMetadata | undefined = item.postMetaInfo?.rankingMetadata;
   const url = item.post ? postGetPageUrl(item.post) : undefined;
 
   return (
-    <div className={classes.root}>
+    <div className={ROOT_CLASSES}>
       <DebugScore metadata={metadata} sources={item.postMetaInfo?.sources} postMetaInfo={item.postMetaInfo} />
-      <div className={classes.type}>post</div>
-      <div className={classes.title}>
+      <div className="font-semibold text-secondary">post</div>
+      <div className="min-w-0 truncate text-primary">
         <DebugContentLink url={url}>{item.post?.title ?? item._id}</DebugContentLink>
       </div>
-      <div className={classes.sources}>{formatSources(item.postMetaInfo?.sources)}</div>
+      <div className="min-w-0 truncate">{formatSources(item.postMetaInfo?.sources)}</div>
     </div>
   );
 };
 
 export const UltraFeedDebugThreadItem = ({ item }: { item: FeedCommentThreadFragment }) => {
-  const classes = useStyles(styles);
   const firstComment = item.comments[0];
   const firstCommentMeta = firstComment ? item.commentMetaInfos?.[firstComment._id] : undefined;
   const metadata: RankedItemMetadata | undefined = firstCommentMeta?.rankingMetadata ?? item.postMetaInfo?.rankingMetadata;
@@ -338,23 +257,22 @@ export const UltraFeedDebugThreadItem = ({ item }: { item: FeedCommentThreadFrag
   }) : undefined;
 
   return (
-    <div className={classes.root}>
+    <div className={ROOT_CLASSES}>
       <DebugScore
         metadata={metadata}
         sources={firstCommentMeta?.sources ?? item.postSources}
         commentMetaInfo={firstCommentMeta}
       />
-      <div className={classes.type}>{firstComment?.shortform ? 'quick take' : 'thread'}</div>
-      <div className={classes.title}>
+      <div className="font-semibold text-secondary">{firstComment?.shortform ? 'quick take' : 'thread'}</div>
+      <div className="min-w-0 truncate text-primary">
         <DebugContentLink url={url}>{title}</DebugContentLink>
       </div>
-      <div className={classes.sources}>{formatSources(firstCommentMeta?.sources ?? item.postSources)}</div>
+      <div className="min-w-0 truncate">{formatSources(firstCommentMeta?.sources ?? item.postSources)}</div>
     </div>
   );
 };
 
 export const UltraFeedDebugSpotlightItem = ({ item }: { item: FeedSpotlightFragment }) => {
-  const classes = useStyles(styles);
   const metadata: RankedItemMetadata | undefined = item.spotlightMetaInfo?.rankingMetadata;
   const sources = toFeedItemSources(item.spotlightMetaInfo?.sources);
   const title = item.post?.title
@@ -366,13 +284,13 @@ export const UltraFeedDebugSpotlightItem = ({ item }: { item: FeedSpotlightFragm
   const url = spotlightPost ? postGetPageUrl(spotlightPost) : undefined;
 
   return (
-    <div className={classes.root}>
+    <div className={ROOT_CLASSES}>
       <DebugScore metadata={metadata} sources={sources} />
-      <div className={classes.type}>spotlight</div>
-      <div className={classes.title}>
+      <div className="font-semibold text-secondary">spotlight</div>
+      <div className="min-w-0 truncate text-primary">
         <DebugContentLink url={url}>{title}</DebugContentLink>
       </div>
-      <div className={classes.sources}>{formatSources(sources)}</div>
+      <div className="min-w-0 truncate">{formatSources(sources)}</div>
     </div>
   );
 };

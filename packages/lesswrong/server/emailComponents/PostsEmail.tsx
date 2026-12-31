@@ -2,14 +2,13 @@ import React from 'react';
 import { postGetLink, postGetLinkTarget, postGetAbsolutePageUrl } from '../../lib/collections/posts/helpers';
 import { truncatise } from '@/lib/truncatise';
 import { SMALL_TRUNCATION_CHAR_COUNT, splitOutStyleElements } from '@/lib/editor/ellipsize';
-import { defineStyles } from '@/components/hooks/defineStyles';
 import { EmailPostAuthors } from './EmailPostAuthors';
 import { EmailContentItemBody } from './EmailContentItemBody';
 import { EmailFooterRecommendations } from './EmailFooterRecommendations';
 import { EmailPostDate } from './EmailPostDate';
 // import ContentStyles from '@/components/common/ContentStyles';
 import type { PostsRevision } from "@/lib/generated/gql-codegen/graphql";
-import { EmailContextType, emailUseStyles } from './emailContext';
+import { EmailContextType } from './emailContext';
 import { PostsRevisionMultiQuery } from './queries';
 import { emailUseQuery } from '../vulcan-lib/query';
 import { EmailContentStyles } from './EmailContentStyles';
@@ -74,41 +73,6 @@ const getTruncatedHtml = (html: string) => {
   }
 };
 
-const styles = defineStyles("PostsEmail", (theme: ThemeType) => ({
-  heading: {
-    textAlign: "center",
-    color: theme.palette.primary.main,
-    marginBottom: 30
-  },
-  headingRow: {
-    marginBottom: 8
-  },
-  podcastRow: {
-    '& p': {
-      marginBottom: 16,
-    },
-    fontStyle: "italic"
-  },
-  headingLink: {
-    color: theme.palette.text.maxIntensity,
-    textDecoration: "none",
-    fontWeight: "normal",
-    fontFamily: theme.typography.headerStyle.fontFamily
-  },
-  headingHR: {
-    width: 210,
-    height: 0,
-    borderTop: "none",
-    borderBottom: "1px solid #aaa",
-    marginTop: 50,
-    marginBottom: 35,
-  },
-  hr: {
-    marginTop: 30,
-    marginBottom: 30,
-  },
-}));
-
 export async function PostsEmail({
   postIds,
   reason,
@@ -120,7 +84,6 @@ export async function PostsEmail({
   hideRecommendations?: boolean;
   emailContext: EmailContextType,
 }) {
-  const classes = emailUseStyles(styles, emailContext);
   const { data } = await emailUseQuery(PostsRevisionMultiQuery, {
     variables: {
       selector: { default: { exactPostIds: postIds } },
@@ -153,25 +116,25 @@ export async function PostsEmail({
 
     return (
       <React.Fragment key={post._id}>
-        <div className={classes.heading}>
+        <div className="mb-[30px] text-center text-primary-main">
           <h1>
-            <a href={postGetAbsolutePageUrl(post, emailContext.resolverContext.forumType)} className={classes.headingLink}>
+            <a href={postGetAbsolutePageUrl(post, emailContext.resolverContext.forumType)} className="font-header font-normal text-max-intensity no-underline">
               {post.title}
             </a>
           </h1>
-          <hr className={classes.headingHR} />
-          <div className={classes.headingRow}>
+          <hr className="mt-[50px] mb-[35px] h-0 w-[210px] border-t-0 border-b border-b-[#aaa]" />
+          <div className="mb-2">
             <EmailPostAuthors emailContext={emailContext} post={post} />
           </div>
-          <div className={classes.headingRow}>
+          <div className="mb-2">
             <EmailPostDate post={post} emailContext={emailContext} />
           </div>
-          {post.isEvent && <div className={classes.headingRow}>{eventLocation}</div>}
+          {post.isEvent && <div className="mb-2">{eventLocation}</div>}
           {post.contactInfo && (
-            <div className={classes.headingRow}>Contact: {post.contactInfo}</div>
+            <div className="mb-2">Contact: {post.contactInfo}</div>
           )}
           {post.url && (
-            <div className={classes.headingRow}>
+            <div className="mb-2">
               This is a linkpost for{" "}
               <a href={postGetLink(post)} target={postGetLinkTarget(post)}>
                 {post.url}
@@ -181,7 +144,7 @@ export async function PostsEmail({
         </div>
 
         {post.podcastEpisode && (
-          <div className={classes.podcastRow}>
+          <div className="italic [&_p]:mb-4">
             {getPodcastInfoElement(post.podcastEpisode)}
             <hr />
           </div>
@@ -199,7 +162,7 @@ export async function PostsEmail({
         )}
 
         <a href={postGetAbsolutePageUrl(post, emailContext.resolverContext.forumType)}>{truncated ? "Read full post" : "Discuss"}</a>
-        <hr className={classes.hr} />
+        <hr className="my-[30px]" />
       </React.Fragment>
     );
   };
@@ -213,7 +176,7 @@ export async function PostsEmail({
       {!hideRecommendations && (
         <>
           <EmailFooterRecommendations emailContext={emailContext} />
-          <hr className={classes.hr}/>
+          <hr className="my-[30px]"/>
         </>
       )}
       {reason && `You are receiving this email because ${reason}.`}

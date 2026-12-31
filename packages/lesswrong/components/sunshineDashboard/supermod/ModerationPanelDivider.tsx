@@ -1,44 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getBrowserLocalStorage, safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from '@/components/editor/localStorageHandlers';
-import { breakpoints } from '@/lib/breakpoints';
 
 export const MIN_PANEL_WIDTH = 150;
-
-const styles = defineStyles('ModerationPanelDivider', (theme: ThemeType) => ({
-  root: {
-    position: 'relative',
-    flex: '0 0 0',
-    width: 0,
-    zIndex: 2,
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  handle: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: -5,
-    width: 9,
-    cursor: 'col-resize',
-    touchAction: 'none',
-    '&:after': {
-      content: '""',
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
-      left: 3,
-      width: 3,
-    },
-    '&:hover:after': {
-      background: theme.palette.greyAlpha(0.2),
-    },
-    '&:active:after': {
-      background: theme.palette.primary.main,
-    },
-  },
-}));
 
 interface PersistedPanelWidth {
   width: number | null;
@@ -85,7 +48,6 @@ const ModerationPanelDivider = ({ panelWidth, resizes }: {
   panelWidth: PersistedPanelWidth;
   resizes: 'previous' | 'next';
 }) => {
-  const classes = useStyles(styles);
   const dragRef = useRef<DragState | null>(null);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -122,9 +84,9 @@ const ModerationPanelDivider = ({ panelWidth, resizes }: {
   };
 
   return (
-    <div className={classes.root}>
+    <div className="relative z-2 w-0 flex-[0_0_0] max-md:hidden">
       <div
-        className={classes.handle}
+        className="absolute inset-y-0 -left-[5px] w-[9px] cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-[3px] after:w-[3px] hover:after:bg-grey-alpha/20 active:after:bg-primary-main"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

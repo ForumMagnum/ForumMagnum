@@ -7,72 +7,28 @@ import { SearchHitComponentProps } from './types';
 import FormatDate from "../common/FormatDate";
 import LWTooltip from "../common/LWTooltip";
 import MetaInfo from "../common/MetaInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("SequencesSearchHit", (theme: ThemeType) => ({
-  root: {
-    padding: 8,
-    paddingLeft: 10,
-    paddingRight: 10,
-    display: 'flex',
-    alignItems: 'center'
-  },
-  title: {
-    display: "inline",
-    ...theme.typography.postStyle,
-    fontSize: "1.25rem",
-    ...theme.typography.smallCaps,
-    marginRight: 8,
-    textDecoration: "none",
-    "& a:hover": {
-      color: "inherit",
-    },
-  },
-  icon: {
-    width: 20,
-    color: theme.palette.grey[500],
-    marginRight: 12,
-    marginLeft: 4
-  },
-  meta: {
-    display: "inline-block",
-    color: theme.palette.text.dim,
-    "& div": {
-      display: "inline-block",
-      marginRight: 5,
-    }
-  },
-  snippet: {
-    ...theme.typography.postStyle,
-    lineHeight: "1.3rem",
-    marginTop: 4,
-    wordBreak: "break-word"
-  }
-}));
 
 const SequencesSearchHit = ({hit, clickAction, showIcon=false}: SearchHitComponentProps) => {
-  const classes = useStyles(styles);
   const sequence: SearchSequence = hit;
   const showSnippet = hit._snippetResult?.plaintextDescription?.matchLevel !== "none"
 
-  return <div className={classes.root}>
+  return <div className="flex items-center px-2.5 py-2">
       {showIcon && <LWTooltip title="Sequence">
-        <LocalLibraryIcon className={classes.icon}/>
+        <LocalLibraryIcon className="mr-3 ml-1 w-5 text-grey-500"/>
       </LWTooltip>}
       <Link to={"/sequences/" + sequence._id} onClick={() => clickAction(sequence._id)}>
         <div className="sequences-item-body ">
-          <div className={classes.title}>
+          <div className="mr-2 inline type-post text-[1.25rem] no-underline type-small-caps [&_a]:hover:text-inherit">
             <SearchHighlight hit={hit} attribute="title">{sequence.title}</SearchHighlight>
           </div>
-          <div className={classes.meta}>
+          <div className="inline-block text-dim [&_div]:mr-[5px] [&_div]:inline-block">
             <MetaInfo><SearchHighlight hit={hit} attribute="authorDisplayName">{sequence.authorDisplayName}</SearchHighlight></MetaInfo>
             <MetaInfo className="sequences-item-created-date">
               <FormatDate date={sequence.createdAt}/>
             </MetaInfo>
           </div>
         </div>
-        {showSnippet && <div className={classes.snippet}>
+        {showSnippet && <div className="mt-1 type-post leading-[1.3rem] wrap-anywhere">
           <Snippet attribute="plaintextDescription" hit={sequence} tagName="mark" />
         </div>}
       </Link>
@@ -80,6 +36,5 @@ const SequencesSearchHit = ({hit, clickAction, showIcon=false}: SearchHitCompone
 }
 
 export default SequencesSearchHit
-
 
 

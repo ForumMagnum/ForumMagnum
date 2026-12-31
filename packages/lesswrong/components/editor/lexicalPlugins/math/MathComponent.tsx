@@ -1,51 +1,14 @@
 "use client";
 import { useEffect, useRef } from "react";
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { HorizScrollBlock } from '@/components/contents/HorizScrollBlock';
 import { renderEquation } from "./loadMathJax";
-
-const styles = defineStyles('MathComponent', (theme: ThemeType) => ({
-  preview: {
-    userSelect: 'none',
-    minWidth: 8,
-    minHeight: '1em',
-    '& mjx-merror': {
-      color: theme.palette.error.light,
-      backgroundColor: 'transparent',
-    },
-  },
-  inline: {
-    display: 'inline-block',
-  },
-  display: {
-    display: 'block',
-    textAlign: 'center',
-  },
-  // The vertical margin goes outside the scrolling area, so that it collapses
-  // with the margins of adjacent blocks.
-  displayScrollBlock: {
-    margin: '1em 0',
-  },
-  // Undo HorizScrollBlock's expanded touch target, which assumes it's wrapping
-  // a block whose margins it can absorb.
-  displayScrollContents: {
-    marginTop: '0 !important',
-    marginBottom: '0 !important',
-    paddingTop: '0 !important',
-    paddingBottom: '0 !important',
-  },
-  placeholder: {
-    color: theme.palette.text.dim,
-  },
-}));
 
 export default function MathComponent({ equation, inline }: {
   equation: string;
   inline: boolean;
   nodeKey: string;
 }): React.ReactElement {
-  const classes = useStyles(styles);
   const containerRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -69,9 +32,11 @@ export default function MathComponent({ equation, inline }: {
   const preview = (
     <span
       ref={containerRef}
-      className={classNames('math-preview', inline ? 'math-inline' : 'math-display', classes.preview, inline ? classes.inline : classes.display, {
-        [classes.placeholder]: !inline && !equation.trim(),
-      })}
+      className={classNames(
+        "math-preview min-h-[1em] min-w-2 select-none [&_mjx-merror]:bg-transparent [&_mjx-merror]:text-error-light",
+        inline ? "math-inline inline-block" : "math-display block text-center",
+        !inline && !equation.trim() && "text-dim",
+      )}
     />
   );
 
@@ -83,7 +48,14 @@ export default function MathComponent({ equation, inline }: {
   // is present even when the equation fits, because the preview's contents are
   // written imperatively and would be lost if the span were remounted.
   return (
-    <HorizScrollBlock className={classes.displayScrollBlock} contentsClassName={classes.displayScrollContents}>
+    <HorizScrollBlock
+      // The vertical margin goes outside the scrolling area, so that it collapses
+      // with the margins of adjacent blocks.
+      className="mx-0 my-[1em]"
+      // Undo HorizScrollBlock's expanded touch target, which assumes it's wrapping
+      // a block whose margins it can absorb.
+      contentsClassName="my-0! pt-0! pb-0!"
+    >
       {preview}
     </HorizScrollBlock>
   );

@@ -8,7 +8,6 @@ import { EditorContext } from '../EditorContext';
 import { useNavigate } from '../../../lib/routeUtil';
 import type { TypedFormApi } from '../../tanstack-form-components/BaseAppForm';
 import type { EditablePost } from '@/lib/collections/posts/helpers';
-import { defineStyles, useStyles } from '../../hooks/useStyles';
 import Row from "../../common/Row";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -23,24 +22,7 @@ const CommentEditMutation = gql(`
   }
 `);
 
-export const styles = defineStyles('DialogueSubmit', (theme: ThemeType) => ({
-  formButton: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    fontSize: 16,
-    marginLeft: 5,
-    paddingBottom: 4,
-    fontWeight: 500,
-    "&:hover": {
-      background: theme.palette.buttons.hoverGrayHighlight,
-    }
-  },
-  secondaryButton: {
-    color: theme.palette.text.dim40,
-  },
-  submitButton: {
-    color: theme.palette.secondary.main
-  },
-}));
+const FORM_BUTTON_CLASSES = "ml-[5px] pb-1 font-sans text-[16px] font-medium hover:bg-panel-darken05";
 
 export type DialogueSubmitProps = {
   formApi: TypedFormApi<EditablePost, {}>;
@@ -56,7 +38,6 @@ export const DialogueSubmit = ({
   saveDraftLabel = "Save as draft",
 }: DialogueSubmitProps) => {
   const { isLW } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   if (!currentUser) throw Error("must be logged in to post")
 
@@ -85,13 +66,13 @@ export const DialogueSubmit = ({
   return (
     <Row justifyContent="flex-end">
       <Button type="submit"
-        className={classNames(classes.formButton, classes.secondaryButton)}
+        className={classNames(FORM_BUTTON_CLASSES, "text-dim40")}
         onClick={() => formApi.setFieldValue('draft', true)}
       >
         {saveDraftLabel}
       </Button>
       {showShortformButton && <Button
-        className={classNames(classes.formButton)}
+        className={FORM_BUTTON_CLASSES}
         disabled={loading || !!error}
         onClick={async e => {
           e.preventDefault()
@@ -124,7 +105,7 @@ export const DialogueSubmit = ({
         type="submit"
         onClick={onSubmitClick}
         disabled={disabled}
-        className={classNames("primary-form-submit-button", classes.formButton, classes.submitButton)}
+        className={classNames(FORM_BUTTON_CLASSES, "primary-form-submit-button text-secondary-main")}
         {...(isFriendlyUI() ? {
           variant: "contained",
           color: "primary",

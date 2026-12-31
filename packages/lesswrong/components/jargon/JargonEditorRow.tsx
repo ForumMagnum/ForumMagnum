@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { commentBodyStyles } from '@/themes/stylePiping';
 import classNames from 'classnames';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import { JargonTermForm } from './JargonTermForm';
@@ -10,6 +9,8 @@ import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useStyles } from '../hooks/useStyles';
 import { defineStyles } from '../hooks/defineStyles';
+import { getClassName } from '@/lib/jssStyles';
+import { commentContentStyles, type CommentContentStylesDefinition } from '@/components/common/ContentStylesValues';
 
 const JargonTermsUpdateMutation = gql(`
   mutation updateJargonTermJargonEditorRow($selector: SelectorInput!, $data: UpdateJargonTermDataInput!) {
@@ -21,151 +22,28 @@ const JargonTermsUpdateMutation = gql(`
   }
 `);
 
-export const formStyles = {
-  '& .form-section-default > div': {
-    display: "flex",
-    flexWrap: "wrap",
-  },
-  '& .ContentStyles-commentBody': {
-    fontSize: '1.1rem',
-  },
-  '& .form-component-EditorFormComponent': {
-    marginBottom: 0,
-    marginTop: 0,
-    width: '100%',
-  },
-  '& .form-component-default, & .MuiTextField-textField': {
-    marginBottom: 0,
-    marginTop: 0,
-    width: 150,
-    marginRight: 20
-  },
-}
-
-const styles = defineStyles("JargonEditorRow", (theme: ThemeType) => ({
-  root: {
-    width: '100%',
-    ...commentBodyStyles(theme, true),
-    marginTop: 0,
-    padding: '0 6px',
-    display: 'flex',
-    alignItems: 'center',
-    '&:hover $bottomButton': {
-      opacity: .5
-    }
-  },
-  unapproved: {
-    opacity: .5,
-    '&:hover': {
-      opacity: 1
-    }
-  },
-  editButton: {
-    cursor: 'pointer',
-    fontSize: '1rem',
-  },
-  leftButtons: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    marginLeft: 6
-  },
-  leftButton: {
-    opacity: 0,
-    transition: 'opacity 0.1s',
-    '&:hover': {
-      opacity: .7
+export const jargonFormStyles = defineStyles("JargonForm", () => ({
+  form: {
+    '& .form-section-default > div': {
+      display: "flex",
+      flexWrap: "wrap",
     },
-    minHeight: "auto !important",
-    minWidth: "auto !important",
-    cursor: 'pointer',
-    height: 26,
-    padding: 4,
-    paddingLeft: 4,
-    width: 26,
+    [`& .${getClassName<CommentContentStylesDefinition>("ContentStylesComment", "commentBody")}`]: {
+      fontSize: '1.1rem',
+    },
+    '& .form-component-EditorFormComponent': {
+      marginBottom: 0,
+      marginTop: 0,
+      width: '100%',
+    },
+    '& .form-component-default, & .MuiTextField-textField': {
+      marginBottom: 0,
+      marginTop: 0,
+      width: 150,
+      marginRight: 20
+    },
   },
-  hideIcon: {
-    cursor: 'pointer',
-    color: theme.palette.grey[500],
-    height: 16,
-    width: 16,
-    marginRight: 8,
-    opacity: 0,
-    '&:hover': {
-      opacity: 1
-    }
-  },
-  arrowRightButton: {
-    marginLeft: 8,
-    cursor: 'pointer',
-    color: theme.palette.grey[500],
-    height: 18,
-    width: 18,
-    opacity: 0,
-    '&:hover': {
-      opacity: 1
-    }
-  },
-  deleted: {
-    opacity: .4,
-  },
-  bottomButtons: {
-    marginTop: 8,
-    display: 'flex',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-  },
-  bottomButton: {
-    cursor: 'pointer',
-    padding: '6px 12px',
-    borderRadius: 4,
-    fontSize: '1rem',
-    opacity: .1,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[100],
-      opacity: 1
-    }
-  },
-  formStyles: { 
-    ...formStyles,
-    marginBottom: 12,
-    marginTop: 12,
-    width: '100%',
-  },
-  explanationContainer: {
-    cursor: 'text',
-    paddingBottom: 2
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
-    paddingRight: 24,
-    paddingLeft: 14,
-    '& svg': {
-      width: 16,
-      height: 16,
-    }
-  },
-  instancesOfJargonCount: {
-    width: 30,
-    textAlign: 'center', 
-    whiteSpace: 'nowrap',
-    color: theme.palette.grey[600],
-  },
-  definition: {
-    lineHeight: 1.6,
-    height: '1.8rem',
-    overflow: 'hidden',
-    minWidth: 100,
-    paddingRight: 8,
-    color: theme.palette.grey[500],
-    '& strong, & b': {
-      color: theme.palette.grey[900],
-      marginRight: 8
-    }
-  }
-}));
+}), { stylePriority: -1 });
 
 // Jargon editor row
 export const JargonEditorRow = ({jargonTerm, instancesOfJargonCount, setShowMoreTerms}: {
@@ -173,7 +51,8 @@ export const JargonEditorRow = ({jargonTerm, instancesOfJargonCount, setShowMore
   instancesOfJargonCount?: number,
   setShowMoreTerms: (expanded: boolean) => void,
 }) => {
-  const classes = useStyles(styles);
+  const commentClasses = useStyles(commentContentStyles);
+  const jargonFormClasses = useStyles(jargonFormStyles);
   const [edit, setEdit] = useState(false);
 
   const [updateJargonTerm] = useMutation(JargonTermsUpdateMutation);
@@ -229,11 +108,14 @@ export const JargonEditorRow = ({jargonTerm, instancesOfJargonCount, setShowMore
   }
   const jargonDefinition = jargonTerm?.contents?.html ?? '';
 
-  return <div className={classes.root}>
+  return <div className={classNames(
+    commentClasses.commentBodyExceptPointerEvents,
+    "group/jargon-editor-row mt-0 flex w-full items-center px-1.5 py-0",
+  )}>
       <div onClick={handleActiveChange}>
-        <Checkbox checked={jargonTerm.approved} className={classes.checkbox} />
+        <Checkbox checked={jargonTerm.approved} className="size-6 pr-6 pl-3.5 [&_svg]:size-4" />
       </div>
-      {edit ? <div className={classes.formStyles}>
+      {edit ? <div className={classNames(jargonFormClasses.form, "my-3 w-full")}>
           <JargonTermForm
             initialData={jargonTerm}
             postId={jargonTerm.postId}
@@ -251,20 +133,23 @@ export const JargonEditorRow = ({jargonTerm, instancesOfJargonCount, setShowMore
           deleted={jargonTerm.deleted}
           forceTooltip={true}
         >
-          <div className={classNames(classes.explanationContainer, !jargonTerm.approved && classes.unapproved)} onClick={() => {
+          <div className={classNames("cursor-text pb-0.5", !jargonTerm.approved && "opacity-50 hover:opacity-100")} onClick={() => {
             setShowMoreTerms(true);
             setEdit(true);
           }}>
-            <ContentItemBody className={classes.definition} dangerouslySetInnerHTML={{ __html: jargonDefinition }} />
+            <ContentItemBody className="h-[1.8rem] min-w-[100px] overflow-hidden pr-2 leading-[1.6] text-grey-500 [&_b]:mr-2 [&_b]:text-grey-900 [&_strong]:mr-2 [&_strong]:text-grey-900" dangerouslySetInnerHTML={{ __html: jargonDefinition }} />
           </div>
         </JargonTooltip>}
       <LWTooltip title={<div>{jargonTerm.term} is used {instancesOfJargonCount} times in this post</div>} placement="right">
-        <div className={classNames(classes.instancesOfJargonCount, !jargonTerm.approved && classes.unapproved)}>
+        <div className={classNames(
+          "w-[30px] text-center whitespace-nowrap text-grey-600",
+          !jargonTerm.approved && "opacity-50 hover:opacity-100",
+        )}>
           {instancesOfJargonCount}
         </div>
       </LWTooltip>
       <LWTooltip title={<div><div>Remove from list</div><div><em>(You can unhide it later)</em></div></div>} placement="right">
-        <span onClick={() => handleDelete()} className={classes.bottomButton}>
+        <span onClick={() => handleDelete()} className="cursor-pointer rounded-[4px] px-3 py-1.5 text-[1rem] opacity-10 group-hover/jargon-editor-row:opacity-50 hover:bg-grey-100">
           x
         </span>
       </LWTooltip>  

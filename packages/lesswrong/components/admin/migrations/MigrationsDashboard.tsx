@@ -4,28 +4,13 @@ import React from 'react';
 import { userIsAdmin } from '../../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../../common/withUser';
 import { useQuery } from "@/lib/crud/useQuery";
-import MigrationsDashboardRow, { rowStyles } from './MigrationsDashboardRow';
+import MigrationsDashboardRow from './MigrationsDashboardRow';
 import SingleColumnSection from "../../common/SingleColumnSection";
 import Loading from "../../vulcan-core/Loading";
 import SectionTitle from "../../common/SectionTitle";
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { greyBorder } from '@/themes/colorUtil';
-
-const styles = defineStyles("MigrationsDashboard", (theme: ThemeType) => ({
-  ...rowStyles,
-  row: {
-    display: 'flex',
-    fontWeight: 'bold',
-    fontSize: 17,
-    borderBottom: greyBorder("2px", 1.0),
-    marginBottom: 4,
-  }
-}));
 
 const MigrationsDashboard = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { data, loading } = useQuery(gql(`
     query MigrationsDashboardQuery {
@@ -47,11 +32,11 @@ const MigrationsDashboard = () => {
   return <SingleColumnSection>
     <SectionTitle title="Migrations" />
     {loading && <Loading/>}
-    <div className={classes.row}>
-      <span className={classes.name}>Name</span>
-      <span className={classes.middleColumn}>Date Written</span>
-      <span className={classes.middleColumn}>Status</span>
-      <span className={classes.lastRun}>Last Run (Started)</span>
+    <div className="mb-1 flex border-b-2 border-grey-alpha text-[17px] font-bold">
+      <span className="mr-2.5 grow">Name</span>
+      <span className="mr-2.5 min-w-[100px]">Date Written</span>
+      <span className="mr-2.5 min-w-[100px]">Status</span>
+      <span className="min-w-[140px]">Last Run (Started)</span>
     </div>
     {data?.MigrationsDashboard?.migrations && data.MigrationsDashboard.migrations.map((migration: AnyBecauseTodo) =>
       <MigrationsDashboardRow key={migration.name} migration={migration}/>)}

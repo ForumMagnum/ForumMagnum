@@ -1,26 +1,11 @@
 import React, { CSSProperties } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TableOfContentsDivider", (theme: ThemeType) => ({
-  divider: {
-    width: 80,
-    marginBottom:8,
-    marginRight: "auto",
-    borderBottom: theme.palette.border.faint,
-    paddingBottom: 8,
-    display:"block",
-  }
-}))
-export type TableOfContentsDividerStyles = typeof styles;
 
 const TableOfContentsDivider = ({ scaleStyling }: {
   scaleStyling?: CSSProperties
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.divider} style={scaleStyling}/>
+  return <div className="TableOfContentsDivider-divider mr-auto mb-2 block w-20 border-b border-grey-alpha/10 pb-2" style={scaleStyling}/>
 }
 
 export default TableOfContentsDivider;
-
 
 

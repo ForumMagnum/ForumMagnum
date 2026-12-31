@@ -2,9 +2,8 @@ import React from "react";
 import { useHover } from "../common/withHover";
 import { getTagCreateUrl } from "../../lib/collections/tags/helpers";
 import PopperCard from "../common/PopperCard";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
-import DropdownDivider from "../dropdowns/DropdownDivider";
+import SimpleDivider from "../widgets/SimpleDivider";
 
 const NewWikiTagMenu = ({ children }: { children: React.ReactNode }) => {
   const subMenuHover = useHover();
@@ -13,7 +12,7 @@ const NewWikiTagMenu = ({ children }: { children: React.ReactNode }) => {
     <span {...subMenuHandlers}>
       {children}
       <PopperCard open={subMenuIsOpen} anchorEl={subMenuAnchor} placement="right-start">
-        <DropdownMenu>
+        <div>
           <div onClick={() => closeSubMenu()}>
             <DropdownItem
             title="Wiki Only"
@@ -23,13 +22,13 @@ const NewWikiTagMenu = ({ children }: { children: React.ReactNode }) => {
               title="Wiki + Tag"
               to={getTagCreateUrl()}
             />
-            <DropdownDivider />
+            <SimpleDivider />
             <DropdownItem
               title={<span><em>What's the difference?</em></span>}
               to="/w/what-s-a-wikitag"
             />
           </div>
-        </DropdownMenu>
+        </div>
       </PopperCard>
     </span>
   );

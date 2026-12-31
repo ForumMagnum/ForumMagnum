@@ -2,35 +2,10 @@ import React from "react";
 import { UltraFeedCommentItem, UltraFeedCompressedCommentsItem } from "./UltraFeedCommentItem";
 import { FeedCommentMetaInfo, FeedItemDisplayStatus } from "./ultraFeedTypes";
 import { UltraFeedSettingsType } from "./ultraFeedSettingsTypes";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import classNames from "classnames";
-import { breakpoints } from "@/lib/breakpoints";
 
-const styles = defineStyles("UltraFeedThreadCommentsList", (theme: ThemeType) => ({
-  commentItem: {
-    position: 'relative',
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
-  },
-  readItem: {
-    [breakpoints.down('sm')]: {
-      borderLeft: theme.palette.border.readUltraFeedBorder,
-      borderRight: theme.palette.border.readUltraFeedBorder,
-    },
-  },
-  readWithReadNext: {
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-  },
-  firstItemRead: {
-    [breakpoints.down('sm')]: {
-      '&:first-child': {
-        borderTop: theme.palette.border.readUltraFeedBorder
-      },
-    },
-  },
-}));
+const COMMENT_ITEM_CLASSES = "relative border-b-2 border-b-grey-alpha/5 last:border-b-0 dark:border-b dark:border-b-grey-alpha/20";
+const READ_ITEM_CLASSES = "max-md:border-r-2 max-md:border-l-2 max-md:border-r-grey-200 max-md:border-l-grey-200 max-md:first:border-t-2 max-md:first:border-t-grey-200";
 
 type CompressedItem = UltraFeedComment | { placeholder: true; hiddenComments: UltraFeedComment[] };
 
@@ -89,24 +64,9 @@ const UltraFeedThreadCommentsList = ({
   onBranchToggle,
   onNewReplyEdit,
 }: UltraFeedThreadCommentsListProps) => {
-  const classes = useStyles(styles);
-
   const isCommentRead = (commentId: string) => {
     const metaInfo = commentMetaInfos?.[commentId];
     return !!metaInfo?.lastViewed || !!metaInfo?.lastInteracted;
-  };
-
-  const isNextItemRead = (commentIndex: number) => {
-    if (commentIndex >= compressedItems.length - 1) return false;
-    
-    const nextItem = compressedItems[commentIndex + 1];
-    if ("placeholder" in nextItem) {
-      // For placeholder items, check if ALL hidden comments are read
-      return nextItem.hiddenComments.every(h => isCommentRead(h._id));
-    } else {
-      // For regular comments
-      return isCommentRead(nextItem._id);
-    }
   };
 
   return (
@@ -116,16 +76,10 @@ const UltraFeedThreadCommentsList = ({
           const hiddenCount = item.hiddenComments.length;
           const anyHighlighted = item.hiddenComments.some(h => highlightStatuses[h._id]);
           const allRead = item.hiddenComments.every(h => isCommentRead(h._id));
-          const nextItemIsRead = isNextItemRead(commentIndex);
-          const isReadAndNextItemIsRead = allRead && nextItemIsRead;
           
           return (
             <div 
-              className={classNames(classes.commentItem, {
-                [classes.readItem]: allRead,
-                [classes.readWithReadNext]: isReadAndNextItemIsRead,
-                [classes.firstItemRead]: commentIndex === 0 && allRead
-              })} 
+              className={classNames(COMMENT_ITEM_CLASSES, allRead && READ_ITEM_CLASSES)}
               key={`placeholder-${commentIndex}`}
             >
               <UltraFeedCompressedCommentsItem
@@ -152,8 +106,6 @@ const UltraFeedThreadCommentsList = ({
           const navigationProps = getNavigationProps(cId, visibleComments);
           const isNewReply = Object.values(newReplies).some(reply => reply._id === cId);
           const isRead = isCommentRead(cId);
-          const nextItemIsRead = isNextItemRead(commentIndex);
-          const isReadAndNextItemIsRead = isRead && nextItemIsRead;
           
           const shouldShowPostTitle = focusedCommentId 
             ? cId === focusedCommentId 
@@ -162,11 +114,7 @@ const UltraFeedThreadCommentsList = ({
           return (
             <div 
               key={cId} 
-              className={classNames(classes.commentItem, { 
-                [classes.readItem]: isRead,
-                [classes.readWithReadNext]: isReadAndNextItemIsRead,
-                [classes.firstItemRead]: commentIndex === 0 && isRead
-              })}
+              className={classNames(COMMENT_ITEM_CLASSES, isRead && READ_ITEM_CLASSES)}
             >
               <UltraFeedCommentItem
                 comment={item}

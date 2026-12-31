@@ -3,50 +3,10 @@ import AccountCircleIcon from '@/lib/vendor/@material-ui/icons/src/AccountCircle
 import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 export const PROFILE_IMG_DIAMETER = 36
-export const PROFILE_IMG_DIAMETER_MOBILE = 26
 
-const styles = defineStyles('ProfilePhoto', (theme: ThemeType) => ({
-  img: {
-    height: PROFILE_IMG_DIAMETER,
-    width: PROFILE_IMG_DIAMETER,
-    borderRadius: '50%',
-    [breakpoints.down('xs')]: {
-      height: PROFILE_IMG_DIAMETER_MOBILE,
-      width: PROFILE_IMG_DIAMETER_MOBILE
-    }
-  },
-  emptyProfileImg: {
-    color: theme.palette.grey[400],
-    fontSize: PROFILE_IMG_DIAMETER,
-    [breakpoints.down('xs')]: {
-      fontSize: PROFILE_IMG_DIAMETER_MOBILE,
-    }
-  },
-  defaultProfileImg: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    background: theme.palette.grey[400],
-    color: theme.palette.grey[0],
-    fontFamily: theme.typography.fontFamily,
-    fontSize: PROFILE_IMG_DIAMETER/2,
-    textTransform: 'uppercase',
-    overflow: 'hidden',
-    [breakpoints.down('xs')]: {
-      fontSize: PROFILE_IMG_DIAMETER_MOBILE/2,
-    }
-  },
-  profileImg: {
-    'box-shadow': `3px 3px 1px ${theme.palette.boxShadowColor(.25)}`,
-    '-webkit-box-shadow': `0px 0px 2px 0px ${theme.palette.boxShadowColor(.25)}`,
-    '-moz-box-shadow': `3px 3px 1px ${theme.palette.boxShadowColor(.25)}`,
-  },
-}))
+const IMG_CLASSES = "size-9 rounded-full max-sm:size-[26px]";
 
 const getUserInitials = (displayName: string) => {
   // TODO: include uppercase char that comes after lowercase char
@@ -73,12 +33,10 @@ const ProfilePhoto = ({user, noLink=false, className}: {
   noLink?: boolean,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
-
   // placeholder icon, in case nothing else is available
   let imgNode = <AccountCircleIcon
     viewBox="3 3 18 18"
-    className={classNames(classes.img, classes.emptyProfileImg)}
+    className={classNames(IMG_CLASSES, "text-[36px] text-grey-400 max-sm:text-[26px]")}
   />
   
   // if for some reason we have no user, just show the placeholder icon
@@ -93,12 +51,15 @@ const ProfilePhoto = ({user, noLink=false, className}: {
     imgNode = <CloudinaryImage2
       imgProps={{q: '100', h: `${PROFILE_IMG_DIAMETER*2}`, w: `${PROFILE_IMG_DIAMETER*2}`}}
       publicId={user.profileImageId}
-      className={classNames(classes.img, classes.profileImg)}
+      className={classNames(IMG_CLASSES, "shadow-[0_0_2px_0_--alpha(var(--lw-color-grey-alpha)/25%)]")}
     />
   } else if (user.displayName) {
     // if the user has no profile photo, default to using their initials
     // TODO: instead of a single grey background, randomly assign a color
-    imgNode = <div className={classNames(classes.img, classes.defaultProfileImg)}>
+    imgNode = <div className={classNames(
+      IMG_CLASSES,
+      "flex items-center justify-center overflow-hidden bg-grey-400 font-sans text-[18px] text-grey-0 uppercase max-sm:text-[13px]",
+    )}>
       {getUserInitials(user.displayName)}
     </div>
   }
@@ -112,6 +73,3 @@ const ProfilePhoto = ({user, noLink=false, className}: {
 
 
 export default ProfilePhoto;
-
-
-

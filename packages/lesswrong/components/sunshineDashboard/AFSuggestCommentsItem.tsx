@@ -8,7 +8,6 @@ import PlusOneIcon from '@/lib/vendor/@material-ui/icons/src/PlusOne';
 import UndoIcon from '@/lib/vendor/@material-ui/icons/src/Undo';
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear';
 import withErrorBoundary from '../common/withErrorBoundary'
-import { afSubmissionHeader, afSubmissionHeaderText } from "./AFSuggestPostsItem";
 import SunshineListItem from "./SunshineListItem";
 import SidebarHoverOver from "./SidebarHoverOver";
 import { Typography } from "../common/Typography";
@@ -23,8 +22,6 @@ import OmegaIcon from "../icons/OmegaIcon";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen/gql";
 import { SetCommentSuggestedForAlignmentMutation } from '../alignment-forum/alignmentSuggestionMutations';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ReviewCommentForAlignmentMutation = gql(`
   mutation reviewCommentForAlignment($commentId: String!, $approved: Boolean!) {
@@ -34,19 +31,9 @@ const ReviewCommentForAlignmentMutation = gql(`
   }
 `);
 
-const styles = defineStyles('AFSuggestCommentsItem', (theme: ThemeType) => ({
-  afSubmissionHeader: {
-    ...afSubmissionHeader(theme)
-  },
-  afSubmissionHeaderText: {
-    ...afSubmissionHeaderText(theme)
-  }
-}))
-
 const AFSuggestCommentsItem = ({comment}: {
   comment: SuggestAlignmentComment,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [setCommentSuggestedForAlignment] = useMutation(SetCommentSuggestedForAlignmentMutation);
   const [reviewCommentForAlignment] = useMutation(ReviewCommentForAlignmentMutation);
@@ -76,7 +63,7 @@ const AFSuggestCommentsItem = ({comment}: {
         <SidebarHoverOver hover={hover} anchorEl={anchorEl} >
           <Typography variant="body2">
             { userHasSelfSuggested && <div>
-              <ContentStyles contentType="comment" className={classes.afSubmissionHeaderText}>
+              <ContentStyles contentType="comment" className="italic">
                 AF Submission
               </ContentStyles>
               <SunshineSendMessageWithDefaults user={comment.user} />

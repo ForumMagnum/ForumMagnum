@@ -7,8 +7,6 @@ import LWTooltip from "../common/LWTooltip";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { TARGET_REVIEW_VOTING_NUM } from '@/lib/collections/reviewVotes/constants';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const reviewVoteFragmentMultiQuery = gql(`
   query multiReviewVoteReviewProgressVotingQuery($selector: ReviewVoteSelector, $limit: Int, $enableTotal: Boolean) {
@@ -21,34 +19,9 @@ const reviewVoteFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ReviewProgressVoting', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    marginRight: 4
-  },
-  icon: {
-    width: 16,
-    color: theme.palette.grey[500],
-    transform: "rotate(45deg)",
-  },
-  filledIcon: {
-    width: 12,
-    height: 12,
-    marginRight: 4,
-    border: theme.palette.border.intense,
-    borderColor: theme.palette.primary.main,
-    backgroundColor: theme.palette.primary.light,
-    opacity: .7,
-    transform: "rotate(45deg)",
-    borderRadius: 2
-  },
-}));
-
 export const ReviewProgressVoting = ({reviewYear}: {
   reviewYear: ReviewYear
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const { data } = useQuery(reviewVoteFragmentMultiQuery, {
     variables: {
@@ -72,16 +45,15 @@ export const ReviewProgressVoting = ({reviewYear}: {
     <p><em>{totalVotes ? `You've voted on ${totalVotes} posts in the ${reviewYear} Review${totalVotes >= TARGET_REVIEW_VOTING_NUM ? "!" : "."}` : "You haven't voted on any posts yet."}</em></p>
     {totalVotes < TARGET_REVIEW_VOTING_NUM && <>
     <div>It'd be helpful if you voted on at least {TARGET_REVIEW_VOTING_NUM} posts. More votes from established users improves the signal/noise of the review vote. (If there weren't {TARGET_REVIEW_VOTING_NUM} posts you found longterm valuable, it's fine to vote "0").</div></>}</div>} placement="top">
-  <div className={classes.root}>
+  <div className="mr-1 flex items-center">
     {reviewsResults.map(review => {
-      return <div className={classes.filledIcon} key={review._id}/>
+      return <div className="mr-1 size-3 rotate-45 rounded-[2px] border-2 border-primary-main bg-primary-light opacity-70" key={review._id}/>
     })}
-    {range(0, uncheckedBoxes).map(a => <CropSquareIcon className={classes.icon} key={`${currentUser?._id}${a}`}/>) }
+    {range(0, uncheckedBoxes).map(a => <CropSquareIcon className="w-4 rotate-45 text-grey-500" key={`${currentUser?._id}${a}`}/>) }
   </div>
 </LWTooltip></div>
 }
 
 export default ReviewProgressVoting;
-
 
 

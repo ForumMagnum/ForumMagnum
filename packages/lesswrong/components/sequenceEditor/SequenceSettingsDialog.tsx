@@ -10,30 +10,9 @@ import { MuiTextField } from "../form-components/MuiTextField";
 import { FormUserSelect } from "../form-components/UserSelect";
 import { useCurrentUser } from "../common/withUser";
 import { userIsAdmin, userIsAdminOrMod, userIsMemberOf } from "@/lib/vulcan-users/permissions";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useSequenceEditor } from "./SequenceEditorContext";
 
-const styles = defineStyles("SequenceSettingsDialog", (theme: ThemeType) => ({
-  section: {
-    marginBottom: 20,
-  },
-  sectionTitle: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 600,
-    textTransform: "uppercase",
-    letterSpacing: "0.04em",
-    color: theme.palette.greyAlpha(0.55),
-    marginBottom: 8,
-  },
-  field: {
-    marginBottom: 8,
-  },
-  deleteButton: {
-    color: theme.palette.error.main,
-    marginRight: "auto",
-  },
-}));
+const SECTION_TITLE_CLASSES = "mb-2 text-[13px] font-semibold tracking-[0.04em] text-grey-alpha/55 uppercase";
 
 type SequenceSettings = Pick<SequencesEdit,
   "hideFromAuthorPage" | "af" | "userId" | "curatedOrder" | "userProfileOrder" | "canonicalCollectionSlug" | "hidden" | "noindex"
@@ -51,7 +30,6 @@ type SequenceSettings = Pick<SequencesEdit,
  * queued: that save decides.
  */
 const SequenceSettingsDialog = ({ onClose, onDelete }: { onClose: () => void, onDelete: () => void }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { sequence, saveSequenceNow } = useSequenceEditor();
 
@@ -91,8 +69,8 @@ const SequenceSettingsDialog = ({ onClose, onDelete }: { onClose: () => void, on
   return <LWDialog open onClose={onClose}>
     <DialogTitle>Settings</DialogTitle>
     <DialogContent>
-      <div className={classes.section}>
-        <div className={classes.sectionTitle}>Visibility</div>
+      <div className="mb-5">
+        <div className={SECTION_TITLE_CLASSES}>Visibility</div>
         <form.Field name="hideFromAuthorPage" listeners={{ onChange: ({ value }) => saveSetting("hideFromAuthorPage", value, { hideFromAuthorPage: value }) }}>
           {(field) => <FormComponentCheckbox field={field} label="Hide from my user profile" />}
         </form.Field>
@@ -103,24 +81,24 @@ const SequenceSettingsDialog = ({ onClose, onDelete }: { onClose: () => void, on
         }
       </div>
 
-      {userIsAdminOrMod(currentUser) && <div className={classes.section}>
-        <div className={classes.sectionTitle}>Admin Controls</div>
-        {userIsAdmin(currentUser) && <div className={classes.field}>
+      {userIsAdminOrMod(currentUser) && <div className="mb-5">
+        <div className={SECTION_TITLE_CLASSES}>Admin Controls</div>
+        {userIsAdmin(currentUser) && <div className="mb-2">
           <form.Field name="userId" listeners={{ onChange: ({ value }) => value && saveSetting("userId", value, { userId: value }) }}>
             {(field) => <FormUserSelect field={field} label="Set author" />}
           </form.Field>
         </div>}
-        {userIsAdmin(currentUser) && <div className={classes.field}>
+        {userIsAdmin(currentUser) && <div className="mb-2">
           <form.Field name="curatedOrder" listeners={{ onBlur: ({ value }) => saveSetting("curatedOrder", value, { curatedOrder: value }) }}>
             {(field) => <MuiTextField field={field} type="number" label="Curated order" />}
           </form.Field>
         </div>}
-        <div className={classes.field}>
+        <div className="mb-2">
           <form.Field name="userProfileOrder" listeners={{ onBlur: ({ value }) => saveSetting("userProfileOrder", value, { userProfileOrder: value }) }}>
             {(field) => <MuiTextField field={field} type="number" label="User profile order" />}
           </form.Field>
         </div>
-        {userIsAdmin(currentUser) && <div className={classes.field}>
+        {userIsAdmin(currentUser) && <div className="mb-2">
           <form.Field name="canonicalCollectionSlug" listeners={{ onBlur: ({ value }) => saveSetting("canonicalCollectionSlug", value, { canonicalCollectionSlug: value }) }}>
             {(field) => <MuiTextField field={field} label="Collection slug" />}
           </form.Field>
@@ -134,7 +112,7 @@ const SequenceSettingsDialog = ({ onClose, onDelete }: { onClose: () => void, on
       </div>}
     </DialogContent>
     <DialogActions>
-      <Button className={classes.deleteButton} onClick={onDelete}>Delete sequence</Button>
+      <Button className="mr-auto text-error-main" onClick={onDelete}>Delete sequence</Button>
       <Button onClick={onClose}>Done</Button>
     </DialogActions>
   </LWDialog>;

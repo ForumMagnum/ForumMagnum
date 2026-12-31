@@ -30,13 +30,13 @@ export type FormLabelClassKey =
 export const styles = defineStyles("MuiFormLabel", theme => ({
   /* Styles applied to the root element. */
   root: {
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     color: theme.palette.text.secondary,
-    fontSize: theme.typography.pxToRem(16),
+    fontSize: "1rem",
     lineHeight: 1,
     padding: 0,
     '&$focused': {
-      color: theme.palette.primary[theme.palette.type === 'light' ? 'dark' : 'light'],
+      color: theme.palette.primary[theme.dark ? 'light' : 'dark'],
     },
     '&$disabled': {
       color: theme.palette.text.disabled,

@@ -60,7 +60,6 @@ import { CaretRightFillIcon } from '../../icons/CaretRightFillIcon';
 import { CkFootnoteIcon } from '../../icons/CkFootnoteIcon';
 import { MarkdownIcon } from '../../icons/MarkdownIcon';
 import ForumIcon from '@/components/common/ForumIcon';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { useCurrentUser } from '@/components/common/withUser';
 import { useMessages } from '@/components/common/withMessages';
@@ -70,37 +69,11 @@ import { INSERT_QUERY_INPUT_COMMAND } from '@/components/research/lexical/QueryI
 import { InsertReviewResultsDialog } from '../../embeds/ReviewResultsEmbed/InsertReviewResultsDialog';
 import { INSERT_IFRAME_WIDGET_CLEAR_COMMAND, INSERT_IFRAME_WIDGET_COMMAND } from '../../embeds/IframeWidgetEmbed/IframeWidgetPlugin';
 import { INSERT_LLM_CONTENT_BLOCK_COMMAND } from '@/components/editor/lexicalPlugins/llmContentOutput/LLMContentBlockPlugin';
-import {
-  typeaheadPopover,
-  typeaheadList,
-  typeaheadListItem,
-  typeaheadItem,
-  typeaheadItemText,
-  typeaheadItemIcon,
-  componentPickerMenu,
-} from '../../styles/typeaheadStyles';
+import { LEXICAL_TYPEAHEAD_ITEM_CLASSES, LEXICAL_TYPEAHEAD_POPOVER_CLASSES, LEXICAL_TYPEAHEAD_LIST_CLASSES } from '../../styles/typeaheadStyles';
 import omit from 'lodash/omit';
 import dynamic from 'next/dynamic';
 
 const PasteMarkdownDialog = dynamic(() => import('../PasteMarkdownPlugin/PasteMarkdownDialog').then(mod => mod.PasteMarkdownDialog), { ssr: false });
-
-const styles = defineStyles('LexicalComponentPicker', (theme: ThemeType) => ({
-  popover: {
-    ...typeaheadPopover(theme),
-    ...componentPickerMenu(),
-  },
-  list: {
-    ...typeaheadList(theme),
-    maxHeight: 36 * 10.5,
-  },
-  listItem: typeaheadListItem(theme),
-  item: typeaheadItem(theme),
-  text: typeaheadItemText(),
-  icon: {
-    ...typeaheadItemIcon(),
-    opacity: 0.6,
-  },
-}));
 
 const iconStyle = { display: 'flex', width: 18, height: 18, marginRight: 8, marginTop: 2, opacity: 0.6 };
 
@@ -141,13 +114,14 @@ function ComponentPickerMenuItem({index, isSelected, onClick, onMouseEnter, opti
   onMouseEnter: () => void;
   option: ComponentPickerOption;
 }) {
-  const classes = useStyles(styles);
-
   return (
     <li
       key={option.key}
       tabIndex={-1}
-      className={classNames(classes.item, classes.listItem, { selected: isSelected })}
+      className={classNames(
+        LEXICAL_TYPEAHEAD_ITEM_CLASSES,
+        isSelected ? "bg-grey-200" : "bg-grey-0",
+      )}
       ref={option.setRefElement}
       role="option"
       aria-selected={isSelected}
@@ -155,7 +129,7 @@ function ComponentPickerMenuItem({index, isSelected, onClick, onMouseEnter, opti
       onMouseEnter={onMouseEnter}
       onClick={onClick}>
       {option.icon}
-      <span className={classes.text}>{option.title}</span>
+      <span className="flex min-w-[150px] grow leading-5">{option.title}</span>
     </li>
   );
 }
@@ -205,7 +179,6 @@ function useBaseOptions(
   inResearchContext: boolean,
   isSuggestionMode: boolean,
 ) {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const isAdminUser = userIsAdmin(currentUser);
   return [
@@ -247,7 +220,7 @@ function useBaseOptions(
       }
     }),
     new ComponentPickerOption('Footnote', {
-      icon: <CkFootnoteIcon className={classes.icon} />,
+      icon: <CkFootnoteIcon className="mt-0.5 mr-2 flex size-[18px] opacity-60 select-none" />,
       keywords: ['footnote', 'note', 'reference'],
       onSelect: () =>
         editor.dispatchCommand(INSERT_FOOTNOTE_COMMAND, {}),
@@ -463,8 +436,6 @@ export default function ComponentPickerMenuPlugin({ isSuggestionMode = false }: 
     [editor],
   );
 
-  const classes = useStyles(styles);
-
   return (
     <>
       <LexicalTypeaheadMenuPlugin<ComponentPickerOption>
@@ -478,8 +449,8 @@ export default function ComponentPickerMenuPlugin({ isSuggestionMode = false }: 
         ) =>
           anchorElementRef.current && options.length
             ? ReactDOM.createPortal(
-                <div className={classes.popover}>
-                  <ul className={classes.list}>
+                <div className={classNames(LEXICAL_TYPEAHEAD_POPOVER_CLASSES, "w-[200px]")}>
+                  <ul className={classNames(LEXICAL_TYPEAHEAD_LIST_CLASSES, "max-h-[378px]")}>
                     {options.map((option, i: number) => (
                       <ComponentPickerMenuItem
                         index={i}

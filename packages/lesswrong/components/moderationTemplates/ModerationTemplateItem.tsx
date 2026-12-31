@@ -7,35 +7,19 @@ import { ContentItemBody } from "../contents/ContentItemBody";
 import MetaInfo from "../common/MetaInfo";
 import BasicFormStyles from "../form-components/BasicFormStyles";
 import Row from "../common/Row";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("ModerationTemplateItem", (theme: ThemeType) => ({
-  root: {
-    border: theme.palette.border.commentBorder,
-    ...theme.typography.body2,
-    padding: 16,
-    background: theme.palette.panelBackground.default,
-    marginBottom: 16,
-    marginTop: 16
-  },
-  deleted: {
-    color: theme.palette.grey[500]
-  },
-  highlighted: {
-    border: theme.palette.border.intense
-  }
-}));
 
 export const ModerationTemplateItem = ({template}: {
   template: ModerationTemplateFragment
 }) => {
-  const classes = useStyles(styles);
   const [edit, setEdit] = useState<boolean>(false)
 
   const {hash} = useLocation()
   
-  return <DeferRender ssr={false}><div className={classNames(classes.root, {[classes.deleted]: template.deleted, [classes.highlighted]: hash === `#${template._id}`})}>
+  return <DeferRender ssr={false}><div className={classNames(
+    "my-4 bg-panel-default p-4 type-body2",
+    hash === `#${template._id}` ? "border-2 border-grey-alpha/50" : "border border-comment-border",
+    template.deleted && "text-grey-500",
+  )}>
     <Row>
       <h3>{template.name}{template.deleted && <> [Deleted]</>}</h3>
       <a onClick={() => setEdit(!edit)}><MetaInfo>Edit</MetaInfo></a>
@@ -61,6 +45,5 @@ export const ModerationTemplateItem = ({template}: {
 }
 
 export default ModerationTemplateItem;
-
 
 

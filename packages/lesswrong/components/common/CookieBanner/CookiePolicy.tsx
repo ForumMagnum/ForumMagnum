@@ -1,68 +1,11 @@
 import React, { FC, PropsWithChildren } from "react";
-import { CENTRAL_COLUMN_WIDTH } from '@/components/posts/PostsPage/constants';
 import { useDialog } from "../withDialog";
 import { CookiesTable } from "../../../lib/cookies/utils";
 import CookieDialog from "./CookieDialog";
 import { Typography } from "../Typography";
 import CookieTable from "./CookieTable";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const PADDING = 15;
-
-const styles = defineStyles("CookiePolicy", (theme: ThemeType) => ({
-  root: {
-    maxWidth: CENTRAL_COLUMN_WIDTH,
-    marginLeft: "auto",
-    marginRight: "auto",
-    marginBottom: 24,
-    "& .Typography-body1": {
-      paddingBottom: PADDING,
-      "& a": {
-        color: theme.palette.primary.main,
-      },
-    },
-  },
-  bold: {
-    fontWeight: "bold",
-  },
-  title: {
-    textAlign: "center",
-    fontSize: "2.2em",
-    marginTop: 40,
-  },
-  lastUpdated: {
-    fontWeight: "bold",
-    fontSize: "1.2em",
-    textAlign: "center",
-    margin: 30 - PADDING,
-    padding: PADDING,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
-  heading: {
-    paddingTop: 20,
-    fontWeight: "bold",
-  },
-  subheading: {
-    textDecoration: "underline",
-  },
-  bullet: {
-    marginRight: 15,
-  },
-  subbullet: {
-    margin: "0 15px 0 25px",
-  },
-  cookiePreamble: {
-    paddingBottom: "0px !important",
-  },
-  cookieTable: {
-    "& .CookieTable-heading": {
-      paddingBottom: "0 !important",
-      marginTop: 10,
-      marginBottom: 10,
-    },
-  },
-}));
+const COOKIE_TABLE_CLASSES = "[&_.CookieTable-heading]:my-2.5 [&_.CookieTable-heading]:pb-0!";
 
 const ExternalLink: FC<PropsWithChildren<{ href: string }>> = ({ href, children }) => (
   <a href={href} target="_blank" rel="noreferrer">
@@ -71,7 +14,6 @@ const ExternalLink: FC<PropsWithChildren<{ href: string }>> = ({ href, children 
 );
 
 const CookiePolicy = () => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
 
   const uniqueNecessaryThirdParties = [
@@ -103,11 +45,11 @@ const CookiePolicy = () => {
     .reverse();
 
   return (
-    <div className={classes.root}>
-      <Typography variant="display1" className={classes.title}>
+    <div className="mx-auto mb-6 max-w-post-column [&_.type-body1]:pb-[15px] [&_.type-body1_a]:text-primary-main">
+      <Typography variant="display1" className="mt-10 text-center text-[2.2em]">
         Cookie Notice
       </Typography>
-      <Typography variant="body1" className={classes.lastUpdated}>
+      <Typography variant="body1" className="m-[15px] p-[15px] text-center font-sans text-[1.2em] font-bold">
         Last Updated: April 26, 2023
       </Typography>
       <Typography variant="body1">
@@ -135,7 +77,7 @@ const CookiePolicy = () => {
         You can see the Effective Ventures Foundation cookie notice{" "}
         <ExternalLink href="https://ev.org/cookie-policy/">here</ExternalLink>.
       </Typography>
-      <Typography variant="body1" className={classes.heading}>
+      <Typography variant="body1" className="pt-5 font-bold">
         What are cookies?
       </Typography>
       <Typography variant="body1">
@@ -159,7 +101,7 @@ const CookiePolicy = () => {
         parties use cookies and whether your cookie data will be transferred to a third country. We've set out below
         which third party cookies we use.
       </Typography>
-      <Typography variant="body1" className={classes.heading}>
+      <Typography variant="body1" className="pt-5 font-bold">
         What cookies do we use and what information do they collect?
       </Typography>
       <Typography variant="body1">
@@ -168,7 +110,7 @@ const CookiePolicy = () => {
         irregular site behaviour, prevent fraudulent activity and improve security; or that allow you to make use of our
         functions such as making donations, saved search or similar functions. These cookies expire after 24 months.
       </Typography>
-      <Typography variant="body1" className={classes.cookiePreamble}>
+      <Typography variant="body1" className="pb-0!">
         The cookies we use in this category are:
       </Typography>
       {uniqueNecessaryThirdParties.map((name) => (
@@ -176,7 +118,7 @@ const CookiePolicy = () => {
           type={"necessary"}
           thirdPartyName={name}
           key={`necessary_${name}`}
-          className={classes.cookieTable}
+          className={COOKIE_TABLE_CLASSES}
         />
       ))}
       <br />
@@ -184,7 +126,7 @@ const CookiePolicy = () => {
         <b>Functional cookies:</b> these cookies enable functionalities that are not strictly necessary for the website
         to be usable, such as allowing you to contact us for support via Intercom. These cookies expire after 24 months.
       </Typography>
-      <Typography variant="body1" className={classes.cookiePreamble}>
+      <Typography variant="body1" className="pb-0!">
         The cookies we use in this category are:
       </Typography>
       {uniqueFunctionalThirdParties.map((name) => (
@@ -192,7 +134,7 @@ const CookiePolicy = () => {
           type={"functional"}
           thirdPartyName={name}
           key={`functional_${name}`}
-          className={classes.cookieTable}
+          className={COOKIE_TABLE_CLASSES}
         />
       ))}
       <br />
@@ -206,7 +148,7 @@ const CookiePolicy = () => {
         language preference), your interests and the presentation of the website (such as the font size). These cookies
         expire after 24 months.
       </Typography>
-      <Typography variant="body1" className={classes.cookiePreamble}>
+      <Typography variant="body1" className="pb-0!">
         The cookies we use in this category are:
       </Typography>
       {uniqueAnalyticsThirdParties.map((name) => (
@@ -214,7 +156,7 @@ const CookiePolicy = () => {
           type={"analytics"}
           thirdPartyName={name}
           key={`analytics_${name}`}
-          className={classes.cookieTable}
+          className={COOKIE_TABLE_CLASSES}
         />
       ))}
     </div>

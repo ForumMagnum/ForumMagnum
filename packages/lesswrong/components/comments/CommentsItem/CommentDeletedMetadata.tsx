@@ -2,8 +2,6 @@ import React from 'react';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import CalendarDate from "../../common/CalendarDate";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const DeletedCommentsMetaDataQuery = gql(`
   query CommentDeletedMetadata($documentId: String) {
@@ -15,21 +13,9 @@ const DeletedCommentsMetaDataQuery = gql(`
   }
 `);
 
-const styles = defineStyles("CommentDeletedMetadata", (theme: ThemeType) => ({
-  root: {
-    opacity: 0.5,
-  },
-  meta: {
-    fontSize: 12,
-    marginLeft: 3,
-    fontStyle: "italic",
-  },
-}));
-
 const CommentDeletedMetadata = ({documentId}: {
   documentId: string,
 }) => {
-  const classes = useStyles(styles);
   const { data } = useQuery(DeletedCommentsMetaDataQuery, {
     variables: { documentId: documentId },
   });
@@ -37,14 +23,14 @@ const CommentDeletedMetadata = ({documentId}: {
   if (document && document.deleted) {
     const deletedByUsername = document.deletedByUser && document.deletedByUser.displayName;
     return (
-      <div className={classes.root}>
-        <div className={classes.meta}>
+      <div className="opacity-50">
+        <div className="ml-[3px] text-[12px] italic">
           {deletedByUsername && <span>Deleted by {deletedByUsername}</span>}, {document.deletedDate && <span>
             <CalendarDate date={document.deletedDate}/>
           </span>} 
         </div>
         {document.deletedReason &&
-          <div className={classes.meta}>
+          <div className="ml-[3px] text-[12px] italic">
             Reason: {document.deletedReason}
           </div>
         }
@@ -56,6 +42,5 @@ const CommentDeletedMetadata = ({documentId}: {
 };
 
 export default CommentDeletedMetadata;
-
 
 

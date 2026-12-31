@@ -1,5 +1,4 @@
 import React from 'react';
-import classNames from 'classnames';
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import ForumIcon from '../common/ForumIcon';
 import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
@@ -9,7 +8,6 @@ import PostActionsButton from '../dropdowns/posts/PostActionsButton';
 import { usePostsPageContext } from './PostsPage/PostsPageContext';
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import isNumber from 'lodash/isNumber';
-import { NARRATION_PLAYER_DOCKED_CLASS } from '../narration/narrationPlayerLayout';
 import { breakpoints } from '@/lib/breakpoints';
 
 /**
@@ -56,84 +54,9 @@ const styles = defineStyles("PostsBottomBar", (theme: ThemeType) => ({
       bottom: "var(--header-height)",
     },
   },
-  root: {
-    height: "var(--header-height)",
-    opacity: 0.95,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: `0 -2px 8px ${theme.palette.greyAlpha(0.1)}`,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    [breakpoints.up('sm')]: {
-      display: 'none',
-    },
-    '@media print': {
-      display: 'none',
-    },
-    // The narration player sits on top of the bar, as part of the same panel.
-    // The bar's shadow would draw a line between them, and the player isn't
-    // see-through, because it has text in it.
-    [`body.${NARRATION_PLAYER_DOCKED_CLASS} &`]: {
-      boxShadow: 'none',
-      opacity: 1,
-    },
-  },
-  button: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '4px 10px',
-    cursor: 'pointer',
-    borderRadius: 4,
-    transition: 'background-color 0.2s ease-in-out',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-  icon: {
-    width: 28,
-    height: 28,
-    color: theme.palette.grey[400],
-  },
-  backArrow: {
-    transform: 'rotate(180deg)',
-  },
-  upArrow: {
-    transform: 'rotate(-90deg)',
-  },
-  commentsButton: {
-    position: 'relative',
-    top: 2,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  commentIcon: {
-    width: 34,
-    height: 34,
-    color: theme.palette.grey[400],
-  },
-  commentCount: {
-    position: 'absolute',
-    right: '50%',
-    top: '40%',
-    transform: 'translate(50%, -50%)',
-    color: theme.palette.text.alwaysWhite,
-    fontVariantNumeric: 'lining-nums',
-    ...theme.typography.commentStyle,
-    fontSize: 16,
-  },
-  actionsButton: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionsIcon: {
-    fontSize: 36,
-    color: theme.palette.grey[400],
-  },
 }));
+
+const BUTTON_CLASSES = "flex cursor-pointer flex-col items-center justify-center rounded-[4px] px-2.5 py-1 transition-[background-color] duration-200 ease-in-out hover:bg-grey-200";
 
 const PostsBottomBar = () => {
   const classes = useStyles(styles);
@@ -169,25 +92,30 @@ const PostsBottomBar = () => {
         className={classes.headroom}
         pinStart={-999999} // In contrast to the header where we want to switch postion from fixed to relative, doing this for the bottom bar would make it disappear since it is no longer fixed to the viewport. -999999 prevents this.
       >
-        <div className={classes.root}>
+        <div
+          // The narration player sits on top of the bar, as part of the same panel.
+          // The bar's shadow would draw a line between them, and the player isn't
+          // see-through, because it has text in it.
+          className="flex h-(--header-height) items-center justify-around bg-page-active-area-background opacity-95 shadow-[0_-2px_8px_--alpha(var(--lw-color-grey-alpha)/10%)] sm:hidden print:hidden [body.narration-player-docked_&]:opacity-100 [body.narration-player-docked_&]:shadow-none"
+        >
           <LWTooltip title="Back" placement="top" disabledOnMobile>
-            <div className={classes.button} onClick={handleBackClick}>
-              <ForumIcon icon="ArrowForward" className={classNames(classes.icon, classes.backArrow)} />
+            <div className={BUTTON_CLASSES} onClick={handleBackClick}>
+              <ForumIcon icon="ArrowForward" className="rotate-180 text-grey-400 [--icon-size:28px]" />
             </div>
           </LWTooltip>
 
           <LWTooltip title="Scroll to top" placement="top" disabledOnMobile>
-            <div className={classes.button} onClick={handleScrollToTop}>
-              <ForumIcon icon="ArrowForward" className={classNames(classes.icon, classes.upArrow)} />
+            <div className={BUTTON_CLASSES} onClick={handleScrollToTop}>
+              <ForumIcon icon="ArrowForward" className="-rotate-90 text-grey-400 [--icon-size:28px]" />
             </div>
           </LWTooltip>
 
           <LWTooltip title="Comments" placement="top" disabledOnMobile>
-            <div className={classes.button} onClick={handleCommentsClick}>
-              <div className={classes.commentsButton}>
-                <CommentIcon className={classes.commentIcon} />
+            <div className={BUTTON_CLASSES} onClick={handleCommentsClick}>
+              <div className="relative top-0.5 flex items-center justify-center">
+                <CommentIcon className="size-[34px] text-grey-400" />
                 {isNumber(post?.commentCount) && (
-                  <div className={classes.commentCount}>
+                  <div className="absolute top-[40%] right-1/2 translate-x-1/2 -translate-y-1/2 text-[16px] text-always-white lining-nums">
                     {post.commentCount}
                   </div>
                 )}
@@ -196,8 +124,8 @@ const PostsBottomBar = () => {
           </LWTooltip>
 
           {post && (
-            <div className={classes.actionsButton}>
-              <PostActionsButton post={post} flip={true} autoPlace={true} iconClassName={classes.actionsIcon} />
+            <div className="flex items-center justify-center">
+              <PostActionsButton post={post} flip={true} autoPlace={true} iconClassName="text-[36px] text-grey-400" />
             </div>
           )}
         </div>

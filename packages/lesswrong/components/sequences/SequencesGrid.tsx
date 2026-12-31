@@ -1,43 +1,15 @@
 import React from 'react';
-import { breakpoints } from '@/lib/breakpoints';
 import SequencesGridItem from "./SequencesGridItem";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
 // Shared with SequencesGridWrapper
-export const styles = defineStyles("SequencesGrid", (theme: ThemeType) => ({
-  grid: {
-    marginBottom: 10,
-  },
-  gridContent: {
-    display: "grid",
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-    gap: "10px",
-
-    [breakpoints.down('smallish')]: {
-      gridTemplateColumns: "1fr",
-      maxWidth: "max-content",
-      margin: "0 auto",
-    },
-
-    "& a:hover, & a:active": {
-      textDecoration: "none",
-      color: theme.palette.link.unmarked,
-    }
-  },
-  noResults: {
-    marginLeft: 8,
-    color: theme.palette.text.dim4,
-    ...theme.typography.italic,
-  }
-}));
+export const SEQUENCES_GRID_CONTENT_CLASSES = "grid grid-cols-3 gap-2.5 max-[715px]:mx-auto max-[715px]:my-0 max-[715px]:max-w-max max-[715px]:grid-cols-[1fr] [&_a]:hover:text-normal [&_a]:hover:no-underline [&_a]:active:text-normal [&_a]:active:no-underline";
 
 const SequencesGrid = ({sequences, showAuthor }: {
   sequences: Array<SequencesPageFragment>,
   showAuthor?: boolean,
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.grid}>
-    <div className={classes.gridContent}>
+  return <div className="mb-2.5">
+    <div className={SEQUENCES_GRID_CONTENT_CLASSES}>
       {sequences.map(sequence => {
         return (
           <SequencesGridItem
@@ -52,6 +24,5 @@ const SequencesGrid = ({sequences, showAuthor }: {
 }
 
 export default SequencesGrid;
-
 
 

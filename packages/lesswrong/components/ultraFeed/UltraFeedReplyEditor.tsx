@@ -1,49 +1,8 @@
 import React from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { Link } from "../../lib/reactRouterWrapper";
 import CommentsNewForm from "../comments/CommentsNewForm";
 import { commentGetPageUrlFromIds } from "@/lib/collections/comments/helpers";
 import { postGetCommentsUrl } from "@/lib/collections/posts/helpers";
-import { breakpoints } from "@/lib/breakpoints";
-
-const styles = defineStyles("UltraFeedReplyEditor", (theme: ThemeType) => ({
-  replyEditorContainer: {
-    marginBottom: 12,
-    paddingRight: 16,
-    background: theme.palette.grey[100],
-    borderRadius: theme.borderRadius.small,
-    [breakpoints.down('sm')]: {
-      paddingRight: 0,
-    },
-  },
-  cannotReplyMessage: {
-    padding: 16,
-    marginTop: 8,
-    marginBottom: 8,
-    background: theme.palette.grey[100],
-    borderRadius: theme.borderRadius.small,
-    color: theme.palette.text.dim,
-    fontSize: 14,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontStyle: 'italic',
-  },
-  viewAllCommentsButton: {
-    cursor: 'pointer',
-    color: theme.palette.primary.main,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 14,
-    marginBottom: 8,
-    '&:hover': {
-      color: theme.palette.text.primary,
-      opacity: 0.3,
-    },
-    [breakpoints.down('sm')]: {
-      fontSize: 17,
-      paddingTop: 4,
-      paddingBottom: 4,
-    },
-  },
-}));
 
 interface UltraFeedReplyEditorBaseProps {
   cannotReplyReason?: string | null;
@@ -72,8 +31,6 @@ const UltraFeedReplyEditor = ({
   onReplySubmit,
   onReplyCancel,
 }: UltraFeedReplyEditorProps) => {
-  const classes = useStyles(styles);
-
   const post = collectionName === "Comments" ? document.post : document;
 
   if (!post) {
@@ -93,11 +50,11 @@ const UltraFeedReplyEditor = ({
   return (
     <>
       {cannotReplyReason ? (
-        <div className={classes.cannotReplyMessage}>
+        <div className="my-2 rounded-sm bg-grey-100 p-4 text-[14px] text-dim italic">
           {cannotReplyReason}
         </div>
       ) : (
-        <div className={classes.replyEditorContainer}>
+        <div className="mb-3 rounded-sm bg-grey-100 pr-4 max-md:pr-0">
           <CommentsNewForm
             post={post}
             parentComment={parentComment}
@@ -121,7 +78,7 @@ const UltraFeedReplyEditor = ({
         </div>
       )}
       {viewAllCommentsUrl && (
-        <Link to={viewAllCommentsUrl} className={classes.viewAllCommentsButton}>
+        <Link to={viewAllCommentsUrl} className="mb-2 cursor-pointer text-[14px] text-primary-main hover:text-primary hover:opacity-30 max-md:py-1 max-md:text-[17px]">
           Click to view all comments
         </Link>
       )}

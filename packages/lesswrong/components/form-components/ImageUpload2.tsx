@@ -4,41 +4,14 @@ import classNames from 'classnames';
 import { makeCloudinaryImageUrl } from '../common/cloudinaryHelpers';
 import { ImageType, useImageUpload } from '../hooks/useImageUpload';
 import { formPreviewSizeByImageType } from './ImageUpload';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
-const styles = defineStyles("ImageUpload2", (theme: ThemeType) => ({
-  root: {
-    "& img": {
-      display: "block",
-      marginBottom: 8,
-    },
-  },
-  buttonRow: {
-    margin: 'auto',
-  },
-  button: {
-    background: theme.palette.buttons.imageUpload2.background,
-    "&:hover": {
-      background: theme.palette.buttons.imageUpload2.hoverBackground,
-    },
-    color: theme.palette.text.alwaysWhite, // text is always against a dark background, even in dark mode
-    textTransform: 'none',
-    margin: 5,
-    fontSize: 14,
-    paddingTop: 10,
-    paddingBottom: 10,
-  },
-  imageBackground: {
-    backgroundColor: theme.palette.grey[25], // fallback to plain background if no image is given
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-    display: 'flex',
-  },
-  fillContainer: {
-    height: '100%',
-  },
-}));
+const BUTTON_CLASSES = classNames(
+  "ImageUpload2-button m-[5px] py-2.5 text-[14px] normal-case",
+  safeForDarkMode("bg-[rgba(0,0,0,0.6)] hover:bg-[rgba(0,0,0,0.8)]"),
+  // text is always against a dark background, even in dark mode
+  "text-always-white",
+);
 
 /**
  * An image upload control shown on the image itself: the current image (or
@@ -59,7 +32,6 @@ const ImageUpload2 = ({name, value, updateValue, clearField, label, croppingAspe
   placeholderUrl?: string,
   fillContainer?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const {uploadImage} = useImageUpload({
     imageType: name as ImageType,
     onUploadSuccess: (publicImageId: string) => {
@@ -100,20 +72,25 @@ const ImageUpload2 = ({name, value, updateValue, clearField, label, croppingAspe
   }
 
   return (
-    <div className={classNames(classes.root, fillContainer && classes.fillContainer)}>
+    <div className={classNames("[&_img]:mb-2 [&_img]:block", fillContainer && "h-full")}>
       <div
-        className={classNames(classes.imageBackground, fillContainer && classes.fillContainer)}
+        className={classNames(
+          "ImageUpload2-imageBackground flex bg-cover bg-center",
+          // fallback to plain background if no image is given
+          "bg-grey-25",
+          fillContainer && "h-full",
+        )}
         style={imageStyle}
       >
-        <div className={classes.buttonRow}>
+        <div className="m-auto">
           <Button
             onClick={uploadImage}
-            className={classNames("image-upload-button", classes.button)}
+            className={classNames(BUTTON_CLASSES, "image-upload-button")}
           >
             {imageId ? `Change` : label }
           </Button>
           {imageId &&
-            <Button className={classes.button} title="Remove" onClick={removeImg}>
+            <Button className={BUTTON_CLASSES} title="Remove" onClick={removeImg}>
               Remove
             </Button>
           }

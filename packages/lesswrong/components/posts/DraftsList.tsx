@@ -17,8 +17,6 @@ import Loading from "../vulcan-core/Loading";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { Typography } from '../common/Typography';
 
 const PostsListWithVotesMultiQuery = gql(`
@@ -42,22 +40,6 @@ const PostsListUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('DraftsList', (theme: ThemeType) => ({
-  draftsHeaderRow: {
-    display: 'flex'
-  },
-  newPostButton: {
-    marginRight: 20
-  },
-  draftsPageButton: {
-    marginRight: 20
-  },
-  noResults: {
-    color: theme.palette.greyAlpha(0.5),
-    marginTop: 20,
-  },
-}))
-
 export const sortings: Partial<Record<string,string>> = {
   newest: "Most Recently Created",
   lastModified: "Last Modified",
@@ -72,7 +54,6 @@ const DraftsList = ({limit, title="My Drafts", userId, showAllDraftsLink=true, h
   showAllDraftsLink?: boolean,
   hideHeaderRow?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { query } = useLocation();
   const [showSettings, setShowSettings] = useState(false);
@@ -113,15 +94,15 @@ const DraftsList = ({limit, title="My Drafts", userId, showAllDraftsLink=true, h
   
   return <>
     {!hideHeaderRow && <SectionTitle title={title}>
-      <div className={classes.draftsHeaderRow}>
-        <div className={classes.newPostButton}>
+      <div className="flex">
+        <div className="mr-5">
           {currentUser && userCanPost(currentUser) && <Link to={"/newPost"}>
             <SectionButton>
               <DescriptionIcon /> New Post
             </SectionButton>
           </Link>}
         </div>
-        {showAllDraftsLink && <div className={classes.draftsPageButton}>
+        {showAllDraftsLink && <div className="mr-5">
           <Link to={"/drafts"}>
             <SectionButton>
               <ListIcon /> All Drafts
@@ -157,7 +138,7 @@ const DraftsList = ({limit, title="My Drafts", userId, showAllDraftsLink=true, h
     </>}
     <LoadMore { ...loadMoreProps }/>
 
-    {!loading && results && !results.length && <Typography variant="body2" className={classes.noResults}>
+    {!loading && results && !results.length && <Typography variant="body2" className="mt-5 text-grey-alpha/50">
       You don't have any draft posts yet.
     </Typography>}
   </>

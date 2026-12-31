@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { createNewGroup, createNewUser, expectVisible, loginUser, publishPostFromPostEditPage, setPostContent } from "./playwrightUtils";
+import { createNewGroup, createNewUser, expectVisible, loginUser, publishPostFromPostEditPage, setPostContent, postActionsButtonSelector } from "./playwrightUtils";
 
 test("can create and edit events in group", async ({page, context}) => {
   // const nonOrganizerUser = await createNewUser();
@@ -36,7 +36,7 @@ test("can create and edit events in group", async ({page, context}) => {
   // Login as the second organizer, who should also be able to edit the event
   await loginUser(context, organizerUserB);
   await page.reload();
-  await page.locator(".PostActionsButton-root").first().click();
+  await page.locator(postActionsButtonSelector).first().click();
   await page.getByText("Edit", {exact: true}).click();
   await page.waitForURL("/editPost**");
   const newBody = "Edited event body";

@@ -9,8 +9,6 @@ import LoadMore from "../common/LoadMore";
 import SectionFooter from "../common/SectionFooter";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 const BookmarksWithDocumentFragmentMultiQuery = gql(`
   query multiBookmarkBookmarksListQuery($selector: BookmarkSelector, $limit: Int, $enableTotal: Boolean) {
@@ -23,23 +21,11 @@ const BookmarksWithDocumentFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("BookmarksList", (theme: ThemeType) => ({
-  empty: {
-    color: theme.palette.grey[600],
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontWeight: 500,
-    fontSize: 14,
-    lineHeight: "1.6em",
-    marginBottom: 40,
-  },
-}));
-
 const BookmarksList = ({showMessageIfEmpty=false, limit=20, hideLoadMore=false}: {
   showMessageIfEmpty?: boolean,
   limit?: number,
   hideLoadMore?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(BookmarksWithDocumentFragmentMultiQuery, {
     variables: {
@@ -60,7 +46,7 @@ const BookmarksList = ({showMessageIfEmpty=false, limit=20, hideLoadMore=false}:
   
   return <AnalyticsContext pageSubSectionContext="bookmarksList">
     <div>
-      {showMessageIfEmpty && !loading && !bookmarkedPosts?.length && <div className={classes.empty}>
+      {showMessageIfEmpty && !loading && !bookmarkedPosts?.length && <div className="mb-10 text-[14px] leading-[1.6em] font-medium text-grey-600">
         You haven't bookmarked any posts yet.
       </div>}
       {loading && !bookmarkedPosts?.length && <PostsLoading placeholderCount={5} />}

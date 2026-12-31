@@ -32,9 +32,6 @@ import LocalGroupSubscribers from "./LocalGroupSubscribers";
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { StatusCodeSetter } from '../next/StatusCodeSetter';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListMultiQuery = gql(`
   query multiPostLocalGroupPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -57,203 +54,12 @@ const localGroupsHomeFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles("LocalGroupPage", (theme: ThemeType) => ({
-  root: {},
-  topSection: {
-    [breakpoints.up('md')]: {
-      marginTop: -theme.spacing.mainLayoutPaddingTop,
-    }
-  },
-  topSectionMap: {
-    height: 250,
-    [breakpoints.up('md')]: {
-      marginTop: -theme.spacing.mainLayoutPaddingTop,
-    },
-    [breakpoints.down('sm')]: {
-      marginLeft: -8,
-      marginRight: -8,
-    },
-  },
-  imageContainer: {
-    [breakpoints.up('md')]: {
-      marginTop: -theme.spacing.mainLayoutPaddingTop,
-    },
-    [breakpoints.down('sm')]: {
-      marginLeft: -8,
-      marginRight: -8,
-    },
-  },
-  bannerImg: {
-    display: 'block',
-    maxWidth: '100%',
-    objectFit: 'cover',
-    margin: '0 auto',
-  },
-  titleRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    columnGap: 20,
-    marginTop: 24,
-    [breakpoints.down('xs')]: {
-      display: 'block',
-    },
-  },
-  inactiveGroupTag: {
-    color: theme.palette.grey[500],
-    marginRight: 10
-  },
-  notifyMe: {
-    justifyContent: 'flex-end',
-    margin: '8px 4px 20px',
-    [breakpoints.down('xs')]: {
-      justifyContent: 'flex-start',
-      marginTop: 30
-    }
-  },
-  organizerActions: {
-    [breakpoints.down('xs')]: {
-      justifyContent: 'flex-start !important'
-    }
-  },
-  groupOrganizers: {
-    display: "flex",
-    alignItems: 'center',
-    ...theme.typography.body2,
-    color: theme.palette.text.slightlyDim2,
-    marginBottom: 5,
-  },
-  organizedBy: {
-    marginLeft: 5,
-  },
-  groupLocation: {
-    ...theme.typography.body2,
-    display: "flex",
-    columnGap: 5,
-    alignItems: 'center',
-    color: theme.palette.text.slightlyDim2,
-  },
-  groupLocationIcon: {
-    fontSize: 20
-  },
-  organizersIcon: {
-    fontSize: 20
-  },
-  groupCategories: {
-    display: 'flex',
-    columnGap: 10,
-    marginTop: 16
-  },
-  groupCategory: {
-    backgroundColor: theme.palette.panelBackground.default,
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 12,
-    color: theme.palette.grey[600],
-    padding: '6px 12px',
-    border: `1px solid ${theme.palette.grey[0]}`,
-    borderColor: theme.palette.grey[300],
-    borderRadius: 4
-  },
-  groupDescription: {
-    marginTop: 24,
-    marginBottom: 20,
-    [breakpoints.down('xs')]: {
-      marginLeft: 0
-    }
-  },
-  groupDescriptionBody: {
-    padding: 8,
-  },
-  contactUsSection: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    columnGap: '40px',
-    marginTop: 40,
-    [breakpoints.down('xs')]: {
-      display: 'block'
-    },
-  },
-  externalLinkBtns: {
-    flex: 'none',
-  },
-  externalLinkBtnRow: {
-    marginBottom: 16
-  },
-  externalLinkBtn: {
-    textTransform: 'none',
-    fontSize: 13,
-    paddingLeft: 14,
-    boxShadow: 'none',
-    '& svg': {
-      width: 17,
-      marginRight: 10
-    }
-  },
-  facebookGroupIcon: {
-    fontSize: 13,
-  },
-  facebookPageIcon: {
-    fontSize: 14,
-  },
-  meetupIcon: {
-    fontSize: 15,
-  },
-  slackIcon: {
-    fontSize: 14,
-  },
-  linkIcon: {
-    fontSize: 17,
-  },
-  emailIcon: {
-    fontSize: 17,
-  },
-  contactUsHeadline: {
-    marginBottom: 16,
-  },
-  eventsHeadline: {
-    marginTop: 40,
-    marginBottom: 16,
-  },
-  eventCards: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(2, 373px)',
-    gridGap: '20px',
-    '@media (max-width: 812px)': {
-      gridTemplateColumns: 'auto',
-    }
-  },
-  loading: {
-    marginLeft: 0
-  },
-  noUpcomingEvents: {
-    color: theme.palette.grey[500],
-  },
-  notifyMeButton: {
-    display: 'inline !important',
-    color: theme.palette.primary.main,
-  },
-  pastEventCard: {
-    height: 350,
-    filter: 'saturate(0.3) opacity(0.8)',
-  },
-  mapContainer: {
-    height: 260,
-    maxWidth: 450,
-    marginTop: 0,
-    marginLeft: 0,
-    marginRight: 0,
-    [breakpoints.down('xs')]: {
-      height: 200,
-      maxWidth: 'none'
-    },
-  }
-}));
+const EXTERNAL_LINK_BTN_CLASSES = "pl-3.5 text-[13px] normal-case shadow-none [&_svg]:mr-2.5 [&_svg]:w-[17px]";
 
 const LocalGroupPage = ({ documentId: groupId }: {
   documentId: string,
   groupId?: string,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const { loading: groupLoading, data } = useQuery(localGroupsHomeFragmentQuery, {
@@ -309,25 +115,25 @@ const LocalGroupPage = ({ documentId: groupId }: {
   const isGroupAdmin = currentUser && group.organizerIds.includes(currentUser._id);
 
   const groupNameHeading = <span>
-    {group.inactive ? <span className={classes.inactiveGroupTag}>[Inactive]</span> : null}{group.name}
+    {group.inactive ? <span className="mr-2.5 text-grey-500">[Inactive]</span> : null}{group.name}
   </span>
 
   // by default, we try to show the map at the top if the group has a location
   let topSection = (group.googleLocation && !group.isOnline) ? <CommunityMapWrapper
-    className={classes.topSectionMap}
+    className="h-[250px]! max-md:-mx-2 md:-mt-[50px]"
     terms={{view: "events", groupId: groupId}}
     groupQueryTerms={{view: "single", groupId: groupId}}
     hideLegend={true}
     mapOptions={{zoom: 11, center: group.googleLocation.geometry.location, initialOpenWindows:[groupId]}}
-  /> : <div className={classes.topSection}></div>;
+  /> : <div className="md:-mt-[50px]"></div>;
   let smallMap: React.ReactNode;
   // if the group has a banner image, show that at the top instead, and move the map down
   if (group.bannerImageId) {
-    topSection = <div className={classes.imageContainer}>
-      <CloudinaryImage2 imgProps={{ar: '191:100', w: '765'}} publicId={group.bannerImageId} className={classes.bannerImg} />
+    topSection = <div className="max-md:-mx-2 md:-mt-[50px]">
+      <CloudinaryImage2 imgProps={{ar: '191:100', w: '765'}} publicId={group.bannerImageId} className="mx-auto my-0 block max-w-full object-cover" />
     </div>
     smallMap = (group.googleLocation && !group.isOnline) && <CommunityMapWrapper
-      className={classes.mapContainer}
+      className="mx-0! mt-0 h-[260px]! max-w-[450px] max-sm:h-[200px]! max-sm:max-w-none"
       terms={{view: "events", groupId: groupId}}
       groupQueryTerms={{view: "single", groupId: groupId}}
       hideLegend={true}
@@ -341,7 +147,7 @@ const LocalGroupPage = ({ documentId: groupId }: {
   let tbdEventsList: React.JSX.Element|null = <PostsList2 terms={{view: 'tbdEvents', groupId: groupId}} showNoResults={false} />
   
   let pastEventsList: React.JSX.Element|null = <>
-    <Typography variant="headline" className={classes.eventsHeadline}>
+    <Typography variant="headline" className="mt-10 mb-4">
       Past Events
     </Typography>
     <PostsList2 terms={{view: 'pastEvents', groupId: groupId}} />
@@ -354,17 +160,17 @@ const LocalGroupPage = ({ documentId: groupId }: {
       : userCanDo(currentUser, `localgroups.edit.all`)
 
   return (
-    <div className={classes.root}>
+    <div>
       <StatusCodeSetter status={200}/>
       {topSection}
       <SingleColumnSection>
-        <div className={classes.titleRow}>
+        <div className="mt-6 flex items-baseline justify-between gap-x-5 max-sm:block">
           <div>
             <SectionTitle title={groupNameHeading} noTopMargin />
 
-            <div className={classes.groupOrganizers}>
-              <Person className={classes.organizersIcon}/>
-              <div className={classes.organizedBy}>
+            <div className="mb-[5px] flex items-center type-body2 text-slightly-dim2">
+              <Person className="text-[20px]"/>
+              <div className="ml-[5px]">
                 Organized by: {group.organizers.map((user, i) => <React.Fragment key={user._id}>
                   {(i>0) && <>,&nbsp;</>}
                   <UsersNameDisplay user={user} tooltipPlacement="bottom-start"/>
@@ -372,18 +178,18 @@ const LocalGroupPage = ({ documentId: groupId }: {
               </div>
             </div>
 
-            <div className={classes.groupLocation}>
-              <LocationIcon className={classes.groupLocationIcon} />
+            <div className="flex items-center gap-x-[5px] type-body2 text-slightly-dim2">
+              <LocationIcon className="text-[20px]" />
               {group.isOnline ? 'Online Group' : group.location}
             </div>
-            {!!group.categories?.length && <div className={classes.groupCategories}>
+            {!!group.categories?.length && <div className="mt-4 flex gap-x-2.5">
               {group.categories.map(category => {
-                return <div key={category} className={classes.groupCategory}>{GROUP_CATEGORIES.find(option => option.value === category)?.label}</div>
+                return <div key={category} className="rounded-[4px] border border-grey-300 bg-panel-default px-3 py-1.5 text-[12px] text-grey-600">{GROUP_CATEGORIES.find(option => option.value === category)?.label}</div>
               })}
             </div>}
           </div>
           <div>
-            {currentUser && <SectionButton className={classes.notifyMe}>
+            {currentUser && <SectionButton className="mx-1 mt-2 mb-5 justify-end max-sm:mt-[30px] max-sm:justify-start">
               <NotifyMeButton
                 showIcon
                 document={group}
@@ -391,7 +197,7 @@ const LocalGroupPage = ({ documentId: groupId }: {
                 unsubscribeMessage="Unsubscribe from group"
               />
             </SectionButton>}
-            <SectionFooter className={classes.organizerActions}>
+            <SectionFooter className="max-sm:justify-start!">
               {canCreateEvent && <SectionButton>
                   <HoverOver
                     disabled={false}
@@ -411,80 +217,80 @@ const LocalGroupPage = ({ documentId: groupId }: {
           </div>
         </div>
         
-        <ContentStyles contentType="post" className={classes.groupDescription}>
+        <ContentStyles contentType="post" className="mt-6 mb-5 max-sm:ml-0">
           {group.contents && <ContentItemBody
             dangerouslySetInnerHTML={htmlBody}
-            className={classes.groupDescriptionBody}
+            className="p-2"
             description={`group ${groupId}`}
           />}
         </ContentStyles>
 
         <PostsList2 terms={{view: 'nonEventGroupPosts', groupId: groupId}} showNoResults={false} />
         
-        {(groupHasContactInfo || smallMap) && <div className={classes.contactUsSection}>
-          {groupHasContactInfo && <div className={classes.externalLinkBtns}>
-            <Typography variant="headline" className={classes.contactUsHeadline}>
+        {(groupHasContactInfo || smallMap) && <div className="mt-10 flex justify-between gap-x-10 max-sm:block">
+          {groupHasContactInfo && <div className="flex-none">
+            <Typography variant="headline" className="mb-4">
               Contact Us
             </Typography>
             <div>
-              {group.facebookLink && <div className={classes.externalLinkBtnRow}>
+              {group.facebookLink && <div className="mb-4">
                 <Button
                   variant="contained" color="primary"
                   href={group.facebookLink}
                   target="_blank" rel="noopener noreferrer"
-                  className={classes.externalLinkBtn}
+                  className={EXTERNAL_LINK_BTN_CLASSES}
                 >
-                  <FacebookIcon className={classes.facebookGroupIcon} />
+                  <FacebookIcon className="text-[13px]" />
                   See our Facebook group
                 </Button>
               </div>}
-              {group.facebookPageLink && <div className={classes.externalLinkBtnRow}>
+              {group.facebookPageLink && <div className="mb-4">
                 <Button
                   variant="contained" color="primary"
                   href={group.facebookPageLink}
                   target="_blank" rel="noopener noreferrer"
-                  className={classes.externalLinkBtn}
+                  className={EXTERNAL_LINK_BTN_CLASSES}
                 >
-                  <RoundFacebookIcon className={classes.facebookPageIcon} />
+                  <RoundFacebookIcon className="text-[14px]" />
                   Learn more on our Facebook page
                 </Button>
               </div>}
-              {group.meetupLink && <div className={classes.externalLinkBtnRow}>
+              {group.meetupLink && <div className="mb-4">
                 <Button
                   variant="contained" color="primary"
                   href={group.meetupLink}
                   target="_blank" rel="noopener noreferrer"
-                  className={classes.externalLinkBtn}
+                  className={EXTERNAL_LINK_BTN_CLASSES}
                 >
-                  <MeetupIcon className={classes.meetupIcon} />
+                  <MeetupIcon className="text-[15px]" />
                   Find us on Meetup
                 </Button>
               </div>}
-              {group.slackLink && <div className={classes.externalLinkBtnRow}>
+              {group.slackLink && <div className="mb-4">
                 <Button
                   variant="contained" color="primary"
                   href={group.slackLink}
                   target="_blank" rel="noopener noreferrer"
-                  className={classes.externalLinkBtn}
+                  className={EXTERNAL_LINK_BTN_CLASSES}
                 >
-                  <SlackIcon className={classes.slackIcon} />
+                  <SlackIcon className="text-[14px]" />
                   Join us on Slack
                 </Button>
               </div>}
-              {group.website && <div className={classes.externalLinkBtnRow}>
+              {group.website && <div className="mb-4">
                 <Button
                   variant="outlined" color="primary"
                   href={group.website}
                   target="_blank" rel="noopener noreferrer"
-                  className={classes.externalLinkBtn}
+                  className={EXTERNAL_LINK_BTN_CLASSES}
                 >
-                  <ForumIcon icon="Link" className={classes.linkIcon} />
+                  <ForumIcon icon="Link" className="[--icon-size:17px]" />
                   Explore our website
                 </Button>
               </div>}
-              {group.contactInfo && <div className={classes.externalLinkBtnRow}>
-                <Button variant="outlined" color="primary" href={`mailto:${group.contactInfo}`} className={classes.externalLinkBtn}>
-                  <EmailIcon className={classes.emailIcon} />
+              {group.contactInfo && <div className="mb-4">
+                <Button variant="outlined" color="primary" href={`mailto:${group.contactInfo}`} className={EXTERNAL_LINK_BTN_CLASSES}>
+                  <EmailIcon className="text-[17px]" />
                   Email the organizers
                 </Button>
               </div>}
@@ -493,7 +299,7 @@ const LocalGroupPage = ({ documentId: groupId }: {
           {smallMap}
         </div>}
 
-        <Typography variant="headline" className={classes.eventsHeadline}>
+        <Typography variant="headline" className="mt-10 mb-4">
           Upcoming Events
         </Typography>
         {upcomingEventsList}

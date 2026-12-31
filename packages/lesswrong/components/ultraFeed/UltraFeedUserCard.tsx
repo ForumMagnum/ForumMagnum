@@ -1,127 +1,44 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import FollowUserButton from "../users/FollowUserButton";
 import UserMetaInfo from "../users/UserMetaInfo";
 import { Link } from '../../lib/reactRouterWrapper';
 import { userGetProfileUrl } from '../../lib/collections/users/helpers';
 import FeedContentBody from "./FeedContentBody";
 
-const styles = defineStyles("UltraFeedUserCard", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    width: "100%",
-    fontSize: 14,
-    fontWeight: 450,
-    lineHeight: "19.5px",
-    color: theme.palette.text.primary,
-    backgroundColor: theme.palette.panelBackground.default,
-    borderRadius: 8,
-    ...theme.typography.postStyle,
-  },
-  rootInHover: {
-    width: 400,
-    maxHeight: 600,
-    overflow: 'hidden',
-    boxShadow: theme.palette.boxShadow.lwTagHoverOver,
-  },
-  nameRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 16,
-    flexWrap: "wrap-reverse",
-    minHeight: 45,
-    marginBottom: 12,
-    width: "100%",
-  },
-  nameRowHover: {
-    marginBottom: 4,
-    flexWrap: "wrap",  // Normal wrap order for hover card
-  },
-  name: {
-    fontSize: "2.5em",
-    lineHeight: "1.2",
-    fontWeight: 400,
-    color: theme.palette.grey["A400"],
-    wordBreak: "break-word",
-    minWidth: 0,
-    flex: "1 0 auto",
-    position: "relative",
-    top: "0.08em",  // Compensate for descender space (adjust as needed)
-  },
-  nameInHover: {
-    fontSize: "2.2rem",
-    position: "relative",
-    top: "0.08em",
-    overflowWrap: "break-word",
-    wordBreak: "break-word",
-    lineHeight: "1.2",
-    flex: "1 0 200px",
-    minWidth: 0,
-  },
-  nameLink: {
-    color: 'inherit',
-    textDecoration: 'none',
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.8,
-    },
-  },
-  followButton: {
-    flexShrink: 0,
-  },
-  metaRow: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    color: theme.palette.grey[600],
-    fontSize: "1.1rem",
-    '& .UserMetaInfo-info': {
-      marginRight: 16,
-    },
-  },
-  bio: {
-    marginTop: 12,
-    lineHeight: "1.3rem",
-  },
-  hoverCardContent: {
-    paddingTop: 16,
-    paddingLeft: 20,
-    paddingRight: 20,
-    paddingBottom: 20,
-  },
-}));
-
 const UltraFeedUserCard = ({ user }: {
   user: UsersMinimumInfo;
 }) => {
-  const classes = useStyles(styles);
-
   if (!user?._id) {
-    return <div className={classes.root}>User not found</div>;
+    return <div className="flex w-full flex-col rounded-[8px] bg-panel-default type-post text-[14px] leading-[19.5px] font-[450] text-primary">User not found</div>;
   }
 
   const { htmlBioExcerpt, displayName } = user;
   const profileUrl = userGetProfileUrl(user);
 
   return (
-    <div className={classNames(classes.root, classes.rootInHover)}>
-      <div className={classes.hoverCardContent}>
-        <div className={classNames(classes.nameRow, classes.nameRowHover)}>
+    <div className="flex max-h-[600px] w-[400px] flex-col overflow-hidden rounded-[8px] bg-panel-default type-post text-[14px] leading-[19.5px] font-[450] text-primary shadow-lw-tag-hover-over">
+      <div className="px-5 pt-4 pb-5">
+        <div className={classNames(
+          "mb-1 flex min-h-[45px] w-full items-center justify-between gap-4",
+          // Normal wrap order for hover card
+          "flex-wrap",
+        )}>
           <Link
             to={userGetProfileUrl(user)}
-            className={classNames(classes.name, classes.nameInHover, classes.nameLink)}
+            className={classNames(
+              "relative min-w-0 flex-[1_0_200px] cursor-pointer text-[2.2rem] leading-[1.2] font-normal wrap-anywhere text-inherit no-underline hover:opacity-80",
+              // Compensate for descender space (adjust as needed)
+              "top-[0.08em]",
+            )}
           >
             {displayName}
           </Link>
-          <div className={classes.followButton}>
+          <div className="shrink-0">
             <FollowUserButton user={user} styleVariant="ultraFeed" />
           </div>
         </div>
-        <div className={classes.metaRow}>
+        <div className="flex flex-row items-center justify-between text-[1.1rem] text-grey-600 [&_.UserMetaInfo-info]:mr-4">
           <UserMetaInfo user={user} />
         </div>
         {htmlBioExcerpt && (
@@ -130,7 +47,7 @@ const UltraFeedUserCard = ({ user }: {
             initialWordCount={250}
             maxWordCount={1000}
             continueReadingUrl={profileUrl}
-            className={classes.bio}
+            className="mt-3 leading-[1.3rem]"
           />
         )}
       </div>

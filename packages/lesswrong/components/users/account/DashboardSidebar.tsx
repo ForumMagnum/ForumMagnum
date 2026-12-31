@@ -1,8 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { TupleSet, UnionOf } from '@/lib/utils/typeGuardUtils';
-import { breakpoints } from '@/lib/breakpoints';
 
 /**
  * All possible dashboard tab IDs. Grouped into sections:
@@ -77,83 +75,7 @@ function getSidebarEntries({showAdminTab, showGroupsTab}: {
   ];
 }
 
-const styles = defineStyles('DashboardSidebar', (theme: ThemeType) => ({
-  root: {
-    width: 180,
-    flexShrink: 0,
-    position: 'sticky' as const,
-    top: 80,
-    alignSelf: 'flex-start',
-    [breakpoints.down('xs')]: {
-      width: '100%',
-      position: 'static' as const,
-      borderBottom: `1px solid ${theme.palette.greyAlpha(0.08)}`,
-      marginBottom: 8,
-    },
-  },
-  tabList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1,
-    [breakpoints.down('xs')]: {
-      flexDirection: 'row',
-      overflowX: 'auto',
-      gap: 0,
-      paddingBottom: 0,
-    },
-  },
-  groupHeader: {
-    padding: '16px 12px 4px',
-    fontSize: 11,
-    fontWeight: 600,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[500],
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
-    userSelect: 'none',
-    '&:first-child': {
-      paddingTop: 0,
-    },
-    [breakpoints.down('xs')]: {
-      display: 'none',
-    },
-  },
-  tab: {
-    padding: '8px 12px',
-    cursor: 'pointer',
-    fontSize: 14,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[600],
-    borderRadius: 6,
-    transition: 'color 0.12s ease, background 0.12s ease',
-    userSelect: 'none',
-    '&:hover': {
-      color: theme.palette.grey[900],
-      background: theme.palette.greyAlpha(0.05),
-    },
-    [breakpoints.down('xs')]: {
-      borderRadius: 0,
-      whiteSpace: 'nowrap',
-      padding: '10px 16px',
-      borderBottom: '2px solid transparent',
-    },
-  },
-  nestedTab: {
-    paddingLeft: 24,
-    [breakpoints.down('xs')]: {
-      paddingLeft: 16,
-    },
-  },
-  activeTab: {
-    color: theme.palette.grey[1000],
-    fontWeight: 600,
-    background: theme.palette.greyAlpha(0.06),
-    [breakpoints.down('xs')]: {
-      background: 'none',
-      borderBottomColor: theme.palette.primary.main,
-    },
-  },
-}));
+const ACTIVE_TAB_CLASSES = "bg-grey-alpha/6 font-semibold text-grey-1000 max-sm:border-b-primary-main max-sm:bg-transparent";
 
 const DashboardSidebar = ({activeTab, onTabChange, showAdminTab, showGroupsTab}: {
   activeTab: DashboardTabId;
@@ -161,20 +83,22 @@ const DashboardSidebar = ({activeTab, onTabChange, showAdminTab, showGroupsTab}:
   showAdminTab: boolean;
   showGroupsTab: boolean;
 }) => {
-  const classes = useStyles(styles);
   const entries = getSidebarEntries({ showAdminTab, showGroupsTab });
 
   return (
-    <nav className={classes.root}>
-      <div className={classes.tabList}>
+    <nav className="sticky top-20 w-[180px] shrink-0 self-start max-sm:tw-static max-sm:mb-2 max-sm:w-full max-sm:border-b max-sm:border-grey-alpha/8">
+      <div className="flex flex-col gap-px max-sm:flex-row max-sm:gap-0 max-sm:overflow-x-auto max-sm:pb-0">
         {entries.map((entry) => {
           if (isGroup(entry)) {
             return <React.Fragment key={entry.label}>
-              <div className={classes.groupHeader}>{entry.label}</div>
+              <div className="px-3 pt-4 pb-1 text-[11px] font-semibold tracking-[0.05em] text-grey-500 uppercase select-none first:pt-0 max-sm:hidden">{entry.label}</div>
               {entry.tabs.map(tab => (
                 <div
                   key={tab.id}
-                  className={classNames(classes.tab, classes.nestedTab, activeTab === tab.id && classes.activeTab)}
+                  className={classNames(
+                    "cursor-pointer rounded-[6px] px-3 py-2 pl-6 text-[14px] transition-[color,background-color] duration-120 select-none hover:bg-grey-alpha/5 hover:text-grey-900 max-sm:rounded-none max-sm:border-b-2 max-sm:py-2.5 max-sm:pr-4 max-sm:pl-4 max-sm:whitespace-nowrap",
+                    activeTab === tab.id ? ACTIVE_TAB_CLASSES : "text-grey-600 max-sm:border-transparent",
+                  )}
                   onClick={() => onTabChange(tab.id)}
                 >
                   {tab.label}
@@ -185,7 +109,10 @@ const DashboardSidebar = ({activeTab, onTabChange, showAdminTab, showGroupsTab}:
           return (
             <div
               key={entry.id}
-              className={classNames(classes.tab, activeTab === entry.id && classes.activeTab)}
+              className={classNames(
+                "cursor-pointer rounded-[6px] px-3 py-2 text-[14px] transition-[color,background-color] duration-120 select-none hover:bg-grey-alpha/5 hover:text-grey-900 max-sm:rounded-none max-sm:border-b-2 max-sm:px-4 max-sm:py-2.5 max-sm:whitespace-nowrap",
+                activeTab === entry.id ? ACTIVE_TAB_CLASSES : "text-grey-600 max-sm:border-transparent",
+              )}
               onClick={() => onTabChange(entry.id)}
             >
               {entry.label}

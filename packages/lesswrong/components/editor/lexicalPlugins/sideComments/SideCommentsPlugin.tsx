@@ -14,7 +14,6 @@ import { CommentThreadCard } from './CommentThreadCard';
 import { SideItem, useHasSideItemsSidebar, useSideItemsFocus } from '@/components/contents/SideItems';
 import { useLexicalEditorContext } from '@/components/editor/LexicalEditorContext';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 
 interface SideCommentData {
@@ -23,27 +22,6 @@ interface SideCommentData {
   anchorEl: HTMLElement;
   thread: Thread;
 }
-
-const styles = defineStyles('SideCommentsPlugin', (theme: ThemeType) => ({
-  sideComment: {
-    backgroundColor: theme.palette.type === 'light' ? theme.palette.panelBackground.darken05 : theme.palette.panelBackground.darken08,
-    borderRadius: 5,
-    overflow: 'hidden',
-    cursor: 'pointer',
-    transition: 'background-color 0.15s ease-in-out',
-    marginBottom: 12,
-    '&$sideCommentActive': {
-      cursor: 'auto',
-    },
-    '&:hover': {
-      backgroundColor: theme.palette.type === 'light' ? theme.palette.panelBackground.darken08 : theme.palette.panelBackground.darken15,
-    },
-  },
-  sideCommentActive: {
-    borderColor: theme.palette.primary.main,
-    boxShadow: `0 0 0 1px ${theme.palette.primary.main}`,
-  },
-}));
 
 export function useHasSideComments(): boolean {
   const { supportsCollabComments } = useLexicalEditorContext();
@@ -125,14 +103,12 @@ const SideCommentItem = ({
   submitAddComment: (comment: Comment, isInlineComment: boolean, thread?: Thread) => void;
   onResolve: () => void;
 }) => {
-  const classes = useStyles(styles);
-
   return (
     <SideItem anchorEl={data.anchorEl}>
       <div
         className={classNames(
-          classes.sideComment,
-          isActive && classes.sideCommentActive,
+          "mb-3 overflow-hidden rounded-[5px] bg-panel-darken05 transition-[background-color] duration-150 ease-in-out hover:bg-panel-darken08 dark:bg-panel-darken08 dark:hover:bg-panel-darken15",
+          isActive ? "cursor-auto border-primary-main shadow-[0_0_0_1px_var(--lw-color-primary-main)]" : "cursor-pointer",
         )}
         onClick={isActive ? undefined : onClick}
       >

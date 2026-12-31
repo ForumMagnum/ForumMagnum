@@ -14,41 +14,6 @@ import CommentBottomCaveats from "./CommentBottomCaveats";
 import { commentGetPageUrlFromIds } from '@/lib/collections/comments/helpers';
 import { Link } from '@/lib/reactRouterWrapper';
 import { commentBottomComponents } from '@/lib/voting/votingSystemComponents';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("CommentBottom", (theme: ThemeType) => ({
-  bottom: {
-    display: "flex",
-    alignItems: "center",
-    flexWrap: "wrap",
-    paddingBottom: 5,
-    minHeight: 12,
-    fontSize: 12,
-  },
-  leftSection: {
-    display: "flex",
-    alignItems: "center",
-    columnGap: 8,
-    flexWrap: "wrap",
-  },
-  rightSection: {
-    display: "flex",
-    alignItems: "center",
-    columnGap: 8,
-    marginLeft: "auto",
-  },
-  answer: {
-    display: "flex",
-    alignItems: "baseline",
-  },
-  editInContext: {
-    ...theme.typography.body2,
-    fontWeight: 450,
-    color: theme.palette.lwTertiary.main,
-    marginLeft: 8,
-  },
-}))
 
 const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBodyRef, replyButton}: {
   comment: CommentsList,
@@ -60,7 +25,6 @@ const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBo
   replyButton: React.ReactNode,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const userCanReplyOnBlocked = useFilteredCurrentUser(u => userCanDo(u, 'comments.replyOnBlocked.all'));
   const userCanModerateAll = useFilteredCurrentUser(u => userCanDo(u, 'posts.moderate.all'));
 
@@ -93,16 +57,13 @@ const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBo
   const showRightSection = showVoteBottom || showEditInContext;
 
   return (
-    <div className={classNames(
-      classes.bottom,
-      comment.answer && classes.answer,
-    )}>
-      <div className={classes.leftSection}>
+    <div className={classNames("flex min-h-3 flex-wrap pb-[5px] text-[12px]", comment.answer ? "items-baseline" : "items-center")}>
+      <div className="flex flex-wrap items-center gap-x-2">
         <CommentBottomCaveats comment={comment} />
         {showReplyButton && replyButton}
       </div>
       {showRightSection && (
-        <div className={classes.rightSection}>
+        <div className="ml-auto flex items-center gap-x-2">
           {showVoteBottom && <VoteBottomComponent
             document={comment}
             collectionName="Comments"
@@ -113,7 +74,7 @@ const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBo
           {showEditInContext && <Link
             to={commentGetPageUrlFromIds({commentId: comment._id, postId: comment.postId})}
             target="_blank" rel="noopener noreferrer"
-            className={classes.editInContext}>
+            className="ml-2 type-body2 font-[450] text-lw-tertiary-main">
               Edit in context
           </Link>}
         </div>
@@ -123,6 +84,5 @@ const CommentBottom = ({comment, treeOptions, votingSystem, voteProps, commentBo
 }
 
 export default CommentBottom;
-
 
 

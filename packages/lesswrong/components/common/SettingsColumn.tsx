@@ -4,51 +4,6 @@ import classNames from 'classnames'
 import { SettingsOption } from '../../lib/collections/posts/dropdownOptions';
 import { TooltipSpan } from './FMTooltip';
 import MetaInfo from "./MetaInfo";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("SettingsColumn", (theme: ThemeType) => ({
-  selectionList: {
-    marginRight: 16,
-    [breakpoints.down('xs')]: {
-      marginTop: 8,
-      flex: `1 0 calc(50% - ${32}px)`,
-      order: 1
-    }
-  },
-  selectionTitle: {
-    '&&': {
-      // Increase specifity to remove import-order conflict with MetaInfo
-      display: "block",
-      fontStyle: "italic",
-      fontWeight: 600,
-      marginBottom: 4
-    },
-  },
-  menuItem: {
-    '&&': {
-      // Increase specifity to remove import-order conflict with MetaInfo
-      display: "block",
-      cursor: "pointer",
-      color: theme.palette.grey[500],
-      marginLeft: 12,
-      whiteSpace: "nowrap",
-      '&:hover': {
-        color: theme.palette.grey[600],
-      },
-    },
-  },
-  selected: {
-    // Increase specifity to remove import-order conflict with MetaInfo
-    '&&': {
-      color: theme.palette.grey[900],
-      '&:hover': {
-        color: theme.palette.grey[900],
-      },
-    }
-  },
-}));
 
 interface Props {
   type: string;
@@ -60,9 +15,8 @@ interface Props {
 }
 
 const SettingsColumn = ({type, title, options, currentOption, setSetting, nofollow}: Props) => {
-  const classes = useStyles(styles);
-  return <div className={classes.selectionList}>
-    <MetaInfo className={classes.selectionTitle}>
+  return <div className="mr-4 max-sm:order-1 max-sm:mt-2 max-sm:flex-[1_0_calc(50%_-_32px)]">
+    <MetaInfo className="mb-1 block! font-semibold italic">
       {title}
     </MetaInfo>
     {Object.entries(options).map(([name, optionValue]) => {
@@ -77,7 +31,10 @@ const SettingsColumn = ({type, title, options, currentOption, setSetting, nofoll
           merge
           {...nofollowTag}
         >
-          <MetaInfo className={classNames(classes.menuItem, {[classes.selected]: currentOption === name})}>
+          <MetaInfo className={classNames(
+            "ml-3 block! cursor-pointer whitespace-nowrap",
+            currentOption === name ? "text-grey-900" : "text-grey-500! hover:text-grey-600!",
+          )}>
             {typeof optionValue === 'object' && optionValue.tooltip ?
               <TooltipSpan title={<div>{optionValue.tooltip}</div>} placement="left-start">
                 {label}

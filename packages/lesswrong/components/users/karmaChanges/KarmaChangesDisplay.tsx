@@ -4,7 +4,6 @@ import classNames from 'classnames';
 import { MenuItemLink } from '@/components/common/Menus';
 import { Typography } from '@/components/common/Typography';
 import { useCurrentUser } from '@/components/common/withUser';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { commentGetPageUrlFromIds } from '@/lib/collections/comments/helpers';
 import { TagCommentType } from '@/lib/collections/comments/types';
 import { postGetPageUrl } from '@/lib/collections/posts/helpers';
@@ -16,150 +15,12 @@ import { truncate } from '@/lib/editor/ellipsize';
 import ContentStyles from '@/components/common/ContentStyles';
 import { ContentItemBody } from '@/components/contents/ContentItemBody';
 import LWTooltip from '@/components/common/LWTooltip';
-import { getPostPreviewWidth } from '@/components/posts/PostsPreviewTooltip/helpers';
-import { highlightSimplifiedStyles } from '@/components/posts/PostsPreviewTooltip/LWPostsPreviewTooltip';
 import ReactionIcon from '@/components/votes/ReactionIcon';
 import { Card } from '@/components/widgets/Paper';
 import UsersName from '../UsersName';
 import { getKarmaNotificationTimingChoices } from '../KarmaChangeNotifierSettings';
 import { NewReactions } from './NewReactions';
 import { ColoredNumber } from './ColoredNumber';
-
-export const styles = defineStyles("KarmaChangesDisplay", (theme: ThemeType) => ({
-  title: {
-    display: 'block',
-    paddingTop: 16,
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingBottom: 8
-  },
-  votedItems: {},
-  votedItemRow: {
-    height: 20
-  },
-  votedItemScoreChange: {
-    display: "inline-block",
-    minWidth: 20,
-    textAlign: "right",
-  },
-  votedItemDescription: {
-    display: "inline-block",
-    marginLeft: 5,
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    maxWidth: 250,
-    textOverflow: "ellipsis"
-  },
-  settings: {
-    display: 'block',
-    textAlign: 'right',
-    paddingTop: 8,
-    paddingRight: 16,
-    paddingLeft: 16,
-    paddingBottom: 16,
-    color: theme.palette.grey[600],
-    '&:hover': {
-      color: theme.palette.grey[500]
-    }
-  },
-  tooltipCard: {
-    width: getPostPreviewWidth(),
-    position: "relative",
-    '& img': {
-      maxHeight: "200px",
-    },
-  },
-  tooltipHeader: {
-    padding: 12,
-    paddingBottom: 0,
-  },
-  tooltipTitle: {
-    marginBottom: -6,
-    color: theme.palette.text.normal,
-    lineHeight: "1.7rem",
-    fontFamily: theme.typography.postStyle.fontFamily,
-    ...theme.typography.postsItemTitle,
-  },
-  tooltipSubtitle: {
-    marginLeft: 2,
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    fontSize: "1.1rem",
-    color: theme.palette.grey[600],
-  },
-  tooltipBody: {
-    maxHeight: 450,
-    padding: 12,
-    paddingBottom: 0,
-    paddingTop: 0,
-  },
-  tooltipHighlight: {
-    marginTop: 20,
-    marginBottom: 12,
-    marginRight: 4,
-    wordBreak: 'break-word',
-    fontSize: "1.1rem",
-    '& h1': {
-      fontSize: "1.2rem",
-    },
-    '& h2': {
-      fontSize: "1.2rem",
-    },
-    '& h3': {
-      fontSize: "1.1rem",
-    },
-    '& li': {
-      fontSize: "1.1rem",
-    },
-    ...highlightSimplifiedStyles,
-  },
-  tooltipCommentBody: {
-    marginTop: 12,
-    marginBottom: 12,
-    marginRight: 4,
-    wordBreak: 'break-word',
-    ...highlightSimplifiedStyles,
-  },
-  tooltipReacts: {
-    padding: 12,
-    fontFamily: theme.typography.commentStyle.fontFamily,
-  },
-  tooltipReactsAfterBody: {
-    paddingTop: 0,
-  },
-  tooltipReact: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: 4,
-    marginTop: 6,
-    paddingTop: 6,
-    borderTop: `1px solid ${theme.palette.border.faint}`,
-    '&:first-child': {
-      marginTop: 0,
-      paddingTop: 0,
-      borderTop: 'none',
-    },
-  },
-  tooltipReactIcon: {
-    flex: '0 0 auto',
-    marginTop: 2,
-  },
-  tooltipReactDetails: {
-    flex: '1 1 auto',
-    minWidth: 0,
-  },
-  tooltipQuote: {
-    paddingLeft: 6,
-    marginTop: 2,
-    fontSize: '0.9em',
-    color: theme.palette.text.primary,
-    display: '-webkit-box',
-    '-webkit-line-clamp': 3,
-    '-webkit-box-orient': 'vertical',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-}), { stylePriority: -1 });
 
 const KarmaChangePostBodiesQuery = gql(`
   query KarmaChangePostBodies($selector: PostSelector, $limit: Int) {
@@ -194,7 +55,6 @@ const KarmaChangesDisplay = ({ karmaChanges, handleClose }: {
   handleClose: (ev: React.MouseEvent) => any;
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { posts, comments, tagRevisions, updateFrequency } = karmaChanges;
   const noKarmaChanges = !(
     (posts && (posts.length > 0))
@@ -239,10 +99,10 @@ const KarmaChangesDisplay = ({ karmaChanges, handleClose }: {
   return (
     <Typography variant="body2">
       {noKarmaChanges
-        ? <span className={classes.title}>{karmaNotificationTimingChoices[updateFrequency].emptyText}</span>
+        ? <span className="block px-4 pt-4 pb-2">{karmaNotificationTimingChoices[updateFrequency].emptyText}</span>
         : <div>
-            <span className={classes.title}>{karmaNotificationTimingChoices[updateFrequency].infoText}</span>
-            <div className={classes.votedItems}>
+            <span className="block px-4 pt-4 pb-2">{karmaNotificationTimingChoices[updateFrequency].infoText}</span>
+            <div>
               {karmaChanges.posts?.map((postChange) => (
                 <KarmaChangePost
                   key={postChange._id}
@@ -262,7 +122,7 @@ const KarmaChangesDisplay = ({ karmaChanges, handleClose }: {
           </div>
       }
       <Link to={`/account`} onClick={handleClose}>
-        <span className={classes.settings}>Change Settings</span>
+        <span className="block px-4 pt-2 pb-4 text-right text-grey-600 hover:text-grey-500">Change Settings</span>
       </Link>
     </Typography>
   );
@@ -323,7 +183,6 @@ function RowTooltipContent({ title, subtitle, bodyHtml, bodyContentType, addedRe
   bodyContentType: 'postHighlight'|'comment'|null;
   addedReacts: ReactionChange[]|null|undefined;
 }) {
-  const classes = useStyles(styles);
   const hasHeader = !!(title || subtitle);
   const hasBody = !!(bodyHtml && bodyContentType);
   const hasReacts = !!(addedReacts && addedReacts.length);
@@ -331,15 +190,15 @@ function RowTooltipContent({ title, subtitle, bodyHtml, bodyContentType, addedRe
 
   const truncatedBodyHtml = hasBody ? truncate(bodyHtml, 100, "words") : null;
 
-  return <Card className={classes.tooltipCard}>
-    {hasHeader && <div className={classes.tooltipHeader}>
-      {title && <div className={classes.tooltipTitle}>{title}</div>}
-      {subtitle && <div className={classes.tooltipSubtitle}>{subtitle}</div>}
+  return <Card className="relative w-[400px] [&_img]:max-h-[200px]">
+    {hasHeader && <div className="px-3 pt-3">
+      {title && <div className="-mb-1.5 font-serif text-[16.9px] leading-[1.7rem] text-normal">{title}</div>}
+      {subtitle && <div className="ml-0.5 type-body2 text-[1.1rem] text-grey-600">{subtitle}</div>}
     </div>}
-    {truncatedBodyHtml && bodyContentType && <div className={classes.tooltipBody}>
+    {truncatedBodyHtml && bodyContentType && <div className="max-h-[450px] px-3">
       <ContentStyles
         contentType={bodyContentType}
-        className={bodyContentType === "comment" ? classes.tooltipCommentBody : classes.tooltipHighlight}
+        className={bodyContentType === "comment" ? "my-3 mr-1 wrap-anywhere [&_hr]:hidden [&_img]:hidden" : "mt-5 mr-1 mb-3 text-[1.1rem] wrap-anywhere [&_h1]:text-[1.2rem] [&_h2]:text-[1.2rem] [&_h3]:text-[1.1rem] [&_hr]:hidden [&_img]:hidden [&_li]:text-[1.1rem]"}
       >
         <ContentItemBody
           dangerouslySetInnerHTML={{ __html: truncatedBodyHtml }}
@@ -347,15 +206,15 @@ function RowTooltipContent({ title, subtitle, bodyHtml, bodyContentType, addedRe
         />
       </ContentStyles>
     </div>}
-    {hasReacts && <div className={classNames(classes.tooltipReacts, (hasHeader || hasBody) && classes.tooltipReactsAfterBody)}>
+    {hasReacts && <div className={classNames("p-3", (hasHeader || hasBody) && "pt-0")}>
       {addedReacts?.map((r, i) => (
-        <div className={classes.tooltipReact} key={`${r.userId ?? 'anon'}-${r.reactionType}-${r.quote ?? ''}-${i}`}>
-          <span className={classes.tooltipReactIcon}>
+        <div className="mt-1.5 flex items-start gap-1 pt-1.5 first:mt-0 first:border-t-0 first:pt-0" key={`${r.userId ?? 'anon'}-${r.reactionType}-${r.quote ?? ''}-${i}`}>
+          <span className="mt-0.5 flex-none">
             <ReactionIcon react={r.reactionType} />
           </span>
-          <div className={classes.tooltipReactDetails}>
+          <div className="min-w-0 flex-auto">
             <UsersName documentId={r.userId ?? undefined} />
-            {r.quote && <div className={classes.tooltipQuote}>{r.quote}</div>}
+            {r.quote && <div className="mt-0.5 line-clamp-3 pl-1.5 text-[0.9em] text-ellipsis text-primary">{r.quote}</div>}
           </div>
         </div>
       ))}
@@ -373,21 +232,20 @@ function KarmaChangeRow({link, scoreChange, addedReacts, description, tooltipTit
   tooltipBodyHtml: string|null;
   tooltipBodyContentType: 'postHighlight'|'comment'|null;
 }) {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const hideNegativeScoreChange = currentUser?.karmaChangeNotifierSettings?.showNegativeKarma === false;
   const showScoreChange = scoreChange>0 || (!hideNegativeScoreChange && scoreChange !== 0);
 
   const hasTooltip = !!(tooltipTitle || tooltipSubtitle || tooltipBodyHtml || addedReacts?.length);
   const row = <MenuItemLink
-    className={classes.votedItemRow}
+    className="h-5"
     to={link}
   >
-    {showScoreChange && <span className={classes.votedItemScoreChange}>
+    {showScoreChange && <span className="inline-block min-w-5 text-right">
       <ColoredNumber n={scoreChange} />
     </span>}
     <NewReactions reactionChanges={addedReacts} />
-    <div className={classes.votedItemDescription}>
+    <div className="ml-[5px] inline-block max-w-[250px] truncate">
       {description}
     </div>
   </MenuItemLink>;

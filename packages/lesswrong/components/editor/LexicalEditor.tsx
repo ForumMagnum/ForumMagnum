@@ -31,7 +31,7 @@ import DeferRender from '../common/DeferRender';
 const lexicalStyles = defineStyles('LexicalPostEditor', (theme: ThemeType) => ({
   editorContainer: {
     position: 'relative',
-    fontFamily: theme.typography.fontFamily,
+    fontFamily: "var(--lw-font-sans)",
     fontSize: '1.1rem',
     lineHeight: 1.7,
   },

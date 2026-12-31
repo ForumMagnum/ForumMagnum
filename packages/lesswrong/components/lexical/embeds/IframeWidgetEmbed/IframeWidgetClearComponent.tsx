@@ -3,45 +3,9 @@ import React, { useCallback } from 'react';
 import { $getNodeByKey, type NodeKey } from 'lexical';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 
-const styles = defineStyles('IframeWidgetClearComponent', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    margin: '4px 0',
-    color: theme.palette.grey[500],
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 12,
-    lineHeight: '16px',
-    userSelect: 'none',
-    '&::before, &::after': {
-      content: '""',
-      flex: 1,
-      borderTop: `1px dashed ${theme.palette.grey[400]}`,
-    },
-  },
-  removeButton: {
-    display: 'flex',
-    padding: 0,
-    border: 'none',
-    background: 'transparent',
-    color: 'inherit',
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.grey[800],
-    },
-  },
-  removeIcon: {
-    width: 14,
-    height: 14,
-  },
-}));
-
 export default function IframeWidgetClearComponent({ nodeKey }: { nodeKey: NodeKey }) {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const isEditable = useLexicalEditable();
 
@@ -52,11 +16,11 @@ export default function IframeWidgetClearComponent({ nodeKey }: { nodeKey: NodeK
   }, [editor, nodeKey]);
 
   return (
-    <div className={classes.root}>
+    <div className="my-1 flex items-center gap-2 font-sans text-[12px] leading-4 text-grey-500 select-none before:flex-1 before:border-0 before:border-t before:border-dashed before:border-grey-400 after:flex-1 after:border-0 after:border-t after:border-dashed after:border-grey-400">
       <span>Text below starts under the widget</span>
       {isEditable && (
-        <button type="button" className={classes.removeButton} onClick={remove} title="Remove" aria-label="Remove">
-          <ForumIcon icon="Close" className={classes.removeIcon} />
+        <button type="button" className="flex cursor-pointer border-none bg-transparent p-0 text-inherit hover:text-grey-800" onClick={remove} title="Remove" aria-label="Remove">
+          <ForumIcon icon="Close" className="[--icon-size:14px]" />
         </button>
       )}
     </div>

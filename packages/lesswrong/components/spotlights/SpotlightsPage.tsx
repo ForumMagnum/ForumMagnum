@@ -16,9 +16,6 @@ import TableOfContents from "../posts/TableOfContents/TableOfContents";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const SpotlightDisplayMultiQuery = gql(`
   query multiSpotlightSpotlightsPageQuery($selector: SpotlightSelector, $limit: Int, $enableTotal: Boolean) {
@@ -31,49 +28,7 @@ const SpotlightDisplayMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SpotlightsPage', (theme: ThemeType) => ({
-  form: {
-    padding: 16,
-    background: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: theme.palette.boxShadow.featuredResourcesCard,
-    marginBottom: 16
-  },
-  sortByToggle: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    userSelect: 'none',
-    cursor: 'pointer',
-    marginLeft: '16px',
-    [breakpoints.down('sm')]: {
-      marginLeft: '8px',
-    },
-  },
-  sortByLabel: {
-    fontSize: '14px',
-    fontWeight: 600,
-    color: theme.palette.grey[700],
-  },
-  sortBySelect: {
-    padding: '4px 8px',
-    fontSize: '14px',
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: '4px',
-    backgroundColor: theme.palette.background.paper,
-    cursor: 'pointer',
-    color: theme.palette.grey[700],
-    '&:hover': {
-      borderColor: theme.palette.grey[400],
-    },
-  },
-  sectionTitleContent: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-}));
-
 export const SpotlightsPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [sortBy, setSortBy] = useState<'upcoming' | 'past'>('upcoming');
 
@@ -179,7 +134,7 @@ export const SpotlightsPage = () => {
   />}>
     <SingleColumnSection>
       <SectionTitle title={'New Spotlight'} />
-      <div className={classes.form}>
+      <div className="mb-4 bg-page-active-area-background p-4 shadow-[0_4px_4px_--alpha(var(--lw-color-grey-alpha)/7%)]">
         <SpotlightEditorStyles>
           <SpotlightForm
             onSuccess={() => refetch()}
@@ -195,12 +150,12 @@ export const SpotlightsPage = () => {
         <LoadMore {...loadMoreProps} />
       </div>}
       <SectionTitle title={sectionTitle}>
-        <div className={classes.sectionTitleContent}>
+        <div className="flex items-center">
           <div>Total: {totalDisplayedDuration} days, {displayedSpotlights.length} spotlights</div>
-          <div className={classes.sortByToggle}>
-            <span className={classes.sortByLabel}>Sort by:</span>
+          <div className="ml-4 flex cursor-pointer items-center gap-2 select-none max-md:ml-2">
+            <span className="text-[14px] font-semibold text-grey-700">Sort by:</span>
             <select 
-              className={classes.sortBySelect}
+              className="cursor-pointer rounded-[4px] border border-grey-300 bg-paper px-2 py-1 text-[14px] text-grey-700 hover:border-grey-400"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'upcoming' | 'past')}
             >
@@ -217,6 +172,5 @@ export const SpotlightsPage = () => {
 }
 
 export default SpotlightsPage
-
 
 

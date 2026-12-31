@@ -1,5 +1,5 @@
 import { getForumTheme } from '../themes/forumTheme';
-import { getTailwindThemeCss } from '@/themes/tailwindTheme';
+import { getTailwindThemeCss, getThemeVariables } from '@/themes/tailwindTheme';
 import { compile } from 'tailwindcss';
 import { topLevelStyleDefinitions } from '@/components/hooks/defineStyles';
 import type { JssStyles } from '@/lib/jssStyles';
@@ -115,11 +115,13 @@ describe('JSS', () => {
   });
 
   /**
-   * Check that CSS selectors referencing other components' JSS class names
-   * (like `'& .ComponentName-styleKey'`) point to class names that actually
-   * exist. When a style key is removed from a defineStyles block but a
-   * cross-component CSS selector still references it, the selector silently
-   * stops matching.
+   * Check that CSS selectors referencing other components' class names (like
+   * `'& .ComponentName-styleKey'` in JSS, or `[&_.ComponentName-styleKey]:p-4`
+   * in Tailwind) point to class names that actually exist: either a style key
+   * in a defineStyles block, or in the case of a component that's styled with
+   * Tailwind, a class name that's written out on an element. When it's removed
+   * from there but a selector still references it, the selector silently stops
+   * matching.
    */
   it('cross-component CSS class references point to existing styles', () => {
     const theme = getForumTheme({name: "default", siteThemeOverride: {}}, "LessWrong");
@@ -139,11 +141,21 @@ describe('JSS', () => {
       }
     }
 
-    // Scan source files for CSS selectors referencing ComponentName-styleKey
     const componentRoots = ["packages/lesswrong/components", "app"];
     const sourceFiles = componentRoots
       .flatMap(enumerateFiles)
       .filter(f => f.endsWith('.tsx') || f.endsWith('.ts'));
+
+    const componentNames = new Set(Object.keys(topLevelStyleDefinitions));
+    const literalClassPattern = /(?<![.\w-])([A-Z][a-zA-Z0-9]*)-[a-zA-Z][a-zA-Z0-9]*(?![\w-])/g;
+    for (const file of sourceFiles) {
+      for (const [className, componentName] of fs.readFileSync(file, 'utf-8').matchAll(literalClassPattern)) {
+        componentNames.add(componentName);
+        validClassNames.add(className);
+      }
+    }
+
+    // Scan source files for CSS selectors referencing ComponentName-styleKey
 
     // Match .ComponentName-styleKey in CSS selector strings
     const crossRefPattern = /\.([A-Z][a-zA-Z0-9]*)-([a-zA-Z][a-zA-Z0-9]*)/g;
@@ -157,9 +169,10 @@ describe('JSS', () => {
         const styleKey = match[2];
         const className = `${componentName}-${styleKey}`;
 
-        // Only check names where the component prefix is a known defineStyles name
-        if (componentName in topLevelStyleDefinitions && !validClassNames.has(className)) {
-          brokenRefs.push(`  ${file}: .${className} (${componentName} has keys: ${Object.keys(topLevelStyleDefinitions[componentName].styles(theme)).join(', ')})`);
+        // Only check names where the component prefix is that of some class
+        if (componentNames.has(componentName) && !validClassNames.has(className)) {
+          const alternatives = [...validClassNames].filter(name => name.startsWith(`${componentName}-`));
+          brokenRefs.push(`  ${file}: .${className} (${componentName} has: ${alternatives.join(', ')})`);
         }
       }
     }
@@ -169,6 +182,25 @@ describe('JSS', () => {
       console.error(`Broken cross-component CSS class references (these selectors will silently fail to match):\n${brokenRefs.join("\n")}`);
       brokenRefs.length.should.equal(0);
     }
+  });
+});
+
+describe('theme variables', () => {
+  /**
+   * If the name of a variable is misspelled, the property is silently left at
+   * its inherited or initial value.
+   */
+  it('are defined if something refers to them', () => {
+    const theme = getForumTheme({name: "default", siteThemeOverride: {}}, "LessWrong");
+    const source = ["packages/lesswrong/components", "packages/lesswrong/themes", "app"]
+      .flatMap(enumerateFiles)
+      .filter(file => /\.(tsx?|css)$/.test(file))
+      .map(file => fs.readFileSync(file, 'utf-8'))
+      .join("\n");
+    const setByComponents = [...source.matchAll(/(--lw-[\w-]+)['"]?\]?:/g)].map(([, name]) => name);
+    const definedVariables = new Set([...Object.keys(getThemeVariables(theme)), ...setByComponents]);
+    const referencedVariables = new Set([...source.matchAll(/--lw-[\w-]+/g)].map(([name]) => name));
+    expect([...referencedVariables].filter(name => !definedVariables.has(name))).toEqual([]);
   });
 });
 
@@ -196,15 +228,21 @@ describe('Tailwind', () => {
 
   /**
    * The Tailwind counterpart of the check for JSS colors above. Colors from the
-   * theme are always fine, so the risk is colors in arbitrary values. This doesn't
-   * look at emails, since they don't have a dark mode.
+   * theme are always fine, so the risk is colors in arbitrary values. If a color
+   * is meant to be the same in both modes, put the class in a call to
+   * `safeForDarkMode`; or if a whole file is like that, a comment that starts
+   * with "allowNonThemeColors" exempts it. This doesn't look at emails, since
+   * they don't have a dark mode.
    */
   it('arbitrary colors change in dark mode', () => {
     const fixedColorClassNames = ["packages/lesswrong/components", "app"]
       .flatMap(enumerateFiles)
       .filter(file => file.endsWith('.tsx') || file.endsWith('.ts'))
-      .flatMap(file => [...fs.readFileSync(file, 'utf-8').matchAll(/(?<![\w-])[a-z][\w:-]*-\[(color:)?(#|rgba?\(|hsla?\()[^\s"`']*/g)])
-      .map(([className]) => className);
+      .map(file => fs.readFileSync(file, 'utf-8'))
+      .filter(contents => !/^\/\/ allowNonThemeColors\b/m.test(contents))
+      .flatMap(contents => [...contents.replace(/safeForDarkMode\("[^"]*"\)/g, "").matchAll(/(?<![^\s"'`])[a-z@*[][^\s"'`]*\[[^\s"'`]*(#[0-9a-fA-F]{3}|(rgb|hsl)a?\()[^\s"`]*/g)])
+      .map(([className]) => className)
+      .filter(className => !className.includes("light-dark("));
     expect(fixedColorClassNames).toEqual([]);
   });
 });
@@ -255,7 +293,7 @@ function replacePaletteWithStubs(theme: ThemeType): ThemeType {
   return {
     ...theme,
     typography: objReplaceColors(theme.typography, "fakecolor"),
-    shadows: theme.shadows.map(() => "fakecolor"),
+    shadows: objReplaceColors(theme.shadows, "fakecolor"),
     palette: {
       ...objReplaceColors(theme.palette, "fakecolor"),
       greyAlpha: ()=>"fakecolor",

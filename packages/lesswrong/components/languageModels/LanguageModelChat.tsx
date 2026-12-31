@@ -10,7 +10,7 @@ import type { Editor } from 'ckeditor5';
 import CKEditor from '@/lib/vendor/ckeditor5-react/ckeditor';
 import { getCkCommentEditor } from '@/lib/wrapCkEditor';
 import { mentionPluginConfiguration } from '@/lib/editor/mentionsConfig';
-import { ckEditorStyles } from '@/themes/stylePiping';
+import { ckEditorPluginStyles } from '../editor/ckEditorStyles';
 import { HIDE_LLM_CHAT_GUIDE_COOKIE } from '@/lib/cookies/cookies';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
@@ -20,7 +20,7 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button/Button';
 import Input from '@/lib/vendor/@material-ui/core/src/Input/Input';
 import { PromptContextOptions, RAG_MODE_SET, RagModeType } from './schema';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
-import { useStyles, defineStyles } from '../hooks/useStyles';
+import { useStyles } from '../hooks/useStyles';
 import { Prompt, promptLibrary } from '@/lib/promptLibrary';
 import ContentStyles from '../common/ContentStyles';
 import { ContentItemBody } from '../contents/ContentItemBody';
@@ -33,214 +33,9 @@ import { makeEditorConfig } from '../editor/editorConfigs';
 import LexicalEditor from '../editor/LexicalEditor';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 
-const styles = defineStyles('LanguageModelChat', (theme: ThemeType) => ({
-  root: {
-    height: "calc(100vh - 190px)"
-  },
-  subRoot: {
-    display: "flex",
-    flexDirection: "column",
-    height: "100%",
-    paddingLeft: 8,
-    paddingRight: 8,
-  },
-  submission: {
-    display: "flex",
-    padding: 20,
-    ...theme.typography.commentStyle,
-  },
-  editor: {
-    minHeight: 60,
-    '& .ck.ck-content': {
-      minHeight: 60,
-    },
-    ...ckEditorStyles(theme),
-    overflowY: 'scroll',
-    paddingLeft: 20,
-    paddingTop: 20,
-    fontSize: '1.0rem',
-    '& blockquote, & li': {
-      fontSize: '1.0rem'
-    }
-  },
-  inputTextbox: {
-    marginTop: 20,
-    marginBottom: 10,
-    borderRadius: 4,
-    maxHeight: "40vh",
-    backgroundColor: theme.palette.panelBackground.commentNodeEven,
-    overflowY: 'hidden',
-    overflowX: 'hidden',
-    flexGrow: 0,
-    flexShrink: 0,
-    flexBasis: "auto",
-    display: "flex",
-    flexDirection: "column",
-  },
-  submitButton:{
-    width: "fit-content",
-    fontSize: "16px",
-    color: theme.palette.lwTertiary.main,
-    marginLeft: "5px",
-    "&:hover": {
-      opacity: .5,
-      backgroundColor: "none",
-    },
-  },
-  editorButtons: {
-    display: "flex",
-    justifyContent: "flex-end",
-    paddingRight: 8,
-    paddingBottom: 8,
-  },
-  welcomeGuide: {
-    display: "flex",
-    flexDirection: "column",
-  },
-  welcomeGuideText: {
-    padding: 20,
-    backgroundColor: theme.palette.grey[100],
-    borderRadius: 10,
-  },
-  welcomeGuideButton: {
-    cursor: "pointer",
-    opacity: 0.8,
-    alignSelf: "flex-end",
-    fontStyle: "italic",
-    marginBottom: 4
-  },
-  chatMessage: {
-    padding: 20,
-    borderRadius: 10,
-    backgroundColor: theme.palette.grey[100],
-  },
-  chatMessageContent: {
-  },
-  userMessage: {
-    backgroundColor: theme.palette.grey[300],
-  },
-  errorMessage: {
-    backgroundColor: theme.palette.error.light,
-  },
-  messages: {
-    overflowY: "scroll",
-    flexGrow: 1,
-    //the last child has margin bottom 0 (doesn't work)
-    "& > *:last-child": {
-      marginBottom: 0
-    }
-  },
-  options: {
-    flexGrow: 0,
-    flexShrink: 0,
-    flexBasis: "auto",
-    display: "flex",
-    alignItems: "center",
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    marginLeft: 10
-  },
-  checkbox: {
-    padding: 8
-  },
-  select: {
-    // TODO: maybe really the styling of the options section should be flex display and flex grow stuff
-    maxWidth: 250,
-  },
-  ragModeSelect: {
-  },
-  menuItem: {
-    zIndex: theme.zIndexes.languageModelChat + 10,
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center"
-  },
-  deleteConvoIcon: {
-    marginLeft: 10,
-    cursor: "pointer",
-    opacity: 0.8,
-    width: 16
-  },
-  loadingSpinner: {
-    marginTop: 10
-  },
-  iconButton: {
-    cursor: "pointer",
-    opacity: 0.8,
-    marginRight: 8
-  },
-  userFeedbackPromptInput: {
-    borderRadius: 4,
-    width: "100%",
-    ...theme.typography.body2,
-  },
-  postSuggestionsButton: {
-    border: theme.palette.border.commentBorder,
-    cursor: 'pointer',
-    opacity: 0.8,
-    alignSelf: 'flex-start',
-    ...theme.typography.body2,
-    width: "100%",
-    fontSize: "1.1rem",
-    marginBottom: 4,
-    paddingTop: 6,
-    paddingBottom: 6,
-    paddingLeft: 10,
-    paddingRight: 10,
-    borderRadius: 4,
-    whiteSpace: "nowrap",
-    '& $suggestionIcon': {
-      opacity: 0,
-    },
-    '&:hover $suggestionIcon': {
-      opacity: .5,
-    },
-  },
-  postSuggestionsList: {
-    display: "flex",
-    flex: 1,
-    gap: "8px",
-    maxHeight: 32,
-    flexWrap: "wrap",
-    overflow: "hidden",
-    ...theme.typography.body2,
-    color: theme.palette.grey[600],
-    fontSize: "1.1rem",
-  },
-  suggestionIcon: {
-    width: 16,
-    height: 16,
-  },
-  disabledButton: {
-    opacity: 0.3,
-    cursor: "default",
-  },
-  customPromptContainer: {
-    border: theme.palette.border.commentBorder,
-    alignSelf: 'flex-start',
-    ...theme.typography.body2,
-    width: "100%",
-    fontSize: "1.1rem",
-    marginBottom: 4,
-    paddingTop: 6,
-    paddingBottom: 6,
-    paddingLeft: 10,
-    paddingRight: 10,
-    borderRadius: 4,
-  },
-  customPromptInput: {
-    borderRadius: 4,
-    width: "100%",
-    ...theme.typography.body2,
-    marginTop: 8,
-  },
-  customPromptHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    cursor: 'pointer',
-    opacity: 0.8,
-  },
-}));
+const POST_SUGGESTIONS_BUTTON_CLASSES = "group/post-suggestions-button mb-1 w-full self-start rounded-[4px] border border-comment-border px-2.5 py-1.5 type-body2 text-[1.1rem] whitespace-nowrap";
+const CUSTOM_PROMPT_CONTAINER_CLASSES = "mb-1 w-full self-start rounded-[4px] border border-comment-border px-2.5 py-1.5 type-body2 text-[1.1rem]";
+const CUSTOM_PROMPT_HEADER_CLASSES = "flex cursor-pointer items-center justify-between opacity-80";
 
 function getMessageHtml(message: LlmMessagesFragment | NewLlmMessage): string {
   const content = message.content ?? "";
@@ -252,16 +47,15 @@ function getMessageHtml(message: LlmMessagesFragment | NewLlmMessage): string {
 export const LLMChatMessage = ({message}: {
   message: LlmMessagesFragment | NewLlmMessage,
 }) => {
-  const classes = useStyles(styles);
   const { role } = message;
   const html = useMemo(() => getMessageHtml(message), [message]);
 
-  return <ContentStyles contentType="llmChat" className={classes.chatMessageContent}>
+  return <ContentStyles contentType="llmChat">
     <ContentItemBody
-      className={classNames(classes.chatMessage, {
-        [classes.userMessage]: role === 'user',
-        [classes.errorMessage]: role === 'error'
-      })}
+      className={classNames(
+        "rounded-[10px] p-5",
+        role === 'error' ? "bg-error-light" : role === 'user' ? "bg-grey-300" : "bg-grey-100",
+      )}
       dangerouslySetInnerHTML={{__html: html}}
     />
   </ContentStyles>
@@ -270,7 +64,7 @@ export const LLMChatMessage = ({message}: {
 const LLMInputTextbox = ({onSubmit}: {
   onSubmit: (message: string) => void,
 }) => {
-  const classes = useStyles(styles);
+  const ckEditorClasses = useStyles(ckEditorPluginStyles);
   const currentUser = useCurrentUser();
   const isAdmin = userIsAdmin(currentUser);
   const [currentMessage, setCurrentMessage] = useState('');
@@ -320,11 +114,11 @@ const LLMInputTextbox = ({onSubmit}: {
     }
   }, [isAdmin, onSubmit, submitEditorContentAndClear]);
 
-  const submitButton = <div className={classes.editorButtons}>
+  const submitButton = <div className="flex justify-end pr-2 pb-2">
     <Button
       type='submit'
       id='llm-submit-button'
-      className={classes.submitButton} 
+      className="ml-[5px] w-fit text-[16px] text-lw-tertiary-main hover:opacity-50"
       onClick={submitEditorContentAndClear}
     >
       Submit
@@ -332,9 +126,12 @@ const LLMInputTextbox = ({onSubmit}: {
   </div>;
 
   // TODO: styling and debouncing
-  return <ContentStyles className={classes.inputTextbox} contentType='comment'>
+  return <ContentStyles className="mt-5 mb-2.5 flex max-h-[40vh] shrink-0 grow-0 basis-auto flex-col overflow-hidden rounded-[4px] bg-panel-comment-node-even" contentType='comment'>
     <div
-      className={classes.editor}
+      className={classNames(
+        ckEditorClasses.ckWrapper,
+        "min-h-[60px] overflow-y-scroll pt-5 pl-5 text-[1rem] [&_.ck.ck-content]:min-h-[60px] [&_blockquote]:text-[1rem] [&_li]:text-[1rem]",
+      )}
       onKeyDown={(event) => {
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
           event.stopPropagation();
@@ -422,8 +219,6 @@ function useCurrentPostContext(): CurrentPostContext {
 }
 
 const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
-  const classes = useStyles(styles);
-
   const [edit, setEdit] = useState(false);
   const [userFeedbackPrompt, setUserFeedbackPrompt] = useState(prompt.prompt);
   const { getLlmFeedbackCommand, cancelLlmFeedbackCommand, llmFeedbackCommandLoadingSourceId } = useEditorCommands();
@@ -443,7 +238,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
   }, [cancelLlmFeedbackCommand]);
 
   if (!getLlmFeedbackCommand) {
-    return <div className={classNames(classes.postSuggestionsButton, classes.disabledButton)}>
+    return <div className={classNames(POST_SUGGESTIONS_BUTTON_CLASSES, "cursor-default opacity-30")}>
       <Row alignItems="center" gap={4}>
         <LWTooltip title="Enable collaborative editing to get AI suggestions" placement="left">
           {prompt.title}
@@ -453,7 +248,7 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
   }
 
   if (prompt.title === llmFeedbackCommandLoadingSourceId) {
-    return <div className={classes.postSuggestionsButton} onClick={handleCancel}>
+    return <div className={classNames(POST_SUGGESTIONS_BUTTON_CLASSES, "cursor-pointer opacity-80")} onClick={handleCancel}>
       <Row alignItems="center" gap={4}>
         <LWTooltip title="Generating suggestions, click to cancel" placement="left">
           <Loading />
@@ -462,19 +257,19 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
     </div>
   }
 
-  return <div onClick={handleSubmit} className={classes.postSuggestionsButton}>
+  return <div onClick={handleSubmit} className={classNames(POST_SUGGESTIONS_BUTTON_CLASSES, "cursor-pointer opacity-80")}>
     <Row alignItems="center" gap={4}>
       <LWTooltip title={prompt.description} placement="left">
         <div>{prompt.title}</div>
       </LWTooltip>
       {!edit && <LWTooltip title={edit ? "Cancel" : "Edit Prompt"} placement="right"> 
-        <ForumIcon className={classes.suggestionIcon} icon={edit ? "Clear" : "Edit"} onClick={() => setEdit(!edit)}/>
+        <ForumIcon className="opacity-0 [--icon-size:16px] group-hover/post-suggestions-button:opacity-50" icon={edit ? "Clear" : "Edit"} onClick={() => setEdit(!edit)}/>
       </LWTooltip>}
     </Row>
     <div style={{display: edit ? "block" : "none"}}>
       <Input
         id="user-feedback-prompt-input"
-        className={classes.userFeedbackPromptInput}
+        className="w-full rounded-[4px] type-body2!"
         type="text"
         placeholder="Prompt"
         value={userFeedbackPrompt}
@@ -488,8 +283,6 @@ const PostSuggestionsPromptInput = ({prompt}: {prompt: Prompt}) => {
 }
 
 const CustomPromptInput = () => {
-  const classes = useStyles(styles);
-
   const [expanded, setExpanded] = useState(false);
   const [customPrompt, setCustomPrompt] = useState('');
   const { getLlmFeedbackCommand, cancelLlmFeedbackCommand, llmFeedbackCommandLoadingSourceId } = useEditorCommands();
@@ -509,8 +302,8 @@ const CustomPromptInput = () => {
   }, [cancelLlmFeedbackCommand]);
 
   if (!getLlmFeedbackCommand) {
-    return <div className={classNames(classes.customPromptContainer, classes.disabledButton)}>
-      <div className={classes.customPromptHeader}>
+    return <div className={classNames(CUSTOM_PROMPT_CONTAINER_CLASSES, "cursor-default opacity-30")}>
+      <div className={CUSTOM_PROMPT_HEADER_CLASSES}>
         <LWTooltip title="Enable collaborative editing to get AI suggestions" placement="left">
           Custom Prompt
         </LWTooltip>
@@ -519,8 +312,8 @@ const CustomPromptInput = () => {
   }
 
   if (llmFeedbackCommandLoadingSourceId === 'Custom Prompt') {
-    return <div className={classes.customPromptContainer}>
-      <div className={classes.customPromptHeader} onClick={handleCancel}>
+    return <div className={CUSTOM_PROMPT_CONTAINER_CLASSES}>
+      <div className={CUSTOM_PROMPT_HEADER_CLASSES} onClick={handleCancel}>
         <LWTooltip title="Generating suggestions, click to cancel" placement="left">
           <Row alignItems="center" gap={4}>
             <Loading />
@@ -530,12 +323,12 @@ const CustomPromptInput = () => {
     </div>
   }
 
-  return <div className={classes.customPromptContainer}>
-    <div className={classes.customPromptHeader} onClick={() => setExpanded(!expanded)}>
+  return <div className={CUSTOM_PROMPT_CONTAINER_CLASSES}>
+    <div className={CUSTOM_PROMPT_HEADER_CLASSES} onClick={() => setExpanded(!expanded)}>
       <Row alignItems="center" gap={4}>
         <div>Custom Prompt</div>
         <LWTooltip title={expanded ? "Collapse" : "Expand"} placement="right">
-          <ForumIcon className={classes.suggestionIcon} icon={expanded ? "ExpandLess" : "ExpandMore"} />
+          <ForumIcon className="[--icon-size:16px]" icon={expanded ? "ExpandLess" : "ExpandMore"} />
         </LWTooltip>
       </Row>
     </div>
@@ -543,7 +336,7 @@ const CustomPromptInput = () => {
       <div>
         <Input
           id="custom-feedback-prompt-input"
-          className={classes.customPromptInput}
+          className="mt-2 w-full rounded-[4px] type-body2!"
           type="text"
           placeholder="Enter your custom prompt here..."
           value={customPrompt}
@@ -551,7 +344,7 @@ const CustomPromptInput = () => {
           multiline
           disableUnderline
         />
-        <div className={classes.editorButtons}>
+        <div className="flex justify-end pr-2 pb-2">
           <Button onClick={handleSubmit} disabled={!customPrompt.trim()}>
             Submit
           </Button>
@@ -562,7 +355,6 @@ const CustomPromptInput = () => {
 }
 
 export const ChatInterface = () => {
-  const classes = useStyles(styles);
   const { currentConversation, setCurrentConversation, archiveConversation, orderedConversations, submitMessage, currentConversationLoading, orderedConversationsLoading } = useLlmChat();
 
   const { currentPostId, postContext } = useCurrentPostContext();
@@ -625,20 +417,24 @@ export const ChatInterface = () => {
     setCookies(HIDE_LLM_CHAT_GUIDE_COOKIE, show ? "false" : "true")
   }
 
-  const llmChatGuide = <ContentStyles contentType="llmChat" className={classes.welcomeGuide}>
+  const llmChatGuide = <ContentStyles contentType="llmChat" className="flex flex-col">
     <div 
       onClick={() => setShowGuide(!showGuide)} 
-      className={classes.welcomeGuideButton}
+      className="mb-1 cursor-pointer self-end italic opacity-80"
     >
       {showGuide ? "Hide Guide" : "Show LLM Guide"}
     </div>
     {showGuide && <ContentItemBody
-      className={classNames(classes.welcomeGuideText)}
+      className="rounded-[10px] bg-grey-100 p-5"
       dangerouslySetInnerHTML={{__html: welcomeGuideHtml}}
     />}
   </ContentStyles>
 
-  const messagesForDisplay = <div className={classes.messages} ref={messagesRef}>
+  const messagesForDisplay = <div className={classNames(
+    "grow overflow-y-scroll",
+    //the last child has margin bottom 0 (doesn't work)
+    "*:last:mb-0",
+  )} ref={messagesRef}>
     {llmChatGuide}
     {currentConversation?.messages.map((message, index) => (
       <LLMChatMessage key={index} message={message} />
@@ -673,14 +469,15 @@ export const ChatInterface = () => {
     onChange={onSelect} 
     value={currentConversation?._id ?? orderedConversations[0]?._id}
     disableUnderline
-    className={classes.select}
+    // TODO: maybe really the styling of the options section should be flex display and flex grow stuff
+    className="max-w-[250px]"
     renderValue={(conversationId: string) => orderedConversations.find(c => c._id === conversationId)?.title}
     >
       {
         orderedConversations.map(({ title, _id }, index) => (
-          <MenuItem key={index} value={_id} className={classes.menuItem}>
+          <MenuItem key={index} value={_id} className="z-[calc(--theme(--z-index-language-model-chat)+10)] flex items-center justify-between!">
             {title ?? "...Title Pending..."}
-            <ForumIcon icon="Close" onClick={(ev: React.MouseEvent) => deleteConversation(ev, _id)} className={classes.deleteConvoIcon} />
+            <ForumIcon icon="Close" onClick={(ev: React.MouseEvent) => deleteConversation(ev, _id)} className="ml-2.5 w-4 cursor-pointer opacity-80" />
           </MenuItem>
       ))}
     </Select>;
@@ -689,7 +486,6 @@ export const ChatInterface = () => {
       onChange={(e) => setRagMode(e.target.value as RagModeType)}
       value={ragMode}
       disableUnderline
-      className={classes.ragModeSelect}
     >
       {RAG_MODE_SET.map((ragMode) => (
         <MenuItem key={ragMode} value={ragMode}>
@@ -698,13 +494,15 @@ export const ChatInterface = () => {
       ))}
     </Select>
 
-
-  const options = <div className={classes.options}>
+  const options = <div className="ml-2.5 flex shrink-0 grow-0 basis-auto items-center">
     <LWTooltip title="Start a new conversation">
-      <ForumIcon icon="Add" onClick={() => setCurrentConversation()} className={classes.iconButton} />
+      <ForumIcon icon="Add" onClick={() => setCurrentConversation()} className="mr-2 cursor-pointer opacity-80" />
     </LWTooltip>
     <LWTooltip title={`Copy conversation to clipboard`}>
-      <ForumIcon icon="Copy" onClick={exportHistoryToClipboard} className={classNames(classes.iconButton, {[classes.disabledButton]: !currentConversation })} />
+      <ForumIcon icon="Copy" onClick={exportHistoryToClipboard} className={classNames(
+        "mr-2",
+        currentConversation ? "cursor-pointer opacity-80" : "cursor-default opacity-30",
+      )} />
     </LWTooltip>
     {orderedConversationsLoading ? <Loading /> : conversationSelect}
     {ragModeSelect}
@@ -719,10 +517,10 @@ export const ChatInterface = () => {
     submitMessage({ query: message, ragMode, currentPostId, postContext });
   }, [currentPostId, postContext, submitMessage, ragMode]);
 
-  return <div className={classes.subRoot}>
+  return <div className="flex h-full flex-col px-2">
     {messagesForDisplay}
     {editorFeedbackPrompts}
-    {currentConversationLoading && <Loading className={classes.loadingSpinner}/>}
+    {currentConversationLoading && <Loading className="mt-2.5"/>}
     <LLMInputTextbox onSubmit={handleSubmit} />
     {options}
   </div>
@@ -731,10 +529,9 @@ export const ChatInterface = () => {
 
 // Wrapper component needed so we can use deferRender
 export const LanguageModelChat = () => {
-  const classes = useStyles(styles);
   return <DeferRender ssr={false}>
     <AnalyticsContext pageSectionContext='llmChat'>
-      <div className={classes.root}>
+      <div className="h-[calc(100vh_-_190px)]">
         <ChatInterface />
       </div>
     </AnalyticsContext>

@@ -8,37 +8,8 @@ import HomeDesignChatProvider from './HomeDesignChatProvider';
 import { setHomeDesignActive, useHomeDesignChat } from './HomeDesignChatContext';
 import LWHome from './LWHome';
 import { useSubscribedLocation } from '@/lib/routeUtil';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('HomePageWithDesignChat', (theme: ThemeType) => ({
-  floatingPanel: {
-    position: 'fixed',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    width: 'clamp(360px, 30vw, 470px)',
-    zIndex: 2147483001,
-    [breakpoints.down('md')]: {
-      top: 'auto',
-      left: 0,
-      width: '100%',
-      height: 'min(48dvh, 460px)',
-    },
-  },
-  floatingPanelBelowHeader: {
-    top: 'var(--header-height)',
-    height: 'calc(100dvh - var(--header-height))',
-    [breakpoints.down('md')]: {
-      top: 'auto',
-      height: 'min(48dvh, 460px)',
-    },
-  },
-}));
 
 const HomePageWithDesignChatInner = ({ spotlight }: { spotlight: React.ReactNode }) => {
-  const classes = useStyles(styles);
   const designChat = useHomeDesignChat();
   const themePublicId = useSubscribedLocation(({ query }) => typeof query.theme === 'string' ? query.theme : undefined);
   const shouldShowSandboxedHome = Boolean(
@@ -58,9 +29,10 @@ const HomePageWithDesignChatInner = ({ spotlight }: { spotlight: React.ReactNode
     <>
       {shouldShowSandboxedHome ? <SandboxedHomePage showPanel={false} /> : <LWHome spotlight={spotlight} />}
       {designChat.isOpen && (
-        <div className={classNames(classes.floatingPanel, {
-          [classes.floatingPanelBelowHeader]: !shouldShowSandboxedHome,
-        })}>
+        <div className={classNames(
+          "fixed inset-y-0 right-0 z-2147483001 w-[clamp(360px,30vw,470px)] max-lg:top-auto max-lg:left-0 max-lg:h-[min(48dvh,460px)] max-lg:w-full",
+          !shouldShowSandboxedHome && "top-(--header-height) h-[calc(100dvh_-_var(--header-height))]",
+        )}>
           <HomeDesignChatPanel />
         </div>
       )}

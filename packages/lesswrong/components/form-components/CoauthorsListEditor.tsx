@@ -2,31 +2,15 @@ import React, { useCallback } from 'react';
 import { makeSortableListComponent } from './sortableList';
 import type { EditablePost } from '../../lib/collections/posts/helpers';
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import SingleUsersItem from "./SingleUsersItem";
 import ErrorBoundary from "../common/ErrorBoundary";
 import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import uniq from 'lodash/uniq';
 
-const coauthorsListEditorStyles = defineStyles('CoauthorsListEditor', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-  },
-  list: {
-    display: "flex",
-    flexWrap: "wrap"
-  },
-  item: {
-    listStyle: "none",
-    fontFamily: theme.typography.fontFamily
-  },
-}));
-
 const SortableList = makeSortableListComponent({
   RenderItem: ({contents, removeItem}) => {
-    const classes = useStyles(coauthorsListEditorStyles);
-    return <li className={classes.item}>
+    return <li className="list-none font-sans">
       <SingleUsersItem userId={contents} removeItem={removeItem} />
     </li>
   }
@@ -39,7 +23,6 @@ interface CoauthorsListEditorProps {
 }
 
 export const CoauthorsListEditor = ({ field, post, label }: CoauthorsListEditorProps) => {
-  const classes = useStyles(coauthorsListEditorStyles);
   const value = field.state.value ?? [];
 
   const addUserId = useCallback((userId: string) => {
@@ -53,7 +36,7 @@ export const CoauthorsListEditor = ({ field, post, label }: CoauthorsListEditorP
 
   return (
     <>
-      <div className={classes.root}>
+      <div className="CoauthorsListEditor-root flex">
         <ErrorBoundary>
           <AnalyticsContext pageElementContext="coauthorsEditor">
             <UsersSearchAutoComplete
@@ -66,7 +49,7 @@ export const CoauthorsListEditor = ({ field, post, label }: CoauthorsListEditorP
           axis="xy"
           value={field.state.value ?? []}
           setValue={setValue}
-          className={classes.list}
+          className="CoauthorsListEditor-list flex flex-wrap"
         />
       </div>
     </>

@@ -1,7 +1,7 @@
 import { compile } from "tailwindcss";
 import postcss, { type AtRule, type Node, type Root } from "postcss";
 import { colorToString, parseColor } from "@/themes/colorUtil";
-import { getTailwindPaletteVariables, getTailwindThemeCss } from "@/themes/tailwindTheme";
+import { getThemeVariables, getTailwindThemeCss } from "@/themes/tailwindTheme";
 import { replaceCssFunctionCalls, replaceLightDarkWithLightModeColor, resolveCssVariablesForEmail } from "@/lib/styleHelpers";
 import { tokenizeHtml } from "../utils/htmlUtil";
 
@@ -321,5 +321,5 @@ export async function compileEmailTailwind(markedBody: string, theme: ThemeType)
     ? toEmailSafeClassAttribute(piece.text, emailSafeClassNamesWithRules)
     : piece.text
   );
-  return { body: emailSafePieces.join(""), css: lowerTailwindCssForEmail(root, getTailwindPaletteVariables(theme)) };
+  return { body: emailSafePieces.join(""), css: lowerTailwindCssForEmail(root, getThemeVariables(theme)) };
 }

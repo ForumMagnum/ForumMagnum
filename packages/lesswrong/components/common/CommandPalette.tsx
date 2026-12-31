@@ -1,104 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getEnvKeystrokeText } from "@/lib/vendor/ckeditor5-util/keyboard";
 import { Typography } from "./Typography";
 import classNames from "classnames";
 import LWTooltip from "./LWTooltip";
-
-const styles = defineStyles('CommandPalette', (theme: ThemeType) => ({
-  overlay: {
-    position: 'fixed',
-    top: '20vh',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: theme.zIndexes.commandPalette,
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  overlayLarge: {
-    top: '10vh',
-  },
-  container: {
-    backgroundColor: theme.palette.background.paper,
-    borderRadius: theme.borderRadius.small,
-    boxShadow: theme.shadows[3],
-    width: '500px',
-    maxHeight: '700px',
-    overflow: 'hidden',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  searchInput: {
-    padding: '12px 16px',
-    border: 'none',
-    fontSize: '16px',
-    outline: 'none',
-    backgroundColor: 'transparent',
-  },
-  commandList: {
-    maxHeight: '300px',
-    overflowY: 'auto',
-  },
-  commandListLarge: {
-    maxHeight: '600px',
-  },
-  commandItem: {
-    padding: '8px 16px',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[100],
-    },
-    '&.selected': {
-      backgroundColor: theme.palette.background.default,
-      color: theme.palette.grey[600],
-    },
-    '&.disabled': {
-      pointerEvents: 'none',
-      opacity: 0.6,
-      // the text itself gets a bit more opacity than the background,
-      // which would otherwise be too opaque when disabled
-      '& > :first-child': {
-        opacity: 0.5,
-      },
-      '&:hover': {
-        backgroundColor: 'transparent',
-      },
-    },
-  },
-  keystrokeContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-  },
-  keystroke: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 22,
-    height: 22,
-    fontSize: '12px',
-    color: theme.palette.grey[600],
-    fontFamily: theme.typography.fontFamily,
-    backgroundColor: theme.palette.grey[100],
-    borderRadius: '4px',
-    border: `1px solid ${theme.palette.grey[300]}`,
-  },
-  emptyState: {
-    padding: '16px',
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: '14px',
-  },
-  helperTextTooltip: {
-    height: '100%',
-    width: '100%',
-  },
-}));
 
 export interface CommandPaletteItem {
   label: string;
@@ -126,15 +30,16 @@ const CommandListItem = ({ command, commandIndex: index, selectedIndex, onClose 
   selectedIndex: number;
   onClose: () => void;
 }) => {
-  const classes = useStyles(styles);
-
   const disabled = command.isDisabled();
   const selected = index === selectedIndex;
   const hasTooltip = !!command.disabledHelperText;
   const menuItemClassName = classNames(
-    classes.commandItem,
-    selected && 'selected',
-    disabled && 'disabled',
+    "flex cursor-pointer items-center justify-between px-4 py-2",
+    selected && "bg-default text-grey-600",
+    !selected && !disabled && "hover:bg-grey-100",
+    // the text itself gets a bit more opacity than the background,
+    // which would otherwise be too opaque when disabled
+    disabled && "pointer-events-none opacity-60 *:first:opacity-50",
   );
 
   const menuItem = (
@@ -149,9 +54,9 @@ const CommandListItem = ({ command, commandIndex: index, selectedIndex, onClose 
       <Typography variant="body2">
         {command.label}
       </Typography>
-      <div className={classes.keystrokeContainer}>
+      <div className="flex items-center gap-1">
         {getDisplayedKeystrokes(command.keystroke).map((char, idx) =>
-          <div key={`${char}-${idx}`} className={classes.keystroke}>
+          <div key={`${char}-${idx}`} className="flex size-[22px] items-center justify-center rounded-[4px] border border-grey-300 bg-grey-100 text-[12px] text-grey-600">
             {char}
           </div>
         )}
@@ -166,7 +71,7 @@ const CommandListItem = ({ command, commandIndex: index, selectedIndex, onClose 
         title={command.disabledHelperText}
         forceOpen={selected}
         renderWithoutHover={true}
-        className={classes.helperTextTooltip}
+        className="h-full w-full"
       >
         {menuItem}
       </LWTooltip>
@@ -182,7 +87,6 @@ const CommandPalette = ({ commands, large, hideDisabledCommands, onClose }: {
   hideDisabledCommands?: boolean;
   onClose: () => void;
 }) => {
-  const classes = useStyles(styles);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -247,19 +151,22 @@ const CommandPalette = ({ commands, large, hideDisabledCommands, onClose }: {
   }, [selectedIndex]);
 
   return (
-    <div className={classNames(classes.overlay, large && classes.overlayLarge)} onClick={handleOverlayClick}>
-      <div className={classes.container}>
+    <div className={classNames(
+      "fixed inset-x-0 bottom-0 z-command-palette flex items-start justify-center",
+      large ? "top-[10vh]" : "top-[20vh]",
+    )} onClick={handleOverlayClick}>
+      <div className="flex max-h-[700px] w-[500px] flex-col overflow-hidden rounded-sm bg-paper shadow-elevation-3">
         <input
           key="command-palette-search-input"
           ref={searchInputRef}
-          className={classes.searchInput}
+          className="border-none bg-transparent px-4 py-3 text-[16px] outline-none"
           type="text"
           placeholder="Search commands..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={handleKeyDown}
         />
-        <div className={classNames(classes.commandList, large && classes.commandListLarge)} ref={commandListRef}>
+        <div className={classNames("overflow-y-auto", large ? "max-h-[600px]" : "max-h-[300px]")} ref={commandListRef}>
           {filteredCommands.length > 0 ? (
             filteredCommands.map((command, index) => {
               return <CommandListItem
@@ -271,7 +178,7 @@ const CommandPalette = ({ commands, large, hideDisabledCommands, onClose }: {
               />;
             })
           ) : (
-            <div className={classes.emptyState}>
+            <div className="p-4 text-center text-[14px] text-grey-600">
               {searchQuery ? 'No commands found' : 'No commands available'}
             </div>
           )}

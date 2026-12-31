@@ -1,30 +1,13 @@
 import React, {useCallback} from 'react';
 import { makeSortableListComponent } from './sortableList';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import type { FieldValueBinding } from '@/components/tanstack-form-components/BaseAppForm';
 import SingleUsersItem from "./SingleUsersItem";
 import ErrorBoundary from "../common/ErrorBoundary";
 import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
 
-const styles = defineStyles('UserMultiselect', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center"
-  },
-  list: {
-    display: "flex",
-    flexWrap: "wrap"
-  },
-  item: {
-    listStyle: "none",
-    fontFamily: theme.typography.fontFamily
-  },
-}));
-
 export const SortableList = makeSortableListComponent({
   RenderItem: ({contents, removeItem}) => {
-    const classes = useStyles(styles);
-    return <li className={classes.item}>
+    return <li className="list-none font-sans">
       <SingleUsersItem userId={contents} removeItem={removeItem} />
     </li>
   }
@@ -35,9 +18,8 @@ const UserMultiselect = ({value, setValue, label}: {
   setValue: (newValue: string[]) => void
   label: string,
 }) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.root}>
+    <div className="flex items-center">
       <ErrorBoundary>
         <UsersSearchAutoComplete
           clickAction={(userId: string) => {
@@ -50,7 +32,7 @@ const UserMultiselect = ({value, setValue, label}: {
         axis="xy"
         value={value}
         setValue={setValue}
-        className={classes.list}
+        className="flex flex-wrap"
       />
     </div>
   )

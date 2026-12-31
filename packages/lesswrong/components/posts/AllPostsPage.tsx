@@ -17,48 +17,8 @@ import SortButton from "../icons/SortButton";
 import SettingsButton from "../icons/SettingsButton";
 import PostsListSettings from "./PostsListSettings";
 import AllPostsList from "./AllPostsList";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { getAllPostsDefaults } from './allPostsQueryParams';
 import { returnIfValidNumber } from '@/lib/utils/typeGuardUtils';
-
-const styles = defineStyles("AllPostsPage", (theme: ThemeType) => ({
-  title: {
-    cursor: "pointer",
-    "& .SectionTitle-title": {},
-  },
-  divider: {
-    border: "none",
-    borderTop: `1px solid ${theme.palette.grey[300]}`,
-  },
-  settings: {
-    display: "grid",
-    gridTemplateRows: "0fr",
-    // Fade out before collapsing; expand before fading in.
-    transition: "grid-template-rows 180ms ease 120ms",
-    "@media (prefers-reduced-motion: reduce)": {
-      "&, & $settingsContent": {
-        transition: "none",
-      },
-    },
-  },
-  settingsContent: {
-    minHeight: 0,
-    overflow: "hidden",
-    opacity: 0,
-    visibility: "hidden",
-    transition: "opacity 120ms ease, visibility 0ms linear 120ms",
-  },
-  settingsExpanded: {
-    gridTemplateRows: "1fr",
-    transitionDelay: "0ms",
-    "& $settingsContent": {
-      opacity: 1,
-      visibility: "visible",
-      transitionDelay: "180ms, 0ms",
-    },
-  },
-}));
 
 const formatSort = (sorting: PostSortingMode) => {
   const sort = getSortOrderOptions()[sorting].label
@@ -66,7 +26,6 @@ const formatSort = (sorting: PostSortingMode) => {
 }
 
 const AllPostsPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   const {query} = useLocation();
@@ -104,7 +63,7 @@ const AllPostsPage = () => {
             title={`${showSettings ? "Hide": "Show"} options for sorting and filtering`}
             placement="top-end"
           >
-            {(ref: Ref<HTMLDivElement>) => <div ref={ref} className={classes.title} onClick={toggleSettings}>
+            {(ref: Ref<HTMLDivElement>) => <div ref={ref} className="cursor-pointer" onClick={toggleSettings}>
               <SectionTitle title={"All Posts"}>
                 {isFriendlyUI() ?
                   <SortButton label={formatSort(currentSorting)} /> :
@@ -113,12 +72,20 @@ const AllPostsPage = () => {
               </SectionTitle>
             </div>}
           </TooltipRef>
-          {isFriendlyUI() && !showSettings && <hr className={classes.divider} />}
+          {isFriendlyUI() && !showSettings && <hr className="border-t border-r-0 border-b-0 border-l-0 border-grey-300" />}
           <div
-            className={classNames(classes.settings, { [classes.settingsExpanded]: showSettings })}
+            className={classNames(
+              "grid motion-reduce:transition-none",
+              // Fade out before collapsing; expand before fading in.
+              "transition-[grid-template-rows] duration-180",
+              showSettings ? "grid-rows-[1fr] delay-0" : "grid-rows-[0fr] delay-120",
+            )}
             inert={!showSettings}
           >
-            <div className={classes.settingsContent}>
+            <div className={classNames(
+              "min-h-0 overflow-hidden transition-[opacity,visibility] duration-[120ms,0ms] ease-[ease,linear] motion-reduce:transition-none motion-reduce:duration-0 motion-reduce:ease-[ease]",
+              showSettings ? "visible opacity-100 delay-[180ms,0ms]" : "invisible opacity-0 delay-[0ms,120ms] motion-reduce:delay-0",
+            )}>
               <PostsListSettings
                 hidden={false}
                 currentTimeframe={currentTimeframe}

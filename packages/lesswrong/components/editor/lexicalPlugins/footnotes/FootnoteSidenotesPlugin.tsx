@@ -1,21 +1,14 @@
 import React, { memo, useEffect, useState } from 'react';
-import classNames from 'classnames';
 import { mergeRegister } from '@lexical/utils';
 import { $getNearestNodeFromDOMNode, type LexicalEditor } from 'lexical';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { useStyles } from '@/components/hooks/useStyles';
 import type { ContentStyleType } from '@/components/common/ContentStylesValues';
-import ContentStyles from '@/components/common/ContentStyles';
-import { ContentItemBody } from '@/components/contents/ContentItemBody';
 import { SideItem, useHasSideItemsSidebar } from '@/components/contents/SideItems';
 import {
   FOOTNOTE_ATTRIBUTES,
   FOOTNOTE_CLASSES,
 } from './constants';
-import {
-  FootnoteAncestorsContext,
-  footnotePreviewStyles,
-} from '@/components/linkPreview/FootnotePreview';
+import { FootnoteSidenote } from '@/components/linkPreview/FootnotePreview';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
 import { $isLLMContentBlockNode } from '../llmContentOutput/LLMContentBlockNode';
 
@@ -133,7 +126,6 @@ const LexicalFootnoteSidenoteItem = memo(({
   sidenote: LexicalFootnoteSidenote,
   contentStyleType: ContentStyleType,
 }) => {
-  const classes = useStyles(footnotePreviewStyles);
   const [hovered, setHovered] = useState(false);
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (isInteractiveClickTarget(event.target)) {
@@ -144,29 +136,16 @@ const LexicalFootnoteSidenoteItem = memo(({
 
   return (
     <SideItem anchorEl={sidenote.anchorEl} options={{offsetTop: -6}}>
-      <div
-        className={classNames(
-          classes.sidenote,
-          hovered && classes.sidenoteHover,
-        )}
+      <FootnoteSidenote
+        footnoteHTML={sidenote.footnoteHTML}
+        footnoteIndex={sidenote.footnoteIndex}
+        footnoteAncestors={[sidenote.footnoteHref]}
+        contentStyleType={contentStyleType}
+        hovered={hovered}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onClick={handleClick}
-      >
-        <FootnoteAncestorsContext.Provider value={[sidenote.footnoteHref]}>
-          <ContentStyles contentType={contentStyleType}>
-            <span className={classes.sidenoteWithIndex}>
-              {sidenote.footnoteIndex && <span className={classes.sidenoteIndex}>
-                {sidenote.footnoteIndex}.
-              </span>}
-              <div className={classes.sidenoteContent}>
-                <ContentItemBody dangerouslySetInnerHTML={{__html: sidenote.footnoteHTML}} />
-                <div className={classes.overflowFade} />
-              </div>
-            </span>
-          </ContentStyles>
-        </FootnoteAncestorsContext.Provider>
-      </div>
+      />
     </SideItem>
   );
 });

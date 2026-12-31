@@ -8,43 +8,13 @@ import SettingsToggleRow from './SettingsToggleRow';
 import SoftDeleteUserSection from './SoftDeleteUserSection';
 import MergeAccountsSection from './MergeAccountsSection';
 import type { SettingsTabProps } from './settingsTabTypes';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 const GROUP_OPTIONS = Object.keys(getAllUserGroups())
   .filter(group => group !== "guests" && group !== "members" && group !== "admins")
   .map((group) => ({ value: group, label: group }));
 
-const styles = defineStyles('AdminSettingsTab', (theme: ThemeType) => ({
-  dangerAction: {
-    padding: '12px 0',
-    borderBottom: `1px solid ${theme.palette.greyAlpha(0.06)}`,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
-  },
-  dangerButton: {
-    border: `1px solid ${theme.palette.error.main}`,
-    borderRadius: 6,
-    padding: '7px 16px',
-    fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
-    fontWeight: 500,
-    color: theme.palette.error.main,
-    textTransform: 'none',
-    background: 'none',
-    cursor: 'pointer',
-    '&:hover': {
-      background: theme.palette.error.main,
-      color: theme.palette.text.alwaysWhite,
-    },
-  },
-  dangerDone: {
-    marginBottom: 8,
-    fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[600],
-  },
-}));
+const DANGER_ACTION_CLASSES = "border-b border-grey-alpha/6 py-3 last:border-b-0";
+const DANGER_BUTTON_CLASSES = "cursor-pointer rounded-[6px] border border-error-main bg-transparent px-4 py-[7px] font-sans text-[13px] font-medium text-error-main normal-case hover:bg-error-main hover:text-always-white";
 
 const AdminSettingsTab = ({
   settings,
@@ -53,8 +23,6 @@ const AdminSettingsTab = ({
   currentUser,
   fieldWrapperClass,
 }: SettingsTabProps) => {
-  const classes = useStyles(styles);
-
   const groupsBinding = {
     state: { value: settings.groups },
     handleChange: (newGroups: string[] | null | undefined) => {
@@ -223,16 +191,16 @@ const AdminSettingsTab = ({
       </SettingsSection>
 
       <SettingsSection title="Ban & Purge">
-        <div className={classes.dangerAction}>
-          {settings.nullifyVotes && <div className={classes.dangerDone}>This user's past votes have been nullified.</div>}
-          <button type="button" className={classes.dangerButton} onClick={onNullifyVotes}>
+        <div className={DANGER_ACTION_CLASSES}>
+          {settings.nullifyVotes && <div className="mb-2 text-[13px] text-grey-600">This user's past votes have been nullified.</div>}
+          <button type="button" className={DANGER_BUTTON_CLASSES} onClick={onNullifyVotes}>
             {settings.nullifyVotes ? "Nullify all past votes again" : "Nullify all past votes"}
           </button>
         </div>
 
-        <div className={classes.dangerAction}>
-          {settings.deleteContent && <div className={classes.dangerDone}>This user's content has been deleted.</div>}
-          <button type="button" className={classes.dangerButton} onClick={onDeleteContent}>
+        <div className={DANGER_ACTION_CLASSES}>
+          {settings.deleteContent && <div className="mb-2 text-[13px] text-grey-600">This user's content has been deleted.</div>}
+          <button type="button" className={DANGER_BUTTON_CLASSES} onClick={onDeleteContent}>
             {settings.deleteContent ? "Delete all user content again" : "Delete all user content"}
           </button>
         </div>

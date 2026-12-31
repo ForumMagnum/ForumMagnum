@@ -1,6 +1,5 @@
 "use client";
 import React, { useMemo, useState, useEffect } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import type { ParsedQuery } from './queryLogParser';
 import { formatBytes, formatDuration } from './queryLogParser';
 import LWTooltip from '@/components/common/LWTooltip';
@@ -18,185 +17,9 @@ interface QueryOrBatch {
   batch?: QueryBatch;
 }
 
-const styles = defineStyles('QueryWaterfallChart', (theme) => ({
-  container: {
-    padding: 20,
-    backgroundColor: theme.palette.background.default,
-    fontFamily: theme.typography.fontFamily,
-  },
-  header: {
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 600,
-    marginBottom: 10,
-  },
-  stats: {
-    fontSize: 14,
-    color: theme.palette.grey[600],
-  },
-  controls: {
-    marginTop: 10,
-  },
-  button: {
-    padding: '6px 12px',
-    fontSize: 12,
-    fontWeight: 500,
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.background.paper,
-    border: 'none',
-    borderRadius: 3,
-    cursor: 'pointer',
-    marginRight: 8,
-    '&:hover': {
-      opacity: 0.9,
-    },
-  },
-  chartContainer: {
-    position: 'relative',
-    backgroundColor: theme.palette.background.paper,
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    padding: 20,
-    overflowX: 'auto',
-    overflowY: 'auto',
-    maxHeight: '80vh',
-  },
-  timeline: {
-    position: 'relative',
-    minWidth: 800,
-    paddingTop: 30,
-  },
-  timelineHeader: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 30,
-    borderBottom: `1px solid ${theme.palette.grey[300]}`,
-  },
-  timeMarker: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    borderLeft: `1px solid ${theme.palette.grey[300]}`,
-    fontSize: 11,
-    color: theme.palette.grey[600],
-    paddingLeft: 4,
-  },
-  queryRow: {
-    position: 'relative',
-    height: 30,
-    marginBottom: 4,
-  },
-  batchRow: {
-    position: 'relative',
-    marginBottom: 4,
-  },
-  batchQueries: {
-    marginBottom: 4,
-  },
-  queryBarWrapper: {
-    position: 'absolute',
-    height: 24,
-  },
-  queryBar: {
-    height: '100%',
-    width: '100%',
-    borderRadius: 3,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: 4,
-    paddingRight: 4,
-    fontSize: 11,
-    fontWeight: 500,
-    color: theme.palette.background.paper,
-    transition: 'all 0.2s ease',
-    border: `1px solid ${theme.palette.greyAlpha(0.1)}`,
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    '&:hover': {
-      transform: 'scaleY(1.2)',
-      zIndex: 10,
-      boxShadow: `0 2px 8px ${theme.palette.greyAlpha(0.15)}`,
-    },
-  },
-  queryBarLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    overflow: 'hidden',
-  },
-  queryBarNumber: {
-    flexShrink: 0,
-  },
-  queryBarName: {
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  queryBarRight: {
-    flexShrink: 0,
-  },
-  batchBar: {
-    height: '100%',
-    width: '100%',
-    borderRadius: 3,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: 4,
-    paddingRight: 4,
-    fontSize: 11,
-    fontWeight: 500,
-    color: theme.palette.background.paper,
-    backgroundColor: theme.palette.grey[500],
-    border: `2px solid ${theme.palette.grey[700]}`,
-    opacity: 0.7,
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-    overflow: 'hidden',
-    whiteSpace: 'nowrap',
-    '&:hover': {
-      opacity: 0.9,
-      transform: 'scaleY(1.1)',
-      zIndex: 10,
-      boxShadow: `0 2px 8px ${theme.palette.greyAlpha(0.15)}`,
-    },
-  },
-  tooltipContent: {
-    padding: 4,
-  },
-  tooltipTitle: {
-    fontWeight: 600,
-    marginBottom: 8,
-    fontSize: 13,
-  },
-  tooltipInfo: {
-    marginBottom: 4,
-    fontSize: 12,
-    display: 'flex',
-    justifyContent: 'space-between',
-    width: 120,
-  },
-  tooltipQuery: {
-    fontFamily: 'monospace',
-    fontSize: 11,
-    maxHeight: 200,
-    overflowY: 'auto',
-    padding: 8,
-    borderRadius: 2,
-    marginTop: 8,
-  },
-  emptyState: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-  },
-}));
+const BUTTON_CLASSES = "mr-2 cursor-pointer rounded-sm border-none bg-primary-main px-3 py-1.5 text-[12px] font-medium text-grey-0 hover:opacity-90";
+const QUERY_BAR_LEFT_CLASSES = "flex items-center gap-1 overflow-hidden";
+const TOOLTIP_INFO_CLASSES = "mb-1 flex w-[120px] justify-between text-[12px]";
 
 interface QueryWaterfallChartProps {
   queries: ParsedQuery[];
@@ -209,7 +32,6 @@ export const QueryWaterfallChart = ({
   earliestTimestamp,
   latestTimestamp,
 }: QueryWaterfallChartProps) => {
-  const classes = useStyles(styles);
   const [expandedBatches, setExpandedBatches] = useState<Set<number>>(new Set());
   const [zoom, setZoom] = useState<number>(1);
 
@@ -364,26 +186,26 @@ export const QueryWaterfallChart = ({
   }, []);
 
   const getTooltipContent = (query: ParsedQuery) => (
-    <div className={classes.tooltipContent}>
-      <div className={classes.tooltipTitle}>
+    <div className="p-1">
+      <div className="mb-2 text-[13px] font-semibold">
         Query #{query.queryNumber}
         {query.queryName && `: ${query.queryName}`}
       </div>
       {query.argumentCount !== null && (
-        <div className={classes.tooltipInfo}>
+        <div className={TOOLTIP_INFO_CLASSES}>
           <strong>Arguments:</strong> {query.argumentCount}
         </div>
       )}
-      <div className={classes.tooltipInfo}>
+      <div className={TOOLTIP_INFO_CLASSES}>
         <strong>Duration:</strong> {formatDuration(query.duration)}
       </div>
-      <div className={classes.tooltipInfo}>
+      <div className={TOOLTIP_INFO_CLASSES}>
         <strong>Start:</strong> {formatRelativeTime(query.startTimestamp ?? earliestTimestamp)}
       </div>
-      <div className={classes.tooltipInfo}>
+      <div className={TOOLTIP_INFO_CLASSES}>
         <strong>End:</strong> {formatRelativeTime(query.finishedTimestamp, 4)}
       </div>
-      <div className={classes.tooltipQuery}>
+      <div className="mt-2 max-h-[200px] overflow-y-auto rounded-[2px] p-2 font-[family-name:monospace] text-[11px]">
         {query.queryString}
       </div>
     </div>
@@ -407,32 +229,32 @@ export const QueryWaterfallChart = ({
     ));
     
     return (
-      <div className={classes.tooltipContent}>
-        <div className={classes.tooltipTitle}>
+      <div className="p-1">
+        <div className="mb-2 text-[13px] font-semibold">
           Batch of {batch.queries.length} queries
         </div>
-        <div className={classes.tooltipInfo}>
+        <div className={TOOLTIP_INFO_CLASSES}>
           <strong>Queries:</strong> #{batch.queries[0].queryNumber} - #{batch.queries[batch.queries.length - 1].queryNumber}
         </div>
         {queryNames.length > 0 && (
-          <div className={classes.tooltipInfo}>
+          <div className={TOOLTIP_INFO_CLASSES}>
             <strong>Query types:</strong> {queryNames.slice(0, 3).join(', ')}
             {queryNames.length > 3 && ` (+${queryNames.length - 3} more)`}
           </div>
         )}
-        <div className={classes.tooltipInfo}>
+        <div className={TOOLTIP_INFO_CLASSES}>
           <strong>Start:</strong> {formatRelativeTime(batch.startTimestamp)}
         </div>
-        <div className={classes.tooltipInfo}>
+        <div className={TOOLTIP_INFO_CLASSES}>
           <strong>End:</strong> {formatRelativeTime(batch.endTimestamp)}
         </div>
-        <div className={classes.tooltipInfo}>
+        <div className={TOOLTIP_INFO_CLASSES}>
           <strong>Duration:</strong> {formatDuration(batch.endTimestamp - batch.startTimestamp)}
         </div>
-        <div className={classes.tooltipInfo}>
+        <div className={TOOLTIP_INFO_CLASSES}>
           <strong>Total size:</strong> {formatBytes(batch.queries.reduce((sum, q) => sum + q.byteSize, 0))}
         </div>
-        <div className={classes.tooltipInfo}>
+        <div className={TOOLTIP_INFO_CLASSES}>
           <em>Click to {isExpanded ? 'collapse' : 'expand'}</em>
         </div>
       </div>
@@ -445,9 +267,9 @@ export const QueryWaterfallChart = ({
     const widthPercent = (query.duration / totalDuration) * 100;
 
     return (
-      <div key={query.queryNumber} className={classes.queryRow}>
+      <div key={query.queryNumber} className="relative mb-1 h-[30px]">
         <div
-          className={classes.queryBarWrapper}
+          className="absolute h-6"
           style={{
             left: `${leftPercent}%`,
             width: `${widthPercent}%`,
@@ -461,19 +283,19 @@ export const QueryWaterfallChart = ({
             As="div"
           >
             <div
-              className={classes.queryBar}
+              className="flex h-full w-full cursor-pointer items-center justify-between overflow-hidden rounded-sm border border-grey-alpha/10 px-1 text-[11px] font-medium whitespace-nowrap text-grey-0 transition-all duration-200 hover:z-10 hover:scale-y-120 hover:shadow-[0_2px_8px_--alpha(var(--lw-color-grey-alpha)/15%)]"
               style={{
                 backgroundColor: getQueryColor(query.queryNumber),
               }}
             >
-              <div className={classes.queryBarLeft}>
-                <span className={classes.queryBarNumber}>#{query.queryNumber}</span>
+              <div className={QUERY_BAR_LEFT_CLASSES}>
+                <span className="shrink-0">#{query.queryNumber}</span>
                 {query.queryName && (
-                  <span className={classes.queryBarName}>{query.queryName}</span>
+                  <span className="truncate">{query.queryName}</span>
                 )}
               </div>
               {query.argumentCount !== null && (
-                <span className={classes.queryBarRight}>
+                <span className="shrink-0">
                   ({query.argumentCount})
                 </span>
               )}
@@ -486,8 +308,8 @@ export const QueryWaterfallChart = ({
 
   if (queries.length === 0) {
     return (
-      <div className={classes.container}>
-        <div className={classes.emptyState}>
+      <div className="bg-default p-5">
+        <div className="p-10 text-center text-grey-600">
           No queries found in the log. Make sure the log contains "Running Postgres query" and "Finished query" lines.
         </div>
       </div>
@@ -498,49 +320,49 @@ export const QueryWaterfallChart = ({
   const singleQueryCount = queriesAndBatches.filter(item => item.type === 'query').length;
 
   return (
-    <div className={classes.container}>
-      <div className={classes.header}>
-        <div className={classes.title}>Query Waterfall Chart</div>
-        <div className={classes.stats}>
+    <div className="bg-default p-5">
+      <div className="mb-5">
+        <div className="mb-2.5 text-[24px] font-semibold">Query Waterfall Chart</div>
+        <div className="text-[14px] text-grey-600">
           {queries.length} queries ({batchCount} batches, {singleQueryCount} individual) | 
           Total duration: {formatDuration(totalDuration)} | 
           Timespan: {earliestTimestamp} - {latestTimestamp} | 
           Zoom: {zoom.toFixed(1)}x (use +/- keys or buttons)
         </div>
-        <div className={classes.controls}>
+        <div className="mt-2.5">
           {batchCount > 0 && (
             <>
-              <button className={classes.button} onClick={expandAll}>
+              <button className={BUTTON_CLASSES} onClick={expandAll}>
                 Expand All Batches
               </button>
-              <button className={classes.button} onClick={collapseAll}>
+              <button className={BUTTON_CLASSES} onClick={collapseAll}>
                 Collapse All Batches
               </button>
               <span style={{ marginRight: 16 }} />
             </>
           )}
-          <button className={classes.button} onClick={zoomOut}>
+          <button className={BUTTON_CLASSES} onClick={zoomOut}>
             Zoom Out (−)
           </button>
-          <button className={classes.button} onClick={resetZoom}>
+          <button className={BUTTON_CLASSES} onClick={resetZoom}>
             Reset Zoom (0)
           </button>
-          <button className={classes.button} onClick={zoomIn}>
+          <button className={BUTTON_CLASSES} onClick={zoomIn}>
             Zoom In (+)
           </button>
         </div>
       </div>
 
-      <div className={classes.chartContainer}>
-        <div className={classes.timeline} style={{ width: chartWidth }}>
+      <div className="relative max-h-[80vh] overflow-auto rounded-[4px] border border-grey-300 bg-paper p-5">
+        <div className="relative min-w-[800px] pt-[30px]" style={{ width: chartWidth }}>
           {/* Time markers header */}
-          <div className={classes.timelineHeader}>
+          <div className="absolute inset-x-0 top-0 h-[30px] border-b border-grey-300">
             {timeMarkers.map((timeOffset) => {
               const position = (timeOffset / totalDuration) * 100;
               return (
                 <div
                   key={timeOffset}
-                  className={classes.timeMarker}
+                  className="absolute inset-y-0 border-l border-grey-300 pl-1 text-[11px] text-grey-600"
                   style={{ left: `${position}%` }}
                 >
                   {formatDuration(timeOffset)}
@@ -562,10 +384,10 @@ export const QueryWaterfallChart = ({
               const batchQueryNameSummary = getBatchQueryNameSummary(batch);
 
               return (
-                <div key={`batch-${batch.batchId}`} className={classes.batchRow}>
-                  <div className={classes.queryRow}>
+                <div key={`batch-${batch.batchId}`} className="relative mb-1">
+                  <div className="relative mb-1 h-[30px]">
                     <div
-                      className={classes.queryBarWrapper}
+                      className="absolute h-6"
                       style={{
                         left: `${leftPercent}%`,
                         width: `${widthPercent}%`,
@@ -579,17 +401,17 @@ export const QueryWaterfallChart = ({
                         As="div"
                       >
                         <div 
-                          className={classes.batchBar}
+                          className="flex h-full w-full cursor-pointer items-center justify-between overflow-hidden rounded-sm border-2 border-grey-700 bg-grey-500 px-1 text-[11px] font-medium whitespace-nowrap text-grey-0 opacity-70 transition-all duration-200 hover:z-10 hover:scale-y-110 hover:opacity-90 hover:shadow-[0_2px_8px_--alpha(var(--lw-color-grey-alpha)/15%)]"
                           onClick={() => toggleBatch(batch.batchId)}
                         >
-                          <div className={classes.queryBarLeft}>
+                          <div className={QUERY_BAR_LEFT_CLASSES}>
                             <span>{isExpanded ? '▼' : '▶'}</span>
                             <span>{batch.queries.length}×</span>
                             {batchQueryNameSummary && (
-                              <span className={classes.queryBarName}>{batchQueryNameSummary}</span>
+                              <span className="truncate">{batchQueryNameSummary}</span>
                             )}
                           </div>
-                          <span className={classes.queryBarRight}>
+                          <span className="shrink-0">
                             #{batch.queries[0].queryNumber}-{batch.queries[batch.queries.length - 1].queryNumber}
                           </span>
                         </div>
@@ -598,7 +420,7 @@ export const QueryWaterfallChart = ({
                   </div>
 
                   {isExpanded && (
-                    <div className={classes.batchQueries}>
+                    <div className="mb-1">
                       {batch.queries.map(query => renderQueryBar(query))}
                     </div>
                   )}

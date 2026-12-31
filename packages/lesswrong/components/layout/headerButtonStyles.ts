@@ -1,16 +1,7 @@
-/** The shape and hover highlight shared by every button in the header. */
-export const headerButtonStyles = (theme: ThemeType) => ({
-  height: 36,
-  borderRadius: 4,
-  "&:hover": {
-    backgroundColor: theme.palette.greyAlpha(0.08),
-    "@media (hover: none)": {
-      backgroundColor: "transparent",
-    },
-  },
-});
+import classNames from 'classnames';
 
-export const headerIconButtonStyles = (theme: ThemeType) => ({
-  ...headerButtonStyles(theme),
-  padding: "6px 12px",
-});
+/** The shape and hover highlight shared by every button in the header. */
+export const HEADER_BUTTON_CLASSES = "h-9 rounded-[4px] hover:bg-grey-alpha/8 [@media_(hover:none)]:hover:bg-transparent";
+
+/** For a button in the header that has only an icon. */
+export const HEADER_ICON_BUTTON_CLASSES = classNames(HEADER_BUTTON_CLASSES, "px-3 py-1.5");

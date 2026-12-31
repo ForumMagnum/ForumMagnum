@@ -1,45 +1,17 @@
 import React from 'react';
 import { useVoteButtonsDisabled } from './useVoteButtonsDisabled';
 import { VotingProps } from './votingProps';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 import VoteAgreementIcon from "./VoteAgreementIcon";
 import AxisVoteButton from "./AxisVoteButton";
 import LWTooltip from "../common/LWTooltip";
 import { useMatchSSR } from "../common/DeferRender";
-import { agreementButtonSize } from "./constants";
-
-const styles = defineStyles('AgreementVoteAxis', (theme: ThemeType) => ({
-  pendingButtons: {
-    paddingInline: agreementButtonSize,
-  },
-  agreementSection: {
-    display: "inline-block",
-    fontSize: 25,
-    marginLeft: 8,
-    lineHeight: 0.6,
-    height: 24,
-    minWidth: 60,
-    borderRadius: 2,
-    textAlign: 'center',
-    whiteSpace: "nowrap",
-  },
-  agreementScore: {
-    lineHeight: 1,
-    fontSize: "1.1rem",
-    margin: '0 3px',
-  },
-  tooltip: {
-    transform: "translateY(-10px)",
-  },
-}));
 
 const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
   document: VoteableTypeClient,
   voteProps: VotingProps<VoteableTypeClient>,
   agreementScoreClassName?: string,
 }) => {
-  const classes = useStyles(styles);
   const deferButtons = useMatchSSR() && voteProps.collectionName === "Comments";
   const voteCount = voteProps.document?.extendedScore?.agreementVoteCount || 0;
   const karma = voteProps.document?.extendedScore?.agreement || 0;
@@ -62,7 +34,7 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
     ? ({children}: {children: React.ReactNode}) => <>{children}</>
     : ({children}: {children: React.ReactNode}) => <LWTooltip
       placement="top"
-      popperClassName={classes.tooltip}
+      popperClassName="-translate-y-2.5"
       title={<>
         <div>{whyYouCantVote}</div>
         <div>{karmaTooltipTitle}</div>
@@ -70,19 +42,22 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
     >
       {children}
     </LWTooltip>
-  , [canVote, karmaTooltipTitle, whyYouCantVote, classes.tooltip])
+  , [canVote, karmaTooltipTitle, whyYouCantVote])
   const TooltipIfEnabled = React.useMemo(() => canVote
     ? ({children, ...props}: React.ComponentProps<typeof LWTooltip>) =>
-      <LWTooltip {...props} popperClassName={classes.tooltip}>
+      <LWTooltip {...props} popperClassName="-translate-y-2.5">
         {children}
       </LWTooltip>
     : ({children}: {children: React.ReactNode}) => <>{children}</>
-  , [canVote, classes.tooltip])
+  , [canVote])
 
   const tooltipPlacement = "top";
 
   return <TooltipIfDisabled>
-    <span className={classNames(classes.agreementSection, deferButtons && classes.pendingButtons)}>
+    <span className={classNames(
+      "ml-2 inline-block h-6 min-w-[60px] rounded-[2px] text-center text-[25px] leading-[0.6] whitespace-nowrap",
+      deferButtons && "px-[18px]",
+    )}>
       {!deferButtons && <TooltipIfEnabled
         title={<div><b>Agreement: Downvote</b><br />How much do you <b>disagree</b> with this, separate from whether you think it's a good comment?<br /><em>For strong downvote, click-and-hold.<br />(Click twice on mobile)</em></div>}
         placement={tooltipPlacement}
@@ -98,7 +73,7 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
         />
       </TooltipIfEnabled>}
 
-      <span className={classNames(classes.agreementScore, agreementScoreClassName)}>
+      <span className={classNames("mx-[3px] my-0 text-[1.1rem] leading-none", agreementScoreClassName)}>
         <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
           <span>
             {karma}
@@ -126,7 +101,5 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
 
 
 export default AgreementVoteAxis;
-
-
 
 

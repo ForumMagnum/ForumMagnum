@@ -4,52 +4,10 @@ import Loading from "../vulcan-core/Loading";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { NotificationsListMultiQuery } from './NotificationsListMultiQuery';
 import { useCurrentUser } from '../common/withUser';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('NotificationsPageList', (theme: ThemeType) => ({
-  root: {
-    padding: 0,
-    margin: 0,
-    listStyle: "none",
-  },
-
-  empty: {
-    ...theme.typography.body2,
-    padding: '32px 16px',
-    textAlign: 'center',
-    color: theme.palette.text.dim55,
-    fontSize: 14,
-  },
-
-  loading: {
-    display: 'flex',
-    justifyContent: 'center',
-    padding: '32px 16px',
-  },
-
-  loadMore: {
-    display: "flex",
-    justifyContent: "center",
-    padding: '12px 16px',
-    borderTop: theme.palette.border.faint,
-    cursor: "pointer",
-    "&:hover": {
-      background: theme.palette.greyAlpha(0.05),
-    },
-  },
-  loadMoreLabel: {
-    ...theme.typography.body2,
-    fontSize: 13,
-    fontWeight: 500,
-    color: theme.palette.primary.main,
-  },
-}));
 
 const NotificationsPageList = ({terms}: {
   terms: NotificationsViewTerms,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { view, limit, ...selectorTerms } = terms;
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(NotificationsListMultiQuery, {
@@ -70,7 +28,7 @@ const NotificationsPageList = ({terms}: {
 
   if (results?.length) {
     return (
-      <ul className={classes.root}>
+      <ul className="m-0 list-none p-0">
         {results.map(notification =>
           <NotificationsPageItem
             notification={notification}
@@ -80,10 +38,10 @@ const NotificationsPageList = ({terms}: {
         )}
         {results.length >= 20 &&
           <li
-            className={classes.loadMore}
+            className="flex cursor-pointer justify-center border-t border-grey-alpha/10 px-4 py-3 hover:bg-grey-alpha/5"
             onClick={() => loadMore()}
           >
-            <span className={classes.loadMoreLabel}>
+            <span className="type-body2 text-[13px] font-medium text-primary-main">
               Load more
             </span>
           </li>}
@@ -91,7 +49,7 @@ const NotificationsPageList = ({terms}: {
     );
   } else if (loading) {
     return (
-      <div className={classes.loading}>
+      <div className="flex justify-center px-4 py-8">
         <Loading/>
       </div>
     );
@@ -102,7 +60,7 @@ const NotificationsPageList = ({terms}: {
       : (terms.type === 'newComment') ? (<b>comment</b>)
       : (terms.type === 'newMessage') ? (<b>message</b>)
       : "of these";
-    return <div className={classes.empty}>No {modifier} notifications yet</div>;
+    return <div className="px-4 py-8 text-center type-body2 text-[14px] text-dim55">No {modifier} notifications yet</div>;
   }
 };
 

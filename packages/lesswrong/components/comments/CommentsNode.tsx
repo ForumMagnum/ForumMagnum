@@ -8,37 +8,12 @@ import CommentFrame from './CommentFrame';
 import SingleLineComment from "./SingleLineComment";
 import CommentsItem from "./CommentsItem/CommentsItem";
 import AnalyticsTracker from "../common/AnalyticsTracker";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import AnimatedExpansion from '../common/AnimatedExpansion';
 import AnimatedCollapse from '../common/AnimatedCollapse';
 import { useCommentPoolDispatch } from './CommentPool/CommentPoolContext';
 import { commentDisplayNodesEqual, expandedDisplayState, type CommentDisplayNode } from './CommentPool/commentPoolDisplay';
 import LoadedReplies from './CommentPool/LoadedReplies';
 import { useCaptureCommentExpanded } from './CommentPool/useCommentPoolEffects';
-
-const styles = defineStyles('CommentsNode', (theme: ThemeType) => ({
-  parentScroll: {
-    position: "absolute",
-    top:0,
-    left:0,
-    width:8,
-    height:"100%",
-    cursor:"pointer",
-    '&:hover': {
-      backgroundColor: theme.palette.commentParentScrollerHover,
-    }
-  },
-  children: {
-    position: "relative"
-  },
-  gapIndicator: {
-    border: theme.palette.border.commentBorder,
-    backgroundColor: theme.palette.grey[100],
-    marginLeft: 8,
-    paddingTop: 8,
-  },
-}))
 
 /** Options for how a pool's top-level comments are displayed, which don't apply to the replies to them */
 export interface RootCommentDisplayProps {
@@ -61,7 +36,6 @@ interface CommentsNodeProps extends RootCommentDisplayProps {
  * Before adding more props to this, consider whether you should instead be adding a field to the CommentTreeOptions interface.
  */
 const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: CommentsNodeProps) => {
-  const classes = useStyles(styles);
   const dispatch = useCommentPoolDispatch();
   const captureCommentExpanded = useCaptureCommentExpanded();
   const canSeeDeletedContents = useFilteredCurrentUser(userCanSeeDeletedCommentContents);
@@ -192,8 +166,8 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
       </div>
 
       {showChildren && <AnimatedCollapse expanded={!isCollapsed}>
-        <div className={loadReplies ? "comments-children" : classes.children}>
-          <div className={classes.parentScroll} onClick={scrollIntoView} />
+        <div className={loadReplies ? "comments-children" : "relative"}>
+          <div className="absolute top-0 left-0 h-full w-2 cursor-pointer hover:bg-grey-alpha/7.5" onClick={scrollIntoView} />
           {showExtraChildrenButton}
           {loadReplies
             ? <LoadedReplies
@@ -214,7 +188,7 @@ const CommentsNodeInner = ({ node, hoverPreview, className, ...threadProps }: Co
     : result;
 
   if (isAfterGap) {
-    return <div className={classes.gapIndicator}>
+    return <div className="ml-2 border border-comment-border bg-grey-100 pt-2">
       {animatedResult}
     </div>
   } else {

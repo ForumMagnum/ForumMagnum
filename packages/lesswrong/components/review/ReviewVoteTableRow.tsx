@@ -6,9 +6,8 @@ import { AnalyticsContext } from '../../lib/analyticsEvents';
 import type { SyntheticQualitativeVote } from './ReviewVotingPage';
 import { postGetCommentCount } from "../../lib/collections/posts/helpers";
 import { eligibleToNominate, getCostData, ReviewPhase, ReviewYear } from '../../lib/reviewUtils';
-import PostsItemReviewVote, { voteTextStyling } from './PostsItemReviewVote';
+import PostsItemReviewVote from './PostsItemReviewVote';
 import { useRecordPostView } from '../hooks/useRecordPostView';
-import { commentBodyStyles } from '../../themes/stylePiping';
 import { usePostsItem } from '../posts/usePostsItem';
 import PostsTitle from "../posts/PostsTitle";
 import LWTooltip from "../common/LWTooltip";
@@ -23,194 +22,7 @@ import UsersNameDisplay from "../users/UsersNameDisplay";
 import ForumIcon from "../common/ForumIcon";
 import PostsItemNewCommentsWrapper from "../posts/PostsItemNewCommentsWrapper";
 import { maybeDate } from '@/lib/utils/dateUtils';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("ReviewVoteTableRow", (theme: ThemeType) => ({
-  root: {
-    borderBottom: theme.palette.border.slightlyFaint,
-    position: "relative",
-    background: theme.palette.panelBackground.default,
-    [breakpoints.down('xs')]: {
-      marginBottom: 2,
-      boxShadow: theme.palette.boxShadow.default,
-    },
-    '&:hover': {
-      '& $expandPostButton': {
-        opacity: .5
-      }
-    }
-  },
-  votingPhase: {
-    marginTop: 20,
-    border: theme.palette.border.faint,
-    boxShadow: `0 1px 3px 0px ${theme.palette.boxShadowColor(.05)}`
-  },
-  voteIcon: {
-    padding: 0
-  },
-  count: {
-    width: 30,
-    textAlign: "center",
-    marginRight: 8
-  },
-  postVote: {
-    display: "flex",
-    justifyContent: "flex-start",
-    alignItems: "center",
-    [breakpoints.down('xs')]: {
-      flexWrap: "wrap",
-    }
-  },
-  postVoteVotingPhase: {
-    flexWrap: "wrap",
-  },
-  post: {
-    paddingLeft: 16,
-    paddingBottom: 8,
-    paddingTop: 10,
-    paddingRight: 18,
-    maxWidth: "calc(100% - 240px)",
-    marginRight: "auto",
-    [breakpoints.down('xs')]: {
-      maxWidth: "calc(100% - 100px)",
-      background: theme.palette.panelBackground.default,
-    }
-  },
-  postVotingPhase: {
-    width: "100%",
-    maxWidth: "calc(100% - 50px)",
-  },
-  reviews: {
-    width: "100%",
-    position: "relative",
-    left: -6
-  },
-  highlight: {
-    padding: 16,
-    background: theme.palette.grey[55],
-    borderTop: theme.palette.border.faint,
-  },
-  expandIcon: {
-    color: theme.palette.grey[500],
-    width: 36,
-  },
-  votes: {
-    backgroundColor: theme.palette.grey[200],
-    padding: 10,
-    alignSelf: "stretch",
-    display: "flex",
-    alignItems: "center",
-    [breakpoints.down('xs')]: {
-      padding: 7,
-      width: "100%",
-      textAlign: "center",
-    }
-  },
-  votesVotingPhase: {
-    backgroundColor: "unset",
-    marginLeft: "auto",
-    [breakpoints.down('xs')]: {
-      width: "unset",
-    }
-  },
-  yourVote: {
-    marginLeft: 6,
-    [breakpoints.down('xs')]: {
-      order: 0,
-      marginRight: 10
-    }
-  },
-  voteResults: {
-    width: 140,
-    ...theme.typography.commentStyle,
-    fontSize: 12,
-    [breakpoints.down('xs')]: {
-      order: 1,
-      width: "100%",
-      marginLeft: "auto"
-    }
-  },
-  reviewVote: {
-    color: theme.palette.text.slightlyDim,
-    display: "inline-block",
-    fontWeight: 500,
-    padding: 2,
-    marginRight: 3,
-    cursor: "pointer"
-  },
-  disabledVote: {
-    ...voteTextStyling(theme),
-    color: theme.palette.grey[500],
-    cursor: "default"
-  },
-  commentsCount: {
-    marginRight: 8
-  },
-  cantVote: {
-    width: 188,
-    textAlign: "center"
-  },
-  oldVote: {
-    border: theme.palette.border.grey300,
-    width: 30,
-    display: "inline-block",
-    textAlign: "center",
-    ...commentBodyStyles(theme),
-    fontSize: "1rem"
-  },
-  author: {
-    ...theme.typography.commentStyle,
-    fontSize: "1rem",
-    color: theme.palette.grey[500],
-  },
-  postIndex: {
-    width: 30,
-    textAlign: "center",
-    paddingLeft: 6,
-    ...theme.typography.body2,
-    color: theme.palette.grey[500],
-    fontSize: 12,
-    flexShrink: 0,
-    position: "absolute",
-    left: -35,
-    cursor: "pointer",
-    [breakpoints.down('sm')]: {
-      display: "none",
-    },
-  },
-  top50: {
-    color: theme.palette.grey[900],
-  },
-  expandPostButtonContainer: {
-    position: "absolute",
-    left: -50,
-    top: 0,
-    height: "100%",
-    width: 30,
-    display: "flex",
-    cursor: "pointer",
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: theme.zIndexes.reviewExpandButton,
-    [breakpoints.down('sm')]: {
-      display: "none",
-    },
-  },
-  expandPostButton: {
-    fontSize: 20,
-    height: "100%",
-    width: "100%",
-    opacity: 0,
-  },
-  expanded: {
-    opacity: 1,
-  },
-  newCommentsSection: {
-    marginLeft: 16
-  }
-}));
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
 export type voteTooltipType = 'Showing votes by 1000+ Karma LessWrong users'|'Showing all votes'|'Showing votes from Alignment Forum members'
 
@@ -234,7 +46,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
   voteTooltip: voteTooltipType
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser()
 
   const [markedVisitedAt, setMarkedVisitedAt] = useState<Date|null>(null);
@@ -282,27 +94,42 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
 
   // TODO: debug reviewCount = null
   return <AnalyticsContext pageElementContext="voteTableRow">
-    <div className={classNames(classes.root, {[classes.expanded]: expanded, [classes.votingPhase]: reviewPhase === "VOTING" })} onClick={markAsRead}>
+    <div className={classNames(
+      "group/review-vote-table-row relative border-b bg-panel-default max-sm:mb-0.5",
+      reviewPhase === "VOTING" ? "mt-5 border border-grey-alpha/10 shadow-[0_1px_3px_0_--alpha(var(--lw-color-grey-alpha)/5%)]" : "border-b-grey-alpha/15 max-sm:shadow-default",
+    )} onClick={markAsRead}>
       {showKarmaVotes && <PostInteractionStripe post={post}/>}
-      <div className={classNames(classes.postVote, {[classes.postVoteVotingPhase]: reviewPhase === "VOTING"})}>
-        <div className={classes.expandPostButtonContainer} onClick={() => handleSetExpandedPost(post)}>
+      <div className={classNames(
+        "flex items-center justify-start max-sm:flex-wrap",
+        reviewPhase === "VOTING" && "flex-wrap",
+      )}>
+        <div className="absolute top-0 -left-[50px] z-1 flex h-full w-[30px] cursor-pointer items-center justify-center max-md:hidden" onClick={() => handleSetExpandedPost(post)}>
           <ForumIcon
             icon={expanded ? "ChevronRight" : "ChevronLeft"}
-            className={classNames(classes.expandPostButton, { [classes.expanded]: expanded })}
+            className={classNames(
+              "h-full w-full text-[20px] group-hover/review-vote-table-row:opacity-50",
+              expanded ? "opacity-100" : "opacity-0",
+            )}
           />
         </div>
-        <div className={classNames(classes.postIndex, {[classes.top50]: index < 50})} onClick={() => handleSetExpandedPost(post, true)}>
+        <div className={classNames(
+          "absolute -left-[35px] w-[30px] shrink-0 cursor-pointer pl-1.5 text-center type-body2 text-[12px] max-md:hidden",
+          index < 50 ? "text-grey-900" : "text-grey-500",
+        )} onClick={() => handleSetExpandedPost(post, true)}>
           {index + 1}
         </div>
-        <div className={classNames(classes.post, {[classes.postVotingPhase]: reviewPhase === "VOTING"})}>
+        <div className={classNames(
+          "mr-auto pt-2.5 pr-[18px] pb-2 pl-4 max-sm:bg-panel-default",
+          reviewPhase === "VOTING" ? "w-full max-w-[calc(100%_-_50px)]" : "max-w-[calc(100%_-_240px)] max-sm:max-w-[calc(100%_-_100px)]",
+        )}>
           <PostsTooltip post={post} flip={false}>
             <PostsTitle post={post} showIcons={false} wrap curatedIconLeft={false} />
           </PostsTooltip>
-          <span className={classes.author}>
+          <span className="text-[1rem] text-grey-500 type-content-numerals">
             <UsersNameDisplay user={post.user}/>
           </span>
         </div>
-        <div className={classes.commentsCount}>
+        <div className="mr-2">
           <PostsItemComments
             small={false}
             commentCount={postGetCommentCount(post, forumType)}
@@ -311,7 +138,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
             onClick={toggleComments}
           />
         </div>
-        {reviewPhase === "VOTING" && <div className={classes.reviews}>
+        {reviewPhase === "VOTING" && <div className="relative -left-1.5 w-full">
           <ReviewPostComments
             singleLine
             hideReviewVoteButtons
@@ -325,7 +152,7 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
             post={post}
           />
         </div>}
-        {reviewPhase === "NOMINATIONS" && <PostsItem2MetaInfo className={classes.count}>
+        {reviewPhase === "NOMINATIONS" && <PostsItem2MetaInfo className="mr-2 w-[30px] text-center">
           <LWTooltip title={<div>
             <div>This post has {positiveVoteCountTooltip}.</div>
             <div><em>(It needs at least 2 to proceed to the Review Phase.)</em></div>
@@ -333,41 +160,47 @@ const ReviewVoteTableRow = ({post, index, dispatch, costTotal, expandedPostId, h
             { positiveVoteCountText }
           </LWTooltip>
         </PostsItem2MetaInfo>}
-        {(reviewPhase === "NOMINATIONS" || reviewPhase === "REVIEWS" || reviewPhase === "COMPLETE") && <PostsItem2MetaInfo className={classes.count}>
+        {(reviewPhase === "NOMINATIONS" || reviewPhase === "REVIEWS" || reviewPhase === "COMPLETE") && <PostsItem2MetaInfo className="mr-2 w-[30px] text-center">
           <LWTooltip title={`This post has ${post.reviewCount} review${post.reviewCount !== 1 ? "s" : ""}`}>
             { post.reviewCount }
           </LWTooltip>
         </PostsItem2MetaInfo>}
-        {(reviewPhase === "REVIEWS" || reviewPhase === "COMPLETE") && <div className={classes.votes}>
+        {(reviewPhase === "REVIEWS" || reviewPhase === "COMPLETE") && <div className="flex items-center self-stretch bg-grey-200 p-2.5 max-sm:w-full max-sm:p-[7px] max-sm:text-center">
           <LWTooltip title={voteTooltip} placement="top-end">
-            <div className={classes.voteResults}>
+            <div className="w-[140px] text-[12px] type-content-numerals max-sm:order-1 max-sm:ml-auto max-sm:w-full">
               { allVotes.map((v, i)=>
-                <span className={classes.reviewVote} key={`${post._id}${i}H`}>
+                <span className="mr-[3px] inline-block cursor-pointer p-0.5 font-medium text-slightly-dim" key={`${post._id}${i}H`}>
                   {v}
                 </span>
               )}
             </div>
           </LWTooltip>
-          {eligibleToNominate(currentUser) && <div className={classes.yourVote}>
+          {eligibleToNominate(currentUser) && <div className="ml-1.5 max-sm:order-0 max-sm:mr-2.5">
             <PostsItemReviewVote post={post} marginRight={false}/>
           </div>}
           {currentUserIsAuthor && <LWTooltip title="You can't vote on your own posts">
-            <div className={classes.disabledVote}>Can't Vote</div>
+            <div className="w-10 cursor-default text-center type-small-text text-grey-500 type-content-numerals">Can't Vote</div>
           </LWTooltip>}
           
           {/* if you're looking at an old review, just show your vote (without the ability to change it) */}
           {reviewPhase === "COMPLETE" && !currentUserIsAuthor && <LWTooltip title={"Your review vote for this post"}>
-            <span className={classes.oldVote}>{userReviewVote}</span>
+            <span className={classNames(
+              "inline-block w-[30px] border border-grey-300 text-center text-[1rem]",
+              commentBodyClassName,
+            )}>{userReviewVote}</span>
           </LWTooltip>}
         </div>}
-        {(reviewPhase === "NOMINATIONS" || reviewPhase === "VOTING") && eligibleToNominate(currentUser) && <div className={classNames(classes.votes, {[classes.votesVotingPhase]: reviewPhase === "VOTING"})}>
+        {(reviewPhase === "NOMINATIONS" || reviewPhase === "VOTING") && eligibleToNominate(currentUser) && <div className={classNames(
+          "flex items-center self-stretch p-2.5 max-sm:p-[7px] max-sm:text-center",
+          reviewPhase === "VOTING" ? "ml-auto bg-transparent max-sm:w-auto" : "bg-grey-200 max-sm:w-full",
+        )}>
           {!currentUserIsAuthor && <div onClick={(e) => e.stopPropagation()}>
             <ReviewVotingButtons post={post} dispatch={dispatch} costTotal={costTotal} currentUserVote={currentVote} />
           </div>}
-          {currentUserIsAuthor && <MetaInfo className={classes.cantVote}>You can't vote on your own posts</MetaInfo>}
+          {currentUserIsAuthor && <MetaInfo className="w-[188px] text-center">You can't vote on your own posts</MetaInfo>}
         </div>}
       </div>
-      {commentsVisible && <div className={classes.newCommentsSection} onClick={toggleComments}>
+      {commentsVisible && <div className="ml-4" onClick={toggleComments}>
         <PostsItemNewCommentsWrapper
           terms={commentTerms}
           post={post}

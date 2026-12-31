@@ -7,7 +7,6 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import SunshineNewUsersInfo from "./SunshineNewUsersInfo";
 import SectionButton from "../common/SectionButton";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
 const SunshineUsersListQuery = gql(`
   query SunshineNewUsersProfileInfo($documentId: String) {
@@ -19,14 +18,7 @@ const SunshineUsersListQuery = gql(`
   }
 `);
 
-const styles = defineStyles("SunshineNewUsersProfileInfo", (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.grey[50],
-    padding: 12,
-    border: theme.palette.border.faint,
-    borderRadius: theme.borderRadius.default,
-  }
-}))
+const ROOT_CLASSES = "border border-grey-alpha/10 bg-grey-50 p-3";
 
 const SunshineNewUsersProfileInfo = ({userId, startExpanded = false}: {userId: string, startExpanded?: boolean}) => {
   const currentUser = useCurrentUser()
@@ -38,7 +30,6 @@ const SunshineNewUsersProfileInfo = ({userId, startExpanded = false}: {userId: s
 }
 
 const SunshineNewUsersProfileInfoInner = ({userId, startExpanded = false}: {userId: string, startExpanded?: boolean}) => {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(startExpanded);
   const currentUser = useCurrentUser()
 
@@ -50,12 +41,12 @@ const SunshineNewUsersProfileInfoInner = ({userId, startExpanded = false}: {user
   if (!currentUser) return null;
 
   if (userIsApproved(user) && !expanded) {
-    return <div className={classes.root} onClick={() => setExpanded(true)}>
+    return <div className={ROOT_CLASSES} onClick={() => setExpanded(true)}>
       <SectionButton>Expand Moderation Tools</SectionButton>
     </div>
   }
   
-  return <div className={classes.root}>
+  return <div className={ROOT_CLASSES}>
     <DeferRender ssr={false}>
       <SunshineNewUsersInfo user={user} currentUser={currentUser} refetch={refetch}/>
     </DeferRender>

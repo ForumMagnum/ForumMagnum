@@ -11,29 +11,8 @@ import SectionTitle from "../common/SectionTitle";
 import { Typography } from "../common/Typography";
 import Error404 from "../common/Error404";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("RandomUserPage", (theme: ThemeType) => ({
-  root: {
-    marginTop: -theme.spacing.mainLayoutPaddingTop,
-    padding: "24px 36px 60px",
-    backgroundColor: theme.palette.background.paper,
-  },
-  body: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    marginTop: 4,
-    marginBottom: 20,
-  },
-  button: {
-    padding: "12px 24px",
-    marginRight: 16,
-    backgroundColor: theme.palette.grey[60],
-  },
-}));
 
 const RandomUserPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [newTabKeyHeld, setNewTabKeyHeld] = useState(false);
   const [alreadyRedirected, setAlreadyRedirected] = useState(false);
@@ -72,9 +51,9 @@ const RandomUserPage = () => {
     return <Error404 />
   }
 
-  return <SingleColumnSection className={classes.root}>
+  return <SingleColumnSection className="-mt-[50px] bg-paper px-9 pt-6 pb-[60px]">
     <SectionTitle title="Random active user" noTopMargin />
-    <Typography variant="body1" className={classes.body}>
+    <Typography variant="body1" className="mt-1 mb-5">
       Active is defined as reading or writing something in the past month, respectively.
     </Typography>
     <Button
@@ -82,7 +61,7 @@ const RandomUserPage = () => {
         if (e.ctrlKey || e.metaKey) setNewTabKeyHeld(true);
         void getRandomUser({variables: {userIsAuthor: 'optional'}})
       }}
-      className={classes.button}
+      className="mr-4 bg-grey-60 px-6 py-3"
     >
       Get a random active user
     </Button>
@@ -91,7 +70,7 @@ const RandomUserPage = () => {
         if (e.ctrlKey || e.metaKey) setNewTabKeyHeld(true);
         void getRandomUser({variables: {userIsAuthor: 'required'}})
       }}
-      className={classes.button}
+      className="mr-4 bg-grey-60 px-6 py-3"
     >
       Get a random active writer
     </Button>

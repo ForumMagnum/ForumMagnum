@@ -1,52 +1,13 @@
 'use client';
 
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import KeystrokeDisplay from './KeystrokeDisplay';
 import type { InboxAction } from './inboxReducer';
 import { useUserContentPermissions } from './useUserContentPermissions';
 import type { ContentPermissionField } from './helpers';
-import { activeCommandButtonStyles, moderatorActionHighlightStyles } from './ModerationActionButton';
+import { MODERATOR_ACTION_HIGHLIGHT_CLASSES } from './ModerationActionButton';
 import type { HighlightableModeratorAction, HighlightedModeratorActions } from './highlightRules';
-
-const styles = defineStyles('ModerationPermissionButtons', (theme: ThemeType) => ({
-  permissionButtonsContainer: {
-    display: 'flex',
-    gap: 4,
-  },
-  permissionButton: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: 8,
-    padding: '4px 8px 4px 4px',
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    backgroundColor: theme.palette.background.paper,
-    cursor: 'pointer',
-    fontSize: 12,
-    transition: 'all 0.15s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[50],
-      borderColor: theme.palette.grey[400],
-    },
-    '&.active': {
-      ...activeCommandButtonStyles(theme),
-      borderColor: theme.palette.error.main,
-    },
-  },
-  ...moderatorActionHighlightStyles(theme),
-  barePermissionButton: {
-    padding: '2px 0',
-    border: 0,
-    borderRadius: 0,
-    backgroundColor: 'transparent',
-  },
-  permissionButtonLabel: {
-    flexGrow: 1,
-  },
-}));
 
 interface ContentPermissionButtonSpec {
   field: ContentPermissionField;
@@ -67,8 +28,6 @@ const ModerationPermissionButtons = ({
   highlightedActions: HighlightedModeratorActions;
   collapsed?: boolean;
 }) => {
-  const classes = useStyles(styles);
-
   const {
     toggleDisablePosting,
     toggleDisableCommenting,
@@ -96,15 +55,21 @@ const ModerationPermissionButtons = ({
       <div
         key={field}
         className={classNames(
-          classes.permissionButton,
-          permissionDisabled && 'active',
-          highlightStyle && classes[highlightStyle],
-          collapsed && classes.barePermissionButton,
+          "flex cursor-pointer items-center justify-start gap-2 text-[12px] transition-all duration-150",
+          collapsed ? "border-none py-0.5" : "rounded-[4px] border py-1 pr-2 pl-1",
+          permissionDisabled
+            ? "border-error-main bg-error-light text-error-contrast-text hover:bg-error-main"
+            : classNames(
+              "hover:bg-grey-50",
+              !collapsed && "bg-paper",
+              (!highlightStyle || highlightStyle === 'subtleOutline') && "border-grey-300 hover:border-grey-400",
+            ),
+          highlightStyle && MODERATOR_ACTION_HIGHLIGHT_CLASSES[highlightStyle],
         )}
         onClick={onClick}
       >
         <KeystrokeDisplay keystroke={keystroke} activeContext={permissionDisabled} />
-        <span className={classes.permissionButtonLabel}>{label}</span>
+        <span className="grow">{label}</span>
       </div>
     );
   });
@@ -113,7 +78,7 @@ const ModerationPermissionButtons = ({
     return <>{renderedButtons}</>;
   }
 
-  return <div className={classes.permissionButtonsContainer}>{renderedButtons}</div>;
+  return <div className="flex gap-1">{renderedButtons}</div>;
 };
 
 export default ModerationPermissionButtons;

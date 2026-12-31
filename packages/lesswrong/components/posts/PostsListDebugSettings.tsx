@@ -5,108 +5,12 @@ import mapValues from 'lodash/mapValues';
 import Radio from '@/lib/vendor/@material-ui/core/src/Radio';
 import FormControlLabel from '@/lib/vendor/@material-ui/core/src/FormControlLabel';
 import { frontpageScoringParamSpecs, isValidFrontpageScoringOverride, type FrontpageScoringParams } from '@/lib/scoring';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { useCurrentUser } from '../common/withUser';
 import LWTooltip from '../common/LWTooltip';
 import { defaultPostsListDebugOptions, hasCustomDebugOptions, visitorScenarioOptions, type PostsListDebugOptions } from './postsListDebugContext';
 
-const styles = defineStyles('PostsListDebugSettings', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-    marginTop: 8,
-    marginBottom: 12,
-    padding: '8px 12px',
-    border: theme.palette.greyBorder('1px', 0.1),
-    borderRadius: 3,
-    background: theme.palette.panelBackground.default,
-  },
-  section: {
-    '& + &': {
-      marginTop: 12,
-    },
-  },
-  headingRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-  },
-  heading: {
-    fontWeight: 600,
-    fontSize: '1.1rem',
-    color: theme.palette.text.primary,
-  },
-  description: {
-    fontSize: '1rem',
-    color: theme.palette.text.dim,
-    marginBottom: 4,
-  },
-  options: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    columnGap: 16,
-  },
-  radio: {
-    padding: 4,
-  },
-  label: {
-    fontSize: '1rem',
-  },
-  reset: {
-    fontSize: '1rem',
-    color: theme.palette.primary.main,
-    cursor: 'pointer',
-  },
-  formula: {
-    fontSize: '1rem',
-    color: theme.palette.text.dim,
-  },
-  fields: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
-    columnGap: 24,
-    rowGap: 6,
-    marginTop: 8,
-  },
-  field: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-    fontSize: '1rem',
-  },
-  fieldInput: {
-    width: 72,
-    padding: '3px 6px',
-    border: theme.palette.border.grey400,
-    borderRadius: 3,
-    fontFamily: 'inherit',
-    fontSize: '1rem',
-    textAlign: 'right',
-    color: theme.palette.text.primary,
-    background: theme.palette.background.default,
-    // The global styles remove the border from every focused input
-    '&:focus': {
-      border: theme.palette.border.grey800,
-    },
-  },
-  fieldInputOverridden: {
-    fontWeight: 600,
-    '&, &:focus': {
-      borderColor: theme.palette.primary.main,
-    },
-  },
-  fieldInputInvalid: {
-    '&, &:focus': {
-      borderColor: theme.palette.error.main,
-    },
-  },
-  error: {
-    fontSize: '1rem',
-    color: theme.palette.error.main,
-    marginTop: 6,
-  },
-}));
+const HEADING_CLASSES = "text-[1.1rem] font-semibold text-primary";
 
 type ScoringParamName = keyof FrontpageScoringParams;
 type ScoringParamDrafts = Record<ScoringParamName, string>;
@@ -236,21 +140,25 @@ const ScoringParamInput = ({ field, draft, defaultDraft, onChange }: {
   defaultDraft: string,
   onChange: (draft: string) => void,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { name, label, description, step } = field;
   const disabled = !currentUser && frontpageScoringParamSpecs[name].requiresLogin;
-  return <label className={classes.field}>
+  const isOverridden = isDraftOverridden(draft, defaultDraft);
+  const validBorder = isOverridden ? "border-primary-main focus:border-primary-main" : "border-grey-400 focus:border-grey-800";
+  return <label className="flex items-center justify-between gap-2 text-[1rem]">
     <LWTooltip title={disabled ? `Log in to use this setting. ${description}` : description} placement="top">
       <span>{label}</span>
     </LWTooltip>
     <input
       type="number"
       disabled={disabled}
-      className={classNames(classes.fieldInput, {
-        [classes.fieldInputOverridden]: isDraftOverridden(draft, defaultDraft),
-        [classes.fieldInputInvalid]: !isDraftValid(name, draft),
-      })}
+      className={classNames(
+        "w-[72px] rounded-sm border bg-default px-1.5 py-[3px] text-right [font-family:inherit] text-[1rem] text-primary",
+        // The global styles remove the border from every focused input
+        "focus:border",
+        isDraftValid(name, draft) ? validBorder : "border-error-main focus:border-error-main",
+        isOverridden && "font-semibold",
+      )}
       value={draft}
       placeholder={defaultDraft}
       step={step}
@@ -264,21 +172,20 @@ const ScoringParamsForm = ({ defaultDrafts, drafts, onDraftsChange }: {
   drafts: ScoringParamDrafts,
   onDraftsChange: (drafts: ScoringParamDrafts) => void,
 }) => {
-  const classes = useStyles(styles);
   const invalidFields = scoringParamFields.filter(({ name }) => !isDraftValid(name, drafts[name]));
 
-  return <div className={classes.section}>
-    <div className={classes.heading}>Scoring parameters</div>
-    <div className={classes.formula}>
+  return <div className="[&+&]:mt-3">
+    <div className={HEADING_CLASSES}>Scoring parameters</div>
+    <div className="text-[1rem] text-dim">
       adjusted karma = karma below the offset, otherwise offset + (karma − offset) ^ karma exponent
     </div>
-    <div className={classes.formula}>
+    <div className="text-[1rem] text-dim">
       score = (adjusted karma + comments × comment weight + bonuses) × tag multipliers × read penalty ÷ (age + starting age) ^ decay
     </div>
-    <div className={classes.formula}>
+    <div className="text-[1rem] text-dim">
       decay = min(slowest decay × (1 + activity weight × activity factor), fastest decay)
     </div>
-    <div className={classes.fields}>
+    <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-x-6 gap-y-1.5">
       {scoringParamFields.map(field => <ScoringParamInput
         key={field.name}
         field={field}
@@ -287,7 +194,7 @@ const ScoringParamsForm = ({ defaultDrafts, drafts, onDraftsChange }: {
         onChange={draft => onDraftsChange({ ...drafts, [field.name]: draft })}
       />)}
     </div>
-    {invalidFields.length > 0 && <div className={classes.error}>
+    {invalidFields.length > 0 && <div className="mt-1.5 text-[1rem] text-error-main">
       Not applied: {invalidFields.map(getRangeError).join(" ")}
     </div>}
   </div>;
@@ -298,7 +205,6 @@ const PostsListDebugSettings = ({ defaults, options, onChange }: {
   options: PostsListDebugOptions,
   onChange: (options: PostsListDebugOptions) => void,
 }) => {
-  const classes = useStyles(styles);
   const defaultDrafts = { ...baseDrafts, ...mapValues(defaults, String) };
   const [drafts, setDrafts] = useState<ScoringParamDrafts>(() => ({ ...defaultDrafts, ...mapValues(options.paramOverrides, String) }));
   const applyParamOverrides = useDebouncedCallback(
@@ -327,27 +233,27 @@ const PostsListDebugSettings = ({ defaults, options, onChange }: {
   };
   const canReset = hasCustomDebugOptions(options) || !isEqual(drafts, defaultDrafts);
 
-  return <div className={classes.root}>
-    <div className={classes.section}>
-      <div className={classes.headingRow}>
-        <div className={classes.heading}>Simulate a visitor</div>
-        {canReset && <a className={classes.reset} onClick={resetToDefaults}>
+  return <div className="mt-2 mb-3 rounded-sm border border-grey-alpha/10 bg-panel-default px-3 py-2">
+    <div className="[&+&]:mt-3">
+      <div className="flex items-baseline justify-between">
+        <div className={HEADING_CLASSES}>Simulate a visitor</div>
+        {canReset && <a className="cursor-pointer text-[1rem] text-primary-main" onClick={resetToDefaults}>
           Reset to defaults
         </a>}
       </div>
-      <div className={classes.description}>
+      <div className="mb-1 text-[1rem] text-dim">
         Overrides the visit-frequency adjustment to how fast posts' scores decay with age.
       </div>
-      <div className={classes.options}>
+      <div className="flex flex-wrap gap-x-4">
         {visitorScenarioOptions.map(({ value, label }) => <FormControlLabel
           key={value}
           control={<Radio
             checked={value === options.scenario}
             onChange={() => onChange({ ...options, scenario: value })}
-            className={classes.radio}
+            className="p-1"
             value={value}
           />}
-          label={<span className={classes.label}>{label}</span>}
+          label={<span className="text-[1rem]">{label}</span>}
         />)}
       </div>
     </div>

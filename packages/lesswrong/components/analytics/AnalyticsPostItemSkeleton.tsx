@@ -1,42 +1,18 @@
 import React from "react";
 import classNames from "classnames";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from "../hooks/useStyles";
 
-const styles = defineStyles("AnalyticsPostItemSkeleton", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    padding: "12px 4px 12px 12px",
-    border: `1px solid ${theme.palette.grey[200]}`,
-    borderRadius: theme.borderRadius.default,
-    height: 65,
-  },
-  placeholder: {
-    height: 10,
-    background: theme.palette.panelBackground.placeholderGradient,
-    backgroundSize: "300% 100%",
-    animation: "profile-image-loader 1.8s infinite",
-    borderRadius: 3,
-  },
-  title: {
-    width: 268,
-    marginBottom: 8,
-  },
-  info: {
-    width: 145,
-  },
-}), { stylePriority: -1 });
+const PLACEHOLDER_CLASSES = "h-2.5 animate-[profile-image-loader_1.8s_infinite] rounded-sm bg-placeholder-gradient bg-size-[300%_100%]";
 
 export const AnalyticsPostItemSkeleton = ({className}: {
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classNames(classes.root, className)}>
-      <div className={classNames(classes.title, classes.placeholder)} />
-      <div className={classNames(classes.info, classes.placeholder)} />
+    <div className={classNames(
+      "flex h-[65px] flex-col justify-center border border-grey-200 py-3 pr-1 pl-3",
+      className,
+    )}>
+      <div className={classNames(PLACEHOLDER_CLASSES, "mb-2 w-[268px]")} />
+      <div className={classNames(PLACEHOLDER_CLASSES, "w-[145px]")} />
     </div>
   );
 }

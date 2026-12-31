@@ -15,39 +15,10 @@ import AFSuggestUsersList from "./AFSuggestUsersList";
 import AFSuggestPostsList from "./AFSuggestPostsList";
 import AFSuggestCommentsList from "./AFSuggestCommentsList";
 import SunshineGoogleServiceAccount from "./SunshineGoogleServiceAccount";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("SunshineSidebar", (theme: ThemeType) => ({
-  root: {
-    zIndex: theme.zIndexes.sunshineSidebar,
-    position: "relative",
-    background: theme.palette.panelBackground.default,
-  },
-  background: {
-    background: theme.palette.panelBackground.default,
-  },
-  toggle: {
-    position: "relative",
-    zIndex: theme.zIndexes.sunshineSidebar,
-    display: "flex",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    padding: 8,
-    whiteSpace: "nowrap",
-    fontSize: "1rem",
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[500],
-    cursor: "pointer",
-    
-    "&:hover": {
-      color: theme.palette.grey[800],
-    },
-  }
-}))
+const TOGGLE_CLASSES = "relative z-sunshine-sidebar flex cursor-pointer items-center justify-end p-2 text-[1rem] whitespace-nowrap text-grey-500 hover:text-grey-800";
 
 const SunshineSidebar = () => {
-  const classes = useStyles(styles);
   const [showUnderbelly, setShowUnderbelly] = useState(false)
   const currentUser = useCurrentUser();
   if (!currentUser) return null
@@ -56,8 +27,8 @@ const SunshineSidebar = () => {
   const underbellyName = 'the Underbelly'
 
   return (
-    <div className={classes.root}>
-      {showInitialSidebar && <div className={classes.background}>
+    <div className="relative z-sunshine-sidebar bg-panel-default">
+      {showInitialSidebar && <div className="bg-panel-default">
         <SunshineGoogleServiceAccount />
         <SunshineCuratedSuggestionsList limit={7}/>
         <SunshineNewPostsList/>
@@ -76,12 +47,12 @@ const SunshineSidebar = () => {
 
       { userCanDo(currentUser, 'posts.moderate.all') && <div>
         {!!currentUser!.viewUnreviewedComments && <SunshineNewCommentsList terms={{view:"sunshineNewCommentsList"}}/>}
-        { showUnderbelly ? <div className={classes.toggle} onClick={() => setShowUnderbelly(false)}>
+        { showUnderbelly ? <div className={TOGGLE_CLASSES} onClick={() => setShowUnderbelly(false)}>
           Hide {underbellyName}
           <KeyboardArrowDownIcon/>
         </div>
         :
-        <div className={classes.toggle} onClick={() => setShowUnderbelly(true)}>
+        <div className={TOGGLE_CLASSES} onClick={() => setShowUnderbelly(true)}>
           Show {underbellyName}
           <KeyboardArrowRightIcon/>
         </div>}

@@ -6,7 +6,6 @@ import { userGetDisplayName } from '../../../../lib/collections/users/helpers';
 import { userMentionQueryString } from '../../../../lib/pingback';
 import { filterNonnull } from '../../../../lib/utils/typeGuardUtils';
 import { combineUrls, getSiteUrl } from '../../../../lib/vulcan-lib/utils';
-import { defineStyles, useStyles } from '../../../hooks/useStyles';
 import ForumIcon, { type ForumIconName } from '@/components/common/ForumIcon';
 import { llmMentionsEnabledSetting, type ForumTypeString } from '@/lib/instanceSettings';
 import { LLM_FAMILIES, type LlmFamilyVersion } from '@/lib/languageModels/llmRegistry';
@@ -24,36 +23,6 @@ export interface MentionFeed {
   /** Custom item renderer */
   itemRenderer?: (item: MentionItemWithHit) => React.ReactNode;
 }
-
-const styles = defineStyles('LexicalMentionItem', (theme: ThemeType) => ({
-  item: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 10,
-    width: '100%',
-    minWidth: 0,
-  },
-  icon: {
-    '--icon-size': '16px',
-    flexShrink: 0,
-    color: theme.palette.grey[500],
-  },
-  title: {
-    fontSize: 14.3,
-    lineHeight: '20px',
-    color: theme.palette.grey[900],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  meta: {
-    marginLeft: 'auto',
-    flexShrink: 0,
-    fontSize: 12.5,
-    color: theme.palette.grey[600],
-    whiteSpace: 'nowrap',
-  },
-}));
 
 /**
  * A mention item that can be displayed in the dropdown
@@ -223,12 +192,11 @@ function MentionItemRow({ icon, title, meta }: {
   title: string | null | undefined,
   meta?: string,
 }) {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.item}>
-      <ForumIcon icon={icon} className={classes.icon} />
-      <span className={classes.title}>{title}</span>
-      {meta && <span className={classes.meta}>{meta}</span>}
+    <div className="flex w-full min-w-0 items-center gap-2.5">
+      <ForumIcon icon={icon} className="shrink-0 text-grey-500 [--icon-size:16px]" />
+      <span className="truncate text-[14.3px] leading-5 text-grey-900">{title}</span>
+      {meta && <span className="ml-auto shrink-0 text-[12.5px] whitespace-nowrap text-grey-600">{meta}</span>}
     </div>
   );
 }

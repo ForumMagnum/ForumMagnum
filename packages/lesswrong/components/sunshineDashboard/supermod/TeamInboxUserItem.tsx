@@ -1,5 +1,4 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import minBy from 'lodash/minBy';
 import uniq from 'lodash/uniq';
@@ -10,27 +9,7 @@ import ModerationUserRow from './ModerationUserRow';
 import ModerationUserRowPreview from './ModerationUserRowPreview';
 import type { TeamInboxUser } from './teamInboxThreads';
 
-const styles = defineStyles('TeamInboxUserItem', (theme: ThemeType) => ({
-  waiting: {
-    color: theme.palette.grey[600],
-  },
-  waitingOverdue: {
-    color: theme.palette.error.main,
-  },
-  tag: {
-    fontSize: 11,
-    padding: '1px 6px',
-    marginRight: 8,
-    flexShrink: 0,
-    whiteSpace: 'nowrap',
-    backgroundColor: theme.palette.greyAlpha(0.08),
-    color: theme.palette.greyAlpha(0.6),
-  },
-  appealTag: {
-    backgroundColor: theme.palette.background.primaryTranslucent,
-    color: theme.palette.primary.main,
-  },
-}));
+const TAG_CLASSES = "mr-2 shrink-0 px-1.5 py-px text-[11px] whitespace-nowrap";
 
 const OVERDUE_DAYS = 4;
 
@@ -39,7 +18,6 @@ const TeamInboxUserItem = ({ inboxUser, isFocused, onOpen }: {
   isFocused: boolean;
   onOpen: () => void;
 }) => {
-  const classes = useStyles(styles);
   const now = useCurrentTime();
   const { user, threads } = inboxUser;
   const waitingSince = minBy(
@@ -56,7 +34,7 @@ const TeamInboxUserItem = ({ inboxUser, isFocused, onOpen }: {
   return (
     <ModerationUserRow
       user={user}
-      age={<span className={classNames(classes.waiting, { [classes.waitingOverdue]: waitingDays > OVERDUE_DAYS })}>
+      age={<span className={waitingDays > OVERDUE_DAYS ? "text-error-main" : "text-grey-600"}>
         {waitingSince
           ? <FormatDate
               date={waitingSince}
@@ -65,8 +43,11 @@ const TeamInboxUserItem = ({ inboxUser, isFocused, onOpen }: {
           : '—'}
       </span>}
       badges={<>
-        {appealStatuses.map(status => <span key={status} className={classNames(classes.tag, classes.appealTag)}>Appeal {status}</span>)}
-        {awaitingReply && <span className={classes.tag}>Awaiting reply</span>}
+        {appealStatuses.map(status => <span key={status} className={classNames(
+          TAG_CLASSES,
+          "bg-primary-translucent text-primary-main",
+        )}>Appeal {status}</span>)}
+        {awaitingReply && <span className={classNames(TAG_CLASSES, "bg-grey-alpha/8 text-grey-alpha/60")}>Awaiting reply</span>}
       </>}
       isFocused={isFocused}
       onOpen={onOpen}

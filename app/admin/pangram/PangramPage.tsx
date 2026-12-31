@@ -9,7 +9,6 @@ import ContentStyles from "@/components/common/ContentStyles";
 import ErrorAccessDenied from "@/components/common/ErrorAccessDenied";
 import { useCurrentUser } from "@/components/common/withUser";
 import { userIsAdminOrMod } from "@/lib/vulcan-users/permissions";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import PangramAnnotatedText from "@/components/sunshineDashboard/PangramAnnotatedText";
 import {
   DEFAULT_PANGRAM_MODEL,
@@ -18,76 +17,6 @@ import {
   pangramModelLabels,
   type PangramModel,
 } from "@/lib/collections/automatedContentEvaluations/constants";
-
-const styles = defineStyles("PangramPage", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 12,
-  },
-  header: {
-    margin: 0,
-  },
-  intro: {
-    color: theme.palette.grey[700],
-    marginTop: 4,
-  },
-  textareaEl: {
-    width: "100%",
-    border: theme.palette.border.faint,
-    padding: "8px 10px",
-    fontSize: 14,
-    background: theme.palette.background.paper,
-    color: theme.palette.text.normal,
-    outline: "none",
-    fontFamily: theme.typography.fontFamily,
-    minHeight: 240,
-    resize: "vertical",
-  },
-  submitRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-  },
-  modelRow: {
-    display: "flex",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 8,
-    fontSize: 14,
-    color: theme.palette.text.normal,
-  },
-  modelSelect: {
-    border: theme.palette.border.faint,
-    background: theme.palette.background.paper,
-    color: theme.palette.text.normal,
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 14,
-    padding: "4px 6px",
-  },
-  modelNote: {
-    color: theme.palette.grey[600],
-    fontSize: 13,
-  },
-  button: {
-    background: "none",
-    border: "none",
-    color: theme.palette.primary.main,
-    padding: 0,
-    cursor: "pointer",
-    fontSize: 14,
-    fontWeight: 600,
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  errorMessage: {
-    color: theme.palette.error.dark,
-  },
-  scoreLine: {
-    color: theme.palette.text.normal,
-  },
-}));
 
 const RUN_PANGRAM_ON_TEXT_MUTATION = gql(`
   mutation RunPangramOnText($text: String!, $model: PangramModel) {
@@ -111,7 +40,6 @@ function parsePangramModel(value: string): PangramModel {
 }
 
 const PangramPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [text, setText] = useState("");
   const [model, setModel] = useState<PangramModel>(DEFAULT_PANGRAM_MODEL);
@@ -139,10 +67,10 @@ const PangramPage = () => {
   };
 
   return <SingleColumnSection>
-    <div className={classes.root}>
+    <div className="flex flex-col gap-3">
       <div>
-        <h2 className={classes.header}>Pangram</h2>
-        <div className={classes.intro}>
+        <h2 className="m-0">Pangram</h2>
+        <div className="mt-1 text-grey-700">
           Paste text below to run it through Pangram's AI-detection API. Results show the
           AI-involved fraction, max window score, overall prediction, and analyzed text with
           per-window scores highlighted. Pangram 4 is more accurate, but costs substantially
@@ -151,18 +79,18 @@ const PangramPage = () => {
       </div>
 
       <textarea
-        className={classes.textareaEl}
+        className="min-h-60 w-full resize-y border border-grey-alpha/10 bg-paper px-2.5 py-2 font-sans text-[14px] text-normal outline-none"
         rows={12}
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="Paste text to evaluate..."
       />
 
-      <div className={classes.modelRow}>
+      <div className="flex flex-wrap items-center gap-2 text-[14px] text-normal">
         <label htmlFor="pangram-model">Model:</label>
         <select
           id="pangram-model"
-          className={classes.modelSelect}
+          className="border border-grey-alpha/10 bg-paper px-1.5 py-1 font-sans text-[14px] text-normal"
           value={model}
           disabled={loading}
           onChange={(e) => handleModelChange(e.target.value)}
@@ -172,7 +100,7 @@ const PangramPage = () => {
           ))}
         </select>
         {model === "pangram4"
-          ? <span className={classes.modelNote}>
+          ? <span className="text-[13px] text-grey-600">
               Pangram 4 is billed per 100 words rather than per 1000, so it costs roughly
               ten times as much. It also runs asynchronously; this page stops waiting after
               about 90 seconds.
@@ -181,15 +109,18 @@ const PangramPage = () => {
       </div>
 
       {trimmed.length > PANGRAM_MAX_CHARS
-        ? <div className={classes.modelNote}>
+        ? <div className="text-[13px] text-grey-600">
             Only the first {PANGRAM_MAX_CHARS.toLocaleString()} characters will be checked.
           </div>
         : null}
 
-      <div className={classes.submitRow}>
+      <div className="flex items-center gap-3">
         <button
           type="button"
-          className={classNames(classes.button, !canSubmit && classes.buttonDisabled)}
+          className={classNames(
+            "cursor-pointer border-none bg-transparent p-0 text-[14px] font-semibold text-primary-main",
+            !canSubmit && "opacity-50",
+          )}
           onClick={handleSubmit}
           disabled={!canSubmit}
         >
@@ -197,10 +128,10 @@ const PangramPage = () => {
         </button>
       </div>
 
-      {error ? <div className={classes.errorMessage}>{error.message}</div> : null}
+      {error ? <div className="text-error-dark">{error.message}</div> : null}
 
       {result ? <>
-        <div className={classes.scoreLine}>
+        <div className="text-normal">
           Model: <strong>{result.pangramApiVersion}</strong>, AI-involved fraction:{" "}
           <strong>{result.pangramScore.toFixed(2)}</strong>
           {result.pangramMaxScore !== null && result.pangramMaxScore !== undefined

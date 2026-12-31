@@ -8,8 +8,8 @@ import type { ToCData, ToCSection } from '@/lib/tableOfContents';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useDebouncedCallback } from '@/components/hooks/useDebouncedCallback';
 import { breakpoints } from '@/lib/breakpoints';
-
-
+import { getClassName } from '@/lib/jssStyles';
+import type { LexicalContentEditableStyles } from '@/components/lexical/ui/contentEditableStyles';
 
 const TOC_REFRESH_DEBOUNCE_MS = 300;
 
@@ -133,7 +133,7 @@ function isTocEligibleHeading(heading: Element): boolean {
 function syncHeadingIdsToEditorDom(sections: ToCSection[]) {
   const editorContent = (
     document.querySelector('#postContent .ck-editor__editable')
-    ?? document.querySelector('#postContent .LexicalContentEditable-root')
+    ?? document.querySelector(`#postContent .${getClassName<LexicalContentEditableStyles>("LexicalContentEditable", "root")}`)
     ?? document.querySelector('#postContent [contenteditable="true"]')
   );
   if (!editorContent) return;

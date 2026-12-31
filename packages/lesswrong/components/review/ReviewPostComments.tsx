@@ -1,6 +1,4 @@
 import React from 'react';
-import { singleLineStyles } from '../comments/SingleLineComment';
-import { CONDENSED_MARGIN_BOTTOM } from '../comments/CommentFrame';
 import Loading from "../vulcan-core/Loading";
 import CommentPool from "../comments/CommentPool/CommentPool";
 import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
@@ -11,8 +9,6 @@ import ContentStyles from "../common/ContentStyles";
 import { maybeDate } from '@/lib/utils/dateUtils';
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentWithRepliesFragmentMultiQuery = gql(`
   query multiCommentReviewPostCommentsQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -25,27 +21,6 @@ const CommentWithRepliesFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ReviewPostComments', (theme: ThemeType) => ({
-  title: {
-    fontSize: "1rem",
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[700],
-    marginTop: 20,
-    marginBottom: 12
-  },
-  singleLinePlaceholder: {
-    height: 30,
-    width: "100%",
-    display: "flex",
-    ...singleLineStyles(theme),
-    backgroundColor: theme.palette.panelBackground.default,
-    border: theme.palette.border.commentBorder,
-    marginBottom: CONDENSED_MARGIN_BOTTOM,
-    ...theme.typography.italic,
-    paddingTop: 4,
-  }
-}))
-
 const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, hideReviewVoteButtons, singleLineCollapse}: {
   terms: CommentsViewTerms,
   title?: string,
@@ -55,7 +30,6 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
   hideReviewVoteButtons?: boolean
   singleLineCollapse?: boolean
 }) => {
-  const classes = useStyles(styles);
   const { view, limit, ...selectorTerms } = terms;
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(CommentWithRepliesFragmentMultiQuery, {
     variables: {
@@ -74,7 +48,7 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
 
   return (
     <div>
-      {title && <div className={classes.title}>
+      {title && <div className="mt-5 mb-3 text-[1rem] text-grey-700">
         {loading && <Loading/>}
         {results && results.length}{" "}
         {title}
@@ -84,7 +58,7 @@ const ReviewPostComments = ({terms, title, post, singleLine, placeholderCount, h
         {loading && !results && <div>
           {placeholderArray.map((pl,i) =>
             <ContentStyles contentType="comment"
-              className={classes.singleLinePlaceholder}
+              className="my-0 mb-1 flex h-[30px] w-full rounded-sm border border-comment-border bg-panel-default px-2 pt-1 whitespace-nowrap text-dim60 italic hover:bg-grey-300"
               key={`placeholder${post._id}${new Date()}${i}`}
             >
               Loading...

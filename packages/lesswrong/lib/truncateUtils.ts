@@ -1,5 +1,4 @@
 import type { RefObject } from "react";
-import type { JssStylesCallback } from "./jssStyles";
 
 const TRUNCATION_PADDING = 10;
 
@@ -13,7 +12,13 @@ const getMaxExpandableWidth = (container: HTMLElement): number => {
   return width;
 }
 
-type TruncationClasses = "more" | "scratch" | "placeholder" | "item";
+/** The names that recalculateTruncation finds the elements by */
+export const TRUNCATION_CLASSES = {
+  item: "TruncatedList-item",
+  placeholder: "TruncatedList-placeholder",
+  more: "TruncatedList-more",
+  scratch: "TruncatedList-scratch",
+};
 
 /**
  * Here be dragons
@@ -34,7 +39,6 @@ type TruncationClasses = "more" | "scratch" | "placeholder" | "item";
 export const recalculateTruncation = (
   ref: RefObject<HTMLDivElement|null>,
   expandContainer: RefObject<HTMLDivElement|null>,
-  classes: ClassesType<JssStylesCallback<TruncationClasses>>,
   reformatPlaceholder: (
     moreCount: number,
     totalItems: number,
@@ -46,15 +50,15 @@ export const recalculateTruncation = (
   }
 
   // Get the 'off-screen' scratch buffer (it's actually on-screen with opacity 0)
-  const scratch = ref.current.querySelector("." + classes.scratch);
+  const scratch = ref.current.querySelector("." + TRUNCATION_CLASSES.scratch);
   if (!scratch) {
     return;
   }
 
   // Find the '+ n more' node and make sure it's at the end of the scratch node
-  let more = scratch.querySelector("." + classes.more);
+  let more = scratch.querySelector("." + TRUNCATION_CLASSES.more);
   if (!more) {
-    more = ref.current.querySelector("." + classes.more);
+    more = ref.current.querySelector("." + TRUNCATION_CLASSES.more);
     if (!more) {
       return;
     }
@@ -62,20 +66,20 @@ export const recalculateTruncation = (
   }
 
   // Remove the placeholder if it exists
-  const placeholder = ref.current.querySelector("." + classes.placeholder);
+  const placeholder = ref.current.querySelector("." + TRUNCATION_CLASSES.placeholder);
   if (placeholder) {
     ref.current.removeChild(placeholder);
   }
 
   // Move all the items into the scratch node
-  const displayedItems = ref.current.querySelectorAll("." + classes.item);
+  const displayedItems = ref.current.querySelectorAll("." + TRUNCATION_CLASSES.item);
   for (const item of Array.from(displayedItems).reverse()) {
     scratch.insertBefore(item, scratch.firstChild);
   }
 
   // Find how much space we have and what needs to fit there
   const maxWidth = getMaxExpandableWidth(expandContainer.current);
-  const items = Array.from(scratch.querySelectorAll("." + classes.item));
+  const items = Array.from(scratch.querySelectorAll("." + TRUNCATION_CLASSES.item));
   const bounds = items.map((item) => item.getBoundingClientRect());
 
   // Calculate how may items we can fit

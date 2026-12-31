@@ -1,38 +1,6 @@
 import React from 'react';
 import classNames from 'classnames';
 import { slugify } from '@/lib/utils/slugify';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('FormGroupLayout', (theme: ThemeType) => ({
-  formSection: {
-    fontFamily: theme.typography.fontFamily,
-    border: theme.palette.border.grey300,
-    marginBottom: 8,
-    background: theme.palette.background.pageActiveAreaBackground
-  },
-  formSectionBody: {
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  formSectionPadding: {
-    paddingRight: 16,
-    paddingLeft: 16,
-  },
-  formSectionCollapsed: {
-    display: "none",
-  },
-  flex: {
-    display: "flex",
-    alignItems: "center",
-    flexWrap: "wrap"
-  },
-  flexAlignTop: {
-    display: "flex",
-    alignItems: "baseline",
-    flexWrap: "wrap"
-  }
-}));
 
 export interface FormGroupLayoutProps {
   children: React.ReactNode;
@@ -54,24 +22,23 @@ export interface FormGroupLayoutProps {
  * on a form.
  */
 const FormGroupLayout = ({children, label, heading, footer, collapsed, hasErrors, groupStyling, paddingStyling, flexStyling, flexAlignTopStyling}: FormGroupLayoutProps) => {
-  const classes = useStyles(styles);
-
+  const isFlex = flexStyling || flexAlignTopStyling;
   return (
     <div
       className={classNames(
-        { [classes.formSectionPadding]: paddingStyling, [classes.formSection]: groupStyling },
+        paddingStyling && "px-4",
+        groupStyling && "mb-2 border border-grey-300 bg-page-active-area-background font-sans",
         `form-section-${slugify(label || "")}`
       )}
     >
       {heading}
       <div
-        className={classNames({
-          [classes.formSectionCollapsed]: collapsed && !hasErrors,
-          [classes.formSectionBody]: groupStyling,
-          [classes.flex]: flexStyling,
-          [classes.flexAlignTop]: flexAlignTopStyling,
-          [classes.formSectionPadding]: groupStyling,
-        })}
+        className={classNames(
+          collapsed && !hasErrors && !isFlex && "hidden",
+          groupStyling && "px-4 py-2",
+          isFlex && "flex flex-wrap",
+          isFlex && (flexAlignTopStyling ? "items-baseline" : "items-center"),
+        )}
       >
         {children}
       </div>

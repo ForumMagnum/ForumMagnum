@@ -22,7 +22,7 @@ function getLoadMoreLinkClassName({ isAF, disabled, sectionFooterStyles, afterPo
   return classNames(
     "inline-block min-h-5 font-sans text-body2",
     isAF ? "font-medium lining-nums" : "font-normal",
-    disabled ? "cursor-default text-grey-400 hover:opacity-100" : "text-lw-tertiary-main dark:text-banner-ad-overlay",
+    disabled ? "cursor-default text-grey-400 hover:opacity-100" : "text-lw-tertiary-main dark:text-grey-1000",
     className,
     sectionFooterStyles && SECTION_FOOTER_CLASSES,
     afterPostsListMarginTop && "mt-1.5",

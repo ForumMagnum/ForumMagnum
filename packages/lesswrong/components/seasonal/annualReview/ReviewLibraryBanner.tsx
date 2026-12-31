@@ -86,7 +86,6 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
     pointerEvents: 'none', '& a, & $guidance': { pointerEvents: 'auto' },
   },
   title: {
-    ...theme.typography.headerStyle,
     margin: 0, fontWeight: 400, fontVariant: 'small-caps', fontSize: 'clamp(23px, 5.6cqw, 34px)',
     lineHeight: 1.1, letterSpacing: '.045em',
   },
@@ -114,7 +113,6 @@ const styles = defineStyles('ReviewLibraryBanner', (theme: ThemeType) => ({
     boxShadow: `inset 0 0 0 2.5px ${theme.palette.primary.main}, inset 0 0 0 3.5px color-mix(in srgb, ${theme.palette.background.default} 45%, transparent), ${pageGlow}`,
   },
   invitation: {
-    ...theme.typography.postStyle,
     fontStyle: 'italic', fontSize: 'clamp(14px, 3.1cqw, 16px)', lineHeight: 1.3,
     color: 'inherit', opacity: .9,
     textDecoration: 'none',
@@ -323,10 +321,10 @@ function ReviewLibraryRail({phase}: {phase: ReviewLibraryPhase}) {
   return <AnalyticsContext pageSectionContext="ReviewLibraryBanner">
     <aside ref={courts.rail} className={classes.rail} aria-label="The LessWrong Review library">
       <header className={classes.intro}>
-        <h2 className={classes.title}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
+        <h2 className={classNames("font-header", classes.title)}><Link className={classes.titleLink} to={reviewPostPath}>The LessWrong Review</Link></h2>
         <LWTooltip title={config.guidance} placement="bottom" As="div" inlineBlock={false} className={classes.guidance}>
           <SuspenseWrapper name="ReviewLibraryProgress"><Progress /></SuspenseWrapper>
-          <Link className={classes.invitation} to={config.href} onClick={participate}>{config.invitation}</Link>
+          <Link className={classNames("type-post", classes.invitation)} to={config.href} onClick={participate}>{config.invitation}</Link>
         </LWTooltip>
       </header>
       <div className={classes.library}>

@@ -8,49 +8,13 @@ import LWDialog from "../../common/LWDialog";
 import EAButton from "../../ea-forum/EAButton";
 import Loading from "../../vulcan-core/Loading";
 import { Typography } from "../../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("DeleteAccountConfirmationModal", (theme: ThemeType) => ({
-  dialogPaper: {
-    maxWidth: 500,
-  },
-  close: {
-    position: "absolute",
-    right: 12,
-    top: 12,
-    cursor: "pointer",
-    "& svg": {
-      color: theme.palette.grey[600],
-      width: 20,
-    },
-  },
-  header: {
-    marginTop: 0,
-    fontSize: 24
-  },
-  text: {
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 14,
-    lineHeight: '20px',
-    fontWeight: 500,
-    color: theme.palette.grey[800]
-  },
-  buttonRow: {
-    display: 'flex',
-    gap: '8px',
-    float: 'right',
-  },
-  link: {
-    color: theme.palette.primary.main
-  }
-}));
+const TEXT_CLASSES = "text-[14px] leading-5 font-medium text-grey-800";
 
 const DeleteAccountConfirmationModal = ({onClose, confirmAction}: {
   onClose: () => void,
   confirmAction: () => Promise<void>,
 }) => {
-  const classes = useStyles(styles);
   const [loading, setLoading] = useState(false);
   const { flash } = useMessages();
 
@@ -60,25 +24,25 @@ const DeleteAccountConfirmationModal = ({onClose, confirmAction}: {
       onClose={onClose}
       fullWidth
       maxWidth={isFriendlyUI() ? "md" : "sm"}
-      paperClassName={classes.dialogPaper}
+      paperClassName="max-w-[500px]!"
     >
       <DialogContent>
-        <Typography variant="display2" className={classes.header}>
+        <Typography variant="display2" className="mt-0 text-[24px]">
           Confirm account deletion
         </Typography>
-        <p className={classes.text}>
+        <p className={TEXT_CLASSES}>
           Your account will be deactivated, and you will be unsubscribed from the Forum Digest. You will be able to log
           in and reverse this within <b>{ACCOUNT_DELETION_COOLING_OFF_DAYS} days</b>, after which your account and any
           associated data will be permanently deleted from our servers.
         </p>
-        <p className={classes.text}>
+        <p className={TEXT_CLASSES}>
           Note: By default your posts and comments will remain and be listed as '[Anonymous]', please{" "}
-          <Link className={classes.link} to="/contact" target="_blank" rel="noopener noreferrer">
+          <Link className="text-primary-main" to="/contact" target="_blank" rel="noopener noreferrer">
             contact us
           </Link>{" "}
           if you would like these to be removed.
         </p>
-        <div className={classes.buttonRow}>
+        <div className="float-right flex gap-2">
           <EAButton variant="outlined" onClick={onClose}>
             Cancel
           </EAButton>

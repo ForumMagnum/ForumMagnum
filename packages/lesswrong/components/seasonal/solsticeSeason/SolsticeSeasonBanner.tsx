@@ -98,7 +98,7 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     [breakpoints.down(smallBreakpoint)]: {
       fontSize: 33,
     },
-    fontFamily: theme.typography.headerStyle.fontFamily,
+    fontFamily: "var(--lw-font-header)",
     color: theme.palette.text.alwaysWhite,
     zIndex: 2,
     transition: 'color 0.8s ease-in-out, opacity 0.3s ease-out',
@@ -149,7 +149,7 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
-    fontFamily: theme.typography.postStyle.fontFamily,
+    fontFamily: "var(--lw-font-serif)",
     color: theme.palette.text.alwaysWhite,
     transition: 'color 0.8s ease-in-out, opacity 0.3s ease-out',
     '& li': {
@@ -221,7 +221,6 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
   },
   eventButton: {
     display: 'flex',
-    ...theme.typography.commentStyle,
     borderRadius: 3,
     background: `light-dark(${theme.palette.grey[800]}, ${theme.palette.grey[300]})`,
     '&&': {
@@ -254,17 +253,9 @@ const styles = defineStyles("SolsticeSeasonBanner", (theme: ThemeType) => ({
     opacity: 0.8,
     whiteSpace: 'nowrap',
   },
-  createEventButtonAnnounce: {
-    ...theme.typography.commentStyle,
-    fontSize: 16,
-    color: theme.palette.primary.light,
-    marginTop: 0,
-    cursor: 'pointer',
-  },
   hideButton: {
     width: 310,
     textAlign: 'center',
-    ...theme.typography.commentStyle,
     fontSize: 12,
     fontWeight: 400,
     opacity: 0.8,
@@ -446,15 +437,15 @@ export default function SolsticeSeasonBannerInner() {
             Visit a megameetup at a major city, or host a small gathering for your friends the night of the 21st.
           </p>
           <div className={classes.buttonContainer}>
-            <Link to="https://waypoint.lighthaven.space/solstice-season" target="_blank" rel="noopener noreferrer" className={classNames(classes.eventButton)}>
+            <Link to="https://waypoint.lighthaven.space/solstice-season" target="_blank" rel="noopener noreferrer" className={classNames("type-comment", classes.eventButton)}>
               <span>Lighthaven <br /><span className={classes.hideOnMediumScreens}>
                 Solstice Season</span></span><span className={classes.date}>Dec</span>
             </Link>
-            <Link to="https://rationalistmegameetup.com/" target="_blank" rel="noopener noreferrer" className={classNames(classes.eventButton)}>
+            <Link to="https://rationalistmegameetup.com/" target="_blank" rel="noopener noreferrer" className={classNames("type-comment", classes.eventButton)}>
               <span>New York <span className={classes.hideOnMediumScreens}>Megameetup</span></span><span className={classes.date}>Dec 20</span>
             </Link>
           </div>  
-          <div className={classes.hideButton} onClick={() => handleHideSolsticeSeason()}>
+          <div className={classNames("type-comment", classes.hideButton)} onClick={() => handleHideSolsticeSeason()}>
               Hide Map
           </div>
       </div>

@@ -14,8 +14,7 @@ import { gql } from "@/lib/generated/gql-codegen";
 import { TooltipSpan } from '@/components/common/FMTooltip';
 import ModerationGuidelinesEditForm from "./ModerationGuidelinesEditForm";
 import ContentStyles from "../../common/ContentStyles";
-import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const PostsModerationGuidelinesQuery = gql(`
   query PostsModerationGuidelines($documentId: String) {
@@ -39,49 +38,11 @@ const TagModerationGuidelinesQuery = gql(`
   }
 `)
 
-const styles = defineStyles('ModerationGuidelinesBox', (theme: ThemeType) => ({
-  root: {
-    padding: 16,
-    position: "relative"
-  },
-  assistance: { //UNUSED
-    color: theme.palette.text.normal,
-  },
-  'easy-going': {
-    color: safeForDarkMode('rgba(100, 169, 105, 0.9)'),
-  },
-  'norm-enforcing': {
-    color: safeForDarkMode('#2B6A99'),
-  },
-  'reign-of-terror': {
-    color: safeForDarkMode('rgba(179,90,49,.8)'),
-  },
-  editButtonWrapper: {
-    cursor: "pointer",
-    position: 'absolute',
-    right: 16,
-  },
-  editButton: {
-    height: '0.8em'
-  },
-  collapse: {
-    display: "flex",
-    justifyContent: "flex-end",
-    fontSize: 14,
-    marginBottom: 4,
-  },
-  moderationGuidelines: {
-    fontSize: "1.1rem",
-    '& p, & ul': {
-      marginTop: '.6em',
-      marginBottom: '.6em'
-    },
-    '& li': {
-      marginTop: '.4em',
-      marginBottom: '.4em'
-    }
-  }
-}))
+const MODERATION_STYLE_CLASSES: Partial<Record<string, string>> = {
+  'easy-going': safeForDarkMode("text-[rgba(100,169,105,0.9)]"),
+  'norm-enforcing': safeForDarkMode("text-[#2b6a99]"),
+  'reign-of-terror': safeForDarkMode("text-[rgba(179,90,49,0.8)]"),
+};
 
 const truncateGuidelines = (guidelines: string) => {
   return truncatise(guidelines, {
@@ -104,10 +65,9 @@ interface ModerationGuidelinesParts {
 
 const getPostModerationGuidelines = (
   post: PostsModerationGuidelines,
-  classes: ClassesType<typeof styles>,
 ): ModerationGuidelinesParts => {
   const moderationStyle = post.moderationStyle || (post.user?.moderationStyle || "")
-  const moderationStyleClass = (classes as AnyBecauseTodo)[moderationStyle];
+  const moderationStyleClass = MODERATION_STYLE_CLASSES[moderationStyle];
 
   const { html = "" } = post.moderationGuidelines || {}
   const showHeader = !!(post.user && (html || moderationStyle));
@@ -140,7 +100,6 @@ const ModerationGuidelinesBox = ({commentType = "post", documentId}: {
   commentType?: "post" | "subforum",
   documentId: string,
 }) => {
-  const classes = useStyles(styles);
   const { recordEvent } = useNewEvents();
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
@@ -208,28 +167,28 @@ const ModerationGuidelinesBox = ({commentType = "post", documentId}: {
     });
   }
 
-  const { header, bodyHtml, truncatedBodyHtml } = isPostType(document) ? getPostModerationGuidelines(document, classes) : getSubforumModerationGuidelines(document)
+  const { header, bodyHtml, truncatedBodyHtml } = isPostType(document) ? getPostModerationGuidelines(document) : getSubforumModerationGuidelines(document)
   const displayedBodyHtml = expanded ? bodyHtml : truncatedBodyHtml
 
   const expandable = bodyHtml.trim().length !== truncatedBodyHtml.trim().length
 
   return (
-    <div className={classes.root} onClick={expandable ? handleClick : undefined}>
+    <div className="relative p-4" onClick={expandable ? handleClick : undefined}>
       {
         !!(isPostType(document) ? userCanModeratePost(currentUser, document).canModerate : userCanModerateSubforum(currentUser, document)) &&
         <span onClick={openEditDialog}>
           <TooltipSpan
             title="Edit moderation guidelines"
-            className={classes.editButtonWrapper}
+            className="absolute right-4 cursor-pointer"
           >
-            <Edit className={classes.editButton}/>
+            <Edit className="h-[0.8em]"/>
           </TooltipSpan>
         </span>
       }
-      <ContentStyles contentType="comment" className={classes.moderationGuidelines}>
+      <ContentStyles contentType="comment" className="text-[1.1rem] [&_li]:my-[0.4em] [&_p]:my-[0.6em]! [&_ul]:my-[0.6em]">
         {header}
         <div dangerouslySetInnerHTML={{__html: displayedBodyHtml}}/>
-        {expanded && expandable && <a className={classes.collapse}>(Click to Collapse)</a>}
+        {expanded && expandable && <a className="mb-1 flex justify-end text-[14px]">(Click to Collapse)</a>}
       </ContentStyles>
     </div>
   )

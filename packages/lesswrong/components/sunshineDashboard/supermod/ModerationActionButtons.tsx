@@ -1,5 +1,4 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import ModerationActionButton from './ModerationActionButton';
 import ModerationPermissionButtons from './ModerationPermissionButtons';
@@ -9,36 +8,8 @@ import type { InboxAction } from './inboxReducer';
 import { areAllContentPermissionsDisabled } from './helpers';
 import type { HighlightableModeratorAction, HighlightedModeratorActions } from './highlightRules';
 
-const styles = defineStyles('ModerationActionButtons', (theme: ThemeType) => ({
-  actionColumns: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: 8,
-    marginTop: 8,
-    marginBottom: 12,
-    // Room for the highlight ring, which the scrolling section body would otherwise clip
-    padding: 1,
-  },
-  collapsedActionColumns: {
-    marginBottom: 0,
-    padding: 0,
-    '& > :first-child': {
-      paddingLeft: 4,
-    },
-  },
-  // Equal widths so the right column's x doesn't depend on label lengths
-  actionColumn: {
-    flex: 1,
-    minWidth: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: 4,
-    '&:empty': {
-      display: 'none',
-    },
-  },
-}));
+// Equal widths so the right column's x doesn't depend on label lengths
+const ACTION_COLUMN_CLASSES = "flex min-w-0 flex-1 flex-col items-start gap-1 empty:hidden";
 
 interface ModeratorActionButtonSpec {
   label: string;
@@ -76,8 +47,6 @@ const ModerationActionButtons = ({user, currentUser, addToUndoQueue, dispatch, h
   // Collapsed, show only the highlighted or active actions and permissions
   collapsed?: boolean;
 }) => {
-  const classes = useStyles(styles);
-
   const {
     handleReview,
     handleApproveCurrentOnly,
@@ -141,12 +110,16 @@ const ModerationActionButtons = ({user, currentUser, addToUndoQueue, dispatch, h
   ];
 
   return (
-    <div className={classNames(classes.actionColumns, collapsed && classes.collapsedActionColumns)}>
-      <div className={classes.actionColumn}>
+    <div className={classNames(
+      "mt-2 flex items-start gap-2",
+      // p-px is room for the highlight ring, which the scrolling section body would otherwise clip
+      collapsed ? "*:first:pl-1" : "mb-3 p-px",
+    )}>
+      <div className={ACTION_COLUMN_CLASSES}>
         <ModerationActionButtonList buttons={restrictiveActionButtons} highlightedActions={highlightedActions} collapsed={collapsed} />
         {collapsed && <ModerationPermissionButtons user={user} dispatch={dispatch} highlightedActions={highlightedActions} collapsed />}
       </div>
-      <div className={classes.actionColumn}>
+      <div className={ACTION_COLUMN_CLASSES}>
         <ModerationActionButtonList buttons={approveActionButtons} highlightedActions={highlightedActions} collapsed={collapsed} />
       </div>
     </div>

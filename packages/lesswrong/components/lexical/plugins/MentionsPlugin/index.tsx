@@ -22,9 +22,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import * as ReactDOM from 'react-dom';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
-import { typeaheadPopover, typeaheadList } from '../../styles/typeaheadStyles';
+import { LEXICAL_TYPEAHEAD_LIST_CLASSES } from '../../styles/typeaheadStyles';
 import {
   getLexicalMentionFeeds,
   type MentionFeed,
@@ -32,54 +31,6 @@ import {
 } from '@/components/editor/lexicalPlugins/mentions/lexicalMentionsConfig';
 import { userMentionQuery, userMentionValue } from '@/lib/pingback';
 import { useSearchAnalytics, useCaptureSearchResultSelected } from '@/components/search/useSearchAnalytics';
-
-const styles = defineStyles('LexicalMentions', (theme: ThemeType) => ({
-  popover: {
-    ...typeaheadPopover(theme),
-    width: 320,
-    maxWidth: 'calc(100vw - 32px)',
-    background: theme.palette.panelBackground.default,
-    borderRadius: 2,
-    boxShadow: theme.palette.boxShadow.lwCard,
-    overflow: 'hidden',
-  },
-  list: {
-    ...typeaheadList(theme),
-    borderRadius: 0,
-    // Items are 32px tall (6px padding top and bottom, 20px line height)
-    maxHeight: 32 * 10.5,
-  },
-  item: {
-    margin: 0,
-    padding: '6px 12px',
-    cursor: 'pointer',
-    outline: 'none',
-  },
-  selected: {
-    background: theme.palette.greyAlpha(0.07),
-  },
-  itemContent: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 10,
-    minWidth: 0,
-  },
-  itemLabel: {
-    fontSize: 14.3,
-    lineHeight: '20px',
-    color: theme.palette.grey[900],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  itemDescription: {
-    marginLeft: 'auto',
-    flexShrink: 0,
-    fontSize: 12.5,
-    color: theme.palette.grey[600],
-    whiteSpace: 'nowrap',
-  },
-}));
 
 const MAX_MENTION_LENGTH = 20;
 const FEED_DEBOUNCE_MS = 100;
@@ -211,13 +162,11 @@ function MentionsTypeaheadMenuItem({index, isSelected, onClick, onMouseEnter, op
   option: MentionTypeaheadOption;
   content: React.ReactNode;
 }) {
-  const classes = useStyles(styles);
-
   return (
     <li
       key={option.key}
       tabIndex={-1}
-      className={classNames(classes.item, { [classes.selected]: isSelected })}
+      className={classNames("m-0 cursor-pointer px-3 py-1.5 outline-none", isSelected && "bg-grey-alpha/7")}
       ref={option.setRefElement}
       role="option"
       aria-selected={isSelected}
@@ -371,8 +320,6 @@ export default function MentionsPlugin(): JSX.Element | null {
     [checkForSlashTriggerMatch, editor, feeds],
   );
 
-  const classes = useStyles(styles);
-
   return (
     <LexicalTypeaheadMenuPlugin<MentionTypeaheadOption>
       onQueryChange={setQueryString}
@@ -385,18 +332,23 @@ export default function MentionsPlugin(): JSX.Element | null {
       ) =>
         anchorElementRef.current && options.length
           ? ReactDOM.createPortal(
-              <div className={classes.popover}>
-                <ul className={classes.list}>
+              <div className="relative z-command-palette w-80 max-w-[calc(100vw_-_32px)] overflow-hidden rounded-[2px] bg-panel-default font-sans shadow-lw-card">
+                <ul className={classNames(
+                  LEXICAL_TYPEAHEAD_LIST_CLASSES,
+                  "rounded-none!",
+                  // Items are 32px tall (6px padding top and bottom, 20px line height)
+                  "max-h-[336px]",
+                )}>
                   {options.map((option, i: number) => {
                     const item = option.item;
                     const customRenderer = activeFeed?.itemRenderer;
                     const content = customRenderer ? (
                       customRenderer(item)
                     ) : (
-                      <div className={classes.itemContent}>
-                        <div className={classes.itemLabel}>{item.label || item.id}</div>
+                      <div className="flex min-w-0 items-baseline gap-2.5">
+                        <div className="truncate text-[14.3px] leading-5 text-grey-900">{item.label || item.id}</div>
                         {item.description && (
-                          <div className={classes.itemDescription}>{item.description}</div>
+                          <div className="ml-auto shrink-0 text-[12.5px] whitespace-nowrap text-grey-600">{item.description}</div>
                         )}
                       </div>
                     );

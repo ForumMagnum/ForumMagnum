@@ -19,57 +19,6 @@ import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
 
 
 const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
-  root: {
-    maxWidth: 900,
-    margin: "0 auto",
-    position: 'relative',
-    paddingLeft: 10,
-    paddingRight: 10,
-  },
-  topSection: {
-    marginBottom: 20,
-    display: "flex",
-    flexDirection: "column",
-    gap: "32px",
-  },
-  titleSection: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-    flexShrink: 0,
-  },
-  addTagSection: {
-    position: 'absolute',
-    top: 78,
-    right: 20,
-  },
-  addTagButton: {
-    marginBottom: -10,
-    display: 'flex',
-    alignItems: 'center',
-    '& svg': {
-      marginRight: 4,
-    },
-    '& span': {
-      '@media (max-width: 400px)': {
-        display: 'none',
-      },
-    }
-  },
-  titleClass: {
-    fontSize: "4rem",
-    fontWeight: 300,
-    marginBottom: 0,
-  },
-  searchContainer: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-    width: "100%",
-    height: "100%",
-    maxWidth: 600,
-    position: "relative",
-  },
   searchInputArea: {
     display: "block",
     position: "relative",
@@ -121,70 +70,6 @@ const styles = defineStyles("AllWikiTagsPage", (theme: ThemeType) => ({
       borderRadius: 12,
     },
   },
-  searchIcon: {
-    color: theme.palette.grey[500],
-    position: 'absolute',
-    left: 12,
-    top: '50%',
-    transform: 'translateY(-50%)',
-    zIndex: 1,
-    pointerEvents: 'none',
-  },
-  mainContent: {
-    display: "flex",
-    gap: "32px",
-    flexGrow: 1,
-    flexDirection: "column",
-    width: "100%",
-  },
-  arbitalRedirectNotice: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: '16px',
-    padding: "16px",
-    borderRadius: 12,
-    backgroundColor: theme.palette.arbital.arbitalGreen,
-    marginBottom: 24,
-    ...theme.typography.commentStyle,
-    color: theme.palette.text.alwaysWhite,
-    "& a": {
-      color: theme.palette.text.alwaysWhite,
-      textDecoration: "underline",
-      textDecorationStyle: "dotted",
-    },
-    '&& h2': {
-      fontSize: '1.7rem',
-      marginTop: '0rem',
-      marginBottom: '.5rem',
-      fontWeight:500,
-    },
-  },
-  arbitalLogo: {
-    width: 100,
-    overflow: 'visible',
-    padding: 8
-  },
-  dismissButtonContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    alignSelf: 'stretch',
-  },
-  dismissButton: {
-    background: 'transparent',
-    border: 'none',
-    fontSize: '2rem',
-    cursor: 'pointer',
-    color: theme.palette.text.alwaysWhite,
-    '&:hover': {
-      color: theme.palette.text.alwaysLightGrey,
-    },
-    '&:focus': {
-      outline: 'none',
-    },
-  },
-  arbitalRedirectNoticeContent: {},
 }))
 
 
@@ -218,7 +103,6 @@ const prioritySlugs = [
 const ArbitalRedirectNotice = ({ onDismiss }: {
   onDismiss: () => void,
 }) => {
-  const classes = useStyles(styles);
   const redirectHtml = <div>
     <h2>You have been redirected from Arbital.com</h2>
     <p>Following the end of the <HoverPreviewLink href="/posts/kAgJJa3HLSZxsuSrf/arbital-postmortem">Arbital project</HoverPreviewLink>, the site's content has been integrated into the LessWrong wiki system, ensuring it is preserved for posterity.</p>
@@ -227,15 +111,14 @@ const ArbitalRedirectNotice = ({ onDismiss }: {
   </div>
 
 
-
   return (
-    <div className={classes.arbitalRedirectNotice}>
-      <ArbitalLogo className={classes.arbitalLogo} />
-      <div className={classes.arbitalRedirectNoticeContent}>
+    <div className="mb-6 flex flex-row items-center gap-4 rounded-[12px] bg-arbital-green p-4 text-always-white [&_a]:text-always-white [&_a]:underline [&_a]:decoration-dotted [&_h2]:mt-[0rem] [&_h2]:mb-[0.5rem] [&_h2]:text-[1.7rem] [&_h2]:font-medium">
+      <ArbitalLogo className="w-[100px] overflow-visible p-2" />
+      <div>
         {redirectHtml}
       </div>
-      <div className={classes.dismissButtonContainer}>
-        <button className={classes.dismissButton} onClick={onDismiss}>×</button>
+      <div className="flex flex-col items-start self-stretch">
+        <button className="cursor-pointer border-none bg-transparent text-[2rem] text-always-white hover:text-always-light-grey focus:outline-none" onClick={onDismiss}>×</button>
       </div>
     </div>
   );
@@ -313,7 +196,7 @@ const AllWikiTagsPage = () => {
 
     return (
       <AnalyticsContext searchQuery={currentQuery}>
-      <div className={classes.mainContent}>
+      <div className="flex w-full grow flex-col gap-8">
         {priorityTags.map((tag: ConceptItemFragment) => (
           tag && <WikiTagGroup
             key={tag._id}
@@ -331,21 +214,21 @@ const AllWikiTagsPage = () => {
       </div>
       </AnalyticsContext>
     );
-  }), [currentQuery, priorityTags, isArbitalRedirect, classes]);
+  }), [currentQuery, priorityTags, isArbitalRedirect]);
 
   return (
     <AnalyticsContext pageContext="allWikiTagsPage">
       <div>
-        <div className={classes.addTagSection}>
+        <div className="absolute top-[78px] right-5">
           <NewWikiTagButton />
         </div>
-        <div className={classes.root}>
-          <div className={classes.topSection}>
-            <div className={classes.titleSection}>
-              <div className={classes.titleClass}>Concepts</div>
+        <div className="relative mx-auto max-w-[900px] px-2.5">
+          <div className="mb-5 flex flex-col gap-8">
+            <div className="flex shrink-0 flex-col gap-2">
+              <div className="font-header text-[4rem] font-[300]">Concepts</div>
             </div>
 
-            <div className={classes.searchContainer}>
+            <div className="relative flex h-full w-full max-w-[600px] flex-col items-start">
               <InstantSearch
                 indexName={getSearchIndexName('Tags')}
                 searchClient={getSearchClient()}
@@ -353,7 +236,7 @@ const AllWikiTagsPage = () => {
               >
                 <div className={classes.searchInputArea}>
                   <Configure hitsPerPage={200} />
-                  <SearchIcon className={classes.searchIcon} />
+                  <SearchIcon className="pointer-events-none absolute top-1/2 left-3 z-1 -translate-y-1/2 text-grey-500" />
                   <SearchBox 
                     translations={{ placeholder: 'What would you like to read about?' }}
                   />
@@ -374,7 +257,5 @@ const AllWikiTagsPage = () => {
 };
 
 export default AllWikiTagsPage;
-
-
 
 

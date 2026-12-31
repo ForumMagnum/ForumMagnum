@@ -8,28 +8,12 @@ import Divider from "../common/Divider";
 import SequencesNewButton from "../sequences/SequencesNewButton";
 import SequencesGridWrapper from "../sequences/SequencesGridWrapper";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("AFLibraryPage", (theme: ThemeType) => ({
-  pageTitle: {
-    ...theme.typography.headerStyle,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    borderTopStyle: "solid",
-    borderTopWidth: 4,
-    paddingTop: 10,
-    lineHeight: 1,
-    marginTop: 0,
-  }
-}));
 
 export const AFLibraryPage = () => {
-  const classes = useStyles(styles);
   return <div>
     <AnalyticsContext pageContext="sequencesHome">
       <SingleColumnSection>
-        <Typography variant="display3" className={classes.pageTitle}>The Library</Typography>
+        <Typography variant="display3" className="mt-0 border-t-4 pt-2.5 font-header leading-none font-bold uppercase">The Library</Typography>
       </SingleColumnSection>
       <SingleColumnSection>
         <SectionTitle title="Curated Sequences" />
@@ -61,6 +45,5 @@ export const AFLibraryPage = () => {
 }
 
 export default AFLibraryPage;
-
 
 

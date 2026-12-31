@@ -15,91 +15,10 @@ import PostsItem2MetaInfo from "../posts/PostsItem2MetaInfo";
 import UsersName from "../users/UsersName";
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import Loading from '../vulcan-core/Loading';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import AnimatedExpansion from '../common/AnimatedExpansion';
 import classNames from 'classnames';
-import { breakpoints } from '@/lib/breakpoints';
 
-export const POSTED_AT_WIDTH = 38
-
-const styles = defineStyles('SingleLineTagUpdates', (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.default,
-    border: theme.palette.border.commentBorder,
-    borderRadius: 3,
-    marginBottom: 4,
-  },
-  metadata: {
-    display: "flex",
-    alignItems: "center",
-    paddingRight: 8,
-    paddingLeft: 8,
-    cursor: "pointer",
-  },
-  title: {
-    display: "flex",
-    alignItems: "center",
-    flexGrow: 1,
-    cursor: "pointer",
-    padding: 4,
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 17,
-    ...theme.typography.smallCaps
-  },
-  expandedBody: {
-    marginTop: 8,
-  },
-  subheading: {
-    fontSize: "1.17rem",
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.link.grey800,
-    display: "inline-block",
-    marginLeft: 8,
-    marginBottom: 8,
-  },
-  commentBubble: {
-    margin: `-5px 0px 0 11px`,
-  },
-  changeMetrics: {
-    cursor: "pointer"
-  },
-  postedAt: {
-    '&&': {
-      cursor: "pointer",
-      width: POSTED_AT_WIDTH,
-      fontWeight: 300,
-      fontSize: "1rem",
-      color: theme.palette.text.slightlyIntense2,
-      [breakpoints.down('xs')]: {
-        width: "auto",
-      }
-    }
-  },
-  icon: {
-    height: "20px",
-  },
-  history: {
-    display: "flex",
-    alignItems: "center",
-    fontSize: "1rem",
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.link.dim3,
-    margin: `${-8}px 0 8px 8px`,
-  },
-  usernames: {
-    marginRight: 16,
-    maxWidth: 310,
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    textAlign: "right",
-    [breakpoints.down('xs')]: {
-      maxWidth: 160
-    },
-  },
-  tagRevision: {},
-}));
+const SUBHEADING_CLASSES = "mb-2 ml-2 inline-block text-[1.17rem] text-grey-800";
 
 const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users, changeMetrics, documentDeletions, lastRevisedAt, collapsedClassName}: {
   tag: TagWithLensTitles,
@@ -112,26 +31,28 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
   lastRevisedAt?: Date
   collapsedClassName?: string,
 }) => {
-  const classes = useStyles(styles);
   const [expanded,setExpanded] = useState(false);
   documentDeletions ??= [];
 
-  const content = <div className={classNames(classes.root, !expanded && collapsedClassName)}>
-    <div className={classes.metadata} onClick={_ev => setExpanded(!expanded)}>
+  const content = <div className={classNames(
+    "mb-1 rounded-sm border border-comment-border bg-panel-default",
+    !expanded && collapsedClassName,
+  )}>
+    <div className="flex cursor-pointer items-center px-2" onClick={_ev => setExpanded(!expanded)}>
 
-      <div className={classes.title} >
+      <div className="flex grow cursor-pointer items-center p-1 text-[17px] type-small-caps" >
         <Link to={tagGetUrl(tag)}>{tag.name}</Link>
       </div>
 
       {/* Show lastRevised date with tooltip*/}
       {lastRevisedAt
         ? <LWTooltip placement="right" title={<ExpandedDate date={lastRevisedAt}/>} >
-            <PostsItem2MetaInfo className={classes.postedAt}> {moment(new Date(lastRevisedAt)).fromNow()} </PostsItem2MetaInfo>
+            <PostsItem2MetaInfo className="w-[38px] cursor-pointer text-[1rem] font-[300] text-slightly-intense2 max-sm:w-auto"> {moment(new Date(lastRevisedAt)).fromNow()} </PostsItem2MetaInfo>
           </LWTooltip>
         : null
       }
       
-      {users && users?.length > 0 && <div className={classes.usernames}>
+      {users && users?.length > 0 && <div className="mr-4 max-w-[310px] truncate text-right max-sm:max-w-40">
         <PostsItem2MetaInfo>
           <UsersName user={users[0]}/>
           {users.length > 1 && users.slice(1).map(user =>
@@ -140,10 +61,10 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
         </PostsItem2MetaInfo>
       </div>}
 
-      {(changeMetrics.added>0 || changeMetrics.removed>0) && <div className={classes.changeMetrics}>
+      {(changeMetrics.added>0 || changeMetrics.removed>0) && <div className="cursor-pointer">
         <ChangeMetricsDisplay changeMetrics={changeMetrics}/>
       </div>}
-      {!!commentCount && commentCount>0 && <Link to={tagGetDiscussionUrl(tag)} className={classes.commentBubble}>
+      {!!commentCount && commentCount>0 && <Link to={tagGetDiscussionUrl(tag)} className="-mt-[5px] mr-0 mb-0 ml-[11px]">
         <PostsItemComments
           small={true}
           commentCount={commentCount}
@@ -153,17 +74,17 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
       </Link>}
     </div>
     
-    {expanded && <div className={classes.expandedBody}>
+    {expanded && <div className="mt-2">
       {revisionIds.length>0 && 
         <Link
           to={tagGetHistoryUrl(tag)}
-          className={classes.history}
+          className="-mt-2 mr-0 mb-2 ml-2 flex items-center text-[1rem] text-dim40"
         >
-          <TagHistory className={classes.icon}  />
+          <TagHistory className="h-5"  />
           <span>History</span>
         </Link>}
       
-      {revisionIds.length>0 && <Link to={`revisions/w/${tag.slug}`} className={classes.subheading}>
+      {revisionIds.length>0 && <Link to={`revisions/w/${tag.slug}`} className={SUBHEADING_CLASSES}>
         Edits
       </Link>}
       {revisionIds.map(revId => <div key={revId}>
@@ -174,17 +95,17 @@ const SingleLineTagUpdates = ({tag, revisionIds, commentCount, commentIds, users
         />
       </div>)}
 
-      {documentDeletions.length > 0 && <div className={classes.subheading}>
+      {documentDeletions.length > 0 && <div className={SUBHEADING_CLASSES}>
         Deletions/Restorations
       </div>}
-      {documentDeletions.length > 0 && documentDeletions.map(documentDeletion => <div className={classes.tagRevision} key={documentDeletion.documentId}>
+      {documentDeletions.length > 0 && documentDeletions.map(documentDeletion => <div key={documentDeletion.documentId}>
         <AllPostsPageTagDocDeletionItem
           tag={tag}
           documentDeletion={documentDeletion}
         />
       </div>)}
       
-      {commentIds && commentIds.length>0 && <Link to={tagGetDiscussionUrl(tag)} className={classes.subheading}>
+      {commentIds && commentIds.length>0 && <Link to={tagGetDiscussionUrl(tag)} className={SUBHEADING_CLASSES}>
         Comment Threads
       </Link>}
       {commentIds && commentIds.length>0 && <SuspenseWrapper

@@ -3,11 +3,8 @@ import { useImageContext, ReviewWinnerImageInfo } from '../ImageContext';
 import { useEventListener } from '../../../hooks/useEventListener';
 import { useWindowSize } from '../../../hooks/useScreenWidth';
 import { COORDINATE_POSITIONS_TO_BOOK_OFFSETS, CoordinatePosition } from '../../../sequences/TopPostsPage';
-import classNames from 'classnames';
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SplashArtCoordinatesMutation = gql(`
   mutation createSplashArtCoordinateImageCropPreview($data: CreateSplashArtCoordinateDataInput!) {
@@ -83,86 +80,7 @@ function getOffsetPercentages<T extends CoordinatePosition>(imgCoordinates: Coor
   } as PositionedOffsets<T>;
 }
 
-const styles = defineStyles('ImageCropPreview', (theme: ThemeType) => ({
-  button: {
-    padding: '8px 20px',
-    cursor: 'pointer',
-    backgroundColor: theme.palette.panelBackground.reviewGold,
-    color: theme.palette.inverseGreyAlpha(1),
-    borderRadius: '4px',
-    fontSize: '1rem',
-  },
-  overlay: {
-    position: 'fixed',
-    backgroundColor: theme.palette.greyAlpha(.7),
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    zIndex: 10000,
-  },
-  moveableBox: { 
-    display: 'flex', 
-    flexDirection: 'column',
-    justifyContent: 'space-around',
-    marginBottom: '40px', 
-    position: 'fixed',
-    background: 'transparent',
-    border: '2px solid',
-    borderColor: theme.palette.inverseGreyAlpha(1),
-    cursor: 'move',
-    zIndex: 20000,
-  },
-  closeButton: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    cursor: 'pointer',
-    padding: '2px 5px',
-    userSelect: 'none', // Prevent text selection
-    color: theme.palette.greyAlpha(1),
-    backgroundColor: theme.palette.inverseGreyAlpha(.7),
-    fontSize: '1rem',
-  },
-  resizer: {
-    width: '10px',
-    height: '10px',
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    cursor: 'nwse-resize',
-    backgroundColor: theme.palette.inverseGreyAlpha(1),
-    border: '1px solid',
-    borderColor: theme.palette.greyAlpha(1),
-  },
-  saveAllCoordinates: {
-    position: 'absolute',
-    display: 'block',
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    cursor: 'pointer',
-    padding: '2px 5px',
-    userSelect: 'none', // Prevent text selection
-    color: theme.palette.greyAlpha(1),
-    fontSize: '1rem',
-    backgroundColor: theme.palette.error,
-  },
-  showSaveAllButton: {
-    backgroundColor: theme.palette.primary
-  },
-  successNotification: {
-    position: 'absolute',
-    display: 'block',
-    width: '100%',
-    cursor: 'pointer',
-    padding: '2px 5px',
-    userSelect: 'none', // Prevent text selection
-    fontSize: '1rem',
-    backgroundColor: theme.palette.primary,
-    textAlign: 'center',
-  },
-}));
+const BUTTON_CLASSES = "cursor-pointer rounded-[4px] bg-panel-review-gold px-5 py-2 text-[1rem] text-inverse-grey-alpha";
 
 const ImagePreviewSubset = ({ boxCoordinates, selectedImageInfo, subBoxPosition, selectedBox, setSelectedBox, cachedBoxCoordinates, setCachedBoxCoordinates, flipped }: {
   boxCoordinates: Coordinates,
@@ -243,8 +161,6 @@ const ImageCropPreview = ({imgRef, flipped}: {
   imgRef: RefObject<HTMLImageElement|null>,
   flipped: boolean
 }) => {
-  const classes = useStyles(styles);
-
   // TODO: per docstring, this hook isn't safe in an SSR context; make sure we wrap this entire component in a NoSSR block
   const windowSize = useWindowSize();
   const { selectedImageInfo } = useImageContext();
@@ -404,7 +320,7 @@ const ImageCropPreview = ({imgRef, flipped}: {
 
   // if we don't yet have a selectedImageInfo, don't render the rest of the component which relies on it. (As of April 2025 it is set in PostsPage)
   if (!selectedImageInfo) {
-    return <button className={classes.button} onClick={toggleBoxVisibility}>Show Box</button>;
+    return <button className={BUTTON_CLASSES} onClick={toggleBoxVisibility}>Show Box</button>;
   }
 
   const moveableBoxStyle = {
@@ -438,13 +354,13 @@ const ImageCropPreview = ({imgRef, flipped}: {
     flipped
   };
 
-  const saveAllClass = classNames([classes.saveAllCoordinates, {[classes.showSaveAllButton]: showSaveAllButton}]);
+  const saveAllClass = "absolute bottom-0 left-0 block w-full cursor-pointer px-[5px] py-0.5 text-[1rem] text-grey-alpha select-none";
 
   return (
     <>
-      <button className={classes.button} onClick={toggleBoxVisibility}>Show Box</button>
+      <button className={BUTTON_CLASSES} onClick={toggleBoxVisibility}>Show Box</button>
       {isBoxVisible && selectedImageInfo && selectedImageInfo._id && (
-        <div className={classes.moveableBox}
+        <div className="fixed z-20000 mb-10 flex cursor-move flex-col justify-around border-2 border-inverse-grey-alpha bg-transparent"
           style={moveableBoxStyle}
           onMouseDown={handleMouseDown}>
           <div style={boxSubContainers}>
@@ -456,7 +372,7 @@ const ImageCropPreview = ({imgRef, flipped}: {
             <SaveAllBar showSaveAllButton={showSaveAllButton} loading={loading} saveAllCoordinates={saveAllCoordinates} />
             {error && <div>Error saving. Please try again.</div>}
           </div>
-          {showSaveSuccess && <div className={classes.successNotification}>
+          {showSaveSuccess && <div className="absolute block w-full cursor-pointer px-[5px] py-0.5 text-center text-[1rem] select-none">
             Coordinates saved successfully!
             <div onClick={() => {
               setShowSaveSuccess(false);
@@ -465,10 +381,10 @@ const ImageCropPreview = ({imgRef, flipped}: {
               (click here to close)
             </div>
           </div>}
-          <div className={classes.closeButton} onClick={toggleBoxVisibility}>
+          <div className="absolute top-0 right-0 cursor-pointer bg-inverse-grey-alpha/70 px-[5px] py-0.5 text-[1rem] text-grey-alpha select-none" onClick={toggleBoxVisibility}>
               x
           </div>
-          <div className={classes.resizer} onMouseDown={handleMouseDown} />
+          <div className="absolute right-0 bottom-0 size-2.5 cursor-nwse-resize border border-grey-alpha bg-inverse-grey-alpha" onMouseDown={handleMouseDown} />
         </div>
       )}
     </>

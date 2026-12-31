@@ -10,9 +10,6 @@ import DeferRender from './DeferRender';
 import { isClient } from '@/lib/executionEnvironment';
 import Confetti from 'react-confetti';
 import LWTooltip from "./LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 // Second thermometer background image:
 const lightconeFundraiserThermometerBgUrl2 =
@@ -26,307 +23,32 @@ interface FundraisingThermometerProps {
   onPost?: boolean;
 }
 
-const styles = defineStyles("FundraisingThermometer", (theme: ThemeType) => ({
-  root: {
-    '&:hover $header': {
-      color: theme.palette.review.winner,
-      textShadow: `0px 0px 1px ${theme.palette.review.winner}`,
-      '&:after': {
-        border: `1px solid ${theme.palette.review.winner}`,
-      }
-    }
-  },
+/*
+ * Each "blur overlay" covers some portion of the container from the right to the left.
+ * By adjusting "width" (and anchoring to right: 0),
+ * we reveal the unblurred background from the left.
+ */
+const BLURRED_OVERLAY_CLASSES = "absolute inset-y-0 right-0 w-full backdrop-blur-[10px]";
 
-  /*
-   * A fixed-aspect container for the background thermometer,
-   * with a single background-image and a pair of overlay divs on top.
-   */
-  thermometerContainer: {
-    width: '100%',
-    aspectRatio: '765 / 100',
-    position: 'relative',
-    borderRadius: '5px',
-    overflow: 'hidden',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    backgroundSize: 'cover',
-    [breakpoints.down('xs')]: {
-      aspectRatio: '300 / 40',
-    },
-    '--stage1Overlay': '100',
-    '--stage2Overlay': '100',
-    '--stage3Overlay': '100',
-    animation: 'backgroundChange 4s ease forwards',
-  },
+// Each stage's overlay starts to shrink when the one before it is done
+const STAGE_OVERLAY_CLASSES = [
+  "animate-[fundraiserFill_1.3s_ease_forwards]",
+  "animate-[fundraiserFill_1.3s_ease_forwards_1.3s] opacity-0",
+  "animate-[fundraiserFill_1.3s_ease_forwards_2.6s] opacity-0",
+];
 
-  /*
-   * Each "blur overlay" covers some portion of the container from the right to the left.
-   * By adjusting "width" (and anchoring to right: 0),
-   * we reveal the unblurred background from the left.
-   */
-  blurredOverlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    backdropFilter: 'blur(10px)',
-    /*
-     * Instead of transition, we now rely on keyframes to animate
-     * from width: 100% → whatever the final blur width is.
-     */
-  },
+const HEADER_CLASSES = "font-header text-[1.6rem] transition-[color] duration-200 ease-in-out group-hover/fundraising-thermometer:text-review-winner group-hover/fundraising-thermometer:text-shadow-[0px_0px_1px_var(--lw-color-review-winner)]";
 
-  /*
-   * Keyframes for the first “stage” of the fill,
-   * which goes from width: 100% → width: var(--stage1Overlay)%.
-   */
-  blurredOverlayStage1: {
-    width: '100%',
-    animation: 'fillStage1 1.3s ease forwards',
-  },
-  '@keyframes fillStage1': {
-    '0%': {
-      width: '100%'
-    },
-    '40%': {
-      width: '100%'
-    },
-    '100%': {
-      // We multiply by 1% so that “50” → “50%”
-      width: 'calc(var(--stage1Overlay) * 1%)'
-    }
-  },
-
-  /*
-   * Keyframes for the second fill stage,
-   * which goes from 100% → var(--stage2Overlay)%, with a 2s delay after stage1 finishes.
-   */
-  blurredOverlayStage2: {
-    width: '100%',
-    animation: 'fillStage2 1.3s ease forwards 1.3s', // start 1.3s after stage1
-    opacity: 0,
-  },
-  '@keyframes fillStage2': {
-    '0%': {
-      width: '100%',
-      opacity: 1,
-    },
-    '40%': {
-      width: '100%',
-      opacity: 1,
-    },
-    '100%': {
-      width: 'calc(var(--stage2Overlay) * 1%)',
-      opacity: 1,
-    }
-  },
-
-  blurredOverlayStage3: {
-    width: '100%',
-    animation: 'fillStage3 1.3s ease forwards 2.6s', // start 2.6s after stage1
-    opacity: 0,
-  },
-  '@keyframes fillStage3': {
-    '0%': {
-      width: '100%',
-      opacity: 1,
-    },
-    '40%': {
-      width: '100%',
-      opacity: 1,
-    },
-    '100%': {
-      width: 'calc(var(--stage3Overlay) * 1%)',
-      opacity: 1,
-    }
-  },
-
-  onPost: {
-    marginTop: -12,
-  },
-
-  textContainer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    width: '100%',
-    fontFamily: theme.typography.body2.fontFamily,
-    fontSize: '1.2rem',
-    paddingBottom: 6,
-    alignItems: 'flex-end',
-    backdropFilter: 'blur(3px)',
-    [breakpoints.down('xs')]: {
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-    },
-  },
-  header: {
-    fontSize: '1.6rem',
-    marginTop: 0,
-    marginBottom: 0,
-    fontFamily: theme.typography.headerStyle.fontFamily,
-    transition: 'color 0.2s ease-in-out',
-  },
-  headerLinkIcon: {
-    '&:after': {
-      content: '""',
-      width: 4,
-      height: 4,
-      background: theme.palette.background.default,
-      border: `1px solid ${theme.palette.grey[800]}`,
-      display: 'inline-block',
-      position: 'relative',
-      marginLeft: 2,
-      borderRadius: '50%',
-      top: -7
-    }
-  },
-  hideHeaderOnMobile: {
-    [breakpoints.down('xs')]: {
-      display: 'none',
-    }
-  },
-  goalTextBold: {
-    fontWeight: 'bold',
-    fontFamily: theme.typography.headerStyle.fontFamily,
-    marginRight: 6,
-  },
-  raisedGoalNumber: {
-    color: theme.palette.review.winner,
-  },
-
-  fundraiserHeader: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    color: theme.palette.background.pageActiveAreaBackground,
-    zIndex: 10,
-    position: 'relative',
-    width: '100%',
-    height: '100%',
-    padding: '0 24px',
-    pointerEvents: 'auto', // keep this above the blur to allow clicking
-  },
-  fundraiserDonateText: {
-    '&:hover': {
-      textDecoration: 'none',
-      opacity: 'unset'
-    },
-  },
-  fundraiserHeaderDonateButton: {
-    textAlign: 'center',
-    padding: '10px 20px',
-    borderRadius: '5px',
-    marginRight: '3px',
-    fontSize: '1.6rem',
-    fontWeight: 'bold',
-    fontFamily: theme.typography.headerStyle.fontFamily,
-    color: theme.palette.text.alwaysWhite,
-    textShadow: `1px 1px 15px ${theme.palette.text.alwaysBlack}`,
-    transition: 'background 0.2s ease-in-out, color 0.2s ease-in-out',
-    '&:hover': {
-      background: `${theme.palette.inverseGreyAlpha(0.8)} !important`,
-      boxShadow: `0px 0px 10px ${theme.palette.inverseGreyAlpha(0.5)}`,
-      color: theme.palette.text.alwaysWhite,
-    },
-    [breakpoints.down('xs')]: {
-      color: theme.palette.text.alwaysWhite,
-    },
-  },
-
-  fundraiserHeaderRemainingDays: {
-    fontSize: '0.8rem',
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    color: theme.palette.text.alwaysWhite,
-  },
-
-  // Add new sliding background elements
-  backgroundSlider: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '300%',
-    height: '100%',
-    display: 'flex',
-  },
-
-  backgroundSliderAnimation: {
-    animation: 'slideBackgrounds 3.9s ease forwards',
-  },
-  
-  backgroundImage: {
-    // each segment is one-third of the slider
-    width: '33.333%',
-    height: '100%',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-    backgroundSize: 'cover',
-  },
-
-  '@keyframes slideBackgrounds': {
-    '0%': {
-      left: '0',
-    },
-    '33%': {
-      left: '0',
-    },
-    '40%': {
-      left: '-100%',
-    },
-    '66%': {
-      left: '-100%',
-    },
-    '72%': {
-      left: '-100%',
-    },
-    '100%': {
-      left: '-100%',
-    }
-  },
-
-  countdownOverlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    width: '100vw',
-    height: '100vh',
-    background: theme.palette.text.alwaysBlack,
-    zIndex: 9999,
-    opacity: 0,
-    visibility: 'hidden',
-    transition: 'opacity 1s ease-in-out, visibility 1s ease-in-out',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
-    color: theme.palette.text.alwaysWhite,
-    pointerEvents: 'none',
-  },
-  
-  countdownVisible: {
-    opacity: 1,
-    visibility: 'visible',
-  },
-
-  countdownText: {
-    fontFamily: theme.typography.headerStyle.fontFamily,
-    fontSize: '4rem',
-    textAlign: 'center',
-    '& > div:first-child': {
-      fontSize: '2.5rem',
-      marginBottom: '1rem',
-    },
-    '& > div:last-child': {
-      fontSize: '3rem',
-      color: theme.palette.error.main,
-    }
-  },
-}));
+const BACKGROUND_IMAGE_CLASSES = classNames(
+  "h-full bg-cover bg-center bg-no-repeat",
+  // each segment is one-third of the slider
+  "w-[33.333%]",
+);
 
 const FundraisingThermometer: React.FC<
   FundraisingThermometerProps
 > = ({ onPost = false }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
 
   // First, second, and third goal amounts
   const goal1 = lightconeFundraiserThermometerGoalAmount.get(forumType);
@@ -387,27 +109,23 @@ const FundraisingThermometer: React.FC<
     setShowConfetti(false);
   };
 
-  // Stage overlay widths: blur covers `(100 - finalPctX)%` from the right
-  const stage1Width = 100 - finalPct1;
-  const stage2Width = 100 - finalPct2;
-  const stage3Width = 100 - finalPct3;
-
   return (
     <>
-      <div className={classNames(classes.root, onPost && classes.onPost)}>
-        <div className={classes.textContainer}>
+      <div className={classNames("group/fundraising-thermometer", onPost && "-mt-3")}>
+        <div className="flex w-full items-end justify-between pb-1.5 text-[1.2rem] backdrop-blur-[3px] max-sm:flex-col max-sm:items-start">
           {onPost ? (
             <span
-              className={classNames(classes.header, {
-                [classes.hideHeaderOnMobile]: onPost
-              })}
+              className={classNames(HEADER_CLASSES, "max-sm:hidden")}
             >
               Fundraiser Progress
             </span>
           ) : (
             <LWTooltip title="12,000 words about why you should give us money" placement="top-start">
               <Link
-                className={classNames(classes.header, classes.headerLinkIcon)}
+                className={classNames(
+                  HEADER_CLASSES,
+                  "after:relative after:-top-[7px] after:ml-0.5 after:inline-block after:size-1 after:rounded-full after:border after:border-grey-800 after:bg-default group-hover/fundraising-thermometer:after:border-review-winner",
+                )}
                 to={`/posts/${lightconeFundraiserPostId.get(forumType)}`}
               >
                 Lightcone Infrastructure Fundraiser
@@ -416,10 +134,10 @@ const FundraisingThermometer: React.FC<
           )}
           <span>
             {/* If fundraiser ended, show 'Total raised'; otherwise still show 'Goal' */}
-            <span className={classes.goalTextBold}>
+            <span className="mr-1.5 font-header font-bold">
               {fundraiserEnded ? 'Total raised:' : `Goal ${displayedStageNumber}:`}
             </span>
-            <span className={classes.raisedGoalNumber}>
+            <span className="text-review-winner">
               ${Math.round(currentAmount).toLocaleString()}
             </span>{" "}
             {!fundraiserEnded && `of ${displayGoal.toLocaleString()}`}
@@ -427,73 +145,67 @@ const FundraisingThermometer: React.FC<
         </div>
 
         <div
-          className={classes.thermometerContainer}
-          style={{
-            ['--stage1Overlay' as any]: stage1Width,
-            ['--stage2Overlay' as any]: stage2Width,
-            ['--stage3Overlay' as any]: stage3Width,
-          }}
+          /*
+           * A fixed-aspect container for the background thermometer,
+           * with a single background-image and a pair of overlay divs on top.
+           */
+          className="relative aspect-765/100 w-full overflow-hidden rounded-[5px] bg-cover bg-center bg-no-repeat max-sm:aspect-300/40"
         >
-          <div className={classNames(classes.backgroundSlider, currentAmount > goal1 && classes.backgroundSliderAnimation)}>
+          <div className={classNames(
+            "absolute top-0 left-0 flex h-full w-[300%]",
+            currentAmount > goal1 && "animate-[fundraiserSlideBackgrounds_3.9s_ease_forwards]",
+          )}>
             <div
-              className={classes.backgroundImage}
+              className={BACKGROUND_IMAGE_CLASSES}
               style={{ backgroundImage: `url(${lightconeFundraiserThermometerBgUrl.get(forumType)})` }}
             />
             <div
-              className={classes.backgroundImage}
+              className={BACKGROUND_IMAGE_CLASSES}
               style={{ backgroundImage: `url(${lightconeFundraiserThermometerBgUrl2})` }}
             />
             <div
-              className={classes.backgroundImage}
+              className={BACKGROUND_IMAGE_CLASSES}
               style={{ backgroundImage: `url(${lightconeFundraiserThermometerBgUrl3})` }}
             />
           </div>
 
           {/* Fundraiser header with a button (either "Donate" or "Fundraiser over") */}
-          <div className={classes.fundraiserHeader}>
+          <div className={classNames(
+            "relative z-10 flex h-full w-full items-center justify-end px-6 text-grey-0",
+            // keep this above the blur to allow clicking
+            "pointer-events-auto",
+          )}>
             <Link
-              className={classes.fundraiserDonateText}
+              className="hover:no-underline hover:opacity-100"
               to={'https://lightconeinfrastructure.com/donate'}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              <div className={classes.fundraiserHeaderDonateButton}>
+              <div className="mr-[3px] rounded-[5px] px-5 py-2.5 text-center font-header text-[1.6rem] font-bold text-always-white transition-[background-color,color] duration-200 ease-in-out text-shadow-[1px_1px_15px_var(--lw-color-always-black)] hover:bg-inverse-grey-alpha/80! hover:shadow-[0_0_10px_--alpha(var(--lw-color-inverse-grey-alpha)/50%)]">
                 {fundraiserEnded ? 'Fundraiser over' : 'Donate'}
-                <div className={classes.fundraiserHeaderRemainingDays}>{fundraiserEnded ? '(You can still donate though)' : timeRemainingText}</div>
+                <div className="font-sans text-[0.8rem] text-always-white">{fundraiserEnded ? '(You can still donate though)' : timeRemainingText}</div>
               </div>
             </Link>
           </div>
 
-          {/* Stage 1 overlay */}
-          {finalPct1 > 0 && (
-            <div className={classNames(classes.blurredOverlay, classes.blurredOverlayStage1)} />
-          )}
-
-          {/* Stage 2 overlay */}
-          {finalPct2 > 0 && (
-            <div className={classNames(classes.blurredOverlay, classes.blurredOverlayStage2)} />
-          )}
-
-          {/* Stage 3 overlay */}
-          {finalPct3 > 0 && (
-            <div className={classNames(classes.blurredOverlay, classes.blurredOverlayStage3)} />
-          )}
+          {/* The blur covers what's left of each stage's goal, from the right */}
+          {[finalPct1, finalPct2, finalPct3].map((finalPct, stage) => finalPct > 0 && <div
+            key={stage}
+            className={classNames(BLURRED_OVERLAY_CLASSES, STAGE_OVERLAY_CLASSES[stage])}
+            style={{ ['--fundraiser-overlay' as any]: 100 - finalPct }}
+          />)}
         </div>
       </div>
 
       <DeferRender ssr={false}>
         {isClient && !fundraiserEnded && ReactDOM.createPortal(
           <div
-            className={classNames(classes.countdownOverlay, showCountdown && classes.countdownVisible)}
-            // On mobile we can occasionally paint before the JSS style node is inserted (maybe itself a bug),
-            // which causes a brief flash of unstyled text which fades out. This ensures it starts hidden
-            // even if the stylesheet isn't attached yet.
-            style={{
-              opacity: showCountdown ? 1 : 0,
-              visibility: showCountdown ? 'visible' : 'hidden',
-            }}
+            className={classNames(
+              "pointer-events-none fixed top-0 left-0 z-9999 flex h-screen w-screen flex-col items-center justify-center bg-always-black text-always-white transition-[opacity,visibility] duration-1000 ease-in-out",
+              showCountdown ? "visible opacity-100" : "invisible opacity-0",
+            )}
           >
-            <div className={classes.countdownText}>
+            <div className="text-center font-header text-[4rem] [&>div]:first:mb-[1rem] [&>div]:first:text-[2.5rem] [&>div]:last:text-[3rem] [&>div]:last:text-error-main">
               <div>Dawn of</div>
               <div>The Final Push</div>
               <div>-{remainingHours} Hours Remain-</div>

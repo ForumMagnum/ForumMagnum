@@ -1,7 +1,4 @@
 import React, { useMemo, useState, type ReactNode } from 'react';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { researchMono, researchRadius, researchTransition, researchWarmAlpha } from './researchStyleUtils';
 import { getConversationEventChunks, isPlainRecord } from './conversationEventFormat';
 import { ConversationEventRow, MetaLine } from './ConversationEventRow';
 import {
@@ -12,71 +9,9 @@ import {
 } from './transcriptItems';
 import type { ConversationEvent } from './hooks/useConversationStream';
 
-const styles = defineStyles('ConversationTranscriptItems', (theme: ThemeType) => ({
-  header: {
-    width: '100%',
-    minWidth: 0,
-    border: 'none',
-    background: 'transparent',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 7,
-    padding: '1px 4px 1px 0',
-    borderRadius: researchRadius.xs,
-    fontFamily: researchMono,
-    fontSize: 11.5,
-    lineHeight: '18px',
-    color: theme.palette.text.dim,
-    textAlign: 'left',
-    transition: `background ${researchTransition}`,
-    '&:hover': {
-      background: researchWarmAlpha(0.04),
-    },
-  },
-  glyph: {
-    flex: 'none',
-    userSelect: 'none',
-    color: researchWarmAlpha(0.45),
-    transform: 'translateY(-1px)',
-  },
-  glyphTool: {
-    color: theme.palette.primary.main,
-  },
-  label: {
-    flex: 'none',
-    fontWeight: 600,
-    color: researchWarmAlpha(0.6),
-  },
-  summary: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  failed: {
-    color: theme.palette.error?.main ?? theme.palette.text.primary,
-  },
-  body: {
-    marginLeft: 3,
-    paddingLeft: 10,
-    borderLeft: `1px solid ${researchWarmAlpha(0.12)}`,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 2,
-    minWidth: 0,
-  },
-  reportLabel: {
-    marginTop: 4,
-    fontFamily: researchMono,
-    fontSize: 9.5,
-    fontWeight: 600,
-    letterSpacing: '0.08em',
-    textTransform: 'uppercase',
-    color: researchWarmAlpha(0.5),
-  },
-}));
+const HEADER_CLASSES = "flex w-full min-w-0 cursor-pointer items-baseline gap-[7px] rounded-[6px] border-none bg-transparent py-px pr-1 pl-0 text-left font-research-mono text-[11.5px] leading-[18px] text-dim transition-[background-color] duration-120 ease-standard hover:bg-research-warm/4";
+const GLYPH_CLASSES = "flex-none -translate-y-px text-primary-main select-none";
+const BODY_CLASSES = "ml-[3px] flex min-w-0 flex-col gap-0.5 border-l border-research-warm/12 pl-2.5";
 
 export interface TranscriptItemsListProps {
   items: TranscriptItem<ConversationEvent>[];
@@ -127,7 +62,6 @@ const ToolEntryRow = ({ entry }: { entry: TranscriptRunEntry<ConversationEvent> 
 };
 
 const ToolGroupRow = ({ entries }: { entries: TranscriptRunEntry<ConversationEvent>[] }) => {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
   const calls = useMemo(() => groupCalls(entries), [entries]);
   const label = useMemo(() => describeToolGroup(calls), [calls]);
@@ -144,7 +78,7 @@ const ToolGroupRow = ({ entries }: { entries: TranscriptRunEntry<ConversationEve
     <div>
       <button
         type="button"
-        className={classes.header}
+        className={HEADER_CLASSES}
         aria-expanded={expanded}
         onClick={(e) => {
           e.stopPropagation();
@@ -153,14 +87,14 @@ const ToolGroupRow = ({ entries }: { entries: TranscriptRunEntry<ConversationEve
         }}
         onMouseDown={(e) => e.preventDefault()}
       >
-        <span className={classNames(classes.glyph, classes.glyphTool)}>{expanded ? '▾' : '▸'}</span>
-        <span className={classes.summary}>
+        <span className={GLYPH_CLASSES}>{expanded ? '▾' : '▸'}</span>
+        <span className="min-w-0 flex-1 truncate">
           {label}
-          {failedCount > 0 ? <span className={classes.failed}> · {failedCount} failed</span> : null}
+          {failedCount > 0 ? <span className="text-error-main"> · {failedCount} failed</span> : null}
         </span>
       </button>
       {expanded ? (
-        <div className={classes.body}>
+        <div className={BODY_CLASSES}>
           {entries.map((entry, i) => (
             <ToolEntryRow key={i} entry={entry} />
           ))}
@@ -179,7 +113,6 @@ const SubagentRow = ({
   turnInFlight: boolean;
   renderEvent: (event: ConversationEvent) => ReactNode;
 }) => {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
 
   const running = item.resultEvent === undefined && turnInFlight;
@@ -213,7 +146,7 @@ const SubagentRow = ({
     <div>
       <button
         type="button"
-        className={classes.header}
+        className={HEADER_CLASSES}
         aria-expanded={expanded}
         onClick={(e) => {
           e.stopPropagation();
@@ -222,23 +155,23 @@ const SubagentRow = ({
         }}
         onMouseDown={(e) => e.preventDefault()}
       >
-        <span className={classNames(classes.glyph, classes.glyphTool)}>{expanded ? '▾' : '▸'}</span>
-        <span className={classes.label}>
+        <span className={GLYPH_CLASSES}>{expanded ? '▾' : '▸'}</span>
+        <span className="flex-none font-semibold text-research-warm/60">
           {running ? '◌ ' : ''}
           {agentLabel}
         </span>
-        <span className={classes.summary}>
+        <span className="min-w-0 flex-1 truncate">
           {description ? `${description} · ` : ''}
           {item.events.length} events
           {latestActivity ? ` · ${latestActivity}` : ''}
         </span>
       </button>
       {expanded ? (
-        <div className={classes.body}>
+        <div className={BODY_CLASSES}>
           <TranscriptItemsList items={item.items} turnInFlight={turnInFlight} renderEvent={renderEvent} />
           {item.resultEvent ? (
             <>
-              <div className={classes.reportLabel}>Report</div>
+              <div className="mt-1 font-research-mono text-[9.5px] font-semibold tracking-[0.08em] text-research-warm/50 uppercase">Report</div>
               <ConversationEventRow event={item.resultEvent} />
             </>
           ) : null}

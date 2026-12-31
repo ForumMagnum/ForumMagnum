@@ -5,28 +5,10 @@ import { useTracking } from '../../../lib/analyticsEvents';
 import type { Placement as PopperPlacementType } from "popper.js"
 import { useIsAboveBreakpoint } from '../../hooks/useScreenWidth';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import PopperCard from "../../common/PopperCard";
 import PostActions from "./PostActions";
 import LWClickAwayListener from "../../common/LWClickAwayListener";
 import { FeedPostMetaInfo } from '../../ultraFeed/ultraFeedTypes';
-
-const styles = defineStyles("PostActionsButton", (theme: ThemeType) => ({
-  root: {
-    cursor: "pointer",
-    "@media print": {
-      display: "none",
-    },
-  },
-  icon: {
-    verticalAlign: 'middle',
-    cursor: "pointer",
-  },
-  popper: {
-    position: "relative",
-    zIndex: theme.zIndexes.postItemMenu
-  },
-}));
 
 interface PostActionsComponentProps {
   post: PostsList | SunshinePostsList;
@@ -51,7 +33,6 @@ const PostActionsButton = ({post, vertical, popperGap, autoPlace, flip, includeB
   ActionsComponent?: React.ComponentType<PostActionsComponentProps>,
   postMetaInfo?: FeedPostMetaInfo,
 }) => {
-  const classes = useStyles(styles);
   const anchorEl = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const {captureEvent} = useTracking();
@@ -82,9 +63,9 @@ const PostActionsButton = ({post, vertical, popperGap, autoPlace, flip, includeB
 
   const Icon = vertical ? MoreVertIcon : MoreHorizIcon
   const MenuComponent = ActionsComponent ?? PostActions;
-  return <div className={classNames(classes.root, className)}>
+  return <div className={classNames("PostActionsButton-root cursor-pointer print:hidden", className)}>
     <div ref={anchorEl}>
-      <Icon className={classNames(classes.icon, iconClassName)} onClick={(ev: React.MouseEvent) => handleSetOpen(!isOpen)}/>
+      <Icon className={classNames("PostActionsButton-icon cursor-pointer align-middle", iconClassName)} onClick={(ev: React.MouseEvent) => handleSetOpen(!isOpen)}/>
     </div>
     <PopperCard
       open={isOpen}
@@ -104,6 +85,5 @@ const PostActionsButton = ({post, vertical, popperGap, autoPlace, flip, includeB
 
 
 export default PostActionsButton;
-
 
 

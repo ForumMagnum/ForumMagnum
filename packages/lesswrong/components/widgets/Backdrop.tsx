@@ -1,35 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { createPortal } from 'react-dom';
-
-const styles = defineStyles("Backdrop", (theme: ThemeType) => ({
-  root: {
-    zIndex: theme.zIndexes.backdrop,
-    position: 'fixed',
-    right: 0,
-    bottom: 0,
-    top: 0,
-    left: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    opacity: 0.0,
-    transition: 'opacity 0.3s ease-in-out',
-    pointerEvents: "none",
-  },
-  visible: {
-    opacity: 1.0,
-    pointerEvents: "inherit",
-  },
-  blur: {
-    backdropFilter: "blur(4px)",
-  },
-  dim: {
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-  },
-}), {
-  // in dark mode, the darkening is still darkening, not flipped to lightening
-  allowNonThemeColors: true,
-})
 
 /**
  * Full-viewport darkening/blur overlay for modals. The opacity fades in when
@@ -42,7 +13,6 @@ export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
   style?: "darken"|"blur"|"dim"
   fadeDurationMs?: number
 }) => {
-  const classes = useStyles(styles);
   const nodeRef = useRef<HTMLDivElement|null>(null);
   // `ready` gates mounting the portal; `fadedIn` is set one commit later so
   // the element is first painted at opacity 0 and then transitions to visible.
@@ -72,11 +42,12 @@ export const Backdrop = ({visible, style="darken", fadeDurationMs}: {
   return <>{createPortal(
     <div
       ref={nodeRef}
-      className={classNames(classes.root, {
-        [classes.visible]: visible && fadedIn,
-        [classes.blur]: style==="blur" && fadedIn,
-        [classes.dim]: style==="dim",
-      })}
+      className={classNames(
+        "fixed inset-0 z-backdrop transition-opacity duration-300 ease-in-out",
+        style==="dim" ? "bg-always-black/30" : "bg-always-black/50",
+        visible && fadedIn ? "[pointer-events:inherit] opacity-100" : "pointer-events-none opacity-0",
+        style==="blur" && fadedIn && "backdrop-blur-[4px]",
+      )}
       style={fadeDurationMs !== undefined ? {transitionDuration: `${fadeDurationMs}ms`} : undefined}
     />, document.body
   )}</>;

@@ -14,23 +14,6 @@ import { DialogContent } from '@/components/widgets/DialogContent';
 import { DialogActions } from '@/components/widgets/DialogActions';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('InsertReviewResultsDialog', (theme: ThemeType) => ({
-  paper: {
-    width: 400,
-  },
-  error: {
-    color: theme.palette.error.main,
-    fontSize: 13,
-    marginTop: 8,
-  },
-  loading: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginTop: 8,
-  },
-}));
 
 const reviewResultsTableDataQuery = gql(`
   query GetReviewResultsTableData($year: Int!) {
@@ -57,7 +40,6 @@ export function InsertReviewResultsDialog({
   activeEditor,
   onClose,
 }: InsertReviewResultsDialogProps): JSX.Element {
-  const classes = useStyles(styles);
   const client = useApolloClient();
   const [yearStr, setYearStr] = useState(String(REVIEW_YEAR));
   const [loading, setLoading] = useState(false);
@@ -99,7 +81,7 @@ export function InsertReviewResultsDialog({
   };
 
   return (
-    <LWDialog open={true} onClose={onClose} maxWidth={false} paperClassName={classes.paper}>
+    <LWDialog open={true} onClose={onClose} maxWidth={false} paperClassName="w-[400px]">
       <DialogTitle>Insert Review Results Table</DialogTitle>
       <DialogContent>
         <TextField
@@ -111,8 +93,8 @@ export function InsertReviewResultsDialog({
           margin="dense"
           data-test-id="review-results-year-input"
         />
-        {error && <div className={classes.error}>{error}</div>}
-        {loading && <div className={classes.loading}>Fetching review results...</div>}
+        {error && <div className="mt-2 text-[13px] text-error-main">{error}</div>}
+        {loading && <div className="mt-2 text-[13px] text-grey-600">Fetching review results...</div>}
         <DialogActions>
           <Button
             color="primary"

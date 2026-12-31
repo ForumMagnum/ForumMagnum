@@ -1,22 +1,13 @@
 import React, { ReactNode, useState } from 'react';
 import TextField, { TextFieldProps } from '@/lib/vendor/@material-ui/core/src/TextField/TextField';
-import classnames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
+import classNames from 'classnames';
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
-import { breakpoints } from '@/lib/breakpoints';
 
-export const styles = defineStyles('MuiTextField', (theme: ThemeType) => ({
-  textField: {
-    fontSize: "15px",
-    width: 350,
-    [breakpoints.down('sm')]: {
-      width: "calc(100% - 30px)", // leaving 30px so that the "clear" button for select forms has room
-    },
-  },
-  fullWidth: {
-    width: "100%",
-  }
-}));
+export const TEXT_FIELD_CLASSES = classNames(
+  "w-[350px] text-[15px]",
+  // leaving 30px so that the "clear" button for select forms has room
+  "max-md:w-[calc(100%_-_30px)]",
+);
 
 function getUpdatedNumericValue(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
   const value = 'valueAsNumber' in event.target ? event.target.valueAsNumber : parseFloat(event.target.value);
@@ -64,7 +55,6 @@ export function MuiTextField<T extends string | string[] | number | null | undef
   overrideClassName: className,
   updateOnBlur = false,
 }: MuiTextFieldProps<T>) {
-  const classes = useStyles(styles);
   const [localValue, setLocalValue] = useState<string | number | undefined>(undefined);
   const isLocallyEditing = updateOnBlur && localValue !== undefined;
 
@@ -105,9 +95,9 @@ export function MuiTextField<T extends string | string[] | number | null | undef
       InputLabelProps={{
         ...InputLabelProps
       }}
-      className={classnames(
-        className ?? classes.textField,
-        { [classes.fullWidth]: fullWidth }
+      className={classNames(
+        className ?? classNames("MuiTextField-textField", TEXT_FIELD_CLASSES),
+        fullWidth && "w-full",
       )}
       disabled={disabled}
       error={!!error}

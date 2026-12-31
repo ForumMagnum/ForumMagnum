@@ -8,9 +8,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import PopperCard from "../common/PopperCard";
 import TagPreview from "./TagPreview";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const TagPreviewFragmentQuery = gql(`
   query TagSearchHit($documentId: String) {
@@ -22,39 +19,12 @@ const TagPreviewFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles("TagSearchHit", (theme: ThemeType) => ({
-  root: {
-    display: "block",
-    padding: 8,
-    cursor: "pointer",
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[900],
-    '&:hover': {
-      color: theme.palette.lwTertiary.main
-    }
-  },
-  card: {
-    // No hover-preview on small phone screens
-    [breakpoints.down('xs')]: {
-      display: "none",
-    },
-  },
-  tagDescription: {
-    marginBottom: 12
-  },
-  postCount: {
-    fontSize: ".85em",
-    color: theme.palette.grey[500]
-  }
-}));
-
 const TagSearchHit = ({hit, onClick, hidePostCount=false, isVotingContext}: {
   hit: any,
   onClick?: (ev: any) => void,
   hidePostCount?: boolean,
   isVotingContext?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { data } = useQuery(TagPreviewFragmentQuery, {
     variables: { documentId: hit._id },
     fetchPolicy: 'cache-first',
@@ -74,19 +44,21 @@ const TagSearchHit = ({hit, onClick, hidePostCount=false, isVotingContext}: {
   return (
     <span {...eventHandlers}>
       <PopperCard open={hover} anchorEl={anchorEl} placement="right-start">
-        <div className={classes.card}>
+        <div
+          // No hover-preview on small phone screens
+          className="max-sm:hidden"
+        >
           {!tag && <Loading/>}
           {tag && <TagPreview tag={tag} postCount={3}/>}
         </div>
       </PopperCard>
-      <span className={classes.root} onClick={(e) => onClick?.(e)} >
-        {hit.name} {!hidePostCount && <span className={classes.postCount}>({hit.postCount || 0})</span>}
+      <span className="block cursor-pointer p-2 type-comment text-grey-900 hover:text-lw-tertiary-main" onClick={(e) => onClick?.(e)} >
+        {hit.name} {!hidePostCount && <span className="text-[0.85em] text-grey-500">({hit.postCount || 0})</span>}
       </span>
     </span>
   );
 }
 
 export default TagSearchHit
-
 
 

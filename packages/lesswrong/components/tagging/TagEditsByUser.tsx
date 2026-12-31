@@ -8,8 +8,6 @@ import LoadMore from "../common/LoadMore";
 import { maybeDate } from '@/lib/utils/dateUtils';
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const RevisionTagFragmentMultiQuery = gql(`
   query multiRevisionTagEditsByUserQuery($selector: RevisionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -22,26 +20,10 @@ const RevisionTagFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('TagEditsByUser', (theme: ThemeType) => ({
-  root: {
-  },
-  subtitle: {
-    marginTop: 6,
-    marginBottom: 6
-  },
-  wikiEmpty: {
-    marginLeft: 8,
-    fontStyle: "italic",
-    color: theme.palette.grey[500]
-  }
-}));
-
-
 const TagEditsByUser = ({userId, limit}: {
   userId: string,
   limit: number,
 }) => {
-  const classes = useStyles(styles);
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(RevisionTagFragmentMultiQuery, {
     variables: {
       selector: { revisionsByUser: { userId } },
@@ -68,12 +50,12 @@ const TagEditsByUser = ({userId, limit}: {
     });
 
   if (resultsWithLiveTags.length === 0) {
-    return <Typography variant="body2" className={classes.wikiEmpty}>
+    return <Typography variant="body2" className="ml-2 text-grey-500 italic">
       No wikitag contributions to display.
     </Typography>
   }
 
-  return <div className={classes.root}>
+  return <div>
     {resultsWithLiveTags.map(tagUpdates => {
       const topLevelTag = tagUpdates.tag ?? tagUpdates.lens?.parentTag;
       return <SingleLineTagUpdates

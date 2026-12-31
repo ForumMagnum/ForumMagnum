@@ -17,8 +17,6 @@ import ErrorAccessDenied from "../common/ErrorAccessDenied";
 import ForumIcon from "../common/ForumIcon";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const UsersProfileMultiQuery = gql(`
   query multiUserAdminPaymentsPageQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -31,43 +29,7 @@ const UsersProfileMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('AdminPaymentsPage', (theme: ThemeType) => ({
-  row: {
-    display: "flex"
-  },
-  search: {
-    ...theme.typography.body1,
-    border: theme.palette.border.faint,
-    borderRadius: 3,
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingTop: 8,
-    paddingBottom: 8,
-    marginBottom: 16,
-    marginTop: 16
-  },
-  myAccountLink: {
-    ...theme.typography.body2,
-    marginBottom: 24,
-    display: "block"
-  },
-  icon: {
-    width: 14,
-    color: theme.palette.grey[500],
-    marginRight: 12,
-    cursor: "pointer",
-    '&:hover': {
-      opacity: .5
-    }
-  },
-  smallCell: {
-    width: 30,
-    paddingRight: 0
-  }
-}));
-
 export const AdminPaymentsPage = () => {
-  const classes = useStyles(styles);
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(UsersProfileMultiQuery, {
     variables: {
       selector: { usersWithPaymentInfo: {} },
@@ -102,31 +64,31 @@ export const AdminPaymentsPage = () => {
       <SectionTitle title="Payment Admin"/>
       <div>
         <Input 
-          className={classes.search}
+          className="my-4 rounded-sm border border-grey-alpha/10 px-4 py-2 type-body1!"
           onChange={e => setSearch(e.target.value)} 
           placeholder="Search..."
           disableUnderline
         />
       </div>
-      <Link to={"/payments/account"} className={classes.myAccountLink}>
+      <Link to={"/payments/account"} className="mb-6 block type-body2">
         My Account Payments
       </Link>
       {loading && <Loading/>}
       <Table>
         <TableRow>
-          <TableCell className={classes.smallCell}></TableCell>
-          <TableCell className={classes.smallCell}></TableCell>
+          <TableCell className="w-[30px]"></TableCell>
+          <TableCell className="w-[30px]"></TableCell>
           <TableCell><b>Name</b></TableCell>
           <TableCell><b>Email</b></TableCell>
           <TableCell><b>Payment Info</b></TableCell>
         </TableRow>
         {filteredResults?.map((user, i) => {
           return <TableRow key={user._id}>
-            <TableCell className={classes.smallCell}>{i+1}</TableCell>
-            <TableCell className={classes.smallCell}>
+            <TableCell className="w-[30px]">{i+1}</TableCell>
+            <TableCell className="w-[30px]">
               <UserTooltip user={user}>
                 <Link to={userGetProfileUrl(user)}>
-                  <ForumIcon icon="Link" className={classes.icon}/>
+                  <ForumIcon icon="Link" className="mr-3 w-3.5 cursor-pointer text-grey-500 hover:opacity-50"/>
                 </Link>
               </UserTooltip>
             </TableCell>
@@ -144,6 +106,5 @@ export const AdminPaymentsPage = () => {
 }
 
 export default AdminPaymentsPage
-
 
 

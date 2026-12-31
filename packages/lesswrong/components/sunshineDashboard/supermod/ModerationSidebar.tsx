@@ -1,35 +1,16 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import SunshineUserMessages from '../SunshineUserMessages';
 import SupermodModeratorActions from './SupermodModeratorActions';
 import TeamInboxThreadView from './TeamInboxThreadView';
 import { useBalancedSidebarSectionHeights } from './useBalancedSidebarSectionHeights';
-import { FILLS_SPACE_SELECTOR, SHARES_SPACE_SELECTOR } from './ModerationSidebarSection';
 import type { InboxAction } from './inboxReducer';
 import type { ContentItem } from './helpers';
 import type { SelectedSidebarTab } from './sidebarTabs';
 import type { TeamInboxThread } from './teamInboxThreads';
 
-const styles = defineStyles('ModerationSidebar', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    overflow: 'hidden',
-    // Without another section filling the column, space-sharing sections divide
-    // the free height evenly.
-    [`&:not(:has(${FILLS_SPACE_SELECTOR})) ${SHARES_SPACE_SELECTOR}`]: {
-      flex: '1 1 0',
-    },
-  },
-  empty: {
-    color: theme.palette.grey[600],
-    fontSize: 14,
-    textAlign: 'center',
-    marginTop: 40,
-  },
-}));
+// Without another section filling the column, space-sharing sections divide
+// the free height evenly.
+const ROOT_CLASSES = "flex h-full flex-col overflow-hidden not-[:has([data-moderation-sidebar-fills-space='true'])]:[&_[data-moderation-sidebar-shares-space='true']]:flex-[1_1_0]";
 
 const ModerationSidebar = ({
   user,
@@ -58,7 +39,6 @@ const ModerationSidebar = ({
   dispatch: React.ActionDispatch<[action: InboxAction]>;
   onContentRejectStart: (content: ContentItem) => void;
 }) => {
-  const classes = useStyles(styles);
   const rootRef = useRef<HTMLDivElement>(null);
   useBalancedSidebarSectionHeights(rootRef);
   // Kept by id, because answering a thread re-sorts the user's threads
@@ -79,8 +59,8 @@ const ModerationSidebar = ({
 
   if (!user) {
     return (
-      <div className={classes.root} ref={rootRef}>
-        <div className={classes.empty}>
+      <div className={ROOT_CLASSES} ref={rootRef}>
+        <div className="mt-10 text-center text-[14px] text-grey-600">
           Select a user to review
         </div>
       </div>
@@ -88,7 +68,7 @@ const ModerationSidebar = ({
   }
 
   return (
-    <div className={classes.root} ref={rootRef}>
+    <div className={ROOT_CLASSES} ref={rootRef}>
       {/* TODO: maybe "expand" should actually open a model with the contents, since expanding a conversation inline is kind of annoying with the "no overflow" thing */}
       {/* Sibling keys must differ: with duplicates, React leaves the previous user's section behind, unresponsive */}
       <SunshineUserMessages

@@ -1,68 +1,11 @@
 import React, { useRef } from 'react';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import SearchDropdown from './SearchDropdown';
 
-const styles = defineStyles("SearchSegmentedControl", (theme: ThemeType) => ({
-  root: {
-    display: "inline-flex",
-    maxWidth: "100%",
-    gap: 4,
-    boxSizing: "border-box",
-  },
-  fullWidth: {
-    display: "flex",
-    width: "100%",
-  },
-  segment: {
-    ...theme.typography.body2,
-    flex: "1 1 auto",
-    minWidth: 0,
-    minHeight: 26,
-    padding: "3px 8px",
-    boxSizing: "border-box",
-    border: "none",
-    borderRadius: 3,
-    backgroundColor: theme.palette.panelBackground.default,
-    color: theme.palette.tab.inactive.text,
-    fontSize: 13,
-    fontWeight: 500,
-    lineHeight: "20px",
-    whiteSpace: "nowrap",
-    cursor: "pointer",
-    transition: "background-color 200ms, color 200ms",
-    "@media (prefers-reduced-motion: reduce)": {transition: "none"},
-    "@media (pointer: coarse)": {minHeight: 38},
-    "&:hover": {
-      color: theme.palette.tab.inactive.hover.text,
-    },
-    "&:focus-visible": {
-      outline: `1px solid ${theme.palette.grey[500]}`,
-      outlineOffset: 1,
-    },
-  },
-  checked: {
-    backgroundColor: theme.palette.tab.active.background,
-    color: theme.palette.text.alwaysWhite,
-    "&:hover": {
-      color: theme.palette.text.alwaysWhite,
-      backgroundColor: theme.palette.tab.active.hover.background,
-    },
-  },
-}));
-
-/**
- * The style of the element around a control with `folded`: narrower than
- * `width`, its segments' width side by side, the segments give way to a menu.
- */
-export function foldSegmentsBelow(width: number) {
-  return {
-    containerType: "inline-size",
-    [`@container (width < ${width}px)`]: {'& > [role="radiogroup"]': {display: "none"}},
-    [`@container (width >= ${width}px)`]: {'& > :not([role="radiogroup"])': {display: "none"}},
-  };
-}
+const FOLD_CLASSES = {
+  264: {segments: "@max-[264px]:hidden", menu: "@min-[264px]:hidden"},
+  464: {segments: "@max-[464px]:hidden", menu: "@min-[464px]:hidden"},
+};
 
 export interface SearchSegment<T extends string> {
   value: T,
@@ -76,11 +19,10 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
   value: T | undefined,
   onChange: (value: T) => void,
   fullWidth?: boolean,
-  /** The menu the segments fold into, and the class of the element around both, styled with foldSegmentsBelow. */
-  folded?: {Icon: React.ComponentType<{className?: string}>, className: string},
+  /** The segments fold into a menu where there's less room for them than this width, in px. */
+  folded?: {Icon: React.ComponentType<{className?: string}>, below: keyof typeof FOLD_CLASSES},
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const checkedIndex = segments.findIndex(segment => segment.value === value);
   const tabStop = checkedIndex === -1 ? 0 : checkedIndex;
@@ -105,7 +47,12 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
     select(target);
   };
 
-  const segmentsGroup = <div role="radiogroup" aria-label={label} className={classNames(classes.root, {[classes.fullWidth]: fullWidth}, className)}>
+  const segmentsGroup = <div role="radiogroup" aria-label={label} className={classNames(
+    "box-border max-w-full gap-1",
+    fullWidth ? "flex w-full" : "inline-flex",
+    folded && FOLD_CLASSES[folded.below].segments,
+    className,
+  )}>
     {segments.map((segment, index) => <button
       key={segment.value}
       ref={(element) => { buttons.current[index] = element; }}
@@ -114,7 +61,10 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
       aria-checked={index === checkedIndex}
       aria-label={segment.ariaLabel}
       tabIndex={index === tabStop ? 0 : -1}
-      className={classNames(classes.segment, {[classes.checked]: index === checkedIndex})}
+      className={classNames(
+        "box-border min-h-[26px] min-w-0 flex-auto cursor-pointer rounded-sm border-none px-2 py-[3px] type-body2 text-[13px] leading-5 font-medium whitespace-nowrap transition-[background-color,color] duration-200 focus-visible:outline focus-visible:outline-offset-1 focus-visible:outline-grey-500 motion-reduce:transition-none pointer-coarse:min-h-[38px]",
+        index === checkedIndex ? "bg-tab-active text-always-white hover:bg-tab-active-hover" : "bg-panel-default text-tab-inactive hover:text-tab-inactive-hover",
+      )}
       onClick={() => select(index)}
       onKeyDown={(event) => onKeyDown(event, index)}
     >
@@ -123,9 +73,10 @@ const SearchSegmentedControl = <T extends string>({label, segments, value, onCha
   </div>;
 
   if (!folded) return segmentsGroup;
-  return <div className={folded.className}>
+  return <div className="@container">
     {segmentsGroup}
     <SearchDropdown
+      className={FOLD_CLASSES[folded.below].menu}
       label={label}
       buttonLabel={segments[checkedIndex]?.label ?? ""}
       ButtonIcon={folded.Icon}

@@ -3,61 +3,13 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React from "react";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { sequenceGetPageUrl } from "@/lib/collections/sequences/helpers";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import { Link } from "@/lib/reactRouterWrapper";
 import { defaultSequenceBannerIdSetting } from "@/lib/instanceSettings";
-import { profileStyles, TabPanel } from "./profileStyles";
+import { PROFILE_PAGE_ARTICLE_LINK_CLASSES, TabPanel } from "./profileStyles";
 import { cssUrl } from "./userProfilePageUtil";
 import LoadMore from "@/components/common/LoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
 import { z } from "zod";
-
-const profilePageSequencesTabUnsharedStyles = defineStyles("ProfilePageSequencesTabUnshared", (theme: ThemeType) => ({
-  sequencesList: {
-    paddingTop: 20,
-  },
-  sequencesGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(2, 1fr)",
-    gap: 20,
-    padding: "8px 0",
-    "@media (max-width: 630px)": {
-      gridTemplateColumns: "1fr",
-      gap: 24,
-    },
-  },
-  sequenceCard: {
-    display: "flex",
-    flexDirection: "column",
-    overflow: "visible",
-    position: "relative",
-    transition: "opacity 0.15s ease",
-  },
-  sequenceCardImage: {
-    width: "100%",
-    aspectRatio: "5 / 2",
-    backgroundColor: "light-dark(#fcfbf8, #262626)",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    borderRadius: 4,
-  },
-  sequenceCardContent: {
-    padding: "10px 0",
-    background: "transparent",
-  },
-  sequenceCardTitle: {
-    fontFamily: theme.typography.headerStyle.fontFamily,
-    fontSize: 15,
-    fontWeight: 400,
-    lineHeight: 1.3,
-    letterSpacing: "0.03em",
-    fontVariant: "small-caps",
-    color: theme.palette.text.normal,
-    margin: 0,
-    borderTop: "none",
-    borderRadius: "0 0 8px 8px",
-  },
-}));
 
 const SEQUENCES_INITIAL_LIMIT = 8;
 const SEQUENCES_LOAD_MORE_COUNT = 16;
@@ -95,9 +47,7 @@ export function ProfilePageSequencesTabContents({user, settings}: {
   settings: ProfilePageSequencesTabSettings,
 }) {
   void settings;
-  const sharedClasses = useStyles(profileStyles);
   const { forumType } = useForumType();
-  const classes = useStyles(profilePageSequencesTabUnsharedStyles);
   const userId = user._id;
 
   const { data: sequencesData, loadMoreProps } = useQueryWithLoadMore(ProfileSequencesQuery, {
@@ -112,24 +62,24 @@ export function ProfilePageSequencesTabContents({user, settings}: {
   });
   const sequences = sequencesData?.sequences?.results ?? [];
 
-  return <TabPanel className={classes.sequencesList}>
-    <div className={classes.sequencesGrid}>
+  return <TabPanel className="pt-5">
+    <div className="grid grid-cols-[repeat(2,1fr)] gap-5 py-2 max-[631px]:grid-cols-[1fr] max-[631px]:gap-6">
       {sequences.map((sequence) => {
         const imageId = sequence.gridImageId || defaultSequenceBannerIdSetting.get(forumType);
         return (
-          <article key={sequence._id} className={classes.sequenceCard}>
+          <article key={sequence._id} className="relative flex flex-col overflow-visible transition-opacity duration-150">
             <Link
               to={sequenceGetPageUrl(sequence)}
-              className={sharedClasses.articleLink}
+              className={PROFILE_PAGE_ARTICLE_LINK_CLASSES}
             >
               <div
-                className={classes.sequenceCardImage}
+                className="aspect-5/2 w-full rounded-[4px] bg-[light-dark(#fcfbf8,#262626)] bg-cover bg-center"
                 style={{
                   backgroundImage: cssUrl(`https://res.cloudinary.com/lesswrong-2-0/image/upload/c_fill,dpr_2.0,g_custom,h_380,q_auto,w_1200/v1/${imageId}`),
                 }}
               />
-              <div className={classes.sequenceCardContent}>
-                <h3 className={classes.sequenceCardTitle}>{sequence.title}</h3>
+              <div className="py-2.5">
+                <h3 className="m-0 rounded-t-none rounded-b-[8px] border-t-0 font-header text-[15px] leading-[1.3] font-normal tracking-[0.03em] text-normal [font-variant:small-caps]">{sequence.title}</h3>
               </div>
             </Link>
           </article>

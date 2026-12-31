@@ -4,8 +4,6 @@ import EmailIcon from '@/lib/vendor/@material-ui/icons/src/Email';
 import LWTooltip from "../common/LWTooltip";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ConversationsMinimumInfoMultiQuery = gql(`
   query multiConversationModeratorMessageCountQuery($selector: ConversationSelector, $limit: Int, $enableTotal: Boolean) {
@@ -18,25 +16,9 @@ const ConversationsMinimumInfoMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ModeratorMessageCount', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.body2,
-    color: theme.palette.grey[600],
-    cursor: "pointer",
-    position: "relative",
-    top: 2
-  },
-  icon: {
-    height: 13,
-    position: "relative",
-    top: 1
-  }
-}));
-
 export const ModeratorMessageCount = ({userId}: {
   userId: string,
 }) => {
-  const classes = useStyles(styles);
   const { data, loading } = useQuery(ConversationsMinimumInfoMultiQuery, {
     variables: {
       selector: { moderatorConversations: { userId } },
@@ -51,13 +33,12 @@ export const ModeratorMessageCount = ({userId}: {
   if (totalCount === 0 || loading) return null
 
   return <LWTooltip title={`Moderator Conversation Count`}>
-    <Link className={classes.root} to={`/inbox?isModInbox=true&userId=${userId}`}>
-      {totalCount} <EmailIcon className={classes.icon}/>
+    <Link className="relative top-0.5 cursor-pointer type-body2 text-grey-600" to={`/inbox?isModInbox=true&userId=${userId}`}>
+      {totalCount} <EmailIcon className="relative top-px h-[13px]"/>
     </Link>
   </LWTooltip>
 }
 
 export default ModeratorMessageCount
-
 
 

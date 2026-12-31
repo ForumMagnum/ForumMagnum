@@ -5,22 +5,9 @@ import LWClickAwayListener from "../common/LWClickAwayListener";
 import LWPopper from "../common/LWPopper";
 import LoginForm from "./LoginForm";
 import { Paper } from '../widgets/Paper';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { isBlackBarTitle } from '../seasonal/petrovDay/petrov-day-story/petrovConsts';
-import { headerButtonStyles } from '../layout/headerButtonStyles';
-
-const styles = defineStyles('UsersAccountMenu', (theme: ThemeType) => ({
-  loginButton: headerButtonStyles(theme),
-  userButton: {
-    fontSize: '14px',
-    fontWeight: 400,
-    opacity: .8,
-    color: isBlackBarTitle ? theme.palette.text.alwaysWhite : theme.palette.header.text,
-  },
-}));
+import { HEADER_BUTTON_CLASSES } from '../layout/headerButtonStyles';
 
 export const LWUsersAccountMenu = () => {
-  const classes = useStyles(styles);
   const {captureEvent} = useTracking();
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -38,8 +25,8 @@ export const LWUsersAccountMenu = () => {
   }, [captureEvent]);
   return (
     <div>
-      <Button data-testid="user-signup-button" onClick={handleClick} className={classes.loginButton}>
-        <span className={classes.userButton}>
+      <Button data-testid="user-signup-button" onClick={handleClick} className={HEADER_BUTTON_CLASSES}>
+        <span className="text-[14px] font-normal text-header opacity-80">
           Login
         </span>
       </Button>

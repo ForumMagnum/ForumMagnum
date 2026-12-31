@@ -2,8 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { useEventListener } from '../../hooks/useEventListener';
 import { useTracking } from '../../../lib/analyticsEvents';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const ApplePodcastIcon = dynamic(() => import('../../icons/ApplePodcastIcon'), { loading: () => null });
 const SpotifyPodcastIcon = dynamic(() => import('../../icons/SpotifyPodcastIcon'), { loading: () => null });
@@ -15,23 +13,7 @@ interface PostsPodcastPlayerProps {
   onLoadError?: (episodeLink: string) => void
 }
 
-const styles = defineStyles('PostsPodcastPlayer', (theme: ThemeType) => ({
-  embeddedPlayer: {
-    marginBottom: '2px',
-    opacity: theme.dark ? 0.85 : 1,
-  },
-  podcastIconList: {
-    paddingLeft: '0px',
-    marginTop: '0px'
-  },
-  podcastIcon: {
-    display: 'inline-block',
-    marginRight: '8px'
-  }
-}));
-
 const PostsPodcastPlayer = ({podcastEpisode, postId, hideIconList = false, onLoadError}: PostsPodcastPlayerProps) => {
-  const classes = useStyles(styles);
   const mouseOverDiv = useRef(false);
   const divRef = useRef<HTMLDivElement | null>(null);
   const { captureEvent } = useTracking();
@@ -72,14 +54,14 @@ const PostsPodcastPlayer = ({podcastEpisode, postId, hideIconList = false, onLoa
   return <>
     <div
       id={`buzzsprout-player-${podcastEpisode.externalEpisodeId}`}
-      className={classes.embeddedPlayer}
+      className="mb-0.5 opacity-100 dark:opacity-85"
       ref={divRef}
       onMouseOver={() => setMouseOverDiv(true)}
       onMouseOut={() => setMouseOverDiv(false)}
     />
-    {!hideIconList && <ul className={classes.podcastIconList}>
-      {podcastEpisode.podcast.applePodcastLink && <li className={classes.podcastIcon}><a href={podcastEpisode.podcast.applePodcastLink}><ApplePodcastIcon/></a></li>}
-      {podcastEpisode.podcast.spotifyPodcastLink && <li className={classes.podcastIcon}><a href={podcastEpisode.podcast.spotifyPodcastLink}><SpotifyPodcastIcon/></a></li>}
+    {!hideIconList && <ul className="mt-0 pl-0">
+      {podcastEpisode.podcast.applePodcastLink && <li className="mr-2 inline-block"><a href={podcastEpisode.podcast.applePodcastLink}><ApplePodcastIcon/></a></li>}
+      {podcastEpisode.podcast.spotifyPodcastLink && <li className="mr-2 inline-block"><a href={podcastEpisode.podcast.spotifyPodcastLink}><SpotifyPodcastIcon/></a></li>}
     </ul>}
   </>;
 };

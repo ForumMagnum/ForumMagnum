@@ -80,163 +80,11 @@ function updateWidgetGutter(key: string, editor: LexicalEditor): void {
   });
 }
 
-const styles = defineStyles('IframeWidgetPlugin', (theme: ThemeType) => ({
+const styles = defineStyles('IframeWidgetPlugin', () => ({
   '@global': getEditorIframeWidgetFloatStyles(),
-  controlButton: {
-    width: 28,
-    height: 28,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: theme.palette.grey[200],
-    borderRadius: 4,
-    border: 'none',
-    cursor: 'pointer',
-    padding: 0,
-    color: theme.palette.grey[800],
-    opacity: 0.6,
-    '&:hover': {
-      background: theme.palette.grey[300],
-      opacity: 0.8,
-    },
-  },
-  codeToggle: {
-    position: 'absolute',
-    zIndex: 2,
-  },
-  previewOverlay: {
-    position: 'absolute',
-    zIndex: 1,
-    borderRadius: 4,
-    outline: '1px solid transparent',
-    '&:hover, &:focus-within': {
-      outlineColor: theme.palette.greyAlpha(0.2),
-    },
-    '&:hover $controls, &:focus-within $controls, &:hover $grip, &:hover $resizeHandle::after': {
-      opacity: 1,
-    },
-  },
-  previewOverlayDragging: {
-    outlineColor: theme.palette.primary.main,
-    '& $resizeHandle::after': {
-      opacity: 1,
-    },
-  },
-  controls: {
-    position: 'absolute',
-    zIndex: 2,
-    top: 4,
-    right: 4,
-    display: 'flex',
-    gap: 4,
-    opacity: 0,
-    '@media (hover: none)': {
-      opacity: 1,
-    },
-  },
-  grip: {
-    position: 'absolute',
-    zIndex: 2,
-    top: 4,
-    left: 4,
-    cursor: 'grab',
-    touchAction: 'none',
-    opacity: 0,
-    '@media (hover: none)': {
-      opacity: 1,
-    },
-  },
-  resizeHandle: {
-    position: 'absolute',
-    zIndex: 2,
-    top: 0,
-    bottom: 0,
-    width: 12,
-    cursor: 'ew-resize',
-    touchAction: 'none',
-    '&::after': {
-      content: '""',
-      position: 'absolute',
-      top: '50%',
-      left: 4,
-      width: 4,
-      height: 32,
-      maxHeight: '60%',
-      borderRadius: 2,
-      transform: 'translateY(-50%)',
-      background: theme.palette.grey[600],
-      opacity: 0,
-      '@media (hover: none)': {
-        opacity: 1,
-      },
-    },
-  },
-  resizeHandleLeft: {
-    left: -6,
-  },
-  resizeHandleRight: {
-    right: -6,
-  },
-  resizeLabel: {
-    position: 'absolute',
-    zIndex: 3,
-    top: 4,
-    left: '50%',
-    transform: 'translateX(-50%)',
-    padding: '2px 8px',
-    borderRadius: 4,
-    background: theme.palette.grey[800],
-    color: theme.palette.grey[0],
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 12,
-    lineHeight: '16px',
-    whiteSpace: 'nowrap',
-    pointerEvents: 'none',
-  },
-  fitWarning: {
-    position: 'absolute',
-    zIndex: 2,
-    left: 4,
-    bottom: 4,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    padding: '2px 6px',
-    borderRadius: 4,
-    background: theme.palette.grey[0],
-    border: theme.palette.greyBorder('1px', 0.2),
-    color: theme.palette.text.warning,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 12,
-    lineHeight: '16px',
-  },
-  dropIndicator: {
-    position: 'absolute',
-    zIndex: 3,
-    height: 2,
-    marginTop: -1,
-    background: theme.palette.primary.main,
-    pointerEvents: 'none',
-  },
-  iframe: {
-    display: 'block',
-    width: '100%',
-    border: 'none',
-  },
-  emptyPreview: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 60,
-    color: theme.palette.grey[500],
-    fontStyle: 'italic',
-    fontFamily: 'sans-serif',
-  },
-  icon: {
-    width: 16,
-    height: 16,
-  },
 }));
+
+const CONTROL_BUTTON_CLASSES = "flex size-7 cursor-pointer items-center justify-center rounded-[4px] border-none bg-grey-200 p-0 text-grey-800 opacity-60 hover:bg-grey-300 hover:opacity-80";
 
 interface WidgetPlacement {
   layout: IframeWidgetLayout;
@@ -504,8 +352,6 @@ function ToggleButton({
   className: string;
   style?: React.CSSProperties;
 }) {
-  const classes = useStyles(styles);
-
   const title = viewMode === 'code' ? 'Switch to preview' : 'Switch to code';
   return (
     <button
@@ -516,20 +362,19 @@ function ToggleButton({
       tabIndex={-1}
       style={style}
     >
-      {viewMode === 'code' ? <ForumIcon icon="Eye" className={classes.icon} /> : <CodeIcon />}
+      {viewMode === 'code' ? <ForumIcon icon="Eye" className="[--icon-size:16px]" /> : <CodeIcon />}
     </button>
   );
 }
 
 function SmallTextWarning({ fit }: { fit: IframeWidgetFit | null }) {
-  const classes = useStyles(styles);
   if (!fit || fit.minTextSize === null || fit.minTextSize >= MIN_READABLE_TEXT_SIZE) {
     return null;
   }
   const description = `Some text in this widget is only ${fit.minTextSize.toFixed(1)}px tall at this width. Make the widget wider, or its text larger.`;
   return (
-    <div className={classes.fitWarning} title={description}>
-      <ForumIcon icon="Warning" className={classes.icon} />
+    <div className="absolute bottom-1 left-1 z-2 flex items-center gap-1 rounded-[4px] border border-grey-alpha/20 bg-grey-0 px-1.5 py-0.5 font-sans text-[12px] leading-4 text-warning" title={description}>
+      <ForumIcon icon="Warning" className="[--icon-size:16px]" />
       Small text
     </div>
   );
@@ -562,7 +407,7 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
   onDrop: (nodeKey: string, target: WidgetDropTarget) => void;
   remeasure: () => void;
 }) {
-  const classes = useStyles(styles);
+  useStyles(styles);
   const [fit, setFit] = useState<IframeWidgetFit | null>(null);
 
   const handleResize = useCallback((height: number) => onIframeResize(nodeKey, height), [onIframeResize, nodeKey]);
@@ -595,42 +440,49 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
 
   return <>
     <div
-      className={classNames(classes.previewOverlay, isDragging && classes.previewOverlayDragging)}
+      className={classNames(
+        "group/preview-overlay absolute z-1 rounded-[4px] outline focus-within:outline-grey-alpha/20 hover:outline-grey-alpha/20",
+        isDragging ? "outline-primary-main" : "outline-transparent",
+      )}
       style={{ top: position.top, left: position.left, width: position.width }}
     >
       {canChangeLayout && (
         <button
           type="button"
-          className={classNames(classes.controlButton, classes.grip)}
+          className="absolute top-1 left-1 z-2 flex size-7 cursor-grab touch-none items-center justify-center rounded-[4px] border-none bg-grey-200 p-0 text-grey-800 opacity-0 group-hover/preview-overlay:opacity-100 hover:bg-grey-300 [@media_(hover:none)]:opacity-100"
           onPointerDown={moveGesture.start}
           title="Drag to move"
           aria-label="Drag to move"
           tabIndex={-1}
         >
-          <ForumIcon icon="DragIndicator" className={classes.icon} />
+          <ForumIcon icon="DragIndicator" className="[--icon-size:16px]" />
         </button>
       )}
-      <div className={classes.controls}>
+      <div className="absolute top-1 right-1 z-2 flex gap-1 opacity-0 group-focus-within/preview-overlay:opacity-100 group-hover/preview-overlay:opacity-100 [@media_(hover:none)]:opacity-100">
         {isEditable && (
           <IframeWidgetLayoutMenu
             layout={state.layout}
             canBeFloated={state.canBeFloated}
-            buttonClassName={classes.controlButton}
+            buttonClassName={CONTROL_BUTTON_CLASSES}
             onLayoutChange={handleLayoutChange}
             onMove={handleMove}
           />
         )}
-        <ToggleButton viewMode="preview" onClick={handleToggleClick} className={classes.controlButton} />
+        <ToggleButton viewMode="preview" onClick={handleToggleClick} className={CONTROL_BUTTON_CLASSES} />
       </div>
       {shownResizeHandles.map((edge) => (
         <div
           key={edge}
-          className={classNames(classes.resizeHandle, edge === 'left' ? classes.resizeHandleLeft : classes.resizeHandleRight)}
+          className={classNames(
+            "absolute inset-y-0 z-2 w-3 cursor-ew-resize touch-none after:absolute after:top-1/2 after:left-1 after:h-8 after:max-h-[60%] after:w-1 after:-translate-y-1/2 after:rounded-[2px] after:bg-grey-600 group-hover/preview-overlay:after:opacity-100 [@media_(hover:none)]:after:opacity-100",
+            isDragging ? "after:opacity-100" : "after:opacity-0",
+            edge === 'left' ? "-left-1.5" : "-right-1.5",
+          )}
           onPointerDown={(event) => resizeGesture.start(edge, event)}
         />
       ))}
       {resizeGesture.drag && (
-        <div className={classes.resizeLabel}>
+        <div className="pointer-events-none absolute top-1 left-1/2 z-3 -translate-x-1/2 rounded-[4px] bg-grey-800 px-2 py-0.5 font-sans text-[12px] leading-4 whitespace-nowrap text-grey-0">
           {isFloatWidth(resizeGesture.drag.layout.width) ? `${resizeGesture.drag.layout.width}%` : 'Full width'}
         </div>
       )}
@@ -642,14 +494,14 @@ const IframeWidgetOverlay = React.memo(function IframeWidgetOverlay({
           height={state.previewHeight}
           onResize={handleResize}
           onFit={setFit}
-          className={classes.iframe}
+          className="block w-full border-none"
         />
       ) : (
-        <div className={classes.emptyPreview}>No HTML content</div>
+        <div className="flex h-[60px] items-center justify-center font-[family-name:sans-serif] text-grey-500 italic">No HTML content</div>
       )}
       {srcdoc && <SmallTextWarning fit={fit} />}
     </div>
-    {moveGesture.indicator && <div className={classes.dropIndicator} style={moveGesture.indicator} />}
+    {moveGesture.indicator && <div className="pointer-events-none absolute z-3 -mt-px h-0.5 bg-primary-main" style={moveGesture.indicator} />}
   </>;
 });
 
@@ -664,7 +516,7 @@ const IframeWidgetCodeToggle = React.memo(function IframeWidgetCodeToggle({
   anchorElem: HTMLElement;
   onToggle: (nodeKey: string) => void;
 }) {
-  const classes = useStyles(styles);
+  useStyles(styles);
   const [position, setPosition] = useState<{ top: number; right: number } | null>(null);
 
   const measure = useCallback(() => {
@@ -686,7 +538,7 @@ const IframeWidgetCodeToggle = React.memo(function IframeWidgetCodeToggle({
     <ToggleButton
       viewMode="code"
       onClick={handleToggleClick}
-      className={classNames(classes.controlButton, classes.codeToggle)}
+      className={classNames(CONTROL_BUTTON_CLASSES, "absolute z-2")}
       style={{ top: position.top, right: position.right }}
     />
   );

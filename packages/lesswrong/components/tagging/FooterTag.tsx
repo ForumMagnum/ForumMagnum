@@ -7,86 +7,7 @@ import { useCurrentUser } from '../common/withUser';
 import CoreTagIcon, { coreTagIconMap } from './CoreTagIcon';
 import { isFriendlyUI } from '../../themes/forumTheme';
 import TagsTooltip, { TagsTooltipPreviewWrapper } from './TagsTooltip';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import ForumIcon from "../common/ForumIcon";
-
-export const tagStyle = (theme: ThemeType) => ({
-  padding: 5,
-  paddingLeft: 6,
-  paddingRight: 6,
-  fontWeight: theme.typography.body1.fontWeight,
-  backgroundColor: theme.palette.tag.background,
-  border: theme.palette.tag.border,
-  color: theme.palette.tag.text,
-  borderRadius: 3,
-  ...theme.typography.commentStyle,
-  cursor: "pointer"
-})
-
-export const smallTagTextStyle = (theme: ThemeType) => ({
-  fontSize: 12,
-  paddingTop: 1,
-  paddingBottom: 2,
-  fontWeight: theme.typography.body1.fontWeight,
-  marginBottom: 0
-});
-
-const styles = defineStyles("FooterTag", (theme: ThemeType) => ({
-  root: {
-    display: "inline-block",
-    ...theme.typography.commentStyle,
-    "&:hover": {
-      opacity: 1,
-    },
-    "& a:hover": {},
-    ...tagStyle(theme)
-  },
-  tooltip: {
-  },
-  core: {
-    backgroundColor: theme.palette.tag.coreTagBackground,
-    border: theme.palette.tag.coreTagBorder,
-    color: theme.palette.tag.coreTagText,
-  },
-  coreIcon: {
-    position: "relative",
-    display: "inline-block",
-    minWidth: 20,
-    "& svg": {
-      position: "absolute",
-      top: -13,
-      left: -4,
-      width: 20,
-      height: 18,
-      fill: theme.palette.tag.coreTagText,
-    },
-  },
-  score:  {
-    paddingLeft: 5,
-    color: theme.palette.text.slightlyDim2,
-  },
-  name: {
-    display: 'inline-block',
-  },
-  smallText: {
-    ...smallTagTextStyle(theme),
-  },
-  robotIcon: {
-    "& svg": {
-      height: 12,
-      opacity: 0.7,
-      marginLeft: 4,
-    },
-  },
-  noBackground: {
-    backgroundColor: "transparent",
-    border: 'none',
-    paddingTop: 3,
-    paddingBottom: 3,
-  }
-}), {
-  stylePriority: -1,
-});
 
 /**
  * A visible tag name, which may have a preview on hover. The `hoverable` flag
@@ -128,7 +49,6 @@ const FooterTag = ({
   | { hoverable: true, tag: TagPreviewFragment }
   | { hoverable: "ifDescriptionPresent", tag: TagBasicInfo|TagPreviewFragment }
 )) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   if (tag.adminOnly && !currentUser?.isAdmin) { return null }
@@ -139,19 +59,24 @@ const FooterTag = ({
     ? tag.shortName || tag.name
     : tag.name;
   const renderedTag = <>
-    {showIcon && <span className={classes.coreIcon}><CoreTagIcon tag={tag} /></span>}
-    <span className={classes.name}>{tagName}</span>
-    {!hideScore && tagRel && <span className={classes.score}>{tagRel.baseScore}</span>}
+    {showIcon && <span className="relative inline-block min-w-5 [&_svg]:absolute [&_svg]:-top-[13px] [&_svg]:-left-1 [&_svg]:h-[18px] [&_svg]:w-5 [&_svg]:fill-grey-600"><CoreTagIcon tag={tag} /></span>}
+    <span className="inline-block">{tagName}</span>
+    {!hideScore && tagRel && <span className="pl-[5px] text-slightly-dim2">{tagRel.baseScore}</span>}
   </>
   
-  const visibleElement = <span className={classNames(classes.root, className, {
-    [classes.core]: !neverCoreStyling && tag.core,
-    [classes.smallText]: smallText,
-    [classes.noBackground]: noBackground,
-  })}>
+  const hasCoreStyling = !neverCoreStyling && tag.core;
+  const visibleElement = <span className={classNames(
+    "inline-block cursor-pointer rounded-sm px-1.5 font-normal type-content-numerals hover:opacity-100",
+    noBackground ? "py-[3px]" : "border py-[5px]",
+    !noBackground && (hasCoreStyling ? "border-grey-alpha/15 bg-panel-default" : "border-grey-200 bg-grey-200"),
+    hasCoreStyling ? "text-grey-600" : "text-slightly-intense2",
+    className,
+    smallText && "mb-0 text-[12px]",
+    smallText && !noBackground && "pt-px pb-0.5",
+  )}>
     {link ? <Link to={tagGetUrl(tag)}>
       {renderedTag}
-      {highlightAsAutoApplied && <span className={classes.robotIcon}><ForumIcon icon="Robot" /></span>}
+      {highlightAsAutoApplied && <span className="[&_svg]:ml-1 [&_svg]:h-3 [&_svg]:opacity-70"><ForumIcon icon="Robot" /></span>}
     </Link> : renderedTag}
   </span>
   
@@ -163,7 +88,6 @@ const FooterTag = ({
         tagRel={tagRel}
         PreviewWrapper={PreviewWrapper}
         hideRelatedTags={hideRelatedTags}
-        popperClassName={classes.tooltip}
       >
         {visibleElement}
       </TagsTooltip>

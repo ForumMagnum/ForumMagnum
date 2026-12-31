@@ -11,43 +11,21 @@ import React, { type JSX } from 'react';
 
 import {ReactNode} from 'react';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LexicalDialog', (theme: ThemeType) => ({
-  actions: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'right',
-    marginTop: 20,
-  },
-  buttonsList: {
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'right',
-    marginTop: 20,
-    '& button': {
-      marginBottom: 20,
-    },
-  },
-}));
-
 type Props = Readonly<{
   'data-test-id'?: string;
   children: ReactNode;
 }>;
 
 export function DialogButtonsList({children}: Props): JSX.Element {
-  const classes = useStyles(styles);
-  return <div className={classes.buttonsList}>{children}</div>;
+  return <div className="mt-5 flex flex-col [&_button]:mb-5">{children}</div>;
 }
 
 export function DialogActions({
   'data-test-id': dataTestId,
   children,
 }: Props): JSX.Element {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.actions} data-test-id={dataTestId}>
+    <div className="mt-5 flex flex-row justify-end" data-test-id={dataTestId}>
       {children}
     </div>
   );

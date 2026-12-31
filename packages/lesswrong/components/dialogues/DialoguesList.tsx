@@ -13,86 +13,8 @@ import DialoguesSectionFrontpageSettings from "./DialoguesSectionFrontpageSettin
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from '@/lib/generated/gql-codegen';
 import { useCurrentTime } from '@/lib/utils/timeUtil';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('DialoguesList', (theme: ThemeType) => ({
-  content: {
-    paddingTop: 0,
-    paddingRight: 35,
-    paddingLeft: 16,
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-    marginRight: 75,
-    position: "relative",
-    zIndex: theme.zIndexes.spotlightItem,
-    [breakpoints.down('xs')]: {
-      marginRight: 10,
-      paddingRight: 20,
-    },
-    "& p": {
-      marginBottom: 0,
-      marginTop: 5,
-    }
-  },
-  subsection: {
-    marginBottom: 8,
-  },
-  prompt: {
-    color: theme.palette.lwTertiary.main,
-    fontWeight: 645,
-  },
-  subheading: {
-    marginTop: '10px',
-  },
-
-  dialogueUserRow: { 
-    display: 'flex',
-    alignItems: 'center',
-    background: theme.palette.panelBackground.default,
-    padding: 8,
-    marginBottom: 3,
-    borderRadius: 2,
-  },
-  dialogueLeftContainer: {
-    display: 'flex',
-    maxWidth: '135px',
-    minWidth: '135px',
-    alignItems: 'center',
-  },
-  dialogueRightContainer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    paddingRight: 10,
-    marginRight: 3,
-    marginLeft: 'auto',
-  },
-  dialogueSectionSettings: {
-    display: "flex",
-    alignItems: "end",
-  },
-  settingsButton: {
-    cursor: "pointer",
-    marginLeft: "5px",
-  },
-  link: {
-    color: theme.palette.primary.main,
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.primary.light,
-    }
-  },
-  closeIcon: { 
-    color: theme.palette.grey[500],
-    opacity: 0.5,
-    padding: 2,
-  },
-}));
- 
 const DialoguesList = ({currentUser}: { currentUser: UsersCurrent, }) => {
-  const classes = useStyles(styles);
   const [showSettings, setShowSettings] = useState(false);
   const { captureEvent } = useTracking();
   const currentDate = useCurrentTime();
@@ -169,11 +91,11 @@ const DialoguesList = ({currentUser}: { currentUser: UsersCurrent, }) => {
   ));
 
   const myDialoguesList = renderMyDialogues && (
-    <div className={classes.subsection}>
+    <div className="mb-2">
       <AnalyticsContext pageSubSectionContext="myDialogues">
         <LWTooltip placement="top-start" title={myDialoguesTooltip}>
           <Link to={"/dialogues"}>
-            <SectionSubtitle className={classes.subheading}>
+            <SectionSubtitle className="mt-2.5">
               My Dialogues (only visible to you)
             </SectionSubtitle>
           </Link>

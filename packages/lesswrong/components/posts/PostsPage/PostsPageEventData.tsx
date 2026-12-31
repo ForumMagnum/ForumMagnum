@@ -12,101 +12,19 @@ import MailIcon from '@/lib/vendor/@material-ui/icons/src/MailOutline'
 import LocalActivityIcon from '@/lib/vendor/@material-ui/icons/src/LocalActivity';
 import moment from '../../../lib/moment-timezone';
 import React from 'react'
+import classNames from 'classnames';
 import { useTracking } from '../../../lib/analyticsEvents';
 import { useCurrentTime } from '../../../lib/utils/timeUtil';
 import { Typography } from "../../common/Typography";
 import EventTime from "../../localGroups/EventTime";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import dynamic from 'next/dynamic';
 
 const SmallMapPreview = dynamic(() => import("../../localGroups/SmallMapPreview"), { loading: () => null });
 
-const styles = defineStyles("PostsPageEventData", (theme: ThemeType) => ({
-  metadata: {
-    display: 'flex',
-    ...theme.typography.postStyle,
-    justifyContent: 'space-between',
-    marginTop: 16,
-    color: theme.palette.text.dim,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    [breakpoints.down('xs')]: {
-      display: 'block',
-    },
-  },
-  iconRow: {
-    display: 'flex',
-    columnGap: 8,
-  },
-  iconWrapper: {
-    paddingTop: 2
-  },
-  icon: {
-    fontSize: 16,
-  },
-  location: {
-    color: theme.palette.primary.main
-  },
-  onlineEventLocation: {
-    display: 'block',
-    maxWidth: 400,
-    color: theme.palette.primary.main,
-    textOverflow: 'ellipsis',
-    overflow: 'hidden',
-    whiteSpace: 'nowrap'
-  },
-  eventType: {
-    ...theme.typography.commentStyle,
-    display: 'flex',
-    alignItems: 'center',
-    color: theme.palette.text.eventType,
-    fontSize: 12,
-    letterSpacing: 0.2,
-    marginTop: 12
-  },
-  eventTypeIcon: {
-    fontSize: 16,
-    marginRight: 6,
-  },
-  inPersonEventCTA: {
-    marginTop: 20
-  },
-  onlineEventCTA: {
-    flex: 'none',
-    margin: '0 24px',
-    [breakpoints.down('xs')]: {
-      margin: '20px 0 0 12px',
-    },
-  },
-  externalEventPageBtn: {
-    textTransform: 'none',
-    fontSize: 12
-  },
-  externalEventPageBtnIcon: {
-    fontSize: 15,
-    marginLeft: 6
-  },
-  registerBtnIcon: {
-    fontSize: 15,
-    marginTop: -2,
-    marginLeft: 6
-  },
-  mapbox: {
-    flex: 'none',
-    width: 300,
-    marginLeft: 10,
-    [breakpoints.down('xs')]: {
-      marginLeft: 0,
-      marginTop: 20
-    },
-  },
-}))
-
 const PostsPageEventData = ({post}: {
   post: PostsList,
 }) => {
-  const classes = useStyles(styles);
   const now = moment(useCurrentTime())
   const {captureEvent} = useTracking()
   
@@ -114,13 +32,13 @@ const PostsPageEventData = ({post}: {
   
   // event location - for online events, attempt to show the meeting link
   let locationNode = location && <div>
-    <a className={classes.location} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`}>
+    <a className="text-primary-main" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`}>
       {location}
     </a>
   </div>
   if (onlineEvent) {
     locationNode = joinEventLink ? <a
-      className={classes.onlineEventLocation}
+      className="block max-w-[400px] truncate text-primary-main"
       href={joinEventLink}
       title={joinEventLink}
       target="_blank" rel="noopener noreferrer">
@@ -141,8 +59,11 @@ const PostsPageEventData = ({post}: {
 
   type EventTypeIcons = typeof eventTypeIcons;
 
-  const eventTypeNode = (Icon: EventTypeIcons[keyof EventTypeIcons], text: string) => <div className={classes.eventType}>
-    <Icon className={classes.eventTypeIcon} /> {text.toUpperCase()}
+  const eventTypeNode = (Icon: EventTypeIcons[keyof EventTypeIcons], text: string) => <div className={classNames(
+    "mt-3 flex items-center text-[12px] tracking-[0.2px]",
+    safeForDarkMode("text-[#c0a688]"),
+  )}>
+    <Icon className="mr-1.5 text-[16px]" /> {text.toUpperCase()}
   </div>
   
   // determine if it's currently before, during, or after the event
@@ -168,7 +89,7 @@ const PostsPageEventData = ({post}: {
       onClick={() => captureEvent("eventRegistrationLinkClick")}
       target="_blank" rel="noopener noreferrer"
     >
-      Register <OpenInNewIcon className={classes.registerBtnIcon} />
+      Register <OpenInNewIcon className="-mt-0.5 ml-1.5 text-[15px]" />
     </Button>
   }
   // if the event is soon/now, enable the "Join Event" button
@@ -196,9 +117,9 @@ const PostsPageEventData = ({post}: {
       href={post.facebookLink}
       onClick={() => captureEvent("facebookEventBtnClick")}
       target="_blank" rel="noopener noreferrer"
-      className={classes.externalEventPageBtn}
+      className="text-[12px] normal-case"
     >
-      See event on Facebook <OpenInNewIcon className={classes.externalEventPageBtnIcon} />
+      See event on Facebook <OpenInNewIcon className="ml-1.5 text-[15px]" />
     </Button>
   } else if (!eventCTA && post.meetupLink) {
     eventCTA = <Button
@@ -206,36 +127,36 @@ const PostsPageEventData = ({post}: {
       href={post.meetupLink}
       onClick={() => captureEvent("meetupEventBtnClick")}
       target="_blank" rel="noopener noreferrer"
-      className={classes.externalEventPageBtn}
+      className="text-[12px] normal-case"
     >
-      See event on Meetup <OpenInNewIcon className={classes.externalEventPageBtnIcon} />
+      See event on Meetup <OpenInNewIcon className="ml-1.5 text-[15px]" />
     </Button>
   }
   
-  return <Typography variant="body2" className={classes.metadata}>
+  return <Typography variant="body2" className="mt-4 flex justify-between type-post font-sans text-dim max-sm:block">
       <div>
-        <div className={classes.iconRow}>
-          <div className={classes.iconWrapper}><ClockIcon className={classes.icon} /></div>
+        <div className="flex gap-x-2">
+          <div className="pt-0.5"><ClockIcon className="text-[16px]" /></div>
           <EventTime post={post} dense={false} />
         </div>
-        <div className={classes.iconRow}>
-          <div className={classes.iconWrapper}><LocationIcon className={classes.icon} /></div>
+        <div className="flex gap-x-2">
+          <div className="pt-0.5"><LocationIcon className="text-[16px]" /></div>
           {locationNode}
         </div>
-        {contactInfo && <div className={classes.iconRow}>
-          <div className={classes.iconWrapper}><MailIcon className={classes.icon} /></div>
+        {contactInfo && <div className="flex gap-x-2">
+          <div className="pt-0.5"><MailIcon className="text-[16px]" /></div>
           <div>{contactInfo}</div>
         </div>}
         
         { eventType && (eventType in eventTypeIcons) && eventTypeNode(eventTypeIcons[eventType as keyof EventTypeIcons], eventType) }
-        {eventCTA && post.startTime && !post.onlineEvent && <div className={classes.inPersonEventCTA}>
+        {eventCTA && post.startTime && !post.onlineEvent && <div className="mt-5">
           {eventCTA}
         </div>}
       </div>
-      {eventCTA && post.startTime && post.onlineEvent && <div className={classes.onlineEventCTA}>
+      {eventCTA && post.startTime && post.onlineEvent && <div className="mx-6 flex-none max-sm:mt-5 max-sm:mr-0 max-sm:ml-3">
         {eventCTA}
       </div>}
-      {!post.onlineEvent && <div className={classes.mapbox}>
+      {!post.onlineEvent && <div className="ml-2.5 w-[300px] flex-none max-sm:mt-5 max-sm:ml-0">
         <SmallMapPreview post={post} />
       </div>}
   </Typography>

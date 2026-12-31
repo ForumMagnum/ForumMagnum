@@ -1,30 +1,9 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ModerationUserRowPreview', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'row',
-    gap: 8,
-  },
-  title: {
-    fontSize: 14,
-    whiteSpace: 'nowrap',
-  },
-  text: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-}));
 
 const ModerationUserRowPreview = ({title, text}: {title?: string | null, text: string | undefined}) => {
-  const classes = useStyles(styles);
-  return <div className={classes.root}>
-    {title && <div className={classes.title}>{title}</div>}
-    <div className={classes.text}>{text}</div>
+  return <div className="flex flex-row gap-2">
+    {title && <div className="text-[14px] whitespace-nowrap">{title}</div>}
+    <div className="truncate text-[13px] text-grey-600">{text}</div>
   </div>
 }
 

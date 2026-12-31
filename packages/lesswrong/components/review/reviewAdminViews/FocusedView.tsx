@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import { PostWithArtGrid } from '@/components/posts/PostsPage/BestOfLessWrong/PostWithArtGrid';
@@ -17,148 +16,8 @@ import {
 } from './types';
 import { CoordinateEditingView } from './CoordinateEditor';
 
-const SIDEBAR_WIDTH = 260;
-
-const styles = defineStyles("FocusedView", (theme: ThemeType) => ({
-  container: {
-    display: 'flex',
-    gap: 16,
-    minHeight: 600,
-  },
-  sidebar: {
-    width: SIDEBAR_WIDTH,
-    minWidth: SIDEBAR_WIDTH,
-    borderRight: theme.palette.border.faint,
-    overflowY: 'auto',
-    maxHeight: 'calc(100vh - 160px)',
-    position: 'sticky',
-    top: 80,
-  },
-  sidebarFilters: {
-    padding: '4px 8px 8px',
-    borderBottom: theme.palette.border.faint,
-    marginBottom: 4,
-  },
-  filterSelect: {
-    ...theme.typography.body2,
-    fontSize: 12,
-    padding: '2px 4px',
-    border: theme.palette.border.faint,
-    borderRadius: 3,
-    backgroundColor: 'transparent',
-    width: '100%',
-  },
-  sidebarItem: {
-    padding: '6px 8px',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    borderRadius: 3,
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.05),
-    },
-  },
-  sidebarItemActive: {
-    backgroundColor: theme.palette.greyAlpha(0.1),
-    fontWeight: 600,
-  },
-  sidebarTitle: {
-    ...theme.typography.body2,
-    fontSize: 12,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    flex: 1,
-  },
-  sidebarThumb: {
-    width: 28,
-    height: 14,
-    borderRadius: 2,
-    objectFit: 'cover',
-  },
-  sidebarCount: {
-    ...theme.typography.body2,
-    fontSize: 10,
-    color: theme.palette.grey[500],
-    minWidth: 16,
-    textAlign: 'right',
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    minWidth: 8,
-    borderRadius: '50%',
-  },
-  main: {
-    flex: 1,
-    minWidth: 0,
-  },
-  postHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  postTitle: {
-    ...theme.typography.body2,
-    fontSize: 18,
-    fontWeight: 600,
-    margin: 0,
-  },
-  navButtons: {
-    display: 'flex',
-    gap: 4,
-  },
-  navButton: {
-    ...theme.typography.body2,
-    fontSize: 12,
-    padding: '4px 12px',
-    border: theme.palette.border.faint,
-    borderRadius: 3,
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.05),
-    },
-    '&:disabled': {
-      opacity: 0.3,
-      cursor: 'default',
-    },
-  },
-  statusBadge: {
-    ...theme.typography.body2,
-    fontSize: 11,
-    padding: '2px 8px',
-    borderRadius: 10,
-    color: theme.palette.text.alwaysWhite,
-    fontWeight: 500,
-  },
-  modeToggle: {
-    ...theme.typography.body2,
-    fontSize: 11,
-    padding: '3px 10px',
-    border: theme.palette.border.faint,
-    borderRadius: 3,
-    backgroundColor: 'transparent',
-    cursor: 'pointer',
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.05),
-    },
-  },
-  modeToggleActive: {
-    backgroundColor: theme.palette.greyAlpha(0.12),
-    fontWeight: 600,
-  },
-  emptyState: {
-    ...theme.typography.body2,
-    color: theme.palette.grey[500],
-    textAlign: 'center',
-    padding: 40,
-  },
-}));
+const NAV_BUTTON_CLASSES = "cursor-pointer rounded-sm border border-grey-alpha/10 bg-transparent px-3 py-1 type-body2 text-[12px] hover:bg-grey-alpha/5 disabled:cursor-default disabled:opacity-30";
+const MODE_TOGGLE_CLASSES = "cursor-pointer rounded-sm border border-grey-alpha/10 px-2.5 py-[3px] type-body2 text-[11px] hover:bg-grey-alpha/5";
 
 const ALL_STATUSES: PostProcessingStatus[] = ['needs-selection', 'needs-upscale', 'needs-coordinates', 'review'];
 
@@ -187,7 +46,6 @@ function getMostRecentArtTimestamp(item: ReviewPostWithStatus): number {
 type EditMode = 'coordinates' | 'images';
 
 export function FocusedView({posts, refetchImages}: AdminViewProps) {
-  const classes = useStyles(styles);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(posts[0]?.post._id ?? null);
   const [statusFilter, setStatusFilter] = useState<PostProcessingStatus | 'all'>('needs-upscale');
   const [editMode, setEditMode] = useState<EditMode>(statusFilter === 'needs-coordinates' ? 'coordinates' : 'images');
@@ -249,11 +107,11 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [goNext, goPrev]);
 
-  return <div className={classes.container}>
-    <div className={classes.sidebar}>
-      <div className={classes.sidebarFilters}>
+  return <div className="flex min-h-[600px] gap-4">
+    <div className="sticky top-20 max-h-[calc(100vh_-_160px)] w-[260px] min-w-[260px] overflow-y-auto border-r border-grey-alpha/10">
+      <div className="mb-1 border-b border-grey-alpha/10 px-2 pt-1 pb-2">
         <select
-          className={classes.filterSelect}
+          className="w-full rounded-sm border border-grey-alpha/10 bg-transparent px-1 py-0.5 type-body2 text-[12px]"
           value={statusFilter}
           onChange={e => {
             const newFilter = e.target.value as PostProcessingStatus | 'all';
@@ -277,27 +135,30 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
             : null;
         return <div
           key={item.post._id}
-          className={classNames(classes.sidebarItem, selectedPost?.post._id === item.post._id && classes.sidebarItemActive)}
+          className={classNames(
+            "flex cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1.5 hover:bg-grey-alpha/5",
+            selectedPost?.post._id === item.post._id && "bg-grey-alpha/10 font-semibold",
+          )}
           onClick={() => setSelectedPostId(item.post._id)}
         >
-          <span className={classes.statusDot} style={{backgroundColor: STATUS_COLORS[item.status]}} />
-          <span className={classes.sidebarTitle}>{item.post.title}</span>
-          <span className={classes.sidebarCount}>{item.images.length}</span>
-          {thumbUrl && <img className={classes.sidebarThumb} src={thumbUrl} />}
+          <span className="size-2 min-w-2 rounded-full" style={{backgroundColor: STATUS_COLORS[item.status]}} />
+          <span className="flex-1 truncate type-body2 text-[12px]">{item.post.title}</span>
+          <span className="min-w-4 text-right type-body2 text-[10px] text-grey-500">{item.images.length}</span>
+          {thumbUrl && <img className="h-3.5 w-7 rounded-[2px] object-cover" src={thumbUrl} />}
         </div>;
       })}
     </div>
-    <div className={classes.main}>
+    <div className="min-w-0 flex-1">
       {selectedPost ? <>
-        <div className={classes.postHeader}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className={classes.postTitle}>
+            <h2 className="m-0 type-body2 text-[18px] font-semibold">
               <Link to={postGetPageUrl(selectedPost.post)} target="_blank">
                 {selectedPost.post.title}
               </Link>
             </h2>
             <span
-              className={classes.statusBadge}
+              className="rounded-[10px] px-2 py-0.5 type-body2 text-[11px] font-medium text-always-white"
               style={{backgroundColor: STATUS_COLORS[selectedPost.status]}}
             >
               {STATUS_LABELS[selectedPost.status]}
@@ -305,28 +166,34 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
             {' '}
             <span style={{fontSize: 12, color: '#888'}}>{selectedPost.images.length} images</span>
           </div>
-          <div className={classes.navButtons}>
+          <div className="flex gap-1">
             {selectedPost.activeImage && <>
               <button
-                className={classNames(classes.modeToggle, editMode === 'images' && classes.modeToggleActive)}
+                className={classNames(
+                  MODE_TOGGLE_CLASSES,
+                  editMode === 'images' ? "bg-grey-alpha/12 font-semibold" : "bg-transparent",
+                )}
                 onClick={() => setEditMode('images')}
               >
                 Images
               </button>
               <button
-                className={classNames(classes.modeToggle, editMode === 'coordinates' && classes.modeToggleActive)}
+                className={classNames(
+                  MODE_TOGGLE_CLASSES,
+                  editMode === 'coordinates' ? "bg-grey-alpha/12 font-semibold" : "bg-transparent",
+                )}
                 onClick={() => setEditMode('coordinates')}
               >
                 Coordinates
               </button>
             </>}
-            <button className={classes.navButton} onClick={goPrev} disabled={currentIndex <= 0}>
+            <button className={NAV_BUTTON_CLASSES} onClick={goPrev} disabled={currentIndex <= 0}>
               Prev (k)
             </button>
             <span style={{fontSize: 12, alignSelf: 'center'}}>
               {currentIndex + 1}/{filteredPosts.length}
             </span>
-            <button className={classes.navButton} onClick={goNext} disabled={currentIndex >= filteredPosts.length - 1}>
+            <button className={NAV_BUTTON_CLASSES} onClick={goNext} disabled={currentIndex >= filteredPosts.length - 1}>
               Next (j)
             </button>
           </div>
@@ -355,7 +222,7 @@ export function FocusedView({posts, refetchImages}: AdminViewProps) {
             onSaved={refetchImages}
           />
         ) : null}
-      </> : <div className={classes.emptyState}>
+      </> : <div className="p-10 text-center type-body2 text-grey-500">
         No posts match the current filter.
       </div>}
     </div>

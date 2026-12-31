@@ -4,43 +4,24 @@ import ChapterTitle from "./ChapterTitle";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
 import PostsItem from "../posts/PostsItem";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ChaptersItem', (theme: ThemeType) => ({
-  description: {
-    marginLeft: 10,
-    marginBottom: 24,
-    marginTop: 16
-  },
-  posts: {
-      paddingLeft: 8,
-      paddingRight: 8
-  },
-  title: {
-    display: "flex",
-    justifyContent: "space-between"
-  }
-}));
 
 const ChaptersItem = ({chapter}: {
   chapter: ChaptersFragment,
 }) => {
-  const classes = useStyles(styles);
   const html = chapter.contents?.html || ""
 
   return (
     <div>
-      <div className={classes.title}>
+      <div className="flex justify-between">
         {chapter.title && <ChapterTitle title={chapter.title} large/>}
       </div>
-      {html && <ContentStyles contentType="post" className={classes.description}>
+      {html && <ContentStyles contentType="post" className="mt-4 mb-6 ml-2.5">
         <ContentItemBody
           dangerouslySetInnerHTML={{__html: html}}
           description={`chapter ${chapter._id}`}
         />
       </ContentStyles>}
-      <div className={classes.posts}>
+      <div className="px-2">
         <AnalyticsContext chapter={chapter._id} capturePostItemOnMount>
           {chapter.posts.map(post => {
             return <div key={chapter._id + post._id}>

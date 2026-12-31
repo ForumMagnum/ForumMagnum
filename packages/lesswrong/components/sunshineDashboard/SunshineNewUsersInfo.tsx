@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import { registerComponent } from '../../lib/vulcan-lib/components';
 import React, { useState } from 'react';
 import withErrorBoundary from '../common/withErrorBoundary'
@@ -19,8 +20,7 @@ import ModeratorActions from "./ModeratorActions";
 import NewUserDMSummary from "./ModeratorUserInfo/NewUserDMSummary";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const CONTENT_LIMIT = 20
 const DEFAULT_BIO_WORDCOUNT = 250
@@ -80,87 +80,11 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewUsersInfo', (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.grey[50]
-  },
-  topRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-  row: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  bigDownvotes: {
-    color: theme.palette.error.dark,
-    padding: 6,
-    paddingTop: 3,
-    paddingBottom: 3,
-    marginRight:8,
-    borderRadius: "50%",
-    fontWeight: 600,
-  },
-  downvotes: {
-    color: theme.palette.error.dark,
-    opacity: .75,
-    padding: 6,
-    paddingTop: 3,
-    paddingBottom: 3,
-    marginRight:8,
-    borderRadius: "50%",
-  },
-  upvotes: {
-    color: theme.palette.primary.dark,
-    opacity: .75,
-    padding: 6,
-    paddingTop: 3,
-    paddingBottom: 3,
-    marginRight:8,
-    borderRadius: "50%",
-  },
-  bigUpvotes: {
-    color: theme.palette.primary.dark,
-    padding: 6,
-    paddingTop: 3,
-    paddingBottom: 3,
-    marginRight:8,
-    borderRadius: "50%",
-    fontWeight: 600,
-  },
-  votesRow: {
-    marginTop: 12,
-    marginBottom: 12
-  },
-  hr: {
-    height: 0,
-    borderTop: "none",
-    borderBottom: theme.palette.border.sunshineNewUsersInfoHR,
-  },
-  bio: {
-    wordBreak: "break-word",
-    '& a': {
-      color: theme.palette.primary.main,
-    },
-  },
-  website: {
-    color: theme.palette.primary.main,
-  },
-  info: {
-    '& > * + *': {
-      marginTop: 8,
-    },
-  },
-}))
-
 const SunshineNewUsersInfo = ({user, refetch, currentUser}: {
   user: SunshineUsersList,
   refetch: () => void,
   currentUser: UsersCurrent
 }) => {
-  const classes = useStyles(styles);
   const [bioWordcount, setBioWordcount] = useState<number>(DEFAULT_BIO_WORDCOUNT)
 
   const { posts = [], loading: postsLoading } = usePublishedPosts(user._id, CONTENT_LIMIT);
@@ -184,44 +108,44 @@ const SunshineNewUsersInfo = ({user, refetch, currentUser}: {
     : null;
 
   return (
-      <div className={classes.root}>
+      <div className="bg-grey-50">
         <Typography variant="body2">
           <MetaInfo>
             <UserReviewMetadata user={user}/>
             <UserAutoRateLimitsDisplay user={user} showKarmaMeta/>
-            <div className={classes.info}>
-              <div className={classes.topRow}>
+            <div className="[&>*+*]:mt-2">
+              <div className="flex items-start justify-between">
                 <UserReviewStatus user={user}/>
-                <div className={classes.row}>
+                <div className="flex items-center justify-between">
                   <ModeratorMessageCount userId={user._id} />
                   <SunshineSendMessageWithDefaults user={user}/>
                 </div>
               </div>              
-              <div dangerouslySetInnerHTML={{__html: bioHtml}} className={classes.bio} onClick={() => setBioWordcount(MAX_BIO_WORDCOUNT)}/>
+              <div dangerouslySetInnerHTML={{__html: bioHtml}} className="wrap-anywhere [&_a]:text-primary-main" onClick={() => setBioWordcount(MAX_BIO_WORDCOUNT)}/>
               {mailgunValidationSummary && <div>Mailgun: {mailgunValidationSummary}</div>}
-              {user.website && <div>Website: <a href={`https://${user.website}`} target="_blank" rel="noopener noreferrer" className={classes.website}>{user.website}</a></div>}
+              {user.website && <div>Website: <a href={`https://${user.website}`} target="_blank" rel="noopener noreferrer" className="text-primary-main">{user.website}</a></div>}
             </div>
             <ModeratorActions user={user} currentUser={currentUser} comments={comments} posts={posts} refetch={refetch}/>
-            <hr className={classes.hr}/>
-            <div className={classes.votesRow}>
+            <hr className={classNames("h-0 border-t-0 border-b", safeForDarkMode("border-b-[#ccc]"))}/>
+            <div className="my-3">
               <span>Votes: </span>
               <LWTooltip title="Big Upvotes">
-                <span className={classes.bigUpvotes}>
+                <span className="mr-2 rounded-[50%] px-1.5 py-[3px] font-semibold text-primary-dark">
                   { user.bigUpvoteCount || 0 }
                 </span>
               </LWTooltip>
               <LWTooltip title="Upvotes">
-                <span className={classes.upvotes}>
+                <span className="mr-2 rounded-[50%] px-1.5 py-[3px] text-primary-dark opacity-75">
                   { user.smallUpvoteCount || 0 }
                 </span>
               </LWTooltip>
               <LWTooltip title="Downvotes">
-                <span className={classes.downvotes}>
+                <span className="mr-2 rounded-[50%] px-1.5 py-[3px] text-error-dark opacity-75">
                   { user.smallDownvoteCount || 0 }
                 </span>
               </LWTooltip>
               <LWTooltip title="Big Downvotes">
-                <span className={classes.bigDownvotes}>
+                <span className="mr-2 rounded-[50%] px-1.5 py-[3px] font-semibold text-error-dark">
                   { user.bigDownvoteCount || 0 }
                 </span>
               </LWTooltip>

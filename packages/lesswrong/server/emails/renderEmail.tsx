@@ -22,6 +22,8 @@ import type { StyleDefinition } from '../styleGeneration';
 import { prerenderToNodeStream } from 'react-dom/static';
 import { EmailContextType } from '../emailComponents/emailContext';
 import { generateEmailStylesheet } from '@/lib/styleHelpers';
+import { isBaseStylePriority } from '@/lib/jssStyles';
+import partition from 'lodash/partition';
 import { compileEmailTailwind } from './emailTailwind';
 import { replaceMathWithImages } from '../utils/mathImages';
 import { htmlToMarkdown } from '../editor/conversionUtils';
@@ -177,13 +179,17 @@ export async function generateEmail({user, to, from, subject, bodyComponent, boi
   const { body, css: tailwindCss } = await compileEmailTailwind(renderedBody, theme);
 
   // Get JSS styles, which were added to emailContext as a byproduct of
-  // renderToString. These go after Tailwind's styles to match the site, where
-  // JSS wins over Tailwind between selectors of equal specificity.
-  const jssCss = generateEmailStylesheet({
-    stylesUsed: emailContext.stylesUsed,
-    theme,
-  });
-  const html = boilerplateGenerator({ css: tailwindCss + jssCss, body, title:subject, forumType: emailContext.resolverContext.forumType })
+  // renderToString. These go in the same order as on the site: base styles, then
+  // Tailwind's styles, then other JSS styles, which win over Tailwind between
+  // selectors of equal specificity.
+  const [baseStyles, componentStyles] = partition(
+    [...emailContext.stylesUsed],
+    style => isBaseStylePriority(style?.options?.stylePriority ?? 0),
+  );
+  const baseCss = generateEmailStylesheet({ stylesUsed: new Set(baseStyles), theme });
+  const componentCss = generateEmailStylesheet({ stylesUsed: new Set(componentStyles), theme });
+  const css = baseCss + tailwindCss + componentCss;
+  const html = boilerplateGenerator({ css, body, title:subject, forumType: emailContext.resolverContext.forumType })
   
   // Find any relative links, and convert them to absolute
   const htmlWithAbsoluteUrls = makeAllUrlsAbsolute(html, getSiteUrl(theme.forumType));

@@ -1,24 +1,8 @@
 import React, { useState } from 'react';
 import { DatePicker } from '@/components/form-components/FormComponentDateTime';
 import { ClearInput } from '@/components/form-components/ClearInput';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import SettingsSaveButton from './SettingsSaveButton';
 import type { UserSettingsSaveResult } from './useAutoSavedUserSettings';
-
-const styles = defineStyles('ExplicitSaveDateSetting', (theme: ThemeType) => ({
-  root: {
-    padding: '12px 0',
-    borderBottom: `1px solid ${theme.palette.greyAlpha(0.06)}`,
-    '&:last-child': {
-      borderBottom: 'none',
-    },
-  },
-  pickerRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-  },
-}));
 
 /**
  * A date setting with a deliberate save step: the picker edits a local draft,
@@ -37,7 +21,6 @@ const ExplicitSaveDateSetting = ({
   confirmMessage?: (newValue: Date | null) => string;
   onSave: (value: Date | null) => Promise<UserSettingsSaveResult>;
 }) => {
-  const classes = useStyles(styles);
   const savedDate = value ? new Date(value) : null;
   const [draft, setDraft] = useState<Date | null>(savedDate);
   const [saving, setSaving] = useState(false);
@@ -54,8 +37,8 @@ const ExplicitSaveDateSetting = ({
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.pickerRow}>
+    <div className="border-b border-grey-alpha/6 py-3 last:border-b-0">
+      <div className="flex items-center gap-2">
         <DatePicker
           label={label}
           value={draft ?? undefined}

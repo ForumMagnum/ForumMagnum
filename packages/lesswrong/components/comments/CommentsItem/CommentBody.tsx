@@ -16,40 +16,6 @@ import { getVotingSystemByName } from '../../../lib/voting/getVotingSystem';
 import CommentDeletedMetadata from "./CommentDeletedMetadata";
 import InlineReactSelectionWrapper from "../../votes/lwReactions/InlineReactSelectionWrapper";
 import type { ContentStyleType } from '@/components/common/ContentStylesValues';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('CommentBody', (theme: ThemeType) => ({
-  commentStyling: {
-    maxWidth: "100%",
-    overflowX: "hidden",
-    overflowY: "hidden",
-  },
-  answerStyling: {
-    maxWidth: "100%",
-    overflowX: "hidden",
-    overflowY: "hidden",
-    '& .read-more-button a, & .read-more-button a:hover': {
-      textShadow:"none",
-      backgroundImage: "none"
-    },
-    marginBottom: ".5em"
-  },
-  root: {
-    position: "relative",
-    '& .read-more-button': {
-      fontSize: ".85em",
-      color: theme.palette.grey[600],
-      cursor: "pointer",
-      '& a:visited': {
-        color: theme.palette.link.color,
-      },
-    },
-  },
-  retracted: {
-    textDecoration: "line-through",
-  },
-}))
 
 const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, voteProps, className}: {
   comment: CommentsList,
@@ -61,7 +27,6 @@ const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, v
   className?: string,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { pathname } = useLocation();
   const canSeeDeletedContents = useFilteredCurrentUser(userCanSeeDeletedCommentContents);
 
@@ -70,10 +35,10 @@ const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, v
   const { html = "" } = comment.contents || {}
 
   const bodyClasses = classNames(
+    "max-w-full overflow-hidden",
     className,
-    !comment.answer && classes.commentStyling,
-    comment.answer && classes.answerStyling,
-    comment.retracted && classes.retracted,
+    comment.answer && "mb-[0.5em] [&_.read-more-button_a]:bg-none [&_.read-more-button_a]:text-shadow-none",
+    comment.retracted && "line-through",
   );
 
   const showDeletedContents = comment.deleted && !collapsed && canSeeDeletedContents;
@@ -105,7 +70,7 @@ const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, v
     highlights = votingSystem.getCommentHighlights({comment, voteProps});
   }
 
-  const contentBody = <ContentStyles contentType={contentType} className={classes.root}>
+  const contentBody = <ContentStyles contentType={contentType} className="CommentBody-root relative [&_.read-more-button]:cursor-pointer [&_.read-more-button]:text-[0.85em] [&_.read-more-button]:text-grey-600 [&_.read-more-button_a]:visited:text-link-color">
     <ContentItemBody
       ref={commentBodyRef ?? undefined}
       className={bodyClasses}
@@ -133,6 +98,5 @@ const CommentBody = ({comment, commentBodyRef, collapsed, truncated, postPage, v
 }
 
 export default CommentBody;
-
 
 

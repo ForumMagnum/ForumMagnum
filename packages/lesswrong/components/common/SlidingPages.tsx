@@ -1,21 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("SlidingPages", () => ({
-  root: {
-    position: "relative",
-    scrollMarginTop: "calc(var(--header-height, 0px) + 16px)",
-  },
-  outgoingPage: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    // Only shown by its slide-out animation, so that it can't flash back into
-    // place between that animation finishing and the page being unmounted.
-    visibility: "hidden",
-  },
-}));
+import classNames from 'classnames';
 
 interface DisplayedPages {
   current: number,
@@ -38,7 +22,6 @@ const SlidingPages = ({ page, renderPage }: {
   page: number,
   renderPage: (page: number) => React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const [displayed, setDisplayed] = useState<DisplayedPages>({ current: page, outgoing: null });
   const rootRef = useRef<HTMLDivElement>(null);
   const currentPageRef = useRef<HTMLDivElement>(null);
@@ -93,8 +76,13 @@ const SlidingPages = ({ page, renderPage }: {
     return () => animations.forEach(animation => animation.cancel());
   }, [current, outgoing]);
 
-  return <div ref={rootRef} className={classes.root}>
-    {outgoing !== null && <div key={outgoing} ref={outgoingPageRef} className={classes.outgoingPage} inert>
+  return <div ref={rootRef} className="relative scroll-mt-[calc(var(--header-height,0px)_+_16px)]">
+    {outgoing !== null && <div key={outgoing} ref={outgoingPageRef} className={classNames(
+      "absolute inset-x-0 top-0",
+      // Only shown by its slide-out animation, so that it can't flash back into
+      // place between that animation finishing and the page being unmounted.
+      "invisible",
+    )} inert>
       {renderPage(outgoing)}
     </div>}
     <div key={current} ref={currentPageRef}>

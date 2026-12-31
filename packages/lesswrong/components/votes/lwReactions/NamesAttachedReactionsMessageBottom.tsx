@@ -3,123 +3,8 @@ import type { NamesAttachedReactionsMessageBottomProps } from '@/lib/voting/voti
 import { reactionsListToDisplayedNumbers, getNormalizedReactionsListFromVoteProps } from '@/lib/voting/reactionDisplayHelpers';
 import { useCurrentUserId } from '../../common/withUser';
 import { AddReactionButton, HoverableReactionIcon } from './NamesAttachedReactionsVoteOnComment';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import AddInlineReactionButton from './AddInlineReactionButton';
-
-const styles = defineStyles("NamesAttachedReactionsMessageBottom", (theme: ThemeType) => ({
-  reactionsContainer: {
-    position: 'absolute',
-    bottom: -10,
-    right: 8,
-    display: 'flex',
-    alignItems: 'center',
-    zIndex: theme.zIndexes.reactionsFooter,
-  },
-  addReactionButtonContainer: {
-    position: 'absolute',
-    top: -10,
-    right: -10,
-    transition: 'opacity 0.2s ease-in-out',
-    zIndex: theme.zIndexes.reactionsFooter,
-    background: theme.palette.background.paper,
-    height: 24,
-    width: 24,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: '50%',
-  },
-  hidden: {
-    opacity: 0,
-    pointerEvents: 'none',
-  },
-  visible: {
-    opacity: 1,
-    pointerEvents: 'auto',
-  },
-  footerReactions: {
-    background: theme.palette.grey[700],
-  },
-  footerReactionsCurrentUser: {
-    background: theme.palette.grey[200],
-  },
-  footerReactionsSingle: {
-    borderRadius: '50%',
-  },
-  footerReactionsMultiple: {
-    display: 'flex',
-    borderRadius: 13,
-  },
-  footerReaction: {
-    lineHeight: 1,
-    display: "flex",
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    width: 20,
-    height: 20,
-    borderRadius: '50%',
-  },
-  reactionCount: {
-    fontSize: 11,
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    color: theme.palette.text.dim60,
-    marginLeft: 2,
-    verticalAlign: "middle",
-    display: 'none',
-  },
-  showCount: {
-    display: 'inline',
-  },
-  invertColors: {
-    filter: "invert(1)",
-  },
-  footerSelected: {
-    background: theme.palette.panelBackground.darken10,
-  },
-  footerSelectedInverted: {
-    background: theme.palette.grey[600],
-  },
-  footerSelectedAnti: {
-    background: theme.palette.namesAttachedReactions.selectedAnti,
-  },
-  mouseHoverTrap: {
-    position: "absolute",
-    right: 0,
-    height: 50,
-  },
-  footerReactionHover: {
-    width: 300,
-  },
-  footerReactionSpacer: {
-    display: "inline-block",
-    width: 2,
-  },
-  inlineReactionButtonTooltip: {
-    height: 20,
-  },
-  inlineReactionButtonIcon: {
-    width: 20,
-    height: 20,
-    padding: 'unset',
-    "&:hover": {
-      background: 'unset',
-    },
-    borderRadius: '50%',
-    opacity: 0.15,
-  },
-  currentUserPalettePositioning: {
-    right: -10,
-    left: 'unset',
-    top: 0,
-  },
-  otherUserPalettePositioning: {
-    left: -10,
-    right: 'unset',
-    top: 0,
-  },
-}), { stylePriority: 1 });
 
 const NamesAttachedReactionsMessageBottom = ({
   voteProps,
@@ -128,7 +13,6 @@ const NamesAttachedReactionsMessageBottom = ({
   showReactionButton = false,
   selection,
 }: NamesAttachedReactionsMessageBottomProps) => {
-  const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
   const reactionRowRef = useRef<HTMLDivElement | null>(null);
 
@@ -138,14 +22,14 @@ const NamesAttachedReactionsMessageBottom = ({
   const nonQuoteReactions = visibleReactionsDisplay.filter(r => !reactionsList?.reacts?.[r.react]?.every(r => r.quotes?.length));
 
   const reactionRowContainerClass = classNames(
-    isCurrentUser ? classes.footerReactionsCurrentUser : classes.footerReactions,
-    nonQuoteReactions.length === 1 ? classes.footerReactionsSingle : classes.footerReactionsMultiple
+    isCurrentUser ? "bg-grey-200" : "bg-grey-700",
+    nonQuoteReactions.length === 1 ? "rounded-[50%]" : "flex rounded-[13px]",
   );
 
   return (
     <>
       {nonQuoteReactions.length > 0 && (
-        <div className={classes.reactionsContainer} ref={reactionRowRef}>
+        <div className="absolute right-2 -bottom-2.5 z-reactions-footer flex items-center" ref={reactionRowRef}>
           <div className={reactionRowContainerClass}>
             {nonQuoteReactions.map(({ react, numberShown }) => (
               <HoverableReactionIcon
@@ -157,7 +41,7 @@ const NamesAttachedReactionsMessageBottom = ({
                 invertColors={!invertColors}
                 quote={null}
                 style="message"
-                footerReactionClassName={classes.footerReaction}
+                footerReactionClassName="flex! size-5! cursor-pointer items-center justify-center rounded-full leading-none"
               />
             ))}
           </div>
@@ -166,8 +50,8 @@ const NamesAttachedReactionsMessageBottom = ({
 
       <div
         className={classNames(
-          classes.addReactionButtonContainer,
-          showReactionButton ? classes.visible : classes.hidden,
+          "absolute -top-2.5 -right-2.5 z-reactions-footer flex size-6 items-center justify-center rounded-full bg-paper transition-opacity duration-200 ease-in-out",
+          showReactionButton ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
       >
         {selection
@@ -175,9 +59,9 @@ const NamesAttachedReactionsMessageBottom = ({
               voteProps={voteProps}
               quote={selection.text}
               disabled={selection.disabled}
-              wrapperClassName={classes.inlineReactionButtonTooltip}
-              iconClassName={classes.inlineReactionButtonIcon}
-              paletteClassName={isCurrentUser ? classes.currentUserPalettePositioning : classes.otherUserPalettePositioning}
+              wrapperClassName="h-5"
+              iconClassName="size-5! rounded-full p-0! opacity-15! hover:bg-transparent"
+              paletteClassName={isCurrentUser ? "top-0 -right-2.5 left-auto" : "top-0 right-auto -left-2.5!"}
             />
           : <AddReactionButton title="Add reaction" voteProps={voteProps} />
         }

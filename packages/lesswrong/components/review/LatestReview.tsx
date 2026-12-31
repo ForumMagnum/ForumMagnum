@@ -7,9 +7,6 @@ import ErrorBoundary from "../common/ErrorBoundary";
 import PostsTooltip from "../posts/PostsPreviewTooltip/PostsTooltip";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentLatestReviewQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -22,33 +19,7 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('LatestReview', (theme: ThemeType) => ({
-  root: {
-    flexGrow: 1,
-    flexShrink: 1,
-    textAlign: "left",
-    overflow: "hidden",
-    padding: 6,
-    whiteSpace: "nowrap",
-    marginRight: 15,
-    [breakpoints.down('xs')]: {
-      display: "none"
-    }
-  },
-  lastReview: {
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[600],
-    position: "relative",
-    top: -2
-  },
-  title: {
-    color: theme.palette.primary.main,
-    display: "block"
-  }
-}))
-
 const LatestReview = () => {
-  const classes = useStyles(styles);
   const { data } = useQuery(CommentsListWithParentMetadataMultiQuery, {
     variables: {
       selector: { reviews: { reviewYear: REVIEW_YEAR, sortBy: "new" } },
@@ -80,9 +51,9 @@ const LatestReview = () => {
           pageElementContext="frontpageReviewWidget"
           pageElementSubContext="latestReviews"
         >
-          <div className={classes.root}>
-            <Link to={href} className={classes.lastReview}>
-              Latest Review: <span className={classes.title}>
+          <div className="mr-[15px] shrink grow overflow-hidden p-1.5 text-left whitespace-nowrap max-sm:hidden">
+            <Link to={href} className="relative -top-0.5 type-comment text-grey-600">
+              Latest Review: <span className="block text-primary-main">
                 {comment.post.title}
               </span>
             </Link>

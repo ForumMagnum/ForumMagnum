@@ -5,7 +5,6 @@ import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation, useApolloClient } from '@apollo/client/react';
 import { pollForConversationTitle, ProjectSidebarQuery } from './projectSidebarQuery';
-import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
 import { researchEditorNodes } from './lexical/researchEditorNodes';
 import { ResearchEditorPlugins } from './lexical/ResearchEditorPlugins';
@@ -21,7 +20,7 @@ import {
 } from './lexical/ResearchEditorContext';
 import Loading from '../vulcan-core/Loading';
 import LexicalEditor from '../editor/LexicalEditor';
-import { RESEARCH_DOC_EDITOR_MAX_WIDTH, researchDocumentStyles } from '../common/ContentStylesValues';
+import { researchDocumentStyles } from '../common/ContentStylesValues';
 import classNames from 'classnames';
 import {
   ResearchCommentsMarginHostProvider,
@@ -78,59 +77,7 @@ const FireDocumentConversationMutation = gql(`
   }
 `);
 
-const COMMENTS_MARGIN_WIDTH = 300;
-const COMMENTS_MARGIN_RIGHT = 16;
-
-const styles = defineStyles('DocumentPane', (theme: ThemeType) => ({
-  root: {
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  empty: {
-    flex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: theme.palette.text.dim,
-    fontSize: 14,
-  },
-  editorWrap: {
-    flex: 1,
-    overflow: 'auto',
-    position: 'relative',
-    // Editor-content typography (sizing of paragraphs, headings, lists, etc.,
-    // plus placeholder positioning) lives in `researchDocumentStyles` in
-    // ContentStylesValues, scoped under `[data-lexical-editor]`
-    // so it doesn't leak onto floating menus or popovers inside this wrap.
-  },
-  editorWrapWithComments: {
-    // The rootComment guard keeps this off the margin-card reply composers,
-    // which portal inside this wrap and render exactly when threads are open;
-    // :where() for the same specificity-tie reason as in ContentStylesValues.
-    '& [contenteditable="true"]:not(.research-query-input-content):not(.research-chat-composer *):not(:where(.LexicalContentEditable-rootComment))': {
-      marginRight: COMMENTS_MARGIN_WIDTH + COMMENTS_MARGIN_RIGHT + 24,
-      // Pin the left edge at the centered no-comments offset.
-      marginLeft: `max(0px, calc((100% - ${RESEARCH_DOC_EDITOR_MAX_WIDTH}px) / 2))`,
-    },
-  },
-  commentsMargin: {
-    position: 'absolute',
-    top: 44,
-    right: COMMENTS_MARGIN_RIGHT,
-    width: COMMENTS_MARGIN_WIDTH,
-    height: 0,
-    overflow: 'visible',
-    pointerEvents: 'none',
-    zIndex: 2,
-  },
-  loadingWrap: {
-    flex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-}));
+const EMPTY_CLASSES = "flex flex-1 items-center justify-center text-[14px] text-dim";
 
 function ResearchDocumentBody({ className, children }: { className: string, children: React.ReactNode }) {
   const classes = useStyles(researchDocumentStyles);
@@ -138,7 +85,6 @@ function ResearchDocumentBody({ className, children }: { className: string, chil
 }
 
 const DocumentPane = ({ projectId, documentId, openConversation, onSelectDocument }: DocumentPaneProps) => {
-  const classes = useStyles(styles);
   const apolloClient = useApolloClient();
   const [commentsMarginEl, setCommentsMarginEl] = useState<HTMLDivElement | null>(null);
   const [openThreadCount, setOpenThreadCount] = useState(0);
@@ -215,7 +161,7 @@ const DocumentPane = ({ projectId, documentId, openConversation, onSelectDocumen
 
   if (!documentId) {
     return (
-      <div className={classes.empty}>
+      <div className={EMPTY_CLASSES}>
         Select a document from the sidebar, or create a new one.
       </div>
     );
@@ -223,19 +169,32 @@ const DocumentPane = ({ projectId, documentId, openConversation, onSelectDocumen
 
   if (loading && !documentRecord) {
     return (
-      <div className={classes.loadingWrap}>
+      <div className="flex flex-1 items-center justify-center">
         <Loading />
       </div>
     );
   }
 
   if (!documentRecord || !researchEditorEnvironment || !researchNavigationContext) {
-    return <div className={classes.empty}>Document not found.</div>;
+    return <div className={EMPTY_CLASSES}>Document not found.</div>;
   }
 
   return (
-    <div className={classes.root}>
-      <ResearchDocumentBody className={classNames(classes.editorWrap, openThreadCount > 0 && classes.editorWrapWithComments)}>
+    <div className="flex h-full flex-col">
+      <ResearchDocumentBody className={classNames(
+        // Editor-content typography (sizing of paragraphs, headings, lists, etc.,
+        // plus placeholder positioning) lives in `researchDocumentStyles` in
+        // ContentStylesValues, scoped under `[data-lexical-editor]`
+        // so it doesn't leak onto floating menus or popovers inside this wrap.
+        "relative flex-1 overflow-auto",
+        // The rootComment guard keeps this off the margin-card reply composers,
+        // which portal inside this wrap and render exactly when threads are open;
+        // :where() for the same specificity-tie reason as in ContentStylesValues.
+        // Pin the left edge at the centered no-comments offset, where 824px is
+        // RESEARCH_DOC_EDITOR_MAX_WIDTH. The right margin is the comment cards'
+        // width and offset (w-[300px] and right-4, below) plus a gap of 24px.
+        openThreadCount > 0 && "[&_[contenteditable='true']:not(.research-query-input-content):not(.research-chat-composer_*):not(:where(.LexicalContentEditable-rootComment))]:mr-[340px] [&_[contenteditable='true']:not(.research-query-input-content):not(.research-chat-composer_*):not(:where(.LexicalContentEditable-rootComment))]:ml-[max(0px,calc((100%_-_824px)_/_2))]",
+      )}>
         <ResearchNavigationProvider value={researchNavigationContext}>
           <ResearchEditorProvider environment={researchEditorEnvironment}>
             <PendingConversationsProvider value={pendingConversations}>
@@ -256,7 +215,7 @@ const DocumentPane = ({ projectId, documentId, openConversation, onSelectDocumen
             </PendingConversationsProvider>
           </ResearchEditorProvider>
         </ResearchNavigationProvider>
-        <div ref={setCommentsMarginEl} className={classes.commentsMargin} />
+        <div ref={setCommentsMarginEl} className="pointer-events-none absolute top-11 right-4 z-2 h-0 w-[300px] overflow-visible" />
       </ResearchDocumentBody>
     </div>
   );

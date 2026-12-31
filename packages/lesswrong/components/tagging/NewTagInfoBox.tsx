@@ -1,53 +1,18 @@
 import React from "react";
-import { styles as howToStyles } from "../posts/NewPostHowToGuides";
 import { AnalyticsContext } from "@/lib/analyticsEvents";
 import { Link } from "@/lib/reactRouterWrapper";
-import classNames from "classnames";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 
 const wikiFaqLink = "/topics/ea-wiki-faq";
 
-const styles = defineStyles("NewTagInfoBox", (theme: ThemeType) => ({
-  width: {
-    marginRight: 0,
-    "@media (max-width: 1400px)": {
-      width: 220,
-    },
-  },
-  content: {
-    fontWeight: 500,
-    fontSize: 14,
-    lineHeight: "140%",
-    marginTop: -6,
-    "& li": {
-      marginLeft: -16,
-      "&:not(:last-child)": {
-        marginBottom: 8,
-      },
-    },
-    "& a": {
-      fontWeight: 600,
-      color: theme.palette.primary.main,
-      textDecoration: "underline",
-      "&:hover": {
-        textDecoration: "none",
-      },
-    },
-  },
-}));
-
 const NewTagInfoBox = () => {
-  const classes = useStyles(styles);
-  const howToClasses = useStyles(howToStyles);
-
   const tag = "wikitag";
   return (
     <AnalyticsContext pageElementContext="newTagInfoBox">
-      <div className={classNames(howToClasses.root, classes.width)}>
-        <div className={howToClasses.title}>
+      <div className="relative mt-[60px] mr-0 mb-0 -ml-[60px] w-[280px] bg-primary-translucent p-5 font-sans text-primary-alert max-[1401px]:w-[220px] max-lg:hidden">
+        <div className="pb-1.5 text-[16px] font-bold">
           Your {tag} may be rejected if:
         </div>
-        <div className={classes.content}>
+        <div className="-mt-1.5 text-[14px] leading-[140%] font-medium [&_a]:font-semibold [&_a]:text-primary-main [&_a]:underline! [&_a]:hover:no-underline! [&_li]:-ml-4 [&_li]:not-last:mb-2">
           <ol>
             <li>
               A similar {tag} already exists.

@@ -1,16 +1,4 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('AnimatedExpansion', () => ({
-  root: {
-    display: 'flow-root',
-  },
-  content: {
-    // Keep child margins inside the measured height.
-    display: 'flow-root',
-  },
-}));
 
 /** Animate expansion, including content that arrives asynchronously after opening. */
 const AnimatedExpansion = ({ expanded, duration=100, children }: {
@@ -18,7 +6,6 @@ const AnimatedExpansion = ({ expanded, duration=100, children }: {
   duration?: number,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const rootRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const previousHeightRef = useRef<number|null>(null);
@@ -61,8 +48,12 @@ const AnimatedExpansion = ({ expanded, duration=100, children }: {
     };
   }, [expanded]);
 
-  return <div ref={rootRef} className={classes.root}>
-    <div ref={contentRef} className={classes.content}>{children}</div>
+  return <div ref={rootRef} className="flow-root">
+    <div
+      ref={contentRef}
+      // Keep child margins inside the measured height.
+      className="flow-root"
+    >{children}</div>
   </div>;
 };
 

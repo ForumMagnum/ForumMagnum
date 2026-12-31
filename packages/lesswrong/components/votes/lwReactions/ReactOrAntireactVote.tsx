@@ -2,43 +2,6 @@ import React from 'react';
 import { QuoteLocator, VoteOnReactionType } from '../../../lib/voting/namesAttachedReactions';
 import classNames from 'classnames';
 import UpArrowIcon from '@/lib/vendor/@material-ui/icons/src/KeyboardArrowUp';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ReactOrAntireactVote', (theme: ThemeType) => ({
-  reactOrAntireact: {
-    minWidth: 55
-  },
-  reactionVoteCount: {
-    display: "inline-block",
-    verticalAlign: "middle",
-  },
-  voteArrow: {
-    color: theme.palette.grey[400],
-  },
-  voteArrowIcon: {
-    fontSize: 'inherit',
-    padding: 0,
-    width: 24,
-    height: 24,
-    verticalAlign: "middle",
-    cursor: 'pointer'
-  },
-  voteArrowLeft: {
-    transform: 'rotate(-90deg)',
-    marginRight: -4,
-  },
-  voteArrowRight: {
-    transform: 'rotate(-270deg)',
-    marginLeft: -4,
-  },
-  colorRed: {
-    color: theme.palette.error.main,
-  },
-  colorGreen: {
-    color: theme.palette.primary.main,
-  },
-}))
 
 const ReactOrAntireactVote = ({reactionName, quote, netReactionCount, currentUserReaction, setCurrentUserReaction}: {
   reactionName: string
@@ -47,7 +10,6 @@ const ReactOrAntireactVote = ({reactionName, quote, netReactionCount, currentUse
   currentUserReaction: VoteOnReactionType|null
   setCurrentUserReaction: (reactionName: string, reaction: VoteOnReactionType|null, quote: QuoteLocator|null) => void
 }) => {
-  const classes = useStyles(styles);
   const onClick = (reaction: "reacted"|"disagreed") => {
     if (reaction === "reacted") {
       if (currentUserReaction === "created" || currentUserReaction === "seconded") {
@@ -64,19 +26,19 @@ const ReactOrAntireactVote = ({reactionName, quote, netReactionCount, currentUse
     }
   }
 
-  return <div className={classes.reactOrAntireact}>
+  return <div className="min-w-[55px]">
     <ReactionVoteArrow
       orientation="left"
       onClick={() => onClick("disagreed")}
-      className={currentUserReaction==="disagreed" ? classes.colorRed : undefined}
+      className={classNames(currentUserReaction==="disagreed" && "text-error-main")}
     />
-    <span className={classes.reactionVoteCount}>
+    <span className="inline-block align-middle">
       {netReactionCount}
     </span>
     <ReactionVoteArrow
       orientation="right"
       onClick={() => onClick("reacted")}
-      className={(currentUserReaction==="created"||currentUserReaction==="seconded") ? classes.colorGreen : undefined}
+      className={classNames((currentUserReaction==="created"||currentUserReaction==="seconded") && "text-primary-main")}
     />
   </div>
 }
@@ -86,18 +48,14 @@ const ReactionVoteArrow = ({orientation, onClick, className}: {
   onClick: () => void,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
-
-  return <span className={classes.voteArrow}>
+  return <span className="text-grey-400">
     <UpArrowIcon
       onClick={onClick}
       className={classNames(
+        "size-6 cursor-pointer p-0 align-middle [font-size:inherit]",
         className,
-        classes.voteArrowIcon,
-        {
-          [classes.voteArrowLeft]: orientation==="left",
-          [classes.voteArrowRight]: orientation==="right",
-        },
+        orientation==="left" && "-mr-1 -rotate-90",
+        orientation==="right" && "-ml-1 -rotate-270",
       )}
     />
   </span>
@@ -105,6 +63,5 @@ const ReactionVoteArrow = ({orientation, onClick, className}: {
 
 
 export default ReactOrAntireactVote;
-
 
 

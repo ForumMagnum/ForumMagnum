@@ -5,38 +5,8 @@ import classNames from 'classnames';
 import { usePopper } from 'react-popper';
 import { createPortal } from 'react-dom';
 import type { Modifier, State } from '@popperjs/core/lib/types';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
-export const styles = defineStyles("LWPopper", (theme: ThemeType) => ({
-  popper: {
-    position: "absolute",
-    zIndex: theme.zIndexes.lwPopper
-  },
-  default: {
-    position: "relative",
-    zIndex: theme.zIndexes.lwPopperTooltip,
-  },
-  tooltip: {
-    backgroundColor: theme.palette.panelBackground.tooltipBackground,
-    borderRadius: 3,
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
-    fontSize: "1rem",
-    padding: 8,
-    color: theme.palette.text.tooltipText,
-    position: "relative",
-    zIndex: theme.zIndexes.lwPopperTooltip,
-  },
-  noMouseEvents: {
-    pointerEvents: "none",
-  },
-  hideOnTouchScreens: {
-    "@media (pointer:coarse)": {
-      display: "none",
-    },
-  },
-}))
+export const LW_POPPER_TOOLTIP_CLASSES = "relative z-lw-popper-tooltip rounded-sm bg-panel-tooltip-background p-2 type-body2 text-[1rem] text-always-white type-content-numerals";
 
 const matchAnchorWidthModifier: Modifier<"matchAnchorWidth", Record<string, never>> = {
   name: "matchAnchorWidth",
@@ -96,7 +66,6 @@ const LWPopper = ({
   hideOnTouchScreens?: boolean,
   updateRef?: MutableRefObject<(() => Promise<Partial<State>>) | null | undefined>
 }) => {
-  const classes = useStyles(styles);
   const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
 
   const flipModifier = !flip ? [
@@ -183,12 +152,11 @@ const LWPopper = ({
     createPortal(
       <div
         ref={setPopperElement}
-        className={classNames({
-          [classes.tooltip]: tooltip,
-          [classes.default]: !tooltip,
-          [classes.noMouseEvents]: !clickable,
-          [classes.hideOnTouchScreens]: hideOnTouchScreens},
-          className
+        className={classNames(
+          tooltip ? LW_POPPER_TOOLTIP_CLASSES : "relative z-lw-popper-tooltip",
+          !clickable && "pointer-events-none",
+          hideOnTouchScreens && "pointer-coarse:hidden",
+          className,
         )}
         style={popperStyles.popper}
         {...attributes.popper}

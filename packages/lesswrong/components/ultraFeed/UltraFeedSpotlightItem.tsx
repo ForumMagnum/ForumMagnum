@@ -1,11 +1,10 @@
 import classNames from 'classnames';
 import React, { useRef, useEffect, useState, useMemo } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
-import { SECTION_WIDTH } from '../common/SingleColumnSection';
 import { getSpotlightUrl } from '../../lib/collections/spotlights/helpers';
 import { useStyles, defineStyles } from '../hooks/useStyles';
 import { getSpotlightDisplayTitle } from '../spotlights/SpotlightItem';
-import { descriptionStyles } from '../spotlights/SpotlightDescriptionStyles';
+import { spotlightDescriptionRules } from '../spotlights/SpotlightDescriptionStyles';
 import { useUltraFeedObserver } from './UltraFeedObserver';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import FeedContentBody from "./FeedContentBody";
@@ -20,16 +19,8 @@ import { FeedPostMetaInfo, FeedSpotlightMetaInfo } from './ultraFeedTypes';
 import UsersNameWithModal from './UsersNameWithModal';
 import { breakpoints } from '@/lib/breakpoints';
 
-const SIDE_MARGIN = 150;
-
-const buildFadeMask = (colorStops: string[]) => {
-  const mask = `linear-gradient(to right, ${colorStops.join(",")})`;
-  return {mask};
-}
-
 const buildVerticalFadeMask = (colorStops: string[]) => {
-  const mask = `linear-gradient(to bottom, ${colorStops.join(",")})`;
-  return {mask};
+  return `linear-gradient(to bottom, ${colorStops.join(",")})`;
 }
 
 const generateVerticalFade = (theme: ThemeType, stops: Array<[number, number]>) => {
@@ -42,214 +33,10 @@ const generateVerticalFade = (theme: ThemeType, stops: Array<[number, number]>) 
 const useUltraFeedSpotlightItemStyles = defineStyles(
   "UltraFeedSpotlightItem",
   (theme: ThemeType) => ({
-    root: {
-      background: theme.palette.panelBackground.bannerAdTranslucentHeavy,
-      maxWidth: SECTION_WIDTH,
-      marginLeft: "auto",
-      marginRight: "auto",
-      width: SECTION_WIDTH,
-      marginBottom: 12,
-      boxShadow: theme.palette.boxShadow.default,
-      borderRadius: theme.borderRadius.default,
-      '&:hover': {
-        boxShadow: theme.palette.boxShadow.sequencesGridItemHover,
-      },
-      [breakpoints.down('sm')]: {
-        width: 'auto',
-        marginBottom: 0,
-        boxShadow: 'none',
-        borderRadius: 0,
-        paddingTop: 12,
-        paddingBottom: 16,
-        paddingLeft: 16,
-        paddingRight: 16,
-        overflow: "visible",
-        '&:hover': {
-          boxShadow: 'none',
-        },
-      },
-    },
-    rootWithFooter: {
-      [breakpoints.down('sm')]: {
-        paddingBottom: 0,
-      },
-    },
-    spotlightItem: {
-      position: "relative",
-      borderRadius: theme.borderRadius.default,
-      overflow: "hidden",
-      [breakpoints.down('sm')]: {
-        overflow: "visible",
-        borderRadius: 0,
-      },
-    },
-    contentContainer: {
-      display: "flex",
-      flexDirection: "column",
-      position: "relative",
-      overflow: "hidden",
-      background: theme.palette.panelBackground.default,
-      [breakpoints.down('sm')]: {
-        overflow: "visible",
-        background: 'transparent',
-      },
-    },
-    spotlightFadeBackground: {
-      background: "var(--spotlight-fade)",
-    },
-    content: {
-      display: "flex",
-      flexDirection: "column",
-      width: "100%",
-      position: "relative",
-      zIndex: 1,
-      paddingTop: 12,
-      paddingLeft: 16,
-      paddingRight: 16,
-      minHeight: 100,
-      [breakpoints.down('sm')]: {
-        padding: 0,
-        minHeight: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-      },
-    },
-    contentWithPaddingBottom: {
-      paddingBottom: 12,
-      [breakpoints.down('sm')]: {
-        paddingBottom: 16,
-      },
-    },
-    header: {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '2px',
-      maxWidth: `calc(100% - ${SIDE_MARGIN}px)`,
-      marginBottom: 4,
-      position: 'relative',
-      zIndex: 1,
-      [breakpoints.down('sm')]: {
-        maxWidth: '100%',
-        gap: '4px',
-        position: 'relative',
-        order: 1,
-        marginBottom: 12,
-      },
-    },
-    titleContainer: {
-      display: 'flex',
-      alignItems: 'baseline',
-    },
-    title: {
-      fontFamily: theme.palette.fonts.sansSerifStack,
-      fontWeight: 600,
-      opacity: 0.8,
-      lineHeight: 1.15,
-      textWrap: 'balance',
-      cursor: 'pointer',
-      '&:hover': {
-        opacity: 0.9,
-        textDecoration: 'none',
-      },
-      fontSize: '1.3rem',
-      whiteSpace: 'normal',
-      [breakpoints.down('sm')]: {
-      },
-    },
-    metaRow: {
-      display: "flex",
-      color: theme.palette.text.dim,
-      fontFamily: theme.palette.fonts.sansSerifStack,
-      fontSize: theme.typography.body2.fontSize,
-      alignItems: 'baseline',
-      columnGap: '16px',
-      rowGap: '4px',
-      marginBottom: '12px',
-      position: 'relative',
-      zIndex: 1,
-      [breakpoints.down('sm')]: {
-        columnGap: '8px',
-        rowGap: '0px',
-        flexWrap: 'wrap',
-        '& > a, & > span': {
-          whiteSpace: 'nowrap',
-        },
-        order: 3,
-        marginTop: 24,
-        marginBottom: 0,
-      },
-    },
-    subtitleGroup: {
-      display: 'flex',
-      alignItems: 'baseline',
-      gap: '8px',
-      flexWrap: 'nowrap',
-    },
-    subtitle: {
-      ...theme.typography.postStyle,
-      ...theme.typography.italic,
-      color: 'inherit',
-      fontSize: 'inherit',
-      fontFamily: 'inherit',
-    },
-    curatedIcon: {
-      "--icon-size": "16px",
-      fontSize: "16px",
-      color: theme.palette.ultraFeed.dim,
-      opacity: 0.8,
-      position: "relative",
-      top: 2,
-    },
-    imageContainer: {
-      position: "absolute",
-      zIndex: 0,
-      alignSelf: "stretch",
-      display: "flex",
-      justifyContent: "flex-end",
-      top: 0,
-      right: 0,
-      width: "100%",
-      height: "100%",
-      margin: 0,
-      [breakpoints.down('sm')]: {
-        position: "relative",
-        width: 'auto',
-        height: 'auto',
-        top: 'auto',
-        right: 'auto',
-        margin: "-12px -16px -20px -16px",
-        order: 2,
-      },
-    },
-    imageContainerWithAuthor: {
-      [breakpoints.down('sm')]: {
-        marginTop: -12,
-      },
-    },
-    image: {
-      objectFit: "cover",
-      height: "100%",
-      position: "absolute",
-      top: 0,
-      right: 0,
-      borderTopRightRadius: theme.borderRadius.default,
-      borderBottomRightRadius: theme.borderRadius.default,
-      [breakpoints.down('sm')]: {
-        position: 'relative',
-        width: "100%",
-        height: "auto",
-        top: 'auto',
-        right: 'auto',
-        maxWidth: "100%",
-        objectPosition: "center center",
-        maxHeight: 200,
-        minHeight: 150,
-        borderRadius: 0,
-      },
-    },
+    description: spotlightDescriptionRules(theme),
     imageVerticalFade: {
       [breakpoints.down('sm')]: {
-        ...generateVerticalFade(theme, [
+        mask: generateVerticalFade(theme, [
           [0, 0],
           [0.1, 0.05],
           [0.5, 0.10],
@@ -261,57 +48,6 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
           [0.1, 0.95],
           [0, 1],
         ]),
-      },
-    },
-    imageFade: {
-      [breakpoints.up('md')]: {
-        ...buildFadeMask([
-          "transparent 0",
-          `${theme.palette.text.alwaysWhite} 80%`,
-          `${theme.palette.text.alwaysWhite} 100%`,
-        ]),
-      },
-    },
-    imageFadeCustom: {
-      [breakpoints.up('md')]: {
-        ...buildFadeMask([
-          "transparent 0",
-          "transparent 30%",
-          `${theme.palette.text.alwaysWhite} 90%`,
-          `${theme.palette.text.alwaysWhite} 100%`,
-        ]),
-      },
-    },
-    descriptionArea: {
-      zIndex: 1,
-      display: "flex",
-      flexDirection: "column",
-      gap: '8px',
-      maxWidth: `calc(100% - ${SIDE_MARGIN}px)`,
-      [breakpoints.down('sm')]: {
-        maxWidth: '100%',
-        position: 'relative',
-        marginTop: 12,
-        order: 4,
-      },
-    },
-    descriptionWrapper: {
-      cursor: 'pointer',
-    },
-    description: {
-      ...descriptionStyles(theme),
-      opacity: 0.9,
-      position: "relative",
-      [breakpoints.down('sm')]: {
-        fontSize: "1.3rem",
-        position: 'static',
-      },
-    },
-    splashImage: {
-      filter: "brightness(1.2)",
-      transform: "translateX(13%) scale(1.15)",
-      [breakpoints.down('sm')]: {
-        transform: 'none',
       },
     },
     footer: {
@@ -366,16 +102,16 @@ const useUltraFeedSpotlightItemStyles = defineStyles(
   { stylePriority: -1 }
 );
 
+const IMAGE_CLASSES = "absolute top-0 right-0 h-full object-cover max-md:relative max-md:top-auto max-md:right-auto max-md:h-auto max-md:max-h-[200px] max-md:min-h-[150px] max-md:w-full max-md:max-w-full max-md:object-center";
+const IMAGE_FADE_CLASSES = "md:mask-[linear-gradient(to_right,transparent_0,var(--lw-color-always-white)_80%,var(--lw-color-always-white)_100%)]";
 
 const SpotlightContentWrapper = ({ isPost, url, children }: {
   isPost: boolean;
   url: string;
   children: React.ReactNode;
 }) => {
-  const classes = useStyles(useUltraFeedSpotlightItemStyles);
-  
   return (
-    <Link to={url} className={classes.descriptionWrapper}>
+    <Link to={url} className="cursor-pointer">
       {children}
     </Link>
   );
@@ -386,12 +122,10 @@ const SpotlightTitle = ({ spotlight, url, className }: {
   url: string;
   className?: string;
 }) => {
-  const classes = useStyles(useUltraFeedSpotlightItemStyles);
-  
   return (
     <div className={className}>
-      <div className={classes.titleContainer}>
-        <Link to={url} className={classes.title}>
+      <div className="flex items-baseline">
+        <Link to={url} className="cursor-pointer text-[1.3rem] leading-[1.15] font-semibold text-balance whitespace-normal opacity-80 hover:no-underline hover:opacity-90">
           {getSpotlightDisplayTitle(spotlight)}
         </Link>
       </div>
@@ -406,8 +140,6 @@ const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, showSubtitle, cl
   showSubtitle: boolean;
   className?: string;
 }) => {
-  const classes = useStyles(useUltraFeedSpotlightItemStyles);
-  
   const subtitleComponent = spotlight.subtitleUrl ? <Link to={spotlight.subtitleUrl}>{spotlight.customSubtitle}</Link> : spotlight.customSubtitle;
     
   if (!spotlight.showAuthor && !spotlight.customSubtitle && !post?.contentsExcerpt?.wordCount) {
@@ -425,12 +157,12 @@ const SpotlightMetaRow = ({ spotlight, spotlightDocument, post, showSubtitle, cl
       )}
       
       {spotlight.customSubtitle && showSubtitle && (
-        <span className={classes.subtitleGroup}>
-          <span className={classes.subtitle}>
+        <span className="flex flex-nowrap items-baseline gap-2">
+          <span className="type-post [font-family:inherit] [font-size:inherit] text-inherit italic">
             {subtitleComponent}
           </span>
           <LWTooltip title="This is a featured item">
-            <ForumIcon icon="Star" className={classes.curatedIcon} />
+            <ForumIcon icon="Star" className="relative top-0.5 text-ultra-feed-dim opacity-80 [--icon-size:16px]" />
           </LWTooltip>
         </span>
       )}
@@ -450,19 +182,16 @@ const SpotlightImage = ({ spotlight, spotlightDocument, className }: {
   }
   
   return (
-    <div className={classNames(
-      className,
-      {[classes.imageContainerWithAuthor]: spotlight.showAuthor && spotlightDocument?.user}
-    )}>
+    <div className={classNames(className, spotlight.showAuthor && spotlightDocument?.user && "max-md:-mt-3")}>
       {spotlight.spotlightSplashImageUrl && 
         <img 
           loading="lazy"
           src={getCloudinaryThumbnail(spotlight.spotlightSplashImageUrl, 800)} 
           className={classNames(
-            classes.image, 
-            classes.imageVerticalFade, 
-            classes.imageFade,
-            classes.splashImage
+            IMAGE_CLASSES,
+            classes.imageVerticalFade,
+            IMAGE_FADE_CLASSES,
+            "transform-[translateX(13%)_scale(1.15)] brightness-120 max-md:transform-none",
           )}
         />
       }
@@ -470,10 +199,11 @@ const SpotlightImage = ({ spotlight, spotlightDocument, className }: {
         <CloudinaryImage2
           publicId={spotlight.spotlightImageId}
           darkPublicId={spotlight.spotlightDarkImageId}
-          className={classNames(classes.image, classes.imageVerticalFade, {
-            [classes.imageFade]: spotlight.imageFade && !spotlight.imageFadeColor,
-            [classes.imageFadeCustom]: spotlight.imageFade && spotlight.imageFadeColor,
-          })}
+          className={classNames(
+            IMAGE_CLASSES,
+            classes.imageVerticalFade,
+            spotlight.imageFade && (spotlight.imageFadeColor ? "md:mask-[linear-gradient(to_right,transparent_0,transparent_30%,var(--lw-color-always-white)_90%,var(--lw-color-always-white)_100%)]" : IMAGE_FADE_CLASSES),
+          )}
           imgProps={{w: "800"}}
           loading="lazy"
         />
@@ -551,25 +281,31 @@ const UltraFeedSpotlightItem = ({
         ref={elementRef}
         id={spotlight._id}
         style={style}
-        className={classNames(classes.root, className, { [classes.rootWithFooter]: isPost, })}
+        className={classNames(
+          "mx-auto mb-3 w-section max-w-section bg-panel-banner-ad-translucent-heavy shadow-default hover:shadow-more-focused max-md:mb-0 max-md:w-auto max-md:overflow-visible max-md:px-4 max-md:pt-3 max-md:shadow-none max-md:hover:shadow-none",
+          isPost ? "max-md:pb-0" : "max-md:pb-4",
+          className,
+        )}
       >
-        <div className={classNames(classes.spotlightItem, {
-          [classes.spotlightFadeBackground]: !!spotlight.imageFadeColor,
-        })}>
-          <div className={classes.contentContainer}>
-            <div className={classNames(classes.content, {
-              [classes.contentWithPaddingBottom]: !isPost
-            })}>
+        <div className={classNames(
+          "relative overflow-hidden max-md:overflow-visible",
+          !!spotlight.imageFadeColor && "bg-(--spotlight-fade)",
+        )}>
+          <div className="relative flex flex-col overflow-hidden bg-panel-default max-md:overflow-visible max-md:bg-transparent">
+            <div className={classNames(
+              "relative z-1 flex min-h-[100px] w-full flex-col px-4 pt-3 max-md:min-h-auto max-md:px-0 max-md:pt-0",
+              isPost ? "max-md:pb-0" : "pb-3 max-md:pb-4",
+            )}>
               <SpotlightTitle
                 spotlight={spotlight}
                 url={url}
-                className={classes.header}
+                className="relative z-1 mb-1 flex max-w-[calc(100%_-_150px)] flex-col gap-0.5 max-md:order-1 max-md:mb-3 max-md:max-w-full max-md:gap-1"
               />
               
               <SpotlightImage
                 spotlight={spotlight}
                 spotlightDocument={spotlightDocument}
-                className={classes.imageContainer}
+                className="absolute top-0 right-0 z-0 m-0 flex h-full w-full justify-end self-stretch max-md:relative max-md:top-auto max-md:right-auto max-md:order-2 max-md:-mx-4 max-md:-mt-3 max-md:-mb-5 max-md:h-auto max-md:w-auto"
               />
               
               <SpotlightMetaRow
@@ -577,17 +313,20 @@ const UltraFeedSpotlightItem = ({
                 spotlightDocument={spotlightDocument}
                 post={post}
                 showSubtitle={showSubtitle}
-                className={classes.metaRow}
+                className="relative z-1 mb-3 flex items-baseline gap-x-4 gap-y-1 text-[15.08px] text-dim max-md:order-3 max-md:mt-6 max-md:mb-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-0 max-md:[&>a]:whitespace-nowrap max-md:[&>span]:whitespace-nowrap"
               />
               
-              <div className={classes.descriptionArea}>
+              <div className="z-1 flex max-w-[calc(100%_-_150px)] flex-col gap-2 max-md:relative max-md:order-4 max-md:mt-3 max-md:max-w-full">
                 <SpotlightContentWrapper isPost={isPost} url={url}>
                   <FeedContentBody
                     html={spotlight.description?.html ?? ''}
                     initialWordCount={SHOW_ALL_BREAKPOINT_VALUE}
                     maxWordCount={SHOW_ALL_BREAKPOINT_VALUE}
                     hideSuffix
-                    className={classes.description}
+                    className={classNames(
+                      classes.description,
+                      "relative opacity-90 max-md:text-[1.3rem]",
+                    )}
                   />
                 </SpotlightContentWrapper>
               </div>

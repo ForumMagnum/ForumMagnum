@@ -42,7 +42,6 @@ import ModerationTagKeyboardHandler from './ModerationTagKeyboardHandler';
 import { getTeamInboxThreads, groupTeamInboxThreadsByUser, type TeamInboxThread } from './teamInboxThreads';
 import { hideScrollBars } from '@/themes/styleUtils';
 import { ConcurrentModeratorChangesContext, useConcurrentModeratorChanges } from './useConcurrentModeratorChanges';
-import { breakpoints } from '@/lib/breakpoints';
 import ModerationPanelDivider, { getPanelWidthStyle, MIN_PANEL_WIDTH, usePersistedPanelWidth } from './ModerationPanelDivider';
 import ModerationUserSortSelect from './ModerationUserSortSelect';
 import { getStoredUserListSort, storeUserListSort, type UserListSort } from './userListSort';
@@ -148,6 +147,7 @@ const SingleUserSupermodQuery = gql(`
 
 const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
   root: {
+    '--supermod-min-panel-width': `${MIN_PANEL_WIDTH}px`,
     width: '100%',
     top: "var(--header-height)",
     bottom: 0,
@@ -158,132 +158,18 @@ const styles = defineStyles('ModerationInbox', (theme: ThemeType) => ({
     position: 'fixed',
     // Portaled template previews can extend past the viewport. Keep the page
     // scrollable without showing an extra scrollbar alongside the sidebar.
-    'html:has(&)': {
-      ...hideScrollBars,
-    },
     // Includes portaled popovers, which render outside the inbox root
-    'html:has(&) *': {
-      ...hideScrollBars,
-    },
+    'html:has(&), html:has(&) *': hideScrollBars,
   },
   fullscreen: {
     left: 0,
     top: 0,
-    '& $leftPanel': {
-      containerType: 'inline-size',
-      containerName: 'classifiedQueue',
-      [breakpoints.up('md')]: {
-        flex: 'var(--supermod-list-panel-flex, 0 0 calc(100% / 3))',
-        maxWidth: `calc(100% - ${MIN_PANEL_WIDTH}px)`,
-      },
-    },
     '& .LLMScoreBadge-prefix': { display: 'none' },
     'html:has(&) .Header-root': { display: 'none' },
   },
-  mainContent: {
-    flex: 1,
-    display: 'flex',
-    overflow: 'hidden',
-    minHeight: 0,
-    [breakpoints.down('sm')]: {
-      flexDirection: 'column',
-      overflowY: 'auto',
-    },
-  },
-  leftPanel: {
-    flex: 'var(--supermod-list-panel-flex, 1)',
-    overflow: 'hidden',
-    borderRight: theme.palette.border.normal,
-    display: 'flex',
-    flexDirection: 'row',
-    [breakpoints.down('sm')]: {
-      flex: '0 0 100%',
-      flexDirection: 'column',
-      borderRight: 'none',
-    },
-  },
-  undoQueueSection: {
-    flex: 'var(--supermod-undo-queue-flex, 0 0 300px)',
-    borderRight: theme.palette.border.normal,
-    height: '100%',
-    overflow: 'auto',
-    [breakpoints.down('sm')]: {
-      order: 1,
-      flex: '0 0 auto',
-      height: 'auto',
-      maxHeight: '35%',
-      borderRight: 'none',
-    },
-  },
-  emptyUndoQueueSection: {
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  inboxListContainer: {
-    flex: 1,
-    overflow: 'hidden',
-    minWidth: 0,
-    minHeight: 0,
-  },
-  postDetailPanel: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-  detailPanel: {
-    [breakpoints.down('sm')]: {
-      flex: '0 0 100%',
-      minWidth: 0,
-      borderRight: 'none',
-      borderBottom: theme.palette.border.normal,
-    },
-  },
-  mobileListMode: {
-    [breakpoints.down('sm')]: {
-      overflowY: 'hidden',
-    },
-    '& > $detailPanel': {
-      [breakpoints.down('sm')]: {
-        display: 'none',
-      },
-    },
-  },
-  mobileDetailMode: {
-    '& > $leftPanel': {
-      [breakpoints.down('sm')]: {
-        display: 'none',
-      },
-    },
-  },
-  mobileBackBar: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      ...theme.typography.commentStyle,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 8,
-      flexShrink: 0,
-      padding: '10px 12px',
-      fontSize: 14,
-      color: theme.palette.grey[800],
-      backgroundColor: theme.palette.background.paper,
-      borderBottom: theme.palette.border.normal,
-      cursor: 'pointer',
-    },
-  },
-  mobileBackIcon: {
-    height: 18,
-    width: 18,
-  },
-  loading: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100vh',
-  },
 }));
+
+const LOADING_CLASSES = "flex h-screen flex-col items-center justify-center gap-3";
 
 function getPanelFlexStyle(variableName: `--${string}`, width: number | null) {
   return getPanelWidthStyle(variableName, width, px => `0 0 ${px}`);
@@ -691,8 +577,8 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
         />
       )}
       {showMobileDetail && !reading && (
-        <div className={classes.mobileBackBar} onClick={handleMobileBack}>
-          <ArrowBackIcon className={classes.mobileBackIcon} />
+        <div className="flex shrink-0 cursor-pointer items-center gap-2 border-b border-grey-alpha/20 bg-paper px-3 py-2.5 text-[14px] text-grey-800 md:hidden" onClick={handleMobileBack}>
+          <ArrowBackIcon className="size-[18px]" />
           Back to queue
         </div>
       )}
@@ -704,16 +590,22 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
           lastCuratedDate={lastCuratedDate}
         />
       )}
-      <div className={classNames(classes.mainContent, {
-        [classes.mobileListMode]: !showMobileDetail,
-        [classes.mobileDetailMode]: showMobileDetail && !state.openedUserId,
-      })}>
+      <div className={classNames(
+        "flex min-h-0 flex-1 overflow-hidden max-md:flex-col",
+        showMobileDetail && "max-md:overflow-y-auto",
+      )}>
         <div
-          className={classes.leftPanel}
+          className={classNames(
+            "flex flex-row overflow-hidden border-r border-grey-alpha/20 max-md:flex-[0_0_100%] max-md:flex-col max-md:border-r-0",
+            reading
+              ? "@container md:max-w-[calc(100%-var(--supermod-min-panel-width))] md:flex-[var(--supermod-list-panel-flex,0_0_calc(100%/3))]"
+              : "md:flex-[var(--supermod-list-panel-flex,1)]",
+            showMobileDetail && !state.openedUserId && "max-md:hidden",
+          )}
           style={showDetailPanel ? getPanelFlexStyle('--supermod-list-panel-flex', listPanelWidth.width) : undefined}
         >
           {needsDirectUser ? (
-            <div className={classes.loading}>
+            <div className={LOADING_CLASSES}>
               {directUserResult.loading || (directUser?._id === state.openedUserId) ? <Loading /> : <>
                 <ErrorMessage message={directUserResult.error && !isMissingDocumentError(directUserResult.error)
                   ? directUserResult.error.message
@@ -744,7 +636,10 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             <>
               {(isUserTab(state.activeTab) || isInboxTab) && <>
                 <div
-                  className={classNames(classes.undoQueueSection, { [classes.emptyUndoQueueSection]: state.undoQueue.length === 0 })}
+                  className={classNames(
+                    "h-full flex-[var(--supermod-undo-queue-flex,0_0_300px)] overflow-auto border-r border-grey-alpha/20 max-md:order-1 max-md:h-auto max-md:max-h-[35%] max-md:flex-none max-md:border-r-0",
+                    state.undoQueue.length === 0 && "max-md:hidden",
+                  )}
                   style={getPanelFlexStyle('--supermod-undo-queue-flex', undoQueuePanelWidth.width)}
                 >
                   {isUserTab(state.activeTab) && <ModerationUserSortSelect userSort={userSort} onChange={handleUserSortChange} />}
@@ -755,7 +650,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                 </div>
                 <ModerationPanelDivider panelWidth={undoQueuePanelWidth} resizes="previous" />
               </>}
-              <div className={classes.inboxListContainer}>
+              <div className="min-h-0 min-w-0 flex-1 overflow-hidden">
                 <ModerationInboxList
                   userGroups={filteredGroups}
                   posts={posts}
@@ -779,6 +674,7 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
                   onFocusReport={handleFocusReport}
                   onFocusTag={handleFocusTag}
                   activeTab={state.activeTab}
+                  fullscreen={reading}
                   unloadedCount={state.unloadedCounts[state.activeTab] ?? 0}
                   onLoadUnloaded={handleLoadRemaining}
                   loadingUnloaded={loadingRemaining}
@@ -787,10 +683,13 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
             </>
           )}
         </div>
-        {showDetailPanel && <ModerationPanelDivider key={reading ? "reader" : "normal"} panelWidth={listPanelWidth} resizes="previous" />}
-        {isPostsTab && !openedUser && (
-          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
-            <ModerationPostSidebar
+        {showDetailPanel && <>
+          <ModerationPanelDivider key={reading ? "reader" : "normal"} panelWidth={listPanelWidth} resizes="previous" />
+          <div className={classNames(
+            "flex-1 overflow-hidden max-md:min-w-0 max-md:flex-[0_0_100%] max-md:border-b max-md:border-grey-alpha/20",
+            !showMobileDetail && "max-md:hidden",
+          )}>
+            {isPostsTab && <ModerationPostSidebar
               post={focusedPost}
               fullscreen={reading}
               postsRemaining={posts.length - postIndex - 1 + unloadedPosts}
@@ -799,35 +698,23 @@ const ModerationInboxInner = ({ queue, curationPosts, teamInboxThreads, reports,
               onToggleFullscreen={isClassifiedTab ? () => setFullscreen(!reading) : undefined}
               currentUser={currentUser}
               dispatch={dispatch}
-            />
-          </div>
-        )}
-        {isReportsTab && !openedUser && (
-          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
-            <ModerationReportView
+            />}
+            {isReportsTab && <ModerationReportView
               report={focusedReport}
               currentUser={currentUser}
               dispatch={dispatch}
-            />
-          </div>
-        )}
-        {isTagsTab && !openedUser && (
-          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
-            <ModerationTagView
+            />}
+            {isTagsTab && <ModerationTagView
               tag={focusedTag}
               currentUser={currentUser}
               dispatch={dispatch}
-            />
-          </div>
-        )}
-        {isCurationTab && !openedUser && (
-          <div className={classNames(classes.postDetailPanel, classes.detailPanel)}>
-            <CurationPostView
+            />}
+            {isCurationTab && <CurationPostView
               post={focusedCurationPost}
               currentUser={currentUser}
-            />
+            />}
           </div>
-        )}
+        </>}
       </div>
     </div>
     </CoreTagsKeyboardProvider>
@@ -867,7 +754,6 @@ const ModerationInboxReady = ({ currentUser, data, curationData, teamInboxData, 
 };
 
 const ModerationInboxLoader = ({ currentUser }: { currentUser: UsersCurrent }) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
 
   // This interactive inbox loads its queries in parallel on the client. Regular
@@ -908,7 +794,7 @@ const ModerationInboxLoader = ({ currentUser }: { currentUser: UsersCurrent }) =
   }, [hasData, queueError, curationError, teamInboxError, reportsAndTagsError, flash]);
 
   if (!data || !curationData || !teamInboxData || !reportsAndTagsData) {
-    return <div className={classes.loading}>
+    return <div className={LOADING_CLASSES}>
       {queueError && <ErrorMessage message={queueError.message} />}
       {curationError && <ErrorMessage message={curationError.message} />}
       {teamInboxError && <ErrorMessage message={teamInboxError.message} />}

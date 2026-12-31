@@ -1,40 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation } from "@apollo/client/react";
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles, useStyles } from "../hooks/useStyles";
-const styles = defineStyles("GenerateImagesButton", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  generateButton: {
-    padding: '10px 0',
-    display: 'block',
-    ...theme.typography.body2,
-    color: theme.palette.primary.dark,
-    backgroundColor: 'transparent',
-    border: 'none',
-    fontWeight: 'bold',
-    cursor: 'pointer',
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'not-allowed',
-    }
-  },
-  loadingText: {
-    color: theme.palette.grey[600],
-    fontStyle: 'italic',
-    marginLeft: 10,
-  },
-  promptInput: {
-    backgroundColor: 'transparent',
-    ...theme.typography.body2,
-    marginLeft: 10,
-    padding: 4,
-  },
-}));
-
 const GenerateImagesButton = ({
   postId,
   prompt,
@@ -48,7 +14,6 @@ const GenerateImagesButton = ({
   buttonText?: string,
   onComplete?: () => void
 }) => {
-  const classes = useStyles(styles);
   const [isGenerating, setIsGenerating] = useState(false);
   const [customPrompt, setCustomPrompt] = useState("");
 
@@ -83,9 +48,9 @@ const GenerateImagesButton = ({
   };
 
   return (
-    <div className={classes.root}>
+    <div className="flex flex-row items-center">
       <button 
-        className={classes.generateButton}
+        className="block cursor-pointer border-none bg-transparent px-0 py-2.5 type-body2 font-bold text-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
         onClick={handleGenerate}
         disabled={isGenerating}
       >
@@ -93,12 +58,12 @@ const GenerateImagesButton = ({
       </button>
       {allowCustomPrompt && <input
         type="text"
-        className={classes.promptInput}
+        className="ml-2.5 bg-transparent p-1 type-body2"
         value={customPrompt}
         onChange={(e) => setCustomPrompt(e.target.value)}
         placeholder="Enter custom prompt..."
       />}
-      {isGenerating && <span className={classes.loadingText}>Generating...</span>}
+      {isGenerating && <span className="ml-2.5 text-grey-600 italic">Generating...</span>}
     </div>
   );
 };

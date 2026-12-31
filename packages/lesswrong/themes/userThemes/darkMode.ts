@@ -1,4 +1,3 @@
-import type { PartialDeep } from 'type-fest'
 import { invertHexColor, invertColor, colorToString } from '../colorUtil';
 
 // CkEditor allows users to provide colors for table cell backgrounds and
@@ -25,10 +24,3 @@ const getManualColorReplacements = () => ({
 } as const);
 const colorReplacementsCache = getManualColorReplacements();
 export const getColorReplacementsCache = (): Record<string,string> => colorReplacementsCache;
-
-export const getDarkModeTheme = (): UserThemeSpecification => ({
-  dark: true,
-  make: (palette: ThemePalette): PartialDeep<NativeThemeType> => ({
-    dark: true,
-  }),
-});

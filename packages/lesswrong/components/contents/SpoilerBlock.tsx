@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from "react";
 import classNames from "classnames";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
+import { defineStyles } from "@/components/hooks/defineStyles";
+import { useStyles } from "@/components/hooks/useStyles";
 import { hideSpoilers } from "@/themes/stylePiping";
 
 const spoilerClassNames = new Set(["spoilers", "spoiler", "spoiler-v2"]);
@@ -12,54 +13,12 @@ export const removeSpoilerClassNames = (classes: string[]) =>
   classes.filter(className => !spoilerClassNames.has(className));
 
 const styles = defineStyles("SpoilerBlock", (theme: ThemeType) => ({
-  root: {
-    margin: "1em 0",
-  },
-  inlineRoot: {
-    display: "inline",
-    padding: "2px 4px",
-  },
-  // A block spoiler whose contents are inline (eg a legacy `p.spoiler`), which
-  // is hidden and revealed as a single unit.
-  wholeBlockRoot: {
-    padding: 8,
-    minHeight: 15,
-    position: "relative",
-    isolation: "isolate",
-  },
-  revealed: {
-    // Leaves a light grey background over the revealed spoiler to make it
-    // more obvious where it started and ended.
-    background: theme.palette.panelBackground.revealedSpoilerBlock,
-  },
-  child: {
-    padding: "0.5em 8px",
-    position: "relative",
-    isolation: "isolate",
-    "& > *": {
-      marginTop: "0 !important",
-      marginBottom: "0 !important",
-    },
-  },
-  // Hidden content is covered by an opaque overlay, rather than recolored,
-  // so that we don't have to chase down every text, border, and background
-  // color that user content (or the theme) might set inside it. The wrapper
-  // is its own stacking context, so the overlay only has to out-stack the
-  // content inside it.
-  overlay: {
-    position: "absolute",
-    inset: 0,
-    zIndex: 1000,
-    background: theme.palette.panelBackground.spoilerBlock,
-  },
   // An inline spoiler can wrap across lines, which an absolutely-positioned
   // overlay can't cover reliably, so it's hidden by recoloring instead.
   inlineHidden: {
-    "&&": {
-      ...hideSpoilers(theme),
-      "&::selection, & ::selection": {
-        backgroundColor: "transparent",
-      },
+    "&&": hideSpoilers(theme),
+    "&&::selection, && ::selection": {
+      backgroundColor: "transparent",
     },
   },
 }));
@@ -75,8 +34,15 @@ function targetIsInteractiveElement(target: EventTarget | null): boolean {
 }
 
 const SpoilerOverlay = () => {
-  const classes = useStyles(styles);
-  return <div className={classes.overlay} aria-hidden="true" />;
+  return <div
+    // Hidden content is covered by an opaque overlay, rather than recolored,
+    // so that we don't have to chase down every text, border, and background
+    // color that user content (or the theme) might set inside it. The wrapper
+    // is its own stacking context, so the overlay only has to out-stack the
+    // content inside it.
+    className="absolute inset-0 z-1000 bg-panel-spoiler-block"
+    aria-hidden="true"
+  />;
 };
 
 const SpoilerBlockChild = ({ index, hidden, onHoverChange, children }: {
@@ -85,10 +51,9 @@ const SpoilerBlockChild = ({ index, hidden, onHoverChange, children }: {
   onHoverChange: (index: number, hovered: boolean) => void;
   children: React.ReactNode;
 }) => {
-  const classes = useStyles(styles);
   return (
     <div
-      className={classes.child}
+      className="relative isolate px-2 py-[0.5em] *:my-0!"
       onPointerEnter={(ev) => {
         if (!isTouchPointer(ev)) onHoverChange(index, true);
       }}
@@ -192,9 +157,13 @@ const SpoilerBlock = ({ attributes, children, inline = false, hasBlockChildren =
       {...attributes}
       className={classNames(
         attributes.className,
-        inline ? classes.inlineRoot : classes.root,
-        !inline && !hasBlockChildren && classes.wholeBlockRoot,
-        wholeBlockRevealed && classes.revealed,
+        inline ? "inline px-1 py-0.5" : "SpoilerBlock-root mx-0 my-[1em]",
+        // A block spoiler whose contents are inline (eg a legacy `p.spoiler`), which
+        // is hidden and revealed as a single unit.
+        !inline && !hasBlockChildren && "relative isolate min-h-[15px] p-2",
+        // Leaves a light grey background over the revealed spoiler to make it
+        // more obvious where it started and ended.
+        wholeBlockRevealed && "bg-panel-revealed-spoiler-block",
         inline && !wholeBlockRevealed && classes.inlineHidden,
       )}
       onPointerEnter={handlePointerEnter}

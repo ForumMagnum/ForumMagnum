@@ -2,7 +2,6 @@ import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { Paper }from '@/components/widgets/Paper';
 import AddBoxIcon from '@/lib/vendor/@material-ui/icons/src/AddBox';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useCurrentUser } from '../common/withUser';
 import { useDialog } from '@/components/common/withDialog';
 import { getTagCreateUrl, tagUserHasSufficientKarma } from '../../lib/collections/tags/helpers';
@@ -11,40 +10,16 @@ import { AnalyticsContext } from '@/lib/analyticsEvents';
 import LoginPopup from "../users/LoginPopup";
 import SectionButton from "../common/SectionButton";
 import LWPopper from "../common/LWPopper";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
-import DropdownDivider from "../dropdowns/DropdownDivider";
+import SimpleDivider from "../widgets/SimpleDivider";
 
-const styles = defineStyles("NewWikiTagButton", (theme: ThemeType) => ({
-  addTagButton: {
-    zIndex: theme.zIndexes.newWikiTagButton,
-    cursor: "pointer",
-    color: theme.palette.primary.dark,
-    marginBottom: -10,
-    display: 'flex',
-    alignItems: 'center',
-    '& svg': {
-      color: `${theme.palette.primary.dark} !important`,
-      marginRight: 4,
-    },
-    '& span': {
-      '@media (max-width: 400px)': {
-        display: 'none',
-      },
-    },
-  },
-  addTagDropdownPopper: {
-    marginTop: 8,
-    marginLeft: 12,
-  },
-}));
+const ADD_TAG_BUTTON_CLASSES = "z-3 -mb-2.5 flex cursor-pointer items-center text-primary-dark max-[401px]:[&_span]:hidden [&_svg]:mr-1 [&_svg]:text-primary-dark!";
 
 const NewWikiTagButton = ({ hideLabel=false, className }: {
   hideLabel?: boolean,
   className?: string
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { eventHandlers, hover, forceUnHover, anchorEl } = useHover();
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
@@ -63,7 +38,7 @@ const NewWikiTagButton = ({ hideLabel=false, className }: {
       <AnalyticsContext pageElementContext="newWikiTagButton">
         <div className={className}>
           <SectionButton onClick={handleLogin}>
-            <div className={classes.addTagButton}>
+            <div className={ADD_TAG_BUTTON_CLASSES}>
               <AddBoxIcon />
               {!hideLabel && <span>New Wikitag</span>}
             </div>
@@ -81,7 +56,7 @@ const NewWikiTagButton = ({ hideLabel=false, className }: {
     <AnalyticsContext pageElementContext="newWikiTagButton">
       <div {...eventHandlers} className={className}>
         <SectionButton>
-          <div className={classes.addTagButton} style={{ cursor: "pointer" }}>
+          <div className={ADD_TAG_BUTTON_CLASSES} style={{ cursor: "pointer" }}>
             <AddBoxIcon />
             {!hideLabel && <span>New Wikitag</span>}
           </div>
@@ -89,21 +64,19 @@ const NewWikiTagButton = ({ hideLabel=false, className }: {
             open={hover}
             anchorEl={anchorEl}
             placement="bottom-start"
-            className={classes.addTagDropdownPopper}
+            className="mt-2 ml-3"
           >
             <Paper>
-              <DropdownMenu>
-                <div onClick={() => forceUnHover()}>
-                  <DropdownItem title="Wiki Only" to={`${getTagCreateUrl()}?type=wiki`} />
-                  <DropdownItem title="Wiki + Tag" to={getTagCreateUrl()} />
-                  <DropdownDivider />
-                  <DropdownItem 
-                    title={<span><em>What's the difference?</em></span>} 
-                    to="/w/what-s-a-wikitag"
-                    onClick={() => forceUnHover()}
-                  />
-                </div>
-              </DropdownMenu>
+              <div onClick={() => forceUnHover()}>
+                <DropdownItem title="Wiki Only" to={`${getTagCreateUrl()}?type=wiki`} />
+                <DropdownItem title="Wiki + Tag" to={getTagCreateUrl()} />
+                <SimpleDivider />
+                <DropdownItem
+                  title={<span><em>What's the difference?</em></span>}
+                  to="/w/what-s-a-wikitag"
+                  onClick={() => forceUnHover()}
+                />
+              </div>
             </Paper>
           </LWPopper>
         </SectionButton>
@@ -113,7 +86,6 @@ const NewWikiTagButton = ({ hideLabel=false, className }: {
 };
 
 export default NewWikiTagButton;
-
 
 
  

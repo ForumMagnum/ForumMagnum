@@ -52,3 +52,5 @@ export const contentEditableStyles = defineStyles('LexicalContentEditable',(them
     whiteSpace: 'normal',
   },
 }));
+
+export type LexicalContentEditableStyles = typeof contentEditableStyles;

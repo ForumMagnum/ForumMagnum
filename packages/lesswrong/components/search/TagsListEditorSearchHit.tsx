@@ -1,23 +1,14 @@
 import React from 'react';
 import type { Hit } from 'react-instantsearch-core';
 import MetaInfo from "../common/MetaInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("TagsListEditorSearchHit", (theme: ThemeType) => ({
-  root: {
-    cursor: "pointer"
-  }
-}));
 
 const TagsListEditorSearchHit = ({hit}: {
   hit: Hit<any>,
 }) => {
-  const classes = useStyles(styles);
   const tag = (hit as SearchTag);
 
   return (
-    <div className={classes.root}>
+    <div className="cursor-pointer">
       <MetaInfo>
         {tag.name}
       </MetaInfo>
@@ -30,6 +21,5 @@ const TagsListEditorSearchHit = ({hit}: {
 
 
 export default TagsListEditorSearchHit;
-
 
 

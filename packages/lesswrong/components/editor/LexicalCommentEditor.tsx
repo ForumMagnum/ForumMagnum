@@ -1,7 +1,7 @@
 import React, { Suspense, useRef } from 'react';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
-import { defineStyles, useStyles } from '../hooks/useStyles';
+import { useStyles } from '../hooks/useStyles';
 import { usePreloadNearViewport } from '../hooks/usePreloadNearViewport';
 import { contentEditableStyles } from '../lexical/ui/contentEditableStyles';
 import Loading from '../vulcan-core/Loading';
@@ -9,12 +9,6 @@ import { focusLexicalEditorWhenReady } from './focusLexicalEditor';
 import type { LexicalEditorProps } from './LexicalEditor';
 
 const LexicalEditor = dynamic(() => import('./LexicalEditor'));
-
-const styles = defineStyles('LexicalCommentEditor', () => ({
-  unloadedEditor: {
-    position: 'relative',
-  },
-}));
 
 /**
  * The Lexical editor for writing a comment. The editor's code is large, and most
@@ -24,7 +18,6 @@ const styles = defineStyles('LexicalCommentEditor', () => ({
  * it doesn't count as focusing the comment form until then.
  */
 const LexicalCommentEditor = (props: LexicalEditorProps) => {
-  const classes = useStyles(styles);
   const editorClasses = useStyles(contentEditableStyles);
   const containerRef = useRef<HTMLDivElement>(null);
   const isUnloadedEditorFocused = useRef(false);
@@ -41,7 +34,7 @@ const LexicalCommentEditor = (props: LexicalEditorProps) => {
   };
 
   const unloadedEditor = <div
-    className={classes.unloadedEditor}
+    className="relative"
     tabIndex={0}
     data-unloaded-editor
     onFocus={(ev) => {

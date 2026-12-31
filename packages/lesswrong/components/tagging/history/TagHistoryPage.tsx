@@ -1,17 +1,16 @@
 "use client";
 
 import React, { useMemo, useState } from 'react'
+import classNames from 'classnames';
 import { useTagBySlug } from '../useTag';
 import { useLocation } from '../../../lib/routeUtil';
 import { addDefaultLensToLenses, TagLens } from '@/lib/arbital/useTagLenses';
 import keyBy from 'lodash/keyBy';
 import { RevealHiddenBlocks } from '@/components/editor/conditionalVisibilityBlock/ConditionalVisibilityBlockDisplay';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import { hasWikiLenses } from '@/lib/betas';
 import { defaultTagHistorySettings, tagGetUrl } from '@/lib/collections/tags/helpers';
-import classNames from 'classnames';
 import DeferRender from '@/components/common/DeferRender';
 import ErrorPage from "../../common/ErrorPage";
 import Error404 from "../../common/Error404";
@@ -31,42 +30,8 @@ import SingleLineFeedEvent from "../../common/SingleLineFeedEvent";
 import SectionTitle from "../../common/SectionTitle";
 import ForumIcon from "../../common/ForumIcon";
 import { MenuItem } from "../../common/Menus";
+import { HISTORY_ICON_CLASSES } from "./historyIconClasses";
 import { TagHistoryFeedQuery } from '@/components/common/feeds/feedQueries';
-
-export const tagHistoryStyles = defineStyles("TagHistoryPage", (theme: ThemeType) => ({
-  title: {
-},
-  feed: {
-    ...theme.typography.body2,
-  },
-  settings: {
-    background: theme.palette.panelBackground.default,
-    padding: 16,
-    marginBottom: 32,
-    ...theme.typography.body2,
-  },
-  dropdownSetting: {
-    marginBottom: 8,
-  },
-  checkboxSetting: {
-    marginBottom: 8,
-  },
-  checkbox: {
-    padding: 0,
-    marginRight: 4,
-  },
-  label: {
-    verticalAlign: "center",
-  },
-  feedIcon: {
-    opacity: 0.5,
-    width: 16,
-    height: 16,
-  },
-  commentIcon: {
-    marginTop: 6,
-  },
-}));
 
 export interface TagHistorySettings {
   displayFormat: "expanded"|"dense",
@@ -79,7 +44,6 @@ export interface TagHistorySettings {
 }
 
 const TagHistoryPage = ({slug}: {slug: string}) => {
-  const classes = useStyles(tagHistoryStyles);
   const { query } = useLocation();
   const focusedUser: string = query.user;
   const { tag, loading: loadingTag, error } = useTagBySlug(slug, "TagHistoryFragment");
@@ -115,7 +79,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
       lenses={lenses}
     />
 
-    <div className={classes.feed}>
+    <div className="type-body2">
     <RevealHiddenBlocks>
     <MixedTypeFeed
       query={TagHistoryFeedQuery}
@@ -126,7 +90,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
       }}
       renderers={{
         tagCreated: {
-          render: (creation: TagHistoryFragment) => <SingleLineFeedEvent icon={<ForumIcon className={classes.feedIcon} icon="Star"/>}>
+          render: (creation: TagHistoryFragment) => <SingleLineFeedEvent icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="Star"/>}>
             Created by <UsersName user={creation.user}/> at <FormatDate date={creation.createdAt}/>
           </SingleLineFeedEvent>,
         },
@@ -183,7 +147,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
             if (!application.post)
               return null;
             
-            return <SingleLineFeedEvent icon={<ForumIcon className={classes.feedIcon} icon="Tag"/>}>
+            return <SingleLineFeedEvent icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="Tag"/>}>
               Applied to <LinkToPost post={application.post}/>
               {application.user && <> by <UsersName user={application.user}/></>}
               {" "}<FormatDate date={application.createdAt}/> ago
@@ -195,7 +159,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
             if (!settings.showComments)
               return null;
             return <div>
-              <SingleLineFeedEvent icon={<ForumIcon className={classNames(classes.feedIcon, classes.commentIcon)} icon="Comment"/>}>
+              <SingleLineFeedEvent icon={<ForumIcon className={classNames("mt-1.5", HISTORY_ICON_CLASSES)} icon="Comment"/>}>
                 <CommentPool
                   key={collapseAll ? "singleLine" : "full"}
                   treeOptions={{ tag }}
@@ -210,7 +174,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
         wikiMetadataChanged: {
           render: (metadataChanges: FieldChangeFragment) => {
             return <SingleLineFeedEvent
-              icon={<ForumIcon className={classNames(classes.feedIcon)} icon="InfoCircle"/>}
+              icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="InfoCircle"/>}
             ><div>
               <UsersName documentId={metadataChanges.userId ?? undefined}/>
               {" changed "}{metadataChanges.fieldName}
@@ -222,7 +186,7 @@ const TagHistoryPage = ({slug}: {slug: string}) => {
         lensOrSummaryMetadataChanged: {
           render: (metadataChanges: FieldChangeFragment) => {
             return <SingleLineFeedEvent
-              icon={<ForumIcon className={classNames(classes.feedIcon)} icon="InfoCircle"/>}
+              icon={<ForumIcon className={HISTORY_ICON_CLASSES} icon="InfoCircle"/>}
             ><div>
               <UsersName documentId={metadataChanges.userId ?? undefined}/>
               {" changed "}{metadataChanges.fieldName}
@@ -244,11 +208,10 @@ const TagHistoryFeedSettings = ({expanded, settings, setSettings, lenses}: {
   setSettings: (newSettings: TagHistorySettings) => void
   lenses: TagLens[]
 }) => {
-  const classes = useStyles(tagHistoryStyles);
   if (!expanded) return null;
 
-  return <div className={classes.settings}>
-    <div className={classes.dropdownSetting}>
+  return <div className="mb-8 bg-panel-default p-4 type-body2">
+    <div className="mb-2">
       Format
       <Select
         value={settings.displayFormat}
@@ -260,45 +223,45 @@ const TagHistoryFeedSettings = ({expanded, settings, setSettings, lenses}: {
         <MenuItem value="dense">Dense</MenuItem>
       </Select>
     </div>
-    <div className={classes.checkboxSetting}>
+    <div className="mb-2">
       <Checkbox
-        className={classes.checkbox}
+        className="mr-1 p-0"
         checked={settings.showEdits}
         onChange={ev => setSettings({...settings, showEdits: ev.target.checked})}
       />
-      <span className={classes.label}>Show edits to contents</span>
+      <span>Show edits to contents</span>
     </div>
-    <div className={classes.checkboxSetting}>
+    <div className="mb-2">
       <Checkbox
-        className={classes.checkbox}
+        className="mr-1 p-0"
         checked={settings.showSummaryEdits}
         onChange={ev => setSettings({...settings, showSummaryEdits: ev.target.checked})}
       />
-      <span className={classes.label}>Show edits to summaries</span>
+      <span>Show edits to summaries</span>
     </div>
-    <div className={classes.checkboxSetting}>
+    <div className="mb-2">
       <Checkbox
-        className={classes.checkbox}
+        className="mr-1 p-0"
         checked={settings.showTagging}
         onChange={ev => setSettings({...settings, showTagging: ev.target.checked})}
       />
-      <span className={classes.label}>Show tagging</span>
+      <span>Show tagging</span>
     </div>
-    <div className={classes.checkboxSetting}>
+    <div className="mb-2">
       <Checkbox
-        className={classes.checkbox}
+        className="mr-1 p-0"
         checked={settings.showComments}
         onChange={ev => setSettings({...settings, showComments: ev.target.checked})}
       />
-      <span className={classes.label}>Show comments</span>
+      <span>Show comments</span>
     </div>
-    <div className={classes.checkboxSetting}>
+    <div className="mb-2">
       <Checkbox
-        className={classes.checkbox}
+        className="mr-1 p-0"
         checked={settings.showMetadata}
         onChange={ev => setSettings({...settings, showMetadata: ev.target.checked})}
       />
-      <span className={classes.label}>Show changes to metadata</span>
+      <span>Show changes to metadata</span>
     </div>
     {hasWikiLenses() && lenses.length > 1 && <div>
       Lens

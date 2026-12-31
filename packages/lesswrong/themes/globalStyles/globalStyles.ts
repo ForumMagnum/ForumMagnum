@@ -1,6 +1,6 @@
 import type { JssStyles } from "@/lib/jssStyles";
 import { miscStyles } from "./miscStyles";
-import { getTailwindPaletteVariables } from "../tailwindTheme";
+import { getThemeVariables } from "../tailwindTheme";
 import { breakpoints } from "@/lib/breakpoints";
 
 export const commentsNodeRootMarginBottom = 17
@@ -18,6 +18,8 @@ const clearStyle = (theme: ThemeType) => ({
     boxSizing: "inherit",
   },
   body: {
+    fontFamily: "var(--lw-font-sans)",
+    "--lw-bold-weight": "var(--lw-comment-bold-weight)",
     margin: 0,
     color: theme.palette.text.maxIntensity,
     "@media print": {
@@ -25,6 +27,11 @@ const clearStyle = (theme: ThemeType) => ({
     },
   },
   
+  // Has to be before the rule for headings, which overrides it
+  "b, strong": {
+    fontWeight: "var(--lw-bold-weight, bolder)",
+  },
+
   "h1, h1 *, h2, h2 *, h3, h3 *, h4, h4 *": {
     fontWeight: 500,
   },
@@ -98,11 +105,11 @@ const globalStyle = (theme: ThemeType) => ({
   ".ck-mentions-balloon": {
     "--ck-color-list-background": theme.palette.panelBackground.default,
     "--ck-color-panel-background": theme.palette.panelBackground.default,
-    "--ck-color-panel-border": theme.palette.border.mentionsBaloon,
+    "--ck-color-panel-border": "light-dark(#c4c4c4,#f5f5f5)",
     "--ck-color-text": theme.palette.text.maxIntensity,
-    "--ck-color-list-button-hover-background": theme.palette.buttons.mentions.hover,
-    "--ck-color-list-button-on-background": theme.palette.buttons.mentions.selected,
-    "--ck-color-list-button-on-background-focus": theme.palette.buttons.mentions.selectedHover,
+    "--ck-color-list-button-hover-background": theme.dark ? theme.palette.grey[100] : "#e6e6e6",
+    "--ck-color-list-button-on-background": "light-dark(#198cf0,#0c70c7)",
+    "--ck-color-list-button-on-background-focus": "light-dark(#0e7fe1,#0b62ae)",
   },
   
   // CkEditor's inline comments have a yellow background highlight. In some
@@ -236,16 +243,14 @@ type Enumerate<N extends number, Acc extends number[] = []> =
 type IntRange<F extends number, T extends number> =
   Exclude<Enumerate<T>, Enumerate<F>>;
 
-const makeDialogueCommentStyles = (
-  theme: ThemeType,
-  selector: (i: number) => string,
-  style: (color: string) => JssStyles,
-) => {
+const dialogueAuthorColorStyles = (theme: ThemeType) => {
   const count = 6;
   const result: JssStyles = {};
   for (let i = 1 as IntRange<1, 7>; i <= count; i++) {
     const color = theme.palette.text.debateComment[`${i}`];
-    result[selector(i)] = style(color);
+    result[`&[user-order="${i}"] .dialogue-message-header, &[user-order="${i}"] .dialogue-message-input-header`] = {
+      color: `${color} !important`,
+    };
   }
   return result;
 }
@@ -264,13 +269,6 @@ const dialogueStyle = (theme: ThemeType) => ({
     order: 2,
     borderRadius: 3,
     border: '2px solid !important',
-    ...makeDialogueCommentStyles(
-      theme,
-      (i) => `&[user-order="${i}"] .dialogue-message-input-header`,
-      (color) => ({
-        color: `${color} !important`,
-      }),
-    ),
   },
 
   '.dialogue-message-input-header': {
@@ -296,14 +294,9 @@ const dialogueStyle = (theme: ThemeType) => ({
     marginTop: 6,
     position: 'relative',
     padding: '22px 8px 8px 0px',
-    ...makeDialogueCommentStyles(
-      theme,
-      (i) => `&[user-order="${i}"] .dialogue-message-header`,
-      (color) => ({
-        color: `${color} !important`,
-      }),
-    ),
   },
+
+  '.dialogue-message, .dialogue-message-input': dialogueAuthorColorStyles(theme),
 
   '.dialogue-message p, .dialogue-message-input p': {
     marginBottom: '0px !important'
@@ -377,7 +370,7 @@ const audioPlayerStyles = (theme: ThemeType) => ({
 })
 
 export const globalStyles = (theme: ThemeType) => ({
-  ":root": getTailwindPaletteVariables(theme),
+  ":root": getThemeVariables(theme),
   ...clearStyle(theme),
   ...globalStyle(theme),
   ...commentsStyle(theme),

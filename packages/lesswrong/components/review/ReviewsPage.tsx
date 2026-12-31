@@ -5,34 +5,8 @@ import { Link } from '../../lib/reactRouterWrapper';
 import classNames from 'classnames';
 import SingleColumnSection from "../common/SingleColumnSection";
 import ReviewsList from "./ReviewsList";
-import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
-
-const styles = defineStyles("ReviewsPage", (theme: ThemeType) => ({
-  yearLinks: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: 14,
-    padding: 16,
-    backgroundColor: theme.palette.background.translucentBackground
-  },
-  yearLink: {
-    ...theme.typography.body2,
-    fontSize: theme.typography.body1.fontSize,
-    color: theme.palette.grey[500],
-    marginRight: 14,
-    '&:hover': {
-      opacity: .5
-    }
-  },
-  selected: {
-    color: theme.palette.grey[900]
-  }
-}));
-
 
 export const ReviewsPage = ({reviewYear}: {reviewYear?: ReviewYear}) => {
-  const classes = useStyles(styles);
   const { params } = useLocation()
 
   if (params.year !== 'all') {
@@ -42,8 +16,11 @@ export const ReviewsPage = ({reviewYear}: {reviewYear?: ReviewYear}) => {
   const defaultSort = reviewYear === REVIEW_YEAR ? 'new' : 'top'
 
   return <SingleColumnSection>
-    <div className={classes.yearLinks}>
-      {[...reviewYears].map(year => <Link className={classNames(classes.yearLink, {[classes.selected]: year === reviewYear})} to={`/reviews/${year}`} key={year}>
+    <div className="flex flex-wrap gap-3.5 bg-translucent-background p-4">
+      {[...reviewYears].map(year => <Link className={classNames(
+        "mr-3.5 type-body2 text-[18.2px] hover:opacity-50",
+        year === reviewYear ? "text-grey-900" : "text-grey-500",
+      )} to={`/reviews/${year}`} key={year}>
         {year}
       </Link>)}
     </div>
@@ -52,6 +29,5 @@ export const ReviewsPage = ({reviewYear}: {reviewYear?: ReviewYear}) => {
 }
 
 export default ReviewsPage;
-
 
 

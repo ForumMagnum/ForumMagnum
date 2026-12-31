@@ -4,7 +4,6 @@ import NoContent from "../common/NoContent";
 import PostsItemNewCommentsListNode from "./PostsItemNewCommentsListNode";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
 
 const CommentsListMultiQuery = gql(`
   query multiCommentPostsDialogItemNewCommentsListQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -16,8 +15,6 @@ const CommentsListMultiQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('PostsDialogItemNewCommentsList', (theme: ThemeType) => ({}))
 
 const PostsDialogItemNewCommentsList = ({ terms, post, treeOptions }: {
   terms: CommentsViewTerms,

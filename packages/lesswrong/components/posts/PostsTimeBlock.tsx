@@ -18,9 +18,6 @@ import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { usePreloadNearViewport } from "@/components/hooks/usePreloadNearViewport";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const PostsListWithVotesMultiQuery = gql(`
   query multiPostPostsTimeBlockQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -45,52 +42,6 @@ const PostExcerptQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('PostsTimeBlock', (theme: ThemeType) => ({
-  root: {
-    marginBottom: 32
-  },
-  timeBlockTitle: {
-    whiteSpace: "pre",
-    textOverflow: "ellipsis",
-    ...theme.typography.postStyle,
-    position: "sticky",
-    zIndex: 1,
-    paddingTop: 4,
-    paddingBottom: 4,
-  },
-  smallScreenTitle: {
-    [breakpoints.down('xs')]: {
-      display: "none",
-    },
-  },
-  largeScreenTitle: {
-    [breakpoints.up('sm')]: {
-      display: "none",
-    },
-  },
-  loadMore: {
-    marginTop: 6,
-  },
-  noPosts: {
-    marginLeft: 23,
-    color: theme.palette.text.dim
-  },
-  posts: {
-    boxShadow: theme.palette.boxShadow.default,
-    marginBottom: 0,
-  },
-  subtitle: {},
-  frontpageSubtitle: {
-    marginBottom: 6
-  },
-  otherSubtitle: {
-    marginTop: 6,
-    marginBottom: 6
-  },
-  divider: {
-  }
-}));
 
 interface PostTypeOptions {
   name: ContentTypeString
@@ -153,7 +104,6 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
   showTagFilter?: boolean,
   linkTitle?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const [noShortform, setNoShortform] = useState(false);
   const [noTags, setNoTags] = useState(false);
 
@@ -215,22 +165,22 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
 
   const postGroups = getPostGroups(filteredPosts ?? [], groupByPostType);
 
-  const title = <Typography variant="headline" className={classes.timeBlockTitle}>
+  const title = <Typography variant="headline" className="PostsTimeBlock-timeBlockTitle sticky z-1 py-1 type-post text-ellipsis whitespace-pre">
     {['yearly', 'monthly'].includes(timeframe) && <div>
       {getTitle(null)}
     </div>}
     {['weekly', 'daily'].includes(timeframe) && <div>
-      <div className={classes.smallScreenTitle}>
+      <div className="max-sm:hidden">
         {getTitle('xsDown')}
       </div>
-      <div className={classes.largeScreenTitle}>
+      <div className="sm:hidden">
         {getTitle('smUp')}
       </div>
     </div>}
   </Typography>;
 
   return (
-    <div className={classes.root}>
+    <div className="mb-8">
       {linkTitle
         ? <QueryLink merge rel="nofollow" query={{
             after: after.format("YYYY-MM-DD"),
@@ -243,7 +193,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
       }
 
       <div>
-        { noPosts && <div className={classes.noPosts}>
+        { noPosts && <div className="ml-[23px] text-dim">
           No posts for {
           timeframe === 'daily'
             ? dateForTitle.format('MMMM Do YYYY')
@@ -257,11 +207,11 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
           if (groupPosts.length > 0 || (loading && isFriendlyUI())) {
             return <div key={type?.name ?? "ungrouped"}>
               {type && <div
-                className={type.name === 'frontpage' ? classes.frontpageSubtitle : classes.otherSubtitle}
+                className={type.name === 'frontpage' ? "mb-1.5" : "my-1.5"}
               >
-                <ContentType type={type.name} label={type.label} className={classes.subtitle} />
+                <ContentType type={type.name} label={type.label} />
               </div>}
-              <div className={classes.posts}>
+              <div className="shadow-default">
                 {!groupPosts.length && isFriendlyUI() && <PostsLoading placeholderCount={10} />}
                 {groupPosts.map((post, i) =>
                   <PostsTimeBlockItem
@@ -275,7 +225,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
           }
         })}
 
-        {(filteredPosts && filteredPosts.length < totalCount!) && <div className={classes.loadMore}>
+        {(filteredPosts && filteredPosts.length < totalCount!) && <div className="mt-1.5">
           <LoadMore
             {...loadMoreProps}
           />
@@ -298,7 +248,7 @@ const PostsTimeBlock = ({terms, timeBlockLoadComplete, dateForTitle, getTitle, b
           reportEmpty={reportEmptyTags}
         />}
       </div>
-      {showDivider && !loading && <div className={classes.divider}>
+      {showDivider && !loading && <div>
         <Divider wings={false} />
       </div>}
     </div>

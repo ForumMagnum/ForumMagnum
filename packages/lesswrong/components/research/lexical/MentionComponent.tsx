@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon, { type ForumIconName } from '@/components/common/ForumIcon';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useLexicalNodeSelection } from '@lexical/react/useLexicalNodeSelection';
@@ -18,53 +17,11 @@ import {
 } from 'lexical';
 import type { MentionKind } from './mentionFormat';
 import { useResearchNavigationContext } from './ResearchEditorContext';
-import { researchWarmAlpha, researchRadius } from '../researchStyleUtils';
 
 const KIND_ICON: Record<MentionKind, ForumIconName> = {
   doc: 'Document',
   conv: 'ChatBubbleLeftRight',
 };
-
-const styles = defineStyles('MentionComponent', (theme: ThemeType) => ({
-  root: {
-    display: 'inline-flex',
-    alignItems: 'baseline',
-    gap: 4,
-    padding: '0 6px 0 4px',
-    margin: '0 1px',
-    borderRadius: researchRadius.xs,
-    background: researchWarmAlpha(0.06),
-    border: theme.palette.greyBorder('1px', 0.08),
-    color: theme.palette.text.primary,
-    fontSize: '0.95em',
-    lineHeight: 1.4,
-    whiteSpace: 'nowrap',
-    verticalAlign: 'baseline',
-    userSelect: 'none',
-    cursor: 'default',
-    '&:hover': {
-      background: researchWarmAlpha(0.1),
-    },
-  },
-  selected: {
-    outline: `2px solid ${theme.palette.primary.main}`,
-  },
-  icon: {
-    flex: 'none',
-    alignSelf: 'center',
-    color: theme.palette.text.dim,
-    '--icon-size': '12px',
-  },
-  title: {
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  empty: {
-    fontStyle: 'italic',
-    color: theme.palette.text.dim,
-  },
-}));
 
 interface MentionComponentProps {
   nodeKey: NodeKey;
@@ -74,7 +31,6 @@ interface MentionComponentProps {
 }
 
 export default function MentionComponent({ nodeKey, kind, id, title }: MentionComponentProps) {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const [isSelected, setSelected, clearSelection] = useLexicalNodeSelection(nodeKey);
   const [selection, setSelection] = useState<BaseSelection | null>(null);
@@ -133,11 +89,14 @@ export default function MentionComponent({ nodeKey, kind, id, title }: MentionCo
   return (
     <span
       ref={ref}
-      className={classNames(classes.root, isFocused && classes.selected)}
+      className={classNames(
+        "mx-px inline-flex cursor-default items-baseline gap-1 rounded-[6px] border border-grey-alpha/8 bg-research-warm/6 pr-1.5 pl-1 align-baseline text-[0.95em] leading-[1.4] whitespace-nowrap text-primary select-none hover:bg-research-warm/10",
+        isFocused && "outline-2 outline-primary-main",
+      )}
       data-testid="research-mention-chip"
     >
-      <ForumIcon icon={KIND_ICON[kind]} className={classes.icon} />
-      <span className={classNames(classes.title, !title && classes.empty)}>
+      <ForumIcon icon={KIND_ICON[kind]} className="flex-none self-center text-dim [--icon-size:12px]" />
+      <span className={classNames("min-w-0 overflow-hidden text-ellipsis", !title && "text-dim italic")}>
         {title || '(untitled)'}
       </span>
     </span>

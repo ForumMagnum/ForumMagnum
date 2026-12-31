@@ -6,19 +6,18 @@ import { sequenceGetPageUrl } from "../../lib/collections/sequences/helpers";
 import { collectionGetPageUrl } from "../../lib/collections/collections/helpers";
 import withErrorBoundary from '../common/withErrorBoundary';
 import classNames from 'classnames';
-import { NEW_COMMENT_MARGIN_BOTTOM } from '../comments/constants';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { cloudinaryCloudName } from '@/lib/instanceSettings';
 import { getReviewPhase, postEligibleForReview, postPassedNomination, REVIEW_YEAR } from '../../lib/reviewUtils';
 import { PostsItemConfig, usePostsItem } from './usePostsItem';
-import PostsItemTrailingButtons, { MENU_WIDTH, DismissButton } from './PostsItemTrailingButtons';
+import PostsItemTrailingButtons, { DismissButton } from './PostsItemTrailingButtons';
 import DebateIcon from '@/lib/vendor/@material-ui/icons/src/Forum';
 import { highlightMarket } from '@/lib/collections/posts/annualReviewMarkets';
 import PostsItemTagRelevance from "../tagging/PostsItemTagRelevance";
 import EventVicinity from "../localGroups/EventVicinity";
 import PostsItemComments from "./PostsItemComments";
 import KarmaDisplay from "../common/KarmaDisplay";
-import PostsTitle, { undimReadTitleOnHover } from "./PostsTitle";
+import PostsTitle, { undimReadTitleOnHoverClass } from "./PostsTitle";
 import PostsUserAndCoauthors from "./PostsUserAndCoauthors";
 import LWTooltip from "../common/LWTooltip";
 import PostActionsButton from "../dropdowns/posts/PostActionsButton";
@@ -37,419 +36,21 @@ import PostReadCheckbox from "./PostReadCheckbox";
 import PostMostValuableCheckbox from "./PostMostValuableCheckbox";
 import { ResponseIcon } from "./PostsPage/RSVPs";
 import { maybeDate } from '@/lib/utils/dateUtils';
-import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import AnimatedExpansion from '../common/AnimatedExpansion';
 import AnimatedCollapse from '../common/AnimatedCollapse';
 import { InteractionWrapper, useClickableCell } from '../common/useClickableCell';
 import { TooltipGroup } from '../common/TooltipGroup';
 import PostsItemTooltipTray, { postsItemTooltipPlacements } from './PostsItemTooltipTray';
-import { breakpoints } from '@/lib/breakpoints';
 
-export const KARMA_WIDTH = 32;
+export const LW_POSTS_ITEM_CLASSES = "relative min-w-0 hover:[&_.PostsItemTrailingButtons-actions]:opacity-20 hover:[&_.PostsItemTrailingButtons-archiveButton]:opacity-20";
 
-export const postsItemBackgroundStyles = (theme: ThemeType) => ({
-  background: theme.palette.panelBackground.default,
-  ...(theme.dark && {
-    background: theme.palette.panelBackground.bannerAdTranslucent,
-    backdropFilter: theme.palette.filters.bannerAdBlur,
-    ...isIfAnyoneBuildsItFrontPage({
-      background: theme.palette.panelBackground.bannerAdTranslucentDeep,
-    })
-  })
-});
+export const LW_POSTS_ITEM_BACKGROUND_CLASSES = "w-full bg-panel-banner-ad-translucent backdrop-filter-none dark:backdrop-blur-[10px]";
 
-export const styles = defineStyles("LWPostsItem", (theme: ThemeType) => ({
-  row: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    
-    // On the If Anyone Builds It front page, replace the 2px bottom border
-    // with a rectangular element with a blur, so the background can show
-    // through.
-    // This breaks the layout on Sequence pages (where the component is already
-    // a horizontal flexbox)
-    ...isIfAnyoneBuildsItFrontPage({
-      flexDirection: "column",
-      '&::after': {
-        height: 2,
-        content: '""',
-        width: '100%',
-        backdropFilter: theme.palette.filters.bannerAdBlur,
-      },
-    }),
-  },
-  root: {
-    position: "relative",
-    minWidth: 0,
-    [breakpoints.down('xs')]: {
-      width: "100%"
-    },
-    '&:hover .PostsItemTrailingButtons-actions': {
-      opacity: .2,
-    },
-    '&:hover .PostsItemTrailingButtons-archiveButton': {
-      opacity: .2,
-    }
-  },
-  background: {
-    width: "100%",
-    ...postsItemBackgroundStyles(theme),
-  },
-  checkboxWidth: {
-    width: "calc(100% - 24px)"
-  },
-  translucentBackground: {
-    width: "100%",
-    background: theme.palette.panelBackground.translucent,
-    backdropFilter: "blur(1px)"
-  },
-  metadataRow: {
-    // Anchor the trailing buttons to the post row, excluding expanded comments.
-    position: "relative",
-  },
-  interaction: {
-    display: "contents",
-  },
-  postsItem: {
-    display: "flex",
-    position: "relative",
-    padding: 10,
-    paddingLeft: 6,
-    alignItems: "center",
-    flexWrap: "nowrap",
-    cursor: "pointer",
-    ...undimReadTitleOnHover(theme),
-    [breakpoints.down('xs')]: {
-      flexWrap: "wrap",
-      paddingTop: 8,
-      paddingBottom: 8,
-      paddingLeft: 5
-    },
-  },
-  withGrayHover: {
-    '&:hover': {
-      backgroundColor: `light-dark(${theme.palette.panelBackground.postsItemHover},${theme.palette.panelBackground.bannerAdTranslucentHeavy})`,
-    },
-  },
-  hasSmallSubtitle: {
-    '&&': {
-      top: -5,
-    }
-  },
-  hasSequenceImage: {
-    paddingRight: 0,
-  },
-  bottomBorder: {
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-    ...isIfAnyoneBuildsItFrontPage({
-      borderBottom: "none",
-    }),
-  },
-  commentsBackground: {
-    backgroundColor: theme.palette.panelBackground.postsItemExpandedComments,
-    [breakpoints.down('xs')]: {
-      paddingLeft: 4,
-      paddingRight: 4
-    }
-  },
-  karma: {
-    width: KARMA_WIDTH,
-    marginRight: 4,
-    [breakpoints.down('xs')]:{
-      width: "unset",
-      justifyContent: "flex-start",
-      marginLeft: 2,
-      marginRight: 8
-    }
-  },
-  karmaPredictedReviewWinner: {
-    color: theme.palette.review.winner
-  },
-  title: {
-    minHeight: 26,
-    flex: 1500,
-    maxWidth: "fit-content",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    marginRight: 12,
-    [breakpoints.up('sm')]: {
-      position: "relative",
-      top: 3,
-    },
-    [breakpoints.down('xs')]: {
-      order:-1,
-      height: "unset",
-      maxWidth: "unset",
-      width: "100%",
-      paddingRight: 8,
-      flex: "unset",
-    },
-    '& a:hover, & a:active': {
-      opacity: 1,
-    },
-  },
-  spacer: {
-    flex: 1,
-    [breakpoints.down('xs')]: {
-      display: "none"
-    },
-  },
-  author: {
-    '&&': {
-      flex: 1000,
-    },
-    justifyContent: "flex",
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis", // I'm not sure this line worked properly?
-    marginRight: 12,
-    zIndex: theme.zIndexes.postItemAuthor,
-    flex: 1000,
-    maxWidth: "fit-content",
-    ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdDim,
-    }),
-    [breakpoints.down('xs')]: {
-      justifyContent: "flex-end",
-      width: "unset",
-      marginLeft: 0,
-      flex: "unset"
-    },
-    '& a:hover, & a:active': {
-      opacity: 1,
-    },
-  },
-  event: {
-    maxWidth: 250,
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis", // I'm not sure this line worked properly?
-    marginRight: 12,
-    [breakpoints.down('xs')]: {
-      width: "unset",
-      marginLeft: 0,
-    }
-  },
-  newCommentsSection: {
-    width: "100%",
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingTop: 8,
-    cursor: "pointer",
-    marginBottom: NEW_COMMENT_MARGIN_BOTTOM,
-    [breakpoints.down('xs')]: {
-      padding: 0,
-    }
-  },
-  actions: {
-    opacity: 0,
-    display: "flex",
-    position: "absolute",
-    top: 0,
-    right: -MENU_WIDTH - 6,
-    width: MENU_WIDTH,
-    height: "100%",
-    cursor: "pointer",
-    alignItems: "center",
-    justifyContent: "center",
-    [breakpoints.down('sm')]: {
-      display: "none"
-    }
-  },
-  archiveButton: {
-    opacity: 0,
-    display: "flex",
-    position: "absolute",
-    top: 1,
-    right: -3*MENU_WIDTH,
-    width: MENU_WIDTH,
-    height: "100%",
-    cursor: "pointer",
-    alignItems: "center",
-    justifyContent: "center",
-    [breakpoints.down('sm')]: {
-      display: "none"
-    }
-  },
-  mobileSecondRowSpacer: {
-    [breakpoints.up('sm')]: {
-      display: "none",
-    },
-    flexGrow: 1,
-    height: 24,
-  },
-  mobileActions: {
-    cursor: "pointer",
-    width: MENU_WIDTH,
-    opacity: .5,
-    marginRight: 8,
-    display: "none",
-    [breakpoints.down('xs')]: {
-      display: "block"
-    }
-  },
-  mobileIcons: {
-    [breakpoints.up('sm')]: {
-      display: "none"
-    }
-  },
-  mobileDismissButton: {
-    display: "none",
-    opacity: 0.75,
-    verticalAlign: "middle",
-    position: "relative",
-    cursor: "pointer",
-    right: 10,
-    [breakpoints.down('xs')]: {
-      display: "inline-block"
-    }
-  },
-  subtitle: {
-    color: theme.palette.grey[700],
-    fontFamily: theme.typography.commentStyle.fontFamily,
+export const LW_POSTS_ITEM_ROW_CLASSES = "relative flex! cursor-pointer flex-nowrap items-center py-2.5 pl-1.5 max-sm:flex-wrap max-sm:pl-[5px]";
 
-    [breakpoints.up('sm')]: {
-      position: "absolute",
-      left: 42,
-      bottom: 5,
-      zIndex: theme.zIndexes.nextUnread,
-    },
-    [breakpoints.down('xs')]: {
-      order: -1,
-      width: "100%",
-      marginTop: -2,
-      marginBottom: 3,
-      marginLeft: 1,
-    },
-    "& a": {
-      color: theme.palette.primary.main,
-    },
-  },
-  sequenceImage: {
-    position: "relative",
-    marginLeft: -60,
-    opacity: 0.6,
-    height: 48,
-    width: 146,
-
-    // Negative margins that are the opposite of the padding on postsItem, since
-    // the image extends into the padding.
-    marginTop: -12,
-    marginBottom: -12,
-    [breakpoints.down('xs')]: {
-      marginTop: 0,
-      marginBottom: 0,
-      position: "absolute",
-      overflow: 'hidden',
-      right: 0,
-      bottom: 0,
-      height: "100%",
-    },
-
-    // Overlay a white-to-transparent gradient over the image
-    "&:after": {
-      content: "''",
-      position: "absolute",
-      width: "100%",
-      height: "100%",
-      left: 0,
-      top: 0,
-      background: `linear-gradient(to right, ${theme.palette.panelBackground.default} 0%, ${theme.palette.panelBackground.translucent2} 60%, transparent 100%)`,
-    }
-  },
-  sequenceImageImg: {
-    height: 48,
-    width: 146,
-    [breakpoints.down('xs')]: {
-      height: "100%",
-      width: 'auto'
-    },
-  },
-  reviewCounts: {
-    width: 50
-  },
-  noReviews: {
-    color: theme.palette.grey[400]
-  },
-  dense: {
-    paddingTop: 7,
-    paddingBottom:8
-  },
-  withRelevanceVoting: {
-      marginLeft: 28
-  },
-  bookmark: {
-    marginLeft: 4,
-    marginRight: 12,
-    position: "relative",
-    height: 22,
-  },
-  isRead: {
-    ...isIfAnyoneBuildsItFrontPage({
-      background: theme.palette.panelBackground.bannerAdTranslucent,
-      backdropFilter: theme.palette.filters.bannerAdBlur,
-    }),
-  },
-  checkbox: {
-    marginRight: 10
-  },
-  mostValuableCheckbox: {
-    marginLeft: 5
-  },
-  commentsIcon: {
-    marginLeft: 8
-  },
-  reviewPostButton: {
-    marginLeft: 10,
-    [breakpoints.down('xs')]: {
-      marginRight: -8,
-    }
-  },
-  unreadDebateResponsesIcon: {
-    height: 14,
-    position: 'relative',
-    top: 2,
-    color: theme.palette.primary.main
-  },
-  unreadDebateResponseCount: {
-    paddingLeft: 4,
-    color: theme.palette.primary.main
-  }, 
-  unreadDebateResponseContainer: {
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.5
-    }
-  },
-  rsvps: {
-    position: "relative",
-    top: 2,
-    [breakpoints.down('xs')]: {
-      marginRight: 16,
-    },
-  },
-  rsvpCount: {
-    position: "relative",
-    top: -2,
-    fontSize: "1rem",
-    fontWeight: 300,
-    color: theme.palette.greyAlpha(0.9),
-  },
-  afterSpacerWrap: {
-    [breakpoints.down('xs')]: {
-      flexBasis: '100%',
-    },
-  },
-  tertiaryRow: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    marginLeft: "auto",
-    flexShrink: 0,
-  },
-}), { stylePriority: 1 });
+export const LW_POSTS_ITEM_TITLE_CLASSES = "mr-3 min-h-[26px] max-w-fit flex-1500 overflow-hidden text-ellipsis max-sm:-order-1 max-sm:h-auto max-sm:w-full max-sm:max-w-none max-sm:flex-initial max-sm:pr-2 sm:relative [&_a]:hover:opacity-100 [&_a]:active:opacity-100";
+const NEW_COMMENTS_SECTION_CLASSES = "mb-[1.3em] w-full cursor-pointer px-4 pt-2 max-sm:p-0";
+const RSVP_COUNT_CLASSES = "relative -top-0.5 text-[1rem] font-[300] text-grey-alpha/90";
 
 export type PostsList2Props = PostsItemConfig;
 
@@ -499,7 +100,6 @@ const LWPostsItem = (props: PostsItemConfig) => {
     className,
   } = usePostsItem(props);
 
-  const classes = useStyles(styles);
   const rowRef = useRef<HTMLDivElement>(null);
   const { onClick: navigateToPost } = useClickableCell({href: postLink, ignoreLinks: true});
 
@@ -509,50 +109,56 @@ const LWPostsItem = (props: PostsItemConfig) => {
 
   return (
     <AnalyticsContext {...analyticsProps}>
-      <div className={classes.row}>
-        {showReadCheckbox && <div className={classes.checkbox}>
+      <div className="flex items-center justify-between">
+        {showReadCheckbox && <div className="mr-2.5">
           <PostReadCheckbox post={post} width={14} />
         </div>}
         <div className={classNames(
-          classes.root,
+          LW_POSTS_ITEM_CLASSES,
           className,
-          {
-            [classes.background]: !translucentBackground,
-            [classes.checkboxWidth]: showReadCheckbox,
-            [classes.translucentBackground]: translucentBackground,
-            [classes.bottomBorder]: showBottomBorder,
-            [classes.commentsBackground]: renderComments,
-            [classes.isRead]: isRead && !showReadCheckbox  // readCheckbox and post-title read-status don't aesthetically match
-          })}
+          translucentBackground ? "backdrop-blur-[1px]" : "backdrop-filter-none dark:backdrop-blur-[10px]",
+          showReadCheckbox && !translucentBackground ? "w-[calc(100%_-_24px)]" : "w-full",
+          renderComments && "bg-grey-50 max-sm:px-1",
+          !renderComments && (translucentBackground ? "bg-panel-translucent" : "bg-panel-banner-ad-translucent"),
+          showBottomBorder && "border-b-item-separator",
+        )}
         >
           <TooltipGroup anchorRef={rowRef} tray={<PostsItemTooltipTray />}>
-            <div ref={rowRef} className={classes.metadataRow} onClick={navigateToPost}>
+            <div
+              ref={rowRef}
+              // Anchor the trailing buttons to the post row, excluding expanded comments.
+              className="relative"
+              onClick={navigateToPost}
+            >
               <PostsItemTooltipWrapper
                 post={post}
                 placement={postsItemTooltipPlacements.post}
                 className={classNames(
-                  classes.postsItem,
-                  classes.withGrayHover, {
-                    [classes.dense]: dense,
-                    [classes.withRelevanceVoting]: !!tagRel,
-                    [classes.hasSequenceImage]: !!resumeReading,
-                  }
+                  LW_POSTS_ITEM_ROW_CLASSES,
+                  "hover:bg-panel-posts-item-hover dark:hover:bg-panel-banner-ad-translucent-heavy",
+                  undimReadTitleOnHoverClass,
+                  resumeReading ? "pr-0" : "pr-2.5",
+                  dense ? "pt-[7px] pb-2" : "max-sm:py-2",
+                  !!tagRel && "ml-7",
                 )}
               >
-                {tagRel && <InteractionWrapper className={classes.interaction}>
+                {tagRel && <InteractionWrapper className="contents">
                   <PostsItemTagRelevance tagRel={tagRel} />
                 </InteractionWrapper>}
                 {showKarma && <PostsItem2MetaInfo className={classNames(
-                  classes.karma, {
-                    [classes.karmaPredictedReviewWinner]: highlightMarket(annualReviewMarketInfo, forumType)
-                  })}>
+                  "mr-1 w-8 max-sm:mr-2 max-sm:ml-0.5 max-sm:w-auto max-sm:justify-start",
+                  highlightMarket(annualReviewMarketInfo, forumType) && "text-review-winner",
+                )}>
                   {post.isEvent
-                    ? <InteractionWrapper className={classes.interaction}><AddToCalendarButton post={post} /></InteractionWrapper>
+                    ? <InteractionWrapper className="contents"><AddToCalendarButton post={post} /></InteractionWrapper>
                     : <KarmaDisplay document={post} placement={postsItemTooltipPlacements.karma} />
                   }
                 </PostsItem2MetaInfo>}
 
-                <span className={classNames(classes.title, {[classes.hasSmallSubtitle]: !!resumeReading})}>
+                <span className={classNames(
+                  LW_POSTS_ITEM_TITLE_CLASSES,
+                  resumeReading ? "-top-[5px]" : "sm:top-[3px]",
+                )}>
                   <AnalyticsTracker
                       eventType={"postItem"}
                       eventProps={{mountedPostId: post._id, mountedPostScore: post.score, mountedPostBaseScore: post.baseScore}}
@@ -572,7 +178,7 @@ const LWPostsItem = (props: PostsItemConfig) => {
                 </span>
 
                 {(resumeReading?.sequence || resumeReading?.collection) &&
-                  <div className={classes.subtitle}>
+                  <div className="text-grey-700 max-sm:-order-1 max-sm:-mt-0.5 max-sm:mb-[3px] max-sm:ml-px max-sm:w-full sm:absolute sm:bottom-[5px] sm:left-[42px] sm:z-next-unread [&_a]:text-primary-main">
                     {resumeReading.numRead ? "Next unread in " : "First post in "}<Link to={
                       resumeReading.sequence
                         ? sequenceGetPageUrl(resumeReading.sequence)
@@ -585,33 +191,33 @@ const LWPostsItem = (props: PostsItemConfig) => {
                   </div>
                 }
 
-                {post.isEvent && !post.onlineEvent && <PostsItem2MetaInfo className={classes.event}>
+                {post.isEvent && !post.onlineEvent && <PostsItem2MetaInfo className="mr-3 max-w-[250px] truncate max-sm:ml-0 max-sm:w-auto">
                   <EventVicinity post={post} />
                 </PostsItem2MetaInfo>}
                 {/* space in-between title and author if there is width remaining */}
-                <span className={classes.spacer} />
+                <span className="flex-1 max-sm:hidden" />
 
-                {isLW && post.isEvent && post.rsvpCounts?.yes>=5 && <PostsItem2MetaInfo className={classes.rsvps}>
+                {isLW && post.isEvent && post.rsvpCounts?.yes>=5 && <PostsItem2MetaInfo className="relative top-0.5 max-sm:mr-4">
                   {post.rsvpCounts?.yes && <>
                     <ResponseIcon response="yes"/>
-                    <span className={classes.rsvpCount}>{post.rsvpCounts.yes}</span>
+                    <span className={RSVP_COUNT_CLASSES}>{post.rsvpCounts.yes}</span>
                   </>}
                   {post.rsvpCounts?.maybe && <>
                     <ResponseIcon response="maybe"/>
-                    <span className={classes.rsvpCount}>{post.rsvpCounts.maybe}</span>
+                    <span className={RSVP_COUNT_CLASSES}>{post.rsvpCounts.maybe}</span>
                   </>}
                 </PostsItem2MetaInfo>}
 
-                {showAuthor && <PostsItem2MetaInfo className={classes.author}>
-                  <InteractionWrapper className={classes.interaction}>
+                {showAuthor && <PostsItem2MetaInfo className="z-post-item-author mr-3 max-w-fit flex-1000! truncate max-sm:ml-0 max-sm:w-auto max-sm:justify-end [&_a]:hover:opacity-100 [&_a]:active:opacity-100">
+                  <InteractionWrapper className="contents">
                     <PostsUserAndCoauthors post={post} abbreviateIfLong={true} newPromotedComments={hasNewPromotedComments} tooltipPlacement={postsItemTooltipPlacements.user}/>
                   </InteractionWrapper>
                 </PostsItem2MetaInfo>}
 
-                {!!post.unreadDebateResponseCount && <PostsItem2MetaInfo className={classes.unreadDebateResponseContainer}>
-                  <InteractionWrapper className={classes.interaction}>
-                    <div className={classes.unreadDebateResponseCount} onClick={!!post.collabEditorDialogue ? toggleDialogueMessages : toggleComments}>
-                      <DebateIcon className={classes.unreadDebateResponsesIcon}/>
+                {!!post.unreadDebateResponseCount && <PostsItem2MetaInfo className="cursor-pointer hover:opacity-50">
+                  <InteractionWrapper className="contents">
+                    <div className="pl-1 text-primary-main" onClick={!!post.collabEditorDialogue ? toggleDialogueMessages : toggleComments}>
+                      <DebateIcon className="relative top-0.5 h-3.5 text-primary-main"/>
                       {post.unreadDebateResponseCount}
                     </div>
                   </InteractionWrapper>
@@ -619,21 +225,21 @@ const LWPostsItem = (props: PostsItemConfig) => {
 
                 {showDate && <PostsItemDate post={post} useCuratedDate={useCuratedDate} emphasizeIfNew={emphasizeIfNew} tooltipPlacement={postsItemTooltipPlacements.date} />}
 
-                <div className={classes.mobileSecondRowSpacer}/>
-                <div className={classes.tertiaryRow}>
-                  {reviewIsActive && <div className={classes.mobileSecondRowSpacer}/>}
-                  {showIcons && <div className={classes.mobileIcons}>
+                <div className="h-6 grow sm:hidden"/>
+                <div className="ml-auto flex shrink-0 flex-row items-center">
+                  {reviewIsActive && <div className="h-6 grow sm:hidden"/>}
+                  {showIcons && <div className="sm:hidden">
                     <PostsItemIcons post={post} />
                   </div>}
 
-                  {<div className={classes.mobileActions}>
-                    {!resumeReading && <InteractionWrapper className={classes.interaction}>
+                  {<div className="mr-2 w-[18px] cursor-pointer opacity-50 sm:hidden">
+                    {!resumeReading && <InteractionWrapper className="contents">
                       <PostActionsButton post={post} autoPlace />
                     </InteractionWrapper>}
                   </div>}
 
-                  {!resumeReading && showCommentsIcon && <div className={classes.commentsIcon}>
-                    <InteractionWrapper className={classes.interaction}>
+                  {!resumeReading && showCommentsIcon && <div className="ml-2">
+                    <InteractionWrapper className="contents">
                       <PostsItemComments
                         small={false}
                         commentCount={commentCount}
@@ -644,12 +250,12 @@ const LWPostsItem = (props: PostsItemConfig) => {
                     </InteractionWrapper>
                   </div>}
 
-                  {getReviewPhase() === "NOMINATIONS" && <InteractionWrapper className={classes.interaction}>
+                  {getReviewPhase() === "NOMINATIONS" && <InteractionWrapper className="contents">
                     <PostsItemReviewVote post={post}/>
                   </InteractionWrapper>}
 
-                  {postEligibleForReview(post) && postPassedNomination(post) && getReviewPhase() === "REVIEWS" && <span className={classes.reviewPostButton}>
-                    <InteractionWrapper className={classes.interaction}>
+                  {postEligibleForReview(post) && postPassedNomination(post) && getReviewPhase() === "REVIEWS" && <span className="ml-2.5 max-sm:-mr-2">
+                    <InteractionWrapper className="contents">
                       <ReviewPostButton post={post} year={REVIEW_YEAR+""} reviewMessage={<LWTooltip title={<div><div>What was good about this post? How it could be improved? Does it stand the test of time?</div><p><em>{post.reviewCount || "No"} review{post.reviewCount !== 1 && "s"}</em></p></div>} placement="top">
                       Review
                     </LWTooltip>}/>
@@ -658,28 +264,35 @@ const LWPostsItem = (props: PostsItemConfig) => {
 
                   {(showNominationCount || showReviewCount) && <LWTooltip title={reviewCountsTooltip} placement="top">
 
-                    <PostsItem2MetaInfo className={classes.reviewCounts}>
+                    <PostsItem2MetaInfo className="w-[50px]">
                       {showNominationCount && <span>{post.nominationCount2019 || 0}</span>}
                       {/* TODO:(Review) still 2019 */}
-                      {showReviewCount && <span>{" "}<span className={classes.noReviews}>{" "}•{" "}</span>{post.reviewCount2019 || <span className={classes.noReviews}>0</span>}</span>}
+                      {showReviewCount && <span>{" "}<span className="text-grey-400">{" "}•{" "}</span>{post.reviewCount2019 || <span className="text-grey-400">0</span>}</span>}
                     </PostsItem2MetaInfo>
 
                   </LWTooltip>}
                 </div>
-                {bookmark && <div className={classes.bookmark}>
-                  <InteractionWrapper className={classes.interaction}>
+                {bookmark && <div className="relative mr-3 ml-1 h-[22px]">
+                  <InteractionWrapper className="contents">
                     <BookmarkButton documentId={post._id} collectionName="Posts" initial={post.isBookmarked}/>
                   </InteractionWrapper>
                 </div>}
-                <div className={classes.mobileDismissButton}>
-                  {showDismissButton && <InteractionWrapper className={classes.interaction}>
+                <div className="relative right-2.5 inline-block cursor-pointer align-middle opacity-75 sm:hidden">
+                  {showDismissButton && <InteractionWrapper className="contents">
                     <DismissButton {...{showDismissButton, onDismiss}} />
                   </InteractionWrapper>}
                 </div>
 
                 {resumeReading &&
-                  <div className={classes.sequenceImage}>
-                    <img className={classes.sequenceImageImg}
+                  <div className={classNames(
+                    "relative -ml-[60px] h-12 w-[146px] opacity-60",
+                    // Negative margins that are the opposite of the padding around it, since
+                    // the image extends into the padding.
+                    "-my-3 max-sm:absolute max-sm:right-0 max-sm:bottom-0 max-sm:my-0 max-sm:h-full max-sm:overflow-hidden",
+                    // Overlay a white-to-transparent gradient over the image
+                    "after:absolute after:top-0 after:left-0 after:h-full after:w-full after:bg-[linear-gradient(to_right,var(--lw-background-color-panel-default)_0%,var(--lw-background-color-panel-translucent2)_60%,transparent_100%)]",
+                  )}>
+                    <img className="h-12 w-[146px] max-sm:h-full max-sm:w-auto"
                       src={`https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/c_fill,dpr_2.0,g_custom,h_96,q_auto,w_292/v1/${
                         resumeReading.sequence?.gridImageId
                           || resumeReading.collection?.gridImageId
@@ -689,7 +302,7 @@ const LWPostsItem = (props: PostsItemConfig) => {
                   </div>
                 }
               </PostsItemTooltipWrapper>
-              <InteractionWrapper className={classes.interaction}>
+              <InteractionWrapper className="contents">
                 <PostsItemTrailingButtons
                   {...{
                     post,
@@ -708,7 +321,7 @@ const LWPostsItem = (props: PostsItemConfig) => {
 
           <AnimatedCollapse expanded={renderComments}>
             <AnimatedExpansion expanded={renderComments && !condensedAndHiddenComments}>
-              <div className={classes.newCommentsSection}>
+              <div className={NEW_COMMENTS_SECTION_CLASSES}>
                 <PostsItemNewCommentsWrapper
                   terms={commentTerms}
                   post={post}
@@ -721,11 +334,11 @@ const LWPostsItem = (props: PostsItemConfig) => {
             </AnimatedExpansion>
           </AnimatedCollapse>
 
-          {renderDialogueMessages && <div className={classes.newCommentsSection}>
+          {renderDialogueMessages && <div className={NEW_COMMENTS_SECTION_CLASSES}>
             <PostsItemNewDialogueResponses postId={post._id} unreadCount={post.unreadDebateResponseCount} />
           </div>}
         </div>
-        {showMostValuableCheckbox && <div className={classes.mostValuableCheckbox}>
+        {showMostValuableCheckbox && <div className="ml-[5px]">
           <PostMostValuableCheckbox post={post} />
         </div>}
       </div>

@@ -11,71 +11,27 @@ import ContentStyles from "../common/ContentStyles";
 import LinkPostMessage from "../posts/LinkPostMessage";
 import { RejectedContentControls } from "./RejectedContentControls";
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
-const styles = defineStyles("SunshineNewUserPostItem", (theme: ThemeType) => ({
-  row: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap"
-  },
-  post: {
-    marginTop: 16,
-    marginBottom: 16,
-    fontSize: "1.1em",
-  },
-  postBody: {
-    marginTop: 12,
-    fontSize: "1rem",
-    // '& li, & h1, & h2, & h3': {
-    //   fontSize: "1rem"
-    // }
-  },
-  vote: {
-    marginRight: 10
-  },
-  rejection: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    paddingLeft: 8,
-    width: "100%",
-    marginBottom: 8,
-    backgroundColor: theme.palette.grey[200],
-  },
-  expandCollapseButton: {
-    cursor: 'pointer',
-    display: 'inline-flex',
-    alignItems: 'center',
-    marginRight: 8,
-    color: theme.palette.grey[600],
-    '&:hover': {
-      color: theme.palette.grey[800],
-    }
-  },
-}));
+const ROW_CLASSES = "flex flex-wrap items-center justify-between";
 
 export const SunshineNewUserPostItem = ({post}: {
   post: SunshinePostsList,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [isCollapsed, setIsCollapsed] = useState(!!post.rejected);
 
-  return <div className={classes.post}>
-    <div className={classes.rejection}>
-      <ForumIcon className={classes.expandCollapseButton} icon={isCollapsed ? "ThickChevronRight" : "ThickChevronDown"} onClick={() => setIsCollapsed(!isCollapsed)} />
+  return <div className="my-4 text-[1.1em]">
+    <div className="mb-2 flex w-full flex-wrap items-center justify-between bg-grey-200 pl-2">
+      <ForumIcon className="mr-2 inline-flex cursor-pointer items-center text-grey-600 hover:text-grey-800" icon={isCollapsed ? "ThickChevronRight" : "ThickChevronDown"} onClick={() => setIsCollapsed(!isCollapsed)} />
       <RejectedContentControls contentWrapper={{ collectionName: 'Posts', document: post }} />
     </div>
-    <div className={classes.row}>
-      <div className={classes.row}>
+    <div className={ROW_CLASSES}>
+      <div className={ROW_CLASSES}>
         <Link to={postGetPageUrl(post)}>
           <PostsTitle post={post} showIcons={false} wrap />
           {(post.status !== 2) && <MetaInfo>[Spam] {post.status}</MetaInfo>}
         </Link>
-        <span className={classes.vote}>
+        <span className="mr-2.5">
           <SmallSideVote document={post} collectionName="Posts" />
         </span>
         <MetaInfo>
@@ -89,7 +45,7 @@ export const SunshineNewUserPostItem = ({post}: {
         <PostActionsButton post={post} />
       </div>
     </div>
-    {!post.draft && !isCollapsed && <div className={classes.postBody}>
+    {!post.draft && !isCollapsed && <div className="mt-3 text-[1rem]">
       <LinkPostMessage post={post} />
       <ContentStyles contentType="postHighlight">
         <div dangerouslySetInnerHTML={{ __html: (post.contents?.html || "") }} />

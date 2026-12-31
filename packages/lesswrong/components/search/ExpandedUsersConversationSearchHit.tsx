@@ -7,68 +7,8 @@ import FormatDate from "../common/FormatDate";
 import UsersProfileImage from "../users/UsersProfileImage";
 import ForumIcon from "../common/ForumIcon";
 import SearchHighlight from "./SearchHighlight";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("ExpandedUsersConversationSearchHit", (theme: ThemeType) => ({
-  root: {
-    maxWidth: 600,
-    paddingTop: 2,
-    paddingBottom: 2,
-    marginBottom: 18
-  },
-  link: {
-    display: "flex",
-    columnGap: 14,
-    cursor: "pointer",
-    '&:hover': {
-      opacity: 0.8
-    }
-  },
-  profilePhotoCol: {
-    flex: 'none'
-  },
-  displayNameRow: {
-    display: "flex",
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: 16,
-    rowGap: '3px',
-    color: theme.palette.grey[600],
-    fontSize: 12,
-    fontFamily: theme.typography.fontFamily,
-  },
-  metaInfo: {
-    display: "flex",
-    alignItems: 'center',
-    columnGap: 3
-  },
-  metaInfoIcon: {
-    fontSize: 12,
-    color: theme.palette.grey[500],
-  },
-  displayName: {
-    fontSize: 18,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[800],
-    fontWeight: 600,
-  },
-  role: {
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 12,
-    color: theme.palette.grey[600],
-    marginTop: 3
-  },
-  snippet: {
-    overflowWrap: "break-word",
-    fontFamily: theme.typography.fontFamily,
-    wordBreak: "break-word",
-    fontSize: 14,
-    lineHeight: '21px',
-    color: theme.palette.grey[700],
-    marginTop: 5
-  }
-}))
+const SNIPPET_CLASSES = "mt-[5px] font-sans text-[14px] leading-[21px] wrap-anywhere text-grey-700";
 
 const ExpandedUsersConversationSearchHit = ({hit, currentUser, onClose, onSelect, isModInbox = false, className}: {
   hit: Hit<any>;
@@ -78,32 +18,31 @@ const ExpandedUsersConversationSearchHit = ({hit, currentUser, onClose, onSelect
   isModInbox?: boolean;
   className?: string;
 }) => {
-  const classes = useStyles(styles);
   const user = hit as SearchUser;
 
   return (
-    <div className={classNames(className, classes.root)}>
-      <div onClick={() => onSelect(user)} className={classes.link}>
+    <div className={classNames("mb-[18px] max-w-[600px] py-0.5", className)}>
+      <div onClick={() => onSelect(user)} className="flex cursor-pointer gap-x-3.5 hover:opacity-80">
         {isFriendlyUI() && (
-          <div className={classes.profilePhotoCol}>
+          <div className="flex-none">
             <UsersProfileImage user={user} size={36} />
           </div>
         )}
         <div>
-          <div className={classes.displayNameRow}>
-            <span className={classes.displayName}><SearchHighlight hit={hit} attribute="displayName">{user.displayName}</SearchHighlight></span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-[3px] text-[12px] text-grey-600">
+            <span className="text-[18px] font-semibold text-grey-800"><SearchHighlight hit={hit} attribute="displayName">{user.displayName}</SearchHighlight></span>
             <FormatDate date={user.createdAt} />
-            <span className={classes.metaInfo}>
-              <ForumIcon icon="Star" className={classes.metaInfoIcon} /> {user.karma}
+            <span className="flex items-center gap-x-[3px]">
+              <ForumIcon icon="Star" className="text-grey-500 [--icon-size:12px]" /> {user.karma}
             </span>
           </div>
           {(user.jobTitle || user.organization) && (
-            <div className={classes.role}>
+            <div className="mt-[3px] text-[12px] text-grey-600">
               {user.jobTitle} {user.organization ? `@ ${user.organization}` : ""}
             </div>
           )}
-          <div className={classes.snippet}>
-            <Snippet className={classes.snippet} attribute="bio" hit={user} tagName="mark" />
+          <div className={SNIPPET_CLASSES}>
+            <Snippet className={SNIPPET_CLASSES} attribute="bio" hit={user} tagName="mark" />
           </div>
         </div>
       </div>
@@ -112,6 +51,5 @@ const ExpandedUsersConversationSearchHit = ({hit, currentUser, onClose, onSelect
 };
 
 export default ExpandedUsersConversationSearchHit;
-
 
 

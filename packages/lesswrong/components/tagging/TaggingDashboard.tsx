@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { QueryLink } from '../../lib/reactRouterWrapper';
 import { useLocation } from '../../lib/routeUtil';
 import { fieldIn } from '../../lib/utils/typeGuardUtils';
@@ -20,9 +21,6 @@ import SingleColumnSection from "../common/SingleColumnSection";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const TagFlagFragmentMultiQuery = gql(`
   query multiTagFlagTaggingDashboardQuery($selector: TagFlagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -56,71 +54,9 @@ const TagFlagEditFragmentQuery = gql(`
   }
 `);
 
-const SECTION_WIDTH = 960
-
-const styles = defineStyles("TaggingDashboard", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 32,
-    maxWidth: SECTION_WIDTH,
-    marginLeft: "auto",
-    marginRight: "auto",
-    [breakpoints.up('md')]: {
-      width: SECTION_WIDTH // TODO: replace this hacky solution with a more comprehensive refactoring of SingleColumnSection. 
-      // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
-    }
-  },
-  flagList: {
-    marginBottom: 8
-  },
-  editButton: {
-    marginLeft: 8
-  },
-  collapseButton: {
-    marginLeft: 8
-  },
-  loadMore: {
-    ...theme.typography.commentStyle,
-    color: theme.palette.lwTertiary.main,
-    display: "inline-block",
-    lineHeight: "1.5rem",
-    flexGrow: 1,
-    textAlign: "left",
-    fontWeight: 400
-  },
-  feeds: {
-    display: "flex",
-    alignItems: "left"
-  },
-  header: {
-    ...theme.typography.display3,
-    ...theme.typography.commentStyle,
-    marginTop: 0,
-  },
-  navigationLinks: {
-    ...theme.typography.commentStyle,
-    display: "block",
-    paddingBottom: 3,
-    opacity: 1,
-    color: theme.palette.icon.maxIntensity,
-    lineHeight: "0.9em",
-    fontWeight: 300,
-    fontSize: "1.5rem"
-  },
-  navigationLinksDivider: {
-    display: "block",
-    width: "260px",
-    borderBottom: theme.palette.border.faint,
-    marginRight: "auto",
-    marginBottom: "4px",
-    // paddingBottom: "8px"
-  },
-  sectionPositioning: {
-    paddingBottom: "10px"
-  }
-}))
+const NAVIGATION_LINKS_DIVIDER_CLASSES = "mr-auto mb-1 block w-[260px] border-b border-grey-alpha/10";
 
 const TaggingDashboard = () => {
-  const classes = useStyles(styles);
   const { query } = useLocation();
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser()
@@ -173,21 +109,26 @@ const TaggingDashboard = () => {
   const dashboardTagsNameAlt = "Wikitags";
 
   return <div>
-    <div className={classes.root}>
-      <div className={classes.navigationLinks}>
-        <div className={classes.navigationLinksDivider}/>
+    <div className={classNames(
+      "mx-auto mb-8 max-w-[960px]",
+      // TODO: replace this hacky solution with a more comprehensive refactoring of SingleColumnSection.
+      // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
+      "md:w-[960px]",
+    )}>
+      <div className="pb-[3px] text-[1.5rem] leading-[0.9em] font-[300] text-max-intensity">
+        <div className={NAVIGATION_LINKS_DIVIDER_CLASSES}/>
         <p><a href="#Pages_in_need_of_work">{dashboardTagsNameAlt} in Need of Work</a></p>
         <p><a href="#Newest_tags">Newest Wikitag</a></p>
         <p><a href="#Tag_voting_activity">Wikitag Voting Activity</a></p>
         <p><a href="#Tag_activity_feed">Combined {dashboardTagsNameAlt} Activity Feed</a></p>
-        <div className={classes.navigationLinksDivider}/>
+        <div className={NAVIGATION_LINKS_DIVIDER_CLASSES}/>
       </div>
       <div id="Pages_in_need_of_work">
         <SectionTitle title={`${dashboardTagsNameAlt} in Need of Work`}>
           <SectionButton>
             {query.focus && <QueryLink query={{}}> Reset Filter </QueryLink>}
             {currentUser?.isAdmin &&
-              <span className={classes.editButton} onClick={() => openDialog({
+              <span className="ml-2" onClick={() => openDialog({
                 name: "TagFlagEditAndNewForm",
                 contents: ({onClose}) => <TagFlagEditAndNewForm
                   onClose={onClose}
@@ -201,7 +142,7 @@ const TaggingDashboard = () => {
               </span>
             }
             <a
-              className={classes.collapseButton}
+              className="ml-2"
               onClick={async () => {
                  setCollapsed(!collapsed)
                  if (currentUser) {
@@ -214,7 +155,7 @@ const TaggingDashboard = () => {
             > {collapsed ? "Uncollapse" : "Collapse"} {"Wikitags"}</a>
           </SectionButton>
         </SectionTitle>
-        <div className={classes.flagList}>
+        <div className="mb-2">
           <QueryLink query={query.focus === "allPages" ? {} : {focus: "allPages"}}>
             <TagFlagItem itemType={"allPages"} style={query.focus === "allPages" ? "black" : "grey"}/>
           </QueryLink>
@@ -232,21 +173,21 @@ const TaggingDashboard = () => {
           flagId={query.focus}
           collapse={collapsed}
         />)}
-        <div className={classes.loadMore}>
+        <div className="inline-block grow text-left leading-[1.5rem] font-normal text-lw-tertiary-main">
           <LoadMore {...loadMoreProps}/>
         </div>
       </div>
     </div>
     <SingleColumnSection>
-      <div id="Newest_tags" className={classes.sectionPositioning}>
+      <div id="Newest_tags" className="pb-2.5">
         <SectionTitle title={`Newest Wikitags`}/>
         <NewTagsList showHeaders={false}/>
       </div>
-      <div id="Tag_voting_activity" className={classes.sectionPositioning}>
+      <div id="Tag_voting_activity" className="pb-2.5">
         <SectionTitle title="Wikitag Voting Activity"/>
         <TagVoteActivity showHeaders={false} showNewTags={false} limit={10} itemsPerPage={100}/>
       </div>
-      <div id="Tag_activity_feed" className={classes.sectionPositioning}>
+      <div id="Tag_activity_feed" className="pb-2.5">
         <TagActivityFeed pageSize={20}/>
       </div>
     </SingleColumnSection>

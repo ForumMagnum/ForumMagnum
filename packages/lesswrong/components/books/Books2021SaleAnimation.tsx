@@ -1,13 +1,13 @@
 import classNames from 'classnames';
 import React from 'react';
-import { postBodyStyles } from '../../themes/stylePiping';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HIDE_2021_BOOK_BANNER_COOKIE } from '../../lib/cookies/cookies';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
+import ContentStyles from '../common/ContentStyles';
 
-const collapsedStyles = (theme: ThemeType) => ({
+const collapsedStyles = () => ({
   '& .book-container': {
     left: 'calc(var(--book-animation-left-offset, -100px) + var(--collapsed-position) - 90px)',
   },
@@ -22,46 +22,7 @@ const collapsedStyles = (theme: ThemeType) => ({
   },
 })
 
-const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
-  buyButton: {
-    display: 'flex',
-    alignItems: 'center'
-  },
-
-  hide: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    fontSize: 15,
-    marginLeft: 16
-  },
-
-  amazonButton: {
-    ...theme.typography.commentStyle,
-    height: '36px',
-    background: theme.palette.buttons.bookCheckoutButton,
-    paddingLeft: 16,
-    paddingRight: 16,
-    color: `${theme.palette.buttons.primaryDarkText} !important`,
-    fontSize: '14px',
-    border: 0,
-    fontWeight: '500',
-    cursor: 'pointer',
-    letterSpacing: '0.6',
-    borderRadius: '6px',
-    transition: 'all 0.2s ease',
-    boxShadow: `0px 4px 5.5px 0px ${theme.palette.greyAlpha(0.07)}`,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    '&:hover': {
-      opacity: 0.8
-    },
-  
-  },
-  success: {
-    '& .parent-container': {
-      ...collapsedStyles(theme)
-    }
-  },
+const styles = defineStyles('Books2021SaleAnimation', () => ({
   root: {
     [breakpoints.down('md')]: {
       display: 'none'
@@ -133,9 +94,7 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
     '& .book:hover': {
       opacity: 1
     },
-    '& .parent-container:not(:hover)': {
-      ...collapsedStyles(theme)
-    },
+    '& .parent-container:not(:hover)': collapsedStyles(),
     '& .book > .cover': {
       position: 'absolute',
       background: 'white',
@@ -282,19 +241,11 @@ const styles = defineStyles('Books2021SaleAnimation', (theme: ThemeType) => ({
       '--negative-half-spine-width': '-12.28px'
     },
 
-    '&:has(.parent-container:hover) $revealedContent': {
+    '&:has(.parent-container:hover) .Books2021SaleAnimation-revealedContent': {
       opacity: 0,
       transition: 'opacity 0.5s ease',
     },
   },
-  revealedContent: {
-    ...postBodyStyles(theme),
-    position: 'absolute',
-    right: 0,
-    opacity: 1,
-    transition: 'opacity 1.5s cubic-bezier(1, -0.11, 0.66, 0.99) 0.5s',
-    maxWidth: '300px'
-  }
 }), { allowNonThemeColors: true })
 
 const Books2021SaleAnimation = ({successContent}: {
@@ -406,7 +357,7 @@ const Books2021SaleAnimation = ({successContent}: {
           </a>
         </div>
       </div>
-      <div className={classes.revealedContent}>
+      <ContentStyles contentType="post" className="Books2021SaleAnimation-revealedContent absolute right-0 max-w-[300px] opacity-100 transition-opacity delay-500 duration-1500 ease-[cubic-bezier(1,-0.11,0.66,0.99)]">
           <h2>LessWrong Books Holiday Sale</h2>
           <p>
             Until Christmas buy the "Best of LessWrong" books for 10% off, or buy all three for 20% off.
@@ -414,15 +365,15 @@ const Books2021SaleAnimation = ({successContent}: {
           <p>
             134 essays in 13 books written by 64 authors. Curated by the LessWrong community. 
           </p>
-          <div className={classes.buyButton}>
-            <a className={classes.amazonButton} href="https://www.amazon.com/Map-that-Reflects-Territory-LessWrong/dp/1736128507/">
+          <div className="flex items-center">
+            <a className="flex h-9 cursor-pointer items-center justify-center rounded-[6px] border-none bg-book-checkout-button px-4 type-comment text-[14px] font-medium text-always-white! shadow-[0_4px_5.5px_0_--alpha(var(--lw-color-grey-alpha)/7%)] transition-all duration-200 hover:opacity-80" href="https://www.amazon.com/Map-that-Reflects-Territory-LessWrong/dp/1736128507/">
               Buy on Amazon
             </a>
-            <a className={classes.hide} onClick={() => setCookie(HIDE_2021_BOOK_BANNER_COOKIE,"true")}> 
+            <a className="ml-4 font-sans text-[15px]" onClick={() => setCookie(HIDE_2021_BOOK_BANNER_COOKIE,"true")}>
               Hide this banner
             </a>
           </div>
-      </div>
+      </ContentStyles>
     </div>
   )
 }

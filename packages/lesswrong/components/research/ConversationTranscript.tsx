@@ -2,61 +2,21 @@
 
 import React, { useMemo } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { ConversationEventRow } from './ConversationEventRow';
 import { TranscriptItemsList } from './ConversationTranscriptItems';
 import { buildTranscriptItems } from './transcriptItems';
 import { ResearchQuestionCard } from './ResearchQuestionCard';
 import { collectAskUserQuestionAnswers, extractAskUserQuestion, toolResultToolUseId } from './researchAskUserQuestion';
-import { researchMono, researchScrollbars } from './researchStyleUtils';
 import { useTranscriptScroll } from './hooks/useTranscriptScroll';
 import type { ConversationEvent, StreamStatus } from './hooks/useConversationStream';
+import { RESEARCH_SCROLLBARS_CLASSES } from '@/components/research/researchSharedStyles';
 
 function toolResultAnswersAsked(event: ConversationEvent, askedToolUseIds: Set<string>): boolean {
   const id = toolResultToolUseId(event);
   return id !== null && askedToolUseIds.has(id);
 }
 
-const styles = defineStyles('ConversationTranscript', (theme: ThemeType) => ({
-  root: {
-    flex: 1,
-    minHeight: 0,
-    overflowY: 'auto',
-    overflowAnchor: 'none',
-    padding: '10px 2px 12px 0',
-    ...researchScrollbars(theme),
-  },
-  content: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  statusLine: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 7,
-    marginTop: 6,
-    fontFamily: researchMono,
-    fontSize: 11.5,
-    color: theme.palette.text.dim,
-  },
-  workingGlyph: {
-    color: theme.palette.primary.main,
-    animation: '$workingPulse 1.4s ease-in-out infinite',
-  },
-  '@keyframes workingPulse': {
-    '0%, 100%': { opacity: 0.35 },
-    '50%': { opacity: 1 },
-  },
-  errorLine: {
-    color: theme.palette.error?.main ?? theme.palette.text.primary,
-  },
-  empty: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: theme.palette.text.dim,
-    padding: '8px 0',
-  },
-}));
+const STATUS_LINE_CLASSES = "mt-1.5 flex items-baseline gap-[7px] font-research-mono text-[11.5px]";
 
 interface ConversationTranscriptProps {
   conversationId: string;
@@ -81,8 +41,6 @@ export const ConversationTranscript = ({
   loadOlder,
   maxContentWidth,
 }: ConversationTranscriptProps) => {
-  const classes = useStyles(styles);
-
   const { scrollRef, contentRef, onScroll } = useTranscriptScroll({
     events,
     resetKey: conversationId,
@@ -132,14 +90,17 @@ export const ConversationTranscript = ({
   );
 
   return (
-    <div className={classes.root} ref={scrollRef} onScroll={onScroll}>
+    <div className={classNames(
+      RESEARCH_SCROLLBARS_CLASSES,
+      "min-h-0 flex-1 overflow-y-auto pt-2.5 pr-0.5 pb-3 [overflow-anchor:none]",
+    )} ref={scrollRef} onScroll={onScroll}>
       <div
-        className={classes.content}
+        className="flex flex-col"
         ref={contentRef}
         style={maxContentWidth ? { maxWidth: maxContentWidth, marginLeft: 'auto', marginRight: 'auto', width: '100%' } : undefined}
       >
         {events.length === 0 && !turnInFlight ? (
-          <div className={classes.empty}>
+          <div className="py-2 text-[13px] text-dim italic">
             {status === 'loading' ? 'Loading transcript…' : 'No output yet.'}
           </div>
         ) : null}
@@ -165,13 +126,13 @@ export const ConversationTranscript = ({
           }}
         />
         {turnInFlight ? (
-          <div className={classes.statusLine}>
-            <span className={classes.workingGlyph}>✻</span>
+          <div className={classNames(STATUS_LINE_CLASSES, "text-dim")}>
+            <span className="animate-[workingPulse_1.4s_ease-in-out_infinite] text-primary-main">✻</span>
             <span>working…</span>
           </div>
         ) : null}
         {status === 'error' && error ? (
-          <div className={classNames(classes.statusLine, classes.errorLine)} title={error}>
+          <div className={classNames(STATUS_LINE_CLASSES, "text-error-main")} title={error}>
             ✕ {error}
           </div>
         ) : null}

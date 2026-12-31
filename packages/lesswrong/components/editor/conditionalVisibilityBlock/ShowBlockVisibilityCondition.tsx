@@ -1,46 +1,26 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { conditionalVisibilityModes, ConditionalVisibilitySettings } from './conditionalVisibility';
-
-const styles = defineStyles("ShowBlockVisibilityCondition", (theme: ThemeType) => ({
-  root: {
-    border: theme.palette.border.normal,
-    borderRadius: 4,
-    padding: 8,
-    margin: 8,
-  },
-  condition: {
-    marginBottom: 8,
-  },
-  conditionType: {
-    fontWeight: "bold",
-  },
-  contents: {
-  },
-}));
 
 const ShowBlockVisibilityCondition = ({options, children}: {
   options: ConditionalVisibilitySettings
   children: React.ReactNode
 }) => {
-  const classes = useStyles(styles);
   const mode = conditionalVisibilityModes[options?.type];
   if (!mode) return null;
 
-  return <div className={classes.root}>
-    <div className={classes.condition}>
+  return <div className="m-2 rounded-[4px] border border-grey-alpha/20 p-2">
+    <div className="mb-2">
       {('inverted' in options && options.inverted) ? "!" : ""}
       {(options.type === "ifPathBeforeOrAfter") && (options.order==="before" ? "If before " : "If after")}
-      <span className={classes.conditionType}>{options.type !== "ifPathBeforeOrAfter" && mode.label}</span>
+      <span className="font-bold">{options.type !== "ifPathBeforeOrAfter" && mode.label}</span>
       {('otherPage' in options) ? options.otherPage : ""}
     </div>
-    <div className={classes.contents}>
+    <div>
       {children}
     </div>
   </div>
 }
 
 export default ShowBlockVisibilityCondition;
-
 
 

@@ -1,53 +1,21 @@
 import React from 'react';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PastWarnings', (theme: ThemeType) => ({
-  root: {
-    marginTop: 16,
-    paddingTop: 16,
-    borderTop: theme.palette.border.commentBorder,
-    textAlign: 'center'
-  },
-  report: {
-    marginTop: 8,
-    fontSize: '1rem',
-    color: theme.palette.grey[600],
-    '& em': {
-      color: theme.palette.grey[500],
-      fontSize: '.8rem',
-      marginLeft: 8
-    }
-  },
-  alert: {
-    color: theme.palette.error.main,
-    fontSize: "3rem"
-  },
-  date: {
-    color: theme.palette.grey[500],
-    fontSize: ".8rem",
-    marginLeft: 8
-  },
-  alertTime: {
-    color: theme.palette.error.main,
-    display: "block",
-    fontSize: "1.2rem",
-    marginLeft: 0
-  }
-}));
 
 export const PastWarnings = ({petrovDayActions, side, general}: {
   petrovDayActions: PetrovDayActionInfo[],
   side: 'east' | 'west',
   general?: boolean
 }) => {
-  const classes = useStyles(styles);
   const reports = side === 'east' ? petrovDayActions.filter(action => action.actionType === 'eastPetrovAllClear' || action.actionType === 'eastPetrovNukesIncoming') : petrovDayActions.filter(action => action.actionType === 'westPetrovAllClear' || action.actionType === 'westPetrovNukesIncoming')
   
-  return <div className={classes.root}>
-    {reports.map(({_id, actionType, createdAt}) => <div key={_id} className={classNames(classes.report, general && actionType.includes("NukesIncoming") && classes.alert)}>
-      {actionType.includes('AllClear') ? 'All Clear' : 'Nukes Incoming'} <span className={classNames(classes.date, general && actionType.includes("NukesIncoming") && classes.alertTime)}>{new Date(createdAt).toLocaleTimeString()}</span>
+  return <div className="mt-4 border-t border-comment-border pt-4 text-center">
+    {reports.map(({_id, actionType, createdAt}) => <div key={_id} className={classNames(
+      "mt-2 [&_em]:ml-2 [&_em]:text-[0.8rem] [&_em]:text-grey-500",
+      general && actionType.includes("NukesIncoming") ? "text-[3rem] text-error-main" : "text-[1rem] text-grey-600",
+    )}>
+      {actionType.includes('AllClear') ? 'All Clear' : 'Nukes Incoming'} <span className={
+        general && actionType.includes("NukesIncoming") ? "ml-0 block text-[1.2rem] text-error-main" : "ml-2 text-[0.8rem] text-grey-500"
+      }>{new Date(createdAt).toLocaleTimeString()}</span>
     </div>)}
     {reports.length === 0 && <em>No reports yet</em>}
   </div>;

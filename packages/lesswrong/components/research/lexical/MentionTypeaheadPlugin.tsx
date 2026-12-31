@@ -22,14 +22,7 @@ import { EditorUserModeContext } from '@/components/common/sharedContexts';
 import { EditorUserMode } from '@/components/editor/lexicalPlugins/suggestions/EditorUserMode';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import {
-  typeaheadPopover,
-  typeaheadList,
-  typeaheadListItem,
-  typeaheadItem,
-  componentPickerMenu,
-} from '@/components/lexical/styles/typeaheadStyles';
+import { LEXICAL_TYPEAHEAD_POPOVER_CLASSES, LEXICAL_TYPEAHEAD_ITEM_CLASSES, LEXICAL_TYPEAHEAD_LIST_CLASSES } from '@/components/lexical/styles/typeaheadStyles';
 import ForumIcon, { type ForumIconName } from '@/components/common/ForumIcon';
 import { $createMentionNode } from './MentionNode';
 import { type MentionKind } from './mentionFormat';
@@ -55,54 +48,6 @@ const KIND_UNTITLED_LABEL: Record<MentionKind, string> = {
   conv: 'Untitled conversation',
 };
 
-const styles = defineStyles('MentionTypeahead', (theme: ThemeType) => ({
-  popover: {
-    ...typeaheadPopover(theme),
-    ...componentPickerMenu(),
-    minWidth: 280,
-    maxWidth: 380,
-  },
-  list: {
-    ...typeaheadList(theme),
-    maxHeight: 320,
-  },
-  listItem: typeaheadListItem(theme),
-  item: {
-    ...typeaheadItem(theme),
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: 10,
-    padding: '6px 10px',
-  },
-  icon: {
-    flex: 'none',
-    marginTop: 2,
-    color: theme.palette.text.dim,
-    '--icon-size': '14px',
-  },
-  iconAssistant: {
-    color: theme.palette.primary.main,
-  },
-  body: {
-    flex: 1,
-    minWidth: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 1,
-  },
-  title: {
-    fontSize: 13,
-    color: theme.palette.text.primary,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  meta: {
-    fontSize: 11,
-    color: theme.palette.text.dim,
-  },
-}));
-
 interface MentionOption {
   kind: MentionKind;
   id: string;
@@ -125,7 +70,6 @@ interface MentionTypeaheadPluginProps {
 
 export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProps) {
   const [editor] = useLexicalComposerContext();
-  const classes = useStyles(styles);
   const [queryString, setQueryString] = useState<string | null>(null);
   const { flash } = useMessages();
   const externalModeContext = useContext(EditorUserModeContext);
@@ -220,12 +164,11 @@ export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProp
       ) => (
         anchorElementRef.current && options.length
           ? ReactDOM.createPortal(
-              <div className={classes.popover}>
-                <ul className={classes.list}>
+              <div className={classNames(LEXICAL_TYPEAHEAD_POPOVER_CLASSES, "w-[200px] max-w-[380px] min-w-[280px]")}>
+                <ul className={classNames(LEXICAL_TYPEAHEAD_LIST_CLASSES, "max-h-80")}>
                   {options.map((option, i) => (
                     <MentionMenuRow
                       key={option.key}
-                      classes={classes}
                       index={i}
                       option={option}
                       isSelected={selectedIndex === i}
@@ -247,7 +190,6 @@ export function MentionTypeaheadPlugin({ projectId }: MentionTypeaheadPluginProp
 }
 
 interface MentionMenuRowProps {
-  classes: Record<string, string>;
   isSelected: boolean;
   onClick: () => void;
   onMouseEnter: () => void;
@@ -256,7 +198,6 @@ interface MentionMenuRowProps {
 }
 
 function MentionMenuRow({
-  classes,
   isSelected,
   onClick,
   onMouseEnter,
@@ -268,7 +209,11 @@ function MentionMenuRow({
     <li
       key={option.key}
       tabIndex={-1}
-      className={classNames(classes.item, classes.listItem, { selected: isSelected })}
+      className={classNames(
+        LEXICAL_TYPEAHEAD_ITEM_CLASSES,
+        "items-start gap-2.5 px-2.5 py-1.5",
+        isSelected ? "bg-grey-200" : "bg-grey-0",
+      )}
       ref={option.setRefElement}
       role="option"
       aria-selected={isSelected}
@@ -278,11 +223,14 @@ function MentionMenuRow({
     >
       <ForumIcon
         icon={KIND_ICON[data.kind]}
-        className={classNames(classes.icon, data.kind === 'conv' && classes.iconAssistant)}
+        className={classNames(
+          "mt-0.5 flex-none [--icon-size:14px]",
+          data.kind === 'conv' ? "text-primary-main" : "text-dim",
+        )}
       />
-      <span className={classes.body}>
-        <span className={classes.title}>{data.title}</span>
-        <span className={classes.meta}>{data.metaText}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-px">
+        <span className="truncate text-[13px] text-primary">{data.title}</span>
+        <span className="text-[11px] text-dim">{data.metaText}</span>
       </span>
     </li>
   );

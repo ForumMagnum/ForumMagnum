@@ -1,38 +1,29 @@
 import React from 'react';
 import LocalGroupsList from '../../localGroups/LocalGroupsList';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { useStyles } from '@/components/hooks/useStyles';
-import { dashboardTabStyles } from './dashboardTabStyles';
+import DashboardTabSection, { DashboardTabDivider } from './DashboardTabSection';
 
 const DashboardGroupsTab = ({userId}: {userId: string}) => {
-  const classes = useStyles(dashboardTabStyles);
-
   return (
     <AnalyticsContext pageElementContext="dashboardGroupsTab">
-      <div className={classes.section}>
-        <div className={classes.sectionHeader}>
-          <div className={classes.sectionLabel}>Organizer of</div>
-        </div>
+      <DashboardTabSection label="Organizer of">
         <LocalGroupsList
           view="userActiveGroups"
           terms={{userId}}
           limit={300}
           showNoResults={false}
         />
-      </div>
+      </DashboardTabSection>
 
-      <div className={classes.divider} />
+      <DashboardTabDivider />
 
-      <div className={classes.section}>
-        <div className={classes.sectionHeader}>
-          <div className={classes.sectionLabel}>Inactive groups</div>
-        </div>
+      <DashboardTabSection label="Inactive groups">
         <LocalGroupsList
           view="userInactiveGroups"
           terms={{userId}}
           showNoResults={false}
         />
-      </div>
+      </DashboardTabSection>
     </AnalyticsContext>
   );
 };

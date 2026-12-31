@@ -5,30 +5,12 @@ import { useDialog } from '../common/withDialog';
 import { useCurrentUser } from '../common/withUser';
 import ReviewPostForm from "./ReviewPostForm";
 import LoginPopup from "../users/LoginPopup";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ReviewPostButton', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    fontSize: "1rem",
-    color: theme.palette.lwTertiary.main,
-    marginLeft: 8,
-    marginRight: 12,
-    cursor: "pointer",
-    '&:hover': {
-      opacity: .8
-    }
-  }
-}))
 
 const ReviewPostButton = ({post, reviewMessage="Review", year}: {
   post: PostsBase,
   reviewMessage?: any,
   year: string
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openCommentBox } = useCommentBox();
   const { openDialog } = useDialog();
@@ -51,7 +33,7 @@ const ReviewPostButton = ({post, reviewMessage="Review", year}: {
 
   return (
     <AnalyticsContext pageElementContext="reviewPostButton">
-      <span onClick={handleClick} className={classes.root}>
+      <span onClick={handleClick} className="mr-3 ml-2 cursor-pointer type-body2 type-comment text-[1rem] text-lw-tertiary-main hover:opacity-80">
         {reviewMessage}
       </span>
     </AnalyticsContext>
@@ -59,6 +41,5 @@ const ReviewPostButton = ({post, reviewMessage="Review", year}: {
 }
 
 export default ReviewPostButton;
-
 
 

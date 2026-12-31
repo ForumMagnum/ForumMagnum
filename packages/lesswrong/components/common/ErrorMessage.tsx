@@ -1,21 +1,11 @@
 import React from 'react';
 import { Typography } from "./Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("ErrorMessage", (theme: ThemeType) => ({
-  errorText: {
-    color: theme.palette.error.main,
-    textAlign: "center",
-  }
-}))
 
 const ErrorMessage = ({message}: {
   message: string,
 }) => {
-  const classes = useStyles(styles);
   return <Typography
-    className={classes.errorText}
+    className="text-center text-error-main"
     variant="body1"
   >
     {/** TODO: seems good to make this section more user friendly.

@@ -4,7 +4,6 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { tagPostTerms } from './TagPageUtils';
 import { getTagDescriptionHtml } from '../common/excerpts/TagExcerpt';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import TagPreviewDescription, { getTagDescriptionHtmlHighlight } from './TagPreviewDescription';
 import startCase from 'lodash/startCase';
 import TagSmallPostLink from "./TagSmallPostLink";
@@ -12,7 +11,6 @@ import type { TagForPreview } from './useTag';
 import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { breakpoints } from "@/lib/breakpoints";
 
 const PostsListMultiQuery = gql(`
   query multiPostTagPreviewQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -25,108 +23,7 @@ const PostsListMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('TagPreview', (theme: ThemeType) => ({
-  root: {
-    width: 500,
-    paddingBottom: 8,
-    [breakpoints.down('xs')]: {
-      width: "100%",
-    }
-  },
-  mainContent: {
-    paddingLeft: 16,
-    paddingRight: 16,
-    maxHeight: 600,
-    overflowY: 'auto',
-  },
-  title: {
-    ...theme.typography.commentStyle,
-    fontSize: "1.2rem",
-    color: theme.palette.grey[900],
-    fontWeight: 600,
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingTop: 12,
-  },
-  relatedTagWrapper: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
-    fontSize: "1.1rem",
-    color: theme.palette.grey[900],
-    display: '-webkit-box',
-    "-webkit-line-clamp": 2,
-    "-webkit-box-orient": 'vertical',
-    overflow: 'hidden',
-  },
-  relatedTagLink : {
-    color: theme.palette.lwTertiary.dark
-  },
-  footer: {
-    borderTop: theme.palette.border.extraFaint,
-    paddingTop: 6,
-    display: "flex",
-    ...theme.typography.commentStyle,
-    color: theme.palette.lwTertiary.main,
-    marginTop: 6,
-    marginBottom: 2
-  },
-  autoApplied: {
-    flexGrow: 1,
-  },
-  postsWithoutDescription: {
-    paddingTop: 8,
-    marginBottom: 8,
-    overflow: "hidden",
-  },
-  postsWithDescription: {
-    marginTop: 10,
-    paddingTop: 8,
-    borderTop: theme.palette.border.extraFaint,
-    marginBottom: 8,
-    overflow: "hidden",
-  },
-  relatedTags: {
-    marginTop: 12,
-    paddingTop: 8,
-    borderTop: theme.palette.border.extraFaint,
-  },
-  footerCount: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.primary.main,
-    fontSize: 14,
-    fontWeight: 600,
-    marginBottom: 16,
-    marginTop: 8,
-  },
-  footerMarginTop: {
-    marginTop: 16,
-  },
-  tabsContainer: {
-    display: "flex",
-    flexDirection: "row",
-    borderBottom: `1px solid ${theme.palette.greyAlpha(0.1)}`,
-    backgroundColor: theme.palette.panelBackground.postsItemHover,
-  },
-  summaryTab: {
-    padding: "8px 14px",
-    fontSize: "1.2em",
-    color: theme.palette.greyAlpha(1),
-    cursor: 'pointer !important',
-    '&[data-selected="true"]': {
-      backgroundColor: theme.palette.panelBackground.default,
-      borderBottom: `1px solid ${theme.palette.panelBackground.default}`,
-      marginBottom: -1,
-      borderLeft: `1px solid ${theme.palette.greyAlpha(0.1)}`,
-      borderRight: `1px solid ${theme.palette.greyAlpha(0.1)}`,
-    },
-    '&:first-of-type[data-selected="true"]': {
-      borderLeft: 'none',
-    },
-  },
-  description: {
-    marginTop: 16,
-  },
-}));
+const RELATED_TAG_WRAPPER_CLASSES = "line-clamp-2 type-body2 type-post text-[1.1rem] text-grey-900";
 
 function tagNameIsBoldedAnywhere(html: string, rawTagName: string): boolean {
   const normalizedTagName = rawTagName.toLowerCase().replace(/[^\w\s]/g, '');
@@ -176,8 +73,6 @@ const TagPreview = ({
   autoApplied?: boolean,
   setForceOpen?: (forceOpen: boolean) => void,
 }) => {
-  const classes = useStyles(styles);
-
   const [activeTab, setActiveTab] = useState<number>(0);
 
   // Because different tabs can have different heights due to varying content lengths,
@@ -207,15 +102,17 @@ const TagPreview = ({
   // remove it
   if (!tag) {
     return (
-      <div className={classes.root} />
+      <div className="w-[500px] pb-2 max-sm:w-full" />
     );
   }
 
   const summaryTabs = tag.summaries?.map((summary, index) => (
     <div 
       key={summary.tabTitle}
-      className={classes.summaryTab}
-      data-selected={activeTab === index}
+      className={classNames(
+        "cursor-pointer! px-3.5 py-2 text-[1.2em] text-grey-alpha",
+        activeTab === index && "-mb-px border border-t-0 border-grey-alpha/10 border-b-grey-0 bg-panel-default first-of-type:border-l-0",
+      )}
       onClick={() => updateActiveTab(index)}
     >
       {startCase(summary.tabTitle)}
@@ -236,13 +133,13 @@ const TagPreview = ({
   const hasDescription = !!getTagDescriptionHtml(tag) && !hideDescription;
   const hasMultipleSummaries = summaryTabs.length > 1;
   return (
-    <div className={classes.root}>
-      {hasMultipleSummaries && <div className={classes.tabsContainer}>
+    <div className="w-[500px] pb-2 max-sm:w-full">
+      {hasMultipleSummaries && <div className="flex flex-row border-b border-grey-alpha/10 bg-panel-posts-item-hover">
        {summaryTabs}
       </div>}
       <TagPreviewTitle tag={tag} />
-      <div className={classes.mainContent}>
-        {hasDescription && <div className={classes.description}>
+      <div className="max-h-[600px] overflow-y-auto px-4">
+        {hasDescription && <div className="mt-4">
           <TagPreviewDescription 
             tag={tag} 
             hash={hash} 
@@ -250,12 +147,12 @@ const TagPreview = ({
           />
         </div>}
         {showRelatedTags &&
-          <div className={classes.relatedTags}>
+          <div className="mt-3 border-t border-grey-alpha/8 pt-2">
             {tag.parentTag &&
-              <div className={classes.relatedTagWrapper}>
+              <div className={RELATED_TAG_WRAPPER_CLASSES}>
                 Parent topic:{" "}
                 <Link
-                  className={classes.relatedTagLink}
+                  className="text-lw-tertiary-dark"
                   to={tagGetUrl(tag.parentTag)}
                 >
                   {tag.parentTag.name}
@@ -264,12 +161,12 @@ const TagPreview = ({
             }
             {tag.subTags.length
               ? (
-                <div className={classes.relatedTagWrapper}>
+                <div className={RELATED_TAG_WRAPPER_CLASSES}>
                   <span>
                     {subTagName}:&nbsp;{tag.subTags.map((subTag, idx) => (
                       <Fragment key={idx}>
                         <Link
-                          className={classes.relatedTagLink}
+                          className="text-lw-tertiary-dark"
                           to={tagGetUrl(subTag)}
                         >
                           {subTag.name}
@@ -288,7 +185,7 @@ const TagPreview = ({
           <>
             {results
               ? (
-                <div className={hasDescription ? classes.postsWithDescription : classes.postsWithoutDescription}>
+                <div className={hasDescription ? "mt-2.5 mb-2 overflow-hidden border-t border-grey-alpha/8 pt-2" : "mb-2 overflow-hidden pt-2"}>
                   {results.map((post) => post &&
                     <TagSmallPostLink
                       key={post._id}
@@ -301,9 +198,9 @@ const TagPreview = ({
             : <Loading />
           }
           {hasFooter &&
-            <div className={classes.footer}>
+            <div className="mt-1.5 mb-0.5 flex border-t border-grey-alpha/8 pt-1.5 text-lw-tertiary-main type-content-numerals">
               {autoApplied &&
-                <span className={classes.autoApplied}>
+                <span className="grow">
                   Tag was auto-applied
                 </span>
               }
@@ -326,14 +223,12 @@ const TagPreview = ({
 const TagPreviewTitle = ({tag}: {
   tag: TagForPreview,
 }) => {
-  const classes = useStyles(styles);
-  
   if (!tagShowTitle(tag)) {
     return null;
   }
 
   // TODO Add comment count and like count
-  return <div className={classNames(classes.title)}>
+  return <div className="px-4 pt-3 text-[1.2rem] font-semibold text-grey-900 type-content-numerals">
     {tag.name}
   </div>
 }

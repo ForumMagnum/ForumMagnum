@@ -15,9 +15,7 @@ import EventTime from "./EventTime";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import withErrorBoundary from '../common/withErrorBoundary';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
+import { safeForDarkMode } from '../hooks/defineStyles';
 
 const PostsListMultiQuery = gql(`
   query multiPostTabNavigationEventsListQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -34,92 +32,16 @@ const YESTERDAY_STRING = "[Yesterday]"
 const TODAY_STRING = "[Today]"
 const TOMORROW_STRING = "[Tomorrow]"
 
-const styles = defineStyles("TabNavigationEventsList", (theme: ThemeType) => ({
-  eventWrapper: {
-    paddingTop: 0,
-    paddingBottom: 0,
-    paddingLeft: 0,
-    paddingRight: 0,
-    '&:hover': {
-      opacity: 1,
-      backgroundColor: 'transparent' // Prevent MUI default behavior of rendering solid background on hover
-    }
-  },
-  twoLine: {
-    height: "auto",
-  },
-  city: {
-    marginLeft: 6,
-  },
-  date: {
-    marginRight: 6,
-  },
-  displayTime: {
-    fontSize: ".85rem",
-    position: "relative",
-    top: -1,
-    color: theme.palette.text.slightlyIntense,
-    marginRight: 8,
-  },
-  yesterday: {
-    color: "unset"
-  },
-  tooltipGroup: {
-    ...theme.typography.tinyText
-  },
-  tooltipTitle: {
-    fontWeight: 600,
-  },
-  tooltipLogisticsTitle: {
-    ...theme.typography.tinyText,
-    ...theme.typography.italic,
-    marginTop: 8
-  },
-  highlight: {
-    marginTop: 8,
-    marginBottom: 16,
-    fontSize: "1.1rem",
-    [breakpoints.down('sm')]: {
-      display: "none"
-    },
-    '& img': {
-      display:"none"
-    },
-    '& h1': {
-      fontSize: "1.2rem"
-    },
-    '& h2': {
-      fontSize: "1.2rem"
-    },
-    '& h3': {
-      fontSize: "1.1rem"
-    },
-    '& hr': {
-      display: "none"
-    },
-  },
-  tooltipDivider: {
-    borderTop: theme.palette.border.tooltipHR,
-    width: 25,
-    marginTop: 16,
-    marginBottom: 16
-  },
-  event: {
-    textOverflow: "ellipsis",
-  },
-  twoLineEvent: {
-    lineHeight: "1.3rem !important",
-  },
-  dot: {
-    color: theme.palette.grey[500]
-  }
-}));
+const EVENT_WRAPPER_CLASSES = classNames(
+  "p-0! hover:opacity-100",
+  // Prevent MUI default behavior of rendering solid background on hover
+  "hover:bg-transparent",
+);
 
 const TabNavigationEventsList = ({ terms, onClick }: {
   terms: PostsViewTerms,
   onClick: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { view, limit, ...selectorTerms } = terms;
   const { data } = useQuery(PostsListMultiQuery, {
     variables: {
@@ -156,7 +78,6 @@ const TabNavigationEventSingleLineInner = ({event, onClick}: {
   event: SidebarEvent,
   onClick: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { timezone } = useTimezone();
   const startTime = event.startTime && moment(event.startTime).tz(timezone)
 
@@ -172,12 +93,13 @@ const TabNavigationEventSingleLineInner = ({event, onClick}: {
   return <MenuItemLink
     onClick={onClick}
     to={postGetPageUrl(event)}
-    className={classes.eventWrapper}
+    className={EVENT_WRAPPER_CLASSES}
   >
-    <TabNavigationSubItem className={classes.event}>
+    <TabNavigationSubItem className="text-ellipsis">
       {(event.startTime && displayTime && displayTime !== " ") && <TimeTag className={classNames(
-        classes.displayTime, {[classes.yesterday]: displayTime === YESTERDAY_STRING})
-      } dateTime={event.startTime}>
+        "relative -top-px mr-2 text-[0.85rem]",
+        displayTime === YESTERDAY_STRING ? "[color:unset]" : "text-slightly-intense",
+      )} dateTime={event.startTime}>
         {displayTime}
       </TimeTag>}
       <span>{event.title}</span>
@@ -192,23 +114,22 @@ const TabNavigationEventTwoLinesInner = ({event, onClick}: {
   event: SidebarEvent,
   onClick: () => void,
 }) => {
-  const classes = useStyles(styles);
   const isOnline = event.onlineEvent || !event.location;
   const cityName = isOnline ? "Online" : event.cityName;
   
   return <MenuItemLink
     onClick={onClick}
     to={postGetPageUrl(event)}
-    className={classNames(classes.eventWrapper, classes.twoLine)}
+    className={classNames(EVENT_WRAPPER_CLASSES, "h-auto")}
   >
-    <TabNavigationSubItem className={classNames(classes.event, classes.twoLineEvent)}>
+    <TabNavigationSubItem className="leading-[1.3rem]! text-ellipsis">
       <span>{event.title}</span>
       <div/>
       <span>
-        {event.startTime && <FormatDate className={classes.date} date={event.startTime} format={"ddd MMM D"} tooltip={false} />}
+        {event.startTime && <FormatDate className="mr-1.5" date={event.startTime} format={"ddd MMM D"} tooltip={false} />}
         {cityName && <>
-          <span className={classes.dot}>{"•"}</span>
-          <span className={classes.city}>{cityName}</span>
+          <span className="text-grey-500">{"•"}</span>
+          <span className="ml-1.5">{cityName}</span>
         </>}
       </span>
     </TabNavigationSubItem>
@@ -221,25 +142,24 @@ const TabNavigationEventTwoLines = registerComponent("TabNavigationEventTwoLines
 const EventSidebarTooltip = ({event}: {
   event: SidebarEvent,
 }) => {
-  const classes = useStyles(styles);
   const highlight = event.contentsExcerpt?.htmlExcerpt;
   return <div>
-    {event.group && <div className={classes.tooltipGroup}>{event.group.name}</div>}
-    <div className={classes.tooltipTitle}>{event.title}</div>
-    <div className={classes.tooltipLogisticsTitle}>
+    {event.group && <div className="type-tiny-text">{event.group.name}</div>}
+    <div className="font-semibold">{event.title}</div>
+    <div className="mt-2 type-tiny-text italic">
       {event.onlineEvent ? "Online Event" : "Location"}
     </div>
     {!event.onlineEvent && <div>{event.location}</div>}
-    <div className={classes.tooltipLogisticsTitle}>Time</div>
+    <div className="mt-2 type-tiny-text italic">Time</div>
     <div>
       {event.startTime
         ? <EventTime post={event} />
         : <span>Start time TBD</span>}
     </div>
     {highlight && <React.Fragment>
-        <div className={classes.tooltipDivider} />
-        <div className={classes.tooltipLogisticsTitle}>Description</div>
-        <div dangerouslySetInnerHTML={{__html: highlight}} className={classes.highlight} />
+        <div className={classNames("my-4 w-[25px] border-t", safeForDarkMode("border-[rgba(255,255,255,0.2)]"))} />
+        <div className="mt-2 type-tiny-text italic">Description</div>
+        <div dangerouslySetInnerHTML={{__html: highlight}} className="mt-2 mb-4 text-[1.1rem] max-md:hidden [&_h1]:text-[1.2rem] [&_h2]:text-[1.2rem] [&_h3]:text-[1.1rem] [&_hr]:hidden [&_img]:hidden" />
       </React.Fragment>}
   </div>
 }

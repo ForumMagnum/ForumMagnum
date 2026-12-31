@@ -1,7 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback, useState, useMemo, useEffect, useRef } from "react";
 import classNames from "classnames";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { nofollowKarmaThreshold } from '@/lib/instanceSettings';
 import { UltraFeedSettingsType, DEFAULT_SETTINGS, feedCommentExcerptWords, readCommentsInitialWords } from "./ultraFeedSettingsTypes";
 import { useUltraFeedObserver } from "./UltraFeedObserver";
@@ -23,7 +22,6 @@ import { eligibleToNominate, getReviewNameInSitu, shouldShowReviewVotePrompt } f
 import LWTooltip from "../common/LWTooltip";
 import LWHelpIcon from "../common/LWHelpIcon";
 import ReviewVotingWidget from "../review/ReviewVotingWidget";
-import { breakpoints } from "@/lib/breakpoints";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
@@ -42,179 +40,7 @@ const FullCommentQuery = gql(`
   }
 `);
 
-const commentHeaderPaddingDesktop = 12;
-
-const styles = defineStyles("UltraFeedCommentItem", (theme: ThemeType) => ({
-  root: {
-    position: 'relative',
-    paddingTop: commentHeaderPaddingDesktop,
-    backgroundColor: theme.palette.panelBackground.bannerAdTranslucentHeavy,
-    transition: 'background-color 1.0s ease-out',
-    paddingLeft: 20,
-    paddingRight: 16,
-    [breakpoints.down('sm')]: {
-      paddingLeft: 20,
-      paddingRight: 20,
-    },
-  },
-  rootWithReadStyles: {
-    backgroundColor: theme.palette.ultraFeed.readBackground,
-    opacity: theme.palette.ultraFeed.readOpacity.root,
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down('sm')]: {
-      backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
-      opacity: theme.palette.ultraFeed.readOpacity.rootMobile,
-    },
-  },
-  rootWithAnimation: {
-    backgroundColor: `${theme.palette.primary.main}3b`,
-    transition: 'none',
-  },
-  moderatorComment: {
-    background: theme.palette.panelBackground.commentModeratorHat,
-  },
-  mainContent: {
-    display: 'flex',
-    flexDirection: 'row',
-    maxWidth: '100%',
-  },
-  compressedRoot: {
-    backgroundColor: theme.palette.panelBackground.bannerAdTranslucentHeavy,
-    display: 'flex',
-    flexDirection: 'row',
-    [breakpoints.down('sm')]: {
-      paddingLeft: 20,
-      paddingRight: 20,
-    },
-  },
-  compressedRootWithReadStyles: {
-    backgroundColor: theme.palette.ultraFeed.readBackground,
-    opacity: theme.palette.ultraFeed.readOpacity.root,
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down('sm')]: {
-      backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
-      opacity: theme.palette.ultraFeed.readOpacity.rootMobile,
-    },
-  },
-  commentContentWrapper: {
-    maxWidth: '100%',
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'visible',
-  },
-  commentHeader: {
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'visible',
-    position: 'relative',
-  },
-  contentWrapper: {
-    marginTop: 12,
-    marginBottom: 12,
-    paddingRight: 16,
-    [breakpoints.down('sm')]: {
-      paddingRight: 0,
-    },
-  },
-  contentWrapperWithReadStyles: {
-    opacity: theme.palette.ultraFeed.readOpacity.content,
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down('sm')]: {
-      opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
-    },
-  },
-  numComments: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: theme.typography.body2.fontSize,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 8,
-    opacity: 0.5,
-    cursor: "pointer",
-    color: theme.palette.text.bannerAdOverlay,
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down('sm')]: {
-      padding: 6,
-    },
-  },
-  numCommentsWithReadStyles: {
-    opacity: theme.palette.ultraFeed.readOpacity.content,
-    [breakpoints.down('sm')]: {
-      opacity: theme.palette.ultraFeed.readOpacity.contentMobile,
-    },
-  },
-
-  footer: {
-    marginBottom: 12,
-  },
-  greyedOut: {
-    opacity: 0.5,
-    filter: 'blur(0.5px)',
-    pointerEvents: 'none',
-  },
-  footerGreyedOut: {
-    opacity: 0.5,
-    filter: 'blur(0.5px)',
-    '& > *': {
-      pointerEvents: 'none',
-    },
-  },
-  branchNavContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    marginBottom: 8,
-    cursor: 'pointer',
-    color: theme.palette.primary.main,
-    fontSize: 14,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    '&:hover': {
-      opacity: 0.8,
-    },
-  },
-  branchNavText: {
-    fontStyle: 'italic',
-  },
-  reviewVotingButtons: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: 6,
-    paddingBottom: 6,
-    gap: 12,
-    [breakpoints.down('sm')]: {
-      flexDirection: 'column',
-      alignItems: 'flex-start',
-      paddingTop: 0,
-      gap: 0,
-      '& > div': {
-        paddingLeft: 0,
-      },
-    },
-  },
-  updateVoteMessage: {
-    ...theme.typography.body2,
-    color: theme.palette.grey[600],
-    fontSize: 13,
-    flex: "1 1 auto",
-    minWidth: 220,
-    position: 'relative',
-    bottom: 4,
-    [breakpoints.down('sm')]: {
-      minWidth: 'unset',
-      bottom: 0,
-    },
-  },
-}));
+const COMMENT_CONTENT_WRAPPER_CLASSES = "flex max-w-full flex-1 flex-col overflow-visible";
 
 const BranchNavigationButton = ({
   currentBranch,
@@ -223,7 +49,6 @@ const BranchNavigationButton = ({
   currentBranch?: 'new' | 'original';
   onBranchToggle?: () => void;
 }) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   
   const handleClick = () => {
@@ -235,8 +60,8 @@ const BranchNavigationButton = ({
   };
   
   return (
-    <div className={classes.branchNavContainer} onClick={handleClick}>
-      <span className={classes.branchNavText}>
+    <div className="mb-2 flex cursor-pointer items-center text-[14px] text-primary-main hover:opacity-80" onClick={handleClick}>
+      <span className="italic">
         {currentBranch === 'new' ? 'View original thread' : 'View your new reply'}
       </span>
     </div>
@@ -258,7 +83,6 @@ export const UltraFeedCompressedCommentsItem = ({
   isHighlighted?: boolean,
   isRead?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
   
   const handleClick = () => {
@@ -274,12 +98,16 @@ export const UltraFeedCompressedCommentsItem = ({
   return (
     <div 
       onClick={handleClick}
-      className={classNames(classes.compressedRoot, { [classes.compressedRootWithReadStyles]: isRead })}
+      className={classNames(
+        "flex flex-row max-md:px-5",
+        isRead ? "bg-ultra-feed-read-background opacity-70 hover:opacity-100 max-md:bg-ultra-feed-read-background-mobile max-md:opacity-70 dark:opacity-100 dark:max-md:opacity-90" : "bg-panel-banner-ad-translucent-heavy",
+      )}
     >
-      <div className={classes.commentContentWrapper}>
-        <div className={classNames(classes.numComments, {
-          [classes.numCommentsWithReadStyles]: isRead
-        })}>
+      <div className={COMMENT_CONTENT_WRAPPER_CLASSES}>
+        <div className={classNames(
+          "flex cursor-pointer items-center justify-center p-2 text-[15.08px] text-grey-1000 hover:opacity-100 max-md:p-1.5",
+          isRead ? "opacity-80 max-md:opacity-70 dark:opacity-90 dark:max-md:opacity-100" : "opacity-50",
+        )}>
           <span>+{numComments} comments</span>
         </div>
       </div>
@@ -342,7 +170,6 @@ export const UltraFeedCommentItem = ({
   commentIndex,
 }: UltraFeedCommentItemProps) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { observe, unobserve, trackExpansion } = useUltraFeedObserver();
   const elementRef = useRef<HTMLDivElement | null>(null);
   const { openInNewTab } = useUltraFeedContext();
@@ -503,14 +330,22 @@ export const UltraFeedCommentItem = ({
 
   return (
     <AnalyticsContext ultraFeedElementType="feedComment" commentId={comment._id} postId={comment.postId ?? undefined} ultraFeedSources={metaInfo.sources}>
-    <div className={classNames(classes.root, {
-      [classes.rootWithAnimation]: isHighlightAnimating,
-      [classes.rootWithReadStyles]: isRead,
-      [classes.moderatorComment]: showModeratorCommentAnnotation,
-    })}>
-      <div className={classes.mainContent}>
-        <div ref={elementRef} className={classes.commentContentWrapper}>
-          <div className={classNames(classes.commentHeader, { [classes.greyedOut]: isSeeLessMode })}>
+    <div className={classNames(
+      "relative pt-3 pr-4 pl-5 transition-[background-color] max-md:px-5",
+      isHighlightAnimating ? "transition-none" : "duration-1000 ease-out",
+      isRead && "opacity-70 hover:opacity-100 max-md:opacity-70 dark:opacity-100 dark:max-md:opacity-90",
+      showModeratorCommentAnnotation && "bg-panel-comment-moderator-hat",
+      !showModeratorCommentAnnotation && isHighlightAnimating && "bg-primary-main/23",
+      !showModeratorCommentAnnotation && !isHighlightAnimating && (isRead
+        ? "bg-ultra-feed-read-background max-md:bg-ultra-feed-read-background-mobile"
+        : "bg-panel-banner-ad-translucent-heavy"),
+    )}>
+      <div className="flex max-w-full flex-row">
+        <div ref={elementRef} className={COMMENT_CONTENT_WRAPPER_CLASSES}>
+          <div className={classNames(
+            "relative flex flex-col overflow-visible",
+            isSeeLessMode && "pointer-events-none opacity-50 blur-[0.5px]",
+          )}>
             {hasFork && <BranchNavigationButton
               currentBranch={currentBranch}
               onBranchToggle={onBranchToggle}
@@ -536,8 +371,8 @@ export const UltraFeedCommentItem = ({
           )}
           {!isSeeLessMode && (
             <div className={classNames(
-              classes.contentWrapper, 
-              { [classes.contentWrapperWithReadStyles]: isRead && !isSeeLessMode && !showEditState }
+              "my-3 pr-4 max-md:pr-0",
+              isRead && !isSeeLessMode && !showEditState && "opacity-80 hover:opacity-100 max-md:opacity-70 dark:opacity-90 dark:max-md:opacity-100",
             )}>
               {showEditState ? (
                 <CommentsEditForm
@@ -566,8 +401,8 @@ export const UltraFeedCommentItem = ({
             </div>
           )}
           {displayReviewVoting && comment.post && (
-            <div className={classes.reviewVotingButtons}>
-              <div className={classes.updateVoteMessage}>
+            <div className="flex items-center justify-between gap-3 py-1.5 max-md:flex-col max-md:items-start max-md:gap-0 max-md:pt-0 max-md:[&>div]:pl-0">
+              <div className="relative bottom-1 min-w-[220px] flex-auto type-body2 text-[13px] text-grey-600 max-md:bottom-0 max-md:min-w-auto">
                 <LWTooltip title={`If this review changed your mind, update your ${getReviewNameInSitu()} vote for the original post `}>
                   Update your {getReviewNameInSitu()} vote for this post.
                   <LWHelpIcon/>
@@ -580,7 +415,7 @@ export const UltraFeedCommentItem = ({
               document={comment}
               collectionName="Comments"
               metaInfo={metaInfo}
-              className={classNames(classes.footer, { [classes.footerGreyedOut]: isSeeLessMode })}
+              className={classNames("mb-3", isSeeLessMode && "opacity-50 blur-[0.5px] *:pointer-events-none")}
               replyConfig={replyConfig}
               cannotReplyReason={cannotReplyReason}
               isFirstCommentInThread={isFirstComment}

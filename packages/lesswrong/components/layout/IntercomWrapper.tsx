@@ -16,11 +16,9 @@ import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles('IntercomWrapper', (theme: ThemeType) => ({
   "@global": {
-    ...(theme.palette.intercom ? {
-      '.intercom-launcher': {
-        backgroundColor: theme.palette.intercom.buttonBackground
-      }
-    } : null),
+    '.intercom-launcher': {
+      backgroundColor: theme.palette.intercom.buttonBackground
+    },
     ".intercom-lightweight-app": {
       zIndex: `${theme.zIndexes.intercomButton} !important`,
     },

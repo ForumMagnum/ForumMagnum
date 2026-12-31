@@ -1,5 +1,5 @@
 import { defineStyles } from "@/components/hooks/defineStyles";
-import { getClassName } from "@/components/hooks/useStyles";
+import { getClassName } from "@/lib/jssStyles";
 import { renderedShrinkEm } from "./paragraphLayout";
 
 /** On every block that's set as justified text */
@@ -33,7 +33,7 @@ const name = "JustifiedText";
 const upToDate = `:not([${justifiedStaleAttribute}])`;
 /** A block that's rendered with the lines we chose for it, as a selector inside the root's rule and as one on its own */
 const laidOutBlockInRoot = `&${upToDate} [${justifiedLinesAttribute}]${upToDate}`;
-const laidOutBlock = `.${getClassName(name, "root")}${upToDate} [${justifiedLinesAttribute}]${upToDate}`;
+const laidOutBlock: string = `.${getClassName<typeof justifiedTextStyles>(name, "root")}${upToDate} [${justifiedLinesAttribute}]${upToDate}`;
 
 /**
  * A block that's been laid out only has line breaks where we put them, and

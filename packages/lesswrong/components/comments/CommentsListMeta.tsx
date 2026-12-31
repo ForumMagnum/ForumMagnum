@@ -1,27 +1,9 @@
 import React, { ReactNode } from 'react';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('CommentsListMeta', (theme: ThemeType) => ({
-  root: {
-    fontSize: 14,
-    clear: 'both',
-    marginTop: 24,
-    marginBottom: 10,
-    display: 'flex',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    color: theme.palette.grey[600]
-  }
-}))
 
 const CommentsListMeta = ({children}: {
   children: ReactNode,
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classes.root}>
+  return <div className="clear-both mt-6 mb-2.5 flex flex-wrap items-center justify-between text-[14px] text-grey-600">
     { children }
   </div>
 }

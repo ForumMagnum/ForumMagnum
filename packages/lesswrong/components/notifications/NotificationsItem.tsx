@@ -18,57 +18,8 @@ import PostNominatedNotification from "../review/PostNominatedNotification";
 import TagRelNotificationItem from "./TagRelNotificationItem";
 import { onsiteHoverViewComponents } from '@/lib/notificationTypeComponents';
 import { getCommentNotificationFilterSuggestionIcon, getNotificationIconByNotificationName } from './notificationIcons';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('NotificationsItem', (theme: ThemeType) => ({
-  root: {
-    "&:hover": {
-      backgroundColor: `${theme.palette.panelBackground.darken02} !important`,
-    },
-    display: "flex",
-    alignItems: "center",
-    padding: 0,
-    borderBottom: theme.palette.border.faint,
-
-    // Disable MUI's hover-highlight-color animation that conflicts with having
-    // a non-default background color and looks glitchy.
-    transition: "none",
-  },
-  read: {
-    backgroundColor: `${theme.palette.panelBackground.darken04} !important`,
-    
-    "&:hover": {
-      backgroundColor: `${theme.palette.panelBackground.darken08} !important`,
-    },
-  },
-  unread: {
-    backgroundColor: "inherit !important",
-  },
-  preview: {
-    [breakpoints.down('xs')]: {
-      display:"none"
-    }
-  },
-  notificationLabel: {
-    ...theme.typography.body2,
-    fontSize: "14px",
-    lineHeight: "18px",
-    paddingRight: 16,
-    color: theme.palette.text.notificationLabel,
-    
-    // Two-line ellipsis hack. Webkit-specific (doesn't work in Firefox),
-    // inherited from old-Material-UI (where it also doesn't work in Firefox,
-    // the symptom being that the ellipses are missing but the layout is
-    // otherwise fine).
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    display: "-webkit-box",
-    "-webkit-line-clamp": 2,
-    "-webkit-box-orient": "vertical",
-  },
-}));
+const NOTIFICATION_LABEL_CLASSES = "line-clamp-2 pr-4 type-body2 text-[14px] leading-[18px] text-ellipsis text-grey-alpha/66";
 
 const tooltipProps = {
   placement: "left-start",
@@ -81,14 +32,12 @@ const TooltipWrapper: FC<{
   title: ReactNode,
   children: ReactNode,
 }> = ({title, children}) => {
-  const classes = useStyles(styles);
-
   return (
     <LWTooltip
       {...tooltipProps}
       tooltip={false}
       title={
-        <span className={classes.preview}>
+        <span className="max-sm:hidden">
           <Card>
             {title}
           </Card>
@@ -105,7 +54,6 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
   lastNotificationsCheck: any,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [clicked,setClicked] = useState(false);
   const { captureEvent } = useTracking();
   const navigate = useNavigate();
@@ -214,11 +162,11 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
       <a
         href={notificationLink}
         className={classNames(
-          classes.root,
-          {
-            [classes.read]:     (!notification.createdAt || notification.createdAt < lastNotificationsCheck) || clicked,
-            [classes.unread]: !((!notification.createdAt || notification.createdAt < lastNotificationsCheck) || clicked)
-          }
+          "flex items-center border-b border-grey-alpha/10 p-0",
+          // Disable MUI's hover-highlight-color animation that conflicts with having
+          // a non-default background color and looks glitchy.
+          "transition-none",
+          ((!notification.createdAt || notification.createdAt < lastNotificationsCheck) || clicked) ? "bg-panel-darken04! hover:bg-panel-darken08!" : "bg-inherit! hover:bg-panel-darken02!",
         )}
         onClick={(ev) => {
           if (ev.button>0 || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.metaKey)
@@ -251,7 +199,7 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
         }}
       >
         {notification.type ? getNotificationIconByNotificationName(notification.type) : null}
-        <div className={classes.notificationLabel}>
+        <div className={NOTIFICATION_LABEL_CLASSES}>
           {renderMessage()}
         </div>
       </a>
@@ -262,15 +210,14 @@ const NotificationsItem = ({notification, lastNotificationsCheck}: {
 export const CommentNotificationFilterSuggestionItem = ({onClick}: {
   onClick: () => void,
 }) => {
-  const classes = useStyles(styles);
   return (
     <Link
       to="/account?highlightField=commentNotificationFilter"
-      className={classNames(classes.root, classes.unread)}
+      className="flex items-center border-b border-grey-alpha/10 bg-inherit! p-0 transition-none hover:bg-panel-darken02!"
       onClick={onClick}
     >
       {getCommentNotificationFilterSuggestionIcon()}
-      <div className={classes.notificationLabel}>
+      <div className={NOTIFICATION_LABEL_CLASSES}>
         Lots of notifications? Set up a reply filter.
       </div>
     </Link>

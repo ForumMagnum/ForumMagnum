@@ -1,16 +1,7 @@
 import React from 'react';
 import { siteNameWithArticleSetting } from '../../lib/instanceSettings';
 import { getSiteUrl } from '../../lib/vulcan-lib/utils';
-import { EmailContextType, emailUseStyles } from './emailContext';
-import { defineStyles } from '@/components/hooks/defineStyles';
-
-const styles = defineStyles("EmailWrapper", (theme: ThemeType) => ({
-  root: {
-    "& img": {
-      maxWidth: "100%",
-    }
-  },
-}))
+import { EmailContextType } from './emailContext';
 
 // Wrapper for top-level formatting of emails, eg controling width and
 // background color. See also the global CSS in renderEmail.js. Derived from
@@ -22,7 +13,6 @@ export const EmailWrapper = ({unsubscribeAllLink, emailContext, backgroundColor,
   includeUnsubscribeFooter?: boolean,
   children: React.ReactNode,
 }) => {
-  const classes = emailUseStyles(styles, emailContext);
   const accountLink = `${getSiteUrl(emailContext.resolverContext.forumType)}account`
   const siteNameWithArticle = siteNameWithArticleSetting.get(emailContext.resolverContext)
   
@@ -67,7 +57,7 @@ export const EmailWrapper = ({unsubscribeAllLink, emailContext, backgroundColor,
   return (
     <body {...bodyProps}>
       {/* 100% wrapper */}
-      <div className={classes.root}>
+      <div className="[&_img]:max-w-full">
         <table {...outerTableProps}>
           <tbody>
             <tr>

@@ -1,6 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useRef, useEffect, useCallback, useState } from "react";
-import { Paper }from '@/components/widgets/Paper';
+import { Paper } from '@/components/widgets/Paper';
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useRerenderOnce } from "../hooks/useFirstRender";
 import { postGetAbsolutePageUrl } from "../../lib/collections/posts/helpers";
@@ -14,179 +14,9 @@ import LWPopper from "../common/LWPopper";
 import { Typography } from "../common/Typography";
 import ForumIcon from "../common/ForumIcon";
 import SocialMediaIcon from "../icons/SocialMediaIcon";
-import { defineStyles, safeForDarkMode } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const ANIMATION_DURATION = 300;
-
-const styles = defineStyles("SharePostPopup", (theme: ThemeType) => ({
-  popper: {
-    zIndex: theme.zIndexes.loginDialog,
-    borderRadius: theme.borderRadius.default,
-    // The popper has its own translation applied, which
-    // means we can't apply the animation to it. Remove the box
-    // shadow so it isn't visible during the animation.
-    boxShadow: 'none',
-    '& .MuiPaper-elevation2': {
-      boxShadow: "none",
-    },
-    [breakpoints.down("md")]: {
-      display: "none",
-    },
-  },
-  root: {
-    padding: "11px 16px 28px 20px",
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    boxShadow: theme.palette.boxShadow.eaCard,
-    borderRadius: theme.borderRadius.default,
-    maxWidth: 380,
-    animation: `animateIn ${ANIMATION_DURATION}ms ease-out`,
-  },
-  rootAnimateOut: {
-    animation: `animateOut ${ANIMATION_DURATION}ms ease-out`,
-  },
-  "@keyframes animateIn": {
-    "0%": {
-      transform: "translateY(100%)",
-      opacity: 0,
-    },
-    "100%": {
-      transform: "translateY(0)",
-      opacity: 1,
-    },
-  },
-  "@keyframes animateOut": {
-    "0%": {
-      transform: "translateY(0)",
-      opacity: 1,
-    },
-    "100%": {
-      transform: "translateY(100%)",
-      opacity: 0,
-    },
-  },
-  closeButtonRow: {
-    textAlign: "right",
-    height: 9,
-  },
-  closeButton: {
-    padding: 0,
-    minWidth: "fit-content",
-    minHeight: "fit-content",
-  },
-  closeIcon: {
-    fontSize: 22,
-    color: theme.palette.grey[600],
-  },
-  checkIcon: {
-    color: safeForDarkMode("#5ECE79"),
-    width: 22,
-    height: 22,
-    marginRight: 10,
-  },
-  title: {
-    display: "flex",
-    alignItems: "center",
-    marginBottom: 22,
-    width: "fit-content",
-    marginLeft: "auto",
-    marginRight: "auto",
-  },
-  titleText: {
-    color: theme.palette.grey[1000],
-    fontWeight: 600,
-    margin: 0,
-    fontSize: 22,
-  },
-  sharePost: {
-    margin: 0,
-    fontSize: "14px",
-    fontWeight: 700,
-    color: theme.palette.grey[600],
-    textTransform: "uppercase",
-    marginBottom: 12,
-  },
-  image: {
-    width: 78,
-    height: 78,
-    marginRight: 12,
-    objectFit: "cover",
-    borderRadius: theme.borderRadius.small,
-  },
-  postPreviewTextWrapper: {
-    display: "flex",
-    flexDirection: "column",
-    height: 78,
-    width: 220,
-  },
-  postTitle: {
-    fontSize: 14,
-    minHeight: 18,
-    fontWeight: 700,
-    marginBottom: 6,
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  },
-  postPreviewText: {
-    fontSize: 12,
-    color: theme.palette.grey[600],
-    marginBottom: 6,
-    fontWeight: 500,
-    display: "-webkit-box",
-    "-webkit-line-clamp": 2,
-    "-webkit-box-orient": "vertical",
-    overflow: "hidden",
-  },
-  postPreviewHostname: {
-    fontSize: 12,
-    color: theme.palette.grey[600],
-    marginTop: "auto",
-    fontWeight: 500,
-  },
-  contentContainer: {
-    display: "flex",
-    border: `1px solid ${theme.palette.grey[200]}`,
-    borderRadius: theme.borderRadius.default,
-    padding: 12,
-  },
-  shareButtonIcon: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    margin: "20px 20px 8px 20px",
-    width: 44,
-    height: 44,
-    borderRadius: "50%",
-    backgroundColor: theme.palette.grey[110],
-    color: theme.palette.grey[1000],
-    fill: theme.palette.grey[1000],
-    cursor: "pointer",
-    "&:hover": {
-      backgroundColor: theme.palette.grey[300],
-    },
-  },
-  shareButtonRow: {
-    display: "flex",
-    justifyContent: "space-between",
-  },
-  shareButton: {
-    display: "flex",
-    flexDirection: "column",
-  },
-  shareButtonLabel: {
-    color: theme.palette.grey[600],
-    fontSize: "13px",
-    textAlign: "center",
-    fontWeight: 500,
-  },
-  icon: {
-    width: 20,
-    height: 20,
-  },
-}));
 
 type ShareButtonProps = {
   label: string;
@@ -195,13 +25,12 @@ type ShareButtonProps = {
  };
 
 const ShareButton = ({ label, icon, clickAction }: ShareButtonProps) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.shareButton}>
-      <div onClick={clickAction} className={classes.shareButtonIcon}>
+    <div className="flex flex-col">
+      <div onClick={clickAction} className="mx-5 mt-5 mb-2 flex size-11 cursor-pointer flex-col items-center justify-center rounded-full bg-grey-110 fill-grey-1000 text-grey-1000 hover:bg-grey-300">
         {icon}
       </div>
-      <div className={classes.shareButtonLabel}>{label}</div>
+      <div className="text-center text-[13px] font-medium text-grey-600">{label}</div>
     </div>
   );
 };
@@ -211,7 +40,6 @@ const SharePostPopup = ({post, onClose}: {
   onClose: () => void;
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const anchorEl = useRef<HTMLDivElement | null>(null);
   const { captureEvent } = useTracking();
   const { flash } = useMessages();
@@ -272,20 +100,20 @@ const SharePostPopup = ({post, onClose}: {
   };
 
   const shareButtons: ShareButtonProps[] = [
-    { label: "Copy link", icon: <ForumIcon icon="Link" className={classes.icon} />, clickAction: copyLink },
+    { label: "Copy link", icon: <ForumIcon icon="Link" className="[--icon-size:20px]" />, clickAction: copyLink },
     {
       label: "Twitter",
-      icon: <SocialMediaIcon className={classes.icon} name="twitter" />,
+      icon: <SocialMediaIcon className="size-5" name="twitter" />,
       clickAction: shareToTwitter,
     },
     {
       label: "Facebook",
-      icon: <SocialMediaIcon className={classes.icon} name="facebook" />,
+      icon: <SocialMediaIcon className="size-5" name="facebook" />,
       clickAction: shareToFacebook,
     },
     {
       label: "LinkedIn",
-      icon: <SocialMediaIcon className={classes.icon} name="linkedin" />,
+      icon: <SocialMediaIcon className="size-5" name="linkedin" />,
       clickAction: shareToLinkedIn,
     },
   ];
@@ -299,30 +127,42 @@ const SharePostPopup = ({post, onClose}: {
   }, [onClose]);
 
   return (
-    <LWPopper open={true} anchorEl={anchorEl.current} placement="top-end" className={classes.popper}>
+    <LWPopper open={true} anchorEl={anchorEl.current} placement="top-end" className={classNames(
+      "z-login-dialog! rounded-none max-lg:hidden [&_.MuiPaper-elevation2]:shadow-none",
+      // The popper has its own translation applied, which
+      // means we can't apply the animation to it. Remove the box
+      // shadow so it isn't visible during the animation.
+      "shadow-none",
+    )}>
       <Paper>
-        <div className={classNames(classes.root, {[classes.rootAnimateOut]: isClosing})}>
-          <div className={classes.closeButtonRow}>
-            <Button className={classes.closeButton} onClick={onClickClose}>
-              <ForumIcon icon="Close" className={classes.closeIcon} />
+        <div className={classNames(
+          "max-w-[380px] pt-[11px] pr-4 pb-7 pl-5 shadow-ea-card",
+          isClosing ? "animate-[sharePopupOut_300ms_ease-out]" : "animate-[sharePopupIn_300ms_ease-out]",
+        )}>
+          <div className="h-[9px] text-right">
+            <Button className="min-h-fit min-w-fit p-0" onClick={onClickClose}>
+              <ForumIcon icon="Close" className="text-grey-600 [--icon-size:22px]" />
             </Button>
           </div>
-          <div className={classes.title}>
-            <ForumIcon icon="CheckCircle" className={classes.checkIcon} />
-            <Typography variant="title" className={classes.titleText}>
+          <div className="mx-auto mb-[22px] flex w-fit items-center">
+            <ForumIcon icon="CheckCircle" className={classNames(
+              "mr-2.5 [--icon-size:22px]",
+              safeForDarkMode("text-[#5ece79]"),
+            )} />
+            <Typography variant="title" className="mb-0 text-[22px] font-semibold text-grey-1000">
               Post published
             </Typography>
           </div>
-          <div className={classes.sharePost}>Share post</div>
-          <div className={classes.contentContainer}>
-            <img className={classes.image} src={post.socialPreviewData.imageUrl || siteImageSetting.get(forumType)} />
-            <div className={classes.postPreviewTextWrapper}>
-              <div className={classes.postTitle}>{post.title}</div>
-              <div className={classes.postPreviewText}>{getPostDescription(post, forumType)}</div>
-              <div className={classes.postPreviewHostname}>{urlHostname}</div>
+          <div className="mb-3 text-[14px] font-bold text-grey-600 uppercase">Share post</div>
+          <div className="flex border border-grey-200 p-3">
+            <img className="mr-3 size-[78px] rounded-sm object-cover" src={post.socialPreviewData.imageUrl || siteImageSetting.get(forumType)} />
+            <div className="flex h-[78px] w-[220px] flex-col">
+              <div className="mb-1.5 min-h-[18px] truncate text-[14px] font-bold">{post.title}</div>
+              <div className="mb-1.5 line-clamp-2 text-[12px] font-medium text-grey-600">{getPostDescription(post, forumType)}</div>
+              <div className="mt-auto text-[12px] font-medium text-grey-600">{urlHostname}</div>
             </div>
           </div>
-          <div className={classes.shareButtonRow}>
+          <div className="flex justify-between">
             {shareButtons.map((button, index) => (
               <ShareButton key={`shareButton_${index}`} {...button} />
             ))}

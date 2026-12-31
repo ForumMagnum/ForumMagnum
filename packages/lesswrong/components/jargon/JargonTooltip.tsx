@@ -1,94 +1,18 @@
 import React, { useState } from 'react';
 import { Card } from "@/components/widgets/Paper";
-import { commentBodyStyles } from '@/themes/stylePiping';
 import { ContentItemBody } from '../contents/ContentItemBody';
 import { ContentReplacedSubstringComponentInfo } from '../contents/contentBodyUtil';
 import type { Placement as PopperPlacementType } from "popper.js"
 import { useGlossaryPinnedState } from '../hooks/useUpdateGlossaryPinnedState';
 import classNames from 'classnames';
 import { AnalyticsContext, useTracking } from '@/lib/analyticsEvents';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from "../common/LWTooltip";
 import ForumIcon from "../common/ForumIcon";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import { useOnNavigateOrHide } from '../hooks/useOnNavigateOrHide';
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
 
-const styles = defineStyles('JargonTooltip', (theme: ThemeType) => ({
-  card: {
-    padding: 16,
-    paddingBottom: 10,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    maxWidth: 350,
-    ...commentBodyStyles(theme),
-    color: theme.palette.grey[700],
-    marginTop: 0,
-    marginBottom: 0,
-    '& $jargonWord': {
-      color: theme.palette.text.jargonTerm,
-      '&:after': {
-        content: '""',
-      },
-      '&:first-child': {
-        color: "unset"
-      }
-    },
-    '& strong $jargonWord, & b $jargonWord': {
-      color: 'unset',
-    }
-  },
-  jargonWord: {
-    cursor: 'default',
-    '&:after': {
-      content: '"°"',
-      display: 'inline-block',
-      width: 4,
-      height: 4,
-    },
-    '&:hover': {
-      opacity: .6
-    },
-    'a &': {
-      // When the span is inside a link, inherit the link's color
-      color: 'inherit',
-    }
-  },
-  pinnedJargonWord: {
-    color: theme.palette.text.jargonTerm,
-  },
-  metadata: {
-    marginTop: 8,
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    color: theme.palette.grey[600],
-    fontSize: "0.8em",
-  },
-  metadataItem: {
-    marginRight: 8,
-  },
-  icon: {
-    width: 12,
-    height: 12,
-    color: theme.palette.grey[400],
-    marginRight: 4,
-    position: 'relative',
-    top: 1,
-  },
-  open: {
-    border: `1px solid ${theme.palette.lwTertiary.main}`,
-  },
-  close: {
-    color: theme.palette.grey[500],
-    marginRight: 'auto',
-    marginLeft: 10
-  },
-  warning: {
-    color: theme.palette.text.warning,
-    fontSize: '.9em',
-    marginBottom: 8,
-  }
-}));
-
+const ICON_CLASSES = "relative top-px mr-1 text-grey-400 [--icon-size:12px]";
 
 function convertGlossaryItemToTextReplacement(glossaryItem: JargonTermsPost): ContentReplacedSubstringComponentInfo {
   // Create an array of all terms (original + alternates) to search for
@@ -136,7 +60,7 @@ export const JargonTooltip = ({term, definitionHTML, approved, deleted, humansAn
   forceTooltip?: boolean,
   replacedSubstrings?: ContentReplacedSubstringComponentInfo[],
 }) => {
-  const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
 
   const { captureEvent } = useTracking();
   const [open, setOpen] = useState(false);
@@ -150,29 +74,33 @@ export const JargonTooltip = ({term, definitionHTML, approved, deleted, humansAn
   };
 
   let humansAndOrAIEditedText = 'AI Generated'
-  let icons = <ForumIcon icon="Sparkles" className={classes.icon}/>;
+  let icons = <ForumIcon icon="Sparkles" className={ICON_CLASSES}/>;
   if (humansAndOrAIEdited === 'humans') {
     humansAndOrAIEditedText = 'Edited by Human';
-    icons = <ForumIcon icon="Pencil" className={classes.icon}/>;
+    icons = <ForumIcon icon="Pencil" className={ICON_CLASSES}/>;
   } else if (humansAndOrAIEdited === 'humansAndAI') {
     humansAndOrAIEditedText = 'Edited by AI and Human';
     icons = <>
-      <ForumIcon icon="Sparkles" className={classes.icon}/>
-      <ForumIcon icon="Pencil" className={classes.icon}/>
+      <ForumIcon icon="Sparkles" className={ICON_CLASSES}/>
+      <ForumIcon icon="Pencil" className={ICON_CLASSES}/>
     </>;
   }
 
-  const tooltip = <Card className={classNames(classes.card, open && classes.open)}>
-    {!approved && <div className={classes.warning}>Unapproved by author. Believe at your own peril</div>}
+  const tooltip = <Card className={classNames(
+    "my-0 max-w-[350px] bg-page-active-area-background px-4 pt-4 pb-2.5 text-grey-700 [&_.JargonTooltip-jargonWord]:text-jargon-term [&_.JargonTooltip-jargonWord]:after:content-[''] [&_.JargonTooltip-jargonWord]:first:[color:unset] [&_b_.JargonTooltip-jargonWord]:[color:unset] [&_strong_.JargonTooltip-jargonWord]:[color:unset]",
+    commentBodyClassName,
+    open && "border border-lw-tertiary-main",
+  )}>
+    {!approved && <div className="mb-2 text-[0.9em] text-warning">Unapproved by author. Believe at your own peril</div>}
     <ContentItemBody
       dangerouslySetInnerHTML={{ __html: definitionHTML }}
       replacedSubstrings={replacedSubstrings}
     />
-    <div className={classes.metadata}>
-      {humansAndOrAIEditedText && <div><span className={classes.metadataItem}>
+    <div className="mt-2 flex items-center justify-between text-[0.8em] text-grey-600">
+      {humansAndOrAIEditedText && <div><span className="mr-2">
         {icons}{humansAndOrAIEditedText}
       </span></div>}
-      {open && <div className={classes.close}><em>Click to close</em></div>}
+      {open && <div className="mr-auto ml-2.5 text-grey-500"><em>Click to close</em></div>}
     </div>
   </Card>
 
@@ -197,7 +125,12 @@ export const JargonTooltip = ({term, definitionHTML, approved, deleted, humansAn
     >
       <LWClickAwayListener onClickAway={() => setOpen(false)}>
         {/* TODO: fix this so that it uses "displayAsPinned" instead of "postGlossariesPinned" */}
-        <span className={classNames(classes.jargonWord, postGlossariesPinned && classes.pinnedJargonWord)} onClick={clickTooltip}>
+        <span className={classNames(
+          "JargonTooltip-jargonWord cursor-default after:[display:var(--jargon-dot-display,inline-block)] after:size-1 after:content-['°'] hover:opacity-60",
+          // When the span is inside a link, inherit the link's color
+          "[a_&]:text-inherit",
+          postGlossariesPinned && "text-jargon-term",
+        )} onClick={clickTooltip}>
           {children}
         </span>
       </LWClickAwayListener>

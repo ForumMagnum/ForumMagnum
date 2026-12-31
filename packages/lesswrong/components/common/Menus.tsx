@@ -1,61 +1,19 @@
 import React from 'react';
+import { useForumType } from '@/components/hooks/useForumType';
 import { Link } from '../../lib/reactRouterWrapper';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import ButtonBase from '@/lib/vendor/@material-ui/core/src/ButtonBase';
 
-export const styles = defineStyles("MenuItem", theme => ({
-  root: {
-    ...theme.typography.subheading,
-    height: 24,
-    boxSizing: 'content-box',
-    width: 'auto',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    paddingLeft: 16,
-    paddingRight: 16,
-    
-    ...(theme.isLW && {
-      fontFamily: theme.palette.fonts.sansSerifStack,
-      color: theme.palette.grey[800],
-      fontSize: 14.3,
-      lineHeight: "1.1em",
-    })
-  },
-  /* Styles applied to the (normally root) `component` element. May be wrapped by a `container`. */
-  listRoot: {
-    display: 'flex',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    position: 'relative',
-    textDecoration: 'none',
-    textAlign: 'left',
-    paddingTop: 12,
-    paddingBottom: 12,
-    transition: 'background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
-    '&:hover': {
-      textDecoration: 'none',
-      backgroundColor: theme.palette.greyAlpha(0.1),
-      // Reset on touch devices, it doesn't add specificity
-      '@media (hover: none)': {
-        backgroundColor: 'transparent',
-      },
-    },
-    ...(theme.isLW && {
-      paddingTop: 8,
-      paddingBottom: 8
-    }),
-  },
-  listDense: {
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  listDisabled: {
-    opacity: 0.5,
-  },
-}),  {stylePriority: -1});
-
+const getMenuItemClasses = ({isAF, dense, disabled}: {
+  isAF: boolean,
+  dense?: boolean,
+  disabled?: boolean,
+}) => classNames(
+  "relative box-content flex h-6 w-auto items-center justify-start truncate px-4 text-left font-normal no-underline transition-[background-color] duration-150 ease-standard hover:bg-grey-alpha/10 hover:no-underline [@media_(hover:none)]:hover:bg-transparent",
+  isAF ? "font-serif text-[15px] leading-[1.5em] text-grey-600" : "font-sans text-[14.3px] leading-[1.1em] text-grey-800",
+  isAF && !dense ? "py-3" : "py-2",
+  disabled && "opacity-50",
+);
 
 export const MenuItem = ({value, disabled, disableRipple, dense, onClick, className, children}: {
   value?: string|number,
@@ -66,18 +24,9 @@ export const MenuItem = ({value, disabled, disableRipple, dense, onClick, classN
   className?: string,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
-
+  const { isAF } = useForumType();
   return <ButtonBase
-    className={classNames(
-      className,
-      classes.root,
-      classes.listRoot,
-      {
-        [classes.listDense]: dense,
-        [classes.listDisabled]: disabled,
-      },
-    )}
+    className={classNames(getMenuItemClasses({isAF, dense, disabled}), className)}
     disabled={disabled}
     disableRipple={disableRipple}
     onClick={onClick}
@@ -96,16 +45,11 @@ export const MenuItemLink = ({to, className, disabled, disableTouchRipple, onCli
   onClick?: (event: React.MouseEvent) => void,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
+  const { isAF } = useForumType();
   const ButtonBaseUntyped: any = ButtonBase
 
   return <ButtonBaseUntyped
-    className={classNames(
-      classes.root,
-      classes.listRoot,
-      disabled && classes.listDisabled,
-      className,
-    )}
+    className={classNames(getMenuItemClasses({isAF, disabled}), className)}
     disabled={disabled}
     disableTouchRipple={disableTouchRipple}
     onClick={onClick}
@@ -115,6 +59,5 @@ export const MenuItemLink = ({to, className, disabled, disableTouchRipple, onCli
     {children}
   </ButtonBaseUntyped>;
 }
-
 
 

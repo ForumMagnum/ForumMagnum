@@ -13,8 +13,6 @@ import ContentStyles from "../../common/ContentStyles";
 import { ContentItemBody } from "../../contents/ContentItemBody";
 import LWDialog from "../../common/LWDialog";
 import Loading from "../../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PostsEditUpdateMutation = gql(`
   mutation updatePostResyncRssDropdownItem($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -26,38 +24,10 @@ const PostsEditUpdateMutation = gql(`
   }
 `);
 
-
-const styles = defineStyles('ResyncRssDropdownItem', (theme: ThemeType) => ({
-  diffExplanation: {
-    fontStyle: "italic",
-    marginBottom: 24,
-  },
-  changesPreview: {
-    minWidth: 500,
-    minHeight: 500,
-    "& ins": {
-      background: theme.palette.background.diffInserted,
-      textDecoration: "none",
-    },
-    "& del": {
-      background: theme.palette.background.diffDeleted,
-      textDecoration: "none",
-    },
-  },
-  buttons: {
-    margin: 12,
-  },
-  button: {
-    marginRight: 8,
-    padding: "8px 14px 8px 14px",
-  },
-}))
-
 export const ResyncRssDropdownItem = ({post, closeMenu}: {
   post: PostsList|SunshinePostsList,
   closeMenu: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   const currentUser = useCurrentUser();
   
@@ -87,7 +57,6 @@ const ResyncRssDialog = ({onClose, post}: {
   onClose: () => void,
   post: PostsList|SunshinePostsList,
 }) => {
-  const classes = useStyles(styles);
   const client = useApolloClient();
   
   // Query to get a diff between the post HTML and the HTML seen in the RSS feed
@@ -150,13 +119,13 @@ const ResyncRssDialog = ({onClose, post}: {
   >
     <DialogContent>
       <h1>Resync Crosspost</h1>
-      <div className={classes.changesPreview}>
+      <div className="min-h-[500px] min-w-[500px] [&_del]:bg-diff-deleted [&_del]:no-underline [&_ins]:bg-diff-inserted [&_ins]:no-underline">
         {loading && <Loading/>}
         {data?.RssPostChanges && !data.RssPostChanges?.isChanged && <div>
           No changes were detected
         </div>}
         {data?.RssPostChanges && data.RssPostChanges?.isChanged && <div>
-          <div className={classes.diffExplanation}>The version this was auto-crossposted from has changed. Check the <ins>insertions</ins> and <del>deletions</del> below and click Apply to copy the changes.</div>
+          <div className="mb-6 italic">The version this was auto-crossposted from has changed. Check the <ins>insertions</ins> and <del>deletions</del> below and click Apply to copy the changes.</div>
           <ContentStyles contentType="post">
             <ContentItemBody dangerouslySetInnerHTML={{__html: data.RssPostChanges.htmlDiff}}/>
           </ContentStyles>
@@ -167,10 +136,10 @@ const ResyncRssDialog = ({onClose, post}: {
     
     {isSaving && <Loading/>}
     <DialogActions>
-      <div className={classes.buttons}>
-        <button className={classes.button} onClick={cancel}>Cancel</button>
+      <div className="m-3">
+        <button className="mr-2 px-3.5 py-2" onClick={cancel}>Cancel</button>
         <button
-          className={classes.button}
+          className="mr-2 px-3.5 py-2"
           onClick={apply}
           disabled={loading || !!error}
         >Apply</button>

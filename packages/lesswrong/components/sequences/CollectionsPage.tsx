@@ -3,7 +3,7 @@ import { userCanDo, userOwns } from '../../lib/vulcan-users/permissions';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { Link } from '../../lib/reactRouterWrapper';
 import { useCurrentUser } from '../common/withUser';
-import SingleColumnSection, { SECTION_WIDTH } from '../common/SingleColumnSection';
+import SingleColumnSection from '../common/SingleColumnSection';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { BooksForm } from './BooksForm';
@@ -19,9 +19,6 @@ import ErrorBoundary from "../common/ErrorBoundary";
 import CollectionTableOfContents from "./CollectionTableOfContents";
 import ToCColumn from "../posts/TableOfContents/ToCColumn";
 import { CollectionsPageFragmentQuery } from './queries';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const CollectionsEditFragmentQuery = gql(`
   query CollectionsEdit($documentId: String) {
@@ -33,72 +30,11 @@ const CollectionsEditFragmentQuery = gql(`
   }
 `);
 
-const PADDING = 36
-const COLLECTION_WIDTH = SECTION_WIDTH + (PADDING * 2)
-
-const styles = defineStyles('CollectionsPage', (theme: ThemeType) => ({
-  root: {
-    padding: 32,
-    position: "relative",
-    [breakpoints.down('sm')]: {
-      paddingTop: 70,
-      marginTop: -50,
-      marginLeft: -8,
-      marginRight: -8
-    }
-  },
-  section: {
-    marginBottom: 50,
-    background: theme.palette.background.pageActiveAreaBackground,
-    borderRadius: theme.borderRadius.default,
-    padding: PADDING,
-    maxWidth: COLLECTION_WIDTH,
-    marginLeft: "auto",
-    marginRight: "auto",
-    position: "relative",
-    zIndex: theme.zIndexes.singleColumnSection,
-    ["@media (min-width: 960px)"]: {
-      width: 650
-    },
-    ["@media (min-width: 1030px)"]: {
-      width: 780
-    },
-    ["@media (min-width: 1100px)"]: {
-      // HACK
-      width: COLLECTION_WIDTH
-    }
-  },
-  startReadingButton: {
-    background: theme.palette.buttons.startReadingButtonBackground,
-    fontWeight: 500,
-    fontSize: "14px",
-    fontFamily: theme.typography.commentStyle.fontFamily
-  },
-  title: {
-    ...theme.typography.headerStyle,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    borderTopStyle: "solid",
-    borderTopWidth: 4,
-    paddingTop: 10,
-    lineHeight: 1,
-    marginTop: 0,
-  },
-  description: {
-    marginTop: 30,
-    marginBottom: 25,
-    lineHeight: 1.25,
-    maxWidth: 700,
-  },
-  tocWrapper: {
-    paddingRight: 10,
-  },
-}));
+const SECTION_CLASSES = "relative z-single-column-section mx-auto mb-[50px] max-w-[837px] bg-page-active-area-background p-9 md:w-[650px] min-[1030px]:w-[780px] min-[1100px]:w-[837px]";
 
 const CollectionsPage = ({documentId}: {
   documentId: string,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [edit, setEdit] = useState(false);
   const [addingBook, setAddingBook] = useState(false);
@@ -157,24 +93,24 @@ const CollectionsPage = ({documentId}: {
     // console.log(`${wordCount.toLocaleString()} words`)
 
     return (<ErrorBoundary>
-      <div className={classes.root}>
+      <div className="relative p-8 max-md:-mx-2 max-md:-mt-[50px] max-md:pt-[70px]">
       <ToCColumn
-        tableOfContents={<div className={classes.tocWrapper}>
+        tableOfContents={<div className="pr-2.5">
           <CollectionTableOfContents collection={document}/>
         </div>}
       >
-        <div className={classes.section}>
-          {collection.title && <Typography variant="display3" className={classes.title}>{collection.title}</Typography>}
+        <div className={SECTION_CLASSES}>
+          {collection.title && <Typography variant="display3" className="mt-0 border-t-4 pt-2.5 font-header leading-none font-bold uppercase">{collection.title}</Typography>}
 
           {canEdit && <SectionButton><a onClick={showEdit}>Edit</a></SectionButton>}
 
-          <ContentStyles contentType="post" className={classes.description}>
+          <ContentStyles contentType="post" className="mt-[30px] mb-[25px] max-w-[700px] leading-[1.25]">
             {html && <ContentItemBody dangerouslySetInnerHTML={{__html: html}} description={`collection ${document._id}`}/>}
           </ContentStyles>
 
           {!collection.hideStartReadingButton &&
             <ButtonUntyped
-              className={classes.startReadingButton}
+              className="bg-panel-darken05 font-sans text-[14px] font-medium"
               component={Link} to={document.firstPageLink}
             >
               {startedReading ? "Continue Reading" : "Start Reading"}
@@ -182,7 +118,7 @@ const CollectionsPage = ({documentId}: {
           }
         </div>
         <div>
-          {collection.books?.map(book => <div className={classes.section} key={`collectionsPage${book?._id}`}>
+          {collection.books?.map(book => <div className={SECTION_CLASSES} key={`collectionsPage${book?._id}`}>
             <BooksItem key={book?._id} book={book} canEdit={canEdit} />
           </div>)}
         </div>
@@ -206,6 +142,5 @@ const CollectionsPage = ({documentId}: {
 }
 
 export default CollectionsPage
-
 
 

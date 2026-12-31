@@ -6,13 +6,10 @@ import { useNavigate, useSubscribedLocation } from '@/lib/routeUtil';
 import { useCurrentUser } from '../common/withUser';
 import ErrorAccessDenied from '../common/ErrorAccessDenied';
 import SingleColumnSection from '../common/SingleColumnSection';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications';
 import NotificationsPageList from './NotificationsPageList';
 import NotificationsPageKarmaChangesList from './NotificationsPageKarmaChangesList';
 import { Card } from '../widgets/Paper';
-import { breakpoints } from '@/lib/breakpoints';
 
 type NotificationTab = 'all' | 'posts' | 'comments' | 'messages' | 'karma';
 
@@ -46,85 +43,9 @@ const hashToTab = (hash: string): NotificationTab => {
   }
 };
 
-const styles = defineStyles('NotificationsPage', (theme: ThemeType) => ({
-  root: {
-    marginBottom: 80,
-  },
-  header: {
-    paddingTop: 40,
-    paddingBottom: 24,
-    [breakpoints.down('xs')]: {
-      paddingTop: 20,
-      paddingBottom: 16,
-    },
-  },
-  title: {
-    margin: 0,
-    fontSize: 28,
-    lineHeight: 1.2,
-    fontWeight: 600,
-    fontFamily: theme.typography.headerStyle?.fontFamily,
-    color: theme.palette.text.normal,
-    letterSpacing: '-0.01em',
-    [breakpoints.down('xs')]: {
-      fontSize: 24,
-    },
-  },
-  panel: {
-    background: theme.palette.panelBackground.default,
-    border: theme.palette.border.normal,
-    borderRadius: theme.borderRadius.default,
-    overflow: 'hidden',
-    boxShadow: 'none',
-  },
-  tabs: {
-    borderBottom: theme.palette.border.normal,
-    display: 'flex',
-    gap: 0,
-    padding: '0 8px',
-    [breakpoints.down('xs')]: {
-      padding: '0 4px',
-    },
-  },
-  tab: {
-    ...theme.typography.body2,
-    appearance: 'none',
-    background: 'transparent',
-    border: 0,
-    borderBottom: '2px solid transparent',
-    color: theme.palette.text.dim55,
-    cursor: 'pointer',
-    minWidth: 0,
-    padding: '12px 16px',
-    fontSize: 14,
-    fontWeight: 500,
-    lineHeight: 1.2,
-    transition: 'color 120ms ease, border-color 120ms ease',
-    '&:hover': {
-      color: theme.palette.text.normal,
-    },
-    '&:focus-visible': {
-      outline: `2px solid ${theme.palette.greyAlpha(0.35)}`,
-      outlineOffset: -2,
-    },
-    [breakpoints.down('xs')]: {
-      fontSize: 13,
-      padding: '10px 12px',
-    },
-  },
-  tabActive: {
-    color: theme.palette.text.normal,
-    borderBottomColor: theme.palette.text.normal,
-  },
-  listWrapper: {
-    minHeight: 120,
-  },
-}));
-
 const TABS: readonly NotificationTab[] = ['all', 'posts', 'comments', 'messages', 'karma'];
 
 const NotificationsPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
   const hash = useSubscribedLocation(({ location }) => location.hash);
@@ -155,24 +76,25 @@ const NotificationsPage = () => {
   };
 
   return (
-    <SingleColumnSection className={classes.root}>
-      <div className={classes.header}>
-        <h1 className={classes.title}>
+    <SingleColumnSection className="mb-20">
+      <div className="pt-10 pb-6 max-sm:pt-5 max-sm:pb-4">
+        <h1 className="m-0 font-header text-[28px] leading-[1.2] font-semibold -tracking-[0.01em] text-normal max-sm:text-[24px]">
           Notifications
         </h1>
       </div>
 
-      <Card className={classes.panel}>
-        <div className={classes.tabs} role="tablist" aria-label="Notification categories">
+      <Card className="overflow-hidden rounded-none border border-grey-alpha/20 bg-panel-default shadow-none">
+        <div className="flex gap-0 border-b border-grey-alpha/20 px-2 max-sm:px-1" role="tablist" aria-label="Notification categories">
           {TABS.map((tab) => (
             <button
               key={tab}
               type="button"
               role="tab"
               aria-selected={activeTab === tab}
-              className={classNames(classes.tab, {
-                [classes.tabActive]: activeTab === tab,
-              })}
+              className={classNames(
+                "min-w-0 cursor-pointer appearance-none border-t-0 border-r-0 border-b-2 border-l-0 bg-transparent px-4 py-3 type-body2 text-[14px] leading-[1.2] font-medium transition-[color,border-color] duration-120 hover:text-normal focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-grey-alpha/35 max-sm:px-3 max-sm:py-2.5 max-sm:text-[13px]",
+                activeTab === tab ? "border-b-grey-alpha/87 text-normal" : "border-transparent text-dim55",
+              )}
               onClick={() => handleChangeTab(tab)}
             >
               {tabLabels[tab]}
@@ -180,7 +102,7 @@ const NotificationsPage = () => {
           ))}
         </div>
 
-        <div className={classes.listWrapper}>
+        <div className="min-h-[120px]">
           {activeTab === 'karma' ? (
             <NotificationsPageKarmaChangesList />
           ) : (

@@ -1,22 +1,14 @@
 import React, { useState } from 'react';
 import { registerComponent } from '@/lib/vulcan-lib/components';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { TagLens } from '@/lib/arbital/useTagLenses';
 import withErrorBoundary from '@/components/common/withErrorBoundary';
 import { tagGetRevisionLink } from '@/lib/collections/tags/helpers';
-import { tagHistoryStyles } from './TagHistoryPage';
 import SingleLineFeedEvent from "../../common/SingleLineFeedEvent";
 import CompareRevisions from "../../revisions/CompareRevisions";
 import TagRevisionItemShortMetadata from "../TagRevisionItemShortMetadata";
 import ForumIcon from "../../common/ForumIcon";
 import ContentStyles from "../../common/ContentStyles";
-
-const styles = defineStyles("LensRevisionItem", (theme: ThemeType) => ({
-  contentStyle: {
-  },
-  container: {
-  },
-}));
+import { HISTORY_ICON_CLASSES } from "./historyIconClasses";
 
 const LensRevisionItem = ({tag, collapsed, lens, revision, noContainer = false, showIcon = false}: {
   tag: TagBasicInfo,
@@ -26,8 +18,6 @@ const LensRevisionItem = ({tag, collapsed, lens, revision, noContainer = false, 
   noContainer?: boolean,
   showIcon?: boolean
 }) => {
-  const classes = useStyles(styles);
-  const tagHistoryClasses = useStyles(tagHistoryStyles);
   const documentId = lens._id;
 
   const [expanded, setExpanded] = useState(false);
@@ -38,7 +28,7 @@ const LensRevisionItem = ({tag, collapsed, lens, revision, noContainer = false, 
     Lens: {`${lens.tabTitle}${lens.tabSubtitle ? ` (${lens.tabSubtitle})` : ""}`}
   </div>
 
-  const diffBody = <ContentStyles contentType="comment" className={classes.contentStyle}>
+  const diffBody = <ContentStyles contentType="comment">
     <CompareRevisions
       trim={true}
       collectionName="MultiDocuments" fieldName="contents"
@@ -59,13 +49,11 @@ const LensRevisionItem = ({tag, collapsed, lens, revision, noContainer = false, 
   return (noContainer
     ? contents
     : <SingleLineFeedEvent
-        icon={showIcon ? <ForumIcon className={tagHistoryClasses.feedIcon} icon="Edit"/> : undefined}
+        icon={showIcon ? <ForumIcon className={HISTORY_ICON_CLASSES} icon="Edit"/> : undefined}
         frame expands expanded={expanded || !collapsed} setExpanded={setExpanded}
         tooltip={!(expanded || !collapsed) && diffBody}
       >
-        <div className={classes.container}>
-          {contents}
-        </div>
+        {contents}
       </SingleLineFeedEvent>
   );
 }
@@ -73,6 +61,5 @@ const LensRevisionItem = ({tag, collapsed, lens, revision, noContainer = false, 
 export default registerComponent('LensRevisionItem', LensRevisionItem, {
   hocs: [withErrorBoundary]
 });
-
 
 

@@ -1,13 +1,5 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getPangramWindowDescription, scoreToColour, type PangramWindow } from './helpers';
-
-const styles = defineStyles('PangramAnnotatedText', () => ({
-  root: {
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'anywhere',
-  },
-}));
 
 // Pangram 4 collapses blank lines into single newlines, so without this
 // paragraphs would run together.
@@ -25,8 +17,7 @@ function separateParagraphs(text: string): string {
 const PangramAnnotatedText = ({ windows }: {
   windows: PangramWindow[];
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.root}>
+  return <div className="wrap-anywhere whitespace-pre-wrap">
     {windows.map((window, i) => <span
       key={i}
       style={{ backgroundColor: scoreToColour(window.score) }}

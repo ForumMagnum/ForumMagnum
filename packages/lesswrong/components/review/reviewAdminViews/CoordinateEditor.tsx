@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
 import { SELECTION_DEFAULT_COORDINATES, hasCustomCoordinates } from './types';
@@ -75,116 +74,6 @@ function getDefaultCoords(): CoordinateValues {
   return { ...SELECTION_DEFAULT_COORDINATES };
 }
 
-const EDITOR_MAX_WIDTH = 700;
-
-const cropStyles = defineStyles("CropPositionEditor", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 16,
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 4,
-    maxWidth: EDITOR_MAX_WIDTH,
-  },
-  positionLabel: {
-    ...theme.typography.body2,
-    fontSize: 12,
-    fontWeight: 600,
-    textTransform: 'capitalize',
-  },
-  defaultBadge: {
-    ...theme.typography.body2,
-    fontSize: 10,
-    padding: '1px 6px',
-    borderRadius: 3,
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-  },
-  flipLabel: {
-    ...theme.typography.body2,
-    fontSize: 11,
-    color: theme.palette.grey[600],
-    display: 'flex',
-    alignItems: 'center',
-    gap: 3,
-    marginLeft: 'auto',
-  },
-  editorRow: {
-    display: 'flex',
-    gap: 12,
-    alignItems: 'flex-start',
-  },
-  imageContainer: {
-    position: 'relative',
-    userSelect: 'none',
-    overflow: 'hidden',
-    maxWidth: EDITOR_MAX_WIDTH,
-    flex: `0 1 ${EDITOR_MAX_WIDTH}px`,
-  },
-  image: {
-    display: 'block',
-    width: '100%',
-    pointerEvents: 'none',
-  },
-  cropBox: {
-    position: 'absolute',
-    border: `2px solid ${theme.palette.inverseGreyAlpha(0.8)}`,
-    cursor: 'move',
-    display: 'flex',
-    boxSizing: 'border-box',
-  },
-  cropThird: {
-    flex: 1,
-    height: '100%',
-    boxSizing: 'border-box',
-  },
-  cropThirdDark: {
-    backgroundColor: theme.palette.greyAlpha(0.5),
-  },
-  cropThirdBorderLeft: {
-    borderLeft: `2px dashed ${theme.palette.inverseGreyAlpha(0.6)}`,
-  },
-  cropThirdBorderRight: {
-    borderRight: `2px dashed ${theme.palette.inverseGreyAlpha(0.6)}`,
-  },
-  resizeHandle: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 12,
-    height: 12,
-    backgroundColor: theme.palette.inverseGreyAlpha(0.9),
-    border: `1px solid ${theme.palette.greyAlpha(0.3)}`,
-    cursor: 'nwse-resize',
-  },
-  preview: {
-    position: 'relative',
-    overflow: 'hidden',
-    flexShrink: 0,
-  },
-  previewImage: {
-    display: 'block',
-    width: '100%',
-  },
-  previewOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    display: 'flex',
-  },
-  previewThird: {
-    flex: 1,
-    height: '100%',
-  },
-  previewThirdDark: {
-    backgroundColor: theme.palette.greyAlpha(0.5),
-  },
-}));
-
 interface PreviewPanelProps {
   imageUrl: string;
   stripLeftPct: number;
@@ -196,8 +85,6 @@ interface PreviewPanelProps {
 }
 
 function PreviewPanel({ imageUrl, stripLeftPct, stripWidthPct, yPct, offset, editorImgDimensions }: PreviewPanelProps) {
-  const classes = useStyles(cropStyles);
-
   // The preview shows the strip as it appears on the expanded /bestoflesswrong page:
   // 9 cols × 4 rows (1080×480), aspect ratio 9:4.
   // We display at a fixed height matching the editor image, with width derived from 9:4.
@@ -214,9 +101,9 @@ function PreviewPanel({ imageUrl, stripLeftPct, stripWidthPct, yPct, offset, edi
   const imgTop = -yPct * fullRenderHeight;
 
   return (
-    <div className={classes.preview} style={{ width: containerWidth, height: containerHeight }}>
+    <div className="relative shrink-0 overflow-hidden" style={{ width: containerWidth, height: containerHeight }}>
       <img
-        className={classes.previewImage}
+        className="block w-full"
         src={imageUrl}
         draggable={false}
         style={{
@@ -226,14 +113,11 @@ function PreviewPanel({ imageUrl, stripLeftPct, stripWidthPct, yPct, offset, edi
           top: imgTop,
         }}
       />
-      <div className={classes.previewOverlay}>
+      <div className="absolute inset-0 flex">
         {[0, 1, 2].map(i => (
           <div
             key={i}
-            className={classNames(
-              classes.previewThird,
-              i !== offset && classes.previewThirdDark,
-            )}
+            className={classNames("h-full flex-1", i !== offset && "bg-grey-alpha/50")}
           />
         ))}
       </div>
@@ -257,7 +141,6 @@ interface CropPositionEditorProps {
 }
 
 function CropPositionEditor({ position, isDefault, imageUrl, coords, onChange }: CropPositionEditorProps) {
-  const classes = useStyles(cropStyles);
   const imgRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [imgDimensions, setImgDimensions] = useState({ width: 0, height: 0 });
@@ -358,11 +241,11 @@ function CropPositionEditor({ position, isDefault, imageUrl, coords, onChange }:
   }, [isDragging, isResizing, imgDimensions, coords, offset, onChange, boxWidth]);
 
   return (
-    <div className={classes.root}>
-      <div className={classes.header}>
-        <span className={classes.positionLabel}>{position}</span>
-        {isDefault && <span className={classes.defaultBadge}>default</span>}
-        <label className={classes.flipLabel}>
+    <div className="mb-4">
+      <div className="mb-1 flex max-w-[700px] items-center gap-2">
+        <span className="type-body2 text-[12px] font-semibold capitalize">{position}</span>
+        {isDefault && <span className="rounded-sm bg-primary-main px-1.5 py-px type-body2 text-[10px] text-always-white">default</span>}
+        <label className="ml-auto flex items-center gap-[3px] type-body2 text-[11px] text-grey-600">
           <input
             type="checkbox"
             checked={coords.flipped}
@@ -371,18 +254,18 @@ function CropPositionEditor({ position, isDefault, imageUrl, coords, onChange }:
           Flip
         </label>
       </div>
-      <div className={classes.editorRow}>
-        <div className={classes.imageContainer} ref={containerRef}>
+      <div className="flex items-start gap-3">
+        <div className="relative max-w-[700px] flex-[0_1_700px] overflow-hidden select-none" ref={containerRef}>
           <img
             ref={imgRef}
-            className={classes.image}
+            className="pointer-events-none block w-full"
             src={imageUrl}
             onLoad={updateImgDimensions}
             draggable={false}
           />
           {imgDimensions.width > 0 && (
             <div
-              className={classes.cropBox}
+              className="absolute box-border flex cursor-move border-2 border-inverse-grey-alpha/80"
               style={{
                 left: boxLeft,
                 top: boxTop,
@@ -395,15 +278,15 @@ function CropPositionEditor({ position, isDefault, imageUrl, coords, onChange }:
                 <div
                   key={i}
                   className={classNames(
-                    classes.cropThird,
-                    i !== offset && classes.cropThirdDark,
-                    i > 0 && classes.cropThirdBorderLeft,
-                    i < 2 && classes.cropThirdBorderRight,
+                    "box-border h-full flex-1",
+                    i !== offset && "bg-grey-alpha/50",
+                    i > 0 && "border-0 border-l-2 border-dashed border-l-inverse-grey-alpha/60",
+                    i < 2 && "border-0 border-r-2 border-dashed border-r-inverse-grey-alpha/60",
                   )}
                 />
               ))}
               <div
-                className={classes.resizeHandle}
+                className="absolute right-0 bottom-0 size-3 cursor-nwse-resize border border-grey-alpha/30 bg-inverse-grey-alpha/90"
                 data-resize-handle="true"
                 onMouseDown={handleResizeMouseDown}
               />
@@ -425,48 +308,6 @@ function CropPositionEditor({ position, isDefault, imageUrl, coords, onChange }:
   );
 }
 
-// --- CoordinateEditingView styles ---
-
-const viewStyles = defineStyles("CoordinateEditingView", (theme: ThemeType) => ({
-  root: {
-    marginTop: 8,
-  },
-  actions: {
-    display: 'flex',
-    gap: 8,
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  saveButton: {
-    ...theme.typography.body2,
-    fontSize: 11,
-    padding: '4px 12px',
-    border: 'none',
-    borderRadius: 3,
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-    cursor: 'pointer',
-    '&:hover': {
-      opacity: 0.85,
-    },
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'default',
-    },
-  },
-  saveStatus: {
-    ...theme.typography.body2,
-    fontSize: 11,
-    alignSelf: 'center',
-  },
-  saveStatusSuccess: {
-    color: theme.palette.text.charsAdded,
-  },
-  saveStatusError: {
-    color: theme.palette.error.main,
-  },
-}));
-
 interface CoordinateEditingViewProps {
   image: ReviewWinnerArtImages;
   post: PostsTopItemInfo;
@@ -474,7 +315,6 @@ interface CoordinateEditingViewProps {
 }
 
 export function CoordinateEditingView({ image, post, onSaved }: CoordinateEditingViewProps) {
-  const classes = useStyles(viewStyles);
   const [coords, setCoords] = useState<CoordinateValues>(() => {
     if (image.activeSplashArtCoordinates && hasCustomCoordinates(image.activeSplashArtCoordinates)) {
       return extractCoords(image.activeSplashArtCoordinates);
@@ -540,15 +380,21 @@ export function CoordinateEditingView({ image, post, onSaved }: CoordinateEditin
     }
   }
 
+  const saveRow = <div className="my-2 flex gap-2">
+    <button
+      className="cursor-pointer rounded-sm border-none bg-primary-main px-3 py-1 type-body2 text-[11px] text-always-white hover:opacity-85 disabled:cursor-default disabled:opacity-50"
+      onClick={handleSave}
+      disabled={saving}
+    >
+      {saving ? 'Saving...' : 'Save Coordinates'}
+    </button>
+    {saveStatus === 'saved' && <span className="self-center type-body2 text-[11px] text-chars-added">Saved</span>}
+    {saveStatus === 'error' && <span className="self-center type-body2 text-[11px] text-error-main">Error saving</span>}
+  </div>;
+
   return (
-    <div className={classes.root}>
-      <div className={classes.actions}>
-        <button className={classes.saveButton} onClick={handleSave} disabled={saving}>
-          {saving ? 'Saving...' : 'Save Coordinates'}
-        </button>
-        {saveStatus === 'saved' && <span className={classNames(classes.saveStatus, classes.saveStatusSuccess)}>Saved</span>}
-        {saveStatus === 'error' && <span className={classNames(classes.saveStatus, classes.saveStatusError)}>Error saving</span>}
-      </div>
+    <div className="mt-2">
+      {saveRow}
       {positionOrder.map(pos => (
         <CropPositionEditor
           key={pos}
@@ -559,13 +405,7 @@ export function CoordinateEditingView({ image, post, onSaved }: CoordinateEditin
           onChange={newCoords => handlePositionChange(pos, newCoords)}
         />
       ))}
-      <div className={classes.actions}>
-        <button className={classes.saveButton} onClick={handleSave} disabled={saving}>
-          {saving ? 'Saving...' : 'Save Coordinates'}
-        </button>
-        {saveStatus === 'saved' && <span className={classNames(classes.saveStatus, classes.saveStatusSuccess)}>Saved</span>}
-        {saveStatus === 'error' && <span className={classNames(classes.saveStatus, classes.saveStatusError)}>Error saving</span>}
-      </div>
+      {saveRow}
     </div>
   );
 }

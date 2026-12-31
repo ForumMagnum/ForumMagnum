@@ -1,59 +1,10 @@
 import React from 'react';
 import classNames from 'classnames';
 import type { ToCData } from '../../../lib/tableOfContents';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Drawer } from '@/components/material-ui/Drawer'
 import TableOfContentsList from "../../posts/TableOfContents/TableOfContentsList";
 import TabNavigationMenu from "./TabNavigationMenu";
 import TabNavigationMenuCompressed from "./TabNavigationMenuCompressed";
-import { breakpoints } from "@/lib/breakpoints";
-
-const styles = defineStyles("NavigationDrawer", (theme: ThemeType) => ({
-  paperWithoutToC: {
-    width: 280,
-    overflowY: "auto"
-  },
-  paperWithToC: {
-    width: 280,
-    [breakpoints.down('sm')]: {
-      width: 300
-    },
-    overflow:"hidden",
-  },
-  drawerNavigationMenuUncompressed: {
-    left:0,
-    width:260,
-    paddingBottom: 20,
-  },
-  hideOnMobile: {
-    [breakpoints.down('sm')]: {
-      display:"none"
-    }
-  },
-  drawerNavigationMenuCompressed: {
-    width:55,
-    backgroundColor: theme.palette.grey[100],
-    paddingTop: 16,
-    paddingBottom: 8,
-    borderRight: theme.palette.border.faint,
-    height:"100%",
-    color: theme.palette.grey[600],
-    [breakpoints.up('md')]: {
-      display:"none"
-    }
-  },
-  tableOfContents: {
-    padding: "16px 0 16px 16px",
-    position:"absolute",
-    overflowY:"auto",
-    left:55,
-    maxWidth: 247,
-    height:"100%",
-    [breakpoints.up('md')]: {
-      display: "none"
-    }
-  },
-}))
 
 const NavigationDrawer = ({open, handleClose, toc}: {
   open: boolean,
@@ -61,25 +12,21 @@ const NavigationDrawer = ({open, handleClose, toc}: {
   handleClose: () => void,
   toc: ToCData|null,
 }) => {
-  const classes = useStyles(styles);
   const showToc = toc && toc.sections
 
   return <Drawer
     open={open}
     onClose={(event) => handleClose()}
-    paperClassName={showToc ? classes.paperWithToC : classes.paperWithoutToC}
+    paperClassName={showToc ? "w-[280px] overflow-hidden! max-md:w-[300px]" : "w-[280px] overflow-y-auto"}
   >
-    <div className={classNames(
-      classes.drawerNavigationMenuUncompressed,
-      {[classes.hideOnMobile]: showToc}
-    )}>
+    <div className={classNames("left-0 w-[260px] pb-5", showToc && "max-md:hidden")}>
       <TabNavigationMenu onClickSection={handleClose}/>
     </div>
     {showToc && <React.Fragment>
-      <div className={classes.drawerNavigationMenuCompressed}>
+      <div className="h-full w-[55px] border-r border-grey-alpha/10 bg-grey-100 pt-4 pb-2 text-grey-600 md:hidden">
         <TabNavigationMenuCompressed onClickSection={handleClose}/>
       </div>
-      <div className={classes.tableOfContents}>
+      <div className="absolute left-[55px] h-full max-w-[247px] overflow-y-auto py-4 pl-4 md:hidden">
         <TableOfContentsList
           tocSections={toc.sections}
           title={null}

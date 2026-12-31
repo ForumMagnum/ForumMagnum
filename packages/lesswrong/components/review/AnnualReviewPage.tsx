@@ -8,7 +8,7 @@ import Tabs from '@/lib/vendor/@material-ui/core/src/Tabs';
 import Tab from '@/lib/vendor/@material-ui/core/src/Tab';
 import qs from 'qs'
 import classNames from 'classnames';
-import SingleColumnSection, { SECTION_WIDTH } from '../common/SingleColumnSection';
+import SingleColumnSection from '../common/SingleColumnSection';
 import NominationsPage from './NominationsPage';
 import FrontpageReviewWidget from "./FrontpageReviewWidget";
 import ReviewVotingPage from "./ReviewVotingPage";
@@ -18,71 +18,10 @@ import ReviewPhaseInformation from "./ReviewPhaseInformation";
 import QuickReviewPage from "./QuickReviewPage";
 import { useStyles } from '@/components/hooks/useStyles';
 import { defineStyles } from '@/components/hooks/defineStyles';
-import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { MuiTabStyles } from '@/lib/vendor/@material-ui/core/src/Tab/Tab';
 
 const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    justifyContent: "space-around",
-    transition: "justify-content 0.2s ease-in-out",
-  },
-  grid: {
-    paddingBottom: 175,
-    alignItems: "start",
-    [breakpoints.down('sm')]: {
-      display: "block"
-    }
-  },
-  noExpandedPost: {
-    justifyContent: "center",
-  },
-  leftColumn: {
-    position: "sticky",
-    width: "0%",
-    // transition: "width 0.2s ease-in-out",
-    top: 72,
-    height: "90vh",
-    paddingLeft: 24,
-    paddingRight: 36,
-    overflow: "scroll",
-    msOverflowStyle: "none",
-    scrollbarWidth: "none",
-    "&::-webkit-scrollbar": {
-      display: "none"
-    },
-    [breakpoints.down('sm')]: {
-      paddingLeft: 0,
-      paddingRight: 0,
-      overflow: "unset",
-      height: "unset",
-      position: "unset"
-    }
-  },
-  expandedPost: {
-    width: "100%",
-    maxWidth: SECTION_WIDTH,
-  },
-  rightColumnExpandedPost: {
-    opacity: .25
-  },
-  rightColumn: {
-    width: "100%",
-    maxWidth: SECTION_WIDTH,
-    [breakpoints.down('sm')]: {
-      gridArea: "unset"
-    },
-  },
-  tabsContainer: {
-    boxShadow: `0px 4px 4px ${theme.palette.greyAlpha(0.1)}`,
-  },
-  tabs: {
-    marginTop: 12,
-    width: '100%',
-    '& .MuiTabs-indicator': {
-      height: "100%",
-      backgroundColor: 'unset'
-    }
-  },
   tab: {
     fontSize: '1rem',
     minWidth: 120,
@@ -99,14 +38,11 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
     '&:last-child': {
       marginRight: 0,
     },
-    '& .MuiTab-wrapper': {
+    [`& .${getClassName<MuiTabStyles>("MuiTab", "wrapper")}`]: {
     },
     color: theme.palette.grey[900],
     backgroundColor: theme.palette.grey[300],
-    '&$selected': {
-      backgroundColor: theme.palette.background.translucentBackground,
-    },
-    '&.MuiTab-selected': {
+    [`&.${getClassName<MuiTabStyles>("MuiTab", "selected")}`]: {
       backgroundColor: theme.palette.background.translucentBackground,
       margin: 0,
       borderRight: `1px solid ${theme.palette.greyAlpha(0.08)}`,
@@ -119,17 +55,6 @@ const styles = defineStyles("AnnualReviewPage", (theme: ThemeType) => ({
       borderBottomRightRadius: 0,
     }
   },
-  subLabel: {
-    marginTop: 4,
-    fontSize: '0.8rem',
-    opacity: 0.8
-  },
-  selected: {},
-  expandedGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 3fr',
-    gap: 16,
-  }
 }));
 
 export const AnnualReviewPage = ({year}: {year: string}) => {
@@ -189,18 +114,24 @@ export const AnnualReviewPage = ({year}: {year: string}) => {
     </SingleColumnSection>
   }
 
-  return <div className={classNames(classes.root, expandedPost ? classes.grid : classes.noExpandedPost)}>
-      <div className={classNames(classes.leftColumn, expandedPost && classes.expandedPost)}>
+  return <div className={classNames(
+    "flex transition-[justify-content] duration-200 ease-in-out",
+    expandedPost ? "items-start justify-around pb-[175px] max-md:block" : "justify-center",
+  )}>
+      <div className={classNames(
+        "sticky top-[72px] h-[90vh] scrollbar-none overflow-scroll pr-9 pl-6 max-md:tw-static max-md:h-auto max-md:overflow-visible max-md:px-0 [&::-webkit-scrollbar]:hidden",
+        expandedPost ? "w-full max-w-section" : "w-[0%]",
+      )}>
         {expandedPost && <ReviewVotingExpandedPost key={expandedPost?._id} post={expandedPost} setExpandedPost={setExpandedPost}/>}
       </div>
-      <div className={classNames(classes.rightColumn, expandedPost && classes.rightColumnExpandedPost)}>
+      <div className={classNames("w-full max-w-section max-md:[grid-area:unset]", expandedPost && "opacity-25")}>
         <FrontpageReviewWidget showFrontpageItems={false} reviewYear={reviewYear}/>
         <ReviewPhaseInformation reviewYear={reviewYear} reviewPhase={reviewPhase}/>
         <Tabs
             value={activeTab}
             onChange={handleChangeTab}
             fullWidth
-            className={classes.tabs}
+            className="mt-3 w-full [&_.MuiTabs-indicator]:h-full [&_.MuiTabs-indicator]:bg-transparent"
           >
             {reviewPhase === 'REVIEWS' && <Tab
               label="Quick Review"
@@ -223,7 +154,7 @@ export const AnnualReviewPage = ({year}: {year: string}) => {
               className={classes.tab}
             />}
         </Tabs>
-        <div className={classes.tabsContainer}>
+        <div className="shadow-[0_4px_4px_--alpha(var(--lw-color-grey-alpha)/10%)]">
           {activeTab === 'nominatePosts' && <NominationsPage reviewYear={reviewYear}/>}
           {activeTab === 'reviewVoting' && <ReviewVotingPage reviewYear={reviewYear} expandedPost={expandedPost} setExpandedPost={setExpandedPost}/>}
           {activeTab === 'reviews' && <ReviewsPage reviewYear={reviewYear} />}

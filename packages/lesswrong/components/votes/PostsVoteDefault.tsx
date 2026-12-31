@@ -8,90 +8,9 @@ import { isFriendlyUI } from '../../themes/forumTheme';
 import { TooltipRef, TooltipSpan } from '../common/FMTooltip';
 import OverallVoteButton from "./OverallVoteButton";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("PostsVoteDefault", (theme: ThemeType) => ({
-  voteBlock: {
-    width: 50,
-  },
-  voteBlockHorizontal: {
-    display: 'flex',
-    flexDirection: 'row-reverse',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-  voteBlockFooter: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 2,
-    // Inline line boxes differ between browsers; size these rows to the arrows.
-    '& $upvote, & $downvote': {
-      display: 'flex',
-      margin: 0,
-    },
-    '& $downvote': {
-      marginTop: -3,
-    },
-    '& $voteScores': {
-      margin: 0,
-    },
-  },
-  upvote: {
-    marginBottom: -21
-  },
-  upvoteHorizontal: {
-    marginTop: -8
-  },
-  downvote: {
-    marginTop: -28
-  },
-  downvoteHorizontal: {
-    marginTop: -6
-  },
-  voteScores: {
-    margin:"15%",
-    
-    ...(theme.isLW && {
-      margin: "25% 15% 15% 15%"
-    }),
-    ...(theme.isAF && {
-      fontVariantNumeric: "lining-nums",
-    }),
-  },
-  voteScoresHorizontal: {
-    margin: '0 12px'
-  },
-  voteScore: {
-    color: theme.palette.grey[500],
-    position: 'relative',
-    zIndex: theme.zIndexes.postsVote,
-    fontSize: '55%'
-  },
-  voteScoreFooter: {
-    fontSize: 18,
-    fontWeight: 500,
-  },
-  voteScoreGoodHeart: {
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[700],
-    fontSize: '45%',
-    textAlign: "center",
-  },
-  secondaryVoteScore: {
-    fontSize: '35%',
-    marginBottom: 2,
-  },
-  tooltip: {
-    color: theme.palette.grey[500],
-    fontSize: '1rem',
-    backgroundColor: theme.palette.panelBackground.default,
-    transition: 'opacity 150ms cubic-bezier(0.4, 0, 1, 1) 0ms',
-    marginLeft: 0,
-    paddingTop: 0
-  },
-}));
+const VOTE_SCORE_CLASSES = "PostsVoteDefault-voteScore relative z-posts-vote text-grey-500";
+const TOOLTIP_CLASSES = "ml-0 bg-panel-default! pt-0 text-[1rem] text-grey-500 transition-opacity duration-150 ease-[cubic-bezier(0.4,0,1,1)]";
 
 const PostsVoteDefault = ({
   post,
@@ -106,7 +25,6 @@ const PostsVoteDefault = ({
   isFooter?: boolean,
 }) => {
   const { isAF } = useForumType();
-  const classes = useStyles(styles);
   const voteProps = useVote(post, "Posts", votingSystem);
 
   const {fail, reason: whyYouCantVote} = useVoteButtonsDisabled();
@@ -118,20 +36,20 @@ const PostsVoteDefault = ({
   }
 
   return (
-    <div className={classNames({
-      [classes.voteBlock]: !useHorizontalLayout,
-      [classes.voteBlockHorizontal]: useHorizontalLayout,
-      [classes.voteBlockFooter]: isFooter && !useHorizontalLayout,
-    })}>
+    <div className={classNames(
+      useHorizontalLayout ? "flex flex-row-reverse items-center justify-end" : "PostsVoteDefault-voteBlock w-[50px]",
+      // Inline line boxes differ between browsers; size these rows to the arrows.
+      isFooter && !useHorizontalLayout && "flex flex-col items-center gap-0.5",
+    )}>
       <TooltipRef
         title={whyYouCantVote ?? "Click-and-hold for strong vote (click twice on mobile)"}
         placement={tooltipPlacement}
-        popperClassName={classes.tooltip}
+        popperClassName={TOOLTIP_CLASSES}
       >
-        {(ref: Ref<HTMLDivElement>) => <div ref={ref}className={classNames({
-          [classes.upvote]: !useHorizontalLayout,
-          [classes.upvoteHorizontal]: useHorizontalLayout,
-        })}>
+        {(ref: Ref<HTMLDivElement>) => <div ref={ref}className={classNames(
+          !useHorizontalLayout && (isFooter ? "m-0 flex" : "-mb-[21px]"),
+          useHorizontalLayout && "-mt-2",
+        )}>
           <OverallVoteButton
             orientation="up"
             color="secondary"
@@ -141,21 +59,21 @@ const PostsVoteDefault = ({
           />
         </div>}
       </TooltipRef>
-      <div className={classNames({
-        [classes.voteScores]: !useHorizontalLayout,
-        [classes.voteScoresHorizontal]: useHorizontalLayout,
-      })}>
+      <div className={classNames(
+        useHorizontalLayout ? "mx-3 my-0" : "type-content-numerals",
+        !useHorizontalLayout && (isFooter ? "m-0" : "mx-[15%] mb-[15%]"),
+        !useHorizontalLayout && !isAF && !isFooter && "mt-[25%]",
+        !useHorizontalLayout && isAF && !isFooter && "mt-[15%]",
+      )}>
         <TooltipSpan
           title={`${voteProps.voteCount} ${voteProps.voteCount === 1 ? "Vote" : "Votes"}`}
           placement={tooltipPlacement}
-          popperClassName={classes.tooltip}
+          popperClassName={TOOLTIP_CLASSES}
           hideOnTouchScreens
         >
           <Typography
             variant="headline"
-            className={classNames(classes.voteScore, {
-              [classes.voteScoreFooter]: isFooter,
-            })}
+            className={classNames(VOTE_SCORE_CLASSES, isFooter ? "text-[18px] font-medium" : "text-[55%]")}
           >
             {voteProps.baseScore}
           </Typography>
@@ -165,13 +83,11 @@ const PostsVoteDefault = ({
           <TooltipSpan
             title="AI Alignment Forum karma"
             placement={tooltipPlacement}
-            popperClassName={classes.tooltip}
+            popperClassName={TOOLTIP_CLASSES}
           >
             <Typography
               variant="headline"
-              className={classNames(classes.voteScore, classes.secondaryVoteScore, {
-                [classes.voteScoreFooter]: isFooter,
-              })}>
+              className={classNames(VOTE_SCORE_CLASSES, "mb-0.5 text-[35%]", isFooter && "font-medium")}>
               Ω {post.afBaseScore}
             </Typography>
           </TooltipSpan>
@@ -180,12 +96,12 @@ const PostsVoteDefault = ({
       <TooltipRef
         title={whyYouCantVote ?? "Click-and-hold for strong vote (click twice on mobile)"}
         placement={tooltipPlacement}
-        popperClassName={classes.tooltip}
+        popperClassName={TOOLTIP_CLASSES}
       >
-        {(ref: Ref<HTMLDivElement>) => <div ref={ref} className={classNames({
-          [classes.downvote]: !useHorizontalLayout,
-          [classes.downvoteHorizontal]: useHorizontalLayout,
-        })}>
+        {(ref: Ref<HTMLDivElement>) => <div ref={ref} className={classNames(
+          !useHorizontalLayout && (isFooter ? "mx-0 -mt-[3px] mb-0 flex" : "-mt-7"),
+          useHorizontalLayout && "-mt-1.5",
+        )}>
           <OverallVoteButton
             orientation="down"
             color="error"

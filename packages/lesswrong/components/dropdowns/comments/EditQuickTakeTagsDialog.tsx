@@ -11,7 +11,6 @@ import TagsChecklist, { type ChecklistTag } from "../../tagging/TagsChecklist";
 import AddTagButton from "../../tagging/AddTagButton";
 import { useCoreTags } from "../../tagging/useCoreTags";
 import { useMessages } from '../../common/withMessages';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListUpdateMutation = gql(`
   mutation updateCommentEditQuickTakeTagsDialog($selector: SelectorInput!, $data: UpdateCommentDataInput!) {
@@ -23,25 +22,10 @@ const CommentsListUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('EditQuickTakeTagsDialog', (theme: ThemeType) => ({
-  description: {
-    ...theme.typography.body2,
-    color: theme.palette.text.dim,
-    marginTop: 0,
-  },
-  tags: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    rowGap: 4,
-  },
-}));
-
 const EditQuickTakeTagsDialog = ({comment, onClose}: {
   comment: CommentsListBase,
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const { data, loading } = useCoreTags();
   const [selectedTags, setSelectedTags] = useState<ChecklistTag[]>(comment.relevantTags);
@@ -78,12 +62,12 @@ const EditQuickTakeTagsDialog = ({comment, onClose}: {
     <LWDialog open={true} onClose={onClose}>
       <DialogTitle>Quick take tags</DialogTitle>
       <DialogContent>
-        <p className={classes.description}>
+        <p className="mt-0 type-body2 text-dim">
           Readers use tags to filter the quick takes on the frontpage. Quick takes are tagged automatically when they're posted.
         </p>
         {loading
           ? <Loading />
-          : <div className={classes.tags}>
+          : <div className="flex flex-wrap items-center gap-y-1">
             <TagsChecklist
               tags={[...coreTags, ...selectedNonCoreTags]}
               selectedTagIds={selectedTagIds}

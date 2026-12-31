@@ -1,73 +1,11 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import { useModerationUserActions } from './useModerationUserActions';
 import { TimeRemaining } from './ModerationUndoHistory';
 import type { InboxAction, UndoHistoryItem } from './inboxReducer';
 
-const styles = defineStyles('ModerationMobileUserActionBar', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-    position: 'sticky',
-    bottom: 0,
-    zIndex: 2,
-    marginTop: 'auto',
-    backgroundColor: theme.palette.background.paper,
-    borderTop: theme.palette.border.normal,
-    boxShadow: `0 -2px 6px ${theme.palette.boxShadowColor(0.08)}`,
-  },
-  undoRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    padding: '8px 12px',
-    fontSize: 13,
-    borderBottom: theme.palette.border.faint,
-    backgroundColor: theme.palette.grey[100],
-  },
-  undoLabel: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  undoUserName: {
-    fontWeight: 600,
-    marginRight: 6,
-  },
-  undoButton: {
-    fontWeight: 600,
-    color: theme.palette.primary.main,
-    cursor: 'pointer',
-    padding: '4px 8px',
-  },
-  buttons: {
-    display: 'flex',
-    gap: 8,
-    padding: '8px 12px',
-  },
-  button: {
-    flex: 1,
-    padding: '10px 4px',
-    borderRadius: 4,
-    border: theme.palette.border.normal,
-    backgroundColor: theme.palette.background.paper,
-    fontSize: 14,
-    fontWeight: 500,
-    textAlign: 'center',
-    cursor: 'pointer',
-    color: theme.palette.grey[900],
-  },
-  approveButton: {
-    backgroundColor: theme.palette.primary.main,
-    borderColor: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-  },
-  rejectButton: {
-    color: theme.palette.error.main,
-  },
-}));
+const BUTTON_CLASSES = "flex-1 cursor-pointer rounded-[4px] border px-1 py-2.5 text-center text-[14px] font-medium";
+const SECONDARY_BUTTON_CLASSES = classNames(BUTTON_CLASSES, "border-grey-alpha/20 bg-paper");
 
 const ModerationMobileUserActionBar = ({ user, currentUser, undoQueue, addToUndoQueue, dispatch, onOpenMore }: {
   user: SunshineUsersList;
@@ -77,29 +15,28 @@ const ModerationMobileUserActionBar = ({ user, currentUser, undoQueue, addToUndo
   dispatch: React.ActionDispatch<[action: InboxAction]>;
   onOpenMore: () => void;
 }) => {
-  const classes = useStyles(styles);
   const { handleReview, handleSnoozeChoice, handleRejectContentAndRemove } = useModerationUserActions({ selectedUser: user, currentUser, addToUndoQueue, dispatch });
   const latestUndoItem = undoQueue.at(-1);
 
   return (
-    <div className={classes.root}>
+    <div className="sticky bottom-0 z-2 mt-auto border-t border-grey-alpha/20 bg-paper shadow-[0_-2px_6px_--alpha(var(--lw-color-grey-alpha)/8%)]">
       {latestUndoItem && (
-        <div className={classes.undoRow}>
-          <span className={classes.undoLabel}>
-            <span className={classes.undoUserName}>{latestUndoItem.user.displayName}</span>
+        <div className="flex items-center gap-2 border-b border-grey-alpha/10 bg-grey-100 px-3 py-2 text-[13px]">
+          <span className="min-w-0 flex-1 truncate">
+            <span className="mr-1.5 font-semibold">{latestUndoItem.user.displayName}</span>
             {latestUndoItem.actionLabel}
           </span>
           <TimeRemaining expiresAt={latestUndoItem.expiresAt} />
-          <span className={classes.undoButton} onClick={() => dispatch({ type: 'UNDO_ACTION', userId: latestUndoItem.user._id })}>
+          <span className="cursor-pointer px-2 py-1 font-semibold text-primary-main" onClick={() => dispatch({ type: 'UNDO_ACTION', userId: latestUndoItem.user._id })}>
             Undo
           </span>
         </div>
       )}
-      <div className={classes.buttons}>
-        <div className={classNames(classes.button, classes.approveButton)} onClick={handleReview}>Approve</div>
-        <div className={classes.button} onClick={handleSnoozeChoice}>Snooze</div>
-        <div className={classNames(classes.button, classes.rejectButton)} onClick={handleRejectContentAndRemove}>Reject</div>
-        <div className={classes.button} onClick={onOpenMore}>More</div>
+      <div className="flex gap-2 px-3 py-2">
+        <div className={classNames(BUTTON_CLASSES, "border-primary-main bg-primary-main text-always-white")} onClick={handleReview}>Approve</div>
+        <div className={classNames(SECONDARY_BUTTON_CLASSES, "text-grey-900")} onClick={handleSnoozeChoice}>Snooze</div>
+        <div className={classNames(SECONDARY_BUTTON_CLASSES, "text-error-main")} onClick={handleRejectContentAndRemove}>Reject</div>
+        <div className={classNames(SECONDARY_BUTTON_CLASSES, "text-grey-900")} onClick={onOpenMore}>More</div>
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import React from 'react';
 import type { VotingSystem, NamesAttachedReactionsCommentBottomProps, CommentVotingComponentProps, VotingPropsDocument } from '@/lib/voting/votingSystemTypes';
 import { useVote } from '../withVote';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import type { LikesList } from '@/lib/voting/reactionsAndLikes';
 import { useCurrentUser } from '@/components/common/withUser';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions.ts';
@@ -11,47 +10,6 @@ import LoginPopup from "../../users/LoginPopup";
 import { NamesAttachedReactionsCommentBottom } from "./NamesAttachedReactionsVoteOnComment";
 import LWTooltip from "../../common/LWTooltip";
 import ForumIcon from "../../common/ForumIcon";
-
-const styles = defineStyles("ReactionsAndLikesVote", (theme) => ({
-  unselectedLikeButton: {
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    color: theme.palette.grey[800],
-  },
-  selectedLikeButton: {
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-    color: theme.palette.grey[600],
-  },
-  icon: {
-    width: 16,
-    height: 16,
-    verticalAlign: "middle",
-    marginRight: 2,
-    
-    "$unselectedLikeButton:hover, $selectedLikeButton:hover &": {
-      opacity: 0.7,
-    },
-  },
-  likeCount: {
-    fontSize: "0.9rem",
-    verticalAlign: "middle",
-    paddingBottom: 2,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontWeight: 500,
-    marginLeft: 1,
-  },
-  likeCountButtonRow: {
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
-    color: theme.palette.grey[700],
-    verticalAlign: "middle",
-    paddingBottom: 2,
-    marginLeft: 2,
-  },
-}));
 
 export const ReactionsAndLikesVoteOnComment = ({document, collectionName, votingSystem, isSelected=false}: {
   document: VotingPropsDocument,
@@ -78,7 +36,6 @@ export const ReactionsAndLikesVote = ({
   stylingVariant?: "default" | "buttonRow",
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
 
@@ -123,17 +80,22 @@ export const ReactionsAndLikesVote = ({
   </div>
   
   const likeCountElement = stylingVariant === "buttonRow"
-    ? <span className={classes.likeCountButtonRow}>{`${likeCount}`}</span>
-    : <span className={classes.likeCount}>{likeCount}</span>;
-  
+    ? <span className="ml-0.5 pb-0.5 align-middle type-body2 type-comment text-grey-700">{`${likeCount}`}</span>
+    : <span className="ml-px pb-0.5 align-middle font-sans text-[0.9rem] font-medium">{likeCount}</span>;
 
   return <div className={className}>
     <LWTooltip title={voteScoreTooltip} disabledOnMobile={true}>
       <div
-        className={classNames({[classes.unselectedLikeButton]: !isSelected, [classes.selectedLikeButton]: isSelected})}
+        className={classNames(
+          "group/like-button flex cursor-pointer items-center",
+          isSelected ? "text-grey-600" : "text-grey-800",
+        )}
         onClick={toggleLike}
       >
-        <ForumIcon icon={currentUserLikesIt ? "ThumbUp" : "ThumbUpOutline"} className={classes.icon} />
+        <ForumIcon icon={currentUserLikesIt ? "ThumbUp" : "ThumbUpOutline"} className={classNames(
+          "mr-0.5 align-middle [--icon-size:16px]",
+          isSelected && "group-hover/like-button:opacity-70",
+        )} />
         {likeCount>0 && likeCountElement}
       </div>
     </LWTooltip>

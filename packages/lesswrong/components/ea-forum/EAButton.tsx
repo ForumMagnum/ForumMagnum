@@ -2,58 +2,6 @@ import React from 'react';
 import Button, { ButtonProps } from '@/lib/vendor/@material-ui/core/src/Button/Button';
 import classNames from 'classnames';
 import { useTracking } from '../../lib/analyticsEvents';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("EAButton", (theme: ThemeType) => ({
-  root: {
-    minWidth: 30,
-    fontSize: 14,
-    lineHeight: '20px',
-    textTransform: 'none',
-    padding: '8px 12px',
-    borderRadius: theme.borderRadius.default,
-    boxShadow: 'none',
-    '&:hover': {
-      opacity: 1
-    },
-    // It's common to put a loading spinner inside a button whilst some work is
-    // being done. By default, the spinner is vertically misaligned, which we
-    // fix here by unsetting `height`.
-    "& .Loading-spinner": {
-      height: "unset",
-    },
-  },
-  variantContained: {
-    backgroundColor: theme.palette.buttons.alwaysPrimary,
-    color: theme.palette.text.alwaysWhite,
-    '&:hover': {
-      backgroundColor: theme.palette.primary.dark,
-    },
-    '&:disabled': {
-      backgroundColor: theme.palette.buttons.alwaysPrimary,
-      color: theme.palette.text.alwaysWhite,
-      opacity: .5,
-    }
-  },
-  greyContained: {
-    backgroundColor: theme.palette.grey[250],
-    color: theme.palette.grey[1000],
-    '&:hover': {
-      backgroundColor: theme.palette.grey[300],
-    }
-  },
-  greyOutlined: {
-    border: "1px solid light-dark(#BCC1C9,#5F5F5F)",
-    color: theme.palette.grey[1000],
-    "&:hover": {
-      border: `1px solid ${theme.palette.grey[400]}`,
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-}), {
-  stylePriority: -2,
-});
 
 /**
  * Button component with the standard EA Forum styling
@@ -65,7 +13,6 @@ const EAButton = ({style, variant="contained", eventProps, className, children, 
   className?: string,
   children: React.ReactNode,
 } & ButtonProps) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking();
 
   const handleClick = (e: React.MouseEvent<HTMLElement>) => {
@@ -82,11 +29,16 @@ const EAButton = ({style, variant="contained", eventProps, className, children, 
     <Button
       variant={variant}
       color="primary"
-      className={classNames(classes.root, className, {
-        [classes.variantContained]: variant === 'contained',
-        [classes.greyContained]: variant === 'contained' && style === 'grey',
-        [classes.greyOutlined]: variant === 'outlined' && style === 'grey',
-      })}
+      className={classNames(
+        // It's common to put a loading spinner inside a button whilst some work is
+        // being done. By default, the spinner is vertically misaligned, which we
+        // fix here by unsetting `height`.
+        "min-w-[30px] rounded-none px-3 py-2 text-[14px] leading-5 normal-case shadow-none hover:opacity-100 [&_.Loading-spinner]:h-auto",
+        className,
+        variant === 'contained' && "disabled:bg-always-primary disabled:text-always-white disabled:opacity-50",
+        variant === 'contained' && (style === 'grey' ? "bg-grey-250 text-grey-1000 hover:bg-grey-300" : "bg-always-primary text-always-white hover:bg-primary-dark"),
+        variant === 'outlined' && style === 'grey' && "border border-[light-dark(#BCC1C9,#5F5F5F)] text-grey-1000 hover:border-grey-400 hover:bg-grey-200",
+      )}
       {...buttonProps}
       onClick={handleClick}
     >

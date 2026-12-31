@@ -2,111 +2,12 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import {
-  researchCanvas,
-  researchInputBackground,
-  researchMono,
-  researchRadius,
-  researchUiSans,
-  researchWarmAlpha,
-} from './researchStyleUtils';
 import {
   RESEARCH_ICON_GROUPS,
   RESEARCH_SVG_ICON_PREFIX,
   ResearchCustomIcon,
   type ResearchIconGroup,
 } from './researchIconSet';
-
-const styles = defineStyles('ResearchIconPicker', (theme: ThemeType) => ({
-  popover: {
-    position: 'fixed',
-    zIndex: 1000,
-    width: POPOVER_WIDTH,
-    background: researchCanvas(theme),
-    border: `1px solid ${researchWarmAlpha(0.16)}`,
-    borderRadius: researchRadius.md,
-    boxShadow: `0 6px 24px ${researchWarmAlpha(0.16)}`,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-    fontFamily: researchUiSans,
-  },
-  headerRow: {
-    flex: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    padding: '6px 8px',
-    borderBottom: `1px solid ${researchWarmAlpha(0.08)}`,
-  },
-  searchInput: {
-    flex: 1,
-    minWidth: 0,
-    border: `1px solid ${researchWarmAlpha(0.14)}`,
-    borderRadius: researchRadius.sm,
-    background: researchInputBackground(theme),
-    color: theme.palette.text.primary,
-    fontFamily: researchUiSans,
-    fontSize: 12.5,
-    lineHeight: 1.4,
-    padding: '4px 8px',
-    outline: 'none',
-    '&:focus': {
-      borderColor: theme.palette.primary.main,
-    },
-    '&::placeholder': {
-      color: theme.palette.text.dim,
-    },
-  },
-  clearButton: {
-    flex: 'none',
-    border: 'none',
-    background: 'transparent',
-    color: theme.palette.text.dim,
-    cursor: 'pointer',
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    padding: '3px 7px',
-    borderRadius: researchRadius.xs,
-    whiteSpace: 'nowrap',
-    '&:hover': { color: theme.palette.text.primary, background: researchWarmAlpha(0.06) },
-  },
-  body: {
-    overflowY: 'auto',
-    maxHeight: 440,
-    padding: '8px 10px 10px',
-  },
-  divider: {
-    borderTop: `1px solid ${researchWarmAlpha(0.08)}`,
-    margin: '6px 2px',
-  },
-  iconGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(12, 1fr)',
-  },
-  iconButton: {
-    border: 'none',
-    background: 'transparent',
-    width: 28,
-    height: 28,
-    padding: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: researchRadius.xs,
-    cursor: 'pointer',
-    fontSize: 17,
-    color: theme.palette.text.primary,
-    '&:hover': { background: researchWarmAlpha(0.08) },
-  },
-  empty: {
-    padding: '14px 2px',
-    fontSize: 12,
-    color: theme.palette.text.dim,
-    fontStyle: 'italic',
-  },
-}));
 
 interface ResearchIconPickerProps {
   anchor: { left: number; bottom: number };
@@ -132,7 +33,6 @@ function filterGroups(query: string): ResearchIconGroup[] {
 }
 
 export const ResearchIconPicker = ({ anchor, onSelect, onClear, onClose }: ResearchIconPickerProps) => {
-  const classes = useStyles(styles);
   const popoverRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
 
@@ -167,30 +67,30 @@ export const ResearchIconPicker = ({ anchor, onSelect, onClear, onClose }: Resea
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <div ref={popoverRef} className={classes.popover} style={{ left: Math.max(8, left), top: Math.max(8, top) }}>
-      <div className={classes.headerRow}>
+    <div ref={popoverRef} className="fixed z-1000 flex w-[352px] flex-col overflow-hidden rounded-[10px] border border-research-warm/16 bg-research-canvas font-research-sans shadow-[0_6px_24px_--alpha(var(--lw-color-research-warm)/16%)]" style={{ left: Math.max(8, left), top: Math.max(8, top) }}>
+      <div className="flex flex-none items-center gap-1.5 border-b border-research-warm/8 px-2 py-1.5">
         <input
           type="text"
-          className={classes.searchInput}
+          className="min-w-0 flex-1 rounded-[8px] border border-research-warm/14 bg-research-input-background px-2 py-1 font-research-sans text-[12.5px] leading-[1.4] text-primary outline-none placeholder:text-dim focus:border-primary-main"
           placeholder="Filter icons…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           autoFocus
         />
-        <button type="button" className={classes.clearButton} onClick={onClear}>
+        <button type="button" className="flex-none cursor-pointer rounded-[6px] border-none bg-transparent px-[7px] py-[3px] font-research-mono text-[10.5px] whitespace-nowrap text-dim hover:bg-research-warm/6 hover:text-primary" onClick={onClear}>
           Remove icon
         </button>
       </div>
-      <div className={classes.body}>
+      <div className="max-h-[440px] overflow-y-auto px-2.5 pt-2 pb-2.5">
         {groups.map((group, i) => (
           <React.Fragment key={group.title}>
-            {i > 0 && <div className={classes.divider} />}
-            <div className={classes.iconGrid}>
+            {i > 0 && <div className="mx-0.5 my-1.5 border-t border-research-warm/8" />}
+            <div className="grid grid-cols-[repeat(12,1fr)]">
               {group.icons.map((def) => (
                 <button
                   key={def.id}
                   type="button"
-                  className={classes.iconButton}
+                  className="flex size-7 cursor-pointer items-center justify-center rounded-[6px] border-none bg-transparent p-0 text-[17px] text-primary hover:bg-research-warm/8"
                   title={def.label}
                   onClick={() => onSelect(RESEARCH_SVG_ICON_PREFIX + def.id)}
                 >
@@ -200,7 +100,7 @@ export const ResearchIconPicker = ({ anchor, onSelect, onClear, onClose }: Resea
             </div>
           </React.Fragment>
         ))}
-        {groups.length === 0 && <div className={classes.empty}>No icons match "{query}"</div>}
+        {groups.length === 0 && <div className="px-0.5 py-3.5 text-[12px] text-dim italic">No icons match "{query}"</div>}
       </div>
     </div>,
     document.body,

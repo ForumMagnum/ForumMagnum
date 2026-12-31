@@ -1,54 +1,8 @@
 import React from 'react';
+import { useForumType } from '@/components/hooks/useForumType';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
-const styles = defineStyles("PrevNextNavigation", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    gap: 20,
-    flexGrow: 1,
-    minHeight: 20,
-    // Opt out of the bullet that SectionFooter puts after each of its children
-    '&&:after': {
-      content: '""',
-      marginLeft: 0,
-      marginRight: 0,
-    },
-  },
-  button: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    color: `light-dark(${theme.palette.lwTertiary.main},${theme.palette.text.bannerAdOverlay})`,
-    ...(theme.isAF && {
-      fontWeight: 500,
-    }),
-    background: "none",
-    border: "none",
-    padding: 0,
-    cursor: "pointer",
-    '&:hover': {
-      opacity: 0.5,
-    },
-    '&:disabled': {
-      color: theme.palette.grey[400],
-      cursor: "default",
-      opacity: 1,
-    },
-  },
-  pageNumber: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[600],
-    minWidth: "2ch",
-    textAlign: "center",
-    fontVariantNumeric: "tabular-nums",
-  },
-  placeholder: {
-    color: theme.palette.grey[400],
-    cursor: "default",
-  },
-}));
+const BUTTON_CLASSES = "cursor-pointer border-none bg-transparent p-0 type-body2 text-lw-tertiary-main hover:opacity-50 disabled:cursor-default disabled:text-grey-400 disabled:opacity-100 dark:text-grey-1000";
 
 export interface PrevNextNavigationProps {
   onPrevious?: () => void,
@@ -60,18 +14,27 @@ export interface PrevNextNavigationProps {
 }
 
 const PrevNextNavigation = ({ onPrevious, onNext, onNextHoverChange, pageIndex = 0, canGoNext = true, className }: PrevNextNavigationProps) => {
-  const classes = useStyles(styles);
+  const { isAF } = useForumType();
   const onFirstPage = pageIndex === 0;
-  return <div className={classNames(classes.root, className)}>
-    <button type="button" className={classes.button} onClick={onPrevious} disabled={onFirstPage}>
+  const buttonClassName = classNames(BUTTON_CLASSES, isAF && "font-medium");
+  return <div className={classNames(
+    "flex min-h-5 grow items-center gap-5",
+    // Opt out of the bullet that SectionFooter puts after each of its children
+    "after:mx-0! after:content-['']!",
+    className,
+  )}>
+    <button type="button" className={buttonClassName} onClick={onPrevious} disabled={onFirstPage}>
       Prev
     </button>
-    <span className={classNames(classes.pageNumber, onFirstPage && classes.placeholder)}>
+    <span className={classNames(
+      "min-w-[2ch] text-center type-body2 tabular-nums",
+      onFirstPage ? "cursor-default text-grey-400" : "text-grey-600",
+    )}>
       {onFirstPage ? "•" : pageIndex + 1}
     </span>
     <button
       type="button"
-      className={classes.button}
+      className={buttonClassName}
       onClick={onNext}
       onPointerEnter={() => onNextHoverChange?.(true)}
       onPointerLeave={() => onNextHoverChange?.(false)}

@@ -5,25 +5,12 @@ import ConversationTitleEditForm from "./ConversationTitleEditForm";
 import Loading from "../vulcan-core/Loading";
 import MetaInfo from "../common/MetaInfo";
 import UsersName from "../users/UsersName";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("ConversationDetails", (theme: ThemeType) => ({
-  root: {
-    marginTop: 16,
-    marginBottom: 16,
-    display: "flex",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-  }
-}))
 
 // Component for displaying details about currently selected conversation
 const ConversationDetails = ({conversation, hideOptions = false}: {
   conversation: ConversationsList,
   hideOptions?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   if (!conversation?.participants?.length) return <Loading />
 
@@ -38,7 +25,7 @@ const ConversationDetails = ({conversation, hideOptions = false}: {
   }
 
   return (
-    <div className={classes.root}>
+    <div className="my-4 flex flex-wrap justify-between">
       <span>
         <MetaInfo>Participants:</MetaInfo>
         {conversation.participants.map((user, i) => <MetaInfo key={user._id}>

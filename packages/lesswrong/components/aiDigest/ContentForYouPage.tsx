@@ -2,12 +2,11 @@
 
 import { AI_DIGEST_CLEAR_HISTORY_MAX_DAYS, AI_DIGEST_PERSONAL_INSTRUCTIONS_MAX_LENGTH } from "@/lib/aiDigest/constants";
 import React, { useState } from "react";
+import classNames from 'classnames';
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
 import { userIsAdmin } from "@/lib/vulcan-users/permissions";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import { aiDigestPresentation } from "@/lib/aiDigest/aiDigestPresentation";
 import type { SettingsOption } from "@/lib/collections/posts/dropdownOptions";
 import ErrorAccessDenied from "@/components/common/ErrorAccessDenied";
 import ForumDropdown from "@/components/common/ForumDropdown";
@@ -17,7 +16,6 @@ import { useUpdateCurrentUser } from "@/components/hooks/useUpdateCurrentUser";
 import { useMessages } from "@/components/common/withMessages";
 import Loading from "@/components/vulcan-core/Loading";
 import { AiDigestIssueView } from "./AiDigestIssueView";
-import { breakpoints } from "@/lib/breakpoints";
 
 const ContentForYouOverviewQuery = gql(`
   query ContentForYouOverview($userId: String!, $limit: Int) {
@@ -86,215 +84,6 @@ const GENERATION_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
   minute: "2-digit",
 });
 
-const styles = defineStyles("ContentForYouPage", (theme: ThemeType) => ({
-  page: {
-    width: "calc(100vw - 32px)",
-    maxWidth: 760,
-    paddingBottom: 80,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    // Form controls don't inherit fonts by default
-    "& button, & input, & select, & textarea": {
-      fontFamily: "inherit",
-    },
-    [breakpoints.down("xs")]: {
-      width: "calc(100vw - 20px)",
-    },
-  },
-  pageTitle: {
-    margin: "18px 0 8px",
-    ...theme.typography.headerStyle,
-    fontSize: 30,
-    fontWeight: 500,
-    lineHeight: 1.2,
-  },
-  intro: {
-    margin: "0 0 30px",
-    color: theme.palette.text.dim2,
-    fontSize: 15,
-    lineHeight: 1.55,
-  },
-  subscriptionToggle: {
-    background: "none",
-    border: "none",
-    padding: 0,
-    font: "inherit",
-    cursor: "pointer",
-    color: theme.palette.primary.main,
-    "&:hover": {
-      color: theme.palette.primary.dark,
-    },
-    "&:disabled": {
-      cursor: "default",
-      opacity: 0.7,
-    },
-  },
-  instructionsPanel: {
-    marginBottom: 36,
-  },
-  instructionsHeading: {
-    margin: "0 0 10px",
-    color: theme.palette.grey[800],
-    fontSize: aiDigestPresentation.aiNote.labelFontSize,
-    fontWeight: aiDigestPresentation.aiNote.labelFontWeight,
-    letterSpacing: aiDigestPresentation.aiNote.labelLetterSpacing,
-    lineHeight: aiDigestPresentation.aiNote.labelLineHeight,
-    textTransform: "uppercase",
-  },
-  textarea: {
-    display: "block",
-    width: "100%",
-    minHeight: 120,
-    boxSizing: "border-box",
-    padding: "13px 14px",
-    resize: "vertical",
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    outline: "none",
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.text.normal,
-    fontSize: 14,
-    lineHeight: 1.5,
-    "&:focus": {
-      borderColor: theme.palette.primary.main,
-      boxShadow: `0 0 0 2px ${theme.palette.background.primaryTranslucent}`,
-    },
-    "&:disabled": {
-      opacity: 0.6,
-    },
-  },
-  editorFooter: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 16,
-    marginTop: 12,
-    [breakpoints.down("xs")]: {
-      alignItems: "flex-start",
-      flexDirection: "column",
-    },
-  },
-  characterCount: {
-    color: theme.palette.text.dim3,
-    fontSize: 11,
-    lineHeight: 1.45,
-    whiteSpace: "nowrap",
-  },
-  actions: {
-    display: "flex",
-    alignItems: "center",
-    flexShrink: 0,
-    gap: 14,
-  },
-  historyOption: {
-    display: "flex",
-    alignItems: "center",
-    gap: 7,
-    color: theme.palette.text.dim2,
-    cursor: "pointer",
-    fontSize: 12,
-    lineHeight: 1.4,
-    "& input": {
-      margin: 0,
-    },
-  },
-  primaryButton: {
-    minHeight: 36,
-    padding: "8px 20px",
-    border: "none",
-    borderRadius: 4,
-    background: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-    boxShadow: `0 1px 3px ${theme.palette.boxShadowColor(0.15)}`,
-    cursor: "pointer",
-    fontSize: 13,
-    fontWeight: 500,
-    letterSpacing: "0.5px",
-    textTransform: "uppercase",
-    "&:hover": {
-      background: theme.palette.primary.dark,
-    },
-    "&:disabled": {
-      opacity: 0.5,
-      cursor: "default",
-    },
-  },
-  statusMessage: {
-    marginTop: 10,
-    fontSize: 12,
-    lineHeight: 1.45,
-  },
-  success: {
-    color: theme.palette.primary.dark,
-    fontWeight: 600,
-  },
-  waiting: {
-    color: theme.palette.text.dim2,
-  },
-  error: {
-    color: theme.palette.error.main,
-  },
-  generatedRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 10,
-    marginBottom: 4,
-  },
-  generatedDropdown: {
-    flexShrink: 0,
-  },
-  adminTools: {
-    marginTop: 44,
-    color: theme.palette.text.dim3,
-    fontSize: 12,
-    "& summary": {
-      cursor: "pointer",
-      fontWeight: 600,
-    },
-  },
-  adminToolsRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 10,
-    [breakpoints.down("xs")]: {
-      alignItems: "stretch",
-      flexDirection: "column",
-    },
-  },
-  historyDaysInput: {
-    width: 64,
-    height: 30,
-    boxSizing: "border-box",
-    padding: "5px 7px",
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    background: theme.palette.background.default,
-    color: theme.palette.text.normal,
-  },
-  clearHistoryButton: {
-    minHeight: 30,
-    padding: "5px 10px",
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.error.main,
-    cursor: "pointer",
-    fontSize: 11,
-    fontWeight: 600,
-    "&:disabled": {
-      opacity: 0.5,
-      cursor: "default",
-    },
-  },
-  emptyState: {
-    padding: "50px 24px",
-    borderTop: theme.palette.border.normal,
-    color: theme.palette.text.dim3,
-    textAlign: "center",
-  },
-}));
-
 interface InstructionsEditorProps {
   savedInstructions: string;
   disabled: boolean;
@@ -320,7 +109,6 @@ function InstructionsEditor({
   errorMessage,
   onSaveAndGenerate,
 }: InstructionsEditorProps) {
-  const classes = useStyles(styles);
   const [editedInstructions, setEditedInstructions] = useState<string | null>(null);
   const [countsTowardHistory, setCountsTowardHistory] = useState(true);
   const instructions = editedInstructions ?? savedInstructions;
@@ -331,12 +119,12 @@ function InstructionsEditor({
   };
 
   return (
-    <section className={classes.instructionsPanel} aria-labelledby="digest-instructions-heading">
-      <h2 id="digest-instructions-heading" className={classes.instructionsHeading}>
+    <section className="mb-9" aria-labelledby="digest-instructions-heading">
+      <h2 id="digest-instructions-heading" className="mx-0 mt-0 mb-2.5 text-[12px] leading-[1.2] font-semibold tracking-[1.4px] text-grey-800 uppercase">
         Tune your recommendations
       </h2>
       <textarea
-        className={classes.textarea}
+        className="box-border block min-h-[120px] w-full resize-y rounded-sm border border-grey-alpha/20 bg-panel-default px-3.5 py-[13px] text-[14px] leading-[1.5] text-normal outline-none focus:border-primary-main focus:shadow-[0_0_0_2px_var(--lw-background-color-primary-translucent)] disabled:opacity-60"
         value={instructions}
         maxLength={AI_DIGEST_PERSONAL_INSTRUCTIONS_MAX_LENGTH}
         disabled={disabled}
@@ -344,14 +132,14 @@ function InstructionsEditor({
         placeholder="For example: More technical alignment work and decision theory. Include good comments I may have missed. Fewer introductory AI governance posts."
         aria-label="Personal instructions for Content for You"
       />
-      <div className={classes.editorFooter}>
-        <span className={classes.characterCount}>
+      <div className="mt-3 flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start">
+        <span className="text-[11px] leading-[1.45] whitespace-nowrap text-grey-600">
           {instructions.length > CHARACTER_COUNT_VISIBLE_FROM
             && `${instructions.length.toLocaleString()} / ${AI_DIGEST_PERSONAL_INSTRUCTIONS_MAX_LENGTH.toLocaleString()}`}
         </span>
-        <div className={classes.actions}>
+        <div className="flex shrink-0 items-center gap-3.5">
           {isAdmin && (
-            <label className={classes.historyOption}>
+            <label className="flex cursor-pointer items-center gap-[7px] text-[12px] leading-[1.4] text-grey-800 [&_input]:m-0">
               <input
                 type="checkbox"
                 checked={countsTowardHistory}
@@ -363,7 +151,7 @@ function InstructionsEditor({
           )}
           <button
             type="button"
-            className={classes.primaryButton}
+            className="min-h-9 cursor-pointer rounded-[4px] border-none bg-primary-main px-5 py-2 text-[13px] font-medium tracking-[0.5px] text-primary-contrast-text uppercase shadow-[0_1px_3px_--alpha(var(--lw-color-grey-alpha)/15%)] hover:bg-primary-dark disabled:cursor-default disabled:opacity-50"
             disabled={disabled || isBusy}
             onClick={handleSaveAndGenerate}
           >
@@ -371,21 +159,20 @@ function InstructionsEditor({
           </button>
         </div>
       </div>
-      <div className={classes.statusMessage} aria-live="polite">
+      <div className="mt-2.5 text-[12px] leading-[1.45]" aria-live="polite">
         {isBusy && (
-          <div className={classes.waiting}>
+          <div className="text-grey-800">
             This usually takes under a minute. You will be notified when it completes.
           </div>
         )}
-        {message && <div className={classes.success}>{message}</div>}
-        {errorMessage && <div className={classes.error}>{errorMessage}</div>}
+        {message && <div className="font-semibold text-primary-dark">{message}</div>}
+        {errorMessage && <div className="text-error-main">{errorMessage}</div>}
       </div>
     </section>
   );
 }
 
 export function ContentForYouPage() {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const hasAccess = userIsAdmin(currentUser);
   const isAdmin = userIsAdmin(currentUser);
@@ -519,13 +306,17 @@ export function ContentForYouPage() {
   const mutationError = saveError ?? generationError ?? historyClearError;
 
   return (
-    <SingleColumnSection className={classes.page}>
-      <h1 className={classes.pageTitle}>Content for You</h1>
-      <p className={classes.intro}>
+    <SingleColumnSection className={classNames(
+      "w-[calc(100vw_-_32px)]! max-w-[760px]! pb-20 font-sans max-sm:w-[calc(100vw_-_20px)]!",
+      // Form controls don't inherit fonts by default
+      "[&_button]:[font-family:inherit] [&_input]:[font-family:inherit] [&_select]:[font-family:inherit] [&_textarea]:[font-family:inherit]",
+    )}>
+      <h1 className="mx-0 mt-[18px] mb-2 font-header text-[30px] leading-[1.2] font-medium">Content for You</h1>
+      <p className="mx-0 mt-0 mb-[30px] text-[15px] leading-[1.55] text-grey-800">
         Personalized reading for you based on your read and upvote history.{" "}
         <button
           type="button"
-          className={classes.subscriptionToggle}
+          className="cursor-pointer border-none bg-transparent p-0 text-primary-main [font:inherit] hover:text-primary-dark disabled:cursor-default disabled:opacity-70"
           onClick={handleToggleSubscription}
           disabled={subscriptionUpdating}
         >
@@ -548,30 +339,30 @@ export function ContentForYouPage() {
       />
 
       {overviewError && (
-        <p className={classes.error}>Could not load Content for You: {overviewError.message}</p>
+        <p className="text-error-main">Could not load Content for You: {overviewError.message}</p>
       )}
 
       {!overviewLoading && !overviewError && !effectiveIssueId && (
-        <div className={classes.emptyState}>
+        <div className="border-t border-grey-alpha/20 px-6 py-[50px] text-center text-grey-600">
           Press Save &amp; generate to create your first personalized reading list.
         </div>
       )}
 
       {effectiveIssueId && (
         <>
-          <div className={classes.generatedRow}>
+          <div className="mb-1 flex items-center justify-end gap-2.5">
             <ForumDropdown
               value={effectiveIssueId ?? ""}
               options={generationOptions}
               onSelect={setSelectedIssueId}
               menuPlacement="bottom-end"
-              className={classes.generatedDropdown}
+              className="shrink-0"
             />
           </div>
 
           {issueLoading && <Loading />}
           {issueError && (
-            <p className={classes.error}>Could not load this content: {issueError.message}</p>
+            <p className="text-error-main">Could not load this content: {issueError.message}</p>
           )}
           {!issueLoading && selectedIssue && (
             <AiDigestIssueView
@@ -583,12 +374,12 @@ export function ContentForYouPage() {
       )}
 
       {isAdmin && (
-        <details className={classes.adminTools}>
+        <details className="mt-11 text-[12px] text-grey-600 [&_summary]:cursor-pointer [&_summary]:font-semibold">
           <summary>Admin tools</summary>
-          <div className={classes.adminToolsRow}>
+          <div className="mt-2.5 flex items-center gap-2 max-sm:flex-col max-sm:items-stretch">
             <span>Clear counted history from the last</span>
             <input
-              className={classes.historyDaysInput}
+              className="box-border h-[30px] w-16 rounded-sm border border-grey-alpha/20 bg-default px-[7px] py-[5px] text-normal"
               type="number"
               min={1}
               max={AI_DIGEST_CLEAR_HISTORY_MAX_DAYS}
@@ -603,7 +394,7 @@ export function ContentForYouPage() {
             <span>days</span>
             <button
               type="button"
-              className={classes.clearHistoryButton}
+              className="min-h-[30px] cursor-pointer rounded-sm border border-grey-alpha/20 bg-panel-default px-2.5 py-[5px] text-[11px] font-semibold text-error-main disabled:cursor-default disabled:opacity-50"
               disabled={historyClearLoading}
               onClick={handleClearRecommendationHistory}
             >

@@ -10,27 +10,11 @@ import ErrorBoundary from "../common/ErrorBoundary";
 import LWTooltip from "../common/LWTooltip";
 import { reviewVotesForPostAndUserQuery, useCurrentUserReviewVote } from "../hooks/useCurrentUserReviewVote";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ReviewVotingWidget', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    textAlign: "center",
-    color: theme.palette.grey[800],
-    padding: 8,
-    '& a': {
-      color: theme.palette.primary.main
-    }
-  }
-}))
 
 const ReviewVotingWidget = ({post, showTitle=true}: {
   post: PostsMinimumInfo,
   showTitle?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
 
   // TODO: Refactor these + the ReviewVotingPage dispatch
@@ -68,7 +52,7 @@ const ReviewVotingWidget = ({post, showTitle=true}: {
   } : null
 
   return <ErrorBoundary>
-      <div className={classes.root}>
+      <div className="p-2 text-center type-body2 type-comment text-grey-800 [&_a]:text-primary-main">
         {showTitle && <p>
           Vote on this post for the <LWTooltip title={<ReviewOverviewTooltip/>}><Link to={"/reviewVoting"}>{getReviewNameInSitu()}</Link></LWTooltip>
         </p>}

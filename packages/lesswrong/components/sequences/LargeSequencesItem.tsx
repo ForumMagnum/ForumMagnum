@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { cloudinaryCloudName } from '@/lib/instanceSettings';
 import { Link } from '../../lib/reactRouterWrapper';
 import UsersName from "../users/UsersName";
@@ -12,7 +13,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import Loading from '../vulcan-core/Loading';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const GET_SEQUENCE_STATS = gql(`
   query GetSequenceStats($sequenceId: String!) {
@@ -24,35 +24,9 @@ const GET_SEQUENCE_STATS = gql(`
 `);
 
 const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
-  root: {
-    marginTop: 40,
-    marginBottom: 40,
-    background: theme.palette.panelBackground.default,
-    borderRadius: theme.borderRadius.default,
-    width: "100%",
-    overflow: "hidden",
-    position: "relative"
-  },
-  text: {
-    padding: 16,
-    position: "relative",
-    maxWidth: 600,
-    marginTop: 90,
-    marginBottom: 30,
-    [breakpoints.down('xs')]: {
-      marginTop: 60,
-      marginBottom: 0
-    },
-  },
-  titleAndAuthor: {
-    marginBottom: 12
-  },
   title: {
-    ...theme.typography.display0,
-    ...theme.typography.postStyle,
     marginTop: 0,
     marginBottom: 2,
-    ...theme.typography.smallCaps,
     color: theme.palette.grey[900],
     display: "block",
     textShadow: `0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}, 0 0 25px ${theme.palette.panelBackground.default}`,
@@ -61,95 +35,6 @@ const styles = defineStyles('LargeSequencesItem', (theme: ThemeType) => ({
       color: theme.palette.grey[600],
     }
   },
-  description: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
-    marginBottom: 12
-  },
-  author: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
-    color: theme.palette.text.dim,
-    fontStyle: "italic"
-  },
-  sequenceImage: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    height: 125,
-    width: "45%",
-    opacity: .85,
-    [breakpoints.down('xs')]: {
-      width: "100%",
-    },
-
-    // Overlay a white-to-transparent gradient over the image
-    "&:after": {
-      content: "''",
-      position: "absolute",
-      width: "100%",
-      height: "100%",
-      left: 0,
-      top: 0,
-      background: `linear-gradient(to top, ${theme.palette.panelBackground.default} 0%, ${theme.palette.panelBackground.translucent4} 50%, transparent 100%)`,
-    }
-  },
-  sequenceImageImg: {
-    width: "100%",
-    height: 125,
-    objectFit: "cover"
-  },
-  chapterTitle: {
-    fontSize: `${"1.25rem"} !important`,
-    margin: "8px 0 -8px 0 !important",
-  },
-  postIcon: {
-    height: 12,
-    width: 12,
-    marginRight: 4,
-    color: theme.palette.grey[500]
-  },
-  postTitle: {
-    ...theme.typography.commentStyle,
-    display: "block"
-  },
-  columns: {
-    display: "flex",
-    [breakpoints.down('xs')]: {
-      flexDirection: "column",
-    }
-  },
-  left: {
-    width: "45%",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    maxHeight: 600,
-    [breakpoints.down('xs')]: {
-      width: "100%",
-      justifyContent: "flex-start"
-    }
-  },
-  right: {
-    width: "55%",
-    padding: 20,
-    paddingLeft: 40,
-    [breakpoints.down('xs')]: {
-      width: "100%",
-      paddingLeft: 16,
-      paddingTop: 0
-    }
-  },
-  wordcount: {
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[500],
-    fontSize: "1rem"
-  },
-  imageLink: {
-    '&:hover': {
-      opacity: 1
-    }
-  }
 }));
 
 export const LargeSequencesItem = ({sequence, showAuthor=false, showChapters=false}: {
@@ -170,35 +55,39 @@ export const LargeSequencesItem = ({sequence, showAuthor=false, showChapters=fal
 
   const highlight = sequence.contents?.htmlHighlight || ""
 
-  return <div className={classes.root} id={sequence._id}>
+  return <div className="relative my-10 w-full overflow-hidden bg-panel-default" id={sequence._id}>
 
-    <div className={classes.columns}>
-      <div className={classes.left}>
-        <Link className={classes.imageLink} to={`/s/${sequence._id}`}>
-          <div className={classes.sequenceImage}>
-            <img className={classes.sequenceImageImg}
+    <div className="flex max-sm:flex-col">
+      <div className="flex max-h-[600px] w-[45%] flex-col justify-center max-sm:w-full max-sm:justify-start">
+        <Link className="hover:opacity-100" to={`/s/${sequence._id}`}>
+          <div className={classNames(
+            "absolute top-0 left-0 h-[125px] w-[45%] opacity-85 max-sm:w-full",
+            // Overlay a white-to-transparent gradient over the image
+            "after:absolute after:top-0 after:left-0 after:h-full after:w-full after:bg-[linear-gradient(to_top,var(--lw-background-color-panel-default)_0%,var(--lw-background-color-panel-translucent4)_50%,transparent_100%)]",
+          )}>
+            <img className="h-[125px] w-full object-cover"
               src={`https://res.cloudinary.com/${cloudinaryCloudName}/image/upload/c_fill,dpr_2.0,g_custom,h_96,q_auto,w_292/v1/${
                 sequence.gridImageId || "sequences/vnyzzznenju0hzdv6pqb.jpg"
               }`}
               />
           </div>
         </Link>
-        <div className={classes.text}>
-          <div className={classes.titleAndAuthor}>
+        <div className="relative mt-[90px] mb-[30px] max-w-[600px] p-4 max-sm:mt-[60px] max-sm:mb-0">
+          <div className="mb-3">
             <Link
               to={`/s/${sequence._id}`}
-              className={classes.title}
+              className={classNames("type-display0 type-post type-small-caps", classes.title)}
             >
               {sequence.title}
             </Link>
           { showAuthor && sequence.user &&
-            <div className={classes.author}>
+            <div className="type-body2 type-post text-dim italic">
               by <UsersName user={sequence.user} />
             </div>}
           </div>
           {(highlight.length > 0) && <ContentStyles
             contentType="postHighlight"
-            className={classes.description}
+            className="mb-3 text-body2"
           >
             <ContentItemTruncated
               maxLengthWords={100}
@@ -211,11 +100,11 @@ export const LargeSequencesItem = ({sequence, showAuthor=false, showChapters=fal
             />
           </ContentStyles>}
           {statsLoading ? <Loading/> : <LWTooltip title={<div> ({totalWordCount.toLocaleString("en-US")} words)</div>}>
-            <div className={classes.wordcount}>{totalReadTime} min read</div>
+            <div className="text-[1rem] text-grey-500 type-content-numerals">{totalReadTime} min read</div>
           </LWTooltip>}
         </div>
       </div>
-      <div className={classes.right}>
+      <div className="w-[55%] py-5 pr-5 pl-10 max-sm:w-full max-sm:pt-0 max-sm:pl-4">
         {sequence.chapters.flatMap(({posts, title}, index) =>
           <React.Fragment key={index}>
             {title && <ChapterTitle title={title}/>}

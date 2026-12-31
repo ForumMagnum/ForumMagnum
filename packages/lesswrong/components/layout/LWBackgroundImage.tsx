@@ -1,7 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React from 'react';
 import { registerComponent } from '@/lib/vulcan-lib/components';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import CloudinaryImage2 from "@/components/common/CloudinaryImage2";
 import { isHomeRoute, isRouteWithLeftNavigationColumn } from '@/lib/routeChecks';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
@@ -14,7 +13,6 @@ import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { Link } from '@/lib/reactRouterWrapper';
 import { usePrerenderablePathname } from '../next/usePrerenderablePathname';
 import { useIsPetrovDayRitualActive } from '../seasonal/petrovDay/petrov-day-story/useIsPetrovDayRitualActive';
-import { breakpoints } from '@/lib/breakpoints';
 import dynamic from 'next/dynamic';
 
 const PetrovDayStory = dynamic(() => import('../seasonal/petrovDay/petrov-day-story/PetrovDayStory'), { loading: () => null });
@@ -41,120 +39,11 @@ const backgroundImageWidth = '57vw';
 const backgroundImageMaxWidth = '1000px';
 const backgroundImageResponsive = { widths: [1000, 1600], sizes: `min(${backgroundImageWidth}, ${backgroundImageMaxWidth})` };
 
-const styles = defineStyles("LWBackgroundImage", (theme: ThemeType) => ({
-  root: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-  },
-  backgroundImage: {
-    position: 'absolute',
-    width: backgroundImageWidth,
-    maxWidth: backgroundImageMaxWidth,
-    top: '-70px',
-    right: '-334px',
-    '-webkit-mask-image': `radial-gradient(ellipse at center top, ${theme.palette.text.alwaysBlack} 55%, transparent 70%)`,
-    
-    [breakpoints.up(2000)]: {
-      right: '0px',
-    }
-  },
-  imageColumn: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    height: "100vh",
-    width: '57vw',
-    [breakpoints.down('sm')]: {
-      display: 'none'
-    },
-    overflowX: 'clip',
-  },
-  showSolsticeButton: {
-    position: 'fixed',
-    bottom: 12,
-    right: '12vw',
-    zIndex: 10,
-    ...theme.typography.commentStyle,
-    background: "transparent",
-    border: 'none',
-    borderRadius: 3,
-    fontSize: 14,
-    fontWeight: 400,
-    cursor: 'pointer',
-    padding: '8px 16px',
-    opacity: 0.5,
-    transition: 'opacity 0.2s ease-out',
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down(1425)]: {
-      display: 'none',
-    },
-  },
-  reviewVotingCanvas: {
-    position: 'absolute',
-    width: '57vw',
-    height: '100vh',
-    '& img': {
-      width: '100%',
-      height: '100vh',
-      position: 'relative',
-      right: -40,
-      objectFit: 'cover',
-    },
-    maxWidth: '1000px',
-    top: '-57px',
-    right: '-334px',
-    '-webkit-mask-image': `radial-gradient(ellipse at center top, ${theme.palette.text.alwaysBlack} 55%, transparent 70%)`,
-    
-    [breakpoints.up(2000)]: {
-      right: '0px',
-    }
-  },
-  votingResultsLink: {
-    position: 'absolute',
-    zIndex: theme.zIndexes.reviewVotingCanvas,
-    top: 715,
-    right: 250,
-    width: 200,
-    opacity: .6,
-    textAlign: 'center',
-    display: 'block',
-    '&:hover': {
-      opacity: .4,
-    },
-    [breakpoints.down(1600)]: {
-      right: 100,
-      top: 690
-    },
-    [breakpoints.down(1400)]: {
-      right: 35,
-      top: 650
-    },
-    '& h1': {
-      ...theme.typography.headerStyle,
-      fontSize: '2.8rem',
-      lineHeight: '2.6rem',
-      fontWeight: 600,
-      marginTop: 20,
-      marginBottom: 0,
-    },
-    '& h3': {
-      ...theme.typography.commentStyle,
-      fontSize: '1.4rem',
-      lineHeight: '1.2',
-      marginTop: 16,
-      marginBottom: 6,
-      fontStyle: 'italic',
-      opacity: .5,
-    }
-  },
-}));
+const BACKGROUND_IMAGE_CLASSES = "absolute -top-[70px] -right-[334px] w-[57vw] max-w-[1000px] [-webkit-mask-image:radial-gradient(ellipse_at_center_top,var(--lw-color-always-black)_55%,transparent_70%)] min-[2000px]:right-0";
+const IMAGE_COLUMN_CLASSES = "absolute top-0 right-0 h-screen w-[57vw] overflow-x-clip max-md:hidden";
 
 export const LWBackgroundImage = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const pathname = usePrerenderablePathname();
   const isHomePage = isHomeRoute(pathname, forumType);
 
@@ -162,7 +51,7 @@ export const LWBackgroundImage = () => {
   const hideGlobeCookie = cookies[HIDE_SOLSTICE_GLOBE_COOKIE] === "true";
 
   const standaloneNavigation = isRouteWithLeftNavigationColumn(pathname);
-  const defaultImage = standaloneNavigation ? <div className={classes.imageColumn}> 
+  const defaultImage = standaloneNavigation ? <div className={IMAGE_COLUMN_CLASSES}>
     {/* Background image shown in the top-right corner of LW. The
     * loading="lazy" prevents downloading the image if the
     * screen-size is such that the image will be hidden by a
@@ -170,7 +59,7 @@ export const LWBackgroundImage = () => {
     <CloudinaryImage2
       loading="lazy"
       responsive={backgroundImageResponsive}
-      className={classes.backgroundImage}
+      className={BACKGROUND_IMAGE_CLASSES}
       publicId="ohabryka_Topographic_aquarelle_book_cover_by_Thomas_W._Schaller_f9c9dbbe-4880-4f12-8ebb-b8f0b900abc1_m4k6dy_734413"
       darkPublicId={"ohabryka_Topographic_aquarelle_book_cover_by_Thomas_W._Schaller_f9c9dbbe-4880-4f12-8ebb-b8f0b900abc1_m4k6dy_734413_copy_lnopmw"}
     />
@@ -200,15 +89,15 @@ export const LWBackgroundImage = () => {
   //   homePageImage = <ReviewVotingCanvas />
   // }
 
-  const reviewCompleteImage = <div className={classes.imageColumn}>
-    <Link className={classes.votingResultsLink} to={reviewResultsPostPath}>
+  const reviewCompleteImage = <div className={IMAGE_COLUMN_CLASSES}>
+    <Link className="absolute top-[715px] right-[250px] z-review-voting-canvas block w-[200px] text-center opacity-60 hover:opacity-40 max-[1600px]:top-[690px] max-[1600px]:right-[100px] max-[1400px]:top-[650px] max-[1400px]:right-[35px] [&_h1]:mt-5 [&_h1]:mb-0 [&_h1]:font-header [&_h1]:text-[2.8rem] [&_h1]:leading-[2.6rem] [&_h1]:font-semibold [&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:text-[1.4rem] [&_h3]:leading-[1.2] [&_h3]:italic [&_h3]:opacity-50" to={reviewResultsPostPath}>
       <h1>Thank YOU for Voting!</h1>
       <h3>View Results</h3>
     </Link>
     <CloudinaryImage2
       loading="lazy"
       responsive={backgroundImageResponsive}
-      className={classes.backgroundImage}
+      className={BACKGROUND_IMAGE_CLASSES}
       publicId="happyWizard_mmmnjx"
       darkPublicId={"happyWizard_mmmnjx"}
     />
@@ -218,7 +107,7 @@ export const LWBackgroundImage = () => {
     homePageImage = reviewCompleteImage;
   }
 
-  return <div className={classes.root}>
+  return <div className="absolute top-0 right-0">
     {homePageImage}
     {/* {showSolsticeButton && (
       <button

@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
 import Loading from '../vulcan-core/Loading';
@@ -72,78 +71,16 @@ const THREAD_BY_TOPLEVEL_QUERY = gql(`
   }
 `);
 
+const SORT_BUTTON_CLASSES = "relative flex w-1/2 cursor-pointer items-center justify-center bg-panel-banner-ad-translucent-heavy px-0 py-3 text-[14px] leading-5 font-semibold transition-[background-color] duration-200 hover:bg-grey-100";
 
-export const userContentFeedStyles = defineStyles("UserContentFeed", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    flex: 1,
-  },
-  sortToggle: {
-    display: 'flex',
-    width: '100%',
-    marginBottom: 8,
+const TAB_UNDERLINE_CLASSES = classNames(
+  "absolute inset-x-0 h-[3px] rounded-t-sm rounded-b-none bg-primary-main",
+  // Adjust to position at bottom of parent button padding
+  "-bottom-3",
+);
 
-  },
-  sortButton: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    fontFamily: theme.typography.fontFamily,
-    fontSize: 14,
-    lineHeight: '20px',
-    fontWeight: 600,
-    padding: '12px 0',
-    width: '50%',
-    cursor: 'pointer',
-    position: 'relative',
-    transition: 'background-color 0.2s',
-    backgroundColor: theme.palette.panelBackground.bannerAdTranslucentHeavy,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[100],
-    },
-  },
-  sortButtonInactive: {
-    color: theme.palette.grey[500],
-  },
-  sortButtonActive: {
-    color: theme.palette.text.primary,
-  },
-  tabLabel: {
-    position: 'relative',
-    display: 'inline-flex',
-    flexDirection: 'column',
-  },
-  tabUnderline: {
-    position: 'absolute',
-    bottom: -12, // Adjust to position at bottom of parent button padding
-    left: 0,
-    right: 0,
-    height: 3,
-    backgroundColor: theme.palette.primary.main,
-    borderRadius: '3px 3px 0 0',
-  },
-  feedContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    marginLeft: 8,
-    marginRight: 8,
-    gap: 8,
-  },
-  feedContentNoSideMargins: {
-    marginLeft: 0,
-    marginRight: 0,
-  },
-  loading: {
-    padding: 40,
-    display: 'flex',
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  wrapPostItem: {
-  }
-}));
+const FEED_CONTENT_CLASSES = "UserContentFeed-feedContent flex flex-col gap-2";
+const LOADING_CLASSES = "flex flex-1 items-center justify-center p-10";
 
 // Renders a comment in the feed by fetching its full thread context and displaying
 // the ancestry chain with the focused comment expanded.
@@ -301,15 +238,13 @@ function RecentFeed({ userId, filter, feedSettings, removeSideMargins }: {
   feedSettings: UltraFeedSettingsType;
   removeSideMargins: boolean;
 }) {
-  const classes = useStyles(userContentFeedStyles);
-
   return (
     <MixedTypeFeed<typeof SharedUserContentFeedQuery>
       query={SharedUserContentFeedQuery}
       variables={{ userId, sortBy: "new", filter }}
       firstPageSize={20}
       pageSize={20}
-      className={classNames(classes.feedContent, removeSideMargins && classes.feedContentNoSideMargins)}
+      className={classNames(FEED_CONTENT_CLASSES, removeSideMargins ? "mx-0" : "mx-2")}
       renderers={{
         userPost: {
           render: (post, index) => {
@@ -319,7 +254,7 @@ function RecentFeed({ userId, filter, feedSettings, removeSideMargins }: {
               highlight: false,
             };
             return (
-              <div className={classes.wrapPostItem}>
+              <div>
                 <RecentDiscussionThread
                   post={post}
                   cardStyle
@@ -392,7 +327,6 @@ function TopFeed({ userId, filter, feedSettings, removeSideMargins, initialLimit
   removeSideMargins: boolean;
   initialLimit: number;
 }) {
-  const classes = useStyles(userContentFeedStyles);
   const [loadingMore, setLoadingMore] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
@@ -573,11 +507,11 @@ function TopFeed({ userId, filter, feedSettings, removeSideMargins, initialLimit
   ) && mixedFeed.length === 0;
 
   if (isInitialLoading) {
-    return <div className={classes.loading}><Loading /></div>;
+    return <div className={LOADING_CLASSES}><Loading /></div>;
   }
 
   return (
-    <div className={classNames(classes.feedContent, removeSideMargins && classes.feedContentNoSideMargins)}>
+    <div className={classNames(FEED_CONTENT_CLASSES, removeSideMargins ? "mx-0" : "mx-2")}>
       {mixedFeed.map((item, index) => (
         <TopSortedFeedItem
           key={`${item.type}-${item.data._id}`}
@@ -587,13 +521,12 @@ function TopFeed({ userId, filter, feedSettings, removeSideMargins, initialLimit
         />
       ))}
       {hasMoreRemote && <div ref={sentinelRef} style={{height: 1}} />}
-      {loadingMore && <div className={classes.loading}><Loading /></div>}
+      {loadingMore && <div className={LOADING_CLASSES}><Loading /></div>}
     </div>
   );
 }
 
 const UserContentFeed = ({ userId, initialLimit = 10, externalSortMode, externalFilter, removeSideMargins = false }: UserContentFeedProps) => {
-  const classes = useStyles(userContentFeedStyles);
   const [internalSortMode, setInternalSortMode] = useState<SortMode>('recent');
   const sortMode = externalSortMode ?? internalSortMode;
   const setSortMode = setInternalSortMode;
@@ -608,26 +541,21 @@ const UserContentFeed = ({ userId, initialLimit = 10, externalSortMode, external
   }, [sortMode, setSortMode]);
 
   return (
-    <div className={classes.root}>
+    <div className="flex flex-1 flex-col">
       {/* Sort mode tabs - hidden when externally controlled */}
       {!externalSortMode && (
-        <div className={classes.sortToggle}>
+        <div className="mb-2 flex w-full">
           <div
             onClick={(e) => {
               e.preventDefault();
               handleSortModeChange('recent');
             }}
-            className={classNames(
-              classes.sortButton,
-              sortMode === 'recent'
-                ? classes.sortButtonActive
-                : classes.sortButtonInactive
-            )}
+            className={classNames(SORT_BUTTON_CLASSES, sortMode === 'recent' ? "text-primary" : "text-grey-500")}
           >
-            <div className={classes.tabLabel}>
+            <div className="relative inline-flex flex-col">
               Recent
               {sortMode === 'recent' && (
-                <div className={classes.tabUnderline} />
+                <div className={TAB_UNDERLINE_CLASSES} />
               )}
             </div>
           </div>
@@ -636,17 +564,12 @@ const UserContentFeed = ({ userId, initialLimit = 10, externalSortMode, external
               e.preventDefault();
               handleSortModeChange('top');
             }}
-            className={classNames(
-              classes.sortButton,
-              sortMode === 'top'
-                ? classes.sortButtonActive
-                : classes.sortButtonInactive
-            )}
+            className={classNames(SORT_BUTTON_CLASSES, sortMode === 'top' ? "text-primary" : "text-grey-500")}
           >
-            <div className={classes.tabLabel}>
+            <div className="relative inline-flex flex-col">
               Top
               {sortMode === 'top' && (
-                <div className={classes.tabUnderline} />
+                <div className={TAB_UNDERLINE_CLASSES} />
               )}
             </div>
           </div>
@@ -671,7 +594,6 @@ const UserContentFeed = ({ userId, initialLimit = 10, externalSortMode, external
     </div>
   );
 };
-
 
 
 export default UserContentFeed;

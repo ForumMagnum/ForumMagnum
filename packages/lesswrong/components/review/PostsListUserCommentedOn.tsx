@@ -9,20 +9,6 @@ import PostsItem from "../posts/PostsItem";
 import LoadMore from "../common/LoadMore";
 import { Typography } from "../common/Typography";
 import { gql } from "@/lib/generated/gql-codegen/index"
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("PostsListUserCommentedOn", (theme: ThemeType) => ({
-  loadMore: {
-    marginTop: 10,
-  },
-  loadMoreSpinner: {
-    textAlign: 'left',
-    paddingTop: 6,
-    paddingLeft: 10,
-    margin: 0,
-  },
-}))
 
 const usePostsUserCommentedOn = ({currentUser, limit, filter, sort}: {
   currentUser: UsersCurrent | null,
@@ -60,7 +46,6 @@ const PostsListUserCommentedOn = ({filter, sort}: {
     karma?: boolean,
   },
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const defaultLimit = 30
   const pageSize = 30
@@ -88,7 +73,7 @@ const PostsListUserCommentedOn = ({filter, sort}: {
 
   return <AnalyticsContext pageSectionContext="postsUserCommentedOnList">
     {posts.map((post: PostsListWithVotes) => <PostsItem key={post._id} post={post}/>)}
-    {!!posts.length && <div className={classes.loadMore}>
+    {!!posts.length && <div className="mt-2.5">
       <LoadMore
         loading={networkStatus === NetworkStatus.fetchMore}
         loadMore={() => {
@@ -102,7 +87,7 @@ const PostsListUserCommentedOn = ({filter, sort}: {
           setLimit(newLimit)
         }}
         hidden={!maybeMorePosts}
-        loadingClassName={classes.loadMoreSpinner}
+        loadingClassName="m-0! pt-1.5 pl-2.5 text-left"
       />
     </div>}
   </AnalyticsContext>

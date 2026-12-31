@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import ConversationContents from '@/components/messaging/ConversationContents';
 import { Link } from '@/lib/reactRouterWrapper';
@@ -12,94 +11,6 @@ import ModerationSectionTitle from './ModerationSectionTitle';
 import type { InboxAction } from './inboxReducer';
 import { isTeamInboxThreadOpen, type TeamInboxThread } from './teamInboxThreads';
 import { useTeamInboxThreadUpdates } from './useTeamInboxThreadUpdates';
-
-const styles = defineStyles('TeamInboxThreadView', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-    flex: 1,
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-  },
-  appealSection: {
-    paddingBottom: 12,
-    borderBottom: theme.palette.border.normal,
-    backgroundColor: theme.palette.background.paper,
-    flexShrink: 0,
-    overflow: 'auto',
-    maxHeight: '50%',
-  },
-  title: {
-    margin: '0 0 12px',
-    fontSize: 16,
-    fontWeight: 500,
-    lineHeight: 1.4,
-    overflowWrap: 'anywhere',
-  },
-  selector: {
-    ...theme.typography.commentStyle,
-    display: 'block',
-    width: '100%',
-    margin: '6px 0 12px',
-    padding: 6,
-    fontSize: 14,
-  },
-  appealedContent: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-    fontSize: 14,
-    marginBottom: 6,
-  },
-  appealMessage: {
-    marginBottom: 12,
-    padding: '8px 10px',
-    borderLeft: `3px solid ${theme.palette.primary.main}`,
-    backgroundColor: theme.palette.background.primaryTranslucent,
-  },
-  explanation: {
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'anywhere',
-    marginTop: 4,
-    fontSize: 15,
-    lineHeight: 1.5,
-    color: theme.palette.grey[900],
-  },
-  rejectionReason: {
-    fontSize: 13,
-  },
-  conversation: {
-    flex: 1,
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    backgroundColor: theme.palette.background.paper,
-  },
-  error: {
-    color: theme.palette.error.main,
-    marginTop: 8,
-  },
-  keepOpenLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    width: 'fit-content',
-    marginTop: 6,
-    fontSize: 12,
-    color: theme.palette.grey[600],
-    cursor: 'pointer',
-    userSelect: 'none',
-  },
-  keepOpenCheckbox: {
-    padding: 0,
-    color: theme.palette.grey[500],
-    '& svg': {
-      width: 16,
-      height: 16,
-    },
-  },
-}));
 
 interface AppealedContentInfo {
   _id: string;
@@ -147,7 +58,6 @@ function getThreadAppealedContent({ appeal }: TeamInboxThread): AppealedContentI
 }
 
 const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo }) => {
-  const classes = useStyles(styles);
   const content = getAppealedContentInfo(appeal);
   const rejectedReason = content?.rejectedReason;
   const reasonSummary = useMemo(
@@ -156,11 +66,11 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
   );
 
   return <>
-    <div className={classes.appealMessage}>
+    <div className="mb-3 border-l-[3px] border-primary-main bg-primary-translucent px-2.5 py-2">
       <ModerationSectionTitle>Appeal</ModerationSectionTitle>
-      <div className={classes.explanation}>{appeal.explanation}</div>
+      <div className="mt-1 text-[15px] leading-[1.5] wrap-anywhere whitespace-pre-wrap text-grey-900">{appeal.explanation}</div>
     </div>
-    {content && <div className={classes.appealedContent}>
+    {content && <div className="mb-1.5 flex items-center gap-3 text-[14px]">
       <Link to={content.url}>{content.label}</Link>
       <LLMScoreBadge
         documentId={content._id}
@@ -170,7 +80,7 @@ const AppealedContent = ({ appeal }: { appeal: RejectionAppealsModerationInfo })
         showWhenEmpty
       />
     </div>}
-    {content?.isRejected && reasonSummary && <div className={classes.rejectionReason}><strong>{reasonSummary}</strong></div>}
+    {content?.isRejected && reasonSummary && <div className="text-[13px]"><strong>{reasonSummary}</strong></div>}
   </>;
 };
 
@@ -184,7 +94,6 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
-  const classes = useStyles(styles);
   const [keepOpenAfterReply, setKeepOpenAfterReply] = useState(false);
   const { setAwaitingModeratorReply, error } = useTeamInboxThreadUpdates(thread, dispatch);
   const { conversation, appeal } = thread;
@@ -205,27 +114,27 @@ const TeamInboxThreadContents = ({ thread, currentUser, dispatch }: {
   };
 
   return (
-    <div className={classes.root}>
-      {appeal && <div className={classes.appealSection}>
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      {appeal && <div className="max-h-1/2 shrink-0 overflow-auto border-b border-grey-alpha/20 bg-paper pb-3">
         <AppealedContent appeal={appeal} />
       </div>}
-      <div className={classes.conversation} key={conversation._id}>
+      <div className="flex min-h-0 flex-1 flex-col bg-paper" key={conversation._id}>
         <ConversationContents
           conversation={conversation}
           currentUserId={currentUser._id}
           onMessageSent={handleMessageSent}
           showFullWidthMessages
           editorAccessory={<>
-            <label className={classes.keepOpenLabel}>
+            <label className="mt-1.5 flex w-fit cursor-pointer items-center gap-1 text-[12px] text-grey-600 select-none">
               <Checkbox
-                className={classes.keepOpenCheckbox}
+                className="p-0 text-grey-500 [&_svg]:size-4"
                 checked={keepOpenAfterReply}
                 onChange={() => setKeepOpenAfterReply(!keepOpenAfterReply)}
                 disableRipple
               />
               Keep open after replying
             </label>
-            {error && <div className={classes.error} role="alert">{error}</div>}
+            {error && <div className="mt-2 text-error-main" role="alert">{error}</div>}
           </>}
         />
       </div>
@@ -240,8 +149,6 @@ const TeamInboxThreadView = ({ threads, thread, onSelectThread, currentUser, dis
   currentUser: UsersCurrent;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
-  const classes = useStyles(styles);
-
   return (
     <ModerationSidebarSection
       fillsAvailableSpace
@@ -249,14 +156,14 @@ const TeamInboxThreadView = ({ threads, thread, onSelectThread, currentUser, dis
         <ModerationSectionTitle>Moderator Inbox</ModerationSectionTitle>
         {threads.length > 1
           ? <select
-            className={classes.selector}
+            className="mx-0 mt-1.5 mb-3 block w-full p-1.5 type-comment text-[14px]"
             aria-label="Select conversation"
             value={thread.conversation._id}
             onChange={event => onSelectThread(event.target.value)}
           >
             {threads.map(option => <option key={option.conversation._id} value={option.conversation._id}>{getThreadLabel(option)}</option>)}
           </select>
-          : !getThreadAppealedContent(thread) && <h2 className={classes.title}>{getThreadLabel(thread)}</h2>}
+          : !getThreadAppealedContent(thread) && <h2 className="mx-0 mt-0 mb-3 text-[16px] leading-[1.4] font-medium wrap-anywhere">{getThreadLabel(thread)}</h2>}
       </>}
     >
       <TeamInboxThreadContents key={thread.conversation._id} thread={thread} currentUser={currentUser} dispatch={dispatch} />

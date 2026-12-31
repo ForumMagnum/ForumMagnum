@@ -1,24 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import withErrorBoundary from '../common/withErrorBoundary';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import FormattedMessage from '../../lib/vulcan-i18n/message';
 import { CombinedGraphQLErrors } from '@apollo/client';
 
-const styles = defineStyles('FormErrors', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.errorStyle
-  },
-  alert: {
-    color: theme.palette.error.main,
-  },
-}));
-
 export const FormErrorsInner = ({ errors }: {
   errors: any[]
 }) => {
-  const classes = useStyles(styles);
   const rootRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
@@ -28,9 +16,9 @@ export const FormErrorsInner = ({ errors }: {
   }, [errors.length]);
   
   return (
-    <div className={classNames(classes.root, "form-errors")} ref={rootRef}>
+    <div className="form-errors font-sans text-error-main" ref={rootRef}>
       {!!errors.length && (
-        <div className={classes.alert}>
+        <div className="text-error-main">
           <ul>
             {errors.map((error, index) => 
               <FormError key={index} error={error} errorContext="form" />

@@ -1,7 +1,6 @@
 import React from 'react';
 import { userIsAllowedToComment } from '../../lib/collections/users/helpers';
 import { useCurrentUser } from '../common/withUser';
-import classNames from 'classnames';
 import CommentsNewForm, { CommentsNewFormProps } from './CommentsNewForm';
 import { userIsAdmin } from '../../lib/vulcan-users/permissions';
 import CantCommentExplanation from "./CantCommentExplanation";
@@ -9,58 +8,6 @@ import CommentPool from "./CommentPool/CommentPool";
 import { singleLineInitialStates } from "./CommentPool/standardInitialStates";
 import PostsPageCrosspostComments from "../posts/PostsPage/PostsPageCrosspostComments";
 import { userIsPostCoauthor } from '@/lib/collections/posts/helpers';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-export const NEW_COMMENT_MARGIN_BOTTOM = "1.3em"
-
-const styles = defineStyles("DebateCommentsListSection", (theme: ThemeType) => ({
-  root: {
-    fontWeight: 400,
-    margin: "10px auto 5px auto",
-    ...theme.typography.commentStyle,
-    position: "relative"
-  },
-  maxWidthRoot: {
-    maxWidth: 720,
-  },
-  inline: {
-    display: 'inline',
-    color: theme.palette.text.secondary,
-  },
-  clickToHighlightNewSince: {
-    display: 'inline',
-    color: theme.palette.text.secondary,
-    "@media print": { display: "none" },
-  },
-  button: {
-    color: theme.palette.lwTertiary.main,
-  },
-  newComment: {
-    border: theme.palette.border.commentBorder,
-    position: 'relative',
-    borderRadius: 3,
-    marginBottom: NEW_COMMENT_MARGIN_BOTTOM,
-    "@media print": {
-      display: "none"
-    }
-  },
-  newCommentLabel: {
-    paddingLeft: 12,
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
-    fontWeight: 600,
-    marginTop: 12
-  },
-  newCommentSublabel: {
-    paddingLeft: 12,
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[600],
-    fontStyle: 'italic',
-    marginTop: 4,
-  },
-  debateCommentsList: {}
-}))
 
 const DebateCommentsListSection = ({post, totalComments, comments, newForm=true, newFormProps={}}: {
   post: PostsDetails,
@@ -69,7 +16,6 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
   newForm: boolean,
   newFormProps?: Partial<CommentsNewFormProps>,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const highlightDate = post?.lastVisitedAt ? new Date(post.lastVisitedAt) : undefined;
 
@@ -82,15 +28,15 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
     && (currentUser._id === postAuthor?._id || userIsPostCoauthor(currentUser, post));
 
   return (
-    <div className={classNames(classes.root, classes.maxWidthRoot)}>
+    <div className="relative mx-auto mt-2.5 mb-[5px] max-w-column font-normal type-content-numerals">
       <div id="comments"/>
 
       {newForm
         && (!currentUser || !post || commentingPermission.canComment)
         && (!post?.draft || userIsDebateParticipant || userIsAdmin(currentUser))
         && (
-        <div id={`posts-debate-thread-new-comment`} className={classes.newComment}>
-          <div className={classes.newCommentLabel}>New Comment</div>
+        <div id={`posts-debate-thread-new-comment`} className="relative mb-[1.3em] rounded-sm border border-comment-border print:hidden">
+          <div className="mt-3 pl-3 type-body2 font-semibold">New Comment</div>
           <CommentsNewForm
             post={post}
             interactionType="comment"
@@ -101,7 +47,7 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
       {currentUser && post && !commentingPermission.canComment &&
         <CantCommentExplanation reason={commentingPermission.reason}/>
       }
-      <div className={classes.debateCommentsList}>
+      <div>
         <CommentPool
           treeOptions={{
             highlightDate: highlightDate ?? undefined,
@@ -122,6 +68,3 @@ const DebateCommentsListSection = ({post, totalComments, comments, newForm=true,
 }
 
 export default DebateCommentsListSection;
-
-
-

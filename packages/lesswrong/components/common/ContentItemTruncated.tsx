@@ -2,17 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { truncateWithGrace } from '../../lib/editor/ellipsize';
 import classNames from 'classnames';
 import { ContentItemBody } from "../contents/ContentItemBody";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
+// The same as the max-h-[600px] below
 const TRUNCATION_MAX_HEIGHT = 600;
-
-const styles = defineStyles("ContentItemTruncated", (theme: ThemeType) => ({
-  maxHeight: {
-    maxHeight: TRUNCATION_MAX_HEIGHT,
-    overflow: "hidden"
-  }
-}))
 
 // ContentItemTruncated: Wrapper around ContentItemBody with options for
 // limiting length and height in various ways.
@@ -36,7 +28,6 @@ const ContentItemTruncated = ({maxLengthWords, graceWords=20, expanded=false, ra
   description?: string,
   nofollow?: boolean
 }) => {
-  const classes = useStyles(styles);
   const contentsRef = useRef<HTMLDivElement>(null);
   const [hasHeightLimit, setHasHeightLimit] = useState(false);
   
@@ -62,9 +53,7 @@ const ContentItemTruncated = ({maxLengthWords, graceWords=20, expanded=false, ra
   return <>
     <div
       ref={contentsRef}
-      className={classNames(
-        !expanded && hasHeightLimit && classes.maxHeight
-      )}
+      className={classNames(!expanded && hasHeightLimit && "max-h-[600px] overflow-hidden")}
     >
       <ContentItemBody
         dangerouslySetInnerHTML={{__html: truncatedHtml}}

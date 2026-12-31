@@ -9,8 +9,6 @@ import SingleColumnSection from "../common/SingleColumnSection";
 import RevisionSelect from "./RevisionSelect";
 import Loading from "../vulcan-core/Loading";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
-import { useStyles } from '../hooks/useStyles';
-import { defineStyles } from '../hooks/defineStyles';
 
 const RevisionMetadataWithChangeMetricsMultiQuery = gql(`
   query multiRevisionPostsRevisionSelectQuery($selector: RevisionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -34,13 +32,7 @@ const PostsDetailsQuery = gql(`
   }
 `);
 
-const styles = defineStyles('PostsRevisionSelect', (theme: ThemeType) => ({
-  revisionList: {
-  },
-}));
-
 const PostsRevisionSelect = ({postId}: {postId: string}) => {
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   
   const { loading: loadingPost, data } = useQuery(PostsDetailsQuery, {
@@ -73,7 +65,7 @@ const PostsRevisionSelect = ({postId}: {postId: string}) => {
     
     {(loadingPost || loadingRevisions) && <Loading/>}
     
-    <div className={classes.revisionList}>
+    <div>
       {revisions && <RevisionSelect
         revisions={revisions}
         getRevisionUrl={(rev: RevisionMetadata) => `${postGetPageUrl(post)}?revision=${rev.version}`}

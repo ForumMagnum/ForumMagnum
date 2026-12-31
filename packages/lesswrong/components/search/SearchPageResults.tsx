@@ -1,8 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import classNames from 'classnames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 import { SearchIndexCollectionName } from '@/lib/search/searchUtil';
 import { hitKey } from './useSearchResults';
 import type { SearchBarHit } from './searchResultsRequest';
@@ -17,47 +14,6 @@ import ExpandedCommentsSearchHit from './ExpandedCommentsSearchHit';
 import ExpandedTagsSearchHit from './ExpandedTagsSearchHit';
 import ExpandedSequencesSearchHit from './ExpandedSequencesSearchHit';
 import SearchTextButton from './SearchTextButton';
-
-const styles = defineStyles("SearchPageResults", (theme: ThemeType) => ({
-  resultsContent: {
-    [breakpoints.down('sm')]: {
-      gridArea: "hits",
-      minWidth: 0,
-    },
-  },
-  result: {
-    position: "relative",
-    display: "block",
-    backgroundColor: theme.palette.panelBackground.default,
-    scrollMarginTop: 'calc(var(--header-height) + 160px)',
-    scrollMarginBottom: 16,
-    "&[data-selected]": {
-      backgroundColor: theme.palette.panelBackground.postsItemHover,
-    },
-    "& a:hover": {opacity: 1},
-    "& mark": {
-      backgroundColor: theme.palette.border.secondaryHighlight2,
-      color: "inherit",
-      borderRadius: 2,
-    },
-  },
-  resultIcon: {
-    display: "flex",
-    position: "absolute",
-    top: 13,
-    left: 12,
-    [breakpoints.down('sm')]: {left: 8},
-    fontSize: 18,
-    color: theme.palette.grey[500],
-    "& > svg": {fontSize: "inherit"},
-  },
-  resultIconCompact: {left: 8, top: 8},
-  status: {
-    ...theme.typography.body2,
-    padding: 12,
-    textAlign: "center",
-  },
-}));
 
 const hitComponents: Record<SearchIndexCollectionName, React.ComponentType<{hit: SearchBarHit, icon?: React.ReactNode, compact?: boolean}>> = {
   Users: ExpandedUsersSearchHit,
@@ -76,7 +32,6 @@ interface SearchResultsRowProps {
 }
 
 const SearchResultsRow = React.memo(function SearchResultsRow({hit, position, selected, compact, selectHit}: SearchResultsRowProps) {
-  const classes = useStyles(styles);
   const kind = searchKindOfHit(hit);
   if (!kind) return null;
   const Component = hitComponents[kind.type];
@@ -86,14 +41,17 @@ const SearchResultsRow = React.memo(function SearchResultsRow({hit, position, se
   };
   return <ErrorBoundary>
     <div
-      className={classes.result}
+      className="relative block scroll-mt-[calc(var(--header-height)_+_160px)] bg-panel-default data-selected:bg-panel-posts-item-hover [&_a]:hover:opacity-100 [&_mark]:rounded-[2px] [&_mark]:bg-[light-dark(#d8edd3,#3e503a)] [&_mark]:text-inherit"
       data-search-key={hitKey(hit)}
       data-selected={selected || undefined}
       onClickCapture={recordSelection}
       onAuxClickCapture={(event) => event.button === 1 && recordSelection(event)}
     >
       <Component hit={hit} compact={compact} icon={
-        <span className={classNames(classes.resultIcon, {[classes.resultIconCompact]: compact})} role="img" aria-label={kind.label}><kind.Icon /></span>
+        <span className={classNames(
+          "absolute flex text-[18px] text-grey-500 max-md:left-2 [&>svg]:[font-size:inherit]",
+          compact ? "top-2 left-2" : "top-[13px] left-3",
+        )} role="img" aria-label={kind.label}><kind.Icon /></span>
       } />
     </div>
   </ErrorBoundary>;
@@ -106,7 +64,6 @@ interface SearchPageResultsProps {
 }
 
 export default function SearchPageResults({search, compact, scrollRoot}: SearchPageResultsProps) {
-  const classes = useStyles(styles);
   const sentinel = useRef<HTMLDivElement>(null);
   const {state, loadMore} = search.results;
   const hits = state.t === 'Idle' ? [] : state.hits;
@@ -125,7 +82,7 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
   }, [canLoadMore, loadMore, scrollRoot]);
 
   return (
-    <div className={classes.resultsContent}>
+    <div className="max-md:min-w-0 max-md:[grid-area:hits]">
       <ErrorBoundary>
         <div ref={resultsRef} role="group" aria-label="Search results" aria-busy={state.t === 'Loading'}>
           {hits.map((hit, position) => <SearchResultsRow
@@ -138,11 +95,11 @@ export default function SearchPageResults({search, compact, scrollRoot}: SearchP
           />)}
         </div>
         <div ref={sentinel} />
-        {state.t === 'Loading' && !state.quiet && <div className={classes.status} role="status">Loading results…</div>}
-        {state.t === 'Failed' && <div className={classes.status} role="status">
+        {state.t === 'Loading' && !state.quiet && <div className="p-3 text-center type-body2" role="status">Loading results…</div>}
+        {state.t === 'Failed' && <div className="p-3 text-center type-body2" role="status">
           Could not load results. <button type="button" onClick={loadMore}>Try again</button>
         </div>}
-        {state.t === 'Loaded' && !hits.length && <div className={classes.status}>
+        {state.t === 'Loaded' && !hits.length && <div className="p-3 text-center type-body2">
           <div>No results found. Try a broader query or remove a filter.</div>
           {hasDateFilter && <SearchTextButton onClick={() => setFilters({dateRange: allTime})}>Remove timeframe</SearchTextButton>}
           {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}

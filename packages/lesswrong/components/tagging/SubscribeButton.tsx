@@ -20,8 +20,6 @@ import ForumIcon from "../common/ForumIcon";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SubscriptionStateMultiQuery = gql(`
   query multiSubscriptionSubscribeButtonQuery($selector: SubscriptionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -44,71 +42,6 @@ const SubscriptionStateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('SubscribeButton', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-  },
-  button: {
-    textTransform: 'none',
-    boxShadow: 'none',
-    padding: 0,
-    fontSize: '14px',
-    alignItems: 'unset', // required for vertical bar
-    minHeight: 32,
-  },
-  buttonSection: {
-    display: 'flex',
-    alignItems: 'center'
-  },
-  dropdownArrowContainer: {
-    borderLeft: "solid 1px",
-    borderColor: theme.palette.grey[400],
-    padding: "0px 8px 0px 8px",
-  },
-  buttonLabelContainer: {
-    padding: '0px 9px 0px 8px',
-  },
-  notificationBell: {
-    width: 17,
-    height: 17,
-    marginRight: 5,
-  },
-  dropdownArrow: {
-    width: 16,
-    height: 16,
-  },
-  popout: {
-    padding: "4px 0px 4px 0px",
-    maxWidth: 260,
-    '& .form-input': {
-      marginTop: 0,
-    },
-    '& .form-input:last-child': {
-      marginBottom: 4,
-    }
-  },
-  checkbox: {
-    display: "flex",
-    alignItems: "center",
-    marginRight: 24,
-    "& .MuiButtonBase-root": {
-      padding: 6,
-    },
-    "& .Typography-root": {
-      cursor: "default",
-    },
-  },
-  accountLink: {
-    borderTop: "solid 1px",
-    borderColor: theme.palette.grey[300],
-    margin: "4px 4px 0px 4px",
-    padding: "4px 4px 0px 4px",
-    fontSize: 13,
-    color: theme.palette.primary.main
-  },
-}))
-
 const SubscribeButton = ({tag, subscribeMessage, unsubscribeMessage, isSubscribedOverride, subscribeUserToTagOverride, className}: {
   tag: TagBasicInfo,
   subscriptionType?: string,
@@ -118,8 +51,6 @@ const SubscribeButton = ({tag, subscribeMessage, unsubscribeMessage, isSubscribe
   subscribeUserToTagOverride?: (tag: TagBasicInfo, filterMode: FilterMode) => void,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
-
   // useSubscribeUserToTag ultimately uses a useState to store the filter settings internally,
   // this means that updates here do not affect the isSubscribed of other places this hook is used.
   // This is currently only a problem in TagSubforumPage2, so I have added a way to override the
@@ -205,12 +136,13 @@ const SubscribeButton = ({tag, subscribeMessage, unsubscribeMessage, isSubscribe
   const taggedPostWording = `posts on this wikitag`
 
   return (
-    <div className={classNames(className, classes.root)}>
+    <div className={classNames("flex items-center", className)}>
       <Button
         variant="contained"
         color={isSubscribed ? undefined : "primary"}
         onClick={onSubscribe}
-        className={classes.button}
+        // items-stretch is required for the vertical bar
+        className="min-h-8 items-stretch p-0 text-[14px] normal-case shadow-none"
       >
         <LWTooltip
           title={
@@ -218,33 +150,33 @@ const SubscribeButton = ({tag, subscribeMessage, unsubscribeMessage, isSubscribe
               ? `Unsubscribe to remove Frontpage boost for ${taggedPostWording}`
               : `See more ${taggedPostWording} on the Frontpage`
           }
-          className={classNames(classes.buttonSection, classes.buttonLabelContainer)}
+          className="flex! items-center py-0 pr-[9px] pl-2"
         >
-          <ForumIcon icon="BellBorder" className={classes.notificationBell} />
+          <ForumIcon icon="BellBorder" className="mr-[5px] [--icon-size:17px]" />
           <span>{isSubscribed ? unsubscribeMessage : subscribeMessage}</span>
         </LWTooltip>
         {isSubscribed && (
           <div
             ref={anchorEl}
-            className={classNames(classes.buttonSection, classes.dropdownArrowContainer)}
+            className="flex items-center border-l border-grey-400 px-2"
             onClick={(e) => {
               e.stopPropagation();
               captureEvent('notificationsMenuOpened', {tagId: tag._id, newState: open ? "closed" : "open"});
               setOpen((prev) => !prev);
             }}
           >
-            <ForumIcon icon="ThickChevronDown" className={classes.dropdownArrow} />
+            <ForumIcon icon="ThickChevronDown" className="[--icon-size:16px]" />
           </div>
         )}
       </Button>
       <LWPopper open={!!anchorEl.current && isSubscribed && open} anchorEl={anchorEl.current} placement="bottom-start">
         <LWClickAwayListener onClickAway={() => setOpen(false)}>
-          <Paper className={classes.popout}>
-            <span className={classes.checkbox}>
+          <Paper className="max-w-[260px] px-0 py-1 [&_.form-input]:mt-0 [&_.form-input]:last:mb-1">
+            <span className="mr-6 flex items-center [&_.MuiButtonBase-root]:p-1.5">
               <Checkbox checked={isSubscribedToPostNotifs} onChange={togglePostNotifsSubscribed} disableRipple />
-              <Typography variant="body2">Notify me of new posts</Typography>
+              <Typography variant="body2" className="cursor-default">Notify me of new posts</Typography>
             </span>
-            <Typography variant="body2" className={classes.accountLink}>
+            <Typography variant="body2" className="mx-1 mt-1 mb-0 border-t border-grey-300 px-1 pt-1 pb-0 text-[13px] text-primary-main">
               <Link to={"/account?highlightField=notificationSubscribedTagPost"}>
                 Change notification batching in account settings
               </Link>

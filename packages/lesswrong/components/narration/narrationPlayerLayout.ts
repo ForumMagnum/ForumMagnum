@@ -1,5 +1,4 @@
 import { useIsAboveBreakpoint } from "@/components/hooks/useScreenWidth";
-import { breakpoints } from "@/lib/breakpoints";
 
 /**
  * Where the narration player goes on the screen, and how it tells the rest of
@@ -18,26 +17,6 @@ import { breakpoints } from "@/lib/breakpoints";
  * says which of the first two it is, and a custom property with its height.
  */
 export type NarrationPlayerPlacement = "docked"|"bottomRight"|"topRight";
-
-export interface NarrationPlayerMediaQueries {
-  docked: string
-  bottomRight: string
-  topRight: string
-  /** Either of the two where it's a floating card */
-  floating: string
-}
-
-/** Media queries for the widths at which the player has each placement. They have to agree with useNarrationPlayerPlacement. */
-export function getNarrationPlayerMediaQueries(): NarrationPlayerMediaQueries {
-  const floating = breakpoints.up("sm");
-  const narrowerThanTopRight = breakpoints.down("md").replace("@media ", "");
-  return {
-    docked: breakpoints.down("xs"),
-    bottomRight: `${floating} and ${narrowerThanTopRight}`,
-    topRight: breakpoints.up("lg"),
-    floating,
-  };
-}
 
 export function useNarrationPlayerPlacement(): NarrationPlayerPlacement {
   const isFloating = useIsAboveBreakpoint("sm");
@@ -65,6 +44,7 @@ export const narrationDockHeight = `var(${DOCK_HEIGHT_PROPERTY}, 0px)`;
  * A CSS length for the `bottom` of something that's fixed in the bottom-right
  * corner of the screen: where it normally is, or if the narration player is
  * floating in that corner, just above the player.
+ * LanguageModelLauncherButton and HailboxWrapper have this written out as a class.
  */
 export function bottomClearOfNarrationPlayer(normalBottom: number): string {
   return `max(${normalBottom}px, calc(var(${CORNER_HEIGHT_PROPERTY}, 0px) + ${CORNER_CLEARANCE}px))`;

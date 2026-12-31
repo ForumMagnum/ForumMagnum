@@ -5,25 +5,6 @@ import { useDialog } from '../common/withDialog';
 import { useTracking } from '../../lib/analyticsEvents';
 import { useCurrentUser } from '../common/withUser';
 import LoginPopup from "../users/LoginPopup";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('TagRelevanceButton', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    ...theme.typography.smallText,
-    marginRight: 16,
-    color: theme.palette.grey[600]
-  },
-  voted: {
-    color: theme.palette.grey[900],
-    borderRadius: 2,
-    backgroundColor: theme.palette.panelBackground.darken10,
-    padding: 6,
-    marginTop: -6
-  }
-}))
 
 const TagRelevanceButton = ({document, voteType, vote, label, cancelVote}: {
   document: TagRelMinimumFragment,
@@ -32,7 +13,6 @@ const TagRelevanceButton = ({document, voteType, vote, label, cancelVote}: {
   label: React.ReactNode,
   cancelVote?: boolean // if this is set, the styling for the voted/non-voted status will be inverted (i.e. you click the button to cancel an existing vote)
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const { openDialog } = useDialog();
@@ -56,12 +36,14 @@ const TagRelevanceButton = ({document, voteType, vote, label, cancelVote}: {
 
   const voted = (document.currentUserVote === voteType)
 
-  return <a className={classNames(classes.root, {[classes.voted]: cancelVote ? !voted : voted})} onClick={handleClick}>
+  return <a className={classNames(
+    "mr-4 type-body2 type-small-text",
+    (cancelVote ? !voted : voted) ? "-mt-1.5 rounded-[2px] bg-panel-darken10 p-1.5 text-grey-900" : "text-grey-600",
+  )} onClick={handleClick}>
     {label}
   </a>
 }
 
 export default TagRelevanceButton;
-
 
 

@@ -2,190 +2,18 @@
 
 import React, { useState } from "react";
 import classNames from "classnames";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import ForumIcon, { type ForumIconName } from "@/components/common/ForumIcon";
 import { getMarkdownItNoMathjax } from "@/lib/utils/markdownItPlugins";
 import { sanitize } from "@/lib/utils/sanitize";
 
 const MAX_TOOL_RESULT_CHARACTERS = 5000;
 const MAX_SITE_MARKERS = 3;
-const LLM_FONT_FAMILY = '"cronos-pro", serif';
-
-const styles = defineStyles("LlmTranscript", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-  },
-  step: {
-    padding: "5px 0",
-  },
-  row: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    minWidth: 0,
-    fontSize: 14,
-    lineHeight: "20px",
-    color: theme.palette.text.dim60,
-    listStyle: "none",
-    "&::-webkit-details-marker": {
-      display: "none",
-    },
-  },
-  expandableRow: {
-    cursor: "pointer",
-    "&:hover": {
-      color: theme.palette.text.normal,
-    },
-  },
-  icon: {
-    "--icon-size": "14px",
-    flexShrink: 0,
-    color: theme.palette.grey[500],
-  },
-  errorIcon: {
-    color: theme.palette.error.main,
-  },
-  label: {
-    flexShrink: 0,
-  },
-  errorLabel: {
-    color: theme.palette.error.main,
-  },
-  detail: {
-    minWidth: 0,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-    color: theme.palette.grey[500],
-  },
-  meta: {
-    display: "flex",
-    alignItems: "center",
-    gap: 6,
-    flexShrink: 0,
-    fontSize: 13,
-    color: theme.palette.grey[500],
-    whiteSpace: "nowrap",
-  },
-  errorMeta: {
-    maxWidth: "40%",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    color: theme.palette.error.main,
-  },
-  chevron: {
-    width: 0,
-    height: 0,
-    borderStyle: "solid",
-    borderWidth: "4px 0 4px 5px",
-    borderColor: `transparent transparent transparent ${theme.palette.grey[600]}`,
-    transition: "transform 0.15s",
-    "details[open] > summary &": {
-      transform: "rotate(90deg)",
-    },
-  },
-  siteMarkers: {
-    display: "inline-flex",
-  },
-  siteMarker: {
-    width: 15,
-    height: 15,
-    marginLeft: -5,
-    borderRadius: "50%",
-    border: `1.5px solid ${theme.palette.background.default}`,
-    background: theme.palette.grey[500],
-    color: theme.palette.text.alwaysWhite,
-    fontSize: 8.5,
-    fontWeight: 700,
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    textTransform: "uppercase",
-    "&:first-child": {
-      marginLeft: 0,
-    },
-  },
-  body: {
-    padding: "2px 0 8px 22px",
-    fontSize: 13.5,
-    lineHeight: 1.5,
-    "& ol": {
-      margin: 0,
-      paddingLeft: 18,
-    },
-  },
-  domain: {
-    marginLeft: 4,
-    fontSize: 12.5,
-    color: theme.palette.grey[500],
-  },
-  pre: {
-    margin: 0,
-    padding: "10px 12px",
-    maxHeight: 320,
-    overflow: "auto",
-    fontFamily: theme.typography.code.fontFamily,
-    fontSize: 12,
-    lineHeight: 1.5,
-    whiteSpace: "pre-wrap",
-    wordBreak: "break-word",
-    background: theme.palette.panelBackground.darken04,
-    borderRadius: theme.borderRadius.small,
-  },
-  modelText: {
-    display: "flex",
-    gap: 8,
-    cursor: "pointer",
-    fontFamily: LLM_FONT_FAMILY,
-    fontSize: 15,
-    lineHeight: 1.5,
-    color: theme.palette.text.dim60,
-    "& $icon": {
-      marginTop: 3,
-    },
-    "& p": {
-      margin: "0 0 0.5em",
-    },
-    "& p:last-child": {
-      marginBottom: 0,
-    },
-  },
-  modelTextContent: {
-    minWidth: 0,
-  },
-  clamped: {
-    display: "-webkit-box",
-    WebkitLineClamp: 3,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
-  },
-  shimmer: {
-    background: `linear-gradient(90deg, ${theme.palette.grey[600]} 0%, ${theme.palette.grey[600]} 40%, ${theme.palette.text.normal} 50%, ${theme.palette.grey[600]} 60%, ${theme.palette.grey[600]} 100%)`,
-    backgroundSize: "200% 100%",
-    WebkitBackgroundClip: "text",
-    backgroundClip: "text",
-    color: "transparent",
-    animation: "llm-transcript-shimmer 1.8s linear infinite",
-  },
-  "@keyframes llm-transcript-shimmer": {
-    from: { backgroundPosition: "100% 0" },
-    to: { backgroundPosition: "-100% 0" },
-  },
-  showAll: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    marginTop: 4,
-    marginLeft: 22,
-    padding: 0,
-    border: "none",
-    background: "none",
-    cursor: "pointer",
-    color: theme.palette.lwTertiary.main,
-    "&:hover": {
-      opacity: 0.7,
-    },
-  },
-}));
+const ROW_CLASSES = "flex min-w-0 list-none items-center gap-2 text-[14px] leading-5 text-dim60 [&::-webkit-details-marker]:hidden";
+const ICON_CLASSES = "shrink-0 text-grey-500 [--icon-size:14px]";
+const META_CLASSES = "flex shrink-0 items-center gap-1.5 text-[13px] whitespace-nowrap text-grey-500";
+const CHEVRON_CLASSES = "size-0 border-t-4 border-r-0 border-b-4 border-l-[5px] border-t-transparent border-b-transparent border-l-grey-600 transition-transform duration-150 [details[open]>summary_&]:rotate-90";
+const BODY_CLASSES = "pt-0.5 pr-0 pb-2 pl-[22px] text-[13.5px] leading-[1.5] [&_ol]:m-0 [&_ol]:pl-[18px]";
+const SHIMMER_CLASSES = "animate-[llm-transcript-shimmer_1.8s_linear_infinite] bg-[linear-gradient(90deg,var(--lw-color-grey-600)_0%,var(--lw-color-grey-600)_40%,var(--lw-text-color-normal)_50%,var(--lw-color-grey-600)_60%,var(--lw-color-grey-600)_100%)] bg-size-[200%_100%] bg-clip-text text-transparent";
 
 interface ModelTextStep {
   kind: "modelText",
@@ -218,18 +46,17 @@ const LlmTranscript = ({ entries, finalResponse, isRunning, initialVisibleSteps 
   isRunning: boolean,
   initialVisibleSteps?: number,
 }) => {
-  const classes = useStyles(styles);
   const [showAll, setShowAll] = useState(false);
   const steps = getTranscriptSteps(entries, finalResponse);
   const isCollapsed = !showAll && initialVisibleSteps !== undefined && steps.length > initialVisibleSteps;
   const visibleSteps = isCollapsed ? steps.slice(0, initialVisibleSteps) : steps;
 
-  return <div className={classes.root}>
+  return <div>
     {visibleSteps.map((step, index) => <TranscriptStepItem key={index} step={step} isRunning={isRunning} />)}
-    {isRunning && steps.length === 0 && <div className={classNames(classes.step, classes.row)}>
-      <span className={classes.shimmer}>Starting</span>
+    {isRunning && steps.length === 0 && <div className={classNames(ROW_CLASSES, "py-[5px]")}>
+      <span className={SHIMMER_CLASSES}>Starting</span>
     </div>}
-    {isCollapsed && <button className={classes.showAll} onClick={() => setShowAll(true)}>
+    {isCollapsed && <button className="mt-1 ml-[22px] cursor-pointer border-none bg-transparent p-0 type-body2 text-lw-tertiary-main hover:opacity-70" onClick={() => setShowAll(true)}>
       Show all {steps.length} steps
     </button>}
   </div>;
@@ -247,12 +74,11 @@ const TranscriptStepItem = ({ step, isRunning }: { step: TranscriptStep, isRunni
 };
 
 const ModelTextStepItem = ({ text }: { text: string }) => {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
   const toggleExpanded = () => setExpanded(!expanded);
-  return <div className={classes.step}>
+  return <div className="py-[5px]">
     <div
-      className={classes.modelText}
+      className="flex cursor-pointer gap-2 font-[family-name:'cronos-pro',serif] text-[15px] leading-[1.5] text-dim60 [&_p]:mx-0 [&_p]:mt-0 [&_p]:mb-[0.5em] [&_p]:last:mb-0"
       role="button"
       tabIndex={0}
       aria-expanded={expanded}
@@ -264,9 +90,9 @@ const ModelTextStepItem = ({ text }: { text: string }) => {
         }
       }}
     >
-      <ForumIcon icon="LightbulbChat" className={classes.icon} />
+      <ForumIcon icon="LightbulbChat" className={classNames(ICON_CLASSES, "mt-[3px]")} />
       <div
-        className={classNames(classes.modelTextContent, !expanded && classes.clamped)}
+        className={classNames("min-w-0", !expanded && "line-clamp-3")}
         dangerouslySetInnerHTML={{ __html: sanitize(getMarkdownItNoMathjax().render(text)) }}
       />
     </div>
@@ -274,85 +100,81 @@ const ModelTextStepItem = ({ text }: { text: string }) => {
 };
 
 const ToolStepItem = ({ step, isRunning }: { step: ToolStep, isRunning: boolean }) => {
-  const classes = useStyles(styles);
   const description = describeTool(step.call);
   const { result, links } = step;
 
   if (result?.type === "toolError") {
-    return <div className={classNames(classes.step, classes.row)}>
-      <ForumIcon icon="Warning" className={classNames(classes.icon, classes.errorIcon)} />
-      <span className={classNames(classes.label, classes.errorLabel)}>{description.failedLabel}</span>
-      {description.detail && <span className={classes.detail}>{description.detail}</span>}
-      <span className={classNames(classes.meta, classes.errorMeta)}>{result.text}</span>
+    return <div className={classNames(ROW_CLASSES, "py-[5px]")}>
+      <ForumIcon icon="Warning" className="shrink-0 text-error-main [--icon-size:14px]" />
+      <span className="shrink-0 text-error-main">{description.failedLabel}</span>
+      {description.detail && <span className="min-w-0 truncate text-grey-500">{description.detail}</span>}
+      <span className="flex max-w-[40%] shrink-0 items-center gap-1.5 overflow-hidden text-[13px] text-ellipsis whitespace-nowrap text-error-main">{result.text}</span>
     </div>;
   }
 
   if (!result) {
-    return <div className={classNames(classes.step, classes.row)}>
-      <ForumIcon icon={description.icon} className={classes.icon} />
-      <span className={classNames(classes.label, isRunning && classes.shimmer)}>
+    return <div className={classNames(ROW_CLASSES, "py-[5px]")}>
+      <ForumIcon icon={description.icon} className={ICON_CLASSES} />
+      <span className={classNames("shrink-0", isRunning && SHIMMER_CLASSES)}>
         {isRunning ? description.inProgressLabel : description.label}
       </span>
-      {description.detail && <span className={classes.detail}>{description.detail}</span>}
+      {description.detail && <span className="min-w-0 truncate text-grey-500">{description.detail}</span>}
     </div>;
   }
 
   const textOutput = links.length ? null : getResultText(result);
   if (!links.length && textOutput === null) {
-    return <div className={classNames(classes.step, classes.row)}>
-      <ForumIcon icon={description.icon} className={classes.icon} />
-      <span className={classes.label}>{description.label}</span>
-      {description.detail && <span className={classes.detail}>{description.detail}</span>}
+    return <div className={classNames(ROW_CLASSES, "py-[5px]")}>
+      <ForumIcon icon={description.icon} className={ICON_CLASSES} />
+      <span className="shrink-0">{description.label}</span>
+      {description.detail && <span className="min-w-0 truncate text-grey-500">{description.detail}</span>}
     </div>;
   }
-  return <details className={classes.step}>
-    <summary className={classNames(classes.row, classes.expandableRow)}>
-      <ForumIcon icon={description.icon} className={classes.icon} />
-      <span className={classes.label}>{description.label}</span>
-      {description.detail && <span className={classes.detail}>{description.detail}</span>}
-      <span className={classes.meta}>
+  return <details className="py-[5px]">
+    <summary className={classNames(ROW_CLASSES, "cursor-pointer hover:text-normal")}>
+      <ForumIcon icon={description.icon} className={ICON_CLASSES} />
+      <span className="shrink-0">{description.label}</span>
+      {description.detail && <span className="min-w-0 truncate text-grey-500">{description.detail}</span>}
+      <span className={META_CLASSES}>
         {links.length > 0 && <SiteMarkers urls={links.map((link) => link.url)} />}
         {links.length > 0 && `${links.length} ${links.length === 1 ? "result" : "results"}`}
-        <span className={classes.chevron} />
+        <span className={CHEVRON_CLASSES} />
       </span>
     </summary>
-    <div className={classes.body}>
+    <div className={BODY_CLASSES}>
       {links.length > 0
         ? <LinkList links={links} />
-        : <pre className={classes.pre}>{textOutput}</pre>}
+        : <pre className="m-0 max-h-80 overflow-auto rounded-sm bg-panel-darken04 px-3 py-2.5 font-mono text-[12px] leading-[1.5] wrap-anywhere whitespace-pre-wrap">{textOutput}</pre>}
     </div>
   </details>;
 };
 
 const SourcesStepItem = ({ sources }: { sources: LinkResult[] }) => {
-  const classes = useStyles(styles);
-  return <details className={classes.step}>
-    <summary className={classNames(classes.row, classes.expandableRow)}>
-      <ForumIcon icon="ListBullet" className={classes.icon} />
-      <span className={classes.label}>{sources.length} {sources.length === 1 ? "source" : "sources"}</span>
-      <span className={classes.meta}><span className={classes.chevron} /></span>
+  return <details className="py-[5px]">
+    <summary className={classNames(ROW_CLASSES, "cursor-pointer hover:text-normal")}>
+      <ForumIcon icon="ListBullet" className={ICON_CLASSES} />
+      <span className="shrink-0">{sources.length} {sources.length === 1 ? "source" : "sources"}</span>
+      <span className={META_CLASSES}><span className={CHEVRON_CLASSES} /></span>
     </summary>
-    <div className={classes.body}>
+    <div className={BODY_CLASSES}>
       <LinkList links={sources} />
     </div>
   </details>;
 };
 
 const LinkList = ({ links }: { links: LinkResult[] }) => {
-  const classes = useStyles(styles);
   return <ol>
     {links.map(({ url, title }, index) => <li key={index}>
       <a href={url} target="_blank" rel="noopener noreferrer">{title}</a>
-      <span className={classes.domain}>{getHostname(url)}</span>
+      <span className="ml-1 text-[12.5px] text-grey-500">{getHostname(url)}</span>
     </li>)}
   </ol>;
 };
 
 const SiteMarkers = ({ urls }: { urls: string[] }) => {
-  const classes = useStyles(styles);
   const hostnames = [...new Set(urls.map(getHostname))].slice(0, MAX_SITE_MARKERS);
-  return <span className={classes.siteMarkers} aria-hidden="true">
-    {hostnames.map((hostname) => <span key={hostname} className={classes.siteMarker}>{hostname.replace(/^www\./, "").charAt(0)}</span>)}
+  return <span className="inline-flex" aria-hidden="true">
+    {hostnames.map((hostname) => <span key={hostname} className="-ml-[5px] inline-flex size-[15px] items-center justify-center rounded-full border-[1.5px] border-(color:--lw-background-color-default) bg-grey-500 text-[8.5px] font-bold text-always-white uppercase first:ml-0">{hostname.replace(/^www\./, "").charAt(0)}</span>)}
   </span>;
 };
 

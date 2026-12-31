@@ -1,68 +1,9 @@
 import React from "react";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import CloudinaryImage2 from "@/components/common/CloudinaryImage2";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import { Link } from "@/lib/reactRouterWrapper";
-import { breakpoints } from "@/lib/breakpoints";
-
-const styles = defineStyles("PetrovStoryMobileBanner", (theme: ThemeType) => ({
-  root: {
-    display: "none",
-    [breakpoints.down(1400)]: {
-      display: "block",
-    },
-  },
-  link: {
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "flex-start",
-    height: 200,
-    position: "relative",
-    zIndex: 1,
-    [breakpoints.down('sm')]: {
-      justifyContent: "flex-end",
-      marginTop: -20,
-      height: 380,
-    },
-  },
-  title: {
-    ...theme.typography.headerStyle,
-    textTransform: "uppercase",
-    fontSize: 52,
-    marginBottom: -20,
-    [breakpoints.down('sm')]: {
-      marginBottom: -12,
-      fontSize: 42,
-    },
-  },
-  subtitle: {
-    ...theme.typography.headerStyle,
-    fontSize: 24,
-    marginBottom: -10,
-    [breakpoints.down('sm')]: {
-      fontSize: 20,
-    },
-  },
-  imageColumn: {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: -100,
-    bottom: 0,
-  },
-  image: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    objectPosition: "right",
-    opacity: 0.5,
-  },
-}));
 
 export default function PetrovStoryMobileBanner() {
-  const classes = useStyles(styles);
-
   // Fade out banner as user scrolls down
   const [opacity, setOpacity] = React.useState(1);
 
@@ -77,17 +18,17 @@ export default function PetrovStoryMobileBanner() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  return <div className={classes.root} style={{ opacity }}>
+  return <div className="min-[1400px]:hidden" style={{ opacity }}>
     <SingleColumnSection> 
-      <Link to="/petrov/ceremony" className={classes.link}>
-        <h1 className={classes.title}>Petrov Day</h1>
-        <h1 className={classes.subtitle}>The Day the World Nearly Ended</h1>
+      <Link to="/petrov/ceremony" className="relative z-1 flex h-[200px] flex-col items-start justify-center max-md:-mt-5 max-md:h-[380px] max-md:justify-end">
+        <h1 className="-mb-5 font-header text-[52px] uppercase max-md:-mb-3 max-md:text-[42px]">Petrov Day</h1>
+        <h1 className="-mb-2.5 font-header text-[24px] max-md:text-[20px]">The Day the World Nearly Ended</h1>
       </Link>
     </SingleColumnSection>
-    <div className={classes.imageColumn}>
+    <div className="fixed inset-y-0 -right-[100px] left-0">
       <CloudinaryImage2 
         loading="lazy"
-        className={classes.image}
+        className="h-full w-full object-cover object-right opacity-50"
         publicId="petrovBig_cblm82"
         darkPublicId={"petrovBig_cblm82"}
       />

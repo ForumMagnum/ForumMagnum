@@ -1,10 +1,8 @@
 'use client';
 
 import React, { type JSX } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 import HoverPreviewLink from '../linkPreview/HoverPreviewLink';
-import { breakpoints } from '@/lib/breakpoints';
 
 export interface ReviewResultsEntry {
   rank: number;
@@ -15,81 +13,7 @@ export interface ReviewResultsEntry {
   votes: number[];
 }
 
-const styles = defineStyles('ReviewResultsTableDisplay', (theme: ThemeType) => ({
-  root: {
-    padding: '8px 0',
-    overflowX: 'auto',
-  },
-  table: {
-    width: '100%',
-    tableLayout: 'fixed',
-    borderCollapse: 'collapse',
-    border: 'none !important',
-  },
-  row: {
-    borderBottom: theme.palette.greyBorder('1px', 0.2),
-  },
-  rankCell: {
-    width: 40,
-    whiteSpace: 'pre',
-    textAlign: 'center',
-    fontSize: 12,
-    fontFamily: 'sans-serif',
-    color: theme.palette.grey[500],
-    border: 'none !important',
-    padding: '4px 8px',
-    verticalAlign: 'middle',
-  },
-  titleCell: {
-    border: 'none !important',
-    padding: '4px 8px',
-    verticalAlign: 'middle',
-  },
-  postTitle: {
-    fontWeight: 500,
-    color: theme.palette.greyAlpha(0.87),
-    lineHeight: '2rem',
-    marginRight: 4,
-    '&:hover': {
-      color: theme.palette.greyAlpha(0.87),
-    },
-  },
-  titleCellInner: {
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    color: theme.palette.greyAlpha(0.5),
-  },
-  postAuthor: {
-    fontSize: 14,
-    whiteSpace: 'nowrap',
-    lineHeight: '1rem',
-    color: theme.palette.greyAlpha(0.5),
-  },
-  dotsCell: {
-    width: '50%',
-    border: 'none !important',
-    padding: '4px 8px',
-    verticalAlign: 'middle',
-    [breakpoints.down('sm')]: {
-      width: '35%',
-    },
-  },
-  dotsRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    marginLeft: 'auto',
-    paddingTop: 8,
-    paddingBottom: 8,
-    flexWrap: 'wrap',
-  },
-  dot: {
-    marginRight: 2,
-    marginBottom: 2,
-    borderRadius: '50%',
-    display: 'inline-block',
-  },
-}));
+const POST_TITLE_CLASSES = "mr-1 leading-[2rem] font-medium text-grey-alpha/87";
 
 function getDotStyle(vote: number): React.CSSProperties {
   const size = Math.max(Math.abs(vote) * 1.5, 3);
@@ -106,36 +30,35 @@ export function ReviewResultsTableDisplay({
   results,
   context,
 }: ReviewResultsTableDisplayProps): JSX.Element {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.root}>
-      <table className={classes.table}>
+    <div className="overflow-x-auto py-2">
+      <table className="w-full table-fixed border-collapse border-none!">
         <tbody>
           {results.map((entry) => (
-            <tr key={entry.rank} className={classes.row}>
-              <td className={classes.rankCell}>{entry.rank + 1}</td>
-              <td className={classes.titleCell}>
-                <div className={classes.titleCellInner}>
+            <tr key={entry.rank} className="border-b border-grey-alpha/20">
+              <td className="w-10 border-none! px-2 py-1 text-center align-middle font-[family-name:sans-serif] text-[12px] whitespace-pre text-grey-500">{entry.rank + 1}</td>
+              <td className="border-none! px-2 py-1 align-middle">
+                <div className="overflow-hidden text-ellipsis text-grey-alpha/50">
                   {context === 'editor' ? (
-                    <Link to={entry.postUrl} className={classes.postTitle}>{entry.title}</Link>
+                    <Link to={entry.postUrl} className={POST_TITLE_CLASSES}>{entry.title}</Link>
                   ) : (
-                    <HoverPreviewLink href={entry.postUrl} id={entry.rank.toString()} className={classes.postTitle}>
+                    <HoverPreviewLink href={entry.postUrl} id={entry.rank.toString()} className={POST_TITLE_CLASSES}>
                       {entry.title}
                     </HoverPreviewLink>
                   )}
-                  <span className={classes.postAuthor}>
+                  <span className="text-[14px] leading-[1rem] whitespace-nowrap text-grey-alpha/50">
                     {entry.coauthorNames && entry.coauthorNames.length > 0
                       ? `${entry.authorName}, ${entry.coauthorNames.join(', ')}`
                       : entry.authorName}
                   </span>
                 </div>
               </td>
-              <td className={classes.dotsCell}>
-                <div className={classes.dotsRow}>
+              <td className="w-1/2 border-none! px-2 py-1 align-middle max-md:w-[35%]">
+                <div className="ml-auto flex flex-wrap items-center justify-end py-2">
                   {entry.votes.map((vote, i) => (
                     <span
                       key={i}
-                      className={classes.dot}
+                      className="mr-0.5 mb-0.5 inline-block rounded-[50%]"
                       title={String(vote)}
                       style={getDotStyle(vote)}
                     />

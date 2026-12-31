@@ -5,30 +5,13 @@ import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
 import classNames from 'classnames';
 import ForumIcon from "../common/ForumIcon";
 import ForumDropdown from "../common/ForumDropdown";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('PostsLayoutDropdown', (theme: ThemeType) => ({
-  optionIcon: {
-    verticalAlign: "middle",
-    position: "relative",
-    width: 18,
-    height: 18,
-  },
-  optionIconInline: {
-    marginLeft: 2,
-    marginRight: 6,
-    top: -1,
-    width: 16,
-    height: 16,
-  },
-}))
+const OPTION_ICON_INLINE_CLASSES = "-top-px mr-1.5 ml-0.5 [--icon-size:16px]";
 
 const PostsLayoutDropdown = ({value=defaultPostsLayout, queryParam="layout"}: {
   value?: PostsLayout
   queryParam?: string,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   
@@ -36,22 +19,22 @@ const PostsLayoutDropdown = ({value=defaultPostsLayout, queryParam="layout"}: {
     card: {
       label: (
         <>
-          <ForumIcon className={classNames(classes.optionIcon, classes.optionIconInline)} icon="Card" />
+          <ForumIcon className={classNames(OPTION_ICON_INLINE_CLASSES, "relative align-middle")} icon="Card" />
           <span>Card view</span>
         </>
       ),
-      shortLabel: <ForumIcon className={classes.optionIcon} icon="Card" />,
+      shortLabel: <ForumIcon className="relative align-middle [--icon-size:18px]" icon="Card" />,
     },
     list: {
       label: (
         <>
-          <ForumIcon className={classNames(classes.optionIcon, classes.optionIconInline)} icon="List" />
+          <ForumIcon className={classNames(OPTION_ICON_INLINE_CLASSES, "relative align-middle")} icon="List" />
           <span>List view</span>
         </>
       ),
-      shortLabel: <ForumIcon className={classes.optionIcon} icon="List" />,
+      shortLabel: <ForumIcon className="relative align-middle [--icon-size:18px]" icon="List" />,
     },
-  }), [classes.optionIcon, classes.optionIconInline]);
+  }), []);
 
   const onSelect = useCallback((value: PostsLayout) => {
     if (!currentUser) return;

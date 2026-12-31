@@ -2,8 +2,6 @@ import React from 'react';
 import ContentStyles from '../common/ContentStyles';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SuggestAlignmentCommentMultiQuery = gql(`
   query multiCommentAFUnreviewedCommentCountQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -16,24 +14,9 @@ const SuggestAlignmentCommentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("AFUnreviewedCommentCount", (theme: ThemeType) => ({
-  root: {
-    fontWeight: 400,
-    marginTop: 32,
-    display: "flex",
-    justifyContent: "center"
-  },
-  viewLink: {
-    marginLeft: 4
-  }
-}));
-
-
 const AFUnreviewedCommentCount = ({ post }: {
   post: PostsBase,
 }) => {
-  const classes = useStyles(styles);
-
   //this gets number of comments submitted by non-members or suggested by members that haven't been processed yet
   const { data, loading } = useQuery(SuggestAlignmentCommentMultiQuery, {
     variables: {
@@ -51,9 +34,9 @@ const AFUnreviewedCommentCount = ({ post }: {
    return null
  } else {
    return (
-     <ContentStyles contentType="comment" className={classes.root}>
+     <ContentStyles contentType="comment" className="mt-8 flex justify-center font-normal">
        {`There are ${count} comments pending acceptance to the Alignment Forum.`}
-       <a href={`https://www.lesswrong.com/posts/${post._id}`} className={classes.viewLink}>View them on LessWrong.</a>
+       <a href={`https://www.lesswrong.com/posts/${post._id}`} className="ml-1">View them on LessWrong.</a>
      </ContentStyles>
    );
  }

@@ -4,144 +4,15 @@ import React, { useCallback, useMemo, useState } from 'react';
 import classNames from 'classnames';
 import moment from '@/lib/moment-timezone';
 import { useTimezone } from '@/components/common/withTimezone';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { useStyles } from '@/components/hooks/useStyles';
 import { getConversationEventChunks, type ConversationEventChunk } from './conversationEventFormat';
 import { ChunkContent } from './ChunkContent';
-import { researchChatProse, researchChatSans, researchMono, researchTransition, researchWarmAlpha, researchRadius } from './researchStyleUtils';
 import type { ConversationEvent } from './hooks/useConversationStream';
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
-const META_BODY_MAX_HEIGHT = 240;
 const SUMMARY_MAX_CHARS = 200;
 
-const styles = defineStyles('ConversationEventRow', (theme: ThemeType) => ({
-  row: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 2,
-    minWidth: 0,
-    wordBreak: 'break-word',
-  },
-  rowUser: {
-    margin: '12px 0 4px',
-    '&:first-child': {
-      marginTop: 0,
-    },
-  },
-  rowAssistant: {
-    margin: '6px 0',
-  },
-  rowMeta: {
-    margin: '1px 0',
-  },
-  userRow: {
-    display: 'grid',
-    gridTemplateColumns: 'auto 1fr',
-    columnGap: 8,
-    alignItems: 'baseline',
-    padding: '6px 10px 6px 9px',
-    borderRadius: researchRadius.sm,
-    border: `1px solid ${researchWarmAlpha(0.12)}`,
-    fontSize: 13,
-    lineHeight: 1.5,
-    color: theme.palette.text.primary,
-  },
-  userContent: {
-    ...researchChatProse(theme),
-    fontSize: 13.5,
-    fontFamily: researchChatSans,
-  },
-  userMarker: {
-    fontFamily: researchMono,
-    fontSize: 11,
-    color: researchWarmAlpha(0.45),
-    userSelect: 'none',
-  },
-  assistantText: {
-    ...researchChatProse(theme),
-    fontSize: 14.5,
-    lineHeight: 1.6,
-    fontFamily: researchChatSans,
-    color: theme.palette.text.primary,
-    overflowWrap: 'anywhere',
-  },
-  metaLine: {
-    minWidth: 0,
-  },
-  metaHeader: {
-    width: '100%',
-    minWidth: 0,
-    border: 'none',
-    background: 'transparent',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 7,
-    padding: '1px 4px 1px 0',
-    borderRadius: researchRadius.xs,
-    fontFamily: researchMono,
-    fontSize: 11.5,
-    lineHeight: '18px',
-    color: theme.palette.text.dim,
-    textAlign: 'left',
-    transition: `background ${researchTransition}`,
-    '&:hover': {
-      background: researchWarmAlpha(0.04),
-    },
-  },
-  metaGlyph: {
-    flex: 'none',
-    userSelect: 'none',
-    color: researchWarmAlpha(0.45),
-  },
-  metaGlyphTool: {
-    color: theme.palette.primary.main,
-  },
-  metaGlyphError: {
-    color: theme.palette.error?.main ?? theme.palette.text.primary,
-  },
-  metaLabel: {
-    flex: 'none',
-    fontWeight: 600,
-    color: researchWarmAlpha(0.6),
-  },
-  metaLabelError: {
-    color: theme.palette.error?.main ?? theme.palette.text.primary,
-  },
-  metaSummary: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  metaSummaryThinking: {
-    fontStyle: 'italic',
-  },
-  metaIndented: {
-    paddingLeft: 16,
-  },
-  metaBody: {
-    maxHeight: META_BODY_MAX_HEIGHT,
-    overflowY: 'auto',
-    margin: '2px 0 4px 16px',
-    padding: '6px 9px',
-    borderLeft: `2px solid ${researchWarmAlpha(0.1)}`,
-    fontFamily: researchMono,
-    fontSize: 11.5,
-    lineHeight: 1.55,
-    whiteSpace: 'pre-wrap',
-    color: theme.palette.text.dim,
-    overflowWrap: 'anywhere',
-  },
-  metaBodyThinking: {
-    fontFamily: researchChatSans,
-    fontSize: 13.5,
-    fontStyle: 'italic',
-    color: researchWarmAlpha(0.6),
-    whiteSpace: 'normal',
-  },
-  metaBodyProse: researchChatProse(theme),
-}));
+const ROW_CLASSES = "flex min-w-0 flex-col gap-0.5 wrap-anywhere";
 
 interface ConversationEventRowProps {
   event: ConversationEvent;
@@ -150,7 +21,7 @@ interface ConversationEventRowProps {
 export const ConversationEventRow = React.memo(function ConversationEventRow({
   event,
 }: ConversationEventRowProps) {
-  const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const { timezone } = useTimezone();
   const chunks = getConversationEventChunks(event);
   if (chunks.length === 0) return null;
@@ -159,12 +30,15 @@ export const ConversationEventRow = React.memo(function ConversationEventRow({
 
   if (event.kind === 'user') {
     return (
-      <div className={classNames(classes.row, classes.rowUser)} title={timestampTitle}>
+      <div className={classNames(ROW_CLASSES, "mt-3 mb-1 first:mt-0")} title={timestampTitle}>
         {chunks.map((chunk, i) =>
           chunk.kind === 'text' ? (
-            <div key={i} className={classes.userRow}>
-              <span className={classes.userMarker}>❯</span>
-              <ChunkContent chunk={chunk} className={classes.userContent} />
+            <div key={i} className="grid grid-cols-[auto_1fr] items-baseline gap-x-2 rounded-[8px] border border-research-warm/12 py-1.5 pr-2.5 pl-[9px] text-[13px] leading-[1.5] text-primary">
+              <span className="font-research-mono text-[11px] text-research-warm/45 select-none">❯</span>
+              <ChunkContent chunk={chunk} className={classNames(
+                researchClasses.chatProse,
+                "font-research-sans text-[13.5px]",
+              )} />
             </div>
           ) : (
             <MetaLine key={i} eventKind={event.kind} chunk={chunk} />
@@ -174,12 +48,15 @@ export const ConversationEventRow = React.memo(function ConversationEventRow({
     );
   }
 
-  const rowKindClass = event.kind === 'assistant' ? classes.rowAssistant : classes.rowMeta;
+  const rowKindClass = event.kind === 'assistant' ? "mx-0 my-1.5" : "mx-0 my-px";
   return (
-    <div className={classNames(classes.row, rowKindClass)} title={timestampTitle}>
+    <div className={classNames(ROW_CLASSES, rowKindClass)} title={timestampTitle}>
       {chunks.map((chunk, i) =>
         event.kind === 'assistant' && chunk.kind === 'text' ? (
-          <ChunkContent key={i} chunk={chunk} className={classes.assistantText} />
+          <ChunkContent key={i} chunk={chunk} className={classNames(
+            researchClasses.chatProse,
+            "font-research-sans text-[14.5px] leading-[1.6] wrap-anywhere text-primary",
+          )} />
         ) : (
           <MetaLine key={i} eventKind={event.kind} chunk={chunk} />
         ),
@@ -222,7 +99,7 @@ export function MetaLine({
   eventKind: string;
   chunk: ConversationEventChunk;
 }) {
-  const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const [expanded, setExpanded] = useState(false);
   const meta = useMemo(() => getMetaLineMeta(eventKind, chunk), [eventKind, chunk]);
 
@@ -233,35 +110,43 @@ export function MetaLine({
   }, []);
 
   return (
-    <div className={classNames(classes.metaLine, meta.indented && classes.metaIndented)}>
+    <div className={classNames("min-w-0", meta.indented && "pl-4")}>
       <button
         type="button"
-        className={classes.metaHeader}
+        className="flex w-full min-w-0 cursor-pointer items-baseline gap-[7px] rounded-[6px] border-none bg-transparent py-px pr-1 pl-0 text-left font-research-mono text-[11.5px] leading-[18px] text-dim transition-[background-color] duration-120 ease-standard hover:bg-research-warm/4"
         aria-expanded={expanded}
         onClick={toggleExpanded}
         onMouseDown={(e) => e.preventDefault()}
       >
         <span
-          className={classNames(classes.metaGlyph, {
-            [classes.metaGlyphTool]: meta.glyphClass === 'tool',
-            [classes.metaGlyphError]: meta.glyphClass === 'error',
-          })}
+          className={classNames(
+            "flex-none select-none",
+            meta.glyphClass !== 'tool' && meta.glyphClass !== 'error' && "text-research-warm/45",
+            meta.glyphClass === 'tool' && "text-primary-main",
+            meta.glyphClass === 'error' && "text-error-main",
+          )}
         >
           {meta.glyph}
         </span>
         {meta.label ? (
-          <span className={classNames(classes.metaLabel, meta.glyphClass === 'error' && classes.metaLabelError)}>
+          <span className={classNames(
+            "flex-none font-semibold",
+            meta.glyphClass === 'error' ? "text-error-main" : "text-research-warm/60",
+          )}>
             {meta.label}
           </span>
         ) : null}
-        <span className={classNames(classes.metaSummary, meta.thinking && classes.metaSummaryThinking)}>
+        <span className={classNames("min-w-0 flex-1 truncate", meta.thinking && "italic")}>
           {meta.summary}
         </span>
       </button>
       {expanded ? (
-        <div className={classNames(classes.metaBody, chunk.kind === 'thinking' && classes.metaBodyThinking)}>
+        <div className={classNames(
+          "mt-0.5 mb-1 ml-4 max-h-60 overflow-y-auto border-l-2 border-research-warm/10 px-[9px] py-1.5 leading-[1.55] wrap-anywhere",
+          chunk.kind === 'thinking' ? "font-research-sans text-[13.5px] whitespace-normal text-research-warm/60 italic" : "font-research-mono text-[11.5px] whitespace-pre-wrap text-dim",
+        )}>
           {chunk.kind === 'thinking' ? (
-            <ChunkContent chunk={chunk} className={classes.metaBodyProse} />
+            <ChunkContent chunk={chunk} className={researchClasses.chatProse} />
           ) : (
             chunk.text
           )}

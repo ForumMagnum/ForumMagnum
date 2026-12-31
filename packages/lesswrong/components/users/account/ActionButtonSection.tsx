@@ -1,18 +1,6 @@
 import React, { ReactNode } from 'react';
 import EAButton from "../../ea-forum/EAButton";
 import Loading from "../../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("ActionButtonSection", (theme: ThemeType) => ({
-  blurb: {
-    fontSize: 14,
-    lineHeight: '20px',
-    fontWeight: 500,
-    color: theme.palette.grey[800],
-    marginBottom: 16
-  },
-}));
 
 type ActionButtonSectionProps = {
   buttonText: string;
@@ -29,10 +17,9 @@ const ActionButtonSection = ({
   loading = false,
   onClick,
 }: ActionButtonSectionProps) => {
-  const classes = useStyles(styles);
   return (
     <div>
-      <div className={classes.blurb}>{description}</div>
+      <div className="mb-4 text-[14px] leading-5 font-medium text-grey-800">{description}</div>
       <EAButton {...buttonProps} onClick={onClick}>
         {!loading ? buttonText : <Loading />}
       </EAButton>
@@ -41,7 +28,5 @@ const ActionButtonSection = ({
 };
 
 export default ActionButtonSection;
-
-
 
 

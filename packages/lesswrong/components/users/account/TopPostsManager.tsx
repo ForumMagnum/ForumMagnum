@@ -3,9 +3,9 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQuery } from "@/lib/crud/useQuery";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import moment from "moment";
 import classNames from "classnames";
+import { SCROLLBARS_PRETTY_CLASSES } from '@/components/common/scrollbarStyles';
 import {
   DndContext,
   closestCenter,
@@ -26,8 +26,6 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import PopperCard from "@/components/common/PopperCard";
 import type { Placement as PopperPlacementType } from "popper.js";
-import { prettyScrollbars } from "@/themes/styleUtils";
-
 
 const UserTopPostsQuery = gql(`
   query UserTopPostsForManager($selector: PostSelector, $limit: Int) {
@@ -46,254 +44,9 @@ interface PostItem {
   postedAt: string;
 }
 
-const styles = defineStyles("TopPostsManager", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 24,
-    position: "relative",
-  },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: "1rem",
-    fontWeight: 600,
-    color: theme.palette.grey[800],
-  },
-  restoreButton: {
-    padding: "6px 16px",
-    position: "relative" as const,
-    top: 5,
-    fontSize: "0.8125rem",
-    fontFamily: theme.typography.fontFamily,
-    fontWeight: 500,
-    letterSpacing: "0.02857em",
-    textTransform: "uppercase" as const,
-    color: theme.palette.grey[600],
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    background: theme.palette.background.paper,
-    cursor: "not-allowed",
-    opacity: 0.5,
-    "&:enabled": {
-      cursor: "pointer",
-      opacity: 1,
-      border: `1px solid ${theme.palette.grey[500]}`,
-      "&:hover": {
-        background: theme.palette.grey[50],
-      },
-    },
-  },
-  hideButton: {
-    padding: "6px 16px",
-    position: "relative" as const,
-    top: 5,
-    fontSize: "0.8125rem",
-    fontFamily: theme.typography.fontFamily,
-    fontWeight: 500,
-    letterSpacing: "0.02857em",
-    textTransform: "uppercase" as const,
-    borderRadius: 4,
-    background: "transparent",
-    cursor: "pointer",
-    border: `1px solid ${theme.palette.primary.main}`,
-    color: theme.palette.primary.main,
-    "&:hover": {
-      backgroundColor: `color-mix(in srgb, ${theme.palette.primary.main} 8%, transparent)`,
-    },
-  },
-  hideButtonActive: {
-    border: `1px solid ${theme.palette.grey[500]}`,
-    color: theme.palette.grey[700],
-    background: theme.palette.grey[100],
-  },
-  headerButtons: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  postList: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 8,
-  },
-  postListDisabled: {
-    opacity: 0.45,
-    pointerEvents: "none",
-    filter: "grayscale(0.2)",
-  },
-  postRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: 12,
-  },
-  postItem: {
-    display: "flex",
-    alignItems: "center",
-    padding: "8px 12px",
-    border: `1px solid ${theme.palette.grey[400]}`,
-    borderRadius: 6,
-    background: theme.palette.background.pageActiveAreaBackground,
-    flex: 1,
-  },
-  postNumber: {
-    fontSize: "0.875rem",
-    fontWeight: 600,
-    color: theme.palette.grey[500],
-    minWidth: 16,
-    textAlign: "center",
-    flexShrink: 0,
-  },
-  dragHandle: {
-    display: "flex",
-    alignItems: "center",
-    alignSelf: "stretch",
-    cursor: "grab",
-    padding: "0 12px 0 4px",
-    marginLeft: -4,
-    touchAction: "none",
-    "&:hover span": {
-      background: theme.palette.greyAlpha(0.55),
-    },
-  },
-  dragHandleActive: {
-    cursor: "grabbing",
-    "& span": {
-      background: theme.palette.greyAlpha(0.55),
-    },
-  },
-  dragDots: {
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-    height: 28,
-    paddingTop: 1,
-    paddingBottom: 1,
-    "& > span": {
-      width: 3,
-      height: 3,
-      borderRadius: "50%",
-      background: theme.palette.greyAlpha(0.25),
-    },
-  },
-  postContent: {
-    flex: 1,
-    minWidth: 0,
-    cursor: "pointer",
-    "&:hover + button": {
-      backgroundColor: `color-mix(in srgb, ${theme.palette.primary.main} 8%, transparent)`,
-    },
-  },
-  postTitle: {
-    fontSize: "1.0625rem",
-    fontWeight: 500,
-    color: theme.palette.text.normal,
-    marginTop: 15,
-  },
-  postMeta: {
-    fontSize: "0.8125rem",
-    color: theme.palette.text.dim,
-    marginTop: 3,
-  },
-  swapButton: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 12,
-    width: 32,
-    height: 32,
-    border: `1px solid ${theme.palette.primary.main}`,
-    borderRadius: 4,
-    background: "transparent",
-    cursor: "pointer",
-    flexShrink: 0,
-    transition: "background 0.15s",
-    "&:hover": {
-      backgroundColor: `color-mix(in srgb, ${theme.palette.primary.main} 8%, transparent)`,
-    },
-  },
-  swapButtonActive: {
-    backgroundColor: `color-mix(in srgb, ${theme.palette.primary.main} 8%, transparent)`,
-  },
-  swapIcon: {
-    width: 16,
-    height: 16,
-    color: theme.palette.primary.main,
-  },
-
-  searchDialog: {
-    padding: "12px",
-    border: `1px solid ${theme.palette.grey[400]}`,
-    borderRadius: 6,
-    boxShadow: "none",
-    marginTop: -1,
-    marginBottom: -1,
-  },
-  searchInput: {
-    "&&, &&:focus": {
-      width: "100%",
-      padding: "10px 12px",
-      fontSize: "0.9375rem",
-      border: `1px solid ${theme.palette.grey[400]}`,
-      borderRadius: 6,
-      outline: "none",
-      background: theme.palette.background.paper,
-      fontFamily: theme.typography.fontFamily,
-      marginBottom: 8,
-      "&::placeholder": {
-        color: theme.palette.text.dim40,
-        opacity: 1,
-      },
-    },
-  },
-  dialogPostList: {
-    ...prettyScrollbars(theme),
-    scrollbarColor: `${theme.palette.greyAlpha(0.1)} transparent`,
-    "&::-webkit-scrollbar-thumb": {
-      background: theme.palette.greyAlpha(0.1),
-    },
-    maxHeight: 120,
-    margin: 0,
-    padding: 0,
-    listStyle: "none",
-  },
-  dialogPostItem: {
-    padding: "6px 12px",
-    cursor: "pointer",
-    borderRadius: 4,
-    fontSize: "0.9375rem",
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.text.normal,
-    transition: "background 0.1s",
-    "&:hover": {
-      background: theme.palette.grey[100],
-    },
-  },
-  dialogPostItemDisabled: {
-    opacity: 0.4,
-    cursor: "default",
-    "&:hover": {
-      background: "none",
-    },
-  },
-  dialogPostItemCheck: {
-    color: theme.palette.grey[400],
-    marginRight: 8,
-    fontSize: "0.8125rem",
-  },
-  noResults: {
-    padding: "12px",
-    color: theme.palette.grey[500],
-    fontSize: "0.875rem",
-  },
-}));
-
 const SwapIcon = () => {
-  const classes = useStyles(styles);
   return (
-    <svg className={classes.swapIcon} width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg className="size-4 text-primary-main" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M21 7.5L8 7.5M21 7.5L16.6667 3M21 7.5L16.6667 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
       <path d="M4 16.5L17 16.5M4 16.5L8.33333 21M4 16.5L8.33333 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
@@ -301,9 +54,8 @@ const SwapIcon = () => {
 };
 
 const DragDots = () => {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.dragDots}>
+    <div className="flex h-7 flex-col justify-between py-px [&>span]:size-[3px] [&>span]:rounded-full [&>span]:bg-grey-alpha/25">
       <span />
       <span />
       <span />
@@ -357,7 +109,6 @@ function SortablePostRow({
   activeDragId: string | null;
   onSwapClick: (index: number, anchorEl: HTMLElement) => void;
 }) {
-  const classes = useStyles(styles);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const {
     attributes,
@@ -389,31 +140,37 @@ function SortablePostRow({
   const isPlaceholder = activeDragId === post._id;
 
   return (
-    <div className={classes.postRow}>
-      <div className={classes.postNumber}>{index + 1}</div>
+    <div className="flex items-center gap-3">
+      <div className="min-w-4 shrink-0 text-center text-[0.875rem] font-semibold text-grey-500">{index + 1}</div>
       <div
         ref={setSortableAndCardRef}
         style={cardStyle}
-        className={classes.postItem}
+        className="flex flex-1 items-center rounded-[6px] border border-grey-400 bg-page-active-area-background px-3 py-2"
       >
         <div
-          className={classNames(classes.dragHandle, { [classes.dragHandleActive]: isDragging })}
+          className={classNames(
+            "-ml-1 flex touch-none items-center self-stretch pr-3 pl-1 hover:[&_span]:bg-grey-alpha/55",
+            isDragging ? "cursor-grabbing [&_span]:bg-grey-alpha/55" : "cursor-grab",
+          )}
           {...attributes}
           {...listeners}
         >
           <DragDots />
         </div>
-        <div className={classes.postContent} onClick={handleContentClick}>
-          <span className={classes.postTitle}>
+        <div className="min-w-0 flex-1 cursor-pointer hover:[&+button]:bg-primary-main/8" onClick={handleContentClick}>
+          <span className="mt-[15px] text-[1.0625rem] font-medium text-normal">
             {post.title}
           </span>
-          <div className={classes.postMeta}>
+          <div className="mt-[3px] text-[0.8125rem] text-dim">
             {post.baseScore} · {moment(new Date(post.postedAt)).fromNow()}
           </div>
         </div>
         {showSwapButtons && (
           <button
-            className={classNames(classes.swapButton, { [classes.swapButtonActive]: isSwapActive })}
+            className={classNames(
+              "ml-3 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border border-primary-main transition-[background-color] duration-150 hover:bg-primary-main/8",
+              isSwapActive ? "bg-primary-main/8" : "bg-transparent",
+            )}
             onClick={(e) => onSwapClick(index, e.currentTarget)}
             type="button"
           >
@@ -436,7 +193,6 @@ export const TopPostsManager = ({
   hideTopPosts: boolean | null | undefined;
   updatePinnedPosts: (fields: { pinnedPostIds?: string[]; hideProfileTopPosts?: boolean }) => void;
 }) => {
-  const classes = useStyles(styles);
   const orderedPostIds = useMemo(() => pinnedPostIds ?? [], [pinnedPostIds]);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [swapSlotIndex, setSwapSlotIndex] = useState<number | null>(null);
@@ -596,37 +352,38 @@ export const TopPostsManager = ({
   }
 
   return (
-    <div className={classes.root}>
+    <div className="relative mb-6">
       <PopperCard
         open={swapSlotIndex !== null}
         anchorEl={swapAnchorEl}
         placement={swapPlacement}
-        className={classes.searchDialog}
+        className="-my-px rounded-[6px] border border-grey-400 p-3 shadow-none"
         style={swapDialogWidth ? { width: swapDialogWidth } : undefined}
       >
         <div ref={searchRef}>
           <input
             ref={searchInputRef}
-            className={classes.searchInput}
+            className="mb-2 w-full rounded-[6px] border border-grey-400 bg-paper px-3 py-2.5 font-sans text-[0.9375rem] outline-none placeholder:text-dim40 placeholder:opacity-100 focus:border focus:border-grey-400 focus:placeholder:text-dim40"
             placeholder="Search your posts"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <ul className={classes.dialogPostList}>
+          <ul className={classNames(SCROLLBARS_PRETTY_CLASSES, "m-0 max-h-[120px] list-none p-0 [--scrollbar-opacity:10%]")}>
             {filteredPosts.length === 0 && (
-              <li className={classes.noResults}>No posts found</li>
+              <li className="p-3 text-[0.875rem] text-grey-500">No posts found</li>
             )}
             {filteredPosts.map((post) => {
               const isAlreadySelected = postIds.includes(post._id);
               return (
                 <li
                   key={post._id}
-                  className={classNames(classes.dialogPostItem, {
-                    [classes.dialogPostItemDisabled]: isAlreadySelected,
-                  })}
+                  className={classNames(
+                    "rounded-[4px] px-3 py-1.5 text-[0.9375rem] text-normal transition-[background-color] duration-100",
+                    isAlreadySelected ? "cursor-default opacity-40 hover:bg-transparent" : "cursor-pointer hover:bg-grey-100",
+                  )}
                   onClick={() => handleSwapSelect(post._id)}
                 >
-                  {isAlreadySelected && <span className={classes.dialogPostItemCheck}>&#10003;</span>}
+                  {isAlreadySelected && <span className="mr-2 text-[0.8125rem] text-grey-400">&#10003;</span>}
                   {post.title}
                 </li>
               );
@@ -634,18 +391,21 @@ export const TopPostsManager = ({
           </ul>
         </div>
       </PopperCard>
-      <div className={classes.header}>
-        <div className={classes.title}>Swap top posts</div>
-        <div className={classes.headerButtons}>
+      <div className="mb-4 flex items-center justify-between">
+        <div className="text-[1rem] font-semibold text-grey-800">Swap top posts</div>
+        <div className="flex items-center gap-2">
           <button
-            className={classNames(classes.hideButton, topPostsHidden && classes.hideButtonActive)}
+            className={classNames(
+              "relative top-[5px] cursor-pointer rounded-[4px] border px-4 py-1.5 font-sans text-[0.8125rem] font-medium tracking-[0.02857em] uppercase hover:bg-primary-main/8",
+              topPostsHidden ? "border-grey-500 bg-grey-100 text-grey-700" : "border-primary-main bg-transparent text-primary-main",
+            )}
             onClick={topPostsHidden ? handleShowTopPosts : handleHideTopPosts}
             type="button"
           >
             {topPostsHidden ? "Show top posts" : "Hide top posts"}
           </button>
           <button
-            className={classes.restoreButton}
+            className="relative top-[5px] cursor-not-allowed rounded-[4px] border border-grey-300 bg-paper px-4 py-1.5 font-sans text-[0.8125rem] font-medium tracking-[0.02857em] text-grey-600 uppercase opacity-50 enabled:cursor-pointer enabled:border-grey-500 enabled:opacity-100 enabled:hover:bg-grey-50"
             disabled={!hasCustomization || topPostsHidden}
             onClick={handleRestoreDefaults}
             type="button"
@@ -662,7 +422,10 @@ export const TopPostsManager = ({
         onDragCancel={handleDragCancel}
       >
         <SortableContext items={postIds} strategy={verticalListSortingStrategy}>
-          <div className={classNames(classes.postList, topPostsHidden && classes.postListDisabled)}>
+          <div className={classNames(
+            "flex flex-col gap-2",
+            topPostsHidden && "pointer-events-none opacity-45 filter-[grayscale(0.2)]",
+          )}>
             {postsToShow.map((post, index) => (
               <SortablePostRow
                 key={post._id}

@@ -5,14 +5,6 @@ import Loading from "../vulcan-core/Loading";
 import SectionFooter from "../common/SectionFooter";
 import { Typography } from "../common/Typography";
 import LoadMore from "../common/LoadMore";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("FriendlyInboxNavigation", (theme: ThemeType) => ({
-  noConversationsMessage: {
-    padding: 16,
-  }
-}))
 
 // The Navigation for the Inbox components
 const FriendlyInboxNavigation = ({conversationsResult, currentUserId, selectedConversationId, setSelectedConversationId}: {
@@ -26,7 +18,6 @@ const FriendlyInboxNavigation = ({conversationsResult, currentUserId, selectedCo
   selectedConversationId: string | undefined;
   setSelectedConversationId: React.Dispatch<React.SetStateAction<string | undefined>>;
 }) => {
-  const classes = useStyles(styles);
   const { results: conversations, loading, loadMoreProps } = conversationsResult;
   return <>
       {conversations?.length ? (
@@ -42,7 +33,7 @@ const FriendlyInboxNavigation = ({conversationsResult, currentUserId, selectedCo
       ) : loading ? (
         <Loading />
       ) : (
-        <Typography variant="body2" className={classes.noConversationsMessage}>
+        <Typography variant="body2" className="p-4">
           You have no open conversations.
         </Typography>
       )}

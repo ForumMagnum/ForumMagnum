@@ -1,54 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import classNames from 'classnames';
 import { truncate } from '@/lib/editor/ellipsize';
-
-const styles = defineStyles('ModerationUserBioColumn', (theme: ThemeType) => ({
-  column: {
-    flex: '0 1 auto',
-    minWidth: 0,
-    // Keep a few lines of bio visible when the sections above are tall
-    minHeight: 140,
-    marginTop: 8,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-  },
-  sectionTitle: {
-    textTransform: 'uppercase',
-    color: theme.palette.grey[600],
-    letterSpacing: '0.5px',
-  },
-  headerBio: {
-    fontSize: 13,
-    lineHeight: 1.6,
-    color: theme.palette.grey[700],
-    ...theme.typography.commentStyle,
-    '& a': {
-      color: theme.palette.primary.main,
-    },
-    '& img': {
-      maxWidth: '100%',
-    },
-    overflow: 'auto',
-    minHeight: 0,
-  },
-  headerWebsite: {
-    fontSize: 13,
-    color: theme.palette.primary.main,
-    display: 'block',
-  },
-  expandButton: {
-    cursor: 'pointer',
-    fontSize: 13,
-    color: theme.palette.primary.main,
-    marginTop: 8,
-    '&:hover': {
-      textDecoration: 'underline',
-    },
-  },
-}));
 
 const DEFAULT_BIO_WORDCOUNT = 250;
 const MAX_BIO_WORDCOUNT = 10000;
@@ -58,7 +12,6 @@ const ModerationUserBioColumn = ({
 }: {
   user: SunshineUsersList;
 }) => {
-  const classes = useStyles(styles);
   const [bioWordcount, setBioWordcount] = useState(DEFAULT_BIO_WORDCOUNT);
 
   const truncatedHtml = truncate(user.htmlBio, bioWordcount, 'words');
@@ -69,18 +22,22 @@ const ModerationUserBioColumn = ({
   }
 
   return (
-    <div className={classes.column}>
-      <div className={classes.sectionTitle}>Bio</div>
+    <div className={classNames(
+      "mt-2 flex min-w-0 flex-initial flex-col gap-2",
+      // Keep a few lines of bio visible when the sections above are tall
+      "min-h-[140px]",
+    )}>
+      <div className="tracking-[0.5px] text-grey-600 uppercase">Bio</div>
       {user.htmlBio && (
         <>
           <div
-            className={classes.headerBio}
+            className="min-h-0 overflow-auto text-[13px] leading-[1.6] text-grey-700 [&_a]:text-primary-main [&_img]:max-w-full"
             dangerouslySetInnerHTML={{ __html: truncatedHtml }}
             onClick={() => bioNeedsTruncation && setBioWordcount(MAX_BIO_WORDCOUNT)}
           />
           {bioNeedsTruncation && bioWordcount < MAX_BIO_WORDCOUNT && (
             <div
-              className={classes.expandButton}
+              className="mt-2 cursor-pointer text-[13px] text-primary-main hover:underline"
               onClick={() => setBioWordcount(MAX_BIO_WORDCOUNT)}
             >
               Show more
@@ -93,7 +50,7 @@ const ModerationUserBioColumn = ({
           href={`https://${user.website}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={classes.headerWebsite}
+          className="block text-[13px] text-primary-main"
         >
           {user.website}
         </a>

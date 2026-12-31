@@ -1,39 +1,5 @@
 import React from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import classNames from "classnames";
-import { breakpoints } from "@/lib/breakpoints";
-
-const styles = defineStyles("UltraFeedMetaInfoPill", (theme: ThemeType) => ({
-  // Base styles that should always apply
-  base: {
-    alignSelf: 'center',
-    height: 22,
-    lineHeight: 1.4,
-    padding: '2px 6px',
-    fontSize: 12,
-    fontWeight: 500,
-    borderRadius: 4,
-    display: 'inline-block',
-    marginLeft: 'auto',
-    [breakpoints.down('sm')]: {
-      lineHeight: 1.2,
-    },
-  },
-  defaultColors: {
-    color: theme.palette.grey[600],
-    border: `1px solid ${theme.palette.grey[400]}`,
-  },
-  readItemColors: {
-    color: theme.palette.grey[800],
-    border: `1px solid ${theme.palette.grey[600]}`,
-  },
-  hideOnDesktop: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      display: 'inline-block',
-    },
-  },
-}));
 
 type PillType = 'read' | 'quickTake';
 
@@ -51,19 +17,14 @@ const UltraFeedMetaInfoPill = ({
   readStyles?: boolean;
   className?: string;
 }) => {
-  const classes = useStyles(styles);
-
   const useReadStyles = readStyles || type === 'read';
 
   return (
     <span 
       className={classNames(
-        classes.base,
-        { 
-          [classes.defaultColors]: !useReadStyles,
-          [classes.readItemColors]: useReadStyles,
-        },
-        className
+        "ml-auto inline-block h-[22px] self-center rounded-[4px] border px-1.5 py-0.5 text-[12px] leading-[1.4] font-medium max-md:leading-[1.2]",
+        useReadStyles ? "border-grey-600 text-grey-800" : "border-grey-400 text-grey-600",
+        className,
       )}
     >
       {pillLabels[type]}

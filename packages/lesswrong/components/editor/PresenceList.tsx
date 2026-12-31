@@ -6,8 +6,6 @@ import CloudOff from "@/lib/vendor/@material-ui/icons/src/CloudOff";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import UsersName from "../users/UsersName";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const UsersMinimumInfoQuery = gql(`
   query PresenceList($documentId: String) {
@@ -18,39 +16,6 @@ const UsersMinimumInfoQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('PresenceList', (theme: ThemeType) => ({
-  user: {
-    ...theme.typography.body2,
-    marginRight: 8,
-  },
-  connected: {
-  },
-  disconnected: {
-    color: theme.palette.text.dim40,
-    '& $activeDot': {
-      display: 'none',
-    },
-  },
-  offlineIcon: {
-    marginRight: 2,
-    top: 2,
-    position: "relative",
-    "& svg": {
-      fontSize: 13,
-    },
-  },
-  activeDot: {
-    height: 7,
-    width: 7,
-    backgroundColor: theme.palette.secondary.light,
-    borderRadius: '50%',
-    display: 'inline-block',
-    boxShadow: `0 0 5px ${theme.palette.secondary.light}, 0 0 8px ${theme.palette.secondary.light}`,
-    marginRight: 4,
-    marginLeft: 9
-  },
-}))
 
 /**
  * UI for displaying who's currently connected, in the collaborative editor.
@@ -87,7 +52,6 @@ const PresenceListUser = ({userId, isLoggedOutUser, connected}: {
   isLoggedOutUser: boolean,
   connected: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { loading, data } = useQuery(UsersMinimumInfoQuery, {
     variables: { documentId: userId },
     skip: isLoggedOutUser,
@@ -97,13 +61,13 @@ const PresenceListUser = ({userId, isLoggedOutUser, connected}: {
   if (loading) {
     return <span/>
   }
-  return <span className={classNames(classes.user, {
-    [classes.connected]: connected,
-    [classes.disconnected]: !connected,
-  })}>
-    <div className={classes.activeDot}>
+  return <span className={classNames("mr-2 type-body2", !connected && "text-dim40")}>
+    <div className={classNames(
+      "mr-1 ml-[9px] size-[7px] rounded-full bg-secondary-light shadow-[0_0_5px_var(--lw-color-secondary-light),0_0_8px_var(--lw-color-secondary-light)]",
+      connected ? "inline-block" : "hidden",
+    )}>
     </div>
-    <span className={classes.offlineIcon}>{!connected && <CloudOff/>}</span>
+    <span className="relative top-0.5 mr-0.5 [&_svg]:text-[13px]">{!connected && <CloudOff/>}</span>
     {user && <UsersName user={user}/>}
     {isLoggedOutUser && <>Anonymous</>}
   </span>

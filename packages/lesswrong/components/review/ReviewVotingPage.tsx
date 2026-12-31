@@ -13,8 +13,6 @@ import ReviewVoteTableRow, { voteTooltipType } from './ReviewVoteTableRow';
 import filter from 'lodash/filter';
 import { fieldIn } from '../../lib/utils/typeGuardUtils';
 import { getVotePower } from '../../lib/voting/vote';
-import {tagStyle} from '@/components/tagging/FooterTag.tsx'
-import { SECTION_WIDTH } from '../common/SingleColumnSection';
 import { Link } from '@/lib/reactRouterWrapper';
 import ReviewVotingPageMenu, { sortingInfo } from './ReviewVotingPageMenu';
 import { useCommentBox } from '../hooks/useCommentBox';
@@ -22,9 +20,7 @@ import { useDialog } from '../common/withDialog';
 import ReviewPostForm from "./ReviewPostForm";
 import PostsTagsList from "../tagging/PostsTagsList";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
+import { TAG_CHIP_CLASSES } from '@/components/tagging/tagChipStyles';
 
 const PostsReviewVotingListMultiQuery = gql(`
   query multiPostReviewVotingPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -36,61 +32,6 @@ const PostsReviewVotingListMultiQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('ReviewVotingPage', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "flex-start",
-    justifyContent: "center",
-  },
-  votingPageContainer: {
-    width: "100%",
-    maxWidth: SECTION_WIDTH,
-    backgroundColor: theme.palette.background.translucentBackground,
-  },
-  postsLoading: {
-    opacity: .4,
-  },
-  postList: {
-    boxShadow: `0 1px 5px 0px ${theme.palette.boxShadowColor(0.2)}`,
-    width: "100%",
-    maxWidth: SECTION_WIDTH,
-    background: theme.palette.panelBackground.default,
-    [breakpoints.down('sm')]: {
-      boxShadow: "unset"
-    }
-  },
-  statusFilter: {
-    ...tagStyle(theme),
-    paddingRight: 10,
-    paddingLeft: 8,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    marginTop: 2,
-    marginBottom: 2,
-  },
-  filterSelected: {
-    backgroundColor: theme.palette.grey[400],
-    color: theme.palette.background.pageActiveAreaBackground
-  },
-  separator: {
-    color: theme.palette.grey[400],
-    marginLeft: 5,
-    marginRight: 5,
-  },
-  tagListContainer: {
-    padding: 16
-  },
-  votingPageHeader: {
-    paddingTop: 24,
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingBottom: 8,
-    ...theme.typography.body2,
-    '& a': {
-      color: theme.palette.primary.main,
-    }
-  }
-}));
 
 export type SyntheticReviewVote = {postId: string, score: number, type: 'QUALITATIVE' | 'QUADRATIC'}
 export type SyntheticQualitativeVote = {_id: string, postId: string, score: number, type: 'QUALITATIVE'}
@@ -115,7 +56,6 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
   expandedPost: PostsReviewVotingList|null,
   setExpandedPost: (post: PostsReviewVotingList|null) => void
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const { captureEvent } = useTracking({eventType: "reviewVotingEvent"})
   const { query } = useLocation()
@@ -312,7 +252,6 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
         }
 
 
-
         if (sortPosts === "needsPreliminaryVote") {
           // This is intended to prioritize showing users posts which have reviews but that the current user hasn't yet voted on
           const reviewedNotVoted1 = post1.reviewCount > 0 && !post1Score
@@ -382,14 +321,14 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
 
   return (
     <AnalyticsContext pageContext="ReviewVotingPage">
-    <div className={classes.root}>
-      <div className={classes.votingPageContainer}>
-      <div className={classes.votingPageHeader}>
+    <div className="flex items-start justify-center">
+      <div className="w-full max-w-section bg-translucent-background">
+      <div className="px-4 pt-6 pb-2 type-body2 [&_a]:text-primary-main">
         {/* <p>This page shows all posts that passed the nomination round. <br/>Use it to help prioritize your reviewing and update your votes.</p> */}
         <p>Currently sorted by: <b>{sortingInfo[sortPosts].title}</b><em>.<br/>{sortingInfo[sortPosts].description}</em></p> 
         {reviewPhase !== 'NOMINATIONS' && <p>If this page is intimidating, just go to the <Link to={`/quickReview/${reviewYear}`}>Quick Review</Link> page.</p>}
       </div>
-        <div className={classes.tagListContainer}>
+        <div className="p-4">
           <PostsTagsList
             posts={postsResults}
             currentFilter={tagFilter}
@@ -397,7 +336,11 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
             defaultMax={5}
             afterChildren={<>
               <LWTooltip title="Only show the post you've read">
-                <div className={classNames(classes.statusFilter, {[classes.filterSelected]: statusFilter === 'read'})}
+                <div className={classNames(
+                  TAG_CHIP_CLASSES,
+                  "my-0.5 border-grey-200 pr-2.5 pl-2",
+                  statusFilter === 'read' ? "bg-grey-400 text-grey-0" : "bg-page-active-area-background text-slightly-intense2",
+                )}
                     onClick={() => handleStatusFilter('read')}>
                 Read
               </div>
@@ -406,7 +349,10 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
           />
         </div>
         <ReviewVotingPageMenu reviewPhase={reviewPhase} loading={loading} sortedPosts={sortedPosts} costTotal={costTotal} setSortPosts={setSortPosts} sortPosts={sortPosts} sortReversed={sortReversed} setSortReversed={setSortReversed} postsLoading={postsLoading} postsResults={postsResults} />
-        <div className={classNames({[classes.postList]: reviewPhase !== "VOTING", [classes.postsLoading]: postsLoading || loading})}>
+        <div className={classNames(
+          reviewPhase !== "VOTING" && "w-full max-w-section bg-panel-default shadow-[0_1px_5px_0_--alpha(var(--lw-color-grey-alpha)/20%)] max-md:shadow-none",
+          (postsLoading || loading) && "opacity-40",
+        )}>
           {postsHaveBeenSorted && sortedPosts?.map((post, index) => {
             const currentVote = post.currentUserReviewVote !== null ? {
               _id: post.currentUserReviewVote._id,
@@ -433,7 +379,7 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
             </div>
             })}
           </div>
-          {(postsHaveBeenSorted && (sortedPosts?.length ?? 0) > 30) && <div className={classes.tagListContainer}>
+          {(postsHaveBeenSorted && (sortedPosts?.length ?? 0) > 30) && <div className="p-4">
             <PostsTagsList
               posts={postsResults}
               currentFilter={tagFilter}
@@ -441,7 +387,11 @@ const ReviewVotingPage = ({reviewYear, expandedPost, setExpandedPost}: {
               defaultMax={5}
               afterChildren={<>
                 <LWTooltip title="Only show the post you've read">
-                  <div className={classNames(classes.statusFilter, {[classes.filterSelected]: statusFilter === 'read'})}
+                  <div className={classNames(
+                    TAG_CHIP_CLASSES,
+                    "my-0.5 border-grey-200 pr-2.5 pl-2",
+                    statusFilter === 'read' ? "bg-grey-400 text-grey-0" : "bg-page-active-area-background text-slightly-intense2",
+                  )}
                       onClick={() => handleStatusFilter('read')}>
                   Read
                 </div>

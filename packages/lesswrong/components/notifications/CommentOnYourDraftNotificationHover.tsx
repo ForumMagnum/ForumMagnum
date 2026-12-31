@@ -7,8 +7,6 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import UsersNameWrapper from "../users/UsersNameWrapper";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { userIsPostCoauthor } from '@/lib/collections/posts/helpers';
 
 const PostsMinimumInfoQuery = gql(`
@@ -20,17 +18,6 @@ const PostsMinimumInfoQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('CommentOnYourDraftNotificationHover', (theme: ThemeType) => ({
-  root: {
-    padding: 16,
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
-    maxWidth: 600,
-    maxHeight: "70vh",
-    overflowY: "auto",
-  },
-}));
 
 interface DraftCommentNotificationData {
   senderUserID?: string,
@@ -52,7 +39,6 @@ function getCommentActionText(currentUser: UsersCurrent|null, post: PostsMinimum
 const CommentOnYourDraftNotificationHover = ({notification}: {
   notification: NotificationsList,
 }) => {
-  const classes = useStyles(styles);
   const postId = notification.documentId ?? undefined;
   const postEditUrl = `/editPost?postId=${postId}`
   const currentUser = useCurrentUser()
@@ -64,7 +50,7 @@ const CommentOnYourDraftNotificationHover = ({notification}: {
   const comments: DraftCommentNotificationData[] = notification.extraData?.batchedExtraData ?? [notification.extraData ?? {}];
   const commentActionText = getCommentActionText(currentUser, post);
 
-  return <div className={classes.root}>
+  return <div className="max-h-[70vh] max-w-[600px] overflow-y-auto p-4 type-body2 type-content-numerals">
     {comments.map((comment, i) => <div key={i}>
       <div>
         {comment.senderUserID

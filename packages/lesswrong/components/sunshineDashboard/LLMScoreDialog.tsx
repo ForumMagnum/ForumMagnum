@@ -8,53 +8,11 @@ import PangramAnnotatedText from './PangramAnnotatedText';
 import TabButton from '@/components/common/TabButton';
 import { useMutation } from '@apollo/client/react';
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { getPangramConfidenceBreakdown } from '@/lib/collections/automatedContentEvaluations/pangramConfidence';
 import { useMessages } from '@/components/common/withMessages';
 
-const styles = defineStyles('LLMScoreDialog', (theme: ThemeType) => ({
-  contentContainer: {
-    // Constrain images to prevent horizontal scrolling
-    '& img': {
-      maxWidth: '100%',
-      height: 'auto',
-    },
-  },
-  tabs: {
-    display: 'flex',
-    gap: 8,
-  },
-  runCheckContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: 16,
-    padding: 24,
-  },
-  runCheckButton: {
-    padding: '12px 24px',
-    fontSize: 16,
-    fontWeight: 500,
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-    border: 'none',
-    borderRadius: theme.borderRadius.default,
-    cursor: 'pointer',
-    transition: 'background-color 0.2s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.primary.dark,
-    },
-    '&:disabled': {
-      opacity: 0.6,
-      cursor: 'not-allowed',
-    },
-  },
-  description: {
-    color: theme.palette.text.dim,
-    textAlign: 'center',
-    maxWidth: 400,
-  },
-}));
+const RUN_CHECK_CONTAINER_CLASSES = "flex flex-col items-center gap-4 p-6";
+const DESCRIPTION_CLASSES = "max-w-[400px] text-center text-dim";
 
 const RUN_LLM_CHECK_MUTATION = gql(`
   mutation RunLlmCheckForDocument($documentId: String!, $collectionName: ContentCollectionName!) {
@@ -91,7 +49,6 @@ function LLMScoreDialog({
   contentType,
   onLlmCheckComplete,
 }: LLMScoreDialogProps) {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const [aceData, setAceData] = useState<AutomatedContentEvaluationsFragment | null>(automatedContentEvaluations);
   const [selectedTab, setSelectedTab] = useState<LLMScoreDialogTab>('formatted');
@@ -129,7 +86,10 @@ function LLMScoreDialog({
     <LWDialog open={true} onClose={onClose}>
       <DialogContent>
         {aceData ? (
-          <div className={classes.contentContainer}>
+          <div
+            // Constrain images to prevent horizontal scrolling
+            className="[&_img]:h-auto [&_img]:max-w-full"
+          >
             {apiVersion && <p>Model: {apiVersion}</p>}
             {hasFractionScores ? (
               <p>
@@ -153,7 +113,7 @@ function LLMScoreDialog({
             {aceData.pangramPrediction && (
               <p>Prediction: <strong>{aceData.pangramPrediction}</strong></p>
             )}
-            {windows.length > 0 && <div className={classes.tabs}>
+            {windows.length > 0 && <div className="flex gap-2">
               <TabButton
                 label="Formatted"
                 isActive={selectedTab === 'formatted'}
@@ -175,13 +135,13 @@ function LLMScoreDialog({
             </>}
           </div>
         ) : canRunCheck ? (
-          <div className={classes.runCheckContainer}>
-            <p className={classes.description}>
+          <div className={RUN_CHECK_CONTAINER_CLASSES}>
+            <p className={DESCRIPTION_CLASSES}>
               No LLM evaluation exists for this {contentType.toLowerCase()}. 
               Run the check to analyze the content for potential AI-generated text.
             </p>
             <button
-              className={classes.runCheckButton}
+              className="cursor-pointer rounded-none border-none bg-primary-main px-6 py-3 text-[16px] font-medium text-primary-contrast-text transition-[background-color] duration-200 hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
               onClick={handleRunCheck}
               disabled={isRunning}
             >
@@ -189,8 +149,8 @@ function LLMScoreDialog({
             </button>
           </div>
         ) : (
-          <div className={classes.runCheckContainer}>
-            <p className={classes.description}>
+          <div className={RUN_CHECK_CONTAINER_CLASSES}>
+            <p className={DESCRIPTION_CLASSES}>
               No LLM evaluation exists for this {contentType.toLowerCase()}.
             </p>
           </div>

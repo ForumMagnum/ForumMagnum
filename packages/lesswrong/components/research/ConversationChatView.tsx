@@ -5,7 +5,6 @@ import classNames from 'classnames';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation } from '@apollo/client/react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useMessages } from '@/components/common/withMessages';
 import { htmlToTextDefault } from '@/lib/htmlToText';
 import { randomId } from '@/lib/random';
@@ -22,7 +21,6 @@ import { SandboxFileBrowser } from './SandboxFileBrowser';
 import { SandboxFileViewer } from './SandboxFileViewer';
 import { useResearchWorkspaceApiOptional } from './researchWorkspaceContext';
 import { isSandboxWarmingError } from './sandboxWarming';
-import { researchMono, researchWarmAlpha, researchChatSurface, researchRadius } from './researchStyleUtils';
 
 const ConversationChatViewQuery = gql(`
   query ConversationChatViewInfo($conversationId: String!) {
@@ -51,141 +49,10 @@ const CancelResearchConversationFromChatViewMutation = gql(`
   }
 `);
 
-const FULLSCREEN_FILE_SIDEBAR_WIDTH = 340;
 const FULLSCREEN_CONTENT_MAX_WIDTH = 780;
 
-const styles = defineStyles('ConversationChatView', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    minHeight: 0,
-    minWidth: 0,
-    background: researchChatSurface(theme),
-  },
-  header: {
-    flex: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 7,
-    minHeight: 20,
-    padding: '8px 10px',
-    borderBottom: `1px solid ${researchWarmAlpha(0.08)}`,
-    fontFamily: researchMono,
-    fontSize: 11,
-    color: theme.palette.text.dim,
-    userSelect: 'none',
-  },
-  headerTitle: {
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    color: theme.palette.text.primary,
-  },
-  headerSpacer: {
-    flex: 1,
-  },
-  pulseDot: {
-    flex: 'none',
-    width: 7,
-    height: 7,
-    borderRadius: '50%',
-    background: theme.palette.primary.main,
-    animation: '$chatViewPulse 1.4s ease-in-out infinite',
-  },
-  '@keyframes chatViewPulse': {
-    '0%, 100%': { opacity: 0.25, transform: 'scale(0.85)' },
-    '50%': { opacity: 1, transform: 'scale(1)' },
-  },
-  errorGlyph: {
-    flex: 'none',
-    color: theme.palette.error?.main ?? theme.palette.text.primary,
-  },
-  headerButton: {
-    flexShrink: 0,
-    whiteSpace: 'nowrap',
-    background: 'transparent',
-    border: 'none',
-    borderRadius: researchRadius.xs,
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    lineHeight: 1.4,
-    color: theme.palette.text.dim,
-    padding: '2px 6px',
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.text.primary,
-      background: researchWarmAlpha(0.06),
-    },
-  },
-  iconButton: {
-    width: 22,
-    height: 22,
-    padding: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconButtonActive: {
-    color: theme.palette.text.primary,
-    background: researchWarmAlpha(0.1),
-  },
-  icon: {
-    '--icon-size': '14px',
-  },
-  panelIcon: {
-    fontSize: 15,
-    display: 'block',
-  },
-  main: {
-    flex: 1,
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'row',
-  },
-  panelChatCol: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    background: researchChatSurface(theme),
-    padding: '10px 14px 12px',
-  },
-  fullscreenChatCol: {
-    position: 'relative',
-    flex: 1,
-    minWidth: 0,
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    background: researchChatSurface(theme),
-    paddingTop: 12,
-  },
-  fullscreenComposerWrap: {
-    flex: 'none',
-    width: '100%',
-    maxWidth: FULLSCREEN_CONTENT_MAX_WIDTH,
-    margin: '0 auto',
-    padding: '2px 24px 16px',
-    boxSizing: 'border-box',
-  },
-  fileSidebar: {
-    flex: 'none',
-    width: FULLSCREEN_FILE_SIDEBAR_WIDTH,
-    minHeight: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-    borderLeft: `1px solid ${researchWarmAlpha(0.08)}`,
-    padding: '10px 10px 12px',
-  },
-  composerWrap: {
-    flex: 'none',
-    paddingTop: 2,
-  },
-}));
+const HEADER_BUTTON_CLASSES = "shrink-0 cursor-pointer rounded-[6px] border-none font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap hover:bg-research-warm/6 hover:text-primary";
+const ICON_BUTTON_CLASSES = classNames(HEADER_BUTTON_CLASSES, "flex size-[22px] items-center justify-center p-0");
 
 interface ConversationChatViewProps {
   conversationId: string;
@@ -206,7 +73,6 @@ export const ConversationChatView = ({
   onToggleFullscreen,
   onOpenInDocument,
 }: ConversationChatViewProps) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const workspace = useResearchWorkspaceApiOptional();
   const [sending, setSending] = useState(false);
@@ -295,9 +161,9 @@ export const ConversationChatView = ({
   }, [variant, onToggleFullscreen]);
 
   const headerGlyph = turnInFlight
-    ? <span className={classes.pulseDot} aria-label="Agent is responding" />
+    ? <span className="size-[7px] flex-none animate-[researchPulse_1.4s_ease-in-out_infinite] rounded-full bg-primary-main" aria-label="Agent is responding" />
     : status === 'error'
-      ? <span className={classes.errorGlyph} title={error ?? 'error'}>✕</span>
+      ? <span className="flex-none text-error-main" title={error ?? 'error'}>✕</span>
       : null;
 
   const fileView = workspace?.sandboxFileView ?? null;
@@ -305,57 +171,60 @@ export const ConversationChatView = ({
     fileView && fileView.conversationId === conversationId ? fileView : null;
 
   return (
-    <div className={classes.root}>
-      <div className={classes.header}>
+    <div className="flex h-full min-h-0 min-w-0 flex-col bg-research-chat-surface">
+      <div className="flex min-h-5 flex-none items-center gap-[7px] border-b border-research-warm/8 px-2.5 py-2 font-research-mono text-[11px] text-dim select-none">
         {headerGlyph}
-        <span className={classes.headerTitle}>{title}</span>
-        <span className={classes.headerSpacer} />
+        <span className="min-w-0 truncate text-primary">{title}</span>
+        <span className="flex-1" />
         {turnInFlight ? (
-          <button type="button" className={classes.headerButton} onClick={handleCancel}>
+          <button type="button" className={classNames(HEADER_BUTTON_CLASSES, "bg-transparent px-1.5 py-0.5 text-dim")} onClick={handleCancel}>
             ■ stop
           </button>
         ) : null}
         <ConversationActions conversationId={conversationId} projectId={projectId} />
         <button
           type="button"
-          className={classNames(classes.headerButton, classes.iconButton, filesOpen && classes.iconButtonActive)}
+          className={classNames(
+            ICON_BUTTON_CLASSES,
+            filesOpen ? "bg-research-warm/10 text-primary" : "bg-transparent text-dim",
+          )}
           onClick={() => setFilesOpen((v) => !v)}
           title={filesOpen ? 'Hide files' : 'Show files'}
           aria-label="Toggle file browser"
           aria-pressed={filesOpen}
         >
-          <PanelRightIcon className={classes.panelIcon} />
+          <PanelRightIcon className="block text-[15px]" />
         </button>
         <button
           type="button"
-          className={classNames(classes.headerButton, classes.iconButton)}
+          className={classNames(ICON_BUTTON_CLASSES, "bg-transparent text-dim")}
           onClick={onOpenInDocument}
           title="Open at its place in the document"
           aria-label="Open in document"
         >
-          <ForumIcon icon="Document" className={classes.icon} />
+          <ForumIcon icon="Document" className="[--icon-size:14px]" />
         </button>
         <button
           type="button"
-          className={classNames(classes.headerButton, classes.iconButton)}
+          className={classNames(ICON_BUTTON_CLASSES, "bg-transparent text-dim")}
           onClick={onToggleFullscreen}
           title={variant === 'fullscreen' ? 'Exit full screen (Esc)' : 'Open full screen'}
           aria-label={variant === 'fullscreen' ? 'Exit full screen' : 'Open full screen'}
         >
-          <ForumIcon icon={variant === 'fullscreen' ? 'FullscreenExit' : 'Fullscreen'} className={classes.icon} />
+          <ForumIcon icon={variant === 'fullscreen' ? 'FullscreenExit' : 'Fullscreen'} className="[--icon-size:14px]" />
         </button>
         <button
           type="button"
-          className={classNames(classes.headerButton, classes.iconButton)}
+          className={classNames(ICON_BUTTON_CLASSES, "bg-transparent text-dim")}
           onClick={onClose}
           title="Close"
           aria-label="Close"
         >
-          <ForumIcon icon="Close" className={classes.icon} />
+          <ForumIcon icon="Close" className="[--icon-size:14px]" />
         </button>
       </div>
-      <div className={classes.main}>
-        <div className={variant === 'fullscreen' ? classes.fullscreenChatCol : classes.panelChatCol}>
+      <div className="flex min-h-0 flex-1 flex-row">
+        <div className={variant === 'fullscreen' ? "relative flex min-h-0 min-w-0 flex-1 flex-col bg-research-chat-surface pt-3" : "flex min-h-0 min-w-0 flex-1 flex-col bg-research-chat-surface px-3.5 pt-2.5 pb-3"}>
           {variant !== 'fullscreen' && filesOpen ? (
             <SandboxFileBrowser conversationId={conversationId} />
           ) : (
@@ -371,7 +240,7 @@ export const ConversationChatView = ({
                 loadOlder={loadOlder}
                 maxContentWidth={variant === 'fullscreen' ? FULLSCREEN_CONTENT_MAX_WIDTH : undefined}
               />
-              <div className={variant === 'fullscreen' ? classes.fullscreenComposerWrap : classes.composerWrap}>
+              <div className={variant === 'fullscreen' ? "mx-auto my-0 box-border w-full max-w-[780px] flex-none px-6 pt-0.5 pb-4" : "flex-none pt-0.5"}>
                 <ChatComposer
                   projectId={projectId}
                   disabled={sending || !activeDocumentId}
@@ -389,7 +258,7 @@ export const ConversationChatView = ({
           ) : null}
         </div>
         {variant === 'fullscreen' && filesOpen ? (
-          <div className={classes.fileSidebar}>
+          <div className="flex min-h-0 w-[340px] flex-none flex-col overflow-hidden border-l border-research-warm/8 px-2.5 pt-2.5 pb-3">
             <SandboxFileBrowser conversationId={conversationId} />
           </div>
         ) : null}

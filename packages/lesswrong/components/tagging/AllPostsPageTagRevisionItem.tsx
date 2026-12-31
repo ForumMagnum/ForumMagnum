@@ -4,8 +4,6 @@ import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
 import TagRevisionItem from "./TagRevisionItem";
 import LensRevisionItem from "./history/LensRevisionItem";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const RevisionHistoryEntryQuery = gql(`
   query AllPostsPageTagRevisionItem($documentId: String) {
@@ -17,24 +15,13 @@ const RevisionHistoryEntryQuery = gql(`
   }
 `);
 
-const styles = defineStyles("AllPostsPageTagRevisionItem", (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.commentNodeEven,
-    border: theme.palette.border.commentBorder,
-    borderRight: "none",
-    borderRadius: "2px 0 0 2px",
-    padding: 12,
-    marginLeft: 8,
-    marginBottom: 16,
-  },
-}));
+const ROOT_CLASSES = "mb-4 ml-2 rounded-l-[2px] rounded-r-none border border-r-0 border-comment-border bg-panel-comment-node-even p-3";
 
 const AllPostsPageTagRevisionItem = ({tag, revisionId, documentId}: {
   tag: TagWithLensTitles,
   revisionId: string,
   documentId: string,
 }) => {
-  const classes = useStyles(styles);
   const { loading, data } = useQuery(RevisionHistoryEntryQuery, {
     variables: { documentId: revisionId },
     fetchPolicy: 'cache-first',
@@ -47,7 +34,7 @@ const AllPostsPageTagRevisionItem = ({tag, revisionId, documentId}: {
   if (!revision) {return null;}
 
   if (revision.collectionName === 'Tags') {
-    return <div className={classes.root}>
+    return <div className={ROOT_CLASSES}>
       <TagRevisionItem tag={tag} revision={revision} documentId={documentId} headingStyle="abridged" noContainer={true} />
     </div>
   } else {
@@ -56,7 +43,7 @@ const AllPostsPageTagRevisionItem = ({tag, revisionId, documentId}: {
     if (!lens) {
       return null;
     } else {
-      return <div className={classes.root}>
+      return <div className={ROOT_CLASSES}>
         <LensRevisionItem tag={tag} lens={lens} revision={revision} noContainer={true} />
       </div>
     }
@@ -64,6 +51,5 @@ const AllPostsPageTagRevisionItem = ({tag, revisionId, documentId}: {
 }
 
 export default AllPostsPageTagRevisionItem
-
 
 

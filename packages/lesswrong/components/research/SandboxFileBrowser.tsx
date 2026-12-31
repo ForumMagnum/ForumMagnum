@@ -4,12 +4,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Tree, type NodeRendererProps } from 'react-arborist';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useLazyQuery } from '@apollo/client/react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ForumIcon from '@/components/common/ForumIcon';
 import Loading from '../vulcan-core/Loading';
 import { useResearchWorkspaceApiOptional } from './researchWorkspaceContext';
-import { researchMono, researchWarmAlpha, researchScrollbars, researchUiSans } from './researchStyleUtils';
 import { formatBytes } from './formatBytes';
+import { RESEARCH_SCROLLBARS_CLASSES } from '@/components/research/researchSharedStyles';
+import classNames from 'classnames';
 
 const SandboxDirectoryQuery = gql(`
   query ResearchSandboxDirectory($conversationId: String!, $path: String) {
@@ -62,76 +62,15 @@ function setChildren(nodes: FileNode[], id: string, children: FileNode[]): FileN
 
 const ROW_HEIGHT = 24;
 
-const styles = defineStyles('SandboxFileBrowser', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    minHeight: 0,
-    fontFamily: researchUiSans,
-  },
-  treeWrap: {
-    flex: 1,
-    minHeight: 0,
-    ...researchScrollbars(theme),
-  },
-  row: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    height: ROW_HEIGHT,
-    paddingRight: 8,
-    fontSize: 13,
-    color: theme.palette.text.primary,
-    cursor: 'default',
-    whiteSpace: 'nowrap',
-    userSelect: 'none',
-    '&:hover': {
-      background: researchWarmAlpha(0.05),
-    },
-  },
-  glyph: {
-    flex: 'none',
-    width: 15,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: theme.palette.text.dim,
-    '--icon-size': '13px',
-    transition: 'transform 100ms ease',
-  },
-  glyphOpen: {
-    transform: 'rotate(90deg)',
-  },
-  name: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  nameDir: {
-    fontWeight: 600,
-  },
-  size: {
-    flex: 'none',
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    color: researchWarmAlpha(0.4),
-  },
-  message: {
-    padding: '16px 12px',
-    fontSize: 13,
-    color: theme.palette.text.dim,
-    fontStyle: 'italic',
-  },
-}));
+const GLYPH_CLASSES = "flex w-[15px] flex-none items-center justify-center text-dim transition-transform duration-100 [--icon-size:13px]";
+const NAME_CLASSES = "min-w-0 flex-1 overflow-hidden text-ellipsis";
+const MESSAGE_CLASSES = "px-3 py-4 text-[13px] text-dim italic";
 
 interface SandboxFileBrowserProps {
   conversationId: string;
 }
 
 export const SandboxFileBrowser = ({ conversationId }: SandboxFileBrowserProps) => {
-  const classes = useStyles(styles);
   const workspace = useResearchWorkspaceApiOptional();
   const [loadDirectory] = useLazyQuery(SandboxDirectoryQuery, { fetchPolicy: 'network-only' });
   const [treeData, setTreeData] = useState<FileNode[] | null>(null);
@@ -207,30 +146,30 @@ export const SandboxFileBrowser = ({ conversationId }: SandboxFileBrowserProps) 
       }
     };
     return (
-      <div className={classes.row} style={style} ref={dragHandle} onClick={onRowClick}>
+      <div className="flex h-6 cursor-default items-center gap-1.5 pr-2 text-[13px] whitespace-nowrap text-primary select-none hover:bg-research-warm/5" style={style} ref={dragHandle} onClick={onRowClick}>
         {dir ? (
           <ForumIcon
             icon="ChevronRight"
-            className={node.isOpen ? `${classes.glyph} ${classes.glyphOpen}` : classes.glyph}
+            className={node.isOpen ? classNames(GLYPH_CLASSES, "rotate-90") : GLYPH_CLASSES}
           />
         ) : (
-          <ForumIcon icon="Document" className={classes.glyph} />
+          <ForumIcon icon="Document" className={GLYPH_CLASSES} />
         )}
-        <span className={dir ? `${classes.name} ${classes.nameDir}` : classes.name}>{node.data.name}</span>
-        {node.data.size != null ? <span className={classes.size}>{formatBytes(node.data.size)}</span> : null}
+        <span className={dir ? classNames(NAME_CLASSES, "font-semibold") : NAME_CLASSES}>{node.data.name}</span>
+        {node.data.size != null ? <span className="flex-none font-research-mono text-[10.5px] text-research-warm/40">{formatBytes(node.data.size)}</span> : null}
       </div>
     );
-  }, [classes, workspace, conversationId]);
+  }, [workspace, conversationId]);
 
   let body: React.ReactNode;
   if (error) {
-    body = <div className={classes.message}>Couldn’t load files: {error}</div>;
+    body = <div className={MESSAGE_CLASSES}>Couldn’t load files: {error}</div>;
   } else if (treeData === null) {
     body = <Loading />;
   } else if (running === false) {
-    body = <div className={classes.message}>The sandbox isn’t running. Send a message to start it, then browse its files here.</div>;
+    body = <div className={MESSAGE_CLASSES}>The sandbox isn’t running. Send a message to start it, then browse its files here.</div>;
   } else if (treeData.length === 0) {
-    body = <div className={classes.message}>This workspace is empty.</div>;
+    body = <div className={MESSAGE_CLASSES}>This workspace is empty.</div>;
   } else {
     body = (
       <Tree<FileNode>
@@ -252,8 +191,8 @@ export const SandboxFileBrowser = ({ conversationId }: SandboxFileBrowserProps) 
   }
 
   return (
-    <div className={classes.root}>
-      <div className={classes.treeWrap} ref={wrapRef}>
+    <div className="flex h-full min-h-0 flex-col font-research-sans">
+      <div className={classNames(RESEARCH_SCROLLBARS_CLASSES, "min-h-0 flex-1")} ref={wrapRef}>
         {body}
       </div>
     </div>

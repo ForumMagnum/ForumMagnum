@@ -6,7 +6,7 @@ import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation } from '@apollo/client/react';
 import { type NodeKey } from 'lexical';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { useStyles } from '@/components/hooks/useStyles';
 import { useStopLexicalEventPropagation } from '@/components/editor/lexicalPlugins/useStopLexicalEventPropagation';
 import { useConversationStream, type ConversationEvent } from '@/components/research/hooks/useConversationStream';
 import { useMarkConversationRead } from '@/components/research/hooks/useMarkConversationRead';
@@ -29,10 +29,7 @@ import { sanitize } from '@/lib/utils/sanitize';
 import { randomId } from '@/lib/random';
 import { useMessages } from '@/components/common/withMessages';
 import { isSandboxWarmingError } from '../sandboxWarming';
-import { researchAccentTint, researchChatProse, researchChatSans, researchChatSurface, researchMono, researchEasing, researchWarmAlpha, researchRadius, researchSquircle } from '../researchStyleUtils';
-
-const FOCUSED_MAX_HEIGHT = '72vh';
-const BLURRED_MAX_CONTENT_HEIGHT = 200;
+import { researchSharedStyles } from '@/components/research/researchSharedStyles';
 
 const ResearchConversationBlockQuery = gql(`
   query ResearchConversationBlockInfo($conversationId: String!) {
@@ -74,175 +71,18 @@ const CancelResearchConversationFromBlockMutation = gql(`
  *   expands in place to a scrollable Claude Code-style transcript with a
  *   pinned composer, capped at ~70vh. Click out (or Esc) collapses it back.
  */
-const styles = defineStyles('AgentBlockComponent', (theme: ThemeType) => ({
-  root: {
-    position: 'relative',
-    margin: '14px 0',
-    background: researchChatSurface(theme),
-    border: `1px solid ${researchWarmAlpha(0.07)}`,
-    borderLeft: `2px solid ${researchWarmAlpha(0.14)}`,
-    borderRadius: researchRadius.lg,
-    ...researchSquircle,
-    padding: '8px 14px 10px',
-    // The block renders inside the document's contenteditable, which sets
-    // `white-space: pre-wrap` (Lexical's default). Without this reset every
-    // newline in the rendered markdown HTML becomes a visible blank line.
-    whiteSpace: 'normal',
-    transition: `border-color 160ms ${researchEasing}`,
-    scrollMarginTop: 18,
-    '.spoilers:not(:hover) &': {
-      borderColor: theme.palette.panelBackground.spoilerBlock,
-      color: theme.palette.panelBackground.spoilerBlock,
-      '& *': {
-        color: `${theme.palette.panelBackground.spoilerBlock} !important`,
-        backgroundColor: 'transparent !important',
-        borderColor: `${theme.palette.panelBackground.spoilerBlock} !important`,
-      },
-      '& svg': {
-        opacity: 0,
-      },
-    },
-  },
-  rootBlurred: {
-    cursor: 'pointer',
-    '&:hover': {
-      borderLeftColor: researchWarmAlpha(0.28),
-    },
-  },
-  rootFocused: {
-    borderLeftColor: researchAccentTint(0.65),
-    display: 'flex',
-    flexDirection: 'column',
-    maxHeight: FOCUSED_MAX_HEIGHT,
-    minHeight: 140,
-  },
-  rootProvenance: {
-    borderLeftColor: researchAccentTint(0.35),
-  },
-  header: {
-    flex: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 7,
-    minHeight: 26,
-    fontFamily: researchMono,
-    fontSize: 11,
-    color: theme.palette.text.dim,
-    userSelect: 'none',
-  },
-  headerFocused: {
-    paddingBottom: 7,
-    borderBottom: `1px solid ${researchWarmAlpha(0.07)}`,
-    marginBottom: 2,
-  },
-  headerTitle: {
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  headerMeta: {
-    flex: 'none',
-    color: researchWarmAlpha(0.4),
-  },
-  headerSpacer: {
-    flex: 1,
-  },
-  pulseDot: {
-    flex: 'none',
-    width: 7,
-    height: 7,
-    borderRadius: '50%',
-    background: theme.palette.primary.main,
-    animation: '$inflightPulse 1.4s ease-in-out infinite',
-  },
-  '@keyframes inflightPulse': {
-    '0%, 100%': { opacity: 0.25, transform: 'scale(0.85)' },
-    '50%': { opacity: 1, transform: 'scale(1)' },
-  },
-  errorGlyph: {
-    flex: 'none',
-    color: theme.palette.error?.main ?? theme.palette.text.primary,
-  },
-  headerButton: {
-    flex: 'none',
-    border: 'none',
-    borderRadius: researchRadius.xs,
-    background: 'transparent',
-    color: theme.palette.text.dim,
-    cursor: 'pointer',
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    lineHeight: 1.4,
-    padding: '2px 6px',
-    whiteSpace: 'nowrap',
-    '&:hover': {
-      color: theme.palette.text.primary,
-      background: researchWarmAlpha(0.06),
-    },
-  },
-  collapseButton: {
-    width: 20,
-    height: 20,
-    padding: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  collapseIcon: {
-    '--icon-size': '13px',
-  },
-  panelIcon: {
-    fontSize: 13,
-    display: 'block',
-  },
-  blurredBody: {
-    position: 'relative',
-    maxHeight: BLURRED_MAX_CONTENT_HEIGHT,
-    overflow: 'hidden',
-    marginTop: 2,
-  },
-  blurredBodyOverflowing: {
-    maskImage: `linear-gradient(to bottom, ${theme.palette.text.alwaysBlack} calc(100% - 32px), transparent 100%)`,
-  },
-  presentationProse: {
-    ...researchChatProse(theme),
-    fontSize: 14.5,
-    lineHeight: 1.6,
-    fontFamily: researchChatSans,
-    color: theme.palette.text.primary,
-  },
-  emptyPlaceholder: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: theme.palette.text.dim,
-  },
-  activityLine: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 7,
-    marginTop: 4,
-    fontFamily: researchMono,
-    fontSize: 11.5,
-    color: theme.palette.text.dim,
-    minWidth: 0,
-  },
-  activityText: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  activityGlyph: {
-    flex: 'none',
-    color: theme.palette.primary.main,
-  },
-  composerWrap: {
-    flex: 'none',
-    paddingRight: 6,
-  },
-}));
+const ROOT_CLASSES = classNames(
+  "relative mx-0 my-3.5 rounded-[12px] border-t border-r border-b border-l-2 border-t-research-warm/7 border-r-research-warm/7 border-b-research-warm/7 bg-research-chat-surface px-3.5 pt-2 pb-2.5 transition-[border-color] duration-160 ease-standard [corner-shape:squircle] [.spoilers:not(:hover)_&]:border-(color:--lw-background-color-panel-spoiler-block) [.spoilers:not(:hover)_&]:text-(color:--lw-background-color-panel-spoiler-block) [.spoilers:not(:hover)_&]:**:border-(color:--lw-background-color-panel-spoiler-block)! [.spoilers:not(:hover)_&]:**:bg-transparent! [.spoilers:not(:hover)_&]:**:text-(color:--lw-background-color-panel-spoiler-block)! [.spoilers:not(:hover)_&]:[&_svg]:opacity-0",
+  // The block renders inside the document's contenteditable, which sets
+  // `white-space: pre-wrap` (Lexical's default). Without this reset every
+  // newline in the rendered markdown HTML becomes a visible blank line.
+  "whitespace-normal",
+);
+
+const HEADER_CLASSES = "flex min-h-[26px] flex-none items-center gap-[7px] font-research-mono text-[11px] text-dim select-none";
+const PULSE_DOT_CLASSES = "size-[7px] flex-none animate-[researchPulse_1.4s_ease-in-out_infinite] rounded-full bg-primary-main";
+const HEADER_BUTTON_CLASSES = "flex-none cursor-pointer rounded-[6px] border-none bg-transparent font-research-mono text-[10.5px] leading-[1.4] whitespace-nowrap text-dim hover:bg-research-warm/6 hover:text-primary";
+const HEADER_ICON_BUTTON_CLASSES = classNames(HEADER_BUTTON_CLASSES, "flex size-5 items-center justify-center p-0");
 
 interface AgentBlockComponentProps {
   nodeKey: NodeKey;
@@ -251,7 +91,6 @@ interface AgentBlockComponentProps {
 }
 
 export default function AgentBlockComponent({ nodeKey: _nodeKey, conversationId, producedByConversationId }: AgentBlockComponentProps) {
-  const classes = useStyles(styles);
   useResearchEditorEnvironment();
   const pending = usePendingConversation(conversationId);
   const wasPendingRef = useRef(false);
@@ -262,12 +101,12 @@ export default function AgentBlockComponent({ nodeKey: _nodeKey, conversationId,
   if (!conversationId || pending) {
     return (
       <div
-        className={classNames(classes.root, fromAgent && classes.rootProvenance)}
+        className={classNames(ROOT_CLASSES, fromAgent ? "border-l-research-green/35" : "border-l-research-warm/14")}
         data-testid="research-agent-block-pending"
       >
-        <div className={classes.header}>
-          <span className={classes.pulseDot} aria-label="Sending query" />
-          <span className={classes.headerTitle}>
+        <div className={HEADER_CLASSES}>
+          <span className={PULSE_DOT_CLASSES} aria-label="Sending query" />
+          <span className="min-w-0 truncate">
             {pending ? htmlToTextDefault(pending.promptHtml) : 'Sending query…'}
           </span>
         </div>
@@ -291,7 +130,6 @@ interface ActiveAgentBlockProps {
 }
 
 function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveAgentBlockProps) {
-  const classes = useStyles(styles);
   const env = useResearchEditorEnvironment();
   const workspace = useResearchWorkspaceApiOptional();
   const { flash } = useMessages();
@@ -464,33 +302,33 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
 
   const title = conversation?.title ?? 'Conversation';
   const headerGlyph = turnInFlight
-    ? <span className={classes.pulseDot} aria-label="Agent is responding" />
+    ? <span className={PULSE_DOT_CLASSES} aria-label="Agent is responding" />
     : status === 'error'
-      ? <span className={classes.errorGlyph} title={error ?? 'error'}>✕</span>
+      ? <span className="flex-none text-error-main" title={error ?? 'error'}>✕</span>
       : null;
 
   return (
     <div
       ref={rootRef}
-      className={classNames(classes.root, {
-        [classes.rootBlurred]: !focused,
-        [classes.rootFocused]: focused,
-        [classes.rootProvenance]: fromAgent && !focused,
-      })}
+      className={classNames(
+        ROOT_CLASSES,
+        focused ? "flex max-h-[72vh] min-h-[140px] flex-col border-l-research-green/65" : "cursor-pointer hover:border-l-research-warm/28",
+        !focused && (fromAgent ? "border-l-research-green/35" : "border-l-research-warm/14"),
+      )}
       onClick={handleFocusClick}
       data-testid="research-agent-block"
     >
-      <div className={classNames(classes.header, focused && classes.headerFocused)}>
+      <div className={classNames(HEADER_CLASSES, focused && "mb-0.5 border-b border-research-warm/7 pb-[7px]")}>
         {headerGlyph}
-        <span className={classes.headerTitle}>{title}</span>
-        <span className={classes.headerMeta}>
+        <span className="min-w-0 truncate">{title}</span>
+        <span className="flex-none text-research-warm/40">
           · {userTurnCount} {userTurnCount === 1 ? 'turn' : 'turns'}
         </span>
-        <span className={classes.headerSpacer} />
+        <span className="flex-1" />
         {focused ? (
           <>
             {turnInFlight ? (
-              <button type="button" className={classes.headerButton} onClick={handleCancel}>
+              <button type="button" className={classNames(HEADER_BUTTON_CLASSES, "px-1.5 py-0.5")} onClick={handleCancel}>
                 ■ stop
               </button>
             ) : null}
@@ -499,7 +337,7 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
               <>
                 <button
                   type="button"
-                  className={classNames(classes.headerButton, classes.collapseButton)}
+                  className={HEADER_ICON_BUTTON_CLASSES}
                   onClick={(e) => {
                     e.stopPropagation();
                     workspace.openConversationChat(conversationId);
@@ -507,11 +345,11 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
                   title="Open in side panel"
                   aria-label="Open in side panel"
                 >
-                  <PanelRightIcon className={classes.panelIcon} />
+                  <PanelRightIcon className="block text-[13px]" />
                 </button>
                 <button
                   type="button"
-                  className={classNames(classes.headerButton, classes.collapseButton)}
+                  className={HEADER_ICON_BUTTON_CLASSES}
                   onClick={(e) => {
                     e.stopPropagation();
                     workspace.openConversationChat(conversationId, { fullscreen: true });
@@ -519,18 +357,18 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
                   title="Open full screen"
                   aria-label="Open full screen"
                 >
-                  <ForumIcon icon="Fullscreen" className={classes.collapseIcon} />
+                  <ForumIcon icon="Fullscreen" className="[--icon-size:13px]" />
                 </button>
               </>
             ) : null}
             <button
               type="button"
-              className={classNames(classes.headerButton, classes.collapseButton)}
+              className={HEADER_ICON_BUTTON_CLASSES}
               onClick={handleCollapseClick}
               title="Collapse (Esc)"
               aria-label="Collapse"
             >
-              <ForumIcon icon="Close" className={classes.collapseIcon} />
+              <ForumIcon icon="Close" className="[--icon-size:13px]" />
             </button>
           </>
         ) : null}
@@ -547,7 +385,7 @@ function ActiveAgentBlock({ conversationId, fromAgent, justDispatched }: ActiveA
             loadingOlder={loadingOlder}
             loadOlder={loadOlder}
           />
-          <div className={classes.composerWrap}>
+          <div className="flex-none pr-1.5">
             <ChatComposer
               projectId={env.projectId}
               disabled={sending}
@@ -575,7 +413,7 @@ interface BlurredPresentationProps {
 }
 
 function BlurredPresentation({ events, turnInFlight, status, presentationHtml }: BlurredPresentationProps) {
-  const classes = useStyles(styles);
+  const researchClasses = useStyles(researchSharedStyles);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const [overflowing, setOverflowing] = useState(false);
 
@@ -597,21 +435,27 @@ function BlurredPresentation({ events, turnInFlight, status, presentationHtml }:
       {html ? (
         <div
           ref={bodyRef}
-          className={classNames(classes.blurredBody, overflowing && classes.blurredBodyOverflowing)}
+          className={classNames(
+            "relative mt-0.5 max-h-[200px] overflow-hidden",
+            overflowing && "mask-[linear-gradient(to_bottom,var(--lw-color-always-black)_calc(100%_-_32px),transparent_100%)]",
+          )}
         >
-          <ContentStyles contentType="llmChat" className={classes.presentationProse}>
+          <ContentStyles contentType="llmChat" className={classNames(
+            researchClasses.chatProse,
+            "font-research-sans text-[14.5px] leading-[1.6] text-primary",
+          )}>
             <ContentItemBody dangerouslySetInnerHTML={{ __html: html }} />
           </ContentStyles>
         </div>
       ) : !turnInFlight ? (
-        <div className={classes.emptyPlaceholder}>
+        <div className="text-[13px] text-dim italic">
           {status === 'loading' ? 'Loading…' : 'No output yet.'}
         </div>
       ) : null}
       {latestActivity ? (
-        <div className={classes.activityLine}>
-          <span className={classes.activityGlyph}>✻</span>
-          <span className={classes.activityText}>{latestActivity}</span>
+        <div className="mt-1 flex min-w-0 items-baseline gap-[7px] font-research-mono text-[11.5px] text-dim">
+          <span className="flex-none text-primary-main">✻</span>
+          <span className="min-w-0 flex-1 truncate">{latestActivity}</span>
         </div>
       ) : null}
     </>

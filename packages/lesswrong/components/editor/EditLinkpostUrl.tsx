@@ -4,31 +4,7 @@ import Input from "@/lib/vendor/@material-ui/core/src/Input";
 import { placeholderSetting } from '@/lib/instanceSettings';
 import type { EditablePost } from '../../lib/collections/posts/helpers';
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { Typography } from "../common/Typography";
-
-const styles = defineStyles('EditLinkpostUrl', (theme: ThemeType) => ({
-  root: {
-    width: "100%",
-    padding: 12,
-    margin: "0 0 16px 0",
-    backgroundColor: theme.palette.grey[100],
-    boxSizing: "border-box",
-    borderRadius: theme.borderRadius.default,
-    fontSize: 14,
-  },
-  input: {
-    marginTop: 8,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    borderRadius: theme.borderRadius.default,
-    padding: "8px 8px 5px 8px",
-    color: theme.palette.grey[1000],
-    fontSize: 14,
-  },
-  title: {
-    color: theme.palette.grey[1000],
-  },
-}));
 
 interface EditLinkpostUrlProps {
   field: TypedFieldApi<string | null | undefined>;
@@ -37,7 +13,6 @@ interface EditLinkpostUrlProps {
 
 export const EditLinkpostUrl = ({ field, post }: EditLinkpostUrlProps) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
 
   const { postCategory } = post;
   if (postCategory !== "linkpost") return null;
@@ -47,12 +22,12 @@ export const EditLinkpostUrl = ({ field, post }: EditLinkpostUrlProps) => {
   const onChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => field.handleChange(event.target.value);
 
   return (
-    <div className={classes.root}>
-      <Typography variant="body2" className={classes.title}>
+    <div className="mx-0 mt-0 mb-4 box-border w-full bg-grey-100 p-3 text-[14px]">
+      <Typography variant="body2" className="text-grey-1000">
         This is a linkpost for
       </Typography>
       <Input
-        className={classes.input}
+        className="mt-2 rounded-none bg-page-active-area-background px-2 pt-2 pb-[5px] text-[14px] text-grey-1000"
         value={value || ""}
         onChange={onChange}
         placeholder={placeholderSetting.get(forumType)}

@@ -8,8 +8,8 @@ import PastWarnings from "./PastWarnings";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+
+// allowNonThemeColors
 
 const PetrovDayActionInfoMultiQuery = gql(`
   query multiPetrovDayActionPetrovLaunchConsoleQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -32,81 +32,10 @@ const PetrovDayActionInfoMutation = gql(`
   }
 `);
 
-const colors = {
-  red: "#ff0000",
-  darkRed: "#990000",
-  red2: "#cc0000",
-  darkRed2: "#770000",
-  color1: "#aa8080",
-  color2: "#404040",
-  color3: "#998080",
-  color4: "#504040",
-};
-
-const styles = defineStyles("PetrovLaunchConsole", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100%',
-    overflowY: 'scroll',
-    '& h3': {
-      fontSize: '1.35rem',
-      opacity: .6,
-      marginBottom: 20
-    }
-  },
-  launchButton: {
-    marginTop: 20,
-    marginBottom: 20,
-    cursor: 'pointer',
-    border: `1px solid  ${theme.palette.grey[900]}`,
-    padding: 25,
-    borderRadius: 50,
-    color: theme.palette.background.pageActiveAreaBackground,
-    textAlign: 'center',
-    fontSize: '1.5rem',
-    verticalAlign: 'middle',
-    background: `linear-gradient(45deg, ${colors.red}, ${colors.darkRed})`,
-    '&:hover': {
-      background: `linear-gradient(45deg, ${colors.red2}, ${colors.darkRed2})`,
-    },
-  },
-  reportsContainer: {
-    marginBottom: 20,
-    textAlign: 'center',
-    '& h4': {
-      fontSize: '1.2rem',
-      marginBottom: 8
-    }
-  },
-  disabledLaunchButton: {
-    background: `linear-gradient(45deg, ${colors.color1}, ${colors.color2})`,
-    '&:hover': {
-      background: `linear-gradient(45deg, ${colors.color3}, ${colors.color4})`,
-    },
-    cursor: 'not-allowed'
-  },
-  launchCodeInput: {
-    '& input': {
-      fontSize: "2rem",
-      width: 130,
-      textAlign: 'center'
-    }
-  },
-  unreadyLaunchButton: {
-    opacity: .5
-  }
-}), {
-  allowNonThemeColors: true,
-});
-
 export const PetrovLaunchConsole = ({side, currentUser}: {
   side: 'east' | 'west',
   currentUser: UsersCurrent
 }) => {
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking(); //it is virtuous to add analytics tracking to new components
   const [launched, setLaunched] = useState(false)
   const [openCodes, setOpenCodes] = useState(false)
@@ -162,17 +91,21 @@ export const PetrovLaunchConsole = ({side, currentUser}: {
   }
 
   return <PetrovWorldmapWrapper>
-    <div className={classes.root}>
+    <div className="flex h-full flex-col items-center justify-center overflow-y-scroll [&_h3]:mb-5 [&_h3]:text-[1.35rem] [&_h3]:opacity-60">
       <h3>{side === 'east' ? 'East' : 'West'} Wrongia General's Console</h3>
       <TextField
         onChange={updateLaunchCode}
-        className={classes.launchCodeInput}
+        className="[&_input]:w-[130px] [&_input]:text-center [&_input]:text-[2rem]"
         value={launchCode}
         placeholder={"Enter Code"}
         margin="normal"
         variant="outlined"
       />
-      <div className={classNames(classes.launchButton, !!launchAction && classes.disabledLaunchButton, launchCode !== "000000" && classes.unreadyLaunchButton)} onClick={handleLaunch}>
+      <div className={classNames(
+        "my-5 rounded-[50px] border border-grey-900 p-[25px] text-center align-middle text-[1.5rem] text-grey-0",
+        !!launchAction ? "cursor-not-allowed bg-[linear-gradient(45deg,#aa8080,#404040)] hover:bg-[linear-gradient(45deg,#998080,#504040)]" : "cursor-pointer bg-[linear-gradient(45deg,#ff0000,#990000)] hover:bg-[linear-gradient(45deg,#cc0000,#770000)]",
+        launchCode !== "000000" && "opacity-50",
+      )} onClick={handleLaunch}>
         {launchButtonText} 
       </div>
       <PastWarnings petrovDayActions={petrovDayActions} side={side} general/>

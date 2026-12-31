@@ -5,19 +5,8 @@ import { ArrowSVG } from './Icons';
 import { componentWithChildren } from '../../lib/utils/componentsWithChildren';
 import GroupLinks from "./GroupLinks";
 import StyledMapPopup from "./StyledMapPopup";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 const Marker = componentWithChildren(BadlyTypedMarker);
-
-const styles = defineStyles("LocalEventMarker", (theme: ThemeType) => ({
-  icon: {
-    width: 15, 
-    height: 15,
-    fill: theme.palette.event,
-    opacity: 0.8
-  },
-}));
 
 const LocalEventMarker = ({ event, handleMarkerClick, handleInfoWindowClose, infoOpen, location }: {
   event: PostsList,
@@ -26,13 +15,12 @@ const LocalEventMarker = ({ event, handleMarkerClick, handleInfoWindowClose, inf
   infoOpen: boolean,
   location: any,
 }) => {
-  const classes = useStyles(styles);
   if (!location?.geometry?.location?.lat || !location?.geometry?.location?.lng) return null
   const { geometry: {location: {lat, lng}}} = location
   const { htmlHighlight = "" } = event.contentsExcerpt || {}
   const htmlBody = {__html: htmlHighlight};
 
-  const eventIcon = <ArrowSVG className={classes.icon}/>;
+  const eventIcon = <ArrowSVG className="size-[15px] fill-map-event opacity-80"/>;
 
   return <React.Fragment>
     <Marker
@@ -62,6 +50,5 @@ const LocalEventMarker = ({ event, handleMarkerClick, handleInfoWindowClose, inf
 }
 
 export default LocalEventMarker;
-
 
 

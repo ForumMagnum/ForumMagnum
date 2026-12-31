@@ -17,69 +17,7 @@ const limitImageHeightClass = () => ({
   },
 });
 
-const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
-  root: {
-    position: 'relative',
-    '& .read-more-suffix': {
-      fontFamily: theme.palette.fonts.sansSerifStack,
-      color: theme.palette.ultraFeed.dim,
-      cursor: 'pointer',
-      display: 'inline',
-      marginLeft: 0,
-    },
-    '& .read-suffix-desktop': {
-      [breakpoints.down('sm')]: {
-        display: 'none',
-      },
-    },
-    '& .read-suffix-mobile': {
-      display: 'none',
-      [breakpoints.down('sm')]: {
-        display: 'inline',
-      },
-    },
-  },
-  readActionButton: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      display: 'inline-block',
-      position: 'absolute',
-      right: 8,
-      bottom: 0,
-      backgroundColor: theme.palette.ultraFeed.readBackgroundMobile,
-      paddingLeft: 8,
-      paddingRight: 4,
-      zIndex: 2,
-      fontSize: 'inherit',
-      fontFamily: theme.palette.fonts.sansSerifStack,
-      color: theme.palette.ultraFeed.dim,
-      cursor: 'pointer',
-    },
-  },
-  contentWrapper: {
-    position: 'relative',
-  },
-  fadeOverlay: {
-    display: 'none',
-    [breakpoints.down('sm')]: {
-      display: 'block',
-      position: 'absolute',
-      bottom: 0,
-      left: 0,
-      right: 0,
-      // LessWrong body2 lineHeight is 19.8px, so 3 lines = ~60px
-      height: 60,
-      background: `linear-gradient(to bottom, transparent 0%, ${theme.palette.ultraFeed.readBackgroundMobile} 100%)`,
-      pointerEvents: 'none',
-      zIndex: 1,
-      opacity: 0.8,
-    },
-  },
-  clickableContent: {
-    cursor: 'pointer',
-  },
-  maxHeight: {
-  },
+const styles = defineStyles('FeedContentBody', () => ({
   lineClamp: {
     display: '-webkit-box !important',
     '-webkit-box-orient': 'vertical !important',
@@ -113,33 +51,6 @@ const styles = defineStyles('FeedContentBody', (theme: ThemeType) => ({
     '& p:last-child': {
       marginBottom: '0 !important',
     },
-    '& img': limitImageHeightClass(),
-  },
-  lineClamp1: {
-    WebkitLineClamp: '1 !important',
-  },
-  lineClamp2: {
-    WebkitLineClamp: '2 !important',
-  },
-  lineClamp3: {
-    WebkitLineClamp: '3 !important',
-  },
-  lineClamp4: {
-    WebkitLineClamp: '4 !important',
-  },
-  lineClamp5: {
-    WebkitLineClamp: '5 !important',
-  },
-  lineClamp6: {
-    WebkitLineClamp: '6 !important',
-  },
-  lineClamp8: {
-    WebkitLineClamp: '8 !important',
-  },
-  lineClamp10: {
-    WebkitLineClamp: '10 !important',
-  },
-  levelZero: {
     '& img': limitImageHeightClass(),
   },
 }));
@@ -316,18 +227,18 @@ const FeedContentBody = ({
   const getLineClampClass = () => {
     if (!applyLineClamp || !clampOverride) return "";
     switch (clampOverride) {
-      case 1: return classes.lineClamp1;
-      case 2: return classes.lineClamp2;
-      case 3: return classes.lineClamp3;
-      case 4: return classes.lineClamp4;
-      case 5: return classes.lineClamp5;
-      case 6: return classes.lineClamp6;
-      case 8: return classes.lineClamp8;
-      case 10: return classes.lineClamp10;
+      case 1: return "[-webkit-line-clamp:1]!";
+      case 2: return "[-webkit-line-clamp:2]!";
+      case 3: return "[-webkit-line-clamp:3]!";
+      case 4: return "[-webkit-line-clamp:4]!";
+      case 5: return "[-webkit-line-clamp:5]!";
+      case 6: return "[-webkit-line-clamp:6]!";
+      case 8: return "[-webkit-line-clamp:8]!";
+      case 10: return "[-webkit-line-clamp:10]!";
       default:
         // eslint-disable-next-line no-console
         console.warn(`No specific class for line clamp value: ${clampOverride}, using default`);
-        return classes.lineClamp4;
+        return "[-webkit-line-clamp:4]!";
     }
   };
 
@@ -349,36 +260,37 @@ const FeedContentBody = ({
   return (
     <div
       className={classNames(
-        classes.root,
-        className
+        "relative [&_.read-more-suffix]:ml-0 [&_.read-more-suffix]:inline [&_.read-more-suffix]:cursor-pointer [&_.read-more-suffix]:font-sans [&_.read-more-suffix]:text-ultra-feed-dim max-md:[&_.read-suffix-desktop]:hidden [&_.read-suffix-mobile]:hidden max-md:[&_.read-suffix-mobile]:inline",
+        className,
       )}
     >
       <ContentStyles contentType={styleType}>
-        <div className={classes.contentWrapper}>
+        <div className="relative">
           <div 
             onClick={handleContentClick}
-            className={classNames({
-              [classes.clickableContent]: wasTruncated && !isExpanded,
-            })}
+            className={classNames(wasTruncated && !isExpanded && "cursor-pointer")}
           >
             <ContentItemBody
               dangerouslySetInnerHTML={{ __html: truncatedHtml }}
               nofollow={nofollow}
               lazyLoadImages
-              className={classNames({
-                [classes.maxHeight]: !applyLineClamp && !isExpanded && wasTruncated,
-                [classes.lineClamp]: applyLineClamp && wasTruncated,
-                [getLineClampClass()]: applyLineClamp && wasTruncated,
-                [classes.levelZero]: !isExpanded,
-              })}
+              className={classNames(
+                applyLineClamp && wasTruncated && classes.lineClamp,
+                applyLineClamp && wasTruncated && getLineClampClass(),
+                !isExpanded && "[&_img]:mx-auto [&_img]:my-0 [&_img]:block [&_img]:max-h-[250px]! [&_img]:object-contain max-md:[&_img]:max-h-none!",
+              )}
             />
           </div>
           {wasTruncated && !isExpanded && isRead && (
-            <div className={classes.fadeOverlay} />
+            <div className={classNames(
+              "pointer-events-none absolute inset-x-0 bottom-0 z-1 bg-[linear-gradient(to_bottom,transparent_0%,var(--lw-background-color-ultra-feed-read-background-mobile)_100%)] opacity-80 md:hidden",
+              // LessWrong body2 lineHeight is 19.8px, so 3 lines = ~60px
+              "h-[60px]",
+            )} />
           )}
           {actionText && wasTruncated && !isExpanded && (
             <span 
-              className={classes.readActionButton}
+              className="absolute right-2 bottom-0 z-2 cursor-pointer bg-ultra-feed-read-background-mobile pr-1 pl-2 font-sans [font-size:inherit] text-ultra-feed-dim md:hidden"
               onClick={handleActionClick}
             >
               {actionText}

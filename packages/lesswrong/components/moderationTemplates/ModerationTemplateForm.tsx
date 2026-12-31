@@ -1,12 +1,10 @@
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useForm } from "@tanstack/react-form";
-import classNames from "classnames";
 import React from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { EditorFormComponent, useEditorFormCallbacks } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
-import { submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from "@/components/tanstack-form-components/formButtonClasses";
 import { ALLOWABLE_COLLECTIONS, TemplateType } from "@/lib/collections/moderationTemplates/constants";
 import { FormComponentSelect } from "@/components/form-components/FormComponentSelect";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
@@ -36,14 +34,6 @@ const ModerationTemplateFragmentMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('ModerationTemplatesForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  submitButton: submitButtonStyles(theme),
-}));
-
 export const ModerationTemplatesForm = ({
   initialData,
   initialCollectionName,
@@ -61,8 +51,6 @@ export const ModerationTemplatesForm = ({
   onCancel?: () => void;
   refetchQueries?: MutationHookOptions['refetchQueries'];
 }) => {
-  const classes = useStyles(formStyles);
-
   const formType = initialData ? 'edit' : 'new';
 
   const {
@@ -147,7 +135,7 @@ export const ModerationTemplatesForm = ({
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="name">
           {(field) => (
             <MuiTextField
@@ -158,7 +146,7 @@ export const ModerationTemplatesForm = ({
         </form.Field>
       </div>
 
-      <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+      <div className="form-component-EditorFormComponent my-4">
         <form.Field name="contents">
           {(field) => (
             <EditorFormComponent
@@ -180,7 +168,7 @@ export const ModerationTemplatesForm = ({
       </div>
 
       {!hideMetadataFields && <>
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="collectionName">
             {(field) => (
               <FormComponentSelect
@@ -195,7 +183,7 @@ export const ModerationTemplatesForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="order">
             {(field) => (
               <MuiTextField
@@ -207,7 +195,7 @@ export const ModerationTemplatesForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="groupLabel">
             {(field) => (
               <MuiTextField
@@ -220,7 +208,7 @@ export const ModerationTemplatesForm = ({
       </>}
 
       {formType === 'edit' && (
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="deleted">
             {(field) => (
               <FormComponentCheckbox
@@ -240,7 +228,7 @@ export const ModerationTemplatesForm = ({
               <Button
                 type="submit"
                 disabled={!canSubmit || isSubmitting}
-                className={classNames("primary-form-submit-button", classes.submitButton)}
+                className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
               >
                 Submit
               </Button>

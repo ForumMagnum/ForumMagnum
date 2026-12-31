@@ -19,55 +19,6 @@ import type { EditableUser } from '@/lib/collections/users/helpers';
 import { Typography } from "../common/Typography";
 import { MenuItem } from "../common/Menus";
 import ToggleSwitch from "../common/ToggleSwitch";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('NotificationTypeSettingsWidget', (theme: ThemeType) => ({
-  root: {
-    paddingLeft: 8,
-    paddingRight: 8,
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px"
-  },
-  label: {},
-  channelLabel: {
-    fontSize: 13
-  },
-  channelSettings: {
-    paddingLeft: 8,
-    display: "flex",
-    gap: "8px",
-    justifyContent: "space-between",
-    alignItems: "center",
-    fontSize: 13,
-    [breakpoints.down('sm')]: {
-      paddingLeft: 0,
-    }
-  },
-  channelSettingsDetails: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: "4px",
-    ...theme.typography.body2,
-    fontSize: 13,
-    "&>*": {
-      whiteSpace: "nowrap"
-    }
-  },
-  channelSettingsDisabled: {
-    color: theme.palette.grey[600]
-  },
-  toggle: {
-    alignItems: "center",
-    marginRight: 8,
-    [breakpoints.down('sm')]: {
-      marginRight: 0,
-    }
-  }
-}))
 
 type NotificationTypeSettingsWidgetProps = {
   field: TypedFieldApi<NotificationTypeSettings | LegacyNotificationTypeSettings, EditableUser>;
@@ -86,7 +37,6 @@ const getChannelLabel = (channel: NotificationChannel): string => {
 }
 
 const NotificationTypeSettingsWidget = ({field, label}: NotificationTypeSettingsWidgetProps) => {
-  const classes = useStyles(styles);
   const path = field.name;
   const value = field.state.value;
 
@@ -103,16 +53,19 @@ const NotificationTypeSettingsWidget = ({field, label}: NotificationTypeSettings
   }, [cleanValue, field]);
 
   return (
-    <div className={classes.root}>
-      <Typography variant="body1" className={classes.label}>
+    <div className="flex flex-col gap-2 px-2">
+      <Typography variant="body1">
         {label}
       </Typography>
       {notificationType.allowedChannels?.map((channel: NotificationChannel) => {
         const channelSettings: NotificationChannelSettings = cleanValue[channel];
 
         return (
-          <div key={channel} className={classes.channelSettings}>
-            <div className={classNames(classes.channelSettingsDetails, { [classes.channelSettingsDisabled]: !channelSettings.enabled })}>
+          <div key={channel} className="flex items-center justify-between gap-2 pl-2 text-[13px] max-md:pl-0">
+            <div className={classNames(
+              "flex flex-wrap items-center gap-1 type-body2 text-[13px] *:whitespace-nowrap",
+              !channelSettings.enabled && "text-grey-600",
+            )}>
               Notify me {getChannelLabel(channel)}
               <Select
                 value={channelSettings.batchingFrequency}
@@ -150,7 +103,7 @@ const NotificationTypeSettingsWidget = ({field, label}: NotificationTypeSettings
             <ToggleSwitch
               value={channelSettings.enabled}
               setValue={(val) => modifyChannelValue(channel, { enabled: val })}
-              className={classes.toggle}
+              className="mr-2 items-center max-md:mr-0"
               smallVersion
             />
           </div>

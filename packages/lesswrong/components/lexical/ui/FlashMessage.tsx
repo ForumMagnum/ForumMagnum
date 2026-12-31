@@ -12,29 +12,6 @@ import React, { type JSX } from 'react';
 import {ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LexicalFlashMessage', (theme: ThemeType) => ({
-  overlay: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'fixed',
-    pointerEvents: 'none',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  alert: {
-    backgroundColor: theme.palette.greyAlpha(0.8),
-    color: theme.palette.text.alwaysWhite,
-    padding: '0.5em 1.5em',
-    fontSize: '1.5rem',
-    borderRadius: '1em',
-  },
-}));
-
 export interface FlashMessageProps {
   children: ReactNode;
 }
@@ -42,10 +19,9 @@ export interface FlashMessageProps {
 export default function FlashMessage({
   children,
 }: FlashMessageProps): JSX.Element {
-  const classes = useStyles(styles);
   return createPortal(
-    <div className={classes.overlay} role="dialog">
-      <p className={classes.alert} role="alert">
+    <div className="pointer-events-none fixed inset-0 flex items-center justify-center" role="dialog">
+      <p className="rounded-[1em] bg-grey-alpha/80 px-[1.5em] py-[0.5em] text-[1.5rem] text-always-white" role="alert">
         {children}
       </p>
     </div>,

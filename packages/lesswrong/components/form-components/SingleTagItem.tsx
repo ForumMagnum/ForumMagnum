@@ -1,12 +1,10 @@
 import React from 'react';
-import { tagStyle } from '../tagging/FooterTag';
 import classNames from 'classnames';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import Loading from "../vulcan-core/Loading";
 import ForumIcon from "../common/ForumIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { SELECTED_TAG_CHIP_CLASSES } from '@/components/tagging/tagChipStyles';
 
 export const TagBasicInfoQuery = gql(`
   query SingleTagItem($documentId: String) {
@@ -18,38 +16,11 @@ export const TagBasicInfoQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SingleTagItem', (theme: ThemeType) => ({
-  tag: {
-    display: 'inline-flex',
-    alignItems: 'baseline',
-    columnGap: 4,
-    ...tagStyle(theme),
-    cursor: 'default'
-  },
-  removeTag: {
-    background: 'transparent',
-    color: 'inherit',
-    position: 'relative',
-    minWidth: 15,
-    '&:hover': {
-      opacity: 0.5
-    },
-    '& svg': {
-      position: 'absolute',
-      top: -10,
-      left: 2,
-      width: 13,
-      height: 13,
-    },
-  },
-}), { stylePriority: -1 });
-
 const SingleTagItem = ({documentId, onDelete, className}: {
   documentId: string,
   onDelete: (id: string) => void,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const { loading, data } = useQuery(TagBasicInfoQuery, {
     variables: { documentId: documentId },
   });
@@ -60,9 +31,9 @@ const SingleTagItem = ({documentId, onDelete, className}: {
   }
 
   if (document) {
-    return <div className={classNames(classes.tag, className)}>
+    return <div className={classNames(SELECTED_TAG_CHIP_CLASSES, className)}>
       {document.name}
-      <button className={classes.removeTag} onClick={() => onDelete(document._id)}>
+      <button className="relative min-w-[15px] bg-transparent text-inherit hover:opacity-50 [&_svg]:absolute [&_svg]:-top-2.5 [&_svg]:left-0.5 [&_svg]:size-[13px]" onClick={() => onDelete(document._id)}>
         <ForumIcon icon="Close" />
       </button>
     </div>

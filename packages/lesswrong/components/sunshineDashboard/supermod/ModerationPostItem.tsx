@@ -1,138 +1,55 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import classNames from 'classnames';
 import FormatDate from '@/components/common/FormatDate';
 import { htmlToTextDefault } from '@/lib/htmlToText';
 import LLMScoreBadge from './LLMScoreBadge';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
-
-const styles = defineStyles('ModerationPostItem', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-    padding: '12px 20px',
-    borderBottom: theme.palette.border.faint,
-    cursor: 'pointer',
-    transition: 'background-color 0.1s ease',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[50],
-    },
-    ...theme.typography.commentStyle,
-    overflow: 'hidden',
-    minWidth: 0,
-    '@container classifiedQueue (width > 0px)': {
-      padding: '8px 12px',
-      '&$focused': { paddingLeft: 9 },
-      '& $displayName': { width: '19cqw', minWidth: 0, maxWidth: 90, marginRight: 6 },
-      '& $karma': { minWidth: 24, marginRight: 6 },
-      '& $postedAt': { width: 28, marginRight: 6, whiteSpace: 'nowrap' },
-      '& $contentInfo': { marginRight: 6 },
-      '& .LLMScoreBadge-badge': { fontVariantNumeric: 'tabular-nums' },
-    },
-  },
-  focused: {
-    borderLeft: `3px solid ${theme.palette.primary.main}`,
-    paddingLeft: 17, // 20 - 3 to account for border
-    backgroundColor: theme.palette.grey[100],
-  },
-  displayName: {
-    fontSize: 15,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    marginRight: 12,
-    width: 120,
-    minWidth: 100,
-    maxWidth: 120,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    flexShrink: 0,
-  },
-  karma: {
-    fontSize: 13,
-    marginRight: 8,
-    minWidth: 28,
-    textAlign: 'right',
-    flexShrink: 0,
-  },
-  karmaPositive: {
-    color: theme.palette.primary.main,
-  },
-  karmaNegative: {
-    color: theme.palette.error.main,
-  },
-  karmaLow: {
-    color: theme.palette.grey[600],
-  },
-  postedAt: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    marginRight: 12,
-    width: 24,
-    flexShrink: 0,
-  },
-  contentInfo: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    marginRight: 12,
-  },
-  postTitle: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: theme.palette.grey[900],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    marginBottom: 4,
-  },
-  postContents: {
-    fontSize: 13,
-    color: theme.palette.grey[600],
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-}));
+import { FOCUSED_LIST_ITEM_CLASSES, getKarmaColorClass, LIST_ITEM_CLASSES } from './supermodClasses';
 
 const ModerationPostItem = ({
   post,
+  compact,
   isFocused,
   onFocus,
 }: {
   post: SunshinePostsList;
+  /** Fits the narrower list beside a post in fullscreen. The list has to be a size container. */
+  compact: boolean;
   isFocused: boolean;
   onFocus: () => void;
 }) => {
-  const classes = useStyles(styles);
-
   const karma = post.baseScore;
-  const karmaClass = karma < 0 ? classes.karmaNegative : karma < 10 ? classes.karmaLow : classes.karmaPositive;
 
   const contentPreview = htmlToTextDefault(post.contents?.html ?? '');
 
   return (
     <div
-      className={classNames(classes.root, {
-        [classes.focused]: isFocused,
-      })}
+      className={classNames(
+        LIST_ITEM_CLASSES,
+        isFocused && FOCUSED_LIST_ITEM_CLASSES,
+        compact && "px-3! py-2!",
+        compact && isFocused && "pl-[9px]!",
+      )}
       onClick={onFocus}
     >
-      <div className={classes.displayName}>
+      <div className={classNames(
+        "shrink-0 truncate text-[15px] font-medium text-grey-900",
+        compact ? "mr-1.5 w-[19cqw] max-w-[90px] min-w-0" : "mr-3 w-[120px] max-w-[120px] min-w-[100px]",
+      )}>
         {post.user?.displayName ?? 'Unknown'}
       </div>
-      <div className={classNames(classes.karma, karmaClass)}>
+      <div className={classNames("shrink-0 text-right text-[13px]", compact ? "mr-1.5 min-w-6" : "mr-2 min-w-7", getKarmaColorClass(karma))}>
         {karma}
       </div>
-      <div className={classes.postedAt}>
+      <div className={classNames("shrink-0 text-[13px] text-grey-600", compact ? "mr-1.5 w-7 whitespace-nowrap" : "mr-3 w-6")}>
         <FormatDate date={post.postedAt} />
       </div>
-      <div className={classes.contentInfo}>
-        <div className={classes.postTitle}>
+      <div className={classNames("min-w-0 flex-1 overflow-hidden", compact ? "mr-1.5" : "mr-3")}>
+        <div className="mb-1 truncate text-[14px] font-medium text-grey-900">
           {post.draft ? `[Draft] ${post.title}` : post.title}
         </div>
         {contentPreview && (
-          <div className={classes.postContents}>
+          <div className="truncate text-[13px] text-grey-600">
             {contentPreview}
           </div>
         )}
@@ -144,6 +61,7 @@ const ModerationPostItem = ({
         contentHtml={post.contents?.html ?? ''}
         contentType="Post"
         stopPropagation
+        className={compact ? "tabular-nums" : undefined}
       />
     </div>
   );

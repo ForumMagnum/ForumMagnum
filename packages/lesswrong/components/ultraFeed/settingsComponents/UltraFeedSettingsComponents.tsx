@@ -1,6 +1,5 @@
 import React from 'react';
 import classNames from 'classnames';
-import { useStyles, defineStyles } from '../../hooks/useStyles';
 import { 
   TruncationLevel, 
   UltraFeedSettingsType,
@@ -21,215 +20,16 @@ import ForumIcon from '@/components/common/ForumIcon';
 import { userIsAdminOrMod } from '@/lib/vulcan-users/permissions';
 import TagFilterSettings from '@/components/tagging/TagFilterSettings';
 import { useFilterSettings } from '@/components/hooks/useFilterSettings';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles('UltraFeedSettingsComponents', (theme: ThemeType) => ({
-  settingGroup: {
-    backgroundColor: theme.palette.background.paper,
-    width: '100%',
-    padding: 16,
-    border: theme.palette.border.grey300,
-    borderRadius: 4,
-    paddingLeft: 32,
-    paddingRight: 32,
-    paddingTop: 24,
-    paddingBottom: 24,
-    [breakpoints.down('sm')]: {
-      paddingLeft: 16,
-      paddingRight: 16,
-      paddingTop: 16,
-      paddingBottom: 16,
-    },
-  },
-  groupTitle: {
-    fontSize: '1.3rem',
-    fontWeight: 600,
-    marginBottom: 8,
-    fontFamily: 'inherit',
-  },
-  groupDescription: {
-    marginBottom: 16,
-    color: theme.palette.text.dim,
-    fontSize: '1.1rem',
-    fontFamily: 'inherit',
-    '& ul': {
-      paddingInlineStart: "30px"
-    },
-  },
-  formulaDescription: {
-    fontSize: '0.9rem',
-    fontWeight: 600,
-    lineHeight: '2.5',
-    '& code': {
-      fontSize: '0.8rem',
-      fontWeight: 600,
-      backgroundColor: theme.palette.grey[200],
-      padding: '4px 8px',
-      borderRadius: 4,
-    }
-  },
-  sourceWeightItem: {
-    marginBottom: 16,
-  },
-  sourceWeightContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 16,
-  },
-  sourceWeightLabel: {
-    fontSize: '1.15rem',
-    width: 160,
-    flexShrink: 0,
-  },
-  sourceWeightDescription: {
-    fontSize: '1.1rem',
-    color: theme.palette.text.dim,
-    marginTop: 4,
-    '& ul': {
-      paddingInlineStart: "30px"
-    },
-    '& code': {
-      fontSize: '0.8rem',
-      fontWeight: 600,
-      backgroundColor: theme.palette.grey[200],
-      padding: '4px 4px',
-      borderRadius: 4,
-    }
-  },
-  sourceWeightSlider: {
-    width: '100%',
-    flexGrow: 1,
-  },
-  sourceWeightInput: {
-    marginLeft: 12,
-    width: 80,
-    padding: 6,
-    border: theme.palette.border.grey400,
-    borderRadius: 4,
-    color: theme.palette.text.primary,
-    background: theme.palette.background.default,
-    textAlign: 'right',
-  },
-  threadAggSelect: {
-    minWidth: "150px",
-    marginLeft: "auto",
-  },
-  algorithmSelect: {
-    marginLeft: 'auto',
-    width: 'fit-content',
-    padding: 6,
-    border: theme.palette.border.grey400,
-    borderRadius: 4,
-    fontSize: '1.1rem',
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-    backgroundColor: theme.palette.background.default,
-    color: theme.palette.text.primary,
-  },
-  lineClampLabel: {
-    fontSize: '1.1rem',
-    width: 70,
-    fontWeight: 600,
-    flexShrink: 0,
-  },
-  invalidInput: {
-    borderColor: theme.palette.error.main,
-  },
-  disabledInput: {
-    opacity: 0.5,
-    pointerEvents: 'none',
-    backgroundColor: theme.palette.grey[100],
-  },
-  errorMessage: {
-    color: theme.palette.error.main,
-    fontSize: '1.1rem',
-    marginTop: 4,
-    textAlign: 'right',
-  },
-  errorMessageCenteredText: {
-    textAlign: 'center',
-    width: '100%',
-  },
-  customWarningMessage: {
-    fontSize: '1.1rem',
-    color: theme.palette.warning.main,
-  },
-  checkboxContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  checkboxInput: {
-    marginRight: 8,
-    padding: 4,
-  },
-  checkboxLabel: {
-    cursor: 'pointer',
-    fontSize: '1.15rem',
-    flexGrow: 1,
-  },
-  collapsibleHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    cursor: 'pointer',
-    marginBottom: 0,
-  },
-  collapsibleHeaderExpanded: {
-    marginBottom: 16,
-  },
-  collapsibleTitle: {
-    fontSize: '1.3rem',
-    fontWeight: 600,
-    marginRight: 8,
-  },
-  collapsibleIcon: {
-    verticalAlign: 'middle',
-    transform: "translateY(2px)",
-    fontSize: 18,
-    transition: "transform 0.2s ease-in-out",
-    color: theme.palette.grey[700],
-    '&:hover': {
-      color: theme.palette.grey[900],
-    }
-  },
-  collapsibleIconExpanded: {
-    transform: "translateY(2px) rotate(90deg)",
-  },
-  preLineDescription: {
-    whiteSpace: 'pre-line',
-  },
-  truncationSection: {
-    marginBottom: 20,
-  },
-  truncationSectionTitle: {
-    fontSize: '1.2rem',
-    fontWeight: 600,
-    marginBottom: 12,
-    fontFamily: 'inherit',
-  },
-  truncationItem: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  truncationLabel: {
-    fontSize: '1.1rem',
-    flexShrink: 0,
-  },
-  truncationOptionSelect: {
-    padding: '4px 8px',
-    fontSize: '1.1rem',
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-    border: theme.palette.border.grey400,
-    borderRadius: 4,
-    backgroundColor: theme.palette.background.default,
-    color: theme.palette.text.primary,
-    minWidth: 120,
-    textAlign: 'center',
-  },
-}));
+const SETTING_GROUP_CLASSES = "w-full rounded-[4px] border border-grey-300 bg-paper px-8 py-6 max-md:p-4";
+const GROUP_DESCRIPTION_CLASSES = "mb-4 [font-family:inherit] text-[1.1rem] text-dim [&_ul]:pl-[30px]";
+const FORMULA_DESCRIPTION_CLASSES = "text-[0.9rem] leading-[2.5] font-semibold [&_code]:rounded-[4px] [&_code]:bg-grey-200 [&_code]:px-2 [&_code]:py-1 [&_code]:text-[0.8rem] [&_code]:font-semibold";
+const SOURCE_WEIGHT_DESCRIPTION_CLASSES = "mt-1 text-[1.1rem] text-dim [&_code]:rounded-[4px] [&_code]:bg-grey-200 [&_code]:p-1 [&_code]:text-[0.8rem] [&_code]:font-semibold [&_ul]:pl-[30px]";
+const SOURCE_WEIGHT_INPUT_CLASSES = "ml-3 w-20 rounded-[4px] border bg-default p-1.5 text-right text-primary";
+const ERROR_MESSAGE_CLASSES = "mt-1 text-right text-[1.1rem] text-error-main";
+const CHECKBOX_LABEL_CLASSES = "grow cursor-pointer text-[1.15rem]";
+const TRUNCATION_SECTION_TITLE_CLASSES = "mb-3 [font-family:inherit] text-[1.2rem] font-semibold";
+const TRUNCATION_ITEM_CLASSES = "mb-2 flex items-center justify-between";
 
 interface CollapsibleSettingGroupProps {
   title: string;
@@ -244,7 +44,6 @@ const CollapsibleSettingGroup: React.FC<CollapsibleSettingGroupProps> = ({
   defaultOpen = false,
   className,
 }) => {
-  const classes = useStyles(styles);
   const [isExpanded, setIsExpanded] = React.useState(defaultOpen);
 
   const toggleExpanded = () => {
@@ -254,16 +53,17 @@ const CollapsibleSettingGroup: React.FC<CollapsibleSettingGroupProps> = ({
   return (
     <div className={className}>
       <div
-        className={classNames(classes.collapsibleHeader, { [classes.collapsibleHeaderExpanded]: isExpanded })}
+        className={classNames("flex cursor-pointer items-center", isExpanded ? "mb-4" : "mb-0")}
         onClick={toggleExpanded}
       >
-        <div className={classNames(classes.collapsibleTitle)}>{title}</div>
+        <div className="mr-2 text-[1.3rem] font-semibold">{title}</div>
         <LWTooltip title={isExpanded ? "Collapse" : "Expand"} hideOnTouchScreens>
           <ForumIcon
             icon="ThickChevronRight"
-            className={classNames(classes.collapsibleIcon, {
-              [classes.collapsibleIconExpanded]: isExpanded,
-            })}
+            className={classNames(
+              "translate-y-0.5 align-middle text-grey-700 transition-transform duration-200 ease-in-out [--icon-size:18px] hover:text-grey-900",
+              isExpanded && "rotate-90",
+            )}
           />
         </LWTooltip>
       </div>
@@ -273,11 +73,10 @@ const CollapsibleSettingGroup: React.FC<CollapsibleSettingGroupProps> = ({
 };
 
 export const TagFiltersSettings = ({ defaultOpen = true }: { defaultOpen?: boolean }) => {
-  const classes = useStyles(styles);
   const { filterSettings, suggestedTagsQueryRef, setPersonalBlogFilter, setTagFilter, removeTagFilter } = useFilterSettings();
   return (
-    <CollapsibleSettingGroup title="Tag Filters" defaultOpen={defaultOpen} className={classes.settingGroup}>
-      <p className={classes.groupDescription}>
+    <CollapsibleSettingGroup title="Tag Filters" defaultOpen={defaultOpen} className={SETTING_GROUP_CLASSES}>
+      <p className={GROUP_DESCRIPTION_CLASSES}>
         Shared with the Recent posts list; changes take effect immediately in both. In this feed, Hidden and Required also filter recommendations and comment threads, and Reduced lowers their ranking. Karma adjustments only affect recent posts.
       </p>
       <TagFilterSettings
@@ -304,10 +103,9 @@ export const SourceWeightsSettings: React.FC<SourceWeightsSettingsProps> = ({
   onChange,
   defaultOpen = true,
 }) => {
-  const classes = useStyles(styles);
   return (
-    <CollapsibleSettingGroup title="Source Weights" defaultOpen={defaultOpen} className={classes.settingGroup}>
-      <p className={classes.groupDescription}>
+    <CollapsibleSettingGroup title="Source Weights" defaultOpen={defaultOpen} className={SETTING_GROUP_CLASSES}>
+      <p className={GROUP_DESCRIPTION_CLASSES}>
         Adjust the relative frequency of different content types in your feed. Higher numbers mean more frequent items. Uses weighted sampling.
       </p>
       {sourceWeightConfigs.map((config) => {
@@ -317,11 +115,11 @@ export const SourceWeightsSettings: React.FC<SourceWeightsSettingsProps> = ({
         const sliderValue = typeof currentValue === 'number' ? currentValue : 0;
 
         return (
-          <div key={sourceKey} className={classes.sourceWeightItem}>
-            <div className={classes.sourceWeightContainer}>
-              <label className={classes.sourceWeightLabel}>{label}</label>
+          <div key={sourceKey} className="mb-4">
+            <div className="flex items-center gap-4">
+              <label className="w-40 shrink-0 text-[1.15rem]">{label}</label>
               <Slider
-                className={classes.sourceWeightSlider}
+                className="w-full grow"
                 value={sliderValue}
                 onChange={(event: React.ChangeEvent<{}>, newValue: number | number[]) => onChange(sourceKey, newValue as number)}
                 min={0}
@@ -330,9 +128,10 @@ export const SourceWeightsSettings: React.FC<SourceWeightsSettingsProps> = ({
               />
               <input
                 type="number"
-                className={classNames(classes.sourceWeightInput, {
-                  [classes.invalidInput]: !!errorMessage
-                })}
+                className={classNames(
+                  SOURCE_WEIGHT_INPUT_CLASSES,
+                  !!errorMessage ? "border-error-main" : "border-grey-400",
+                )}
                 value={currentValue}
                 onChange={(e) => onChange(sourceKey, e.target.value)}
                 min={0}
@@ -340,9 +139,9 @@ export const SourceWeightsSettings: React.FC<SourceWeightsSettingsProps> = ({
                 step={5}
               />
             </div>
-            <p className={classes.sourceWeightDescription}>{description}</p>
+            <p className={SOURCE_WEIGHT_DESCRIPTION_CLASSES}>{description}</p>
             {errorMessage && (
-              <p className={classes.errorMessage}>{errorMessage}</p>
+              <p className={ERROR_MESSAGE_CLASSES}>{errorMessage}</p>
             )}
           </div>
         );
@@ -393,17 +192,16 @@ const TruncationLevelDropdown: React.FC<TruncationLevelDropdownProps> = ({
   label,
   maps
 }) => {
-  const classes = useStyles(styles);
   const isPostDropdown = field.startsWith('post');
   const getLabel = isPostDropdown
     ? (lvl: TruncationLevel) => getPostLevelLabel(lvl, maps.postMap)
     : (lvl: TruncationLevel) => getCommentLevelLabel(lvl, maps.commentMap);
   
   return (
-    <div className={classes.truncationItem}>
-      <label className={classes.truncationLabel}>{label}</label>
+    <div className={TRUNCATION_ITEM_CLASSES}>
+      <label className="shrink-0 text-[1.1rem]">{label}</label>
       <select
-        className={classes.truncationOptionSelect}
+        className="min-w-[120px] cursor-pointer rounded-[4px] border border-grey-400 bg-default px-2 py-1 text-center [font-family:inherit] text-[1.1rem] text-primary"
         value={value}
         onChange={(e) => onChange(field, e.target.value as TruncationLevel)}
       >
@@ -442,18 +240,18 @@ const TruncationInput: React.FC<TruncationInputProps> = ({
   step = 50,
   placeholder = 'unset',
 }) => {
-  const classes = useStyles(styles);
   const displayValue = value === '' ? '' : value;
   
   return (
-    <div className={classes.truncationItem}>
-      <label className={classes.truncationLabel}>{label}</label>
+    <div className={TRUNCATION_ITEM_CLASSES}>
+      <label className="shrink-0 text-[1.1rem]">{label}</label>
       <input
         type="number"
-        className={classNames(classes.sourceWeightInput, {
-          [classes.invalidInput]: !!error,
-          [classes.disabledInput]: disabled,
-        })}
+        className={classNames(
+          "ml-3 w-20 rounded-[4px] border p-1.5 text-right text-primary",
+          !!error ? "border-error-main" : "border-grey-400",
+          disabled ? "pointer-events-none bg-grey-100 opacity-50" : "bg-default",
+        )}
         value={displayValue}
         onChange={(e) => onChange(field, e.target.value)}
         min={min}
@@ -462,7 +260,7 @@ const TruncationInput: React.FC<TruncationInputProps> = ({
         placeholder={placeholder}
         disabled={disabled}
       />
-      {error && <p className={classes.errorMessage}>{error}</p>}
+      {error && <p className={ERROR_MESSAGE_CLASSES}>{error}</p>}
     </div>
   );
 };
@@ -510,25 +308,24 @@ export const TruncationGridSettings: React.FC<TruncationGridSettingsProps> = ({
   commentBreakpointError,
   maps,
 }) => {
-  const classes = useStyles(styles);
   const showWarning = checkForNonstandardValues(originalSettings, maps);
 
   return (
-    <CollapsibleSettingGroup title="Content Display Length" defaultOpen={defaultOpen} className={classes.settingGroup}>
-      <div className={classes.groupDescription}>
+    <CollapsibleSettingGroup title="Content Display Length" defaultOpen={defaultOpen} className={SETTING_GROUP_CLASSES}>
+      <div className={GROUP_DESCRIPTION_CLASSES}>
         <ul>
           <li>If text is longer than max word in-place, "read more" triggers a popup.</li>
           <li>Some comments are deemphasized and will be truncated to a lower level.</li>
         </ul>
       </div>
       {showWarning && (
-        <p className={classes.customWarningMessage}>
+        <p className="text-[1.1rem] text-warning-main">
           Note: Some settings were customized in the Advanced view. Saving from the Simple view will overwrite them.
         </p>
       )}
       
-      <div className={classes.truncationSection}>
-        <h4 className={classes.truncationSectionTitle}>Posts</h4>
+      <div className="mb-5">
+        <h4 className={TRUNCATION_SECTION_TITLE_CLASSES}>Posts</h4>
         <TruncationLevelDropdown
           field="postInitialLevel"
           value={levels.postInitialLevel}
@@ -544,12 +341,12 @@ export const TruncationGridSettings: React.FC<TruncationGridSettingsProps> = ({
           maps={maps}
         />
         {postBreakpointError && (
-          <p className={classes.errorMessage}>{postBreakpointError}</p>
+          <p className={ERROR_MESSAGE_CLASSES}>{postBreakpointError}</p>
         )}
       </div>
 
-      <div className={classes.truncationSection}>
-        <h4 className={classes.truncationSectionTitle}>Comments</h4>
+      <div className="mb-5">
+        <h4 className={TRUNCATION_SECTION_TITLE_CLASSES}>Comments</h4>
         <TruncationLevelDropdown
           field="commentCollapsedInitialLevel"
           value={levels.commentCollapsedInitialLevel}
@@ -572,7 +369,7 @@ export const TruncationGridSettings: React.FC<TruncationGridSettingsProps> = ({
           maps={maps}
         />
         {commentBreakpointError && (
-          <p className={classes.errorMessage}>{commentBreakpointError}</p>
+          <p className={ERROR_MESSAGE_CLASSES}>{commentBreakpointError}</p>
         )}
       </div>
     </CollapsibleSettingGroup>
@@ -608,16 +405,14 @@ export const AdvancedTruncationSettings: React.FC<AdvancedTruncationSettingsProp
   onWordCountChange,
   defaultOpen = true,
 }) => {
-  const classes = useStyles(styles);
-
   return (
-    <CollapsibleSettingGroup title="Advanced Truncation" defaultOpen={defaultOpen} className={classes.settingGroup}>
-      <p className={classes.groupDescription}>
+    <CollapsibleSettingGroup title="Advanced Truncation" defaultOpen={defaultOpen} className={SETTING_GROUP_CLASSES}>
+      <p className={GROUP_DESCRIPTION_CLASSES}>
         If text is longer than max word in-place, "read more" triggers a popup.
       </p>
       
-      <div className={classes.truncationSection}>
-        <h4 className={classes.truncationSectionTitle}>Posts</h4>
+      <div className="mb-5">
+        <h4 className={TRUNCATION_SECTION_TITLE_CLASSES}>Posts</h4>
         <TruncationInput
           field="postInitialWords"
           value={values.postInitialWords}
@@ -634,8 +429,8 @@ export const AdvancedTruncationSettings: React.FC<AdvancedTruncationSettingsProp
         />
       </div>
 
-      <div className={classes.truncationSection}>
-        <h4 className={classes.truncationSectionTitle}>Comments</h4>
+      <div className="mb-5">
+        <h4 className={TRUNCATION_SECTION_TITLE_CLASSES}>Comments</h4>
         {/* Temporarily commenting out lineclamp settings while broken
         <TruncationInput
           field="lineClampNumberOfLines"
@@ -653,7 +448,7 @@ export const AdvancedTruncationSettings: React.FC<AdvancedTruncationSettingsProp
           </p>
         )}
         */}
-        <p className={classes.groupDescription}>
+        <p className={GROUP_DESCRIPTION_CLASSES}>
           Some comments are deemphasized and will be truncated to a shorter length.
         </p>
         <TruncationInput
@@ -693,8 +488,6 @@ export const ExploreExploitBiasSettings: React.FC<ExploreExploitBiasSettingsProp
   onExploreBiasChange,
   defaultOpen = true, 
 }) => {
-  const classes = useStyles(styles);
-
   // Convert logImpactFactor (0-3 range, where 0 is high exploration in LIF terms) to exploreBias (0-2 range, where 2 is high exploration)
   // exploreBias = 2 - logImpactFactor. Slider default is 1.5, means logImpactFactor = 0.5
   const exploreBiasValue = typeof currentLogImpactFactor === 'number' ? (2 - currentLogImpactFactor) : 1.5; 
@@ -702,15 +495,15 @@ export const ExploreExploitBiasSettings: React.FC<ExploreExploitBiasSettingsProp
   const clampedExploreBiasValue = Math.max(0, Math.min(2, exploreBiasValue));
 
   return (
-    <CollapsibleSettingGroup title="Explore-Exploit Bias" defaultOpen={defaultOpen} className={classes.settingGroup}>
-      <p className={classNames(classes.groupDescription, classes.preLineDescription)}>
+    <CollapsibleSettingGroup title="Explore-Exploit Bias" defaultOpen={defaultOpen} className={SETTING_GROUP_CLASSES}>
+      <p className={classNames(GROUP_DESCRIPTION_CLASSES, "whitespace-pre-line")}>
         Choose how much the feed prioritizes content based on your past engagement versus popular or new content.
       </p>
-      <div className={classes.sourceWeightItem}>
-        <div className={classes.sourceWeightContainer}>
-          <label className={classes.sourceWeightLabel}>Explore Bias</label>
+      <div className="mb-4">
+        <div className="flex items-center gap-4">
+          <label className="w-40 shrink-0 text-[1.15rem]">Explore Bias</label>
           <Slider
-            className={classes.sourceWeightSlider}
+            className="w-full grow"
             value={clampedExploreBiasValue} // Slider displays 0-2 range
             onChange={(_, newValue) => onExploreBiasChange(newValue as number)}
             min={0}
@@ -719,7 +512,7 @@ export const ExploreExploitBiasSettings: React.FC<ExploreExploitBiasSettingsProp
           />
           <input
             type="number"
-            className={classNames(classes.sourceWeightInput)}
+            className="ml-3 w-20 rounded-[4px] border border-grey-400 bg-default p-1.5 text-right text-primary"
             value={clampedExploreBiasValue} // Input displays 0-2 range
             onChange={(e) => {
               const val = parseFloat(e.target.value);
@@ -732,7 +525,7 @@ export const ExploreExploitBiasSettings: React.FC<ExploreExploitBiasSettingsProp
             step={0.5}
           />
         </div>
-        <div className={classes.sourceWeightDescription}>
+        <div className={SOURCE_WEIGHT_DESCRIPTION_CLASSES}>
           <ul>
             <li>Left: Strongly prefer content related to what you've read, upvoted, commented on, or from authors you follow.</li>
             <li>Right: Indifferent to your past interactions, recommend what generally seems good.</li>
@@ -759,8 +552,6 @@ export const MultipliersSettings: React.FC<MultipliersSettingsProps> = ({
   onFieldChange,
   defaultOpen,
 }) => {
-  const classes = useStyles(styles);
-
   const onChangeForField = (fieldName: keyof CommentScoringFormState) => {
     return (value: number | string) => onFieldChange(fieldName, value);
   };
@@ -815,9 +606,9 @@ export const MultipliersSettings: React.FC<MultipliersSettingsProps> = ({
   };
 
   return (
-    <CollapsibleSettingGroup title="Comment Scoring" defaultOpen={defaultOpen} className={classes.settingGroup}>
-      <div className={classes.groupDescription}>
-        <p className={classes.formulaDescription}>
+    <CollapsibleSettingGroup title="Comment Scoring" defaultOpen={defaultOpen} className={SETTING_GROUP_CLASSES}>
+      <div className={GROUP_DESCRIPTION_CLASSES}>
+        <p className={FORMULA_DESCRIPTION_CLASSES}>
           <code>timeDecayedKarma = ((karma + 1) / (ageHours + commentDecayBiasHours)^(commentDecayFactor))</code><br/>
           <code>individualCommentScore = timeDecayedKarma * quickTakeBoost * subscribedMultiplier * (0 if seen already)</code><br/>
           <code>baseThreadScore = aggregateMethod(firstN(individualCommentScore))</code>
@@ -831,11 +622,11 @@ export const MultipliersSettings: React.FC<MultipliersSettingsProps> = ({
         const handleChange = onChangeForField(field.key);
 
         return (
-          <div key={field.key} className={classes.sourceWeightItem}>
-            <div className={classes.sourceWeightContainer}>
-              <label className={classes.sourceWeightLabel}>{field.label}</label>
+          <div key={field.key} className="mb-4">
+            <div className="flex items-center gap-4">
+              <label className="w-40 shrink-0 text-[1.15rem]">{field.label}</label>
               <Slider
-                className={classes.sourceWeightSlider}
+                className="w-full grow"
                 value={sliderValue}
                 onChange={(_, val) => handleChange(val as number)}
                 min={field.min}
@@ -844,7 +635,10 @@ export const MultipliersSettings: React.FC<MultipliersSettingsProps> = ({
               />
               <input
                 type="number"
-                className={classNames(classes.sourceWeightInput, { [classes.invalidInput]: !!currentError })}
+                className={classNames(
+                  SOURCE_WEIGHT_INPUT_CLASSES,
+                  !!currentError ? "border-error-main" : "border-grey-400",
+                )}
                 value={currentValue}
                 onChange={(e) => handleChange(e.target.value)}
                 min={field.min}
@@ -852,9 +646,9 @@ export const MultipliersSettings: React.FC<MultipliersSettingsProps> = ({
                 step={field.step}
               />
             </div>
-            <p className={classes.sourceWeightDescription}>{field.description}</p>
+            <p className={SOURCE_WEIGHT_DESCRIPTION_CLASSES}>{field.description}</p>
             {currentError && (
-              <p className={classes.errorMessage}>{currentError}</p>
+              <p className={ERROR_MESSAGE_CLASSES}>{currentError}</p>
             )}
           </div>
         );
@@ -868,11 +662,15 @@ export const MultipliersSettings: React.FC<MultipliersSettingsProps> = ({
         const handleChange = onChangeForField(field.key);
 
         return (
-          <div key={field.key} className={classes.sourceWeightItem}>
-            <div className={classes.sourceWeightContainer}>
-              <label className={classes.sourceWeightLabel}>{field.label}</label>
+          <div key={field.key} className="mb-4">
+            <div className="flex items-center gap-4">
+              <label className="w-40 shrink-0 text-[1.15rem]">{field.label}</label>
               <select
-                className={classNames(classes.sourceWeightInput, classes.threadAggSelect, { [classes.invalidInput]: !!currentError })}
+                className={classNames(
+                  SOURCE_WEIGHT_INPUT_CLASSES,
+                  "ml-auto! min-w-[150px]",
+                  !!currentError ? "border-error-main" : "border-grey-400",
+                )}
                 value={currentValue}
                 onChange={(e) => handleChange(e.target.value)}
               >
@@ -881,9 +679,9 @@ export const MultipliersSettings: React.FC<MultipliersSettingsProps> = ({
                 ))}
               </select>
             </div>
-            <p className={classes.sourceWeightDescription}>{field.description}</p>
+            <p className={SOURCE_WEIGHT_DESCRIPTION_CLASSES}>{field.description}</p>
             {currentError && (
-              <p className={classes.errorMessage}>{currentError}</p>
+              <p className={ERROR_MESSAGE_CLASSES}>{currentError}</p>
             )}
           </div>
         );
@@ -906,8 +704,6 @@ export const ThreadInterestTuningSettings: React.FC<ThreadInterestTuningSettings
   onFieldChange,
   defaultOpen,
 }) => {
-  const classes = useStyles(styles);
-
   const defaultThreadInterestModelSettings = DEFAULT_SETTINGS.resolverSettings.threadInterestModel;
 
   const fields = [
@@ -968,9 +764,9 @@ export const ThreadInterestTuningSettings: React.FC<ThreadInterestTuningSettings
   ];
 
   return (
-    <CollapsibleSettingGroup title="Comment Thread Scoring" defaultOpen={defaultOpen} className={classes.settingGroup}>
-      <div className={classes.groupDescription}>
-        <p className={classes.formulaDescription}>
+    <CollapsibleSettingGroup title="Comment Thread Scoring" defaultOpen={defaultOpen} className={SETTING_GROUP_CLASSES}>
+      <div className={GROUP_DESCRIPTION_CLASSES}>
+        <p className={FORMULA_DESCRIPTION_CLASSES}>
           <code>engagementFactor = (1+commentCoeff*numComments) * (1+voteCoeff*voteScore) * (1+viewCoeff*viewScore) * onReadPostFactor</code><br/>
           <code>repetitionPenalty = ∏(1 - repetitionPenaltyStrength / (1 + hoursAgo/repetitionDecayHours))</code><br/>
           <code>threadMultiplier = (1 + log(engagementFactor) * logImpactFactor) * repetitionPenalty</code><br/>
@@ -991,11 +787,11 @@ export const ThreadInterestTuningSettings: React.FC<ThreadInterestTuningSettings
         const sliderValue = typeof currentValue === 'number' ? currentValue : f.defaultVal;
 
         return (
-          <div key={f.key} className={classes.sourceWeightItem}>
-            <div className={classes.sourceWeightContainer}>
-              <label className={classes.sourceWeightLabel}>{f.label}</label>
+          <div key={f.key} className="mb-4">
+            <div className="flex items-center gap-4">
+              <label className="w-40 shrink-0 text-[1.15rem]">{f.label}</label>
               <Slider
-                className={classes.sourceWeightSlider}
+                className="w-full grow"
                 value={sliderValue}
                 onChange={(_, val) => onFieldChange(f.key, val as number)}
                 min={f.min}
@@ -1004,7 +800,10 @@ export const ThreadInterestTuningSettings: React.FC<ThreadInterestTuningSettings
               />
               <input
                 type="number"
-                className={classNames(classes.sourceWeightInput, { [classes.invalidInput]: !!currentError })}
+                className={classNames(
+                  SOURCE_WEIGHT_INPUT_CLASSES,
+                  !!currentError ? "border-error-main" : "border-grey-400",
+                )}
                 value={currentValue}
                 onChange={(e) => onFieldChange(f.key, e.target.value)}
                 min={f.min}
@@ -1012,8 +811,8 @@ export const ThreadInterestTuningSettings: React.FC<ThreadInterestTuningSettings
                 step={f.step}
               />
             </div>
-            <p id={`${f.key}-label`} className={classes.sourceWeightDescription}>{f.description} Default: {f.defaultVal}</p>
-            {currentError && <p id={`${f.key}-error`} className={classes.errorMessage}>{currentError}</p>}
+            <p id={`${f.key}-label`} className={SOURCE_WEIGHT_DESCRIPTION_CLASSES}>{f.description} Default: {f.defaultVal}</p>
+            {currentError && <p id={`${f.key}-error`} className={ERROR_MESSAGE_CLASSES}>{currentError}</p>}
           </div>
         );
       })}
@@ -1036,8 +835,6 @@ export const UnifiedScoringSettings: React.FC<UnifiedScoringSettingsProps> = ({
   defaultOpen = true,
   className,
 }) => {
-  const classes = useStyles(styles);
-
   const defaultUnifiedScoringSettings = DEFAULT_SETTINGS.resolverSettings.unifiedScoring;
 
   const allFields = [
@@ -1074,8 +871,8 @@ export const UnifiedScoringSettings: React.FC<UnifiedScoringSettingsProps> = ({
   ];
 
   return (
-    <CollapsibleSettingGroup title="Unified Scoring Settings" defaultOpen={defaultOpen} className={className ?? classes.settingGroup}>
-      <div className={classes.groupDescription}>
+    <CollapsibleSettingGroup title="Unified Scoring Settings" defaultOpen={defaultOpen} className={className ?? SETTING_GROUP_CLASSES}>
+      <div className={GROUP_DESCRIPTION_CLASSES}>
         <p>Adjust scoring parameters for the unified scoring algorithm.</p>
       </div>
 
@@ -1086,11 +883,11 @@ export const UnifiedScoringSettings: React.FC<UnifiedScoringSettingsProps> = ({
         const sliderValue = typeof currentValue === 'number' ? currentValue : defaultVal;
 
         return (
-          <div key={field.key} className={classes.sourceWeightItem}>
-            <div className={classes.sourceWeightContainer}>
-              <label className={classes.sourceWeightLabel}>{field.label}</label>
+          <div key={field.key} className="mb-4">
+            <div className="flex items-center gap-4">
+              <label className="w-40 shrink-0 text-[1.15rem]">{field.label}</label>
               <Slider
-                className={classes.sourceWeightSlider}
+                className="w-full grow"
                 value={sliderValue}
                 onChange={(_, val) => onFieldChange(field.key, val as number)}
                 min={field.min}
@@ -1099,7 +896,10 @@ export const UnifiedScoringSettings: React.FC<UnifiedScoringSettingsProps> = ({
               />
               <input
                 type="number"
-                className={classNames(classes.sourceWeightInput, { [classes.invalidInput]: !!currentError })}
+                className={classNames(
+                  SOURCE_WEIGHT_INPUT_CLASSES,
+                  !!currentError ? "border-error-main" : "border-grey-400",
+                )}
                 value={currentValue}
                 onChange={(e) => onFieldChange(field.key, e.target.value)}
                 min={field.min}
@@ -1107,9 +907,9 @@ export const UnifiedScoringSettings: React.FC<UnifiedScoringSettingsProps> = ({
                 step={field.step}
               />
             </div>
-            <p className={classes.sourceWeightDescription}>{field.description}</p>
+            <p className={SOURCE_WEIGHT_DESCRIPTION_CLASSES}>{field.description}</p>
             {currentError && (
-              <p className={classes.errorMessage}>{currentError}</p>
+              <p className={ERROR_MESSAGE_CLASSES}>{currentError}</p>
             )}
           </div>
         );
@@ -1132,46 +932,45 @@ export interface MiscSettingsProps {
 }
 
 export const MiscSettings: React.FC<MiscSettingsProps> = ({ formValues, onBooleanChange, onAlgorithmChange, defaultOpen = true, currentUser }) => {
-  const classes = useStyles(styles);
   const isAdmin = userIsAdminOrMod(currentUser);
   
   return (
-    <CollapsibleSettingGroup title="Misc" defaultOpen={defaultOpen} className={classes.settingGroup}>
-      <div className={classes.checkboxContainer}>
+    <CollapsibleSettingGroup title="Misc" defaultOpen={defaultOpen} className={SETTING_GROUP_CLASSES}>
+      <div className="mb-2 flex items-center">
         <Checkbox
           id="incognitoModeCheckbox"
-          className={classes.checkboxInput}
+          className="mr-2 p-1"
           checked={formValues.incognitoMode}
           onChange={(e) => onBooleanChange('incognitoMode', e.target.checked)}
           color="primary"
         />
-        <label htmlFor="incognitoModeCheckbox" className={classes.checkboxLabel}>
+        <label htmlFor="incognitoModeCheckbox" className={CHECKBOX_LABEL_CLASSES}>
           Incognito Mode
         </label>
       </div>
-      <p className={classes.groupDescription}>
+      <p className={GROUP_DESCRIPTION_CLASSES}>
         When enabled, the feed algorithm does not log viewing behavior (votes and comments will still influence it). This does not disable standard LessWrong analytics separate from the feed.
       </p>
 
       {isAdmin && (
         <>
-          <div className={classes.checkboxContainer}>
+          <div className="mb-2 flex items-center">
             <Checkbox
               id="enableDebugCheckbox"
-              className={classes.checkboxInput}
+              className="mr-2 p-1"
               checked={formValues.enableDebug}
               onChange={(e) => onBooleanChange('enableDebug', e.target.checked)}
               color="primary"
             />
-            <label htmlFor="enableDebugCheckbox" className={classes.checkboxLabel}>
+            <label htmlFor="enableDebugCheckbox" className={CHECKBOX_LABEL_CLASSES}>
               Enable Debug
             </label>
           </div>
-          <div className={classes.sourceWeightItem}>
-            <div className={classes.sourceWeightContainer}>
-              <label className={classes.sourceWeightLabel}>Algorithm</label>
+          <div className="mb-4">
+            <div className="flex items-center gap-4">
+              <label className="w-40 shrink-0 text-[1.15rem]">Algorithm</label>
               <select
-                className={classes.algorithmSelect}
+                className="ml-auto w-fit cursor-pointer rounded-[4px] border border-grey-400 bg-default p-1.5 [font-family:inherit] text-[1.1rem] text-primary"
                 value={formValues.algorithm ?? ''}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -1195,53 +994,6 @@ export const MiscSettings: React.FC<MiscSettingsProps> = ({ formValues, onBoolea
   );
 };
 
-const settingsButtonStyles = defineStyles('SettingsButtonGroup', (theme: ThemeType) => ({
-  buttonRow: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    gap: 12,
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  unsavedChangesIndicator: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.warning.main,
-    fontSize: 16,
-    fontStyle: 'italic',
-  },
-  buttonGroup: {
-    display: 'flex',
-    gap: 8,
-  },
-  button: {
-    padding: '8px 16px',
-    fontSize: '1.1rem',
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    borderRadius: 4,
-    cursor: 'pointer',
-    border: 'none',
-    fontWeight: 500,
-  },
-  cancelButton: {
-    backgroundColor: theme.palette.grey[300],
-    color: theme.palette.text.primary,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[400],
-    },
-  },
-  saveButton: {
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.background.paper,
-    '&:hover': {
-      backgroundColor: theme.palette.primary.dark,
-    },
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-    cursor: 'not-allowed',
-  },
-}));
-
 interface SettingsButtonGroupProps {
   onSave: () => void;
   onCancel?: () => void;
@@ -1259,26 +1011,25 @@ export const SettingsButtonGroup: React.FC<SettingsButtonGroupProps> = ({
   saveLabel = 'Save',
   cancelLabel = 'Cancel',
 }) => {
-  const classes = useStyles(settingsButtonStyles);
-  
   return (
-    <div className={classes.buttonRow}>
-      <div className={classes.unsavedChangesIndicator}>
+    <div className="mt-3 flex items-center justify-end gap-3">
+      <div className="font-sans text-[16px] text-warning-main italic">
         {hasUnsavedChanges && 'you have unsaved changes'}
       </div>
-      <div className={classes.buttonGroup}>
+      <div className="flex gap-2">
         {onCancel && (
           <button
-            className={classNames(classes.button, classes.cancelButton)}
+            className="cursor-pointer rounded-[4px] border-none bg-grey-300 px-4 py-2 font-sans text-[1.1rem] font-medium text-primary hover:bg-grey-400"
             onClick={onCancel}
           >
             {cancelLabel}
           </button>
         )}
         <button
-          className={classNames(classes.button, classes.saveButton, {
-            [classes.buttonDisabled]: hasErrors
-          })}
+          className={classNames(
+            "rounded-[4px] border-none bg-primary-main px-4 py-2 font-sans text-[1.1rem] font-medium text-grey-0 hover:bg-primary-dark",
+            hasErrors ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+          )}
           onClick={onSave}
           disabled={hasErrors}
         >

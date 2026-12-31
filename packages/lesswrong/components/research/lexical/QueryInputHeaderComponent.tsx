@@ -4,9 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { $getNodeByKey } from 'lexical';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useQuery } from '@/lib/crud/useQuery';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useStopLexicalEventPropagation } from '@/components/editor/lexicalPlugins/useStopLexicalEventPropagation';
-import { researchMono, researchWarmAlpha, researchRadius } from '../researchStyleUtils';
 import { getBrowserLocalStorage } from '@/components/editor/localStorageHandlers';
 import { ResearchEnvironmentsByProjectQuery } from '../researchEnvironmentsQuery';
 import { useResearchEditorEnvironment } from './ResearchEditorContext';
@@ -18,40 +16,6 @@ import {
   encodeSelection,
   decodeSelection,
 } from './QueryInputNode';
-
-const styles = defineStyles('QueryInputHeader', (theme: ThemeType) => ({
-  cluster: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    padding: '1px 2px',
-  },
-  select: {
-    background: 'transparent',
-    border: 'none',
-    borderRadius: researchRadius.xs,
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    color: theme.palette.text.dim,
-    padding: '1px 2px',
-    maxWidth: 200,
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.text.primary,
-    },
-    '&:disabled': {
-      color: theme.palette.text.dim,
-      cursor: 'default',
-    },
-  },
-  runHint: {
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    color: researchWarmAlpha(0.4),
-    whiteSpace: 'nowrap',
-    userSelect: 'none',
-  },
-}));
 
 interface QueryInputHeaderComponentProps {
   containerNodeKey: string;
@@ -86,7 +50,6 @@ export default function QueryInputHeaderComponent({
   containerNodeKey,
   selection,
 }: QueryInputHeaderComponentProps) {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const selectRef = useRef<HTMLSelectElement>(null);
   const hasHydratedRef = useRef(false);
@@ -198,10 +161,10 @@ export default function QueryInputHeaderComponent({
   }, [projectId, data, knownEnvIds, selected, editor, containerNodeKey]);
 
   return (
-    <span className={classes.cluster}>
+    <span className="flex items-center gap-1.5 px-0.5 py-px">
       <select
         ref={selectRef}
-        className={classes.select}
+        className="max-w-[200px] cursor-pointer rounded-[6px] border-none bg-transparent px-0.5 py-px font-research-mono text-[10.5px] text-dim hover:text-primary disabled:cursor-default disabled:text-dim"
         value={selectValue}
         onChange={handleChange}
       >
@@ -225,7 +188,7 @@ export default function QueryInputHeaderComponent({
           </optgroup>
         )}
       </select>
-      <span className={classes.runHint} title="Run query">⌘↵</span>
+      <span className="font-research-mono text-[10.5px] whitespace-nowrap text-research-warm/40 select-none" title="Run query">⌘↵</span>
     </span>
   );
 }

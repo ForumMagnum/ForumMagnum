@@ -1,30 +1,16 @@
 import React, {useCallback} from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import type { TypedFieldApi } from '@/components/tanstack-form-components/BaseAppForm';
 import ErrorBoundary from "../common/ErrorBoundary";
 import UsersSearchAutoComplete from "../search/UsersSearchAutoComplete";
 import SingleUsersItem from "./SingleUsersItem";
-
-const styles = defineStyles('FormUserSelect', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center"
-  },
-  item: {
-    listStyle: "none",
-    fontFamily: theme.typography.fontFamily
-  },
-}));
 
 const UserSelect = ({ value, setValue, label }: {
   value: string | null,
   setValue: (newValue: string | null, result: SearchUser | null) => void,
   label: string,
 }) => {
-  const classes = useStyles(styles);
-
   return (
-    <div className={classes.root}>
+    <div className="flex items-center">
       <ErrorBoundary>
         <UsersSearchAutoComplete
           clickAction={(userId: string, result: SearchUser) => setValue(userId, result)}
@@ -32,7 +18,7 @@ const UserSelect = ({ value, setValue, label }: {
         />
       </ErrorBoundary>
       {value && (
-        <div className={classes.item}>
+        <div className="list-none font-sans">
           <SingleUsersItem userId={value} removeItem={() => setValue(null, null)} />
         </div>
       )}

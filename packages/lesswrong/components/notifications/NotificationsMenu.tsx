@@ -8,7 +8,6 @@ import PostsIcon from '@/lib/vendor/@material-ui/icons/src/Description';
 import CommentsIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import MailIcon from '@/lib/vendor/@material-ui/icons/src/Mail';
 import { useCurrentUserId } from '../common/withUser';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { Drawer } from '@/components/material-ui/Drawer'
 import ForumIcon from "../common/ForumIcon";
 import ErrorBoundary from "../common/ErrorBoundary";
@@ -19,89 +18,13 @@ import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { registerComponent } from '@/lib/vulcan-lib/components';
 import { Link } from '@/lib/reactRouterWrapper';
 
-const styles = defineStyles("NotificationsMenu", (theme: ThemeType) => ({
-  root: {
-    display: "inline-block",
-    verticalAlign: "top",
-  },
-  drawerPaper: {
-    width: 270,
-    boxShadow: theme.palette.boxShadow.notificationsDrawer,
-    zIndex: theme.zIndexes.notificationsMenu,
-  },
-  badgeContainer: {
-    padding: "none",
-    verticalAlign: "inherit",
-  },
-  badge: {
-    backgroundColor: 'inherit',
-    color: theme.palette.text.notificationCount,
-    fontSize: "12px",
-    fontWeight: 500,
-    right: "-15px",
-    top: 0,
-    pointerEvents: "none",
-  },
-  icon: {
-    color: theme.palette.icon.slightlyDim,
-    "$tabLabel:hover &": {
-      color: theme.palette.greyAlpha(1.0),
-    },
-  },
-  headerButtons: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    display: "flex",
-  },
-  settingsLink: {
-    display: "block",
-    height: 48,
-    padding: "12px 6px",
-    color: theme.palette.icon.dim5,
-    "&:hover": {
-      color: theme.palette.icon.normal,
-    },
-  },
-  settingsIcon: {
-    "--icon-size": "20px",
-  },
-  // Covers the header's bell icon, so that clicking the bell a second time
-  // closes the drawer rather than hitting something else
-  cancelWrapper: {
-    height: 48,
-    paddingLeft: 8,
-    paddingRight: 5,
-    cursor: "pointer",
-  },
-  cancel: {
-    margin: "10px",
-
-    color: theme.palette.icon.dim5,
-    "$cancelWrapper:hover &": {
-      color: theme.palette.icon.normal,
-    },
-  },
-  tabBar: {
-    background: theme.palette.panelBackground.notificationMenuTabBar,
-  },
-  tabLabel: {
-    color: theme.palette.text.slightlyDim,
-    minWidth: "auto",
-  },
-  hiddenTab: {
-    pointerEvents: "none",
-    minWidth: "auto",
-    width: 68,
-  },
-}));
+const ICON_CLASSES = "text-grey-alpha/80 group-hover/notifications-tab:text-grey-alpha";
 
 const NotificationsMenuInner = ({open, setIsOpen, hasOpened}: {
   open: boolean,
   setIsOpen: (isOpen: boolean) => void,
   hasOpened: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUserId = useCurrentUserId();
   const [tab,setTab] = useState(0);
   const onClose = useCallback(() => setIsOpen(false), [setIsOpen]);
@@ -112,32 +35,32 @@ const NotificationsMenuInner = ({open, setIsOpen, hasOpened}: {
   const notificationCategoryTabs: Array<{ name: string, icon: () => React.ReactNode, terms: NotificationsViewTerms }> = [
     {
       name: "All Notifications",
-      icon: () => (<ForumIcon icon="Bell" className={classes.icon}/>),
+      icon: () => (<ForumIcon icon="Bell" className={ICON_CLASSES}/>),
       terms: {view: "userNotifications"},
     },
     {
       name: "New Posts",
-      icon: () => (<PostsIcon className={classes.icon}/>),
+      icon: () => (<PostsIcon className={ICON_CLASSES}/>),
       terms: {view: 'userNotifications', type: "newPost"},
     },
     {
       name: "New Comments",
-      icon: () => (<CommentsIcon className={classes.icon}/>),
+      icon: () => (<CommentsIcon className={ICON_CLASSES}/>),
       terms: {view: 'userNotifications', type: "newComment"},
     },
     {
       name: "New Messages",
       icon: () => (
         <Badge
-          className={classes.badgeContainer}
-          badgeClassName={classes.badge}
+          className="[vertical-align:inherit]!"
+          badgeClassName="pointer-events-none top-0 -right-[15px] bg-inherit text-[12px] font-medium text-dim60!"
           badgeContent={<SuspenseWrapper name="UnreadPrivateMessagesCountBadge">
             <ErrorBoundary hideMessage>
               <UnreadPrivateMessagesCountBadge/>
             </ErrorBoundary>
           </SuspenseWrapper>}
         >
-          <MailIcon className={classes.icon} />
+          <MailIcon className={ICON_CLASSES} />
         </Badge>
       ),
       terms: {view: 'userNotifications', type: "newMessage"},
@@ -147,20 +70,20 @@ const NotificationsMenuInner = ({open, setIsOpen, hasOpened}: {
   const notificationTerms = category.terms;
 
   return (
-    <div className={classes.root}>
+    <div className="inline-block align-top">
       <ErrorBoundary>
         {open && <Drawer
           open={open}
           anchor="right"
           onClose={onClose}
-          paperClassName={classes.drawerPaper}
+          paperClassName="z-notifications-menu w-[270px] shadow-[0_3px_10px_--alpha(var(--lw-color-grey-alpha)/16%),0_3px_10px_--alpha(var(--lw-color-grey-alpha)/23%)]!"
           variant="persistent"
         >
           { hasOpened && <div className="notifications-menu-content">
             <Tabs
               fullWidth={true}
               value={tab}
-              className={classes.tabBar}
+              className="bg-grey-100"
               onChange={(event, tabIndex) => {
                 if (tabIndex >= notificationCategoryTabs.length) {
                   setIsOpen(false);
@@ -177,7 +100,7 @@ const NotificationsMenuInner = ({open, setIsOpen, hasOpened}: {
                     </LWTooltip>
                   }
                   key={notificationCategory.name}
-                  className={classes.tabLabel}
+                  className="group/notifications-tab min-w-auto text-slightly-dim"
                 />
               )}
               
@@ -186,16 +109,21 @@ const NotificationsMenuInner = ({open, setIsOpen, hasOpened}: {
                 * (with a keyboard shortcut) closes the drawer (with a special
                 * case in onChange).
                 */}
-              <Tab className={classes.hiddenTab} />
+              <Tab className="pointer-events-none w-[68px] min-w-auto" />
             </Tabs>
-            <div className={classes.headerButtons}>
+            <div className="absolute top-0 right-0 flex">
               <LWTooltip title="Notification settings" placement="bottom">
-                <Link to="/account?tab=settings-notifications" onClick={onClose} className={classes.settingsLink}>
-                  <ForumIcon icon="Settings" className={classes.settingsIcon}/>
+                <Link to="/account?tab=settings-notifications" onClick={onClose} className="block h-12 px-1.5 py-3 text-grey-alpha/30 hover:text-normal">
+                  <ForumIcon icon="Settings" className="[--icon-size:20px]"/>
                 </Link>
               </LWTooltip>
-              <div className={classes.cancelWrapper} onClick={() => setIsOpen(false)}>
-                <ClearIcon className={classes.cancel} />
+              <div
+                // Covers the header's bell icon, so that clicking the bell a second time
+                // closes the drawer rather than hitting something else
+                className="group/cancel h-12 cursor-pointer pr-[5px] pl-2"
+                onClick={() => setIsOpen(false)}
+              >
+                <ClearIcon className="m-2.5 text-grey-alpha/30 group-hover/cancel:text-normal" />
               </div>
             </div>
             <NotificationsList terms={{...notificationTerms, userId: currentUserId}} closeMenu={onClose}/>
@@ -228,6 +156,5 @@ const NotificationsMenu = ({open, setIsOpen, hasOpened}: {
 export default registerComponent("NotificationsMenu", NotificationsMenu, {
   areEqual: "auto"
 });
-
 
 

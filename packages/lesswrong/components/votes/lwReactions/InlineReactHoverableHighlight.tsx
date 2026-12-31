@@ -6,7 +6,6 @@ import { HoveredReactionListContext, InlineReactVoteContext, SetHoveredReactionC
 import sumBy from 'lodash/sumBy';
 import { useHover } from '@/components/common/withHover';
 import { defaultInlineReactsMode, type InlineReactsMode, SideItemVisibilityContext } from '@/components/dropdowns/posts/SetSideItemVisibility';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ReactionIcon from "../ReactionIcon";
 import InlineReactHoverInfo from "./InlineReactHoverInfo";
 import { SideItem } from "../../contents/SideItems";
@@ -14,32 +13,6 @@ import LWTooltip from "../../common/LWTooltip";
 import SideItemLine from "../../contents/SideItemLine";
 import { useLocation } from '@/lib/routeUtil';
 import LWPopper from '@/components/common/LWPopper';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("InlineReactHoverableHighlight", (theme: ThemeType) => ({
-  reactionTypeHovered: {
-    backgroundColor: theme.palette.greyAlpha(0.1),
-  },
-  reactionTypeHoveredInverted: {
-    backgroundColor: theme.palette.greyAlpha(0.4),
-  },
-
-  sidebarInlineReactIcons: {
-    opacity: 0.5,
-    marginLeft: 4,
-    paddingLeft: 4,
-    paddingRight: 4,
-  },
-  sidebarInlineReactIconsNonInbox: {
-    display: "none",
-    [breakpoints.up('sm')]: {
-      display: "inline-block",
-    },
-  },
-  inlineReactSidebarLine: {
-    background: theme.palette.sideItemIndicator.inlineReaction,
-  },
-}));
 
 export const InlineReactHoverableHighlight = ({quote, reactions, isSplitContinuation=false, children, invertColors=false}: {
   quote: QuoteLocator,
@@ -48,7 +21,6 @@ export const InlineReactHoverableHighlight = ({quote, reactions, isSplitContinua
   children: React.ReactNode,
   invertColors?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const quotedTextAnchorRef = useRef<HTMLSpanElement>(null);
   
   const hoveredReactions = useContext(HoveredReactionListContext);
@@ -102,18 +74,17 @@ export const InlineReactHoverableHighlight = ({quote, reactions, isSplitContinua
   );
   
   return <>
-    <span ref={quotedTextAnchorRef} className={classNames({
-      [classes.reactionTypeHovered]: isHovered && !invertColors,
-      [classes.reactionTypeHoveredInverted]: isHovered && invertColors,
-    })}>
+    <span ref={quotedTextAnchorRef} className={classNames(
+      isHovered && (invertColors ? "bg-grey-alpha/40" : "bg-grey-alpha/10"),
+    )}>
       {!isSplitContinuation && sideItemIsVisible && <SideItem options={{format: "icon"}}>
         {!isInbox && <span {...sideItemLineEventHandlers}>
-          <SideItemLine colorClass={classes.inlineReactSidebarLine}/>
+          <SideItemLine colorClass="bg-panel-review-gold"/>
         </span>}
 
         <span {...iconsEventHandlers} className={classNames(
-          classes.sidebarInlineReactIcons,
-          !isInbox && classes.sidebarInlineReactIconsNonInbox,
+          "ml-1 px-1 opacity-50",
+          !isInbox && "hidden sm:inline-block",
         )}>
           {reactionsUsed.map(r => <span key={r}>
             <LWTooltip
@@ -176,6 +147,5 @@ function quoteReactHasPositiveScore(reactions: NamesAttachedReactionsList, react
 }
 
 export default InlineReactHoverableHighlight;
-
 
 

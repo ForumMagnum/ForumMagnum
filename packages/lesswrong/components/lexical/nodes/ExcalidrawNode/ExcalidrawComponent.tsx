@@ -36,9 +36,7 @@ import * as React from 'react';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import classNames from 'classnames';
 
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ExcalidrawFontFaces from '@/components/contents/ExcalidrawFontFaces';
-import { EXCALIDRAW_DARK_MODE_FILTER } from '@/lib/lexical/excalidrawDiagrams';
 import ImageResizer from '../../ui/ImageResizer';
 import { ChatSquareQuoteIcon } from '../../icons/ChatSquareQuoteIcon';
 import { PencilFillIcon } from '../../icons/PencilFillIcon';
@@ -49,67 +47,7 @@ import {
 import {$isExcalidrawNode} from '.';
 import ExcalidrawImage from './ExcalidrawImage';
 
-const styles = defineStyles('LexicalExcalidrawComponent', (theme: ThemeType) => ({
-  diagram: {
-    position: 'relative',
-    width: 'fit-content',
-    maxWidth: '100%',
-    margin: '0 auto',
-  },
-  resizedDiagram: {
-    width: '100%',
-  },
-  button: {
-    display: 'block',
-    width: '100%',
-    border: 0,
-    padding: 0,
-    backgroundColor: 'transparent',
-    cursor: 'default',
-  },
-  selected: {
-    outline: `2px solid ${theme.palette.lexicalEditor.focusRing}`,
-    userSelect: 'none',
-  },
-  image: {
-    '& svg': {
-      display: 'block',
-      maxWidth: '100%',
-      height: 'auto',
-      ...(theme.dark && {
-        filter: EXCALIDRAW_DARK_MODE_FILTER,
-      }),
-    },
-  },
-  resizedImage: {
-    '& svg': {
-      width: '100%',
-    },
-  },
-  overlayButtons: {
-    position: 'absolute',
-    right: 4,
-    top: 4,
-    display: 'flex',
-    gap: 4,
-  },
-  overlayButton: {
-    width: 35,
-    height: 35,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    border: `1px solid ${theme.palette.greyAlpha(0.3)}`,
-    borderRadius: 5,
-    backgroundColor: theme.palette.panelBackground.default,
-    color: theme.palette.grey[800],
-    cursor: 'pointer',
-    userSelect: 'none',
-    '&:hover': {
-      backgroundColor: theme.palette.lexicalEditor.editButtonHover,
-    },
-  },
-}));
+const OVERLAY_BUTTON_CLASSES = "flex size-[35px] cursor-pointer items-center justify-center rounded-[5px] border border-grey-alpha/30 bg-panel-default text-grey-800 select-none hover:bg-[light-dark(rgba(60,132,244,0.1),rgba(60,132,244,0.2))]";
 
 export default function ExcalidrawComponent({
   nodeKey,
@@ -124,7 +62,6 @@ export default function ExcalidrawComponent({
   widthPercent: number | null;
   hasCaption: boolean;
 }): JSX.Element | null {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const isEditable = useLexicalEditable();
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
@@ -239,30 +176,30 @@ export default function ExcalidrawComponent({
 
   return (
     <div
-      className={classNames(
-        classes.diagram,
-        widthPercent !== null && classes.resizedDiagram,
-      )}>
+      className={classNames("relative mx-auto max-w-full", widthPercent === null ? "w-fit" : "w-full")}>
       <ExcalidrawFontFaces />
       {/* type="button", so that clicking it doesn't submit a form that the
           editor is inside of */}
       <button
         ref={buttonRef}
         type="button"
-        className={classNames(classes.button, isSelected && classes.selected)}>
+        className={classNames(
+          "block w-full cursor-default border-none bg-transparent p-0",
+          isSelected && "outline-2 outline-editor-focus-ring select-none",
+        )}>
         <ExcalidrawImage
           imageContainerRef={imageContainerRef}
           className={classNames(
-            classes.image,
-            widthPercent !== null && classes.resizedImage,
+            "[&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full [&_svg]:filter-none dark:[&_svg]:filter-[invert(93%)_hue-rotate(180deg)]",
+            widthPercent !== null && "[&_svg]:w-full",
           )}
           svg={svg}
         />
       </button>
       {isSelected && isEditable && (
-        <div className={classes.overlayButtons}>
+        <div className="absolute top-1 right-1 flex gap-1">
           <div
-            className={classes.overlayButton}
+            className={OVERLAY_BUTTON_CLASSES}
             role="button"
             aria-label={captionButtonLabel}
             aria-pressed={hasCaption}
@@ -274,7 +211,7 @@ export default function ExcalidrawComponent({
           </div>
           {hasSceneData && (
             <div
-              className={classes.overlayButton}
+              className={OVERLAY_BUTTON_CLASSES}
               role="button"
               aria-label="Edit diagram"
               title="Edit diagram"

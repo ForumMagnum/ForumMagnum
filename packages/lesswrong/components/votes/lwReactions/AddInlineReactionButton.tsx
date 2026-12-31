@@ -6,43 +6,6 @@ import classNames from "classnames";
 import LWTooltip from "../../common/LWTooltip";
 import ForumIcon from "../../common/ForumIcon";
 import ReactionsPalette from "../ReactionsPalette";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('AddInlineReactionButton', (theme: ThemeType) => ({
-  container: {
-    position: "relative",
-  },
-  tooltip: {
-    height: 38,
-  },
-  icon: {
-    borderRadius: 8,
-    padding: '7px 8px',
-    // Icons have 24 px font size; gives it enough room for padding while still maintaing proper icon size
-    width: '1.666em',
-    height: '1.666em',
-  },
-  enabled: {
-    cursor: "pointer",
-    "&:hover": {
-      background: theme.palette.panelBackground.darken08,
-    },
-  },
-  disabled: {
-    opacity: .25
-  },
-  palette: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: theme.shadows[2],
-    paddingTop: 12,
-    maxWidth: 350,
-    position: "absolute",
-    left: 0,
-    top: -30,
-  }
-}))
 
 export const InlineReactionTooltip = ({disabled}: {
   disabled?: boolean,
@@ -61,7 +24,6 @@ const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, 
   iconClassName?: string,
   paletteClassName?: string,
 }) => {
-  const classes = useStyles(styles);
   const [open,setOpen] = useState(false);
   const buttonRef = useRef<HTMLElement|null>(null);
   const { getCurrentUserReactionVote, toggleReaction } = useNamesAttachedReactionsVoting(voteProps);
@@ -79,11 +41,11 @@ const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, 
     toggleReaction(reaction, quote)
   }
 
-  return <span className={classNames(classes.container, wrapperClassName)}>
+  return <span className={classNames("relative", wrapperClassName)}>
     <LWTooltip
       disabled={open}
       title={<InlineReactionTooltip disabled={disabled}/>}
-      className={classes.tooltip}
+      className="h-[38px]"
     >
       <span
         ref={buttonRef}
@@ -92,10 +54,19 @@ const AddInlineReactionButton = ({voteProps, quote, disabled, wrapperClassName, 
           * (specifically), clicking outside of a text selection deselects on
           * press, which makes the button disappear.
           */}
-        {!open && <ForumIcon icon="AddReaction" onMouseDown={handleOpen} className={classNames(classes.icon, disabled ? classes.disabled : classes.enabled, iconClassName)}/>}
+        {!open && <ForumIcon icon="AddReaction" onMouseDown={handleOpen} className={classNames(
+          "rounded-[8px] px-2 py-[7px]",
+          // Icons have 24 px font size; gives it enough room for padding while still maintaing proper icon size
+          "size-[1.666em]",
+          disabled ? "opacity-25" : "cursor-pointer hover:bg-panel-darken08",
+          iconClassName,
+        )}/>}
       </span>
     </LWTooltip>
-    {open && <div className={classNames(classes.palette, paletteClassName)}>
+    {open && <div className={classNames(
+      "absolute -top-[30px] left-0 max-w-[350px] bg-page-active-area-background pt-3 font-sans shadow-elevation-2",
+      paletteClassName,
+    )}>
       <ReactionsPalette
         getCurrentUserReactionVote={getCurrentUserReactionVote}
         toggleReaction={handleToggleReaction}

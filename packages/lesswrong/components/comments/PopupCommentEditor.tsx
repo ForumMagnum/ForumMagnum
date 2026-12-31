@@ -2,54 +2,6 @@ import React from 'react';
 import { Card } from "@/components/widgets/Paper";
 import CloseIcon from '@/lib/vendor/@material-ui/icons/src/Close';
 import CommentsNewForm, { CommentsNewFormProps } from './CommentsNewForm';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('PopupCommentEditor', (theme: ThemeType) => ({
-  root: {
-    background: theme.palette.panelBackground.default,
-    width: 600,
-    position: "fixed",
-    right: 8,
-    bottom: 8,
-    zIndex: theme.zIndexes.commentBoxPopup,
-    [breakpoints.down('sm')]: {
-      width: "100%",
-      right: 0,
-      bottom: 0,
-    }
-  },
-  title: {
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
-    fontWeight: 600,
-    marginTop: 4,
-  },
-  close: {
-    position: "absolute",
-    right: 8,
-    top: 10,
-    cursor: "pointer",
-    color: theme.palette.grey[400],
-    height: 20,
-    '&:hover': {
-      color: theme.palette.grey[600],
-    }
-  },
-  header: {
-    backgroundColor: theme.palette.grey[100],
-    paddingLeft: 20,
-    paddingRight: 20,
-    paddingTop: 8,
-    paddingBottom: 8,
-    position: "relative"
-  },
-  editor: {
-    padding: 20,
-    paddingBottom: 12,
-  },
-}));
 
 /**
  * PopupCommentEditor: A floating comment editor. Used when you click the
@@ -70,17 +22,15 @@ const PopupCommentEditor = ({title, guidelines, commentFormProps, onClose}: {
   commentFormProps: Partial<CommentsNewFormProps>,
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
-
-  return <Card className={classes.root}>
-    <div className={classes.header}>
-      <div className={classes.title}>
+  return <Card className="fixed right-2 bottom-2 z-comment-box-popup w-[600px] bg-panel-default max-md:right-0 max-md:bottom-0 max-md:w-full">
+    <div className="relative bg-grey-100 px-5 py-2">
+      <div className="mt-1 type-body2 font-semibold">
         {title}
       </div>
-      <CloseIcon className={classes.close} onClick={onClose}/>
+      <CloseIcon className="absolute top-2.5 right-2 h-5 cursor-pointer text-grey-400 hover:text-grey-600" onClick={onClose}/>
       {guidelines}
     </div>
-    <div className={classes.editor}>
+    <div className="px-5 pt-5 pb-3">
       <CommentsNewForm
         enableGuidelines={false}
         padding={false}

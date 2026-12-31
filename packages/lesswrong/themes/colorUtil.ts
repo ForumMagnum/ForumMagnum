@@ -199,7 +199,6 @@ export const grey = mapValues({
 
 export const greyAlpha = (alpha: number) => `light-dark(rgba(0,0,0,${alpha}),rgba(255,255,255,${alpha}))`;
 export const inverseGreyAlpha = (alpha: number) => `light-dark(rgba(255,255,255,${alpha}),rgba(0,0,0,${alpha}))`;
-export const primaryAlpha = greyAlpha;
 export const boxShadowColor = (alpha: number) => greyAlpha(alpha);
 export const greyBorder = (thickness: string, alpha: number) => `${thickness} solid ${greyAlpha(alpha)}`;
 export const invertIfDarkMode = (color: string) => `light-dark(${color},${invertHexColor(color)})`;

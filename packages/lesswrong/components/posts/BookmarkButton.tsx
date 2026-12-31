@@ -8,34 +8,6 @@ import { useBookmark } from '../hooks/useBookmark';
 import LWTooltip from '../common/LWTooltip';
 import ForumIcon from '../common/ForumIcon';
 import { BookmarkableCollectionName } from '@/lib/collections/bookmarks/constants';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('BookmarkButton', (theme: ThemeType) => ({
-  container: {
-    cursor: "pointer",
-    color: theme.palette.icon.dim3,
-  },
-  iconWithText: {
-    color: theme.palette.text.dim3,
-    display: "inline-block",
-    marginRight: 20,
-    "@media print": { display: "none" },
-    '& svg': {
-      fontSize: "1.35em",
-      transform: "translateY(6px)",
-      marginLeft: -3,
-      marginRight: -3,
-    },
-  },
-  iconWithTextFriendlyUI: {
-    '& svg': {
-      transform: "translateY(5px)",
-      marginRight: -1,
-    },
-  },
-}))
-
 
 const BookmarkButton = ({documentId, collectionName, initial, withText, placement="right", overrideTooltipText, className}: {
   documentId: string,
@@ -46,16 +18,14 @@ const BookmarkButton = ({documentId, collectionName, initial, withText, placemen
   overrideTooltipText?: string,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const {icon, labelText, hoverText, toggleBookmark} = useBookmark(documentId, collectionName, initial);
   const Component = withText ? "a" : "span";
   return (
     <LWTooltip title={overrideTooltipText ?? hoverText} placement={withText ? "bottom" : placement}>
-      <Component onClick={toggleBookmark} className={classNames({
-        [classes.container]: !withText,
-        [classes.iconWithText]: withText,
-        [classes.iconWithTextFriendlyUI]: withText && isFriendlyUI(),
-      })}>
+      <Component onClick={toggleBookmark} className={classNames(
+        withText ? "mr-5 inline-block text-grey-600 print:hidden [&_svg]:-mx-[3px] [&_svg]:text-[1.35em]" : "cursor-pointer text-grey-400",
+        withText && (isFriendlyUI() ? "[&_svg]:-mr-px [&_svg]:translate-y-[5px]" : "[&_svg]:translate-y-1.5"),
+      )}>
         <ForumIcon
           icon={icon}
           className={className}

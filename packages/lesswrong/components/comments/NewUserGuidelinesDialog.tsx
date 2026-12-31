@@ -1,6 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import React from 'react';
+import classNames from 'classnames';
 import { useNewEvents } from '../../lib/events/withNewEvents';
 import { useUpdateCurrentUser } from '../hooks/useUpdateCurrentUser';
 import { firstCommentAcknowledgeMessageCommentIdSetting } from '@/lib/instanceSettings';
@@ -12,8 +13,6 @@ import LWDialog from "../common/LWDialog";
 import { ContentItemBody } from "../contents/ContentItemBody";
 import ContentStyles from "../common/ContentStyles";
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListQuery = gql(`
   query NewUserGuidelinesDialog($documentId: String) {
@@ -25,23 +24,13 @@ const CommentsListQuery = gql(`
   }
 `);
 
-const styles = defineStyles('NewUserGuidelinesDialog', (theme: ThemeType) => ({
-  moderationGuidelines: {
-    ...theme.typography.body2,
-    padding: 30,
-    fontFamily: theme.typography.postStyle.fontFamily,
-    '& a': {
-      color: theme.palette.primary.main,
-    }
-  }
-}));
+const MODERATION_GUIDELINES_CLASSES = "p-[30px] font-serif text-body2 [&_a]:text-primary-main";
 
 const NewUserGuidelinesDialog = ({onClose, post}: {
   onClose: () => void,
   post: PostsMinimumInfo,
 }) => {
   const { isLW, forumType } = useForumType();
-  const classes = useStyles(styles);
   const updateCurrentUser = useUpdateCurrentUser();
   const { recordEvent } = useNewEvents();
 
@@ -74,10 +63,10 @@ const NewUserGuidelinesDialog = ({onClose, post}: {
   return (
     <AnalyticsContext pageSectionContext="firstCommentAcknowledgeDialog">
       <LWDialog open={true}>
-        <ContentStyles contentType="post" className={classes.moderationGuidelines}>
+        <ContentStyles contentType="post" className={MODERATION_GUIDELINES_CLASSES}>
           {loading && <Loading/>}
           {html &&  <ContentItemBody dangerouslySetInnerHTML={{__html: html }} />}
-          {!html && !loading && <div className={classes.moderationGuidelines}><em>A moderator will need to review your account before your posts will appear publicly.</em></div>}
+          {!html && !loading && <div className={classNames(MODERATION_GUIDELINES_CLASSES, "type-body2")}><em>A moderator will need to review your account before your posts will appear publicly.</em></div>}
         </ContentStyles>
         <DialogActions>
           {isLW && <Button>

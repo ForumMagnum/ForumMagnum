@@ -13,160 +13,17 @@ import ForumDropdown from "../common/ForumDropdown";
 import LWTooltip from "../common/LWTooltip";
 import AnalyticsGraphSkeleton from "./AnalyticsGraphSkeleton";
 import AnalyticsDisclaimers from "./AnalyticsDisclaimers";
-import { defineStyles } from "../hooks/defineStyles";
-import { useStyles } from "../hooks/useStyles";
 import { useCurrentTime } from "@/lib/utils/timeUtil";
-import { breakpoints } from "@/lib/breakpoints";
-
-const CONTROLS_BREAKPOINT = 650;
 
 export const GRAPH_HEIGHT = 300;
 
-/**
- * The garph is rendered as an SVG which includes a built-in left margin - this
- * constant is the offset we need to apply to other elements to make them
- * line up nicely with the graph.
- */
-export const GRAPH_LEFT_MARGIN = 14;
-
-export const styles = defineStyles("AnalyticsGraph", (theme: ThemeType) => ({
-  root: {
-    overflow: "auto hidden",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-    gap: "12px",
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
-  graphContainer: {
-    marginTop: 12,
-    "& .recharts-cartesian-axis-tick-value": {
-      fontWeight: 500,
-    },
-  },
-  fetchingLatest: {
-    fontSize: 14,
-    color: theme.palette.grey[600],
-    fontWeight: 500,
-    // stick to bottom
-    alignSelf: "flex-end",
-    [breakpoints.down('xs')]: {
-      alignSelf: "flex-start",
-      marginBottom: 'auto',
-    }
-  },
-  tooltip: {
-    backgroundColor: theme.palette.background.paper,
-    border: `1px solid ${theme.palette.dropdown.border}`,
-    boxShadow: theme.palette.boxShadow.graphTooltip,
-    padding: 10,
-    borderRadius: theme.borderRadius.small,
-  },
-  date: {
-    fontStyle: theme.palette.fonts.sansSerifStack,
-    fontSize: 12,
-    fontWeight: 600,
-  },
-  tooltipLabel: {
-    fontStyle: theme.palette.fonts.sansSerifStack,
-    fontSize: 12,
-    fontWeight: 500,
-  },
-  notEnoughDataMessage: {
-    color: theme.palette.grey[500],
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
-  controls: {
-    display: "flex",
-    alignItems: "flex-end",
-    gap: "32px",
-    width: "100%",
-    paddingLeft: 18,
-    paddingRight: 28,
-    [`@media(max-width: ${CONTROLS_BREAKPOINT}px)`]: {
-      flexDirection: "column",
-      alignItems: "flex-start",
-      gap: "20px",
-    }
-  },
-  controlFields: {
-    display: "flex",
-    flexDirection: "row",
-    color: theme.palette.grey[900],
-    fontSize: 14,
-    fontWeight: 500,
-    marginBottom: -6,
-    [`@media(max-width: ${CONTROLS_BREAKPOINT}px)`]: {
-      flexWrap: "wrap",
-      marginLeft: -14,
-    },
-  },
-  fieldLabel: {
-    display: "flex",
-    alignItems: "center",
-    ["@media(max-width: 440px)"]: {
-      flexBasis: "50%",
-    },
-    ["@media(max-width: 290px)"]: {
-      flexBasis: "100%",
-    },
-  },
-  checkbox: {
-    padding: '8px 6px 8px 16px',
-  },
-  checkboxIcon: {
-    width: 17,
-    height: 17,
-    border: `1px solid ${theme.palette.grey[900]}`,
-    borderRadius: 3,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkedInnerIcon: {
-    width: 11,
-    height: 11,
-    borderRadius: 2,
-    display: "inline-block",
-    opacity: 0.8,
-  },
-  dateDropdown: {
-    marginLeft: 4,
-    marginBottom: 16,
-    color: theme.palette.grey[1000],
-    "& .MuiButton-label": {
-      fontSize: 18,
-      fontWeight: 600,
-    },
-  },
-  overallStat: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    fontSize: 13,
-    fontWeight: 500,
-  },
-  overallStatContainer: {
-    display: "flex",
-    gap: "32px",
-    flexGrow: 1,
-  },
-  overallStatCount: {
-    fontSize: 32,
-    fontWeight: 700,
-  },
-  overallStatTooltip: {
-    maxWidth: 150,
-    color: theme.palette.grey[0],
-    background: theme.palette.grey[1000],
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    borderRadius: theme.borderRadius.default,
-    padding: "6px 10px",
-    textAlign: "center",
-    fontSize: 12,
-    fontWeight: 500,
-  },
-}));
+export const ANALYTICS_GRAPH_CLASSES = "flex flex-col items-start gap-3 overflow-x-auto overflow-y-hidden";
+const TOOLTIP_CLASSES = "rounded-sm border border-transparent bg-paper p-2.5 shadow-[0_4px_8px_--alpha(var(--lw-color-grey-alpha)/12%)] dark:border-grey-250 dark:shadow-none";
+export const ANALYTICS_GRAPH_CONTROLS_CLASSES = "flex w-full items-end gap-8 pr-7 pl-[18px] max-[651px]:flex-col max-[651px]:items-start max-[651px]:gap-5";
+export const ANALYTICS_GRAPH_CONTROL_FIELDS_CLASSES = "-mb-1.5 flex flex-row text-[14px] font-medium text-grey-900 max-[651px]:-ml-3.5 max-[651px]:flex-wrap";
+const CHECKBOX_ICON_CLASSES = "flex size-[17px] items-center justify-center rounded-sm border border-grey-900";
+const OVERALL_STAT_CLASSES = "flex! flex-col items-center text-[13px] font-medium";
+const OVERALL_STAT_TOOLTIP_CLASSES = "max-w-[150px] rounded-none bg-grey-1000 px-2.5 py-1.5 text-center text-[12px] text-grey-0";
 
 const dateOptions = {
   last7Days: {
@@ -226,14 +83,13 @@ interface ColoredCheckboxProps extends CheckboxProps {
 }
 
 const ColoredCheckbox: React.FC<ColoredCheckboxProps> = ({ fillColor, ...props }: ColoredCheckboxProps) => {
-  const classes = useStyles(styles);
   return (
     <Checkbox
-      className={classes.checkbox}
-      icon={<span className={classes.checkboxIcon}></span>}
+      className="py-2 pr-1.5 pl-4"
+      icon={<span className={CHECKBOX_ICON_CLASSES}></span>}
       checkedIcon={
-        <span className={classes.checkboxIcon}>
-          <span className={classes.checkedInnerIcon} style={{ backgroundColor: fillColor }}></span>
+        <span className={CHECKBOX_ICON_CLASSES}>
+          <span className="inline-block size-[11px] rounded-[2px] opacity-80" style={{ backgroundColor: fillColor }}></span>
         </span>
       }
       {...props}
@@ -252,9 +108,8 @@ export const AnalyticsGraph = ({
   postIds?: string[];
   disclaimerEarliestDate?: Date,
 }) => {
-  const classes = useStyles(styles);
   const LINE_COLORS: Record<AnalyticsField, string> = {
-    reads: useThemeColor(theme => theme.palette.graph.analyticsReads),
+    reads: "#008800",
     views: useThemeColor(theme => theme.palette.primary.main),
     karma: useThemeColor(theme => theme.palette.primary.light),
     comments: useThemeColor(theme => theme.palette.grey[800]),
@@ -332,23 +187,23 @@ export const AnalyticsGraph = ({
     const date = new Date(payload[0].payload["date"]);
 
     return (
-      <div className={classes.tooltip}>
-        <p className={classes.date}>{moment(date).format("MMM DD YYYY")}</p>
+      <div className={TOOLTIP_CLASSES}>
+        <p className="text-[12px] font-semibold">{moment(date).format("MMM DD YYYY")}</p>
         {displayFields.map((field) => (
-          <p key={field} className={classes.tooltipLabel}>
+          <p key={field} className="text-[12px] font-medium">
             {`${startCase(field)}: ${payload[0].payload[field].toLocaleString()}`}
           </p>
         ))}
       </div>
     );
-  }, [classes.date, classes.tooltip, classes.tooltipLabel, displayFields]);
+  }, [displayFields]);
 
   const dateOptionDropdown = (
     <ForumDropdown
       value={dateOption}
       options={dateOptions}
       onSelect={handleDateOptionChange}
-      className={classes.dateDropdown}
+      className="mb-4 ml-1 text-grey-1000 [&_.MuiButton-label]:text-[18px] [&_.MuiButton-label]:font-semibold"
     />
   );
   if (loading || (!userId && !postIds?.length)) {
@@ -359,7 +214,7 @@ export const AnalyticsGraph = ({
 
   if (!dataSeriesToDisplay?.length || dataSeriesToDisplay.length === 1) {
     return (
-      <Typography variant="body1" className={classes.notEnoughDataMessage}>
+      <Typography variant="body1" className="text-grey-500">
         <em>Not enough data for a graph</em>
       </Typography>
     );
@@ -375,34 +230,34 @@ export const AnalyticsGraph = ({
   const strokeWidth = dataSeriesToDisplay.length > 180 ? 2 : 2;
 
   return (
-    <div className={classes.root}>
+    <div className={ANALYTICS_GRAPH_CLASSES}>
       {dateOptionDropdown}
-      <div className={classes.controls}>
-        <div className={classes.overallStatContainer}>
+      <div className={ANALYTICS_GRAPH_CONTROLS_CLASSES}>
+        <div className="flex grow gap-8">
           <LWTooltip
             title="When someone clicks on your post it’s counted as a view"
             placement="bottom"
             tooltip={false}
-            popperClassName={classes.overallStatTooltip}
-            className={classes.overallStat}
+            popperClassName={OVERALL_STAT_TOOLTIP_CLASSES}
+            className={OVERALL_STAT_CLASSES}
           >
-            <div className={classes.overallStatCount}>{overallStats.views}</div>
+            <div className="text-[32px] font-bold">{overallStats.views}</div>
             <div>Views</div>
           </LWTooltip>
           <LWTooltip
             title="When someone views your post for longer than 30 sec it’s counted as a read"
             placement="bottom"
             tooltip={false}
-            popperClassName={classes.overallStatTooltip}
-            className={classes.overallStat}
+            popperClassName={OVERALL_STAT_TOOLTIP_CLASSES}
+            className={OVERALL_STAT_CLASSES}
           >
-            <div className={classes.overallStatCount}>{overallStats.reads}</div>
+            <div className="text-[32px] font-bold">{overallStats.reads}</div>
             <div>Reads</div>
           </LWTooltip>
         </div>
-        <div className={classes.controlFields}>
+        <div className={ANALYTICS_GRAPH_CONTROL_FIELDS_CLASSES}>
           {analyticsFieldsList.map((field) => (
-            <label key={field} className={classes.fieldLabel}>
+            <label key={field} className="flex items-center max-[441px]:basis-1/2 max-[291px]:basis-full">
               <ColoredCheckbox
                 checked={displayFields.includes(field)}
                 onChange={() => toggleField(field as AnalyticsField)}
@@ -413,7 +268,7 @@ export const AnalyticsGraph = ({
           ))}
         </div>
       </div>
-      <ResponsiveContainer width="100%" height={GRAPH_HEIGHT} className={classes.graphContainer}>
+      <ResponsiveContainer width="100%" height={GRAPH_HEIGHT} className="mt-3 [&_.recharts-cartesian-axis-tick-value]:font-medium">
         <LineChart data={dataSeriesToDisplay} height={300} margin={{ right: 30 }}>
           <XAxis
             dataKey="date"
@@ -436,5 +291,3 @@ export const AnalyticsGraph = ({
 };
 
 export default AnalyticsGraph;
-
-

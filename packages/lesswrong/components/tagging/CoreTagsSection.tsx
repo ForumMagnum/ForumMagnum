@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from '../../lib/analyticsEvents';
 import CoreTagCard from "./CoreTagCard";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const TagDetailsFragmentMultiQuery = gql(`
   query multiTagCoreTagsSectionQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -17,29 +16,9 @@ const TagDetailsFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("CoreTagsSection", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 16,
-  },
-  grid: {
-    display: "grid",
-    // tags flow into grid with 2 per row on large screens, 1 per row on small screens
-    gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
-    gridGap: "8px",
-  },
-  showMore: {
-    ...theme.typography.body2,
-    color: theme.palette.primary.main,
-    fontSize: 14,
-    fontWeight: 600,
-    marginTop: 8,
-  }
-}));
-
 const INITIAL_LIMIT = 8;
 
 const CoreTagsSection = () => {
-  const classes = useStyles(styles);
   const { data } = useQuery(TagDetailsFragmentMultiQuery, {
     variables: {
       selector: { coreTags: {} },
@@ -55,13 +34,17 @@ const CoreTagsSection = () => {
   const resultsToDisplay = showAll ? results : results?.slice(0, INITIAL_LIMIT);
   return (
     <AnalyticsContext pageSectionContext="coreTagsSection">
-      <div className={classes.root}>
-        <div className={classes.grid}>
+      <div className="mb-4">
+        <div className={classNames(
+          "grid gap-2",
+          // tags flow into grid with 2 per row on large screens, 1 per row on small screens
+          "grid-cols-[repeat(auto-fit,minmax(310px,1fr))]",
+        )}>
           {resultsToDisplay?.map((tag) => (
             <CoreTagCard key={tag._id} tag={tag} />
           ))}
         </div>
-        <div className={classes.showMore}>
+        <div className="mt-2 type-body2 text-[14px] font-semibold text-primary-main">
           {!!results?.length && results?.length > INITIAL_LIMIT && (
             <a onClick={() => setShowAll(!showAll)}>Show {showAll ? "less" : `${results.length - INITIAL_LIMIT} more`}</a>
           )}

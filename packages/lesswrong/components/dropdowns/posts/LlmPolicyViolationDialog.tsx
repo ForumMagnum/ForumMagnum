@@ -3,7 +3,6 @@ import React, { useState, useRef, useCallback } from 'react';
 import LWDialog from '../../common/LWDialog';
 import { DialogContent } from '../../widgets/DialogContent';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
-import { defineStyles, useStyles } from '../../hooks/useStyles';
 import ContentStyles from '../../common/ContentStyles';
 import Loading from '../../vulcan-core/Loading';
 import { focusLexicalEditorWhenReady } from '../../editor/focusLexicalEditor';
@@ -25,50 +24,6 @@ const llmPolicyViolationTemplateQuery = gql(`
   }
 `);
 
-const styles = defineStyles("LlmPolicyViolationDialog", (theme: ThemeType) => ({
-  dialogContent: {
-    padding: '16px 24px',
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: 600,
-    marginBottom: 12,
-  },
-  description: {
-    fontSize: 14,
-    color: theme.palette.grey[700],
-    marginBottom: 16,
-    lineHeight: '1.5',
-  },
-  editorContainer: {
-    marginBottom: 16,
-    minHeight: 200,
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-    padding: 8,
-  },
-  loadingContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 200,
-  },
-  buttonRow: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    gap: '8px',
-    marginTop: 12,
-  },
-  submitButton: {
-    backgroundColor: theme.palette.error.main,
-    color: theme.palette.text.alwaysWhite,
-    '&:hover': {
-      backgroundColor: theme.palette.error.dark,
-    },
-  },
-}));
-
 function buildAuthorMention(authorDisplayName: string, authorSlug: string): string {
   const profileUrl = `/users/${authorSlug}?mention=user`;
   return `<a href="${escapeHtml(profileUrl)}">@${escapeHtml(authorDisplayName)}</a>`;
@@ -85,7 +40,6 @@ const LlmPolicyViolationDialog = ({post, onClose, onSubmit}: {
   onSubmit: (modCommentHtml: string) => Promise<void>,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const editorContainerRef = useRef<HTMLDivElement>(null);
 
   const authorDisplayName = userGetDisplayName(post.user, forumType);
@@ -112,18 +66,18 @@ const LlmPolicyViolationDialog = ({post, onClose, onSubmit}: {
   return (
     <LWDialog open={true} onClose={onClose} maxWidth="md" fullWidth>
       <DialogContent>
-        <div className={classes.dialogContent}>
-          <div className={classes.title}>LLM Policy Violation</div>
-          <div className={classes.description}>
+        <div className="px-6 py-4">
+          <div className="mb-3 text-[18px] font-semibold">LLM Policy Violation</div>
+          <div className="mb-4 text-[14px] leading-[1.5] text-grey-700">
             This will unlist the post (accessible via link only), post a moderator comment,
             and unapprove the user so their future content requires review.
           </div>
           {(templateLoading || !initialHtml) ? (
-            <div className={classes.loadingContainer}>
+            <div className="flex min-h-[200px] items-center justify-center">
               <Loading />
             </div>
           ) : (
-            <div className={classes.editorContainer} ref={editorContainerRef}>
+            <div className="mb-4 min-h-[200px] rounded-[4px] border border-grey-300 p-2" ref={editorContainerRef}>
               <ContentStyles contentType='comment'>
                 <LazyLexicalEditor
                   data={initialHtml}
@@ -137,12 +91,12 @@ const LlmPolicyViolationDialog = ({post, onClose, onSubmit}: {
               </ContentStyles>
             </div>
           )}
-          <div className={classes.buttonRow}>
+          <div className="mt-3 flex justify-end gap-2">
             <Button onClick={onClose}>
               Cancel
             </Button>
             <Button
-              className={classes.submitButton}
+              className="bg-error-main text-always-white hover:bg-error-dark"
               onClick={handleSubmit}
               disabled={!effectiveHtml}
               variant="contained"

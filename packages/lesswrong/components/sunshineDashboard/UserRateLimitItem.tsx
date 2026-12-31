@@ -3,11 +3,9 @@ import moment from 'moment';
 import React, { useState } from 'react';
 import ClearIcon from '@/lib/vendor/@material-ui/icons/src/Clear'
 import { useForm } from '@tanstack/react-form';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { cancelButtonStyles, submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_CANCEL_BUTTON_CLASSES, FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/formButtonClasses';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { FormComponentDatePicker } from '../form-components/FormComponentDateTime';
 import { FormComponentSelect } from '@/components/form-components/FormComponentSelect';
@@ -21,7 +19,6 @@ import { withDateFields } from '@/lib/utils/dateUtils';
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from "@/lib/generated/gql-codegen";
-import { breakpoints } from "@/lib/breakpoints";
 
 const UserRateLimitDisplayMultiQuery = gql(`
   query multiUserRateLimitUserRateLimitItemQuery($selector: UserRateLimitSelector, $limit: Int, $enableTotal: Boolean) {
@@ -74,65 +71,7 @@ const UserRateLimitDisplayMutation = gql(`
   }
 `);
 
-const styles = defineStyles('UserRateLimitItem', (theme: ThemeType) => ({
-  setRateLimit: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    gap: 6,
-  },
-  rateLimitForm: {
-    [breakpoints.up('md')]: {
-      border: theme.palette.border.normal,
-      paddingLeft: 10,
-      marginTop: 6,
-
-      '& .form-section-default > div': {
-        display: "flex",
-        flexWrap: "wrap",
-      },
-      '& .input-type, & .input-intervalUnit, & .input-intervalLength, & .input-actionsPerInterval': {
-        width: "calc(33% - 12px)",
-        overflow: "hidden",
-        marginRight: 12
-      },
-      '& .input-endedAt': {
-        // width: "calc(33% - 12px)",
-        marginRight: 12
-      },
-      '& .input-endedAt .DatePicker-wrapper': {
-        marginTop: 5
-        // lineHeight: '1.1875em'
-      },
-      '& .form-submit': {
-        display: "flex",
-        justifyContent: "flex-end"
-      }
-    }
-  },
-  newRateLimit: {
-    minWidth: 180
-  },
-  existingRateLimitInfo: {
-    display: "flex",
-    alignItems: "center",
-    paddingTop: 4
-  },
-  clickToEdit: {
-    marginLeft: 10,
-    cursor: "pointer",
-    display: "flex",
-  },
-  clearIcon: {
-    width: 12,
-    height: 12,
-    cursor: "pointer",
-    opacity: .5,
-    marginRight: 10,
-    '&:hover': {
-      opacity: 1
-    },
-  },
-}));
+const FIELD_CLASSES = "my-4 md:mr-3 md:w-[calc(33%-12px)] md:overflow-hidden";
 
 const USER_RATE_LIMIT_TYPES = {
   allComments: "Comments",
@@ -213,20 +152,6 @@ export const getRateLimitDescription = (rateLimit: UserRateLimitDisplay) => {
   return `${USER_RATE_LIMIT_TYPES[rateLimit.type]}, ${rateLimit.actionsPerInterval} per ${intervalDescription}`;
 };
 
-const formStyles = defineStyles('SurveySchedulesForm', (theme: ThemeType) => ({
-  defaultFormSection: {
-    display: 'flex',
-    flexWrap: 'wrap',
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  submitButton: submitButtonStyles(theme),
-  cancelButton: cancelButtonStyles(theme),
-}));
-
-
 // Karma-lifted limits have no end date, and only those have lift fields
 type EditableUserRateLimit = Required<Omit<{
   [k in keyof UpdateUserRateLimitDataInput]-?: NonNullable<UpdateUserRateLimitDataInput[k]>
@@ -257,7 +182,6 @@ export const UserRateLimitsForm = ({
   onSuccess,
   onCancel,
 }: EditableUserRateLimitFormData) => {
-  const classes = useStyles(formStyles);
   const formType = initialData ? 'edit' : 'new';
 
   const [create] = useMutation(UserRateLimitDisplayMutation);
@@ -313,8 +237,8 @@ export const UserRateLimitsForm = ({
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      <div className={classes.defaultFormSection}>
-        <div className={classNames('input-type', classes.fieldWrapper)}>
+      <div className="flex flex-wrap">
+        <div className={FIELD_CLASSES}>
           <form.Field name="type">
             {(field) => (
               <FormComponentSelect
@@ -326,7 +250,7 @@ export const UserRateLimitsForm = ({
           </form.Field>
         </div>
 
-        <div className={classNames('input-intervalUnit', classes.fieldWrapper)}>
+        <div className={FIELD_CLASSES}>
           <form.Field name="intervalUnit">
             {(field) => (
               <FormComponentSelect
@@ -338,7 +262,7 @@ export const UserRateLimitsForm = ({
           </form.Field>
         </div>
 
-        <div className={classNames('input-intervalLength', classes.fieldWrapper)}>
+        <div className={FIELD_CLASSES}>
           <form.Field name="intervalLength">
             {(field) => (
               <MuiTextField
@@ -350,7 +274,7 @@ export const UserRateLimitsForm = ({
           </form.Field>
         </div>
 
-        <div className={classNames('input-actionsPerInterval', classes.fieldWrapper)}>
+        <div className={FIELD_CLASSES}>
           <form.Field name="actionsPerInterval">
             {(field) => (
               <MuiTextField
@@ -362,7 +286,7 @@ export const UserRateLimitsForm = ({
           </form.Field>
         </div>
 
-        <div className={classNames('input-endedAt', classes.fieldWrapper)}>
+        <div className="my-4 md:mr-3 md:[&_.DatePicker-wrapper]:mt-[5px]">
           <form.Field name="endedAt">
             {(field) => (
               <FormComponentDatePicker
@@ -375,9 +299,9 @@ export const UserRateLimitsForm = ({
       </div>
 
 
-      <div className="form-submit">
+      <div className="form-submit md:flex md:justify-end">
         <Button
-          className={classNames("form-cancel", classes.cancelButton)}
+          className={FORM_BUTTONS_CANCEL_BUTTON_CLASSES}
           onClick={(e) => {
             e.preventDefault();
             onCancel();
@@ -391,7 +315,7 @@ export const UserRateLimitsForm = ({
             <Button
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
             >
               Submit
             </Button>
@@ -416,7 +340,6 @@ type UserRateLimitItemProps = {
 });
 
 export const UserRateLimitItem = (props: UserRateLimitItemProps) => {
-  const classes = useStyles(styles);
   const { showForm, showCustomForm, onCustomFormClose } = props;
 
   const userId = props.userId ?? props.user._id;
@@ -474,12 +397,12 @@ export const UserRateLimitItem = (props: UserRateLimitItemProps) => {
   return <div>
     {/** Doesn't have both a comment and post rate limit */}
     {showForm && <>
-      {existingRateLimits.length < 2 && <div className={classes.setRateLimit}>
+      {existingRateLimits.length < 2 && <div className="flex items-end gap-1.5">
         <span>{'Set Rate Limit: '}</span>
         <Select
           value=''
           onChange={(e) => createRateLimit(e.target.value)}
-          className={classes.newRateLimit}
+          className="min-w-[180px]"
         >
           <MenuItem value={COMMENTS_THREE_PER_DAY}>
             Comments (3 per day for 3 weeks)
@@ -496,7 +419,7 @@ export const UserRateLimitItem = (props: UserRateLimitItemProps) => {
           <MenuItem value='custom'>Custom</MenuItem>
         </Select>
       </div>}
-      {(createNewRateLimit || editingExistingRateLimitId || showCustomForm) && <div className={classes.rateLimitForm}>
+      {(createNewRateLimit || editingExistingRateLimitId || showCustomForm) && <div className="md:mt-1.5 md:border md:border-grey-alpha/20 md:pl-2.5">
         <UserRateLimitsForm
           {...existingOrDefaultValue}
           onSuccess={async () => {
@@ -514,16 +437,16 @@ export const UserRateLimitItem = (props: UserRateLimitItemProps) => {
       </div>}
     </>}
     {existingRateLimits.length > 0 && existingRateLimits.map(existingRateLimit =>
-      <div key={`user-rate-limit-${existingRateLimit._id}`} className={classes.existingRateLimitInfo}>
+      <div key={`user-rate-limit-${existingRateLimit._id}`} className="flex items-center pt-1">
         Rate Limit ({getRateLimitDescription(existingRateLimit)})
-        <span className={classes.clickToEdit} onClick={() => setEditingExistingRateLimitId(existingRateLimit._id)}>
+        <span className="ml-2.5 flex cursor-pointer" onClick={() => setEditingExistingRateLimitId(existingRateLimit._id)}>
           <LWTooltip>
             <MetaInfo>{getRemainingIntervalDescription(existingRateLimit)}</MetaInfo>
           </LWTooltip>
         </span>
         <LWTooltip title="End this rate limit">
-          <span className={classes.clickToEdit}>
-            <ClearIcon className={classes.clearIcon} onClick={() => endExistingRateLimit(existingRateLimit._id)} />
+          <span className="ml-2.5 flex cursor-pointer">
+            <ClearIcon className="mr-2.5 size-3 cursor-pointer opacity-50 hover:opacity-100" onClick={() => endExistingRateLimit(existingRateLimit._id)} />
           </span>
         </LWTooltip>
       </div>)}

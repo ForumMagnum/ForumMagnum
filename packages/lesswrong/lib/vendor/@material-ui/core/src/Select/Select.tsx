@@ -55,7 +55,7 @@ export const styles = defineStyles("MuiSelect", theme => ({
     '&:focus': {
       // Show that it's not an text input
       background:
-        theme.palette.type === 'light' ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)',
+        theme.dark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
       borderRadius: 0, // Reset Chrome style
     },
     // Remove Firefox focus border

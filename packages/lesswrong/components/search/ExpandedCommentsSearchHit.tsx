@@ -8,64 +8,15 @@ import UserNameDeleted from "../users/UserNameDeleted";
 import SearchResultRow from "./SearchResultRow";
 import SearchHighlight, { SearchSnippet } from "./SearchHighlight";
 import { SearchAuthorName, SearchPostTitle } from "./SearchHoverLinks";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("ExpandedCommentsSearchHit", (theme: ThemeType) => ({
-  root: {
-    maxWidth: 600,
-    paddingRight: 44,
-    paddingTop: 2,
-    paddingBottom: 2,
-    cursor: 'pointer',
-  },
-  authorRow: {
-    display: "flex",
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: 16,
-    rowGap: '3px',
-    color: theme.palette.grey[600],
-    fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
-    marginTop: 2
-  },
-  metaInfo: {
-    display: "flex",
-    alignItems: 'center',
-    columnGap: 3
-  },
-  title: {
-    display: 'flex',
-    alignItems: 'center',
-    columnGap: 6,
-    fontSize: theme.typography.postsItemTitle.fontSize,
-    lineHeight: '24px',
-    fontFamily: theme.typography.postStyle.fontFamily,
-    color: theme.palette.text.normal,
-    fontWeight: 400,
-  },
-  tagIcon: {
-    fontSize: 14,
-    color: theme.palette.grey[600],
-  },
-  snippet: {
-    overflowWrap: "break-word",
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    wordBreak: "break-word",
-    fontSize: 14,
-    lineHeight: '21px',
-    color: theme.palette.grey[700],
-    marginTop: 5
-  }
-}))
+const TITLE_CLASSES = "flex items-center gap-x-1.5 font-serif text-[16.9px] leading-6 font-normal text-normal";
+const SNIPPET_CLASSES = "mt-[5px] font-sans text-[14px] leading-[21px] wrap-anywhere text-grey-700";
 
 const ExpandedCommentsSearchHit = ({hit, icon, compact}: {
   hit: Hit<any>,
   icon?: React.ReactNode,
   compact?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const comment: SearchComment = hit
   const [hovered, setHovered] = useState(false);
   
@@ -81,30 +32,29 @@ const ExpandedCommentsSearchHit = ({hit, icon, compact}: {
     url = tagGetCommentLink({tagSlug: comment.tagSlug, commentId: comment._id, tagCommentType: comment.tagCommentType})
   }
 
-  return <SearchResultRow href={url} label={comment.postTitle ?? comment.tagName ?? "Comment"} icon={icon} compact={compact} className={classes.root} onPointerEnter={() => setHovered(true)}>
+  return <SearchResultRow href={url} label={comment.postTitle ?? comment.tagName ?? "Comment"} icon={icon} compact={compact} className="max-w-[600px] cursor-pointer py-0.5 pr-11" onPointerEnter={() => setHovered(true)}>
     <div>
-      {comment.postTitle && <div className={classes.title}>
+      {comment.postTitle && <div className={TITLE_CLASSES}>
         {comment.postId ? <SearchPostTitle postId={comment.postId} href={url}>{comment.postTitle}</SearchPostTitle> : comment.postTitle}
       </div>}
-      {!comment.postTitle && comment.tagName && <div className={classes.title}>
-        <TagIcon className={classes.tagIcon} />
+      {!comment.postTitle && comment.tagName && <div className={TITLE_CLASSES}>
+        <TagIcon className="text-[14px] text-grey-600" />
         {comment.tagName}
       </div>}
-      <div className={classes.authorRow}>
+      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-4 gap-y-[3px] font-sans text-[13px] text-grey-600">
         {comment.authorSlug ? <SearchAuthorName userId={comment.userId} slug={comment.authorSlug} load={hovered}>
           <SearchHighlight hit={hit} attribute="authorDisplayName">{comment.authorDisplayName}</SearchHighlight>
         </SearchAuthorName> : <UserNameDeleted />}
         <span>{comment.baseScore ?? 0} karma</span>
         <FormatDate date={comment.createdAt} />
       </div>
-      <div className={classes.snippet}>
-        <SearchSnippet className={classes.snippet} attribute="body" hit={hit} />
+      <div className={SNIPPET_CLASSES}>
+        <SearchSnippet className={SNIPPET_CLASSES} attribute="body" hit={hit} />
       </div>
     </div>
   </SearchResultRow>
 }
 
 export default ExpandedCommentsSearchHit;
-
 
 

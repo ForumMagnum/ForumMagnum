@@ -49,7 +49,7 @@ export const styles = defineStyles("MuiSwitch", theme => ({
     padding: 0,
     height: 48,
     width: 48,
-    color: theme.palette.type === 'light' ? theme.palette.grey[50] : theme.palette.grey[400],
+    color: theme.dark ? theme.palette.grey[400] : theme.palette.grey[50],
     transition: theme.transitions.create('transform', {
       duration: theme.transitions.duration.shortest,
     }),
@@ -82,13 +82,13 @@ export const styles = defineStyles("MuiSwitch", theme => ({
   /* Styles applied to the internal SwitchBase component's disabled class. */
   disabled: {
     '& + $bar': {
-      opacity: theme.palette.type === 'light' ? 0.12 : 0.1,
+      opacity: theme.dark ? 0.1 : 0.12,
     },
     '& $icon': {
       boxShadow: theme.shadows[1],
     },
     '&$switchBase': {
-      color: theme.palette.type === 'light' ? theme.palette.grey[400] : theme.palette.grey[800],
+      color: theme.dark ? theme.palette.grey[800] : theme.palette.grey[400],
       '& + $bar': {
         backgroundColor: theme.palette.greyAlpha(1.0),
       },
@@ -109,7 +109,7 @@ export const styles = defineStyles("MuiSwitch", theme => ({
       duration: theme.transitions.duration.shortest,
     }),
     backgroundColor: theme.palette.greyAlpha(1.0),
-    opacity: theme.palette.type === 'light' ? 0.38 : 0.3,
+    opacity: theme.dark ? 0.3 : 0.38,
   },
 }), {stylePriority: -10});
 

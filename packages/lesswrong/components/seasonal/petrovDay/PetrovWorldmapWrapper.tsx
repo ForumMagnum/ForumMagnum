@@ -1,53 +1,17 @@
 import React from 'react';
 import { WrappedReactMapGL } from '@/components/community/WrappedReactMapGL';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PetrovWorldmapWrapper', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-    zIndex: theme.zIndexes.petrovDayButton,
-    position:"relative",
-    height: 520,
-  },
-  panelBacking: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: "100%",
-    height: 520,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.palette.panelBackground.darken40,
-  },
-  panel: {
-    backgroundColor: theme.palette.grey[100],
-    paddingTop: 16,
-    paddingLeft: 24,
-    paddingRight: 24,
-    paddingBottom: 16,
-    borderRadius: 5,
-    boxShadow: `0 0 10px ${theme.palette.grey[800]}`,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center"
-  },
-}));
 
 export const PetrovWorldmapWrapper = ({children}: {
   children: React.ReactNode
 }) => {
-  const classes = useStyles(styles);
-
-  return <div className={classes.root}>
+  return <div className="relative z-petrov-day-button h-[520px] type-comment">
       <WrappedReactMapGL
         zoom={2}
         width="100%"
         height="100%"
       />
-      <div className={classes.panelBacking}>
-        <div className={classes.panel}>
+      <div className="absolute top-0 left-0 flex h-[520px] w-full items-center justify-center bg-panel-darken40">
+        <div className="flex flex-col items-center rounded-[5px] bg-grey-100 px-6 py-4 shadow-[0_0_10px_var(--lw-color-grey-800)]">
           {children}
         </div>
       </div>

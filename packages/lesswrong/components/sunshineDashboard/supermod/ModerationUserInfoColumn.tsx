@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import classNames from 'classnames';
 import ModerationUserIdentityColumn from './ModerationUserIdentityColumn';
 import ModerationUserStatsColumn from './ModerationUserStatsColumn';
 import ModerationUserBioColumn from './ModerationUserBioColumn';
@@ -9,28 +9,6 @@ import ModeratorNotes from './ModeratorNotes';
 import { getPrimaryDisplayedModeratorAction, partitionModeratorActions } from './groupings';
 import UserAutoRateLimitsDisplay from '../ModeratorUserInfo/UserAutoRateLimitsDisplay';
 import type { InboxAction } from './inboxReducer';
-
-const styles = defineStyles('ModerationUserInfoColumn', (theme: ThemeType) => ({
-  header: {
-    padding: '12px 14px',
-    borderBottom: theme.palette.border.normal,
-    backgroundColor: theme.palette.grey[50],
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 16,
-    flexGrow: 1,
-    // Let a long bio shrink; scroll the header if the rest overflows
-    minHeight: 0,
-    overflow: 'auto',
-    ...theme.typography.commentStyle,
-  },
-  rightSection: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-    flex: 1,
-  },
-}));
 
 const ModerationUserInfoColumn = ({
   user,
@@ -45,12 +23,15 @@ const ModerationUserInfoColumn = ({
   currentUser: UsersCurrent;
   dispatch: React.ActionDispatch<[action: InboxAction]>;
 }) => {
-  const classes = useStyles(styles);
   const { fresh: freshModeratorActions } = partitionModeratorActions(user);
   const likelyReviewTrigger = [...new Set(freshModeratorActions.map(action => getPrimaryDisplayedModeratorAction(action.type)))].reverse().at(0);
 
   return (
-    <div className={classes.header}>
+    <div className={classNames(
+      "flex grow flex-col gap-4 overflow-auto border-b border-grey-alpha/20 bg-grey-50 px-3.5 py-3",
+      // Let a long bio shrink; scroll the header if the rest overflows
+      "min-h-0",
+    )}>
       <ModerationUserIdentityColumn user={user} likelyReviewTrigger={likelyReviewTrigger} />
       <ModeratorNotes user={user} currentUser={currentUser} dispatch={dispatch} />
 

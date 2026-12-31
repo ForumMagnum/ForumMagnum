@@ -18,7 +18,6 @@ import { LocationFormComponent } from "@/components/form-components/LocationForm
 import { MuiTextField } from "@/components/form-components/MuiTextField";
 import { MultiSelectButtons } from "@/components/form-components/MultiSelectButtons";
 import { FormComponentDatePicker } from "../form-components/FormComponentDateTime";
-import { submitButtonStyles } from "@/components/tanstack-form-components/TanStackSubmit";
 import { useFormErrors } from "@/components/tanstack-form-components/BaseAppForm";
 import LWTooltip from "../common/LWTooltip";
 import Error404 from "../common/Error404";
@@ -40,11 +39,9 @@ import { useAutoSavePostFields } from "./useAutoSavePostFields";
 import { getDefaultEditorUserMode, getAvailableEditorModes, editorModeLabels, editorModeIcons, type EditorUserModeType } from "../editor/lexicalPlugins/suggestions/EditorUserMode";
 import { useEventListener } from "../hooks/useEventListener";
 import { accessLevelCan, type CollaborativeEditingAccessLevel } from "@/lib/collections/posts/collabEditingPermissions";
-import { LW_POST_TITLE_FONT_SIZE } from "../posts/PostsPage/PostsPageTitle";
 import CollabEditorPermissionsNotices from "../editor/CollabEditorPermissionsNotices";
 import { gql } from "@/lib/generated/gql-codegen";
 import type { EditorTypeString } from "../editor/Editor";
-import { breakpoints } from "@/lib/breakpoints";
 import { useMessages } from "../common/withMessages";
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
@@ -70,348 +67,7 @@ const PostsEditMutationFragmentMutation = gql(`
   }
 `);
 
-const ICON_BUTTON_SIZE = 34;
-
-const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  formSubmit: {
-    display: "flex",
-    flexWrap: "wrap",
-    marginTop: 20,
-  },
-  submitButton: submitButtonStyles(theme),
-  topRightControls: {
-    position: "fixed",
-    top: "var(--editor-right-rail-top)",
-    right: 20,
-    zIndex: theme.zIndexes.hideTableOfContentsButton + 2,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: 10,
-    transition: "top 0.2s ease-in-out",
-    [breakpoints.down("sm")]: {
-      display: "none",
-    },
-  },
-  iconButton: {
-    width: ICON_BUTTON_SIZE,
-    height: ICON_BUTTON_SIZE,
-    borderRadius: 999,
-    border: theme.palette.greyBorder("1px", 0.16),
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.greyAlpha(0.75),
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    cursor: "pointer",
-    transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease",
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.96),
-      borderColor: theme.palette.greyAlpha(0.25),
-      background: theme.palette.background.pageActiveAreaBackground,
-    },
-    "&:disabled": {
-      cursor: "not-allowed",
-      opacity: 0.45,
-    },
-  },
-  iconButtonActive: {
-    color: theme.palette.greyAlpha(0.98),
-    borderColor: theme.palette.greyAlpha(0.34),
-    background: theme.palette.background.pageActiveAreaBackground,
-    boxShadow: `0 0 0 1px ${theme.palette.greyAlpha(0.08)} inset`,
-  },
-  commentsButton: {
-    // Positioning context for UnanchoredCommentsBadge
-    position: "relative",
-  },
-  iconButtonDisconnected: {
-    borderColor: theme.palette.warning.main,
-    color: theme.palette.warning.main,
-  },
-  editorModeSelector: {
-    position: 'relative',
-    width: ICON_BUTTON_SIZE,
-    height: ICON_BUTTON_SIZE,
-  },
-  editorModeSelectorInner: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    height: ICON_BUTTON_SIZE,
-    borderRadius: 999,
-    background: theme.palette.panelBackground.default,
-    boxShadow: `inset 0 0 0 1px ${theme.palette.greyAlpha(0.16)}`,
-    overflow: 'hidden',
-    maxWidth: ICON_BUTTON_SIZE,
-    transition: 'max-width 0.25s ease, box-shadow 0.15s ease',
-    '&:hover': {
-      maxWidth: ICON_BUTTON_SIZE * 3,
-      boxShadow: `inset 0 0 0 1px ${theme.palette.greyAlpha(0.25)}`,
-    },
-  },
-  editorModeOption: {
-    width: ICON_BUTTON_SIZE,
-    height: ICON_BUTTON_SIZE,
-    minWidth: ICON_BUTTON_SIZE,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    background: 'none',
-    border: 'none',
-    borderRadius: 999,
-    padding: 0,
-    color: theme.palette.greyAlpha(0.45),
-    transition: 'color 0.15s ease, background-color 0.15s ease',
-    '&:hover': {
-      color: theme.palette.greyAlpha(0.96),
-      background: theme.palette.greyAlpha(0.08),
-    },
-  },
-  editorModeOptionActive: {
-    color: theme.palette.primary.main,
-    '&:hover': {
-      color: theme.palette.primary.dark,
-    },
-  },
-  editorModeActiveOverlay: {
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    width: ICON_BUTTON_SIZE,
-    height: ICON_BUTTON_SIZE,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 999,
-    color: theme.palette.greyAlpha(0.75),
-    background: theme.palette.panelBackground.default,
-    transition: 'opacity 0.15s ease',
-    '$editorModeSelectorInner:hover &': {
-      opacity: 0,
-      pointerEvents: 'none',
-    },
-  },
-  publishIconButton: {
-    background: theme.palette.buttons.alwaysPrimary,
-    border: "none",
-    color: theme.palette.text.alwaysWhite,
-    "&:hover": {
-      background: theme.palette.primary.dark,
-      color: theme.palette.text.alwaysWhite,
-    },
-  },
-  publishIconButtonActive: {
-    background: theme.palette.primary.dark,
-    boxShadow: `0 0 0 1px ${theme.palette.primary.main}`,
-  },
-  icon: {
-    width: 16,
-    height: 16,
-  },
-  // Metadata row below title — matches LWPostsPageHeader.authorAndSecondaryInfo exactly
-  metadataRow: {
-    display: "flex",
-    alignItems: "baseline",
-    columnGap: 20,
-    ...theme.typography.commentStyle,
-    fontSize: 16,
-    flexWrap: "wrap",
-    color: theme.palette.text.dim3,
-    marginTop: 12,
-    marginBottom: 96,
-  },
-  metaAuthorInfo: {
-    color: theme.palette.text.primary,
-  },
-  metaAuthorName: {
-    fontWeight: 600,
-  },
-  metaCoauthorName: {
-    fontWeight: 600,
-  },
-  metaCoauthorRemove: {
-    cursor: "pointer",
-    marginLeft: 3,
-    opacity: 0.35,
-    "&:hover": {
-      opacity: 0.7,
-    },
-  },
-  addCoauthorButton: {
-    ...theme.typography.commentStyle,
-    display: "inline",
-    background: "none",
-    border: "none",
-    padding: "0 2px",
-    margin: 0,
-    marginLeft: 2,
-    cursor: "pointer",
-    color: theme.palette.text.dim3,
-    opacity: 0.4,
-    fontSize: "1.1em",
-    lineHeight: 1,
-    verticalAlign: "baseline",
-    "&:hover": {
-      opacity: 0.85,
-    },
-  },
-  metaDate: {
-    cursor: "default",
-  },
-  disconnectedIndicator: {
-    color: theme.palette.warning.main,
-  },
-  disconnectedIcon: {
-    width: 14,
-    height: 14,
-    marginBottom: -2,
-  },
-  // Linkpost toggle styled as inline text link, matching metadata row aesthetic
-  linkpostToggle: {
-    ...theme.typography.commentStyle,
-    display: "inline",
-    background: "none",
-    border: "none",
-    padding: 0,
-    margin: 0,
-    cursor: "pointer",
-    color: theme.palette.text.dim3,
-    opacity: 0.5,
-    fontSize: "inherit",
-    lineHeight: "inherit",
-    "&:hover": {
-      opacity: 1,
-    },
-  },
-  linkpostToggleActive: {
-    opacity: 1,
-    color: "inherit",
-    "&:hover": {
-      opacity: 0.75,
-    },
-  },
-  // Inline linkpost URL input — sits inside the metadata row as a flex item
-  linkpostInputWrapper: {
-    display: "inline-flex",
-    alignItems: "baseline",
-    gap: 4,
-  },
-  linkpostInput: {
-    ...theme.typography.commentStyle,
-    fontSize: "inherit",
-    width: 200,
-    border: "none",
-    borderBottom: theme.palette.greyBorder("1px", 0.3),
-    padding: "0 2px 1px",
-    color: theme.palette.text.normal,
-    background: "transparent",
-    outline: "none",
-    "&:focus": {
-      borderBottomColor: theme.palette.greyAlpha(0.6),
-    },
-    "&::placeholder": {
-      color: theme.palette.text.dim3,
-      opacity: 0.6,
-    },
-  },
-  linkpostConfirmButton: {
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    background: "none",
-    border: "none",
-    padding: 0,
-    margin: 0,
-    marginLeft: 2,
-    cursor: "pointer",
-    color: theme.palette.text.dim3,
-    opacity: 0.5,
-    "&:hover": {
-      opacity: 1,
-    },
-  },
-  linkpostConfirmIcon: {
-    width: 14,
-    height: 14,
-  },
-  // Inline linkpost display (after URL is set) — matches live post page style
-  linkpostDisplay: {
-    display: "inline",
-  },
-  linkpostLink: {
-    color: "inherit",
-    textDecoration: "none",
-    "&:hover": {
-      textDecoration: "underline",
-    },
-  },
-  linkpostEditIcon: {
-    ...theme.typography.commentStyle,
-    display: "inline",
-    background: "none",
-    border: "none",
-    padding: 0,
-    margin: 0,
-    marginLeft: 6,
-    cursor: "pointer",
-    color: theme.palette.text.dim3,
-    opacity: 0.35,
-    fontSize: 12,
-    verticalAlign: "baseline",
-    "&:hover": {
-      opacity: 0.7,
-    },
-  },
-  coauthorSearchRow: {
-    marginTop: -28,
-    marginBottom: 24,
-    maxWidth: 300,
-    ...theme.typography.commentStyle,
-    "& .UsersSearchInput-input": {
-      ...theme.typography.commentStyle,
-      fontSize: 13,
-      "& .MuiSvgIcon-root": {
-        fontSize: 18,
-        color: theme.palette.greyAlpha(0.35),
-      },
-    },
-    "& .MuiInputBase-input": {
-      ...theme.typography.commentStyle,
-      fontSize: 13,
-    },
-  },
-  // Override EditTitle margins to match LWPostsPageHeader layout:
-  // LWPostsPageHeader uses paddingTop: 110 on its wrapper; we replicate
-  // by keeping marginTop on EditTitle and zeroing out marginBottom
-  // (the metadata row provides spacing below instead).
-  titleWithMetadata: {
-    "& .EditTitle-root": {
-      marginBottom: 0,
-    },
-  },
-  readOnlyTitle: {
-    ...theme.typography.display3,
-    ...theme.typography.headerStyle,
-    fontSize: LW_POST_TITLE_FONT_SIZE,
-    lineHeight: '1.1',
-    textWrap: 'balance',
-    marginTop: 110,
-    marginBottom: 0,
-  },
-  mobileBottomPadding: {
-    [breakpoints.down("md")]: {
-      paddingBottom: 72,
-    },
-  },
+const formStyles = defineStyles('PostForm', () => ({
   '@global': {
     ':root': {
       '--editor-right-rail-top': '20px',
@@ -423,6 +79,12 @@ const formStyles = defineStyles('PostForm', (theme: ThemeType) => ({
     },
   },
 }));
+
+const ROUND_BUTTON_CLASSES = "flex size-[34px] cursor-pointer items-center justify-center rounded-full transition-[background-color,color,border-color] duration-150 disabled:cursor-not-allowed disabled:opacity-45";
+const ICON_BUTTON_CLASSES = classNames(ROUND_BUTTON_CLASSES, "border bg-panel-default hover:border-grey-alpha/25 hover:text-grey-alpha/96");
+const ICON_BUTTON_ACTIVE_CLASSES = "border-grey-alpha/34 text-grey-alpha/98 shadow-[inset_0_0_0_1px_--alpha(var(--lw-color-grey-alpha)/8%)]";
+const ICON_BUTTON_INACTIVE_CLASSES = "border-grey-alpha/16 text-grey-alpha/75";
+const LINKPOST_CONFIRM_BUTTON_CLASSES = "my-0 mr-0 ml-0.5 inline-flex cursor-pointer items-center justify-center border-none bg-transparent p-0 text-grey-600 opacity-50 hover:opacity-100";
 
 const ON_SUBMIT_META: PostSubmitMeta = {};
 
@@ -446,7 +108,7 @@ const PostForm = ({
   onSuccess: (doc: PostsEditMutationFragment, options?: { submitOptions: PostSubmitMeta }) => void;
   onTitleChange?: (title: string) => void;
 }) => {
-  const classes = useStyles(formStyles);
+  useStyles(formStyles);
   const currentUser = useCurrentUser();
   const [editorType, setEditorType] = useState<string | undefined>(initialData.contents?.originalContents.type);
   const isAboveMobile = useIsAboveBreakpoint("md", false);
@@ -623,48 +285,54 @@ const PostForm = ({
   return (
     <EditorUserModeContext.Provider value={editorUserModeContext}>
     <InlineCommentsPanelContext.Provider value={inlineCommentsContext}>
-    <form className={classes.mobileBottomPadding} onSubmit={(e) => {
+    <form className="max-lg:pb-[72px]" onSubmit={(e) => {
       e.preventDefault();
       e.stopPropagation();
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
 
-      <div className={classes.topRightControls}>
+      <div className="fixed top-(--editor-right-rail-top) right-5 z-[calc(--theme(--z-index-hide-table-of-contents-button)+2)] flex flex-col items-center gap-2.5 transition-[top] duration-200 ease-in-out max-md:hidden">
         {canEditMetadata && <>
           <LWTooltip title="Publishing menu" placement="left">
           <button
             type="button"
             className={classNames(
-              "editor-sidebar-toggle",
-              classes.iconButton,
-              classes.publishIconButton,
-              sidebarPanel === "publish" && classes.iconButtonActive,
-              sidebarPanel === "publish" && classes.publishIconButtonActive,
+              ROUND_BUTTON_CLASSES,
+              "editor-sidebar-toggle PostForm-publishIconButton border-none text-always-white hover:bg-primary-dark",
+              sidebarPanel === "publish" ? "bg-primary-dark shadow-[0_0_0_1px_var(--lw-color-primary-main)]" : "bg-always-primary",
             )}
             onClick={() => setSidebarPanel((panel) => panel === "publish" ? null : "publish")}
           >
-            <ForumIcon icon="PublishSettings" className={classes.icon} />
+            <ForumIcon icon="PublishSettings" className="[--icon-size:16px]" />
           </button>
           </LWTooltip>
           <LWTooltip title="Sharing and collaboration" placement="left">
           <button
             type="button"
-            className={classNames("editor-sidebar-toggle", classes.iconButton, sidebarPanel === "sharing" && classes.iconButtonActive)}
+            className={classNames(
+              ICON_BUTTON_CLASSES,
+              "editor-sidebar-toggle",
+              sidebarPanel === "sharing" ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_INACTIVE_CLASSES,
+            )}
             title={sidebarPanel === "sharing" ? "Hide sharing panel" : "Share & collaborate"}
             onClick={() => setSidebarPanel((panel) => panel === "sharing" ? null : "sharing")}
           >
-            <ForumIcon icon="GroupAdd" className={classes.icon} />
+            <ForumIcon icon="GroupAdd" className="[--icon-size:16px]" />
           </button>
           </LWTooltip>
           <LWTooltip title="Settings" placement="left">
           <button
             type="button"
-            className={classNames("editor-sidebar-toggle", classes.iconButton, sidebarPanel === "settings" && classes.iconButtonActive)}
+            className={classNames(
+              ICON_BUTTON_CLASSES,
+              "editor-sidebar-toggle",
+              sidebarPanel === "settings" ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_INACTIVE_CLASSES,
+            )}
             title={sidebarPanel === "settings" ? "Hide settings" : "Show settings"}
             onClick={() => setSidebarPanel((panel) => panel === "settings" ? null : "settings")}
           >
-            <ForumIcon icon="Settings" className={classes.icon} />
+            <ForumIcon icon="Settings" className="[--icon-size:16px]" />
           </button>
           </LWTooltip>
         </>}
@@ -677,31 +345,36 @@ const PostForm = ({
         >
         <button
           type="button"
-          className={classNames(classes.iconButton, classes.commentsButton, showComments && classes.iconButtonActive)}
+          className={classNames(
+            ICON_BUTTON_CLASSES,
+            // Positioning context for UnanchoredCommentsBadge
+            "relative",
+            showComments ? ICON_BUTTON_ACTIVE_CLASSES : ICON_BUTTON_INACTIVE_CLASSES,
+          )}
           title={showComments ? "Hide comments" : "Show comments"}
           onClick={() => {
             setSidebarPanel(null);
             setShowComments((v) => !v);
           }}
         >
-          <ForumIcon icon="Comment" className={classes.icon} />
+          <ForumIcon icon="Comment" className="[--icon-size:16px]" />
           <UnanchoredCommentsBadge />
         </button>
         </LWTooltip>}
         {editorType === "lexical" && (
-          <div className={classes.editorModeSelector}>
-            <div className={classes.editorModeSelectorInner}>
+          <div className="relative size-[34px]">
+            <div className="group/editor-mode-selector absolute top-0 right-0 flex h-[34px] max-w-[34px] items-center justify-end overflow-hidden rounded-full bg-panel-default shadow-[inset_0_0_0_1px_--alpha(var(--lw-color-grey-alpha)/16%)] [transition:max-width_0.25s_ease,box-shadow_0.15s_ease] hover:max-w-[102px] hover:shadow-[inset_0_0_0_1px_--alpha(var(--lw-color-grey-alpha)/25%)]">
               {availableModes.map(mode => (
                 <LWTooltip key={mode} title={editorModeLabels[mode]} placement="bottom">
                   <button
                     type="button"
                     className={classNames(
-                      classes.editorModeOption,
-                      mode === userMode && classes.editorModeOptionActive,
+                      "flex size-[34px] min-w-[34px] cursor-pointer items-center justify-center rounded-full border-none bg-transparent p-0 transition-[color,background-color] duration-150 hover:bg-grey-alpha/8",
+                      mode === userMode ? "text-primary-main hover:text-primary-dark" : "text-grey-alpha/45 hover:text-grey-alpha/96",
                     )}
                     onClick={() => setUserMode(mode)}
                   >
-                    <ForumIcon icon={editorModeIcons[mode]} className={classes.icon} />
+                    <ForumIcon icon={editorModeIcons[mode]} className="[--icon-size:16px]" />
                   </button>
                 </LWTooltip>
               ))}
@@ -712,8 +385,8 @@ const PostForm = ({
                 }
                 placement="bottom-end"
               >
-                <div className={classes.editorModeActiveOverlay}>
-                  <ForumIcon icon={editorModeIcons[userMode]} className={classes.icon} />
+                <div className="absolute top-0 right-0 flex size-[34px] items-center justify-center rounded-full bg-panel-default text-grey-alpha/75 transition-opacity duration-150 group-hover/editor-mode-selector:pointer-events-none group-hover/editor-mode-selector:opacity-0">
+                  <ForumIcon icon={editorModeIcons[userMode]} className="[--icon-size:16px]" />
                 </div>
               </LWTooltip>
             </div>
@@ -730,7 +403,14 @@ const PostForm = ({
           {(title) => <SyncTitleToParent title={title} onTitleChange={onTitleChange} />}
         </form.Subscribe>}
         {canEditMetadata ? (
-          <div className={classNames('form-component-EditTitle', showMetadataRow && classes.titleWithMetadata)}>
+          <div className={classNames(
+            "form-component-EditTitle",
+            // Override EditTitle margins to match LWPostsPageHeader layout:
+            // LWPostsPageHeader uses paddingTop: 110 on its wrapper; we replicate
+            // by keeping marginTop on EditTitle and zeroing out marginBottom
+            // (the metadata row provides spacing below instead).
+            showMetadataRow && "[&_.EditTitle-root]:mb-0",
+          )}>
             <form.Field name="title">
               {(field) => (
                 <EditTitle
@@ -741,7 +421,7 @@ const PostForm = ({
             </form.Field>
           </div>
         ) : (
-          <div className={classes.readOnlyTitle}>
+          <div className="type-display3 mt-[110px] mb-0 font-header text-[3.75rem] leading-[1.1] text-balance">
             {initialData.title}
           </div>
         )}
@@ -750,18 +430,22 @@ const PostForm = ({
 
       {showMetadataRow && (
         <LegacyFormGroupLayout groupStyling={false} paddingStyling={false}>
-          <div className={classes.metadataRow}>
-            <span className={classes.metaAuthorInfo}>
+          <div className={classNames(
+            "type-content-numerals",
+            // Metadata row below title — matches LWPostsPageHeader.authorAndSecondaryInfo exactly
+            "mt-3 mb-24 flex flex-wrap items-baseline gap-x-5 text-[16px] text-grey-600",
+          )}>
+            <span className="text-primary">
               by{" "}
-              <Link to={userGetProfileUrl(initialData.user ?? currentUser)} className={classes.metaAuthorName}>
+              <Link to={userGetProfileUrl(initialData.user ?? currentUser)} className="font-semibold">
                 {initialData.user?.displayName ?? currentUser?.displayName}
               </Link>
               <form.Field name="coauthorUserIds">
                 {(field) => <>
                   {(field.state.value ?? []).map((userId) => (
                     <span key={userId}>
-                      , <UsersNameWrapper documentId={userId} simple className={classes.metaCoauthorName} />
-                      {canEditMetadata && <span className={classes.metaCoauthorRemove} onClick={() => {
+                      , <UsersNameWrapper documentId={userId} simple className="font-semibold" />
+                      {canEditMetadata && <span className="ml-[3px] cursor-pointer opacity-35 hover:opacity-70" onClick={() => {
                         field.handleChange((field.state.value ?? []).filter((uid) => uid !== userId));
                       }}>&times;</span>}
                     </span>
@@ -770,7 +454,7 @@ const PostForm = ({
                     <LWTooltip title="Add co-author">
                       <button
                         type="button"
-                        className={classes.addCoauthorButton}
+                        className="my-0 mr-0 ml-0.5 inline cursor-pointer border-none bg-transparent px-0.5 py-0 align-baseline type-comment text-[1.1em] leading-none text-grey-600 opacity-40 hover:opacity-85"
                         aria-label="Add co-author"
                         onClick={() => setShowCoauthorSearch((v) => !v)}
                       >
@@ -782,7 +466,7 @@ const PostForm = ({
               </form.Field>
             </span>
 
-            <span className={classes.metaDate}>
+            <span className="cursor-default">
               {initialData.draft === false && initialData.postedAt
                 ? <FormatDate date={initialData.postedAt} format="Do MMM YYYY" />
                 : "Draft"
@@ -797,22 +481,25 @@ const PostForm = ({
                 if (isLinkpost && url && linkpostDomain && !editingLinkpostUrl) {
                   // Show "Linkpost for domain.com" with edit icon
                   return (
-                    <span className={classes.linkpostDisplay}>
+                    <span
+                      // Inline linkpost display (after URL is set) — matches live post page style
+                      className="inline"
+                    >
                       <LWTooltip title={<div>View the original at:<br/>{url}</div>}>
-                        <a href={url} target="_blank" rel="noopener noreferrer" className={classes.linkpostLink}>
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-inherit no-underline hover:underline">
                           Linkpost for {linkpostDomain}
                         </a>
                       </LWTooltip>
                       <button
                         type="button"
-                        className={classes.linkpostEditIcon}
+                        className="my-0 mr-0 ml-1.5 inline cursor-pointer border-none bg-transparent p-0 align-baseline type-comment text-[12px] text-grey-600 opacity-35 hover:opacity-70"
                         title="Edit linkpost URL"
                         onClick={() => {
                           setLinkpostUrlBeforeEdit(url);
                           setEditingLinkpostUrl(true);
                         }}
                       >
-                        <ForumIcon icon="Edit" className={classes.icon} />
+                        <ForumIcon icon="Edit" className="[--icon-size:16px]" />
                       </button>
                     </span>
                   );
@@ -821,10 +508,17 @@ const PostForm = ({
                 if (isLinkpost) {
                   // Show "Linkpost for" label + inline input
                   return (
-                    <span className={classes.linkpostInputWrapper}>
+                    <span
+                      // Inline linkpost URL input — sits inside the metadata row as a flex item
+                      className="inline-flex items-baseline gap-1"
+                    >
                       <button
                         type="button"
-                        className={classNames(classes.linkpostToggle, classes.linkpostToggleActive)}
+                        className={classNames(
+                          "type-comment text-inherit opacity-100 hover:opacity-75",
+                          // Linkpost toggle styled as inline text link, matching metadata row aesthetic
+                          "m-0 inline cursor-pointer border-none bg-transparent p-0 [font-size:inherit] [line-height:inherit]",
+                        )}
                         title="Remove linkpost"
                         onClick={() => {
                           form.setFieldValue("postCategory", "post");
@@ -836,7 +530,7 @@ const PostForm = ({
                       </button>
                       <input
                         type="url"
-                        className={classes.linkpostInput}
+                        className="w-[200px] border-t-0 border-r-0 border-b border-l-0 border-grey-alpha/30 bg-transparent px-0.5 pt-0 pb-px type-comment [font-size:inherit] text-normal outline-none placeholder:text-grey-600 placeholder:opacity-60 focus:border-b-grey-alpha/60"
                         placeholder="url"
                         value={url ?? ""}
                         onFocus={() => {
@@ -866,7 +560,7 @@ const PostForm = ({
                       />
                       <button
                         type="button"
-                        className={classes.linkpostConfirmButton}
+                        className={LINKPOST_CONFIRM_BUTTON_CLASSES}
                         title="Confirm URL"
                         onClick={() => {
                           if (url) {
@@ -874,11 +568,11 @@ const PostForm = ({
                           }
                         }}
                       >
-                        <ForumIcon icon="Check" className={classes.linkpostConfirmIcon} />
+                        <ForumIcon icon="Check" className="[--icon-size:14px]" />
                       </button>
                       <button
                         type="button"
-                        className={classes.linkpostConfirmButton}
+                        className={LINKPOST_CONFIRM_BUTTON_CLASSES}
                         title="Remove linkpost"
                         onClick={() => {
                           form.setFieldValue("postCategory", "post");
@@ -886,7 +580,7 @@ const PostForm = ({
                           setEditingLinkpostUrl(false);
                         }}
                       >
-                        <ForumIcon icon="Close" className={classes.linkpostConfirmIcon} />
+                        <ForumIcon icon="Close" className="[--icon-size:14px]" />
                       </button>
                     </span>
                   );
@@ -896,7 +590,7 @@ const PostForm = ({
                   <LWTooltip title="Make this a linkpost">
                     <button
                       type="button"
-                      className={classes.linkpostToggle}
+                      className="m-0 inline cursor-pointer border-none bg-transparent p-0 type-comment [font-size:inherit] [line-height:inherit] text-grey-600 opacity-50 hover:opacity-100"
                       aria-label="Make this a linkpost"
                       onClick={() => {
                         form.setFieldValue("postCategory", "linkpost");
@@ -912,15 +606,19 @@ const PostForm = ({
             </form.Subscribe>}
             {!isConnected && (
               <LWTooltip title="Offline — changes are saved locally">
-                <span className={classes.disconnectedIndicator}>
-                  <ForumIcon icon="CloudOff" className={classes.disconnectedIcon} />
+                <span className="text-warning-main">
+                  <ForumIcon icon="CloudOff" className="-mb-0.5 [--icon-size:14px]" />
                 </span>
               </LWTooltip>
             )}
           </div>
 
           {canEditMetadata && showCoauthorSearch && (
-            <div className={classes.coauthorSearchRow}>
+            <div className={classNames(
+              "-mt-7 mb-6 max-w-[300px] type-content-numerals [&_.MuiInputBase-input]:font-sans [&_.MuiInputBase-input]:text-[13px] [&_.UsersSearchInput-input]:font-sans [&_.UsersSearchInput-input]:text-[13px] [&_.UsersSearchInput-input_svg]:text-[18px] [&_.UsersSearchInput-input_svg]:text-grey-alpha/35",
+              // Form controls don't inherit this by default
+              "[&_input]:[font-variant-numeric:inherit] [&_textarea]:[font-variant-numeric:inherit]",
+            )}>
               <ErrorBoundary>
                 <form.Field name="coauthorUserIds">
                   {(field) => (
@@ -946,7 +644,7 @@ const PostForm = ({
         groupStyling={false}
         paddingStyling={false}
       >
-        <div className={classNames('form-input', 'input-contents', 'form-component-EditorFormComponent', classes.fieldWrapper)}>
+        <div className="form-input input-contents form-component-EditorFormComponent">
           <form.Field name="contents">
             {(field) => markdownPreview ? (
               <ContentStyles contentType="post">
@@ -979,7 +677,7 @@ const PostForm = ({
       </LegacyFormGroupLayout>
 
       {canEditMetadata && isEvent && <LegacyFormGroupLayout label={"Event Details"}>
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="onlineEvent">
             {(field) => (
               <FormComponentCheckbox
@@ -990,7 +688,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="groupId">
             {(field) => (
               <SelectLocalgroup
@@ -1002,7 +700,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="activateRSVPs">
             {(field) => (
               <LWTooltip title="RSVPs are public, but the associated email addresses are only visible to organizers." placement="left-start" inlineBlock={false}>
@@ -1015,7 +713,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="startTime">
             {(field) => (
               <LWTooltip title="For courses/programs, this is the application deadline." placement="left-start" inlineBlock={false}>
@@ -1028,7 +726,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        {form.state.values.eventType !== "course" && <div className={classes.fieldWrapper}>
+        {form.state.values.eventType !== "course" && <div className="my-4">
           <form.Field name="endTime">
             {(field) => (
               <FormComponentDatePicker
@@ -1039,7 +737,7 @@ const PostForm = ({
           </form.Field>
         </div>}
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="eventRegistrationLink">
             {(field) => (
               <LWTooltip title="https://..." placement="left-start" inlineBlock={false}>
@@ -1053,7 +751,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="joinEventLink">
             {(field) => (
               <LWTooltip title="https://..." placement="left-start" inlineBlock={false}>
@@ -1067,7 +765,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="globalEvent">
             {(field) => (
               <LWTooltip title="By default, events are only advertised to people who are located nearby (for both in-person and online events). Check this to advertise it people located anywhere." placement="left-start" inlineBlock={false}>
@@ -1080,7 +778,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="googleLocation">
             {(field) => (
               <LocationFormComponent
@@ -1092,7 +790,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="contactInfo">
             {(field) => (
               <MuiTextField
@@ -1104,7 +802,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="facebookLink">
             {(field) => (
               <LWTooltip title="https://www.facebook.com/events/..." placement="left-start" inlineBlock={false}>
@@ -1118,7 +816,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="meetupLink">
             {(field) => (
               <LWTooltip title="https://www.meetup.com/..." placement="left-start" inlineBlock={false}>
@@ -1132,7 +830,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="website">
             {(field) => (
               <LWTooltip title="https://..." placement="left-start" inlineBlock={false}>
@@ -1146,7 +844,7 @@ const PostForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="types">
             {(field) => (
               <MultiSelectButtons

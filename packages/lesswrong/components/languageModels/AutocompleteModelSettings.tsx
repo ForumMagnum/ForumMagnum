@@ -17,7 +17,6 @@ import LoadMore from "../common/LoadMore";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import DeferRender from "../common/DeferRender";
 
 const CommentsListMultiQuery = gql(`
@@ -41,104 +40,6 @@ const PostsListWithVotesMultiQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles("AutocompleteModelSettings", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-  },
-  section: {
-    marginBottom: 32,
-  },
-  list: {
-    listStyle: "none",
-    padding: 0,
-  },
-  listItem: {
-    display: "flex",
-    alignItems: "flex-start",
-    position: "relative",
-  },
-  checkbox: {
-    padding: 8,
-    alignSelf: "center",
-  },
-  content: {
-    marginLeft: 16,
-    flex: 1,
-    width: "400px",
-  },
-  button: {
-    marginTop: 16,
-  },
-  progressBarSection: {
-    position: "sticky",
-    top: 0,
-    zIndex: 5,
-    padding: 8,
-    backdropFilter: "blur(5px)",
-    mask: `linear-gradient(${theme.palette.text.alwaysBlack} 75%, ${theme.palette.background.transparent})`,
-  },
-  progressBar: {
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  progressLabel: {
-    marginTop: 8,
-    textAlign: "center",
-  },
-  singleLineCommentWrapper: {
-    flex: 1,
-    overflow: "hidden",
-  },
-  selectAllButton: {
-    position: "absolute",
-    left: -40,
-    top: "50%",
-    transform: "translateY(-50%)",
-    opacity: 0,
-    transition: "opacity 0.2s",
-    "&:hover": {
-      opacity: 1,
-    },
-  },
-  listItemWrapper: {
-    "&:hover $selectAllButton": {
-      opacity: 0.7,
-    },
-  },
-  authorSection: {
-    marginBottom: 16,
-    border: `1px solid ${theme.palette.grey[300]}`,
-    borderRadius: 4,
-  },
-  authorHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 8,
-    backgroundColor: theme.palette.grey[100],
-    cursor: "pointer",
-  },
-  authorContent: {
-    padding: 16,
-  },
-  sliderContainer: {
-    marginBottom: 16,
-  },
-  sliderLabel: {
-    marginBottom: 8,
-  },
-  postItem: {
-    display: "flex",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  tokenCount: {
-    display: "flex",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
-}));
 
 const MAX_TOKENS = 180000;
 const TOKENS_PER_WORD = 1.3;
@@ -170,13 +71,12 @@ const SelectableList = ({
   onSelectAll,
   ItemComponent,
 }: SelectableListProps<PostsList | CommentsList>) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.list}>
+    <div className="list-none">
       {items.map((item, i) => (
-        <div key={item._id} className={classes.listItemWrapper}>
-          <div className={classes.listItem}>
-            <IconButton className={classes.selectAllButton} onClick={() => onSelectAll(items, i)}>
+        <div key={item._id} className="group/list-item-wrapper">
+          <div className="relative flex items-start">
+            <IconButton className="absolute top-1/2 -left-10 -translate-y-1/2 opacity-0 transition-opacity duration-200 ease-[ease] group-hover/list-item-wrapper:opacity-70" onClick={() => onSelectAll(items, i)}>
               <ForumIcon icon="PlaylistAdd" /> 
             </IconButton>
             <Checkbox
@@ -187,9 +87,9 @@ const SelectableList = ({
                   [item._id]: !selectedItems[item._id],
                 })
               }
-              className={classes.checkbox}
+              className="self-center p-2"
             />
-            <div className={classes.content}>
+            <div className="ml-4 w-[400px] flex-1">
               <ItemComponent item={item} />
             </div>
           </div>
@@ -272,7 +172,6 @@ const AuthorSection = ({
   onToggle,
   onSelectAll,
 }: AuthorSectionProps) => {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
 
   const postsTokens = useMemo(
@@ -304,14 +203,14 @@ const AuthorSection = ({
   };
 
   return (
-    <div className={classes.authorSection}>
-      <div className={classes.authorHeader}>
+    <div className="mb-4 rounded-[4px] border border-grey-300">
+      <div className="flex cursor-pointer items-center justify-between bg-grey-100 p-2">
         <div onClick={() => setExpanded(!expanded)}>
           {expanded ? <ForumIcon icon="ExpandLess" /> : <ForumIcon icon="ExpandMore" />}
           <h4>{author.name}</h4>
         </div>
-        <div className={classes.sliderContainer}>
-          <div className={classes.tokenCount}>
+        <div className="mb-4">
+          <div className="mb-2 flex justify-between">
             <span>Posts Tokens:</span>
             <span>{Math.round(postsTokens)}</span>
           </div>
@@ -323,8 +222,8 @@ const AuthorSection = ({
             onChange={(e) => handleTokenChange("posts", Number(e.target.value))}
           />
         </div>
-        <div className={classes.sliderContainer}>
-          <div className={classes.tokenCount}>
+        <div className="mb-4">
+          <div className="mb-2 flex justify-between">
             <span>Comments Tokens:</span>
             <span>{Math.round(commentsTokens)}</span>
           </div>
@@ -338,7 +237,7 @@ const AuthorSection = ({
         </div>
       </div>
       {expanded && (
-        <div className={classes.authorContent}>
+        <div className="p-4">
           <SelectableList
             items={authorContent[author.userId]?.posts ?? []}
             selectedItems={selectedItems}
@@ -390,7 +289,6 @@ const debouncedSaveSelection = debounce((selectedItems: Record<string, boolean>,
 }, 200);
 
 const AutocompleteModelSettingsInner = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [selectedItems, setSelectedItems] = useState<Record<string, boolean>>(() => {
     const savedPosts = JSON.parse(localStorage.getItem("selectedTrainingPosts") ?? "[]");
@@ -457,19 +355,19 @@ const AutocompleteModelSettingsInner = () => {
   return (
     <AnalyticsContext pageContext="AutocompleteModelSettingsPage">
       <SingleColumnSection>
-        <div className={classes.root}>
+        <div>
           <h2>Select items for autocomplete model training</h2>
 
-          <div className={classes.progressBarSection}>
-            <div className={classes.progressBar}>
+          <div className="sticky top-0 z-5 mask-[linear-gradient(var(--lw-color-always-black)_75%,transparent)] p-2 backdrop-blur-[5px]">
+            <div className="mt-4 mb-2">
               <LinearProgress variant="determinate" value={(tokenCount / MAX_TOKENS) * 100} />
             </div>
-            <div className={classes.progressLabel}>
+            <div className="mt-2 text-center">
               {Math.round(tokenCount)} / {MAX_TOKENS} tokens used
             </div>
           </div>
 
-          <div className={classes.section}>
+          <div className="mb-8">
             <h3>Featured Authors</h3>
             {featuredAuthors.map((author) => (
               <AuthorSection
@@ -483,7 +381,7 @@ const AutocompleteModelSettingsInner = () => {
             ))}
           </div>
 
-          <div className={classes.section}>
+          <div className="mb-8">
             <h3>Posts</h3>
             <SelectableList
               items={sortedPosts}
@@ -495,7 +393,7 @@ const AutocompleteModelSettingsInner = () => {
             <LoadMore {...postsLoadMoreProps} />
           </div>
 
-          <div className={classes.section}>
+          <div className="mb-8">
             <h3>Comments</h3>
             <SelectableList
               items={sortedComments}
@@ -517,7 +415,7 @@ const AutocompleteModelSettingsInner = () => {
             variant="contained"
             color="primary"
             onClick={handleSubmit}
-            className={classes.button}
+            className="mt-4"
             disabled={Object.values(selectedItems).filter(Boolean).length === 0 || tokenCount > MAX_TOKENS}
           >
             Use Selected for Training

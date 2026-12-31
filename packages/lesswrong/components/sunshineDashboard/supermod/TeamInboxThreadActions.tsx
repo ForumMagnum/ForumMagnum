@@ -1,36 +1,13 @@
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationActionButton from './ModerationActionButton';
 import type { InboxAction } from './inboxReducer';
 import { isTeamInboxThreadOpen, type TeamInboxThread } from './teamInboxThreads';
 import { useTeamInboxThreadUpdates } from './useTeamInboxThreadUpdates';
 
-const styles = defineStyles('TeamInboxThreadActions', (theme: ThemeType) => ({
-  root: {
-    marginTop: 8,
-  },
-  buttonRow: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 4,
-  },
-  doneNote: {
-    fontSize: 12,
-    color: theme.palette.grey[600],
-  },
-  error: {
-    marginTop: 4,
-    fontSize: 12,
-    color: theme.palette.error.main,
-  },
-}));
-
 const TeamInboxThreadActions = ({ thread, dispatch }: {
   thread: TeamInboxThread;
   dispatch: React.Dispatch<InboxAction>;
 }) => {
-  const classes = useStyles(styles);
   const { resolveAppeal, setAwaitingModeratorReply, pending, error } = useTeamInboxThreadUpdates(thread, dispatch);
   const appealIsOpen = thread.appeal?.status === 'open';
   const threadIsOpen = isTeamInboxThreadOpen(thread);
@@ -40,8 +17,8 @@ const TeamInboxThreadActions = ({ thread, dispatch }: {
   };
 
   return (
-    <div className={classes.root}>
-      <div className={classes.buttonRow}>
+    <div className="mt-2">
+      <div className="flex flex-wrap items-center gap-1">
         {appealIsOpen && <>
           <ModerationActionButton
             label="Approve & Publish"
@@ -65,10 +42,10 @@ const TeamInboxThreadActions = ({ thread, dispatch }: {
             tooltip="Put this conversation back in the open inbox."
             onClick={() => runUnlessPending(() => setAwaitingModeratorReply(true, false))}
           />
-          <span className={classes.doneNote}>Done</span>
+          <span className="text-[12px] text-grey-600">Done</span>
         </>}
       </div>
-      {error && <div className={classes.error} role="alert">{error}</div>}
+      {error && <div className="mt-1 text-[12px] text-error-main" role="alert">{error}</div>}
     </div>
   );
 };

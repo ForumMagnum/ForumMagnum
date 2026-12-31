@@ -7,26 +7,15 @@ import IconButton from '@/lib/vendor/@material-ui/core/src/IconButton';
 import withErrorBoundary from './withErrorBoundary';
 import { isSearchEnabled } from '../../lib/search/searchUtil';
 import ForumIcon from './ForumIcon';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { useGlobalKeydown } from './withGlobalKeydown';
 import SearchModal from '../search/SearchModal';
 import { isSearchModalOpen, withSearchModalOpen } from '../search/searchPageUrl';
 import { useStateResetOn } from '../hooks/useStateResetOn';
 import { useEventListener } from '../hooks/useEventListener';
 import { isCommandPaletteRoute } from '@/lib/routeChecks';
-import { headerIconButtonStyles } from '../layout/headerButtonStyles';
+import { HEADER_ICON_BUTTON_CLASSES } from '../layout/headerButtonStyles';
 import { env } from '@/lib/vendor/ckeditor5-util/env';
-
-const styles = defineStyles('SearchBar', (theme: ThemeType) => ({
-  root: {display: 'flex', alignItems: 'center', minWidth: 48, flexShrink: 0},
-  searchIcon: {'--icon-size': '24px'},
-  searchIconButton: {
-    ...headerIconButtonStyles(theme),
-    color: theme.palette.header.text,
-    flexShrink: 0,
-  },
-}));
+import classNames from 'classnames';
 
 function writeSearchModalOpen(navigate: NavigateFunction, open: boolean) {
   if (isSearchModalOpen(window.location.search) === open) return;
@@ -50,7 +39,6 @@ function hasPrimaryModifier(event: KeyboardEvent): boolean {
 const SearchBar = ({onSetIsActive}: {
   onSetIsActive: (active: boolean) => void,
 }) => {
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const pathname = useSubscribedLocation(({pathname}) => pathname);
   const urlOpen = useSubscribedLocation(({location}) => isSearchModalOpen(location.search));
@@ -95,11 +83,11 @@ const SearchBar = ({onSetIsActive}: {
 
   if (!isSearchEnabled()) return null;
 
-  return <div className={classes.root}>
+  return <div className="flex min-w-12 shrink-0 items-center">
     <IconButton aria-label="Search" aria-haspopup="dialog" aria-expanded={inputOpen}
       aria-keyshortcuts="Meta+k Control+k"
-      onClick={handleSearchTap} className={classes.searchIconButton}>
-      <ForumIcon icon="Search" className={classes.searchIcon} />
+      onClick={handleSearchTap} className={classNames(HEADER_ICON_BUTTON_CLASSES, "shrink-0 text-header")}>
+      <ForumIcon icon="Search" className="[--icon-size:24px]" />
     </IconButton>
     {mounted && inputOpen && <SearchModal key={pathname} onClose={closeSearch} onFollowLink={() => setInputOpen(false)} />}
   </div>;

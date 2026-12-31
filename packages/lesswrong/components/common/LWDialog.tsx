@@ -1,61 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { Paper } from '../widgets/Paper';
 import { Backdrop } from '../widgets/Backdrop';
 import { createPortal } from 'react-dom';
 import ClickAwayListener from '@/lib/vendor/react-click-away-listener';
 import { useGlobalKeydown } from './withGlobalKeydown';
-import { breakpoints } from '@/lib/breakpoints';
 import { useCountAsOpenDialog } from './withDialog';
 import { useMatchSSR } from './DeferRender';
-
-const styles = defineStyles("LWDialog", theme => ({
-  dialogWrapper: {
-    position: "fixed",
-    zIndex: theme.zIndexes.modal,
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    pointerEvents: "none", // to prevent interfering with clickaway
-  },
-  paper: {
-    position: "relative",
-    display: "flex",
-    flex: '0 1 auto',
-    maxHeight: 'calc(100% - 96px)',
-    flexDirection: 'column',
-    margin: '48px auto',
-    pointerEvents: "auto",
-    overflowY: "auto",
-  },
-  paperFullScreen: {
-    margin: 0,
-    width: '100%',
-    maxWidth: '100%',
-    height: '100%',
-    maxHeight: 'none',
-    borderRadius: 0,
-  },
-  paperFullWidth: {
-    width: '100%',
-  },
-  /* Styles applied to the `Paper` component if `maxWidth="sm"`. */
-  paperWidthSm: {
-    maxWidth: breakpoints.values.sm,
-  },
-  /* Styles applied to the `Paper` component if `maxWidth="md"`. */
-  paperWidthMd: {
-    maxWidth: breakpoints.values.md,
-  },
-  hidden: {
-    display: "none",
-  },
-}), {stylePriority: -1});
 
 // Wrapped to ensure the disableEnforceFocus prop is provided, since not
 // providing that breaks the toolbar in CkEditor and DraftJS. Also provides a
@@ -77,7 +28,6 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
   backdropFadeDurationMs?: number,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const matchSSR = useMatchSSR();
   const [everOpened, setEverOpened] = useState(open && !matchSSR);
   const openRecently = useDelayedHide(open, 0.5);
@@ -113,18 +63,23 @@ const LWDialog = ({open, fullScreen, title, maxWidth='sm', fullWidth, disableBac
           ignoreClasses=".ck-body-wrapper, .ck-balloon-panel"
         >
           <div className={classNames(
-            classes.dialogWrapper, className, {
-              [classes.hidden]: !open,
-            }
+            "fixed inset-0 z-modal items-center justify-center",
+            // to prevent interfering with clickaway
+            "pointer-events-none",
+            open ? "flex" : "hidden",
+            className,
           )}>
             <Paper
               elevation={24}
-              className={classNames(classes.paper, paperClassName, {
-                [classes.paperWidthSm]: maxWidth==='sm',
-                [classes.paperWidthMd]: maxWidth==='md',
-                [classes.paperFullScreen]: fullScreen,
-                [classes.paperFullWidth]: fullWidth,
-              })}
+              className={classNames(
+                "pointer-events-auto relative flex flex-initial flex-col overflow-y-auto",
+                fullScreen ? "m-0 h-full max-h-none w-full" : "mx-auto my-12 max-h-[calc(100%_-_96px)]",
+                paperClassName,
+                maxWidth==='sm' && "max-w-[600px]",
+                maxWidth==='md' && "max-w-[960px]",
+                fullScreen && maxWidth !== 'sm' && maxWidth !== 'md' && "max-w-full",
+                fullWidth && "w-full",
+              )}
             >
               {children}
             </Paper>

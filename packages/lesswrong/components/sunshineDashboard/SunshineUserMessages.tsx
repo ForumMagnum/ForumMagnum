@@ -13,7 +13,6 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import ConversationPreview from '../messaging/ConversationPreview';
 import ForumIcon from '../common/ForumIcon';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from '../common/LWTooltip';
 import { useInitiateConversation } from '../hooks/useInitiateConversation';
 import { useIsDialogOpen } from '../common/withDialog';
@@ -138,105 +137,7 @@ function getDisplayedConversations({
     .sort((a, b) => new Date(b.conversation.latestActivity ?? 0).getTime() - new Date(a.conversation.latestActivity ?? 0).getTime());
 }
 
-const styles = defineStyles('SunshineUserMessages', (theme: ThemeType) => ({
-  // Makes the sections flex children of the parent sidebar
-  root: {
-    display: 'contents',
-  },
-  icon: {
-    height: 13,
-    width: 13,
-    position: "relative",
-    top: 2,
-    marginRight: 3,
-  },
-  conversationItem: {
-    marginBottom: 8,
-  },
-  optimisticConversationItem: {
-    opacity: 0.7,
-  },
-  conversationHeader: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    cursor: "pointer",
-    width: "100%",
-  },
-  expandIcon: {
-    marginLeft: "auto",
-    height: 16,
-    width: 16,
-    cursor: "pointer",
-    "&:hover": {
-      opacity: 0.7,
-    }
-  },
-  linkIcon: {
-    height: 12,
-    width: 12,
-    color: theme.palette.grey[600],
-    cursor: "pointer",
-    "&:hover": {
-      opacity: 0.7,
-    },
-    marginBottom: -1,
-    marginLeft: 4,
-  },
-  conversationForm: {
-    marginBottom: 16,
-    paddingBottom: 8,
-    // Undo the editor wrapper's 100px min-height so the composer starts one line tall
-    '& .EditorFormComponent-commentEditorHeight': {
-      minHeight: 'unset',
-    },
-    '& .EditorFormComponent-commentEditorHeight .ck.ck-content': {
-      minHeight: 'unset',
-    },
-  },
-  messagePrompt: {
-    padding: 8,
-    color: theme.palette.grey[600],
-    cursor: 'pointer',
-    '&:hover': {
-      backgroundColor: theme.palette.greyAlpha(0.1),
-    },
-  },
-  date: {
-    color: theme.palette.grey[600],
-    fontSize: 10,
-  },
-  conversationPreviewTooltip: {
-    maxHeight: "100vh",
-    overflow: "hidden",
-  },
-  emptySectionMessage: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '12px 0',
-    color: theme.palette.grey[600],
-    fontSize: 14,
-  },
-  loadMoreMessages: {
-    padding: '2px 0',
-    border: 0,
-    background: 'none',
-    color: theme.palette.grey[600],
-    fontSize: 12,
-    cursor: 'pointer',
-    '&:hover': {
-      color: theme.palette.grey[900],
-    },
-  },
-  // Deselected composers stay mounted (so drafts survive), just hidden
-  hiddenTabContent: {
-    display: 'none',
-  },
-  collapsedSendButton: {
-    marginTop: 4,
-  },
-}));
+const EMPTY_SECTION_MESSAGE_CLASSES = "flex items-center justify-center px-0 py-3 text-[14px] text-grey-600";
 
 interface SunshineUserMessagesProps {
   user: SunshineUsersList;
@@ -255,8 +156,6 @@ interface SunshineUserMessagesProps {
 type EmptySection = 'userMessages' | 'reject';
 
 const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedContent, sidebarTab, setSidebarTab, onRejectStart, onRejectFailed, inboxViewConversationId}: SunshineUserMessagesProps) => {
-  const classes = useStyles(styles);
-
   const highlightedMessageTemplateIds = useMemo(() => {
     if (!posts || !comments) return new Set<string>();
     return getHighlightedMessageTemplateIds({ user, posts, comments });
@@ -548,7 +447,8 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
   const dmTabContents = <>
     {embeddedConversationId ? (
       <ComposerKeydownWrapper
-        className={classes.conversationForm}
+        // Undo the editor wrapper's 100px min-height so the composer starts one line tall
+        className="mb-4 pb-2 [&_.EditorFormComponent-commentEditorHeight]:min-h-auto [&_.EditorFormComponent-commentEditorHeight_.ck.ck-content]:min-h-auto"
         containerRef={dmEditorContainerRef}
         onArrowDownPastEnd={() => setTemplateSearchToken(token => token + 1)}
         onEscape={handleCloseSidebarTab}
@@ -564,7 +464,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
         />
       </ComposerKeydownWrapper>
     ) : (
-      <div className={classes.messagePrompt} onClick={handleMessagePromptClick}>
+      <div className="cursor-pointer p-2 text-grey-600 hover:bg-grey-alpha/10" onClick={handleMessagePromptClick}>
         Click to start a new message...
       </div>
     )}
@@ -580,7 +480,10 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
     />
   </>;
 
-  return <div className={classes.root}>
+  return <div
+    // Makes the sections flex children of the parent sidebar
+    className="contents"
+  >
     <ModerationSidebarSection
       hidden={inInboxView && displayedConversations.length === 0}
       header={<CollapsibleSectionHeader
@@ -593,9 +496,9 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
       {visibleConversations.map(({ conversation, optimistic }) => {
         const isExpanded = expandedConversationId === conversation._id;
         const conversationItem = (
-            <div className={classNames(classes.conversationItem, { [classes.optimisticConversationItem]: optimistic })}>
-              <div className={classes.conversationHeader} onClick={optimistic ? undefined : () => toggleConversationPreview(conversation._id)}>
-                <MetaInfo><EmailIcon className={classes.icon}/> {conversation.messageCount}</MetaInfo>
+            <div className={classNames("mb-2", optimistic && "opacity-70")}>
+              <div className="flex w-full cursor-pointer items-center justify-between" onClick={optimistic ? undefined : () => toggleConversationPreview(conversation._id)}>
+                <MetaInfo><EmailIcon className="relative top-0.5 mr-[3px] size-[13px]"/> {conversation.messageCount}</MetaInfo>
                 <span>
                   Conversation with{" "}
                   {conversation.participants?.filter(participant => participant._id !== user._id).map(participant => {
@@ -604,12 +507,12 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
                     </MetaInfo>
                   })}
                 </span>
-                {conversation.latestActivity && <span className={classes.date}><FormatDate date={conversation.latestActivity} /></span>}
+                {conversation.latestActivity && <span className="text-[10px] text-grey-600"><FormatDate date={conversation.latestActivity} /></span>}
                 {!optimistic && <>
                   <Link to={`/inbox?isModInbox=true&conversation=${conversation._id}`} onClick={(e) => e.stopPropagation()}>
-                    <ForumIcon icon="Link" className={classes.linkIcon} />
+                    <ForumIcon icon="Link" className="-mb-px ml-1 cursor-pointer text-grey-600 [--icon-size:12px] hover:opacity-70" />
                   </Link>
-                  <ForumIcon icon={isExpanded ? "ExpandLess" : "ExpandMore"} className={classes.expandIcon} />
+                  <ForumIcon icon={isExpanded ? "ExpandLess" : "ExpandMore"} className="ml-auto cursor-pointer [--icon-size:16px] hover:opacity-70" />
                 </>}
               </div>
               {!optimistic && isExpanded && (
@@ -620,7 +523,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
         return optimistic ? (
           <React.Fragment key={conversation._id}>{conversationItem}</React.Fragment>
         ) : (
-          <LWTooltip key={conversation._id} placement="left-start" tooltip={false} titleClassName={classes.conversationPreviewTooltip} title={<div><ConversationPreview conversationId={conversation._id} showTitle={false} showFullWidth /></div>}>
+          <LWTooltip key={conversation._id} placement="left-start" tooltip={false} titleClassName="max-h-screen overflow-hidden" title={<div><ConversationPreview conversationId={conversation._id} showTitle={false} showFullWidth /></div>}>
             {conversationItem}
           </LWTooltip>
         );
@@ -628,14 +531,14 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
       {!inInboxView && hiddenConversationCount > 0 && (
         <button
           type="button"
-          className={classes.loadMoreMessages}
+          className="cursor-pointer border-none bg-transparent px-0 py-0.5 text-[12px] text-grey-600 hover:text-grey-900"
           onClick={() => setSidebarTab('userMessages')}
         >
           Load {hiddenConversationCount} more
         </button>
       )}
       {userMessagesEmpty && userMessagesActive && (
-        <div className={classes.emptySectionMessage}>
+        <div className={EMPTY_SECTION_MESSAGE_CLASSES}>
           No Conversations
         </div>
       )}
@@ -666,7 +569,7 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
           onEscape={handleCloseSidebarTab}
         />
       ) : rejectTabActive ? (
-        <div className={classes.emptySectionMessage}>Nothing to reject</div>
+        <div className={EMPTY_SECTION_MESSAGE_CLASSES}>Nothing to reject</div>
       ) : null}
     </ModerationSidebarSection>
 
@@ -691,11 +594,14 @@ const SunshineUserMessagesInner = ({user, currentUser, posts, comments, focusedC
           active={false}
         />
       )}
-      <div className={classNames({ [classes.hiddenTabContent]: !dmTabActive })}>
+      <div className={classNames(
+        // Deselected composers stay mounted (so drafts survive), just hidden
+        !dmTabActive && "hidden",
+      )}>
         {dmTabContents}
       </div>
       {!actionSectionExpanded && highlightedMessageTemplateIds.size > 0 && (
-        <div className={classes.collapsedSendButton}>
+        <div className="mt-1">
           <ComposerSubmitButton
             label="Send Message"
             keystroke="Ctrl+M"

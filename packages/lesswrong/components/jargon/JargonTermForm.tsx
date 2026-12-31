@@ -1,10 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import React, { useState } from "react";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useEditorFormCallbacks, EditorFormComponent } from "../editor/EditorFormComponent";
 import { MuiTextField } from "@/components/form-components/MuiTextField";
 import Button from "@/lib/vendor/@material-ui/core/src/Button";
-import classNames from "classnames";
 import { getUpdatedFieldValues } from "@/components/tanstack-form-components/helpers";
 import { useFormErrors } from "@/components/tanstack-form-components/BaseAppForm";
 import Loading from "../vulcan-core/Loading";
@@ -33,45 +31,10 @@ const JargonTermsMutation = gql(`
   }
 `);
 
-const formStyles = defineStyles('JargonTermForm', (theme: ThemeType) => ({
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  editorField: {
-    marginBottom: 0,
-    marginTop: 0,
-    width: '100%',
-  },
-  formWrapper: {
-    display: "flex",
-    flexWrap: "wrap",
-  },
-  textField: {
-    marginBottom: 0,
-    marginTop: 0,
-    width: 150,
-    marginRight: 20
-  },
-  submitWrapper: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    marginTop: 4,
-    marginBottom: -6,
-    justifyContent: 'end',
-    height: 36,
-  },
-  submitButton: {
-    color: theme.palette.secondary.main
-  },
-  cancelButton: {},
-}));
-
 const JargonSubmitButton = ({ submitForm, cancelCallback }: {
   submitForm: (e: React.MouseEvent<HTMLButtonElement>) => Promise<void>;
   cancelCallback: () => void;
 }) => {
-  const classes = useStyles(formStyles);
   const [loading, setLoading] = useState(false);
 
   const wrappedSubmitForm = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -80,9 +43,9 @@ const JargonSubmitButton = ({ submitForm, cancelCallback }: {
     setLoading(false);
   }
 
-  return <div className={classes.submitWrapper}>
-    {!loading && <Button onClick={cancelCallback} className={classes.cancelButton}>Cancel</Button>}
-    {!loading && <Button onClick={wrappedSubmitForm} className={classes.submitButton}>Submit</Button>}
+  return <div className="mt-1 -mb-1.5 flex h-9 flex-wrap justify-end">
+    {!loading && <Button onClick={cancelCallback}>Cancel</Button>}
+    {!loading && <Button onClick={wrappedSubmitForm} className="text-secondary-main">Submit</Button>}
     {loading && <Loading />}
   </div>
 };
@@ -98,7 +61,6 @@ export const JargonTermForm = ({
   onSuccess: (doc: JargonTerms) => void;
   onCancel: () => void;
 }) => {
-  const classes = useStyles(formStyles);
   const formType = initialData ? 'edit' : 'new';
 
   const {
@@ -168,8 +130,8 @@ export const JargonTermForm = ({
       void form.handleSubmit();
     }}>
       {displayedErrorComponent}
-      <div className={classes.formWrapper}>
-        <div className={classNames('form-component-EditorFormComponent', classes.editorField)}>
+      <div className="flex flex-wrap">
+        <div className="form-component-EditorFormComponent my-0 w-full">
           <form.Field name="contents">
             {(field) => (
               <EditorFormComponent
@@ -195,7 +157,7 @@ export const JargonTermForm = ({
             <MuiTextField
               field={field}
               label="Term"
-              overrideClassName={classes.textField}
+              overrideClassName="my-0 mr-5 w-[150px]"
             />
           )}
         </form.Field>
@@ -206,7 +168,7 @@ export const JargonTermForm = ({
               <MuiTextField
                 field={field}
                 label="Alternative Terms"
-                overrideClassName={classes.textField}
+                overrideClassName="my-0 mr-5 w-[150px]"
               />
             </LWTooltip>
           )}

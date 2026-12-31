@@ -4,23 +4,8 @@ import LoadMore from "../common/LoadMore";
 import LWPopularComment from "./LWPopularComment";
 import { useQueryWithLoadMore } from "../hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("PopularCommentsList", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "4px",
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: '1.16rem',
-    fontWeight: 500,
-    color: theme.palette.grey[1000],
-  },
-}));
 
 const PopularCommentsList = () => {
-  const classes = useStyles(styles);
   const initialLimit = 3;
   const { data, loadMoreProps } = useQueryWithLoadMore(gql(`
     query PopularComments($limit: Int) {
@@ -41,7 +26,7 @@ const PopularCommentsList = () => {
 
   return (
     <AnalyticsContext pageSectionContext="popularCommentsList">
-      <div className={classes.root}>
+      <div className="flex flex-col gap-1 text-[1.16rem] font-medium text-grey-1000">
         {results?.map((comment) =>
           <LWPopularComment
             key={comment._id}

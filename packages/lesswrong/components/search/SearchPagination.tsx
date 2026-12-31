@@ -1,12 +1,11 @@
 import React from 'react';
+import classNames from 'classnames';
 import { Pagination } from 'react-instantsearch-dom';
 import { defineStyles } from '@/components/hooks/defineStyles';
 import { useStyles } from '@/components/hooks/useStyles';
 
 const styles = defineStyles("SearchPagination", (theme: ThemeType) => ({
   root: {
-    fontFamily: theme.typography.fontFamily,
-    ...theme.typography.smallCaps,
     '& .ais-Pagination': {
       width: 'auto',
       display: 'inline-block',
@@ -67,7 +66,7 @@ const SearchPagination = ({pagesPadding=0, showFirst=false}: {
 }) => {
   const classes = useStyles(styles);
 
-  return <div className={classes.root}>
+  return <div className={classNames("type-small-caps", classes.root)}>
     <Pagination padding={pagesPadding} showFirst={showFirst}/>
   </div>
 }

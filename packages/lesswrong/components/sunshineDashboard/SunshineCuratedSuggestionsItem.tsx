@@ -20,8 +20,6 @@ import FormatDate from "../common/FormatDate";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { useCurrentTime } from '@/lib/utils/timeUtil';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SunshineCurationPostsListUpdateMutation = gql(`
   mutation updatePostSunshineCuratedSuggestionsItem($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -41,34 +39,10 @@ const SetPostSuggestedForCurationMutation = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineCuratedSuggestionsItem', (theme: ThemeType) => ({
-  audioIcon: {
-    width: 14,
-    height: 14,
-    color: theme.palette.grey[500],
-    position: "relative",
-    top: 2
-  },
-  postTitle: {
-    ...theme.typography.body2,
-    ...theme.typography.postStyle,
-    fontSize: "1rem",
-    fontWeight: 500,
-  },
-  titleWithCurationNotice: {
-      color: 'green',
-      fontWeight: 600,
-    },
-  oldPost: {
-    opacity: 0.5,
-  },
-}));
-
 const SunshineCuratedSuggestionsItem = ({post, setCurationPost}: {
   post: SunshineCurationPostsList,
   setCurationPost?: (post: SunshineCurationPostsList) => void,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { hover, anchorEl, eventHandlers } = useHover();
   const [updatePost] = useMutation(SunshineCurationPostsListUpdateMutation);
@@ -103,7 +77,7 @@ const SunshineCuratedSuggestionsItem = ({post, setCurationPost}: {
   const isOldPost = post.postedAt && (now.getTime() - new Date(post.postedAt).getTime()) > thirtyDaysInMs;
 
   return (
-    <span {...eventHandlers} className={isOldPost ? classes.oldPost : undefined}>
+    <span {...eventHandlers} className={classNames(isOldPost && "opacity-50")}>
       <SunshineListItem hover={hover}>
         <SidebarHoverOver hover={hover} anchorEl={anchorEl} >
           <Typography variant="title">
@@ -116,9 +90,10 @@ const SunshineCuratedSuggestionsItem = ({post, setCurationPost}: {
           <PostsHighlight post={post} maxLengthWords={600}/>
         </SidebarHoverOver>
         <Link to={postGetPageUrl(post)}
-          className={classNames(classes.postTitle, {
-            [classes.titleWithCurationNotice]: !!(!!post.curationNotices?.length),
-          })}
+          className={classNames(
+            "type-body2 type-post text-[1rem]",
+            post.curationNotices?.length ? "font-semibold text-[color:green]" : "font-medium",
+          )}
         >
             {post.title}
         </Link>
@@ -135,7 +110,7 @@ const SunshineCuratedSuggestionsItem = ({post, setCurationPost}: {
             <FormatDate date={post.postedAt}/>
           </SidebarInfo>}
           {post.podcastEpisodeId &&
-            <ForumIcon icon="VolumeUp" className={classes.audioIcon} />
+            <ForumIcon icon="VolumeUp" className="relative top-0.5 text-grey-500 [--icon-size:14px]" />
           }
         </div>
         <SidebarInfo>

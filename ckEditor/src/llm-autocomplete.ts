@@ -1,6 +1,7 @@
 import { Plugin } from 'ckeditor5';
 // import { ButtonView } from '@ckeditor/ckeditor5-ui';
 import TurndownService from 'turndown';
+import { ckEditorClasses } from '../../packages/lesswrong/lib/generated/ckEditorClasses';
 
 export default class AIAutocomplete extends Plugin {
     static get pluginName() {
@@ -53,7 +54,7 @@ export default class AIAutocomplete extends Plugin {
 
         // Check the current running document and search for the title of the post using the className .form-component-EditTitle
         const titleElement = document.querySelector('.form-component-EditTitle');
-        const userNameElement = document.querySelector('.UsersMenu-userButtonContents');
+        const userNameElement = document.querySelector(`.${ckEditorClasses.userButtonContents}`);
 
         let title = '';
         if (titleElement) {

@@ -4,8 +4,6 @@ import ForumIcon from "../common/ForumIcon";
 import { useMutation } from "@apollo/client/react";
 import { useQuery } from "@/lib/crud/useQuery"
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const UserMostValuablePostInfoMultiQuery = gql(`
   query multiUserMostValuablePostPostMostValuableCheckboxQuery($selector: UserMostValuablePostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -38,18 +36,6 @@ const UserMostValuablePostInfoMutation = gql(`
   }
 `);
 
-const styles = defineStyles('PostMostValuableCheckbox', (theme: ThemeType) => ({
-  root: {
-    cursor: "pointer",
-    color: theme.palette.text.alwaysWhite,
-    fontSize: 32,
-    padding: 6,
-    "&:hover": {
-      opacity: 0.5,
-    },
-  },
-}));
-
 /**
  * This is used by the EA Forum Wrapped page, to let users indicate which posts
  * they found particularly valuable.
@@ -57,7 +43,6 @@ const styles = defineStyles('PostMostValuableCheckbox', (theme: ThemeType) => ({
 export const PostMostValuableCheckbox = ({post}: {
   post: Pick<PostsBase, "_id">,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const { data, loading } = useQuery(UserMostValuablePostInfoMultiQuery, {
     variables: {
@@ -124,11 +109,10 @@ export const PostMostValuableCheckbox = ({post}: {
   return <ForumIcon
     onClick={toggleChecked}
     icon={checked ? "Heart" : "HeartOutline"}
-    className={classes.root}
+    className="cursor-pointer p-1.5 text-always-white [--icon-size:32px] hover:opacity-50"
   />
 }
 
 export default PostMostValuableCheckbox;
-
 
 

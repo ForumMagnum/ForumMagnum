@@ -2,7 +2,7 @@ import React, { useState, useContext, useRef, useEffect } from "react";
 import classNames from "classnames";
 import { defineStyles, useStyles } from "../hooks/useStyles";
 import ForumIcon from "../common/ForumIcon";
-import EditorSettingsSidebar from "./EditorSettingsSidebar";
+import EditorSettingsSidebar, { type EditorSettingsSidebarStyles } from "./EditorSettingsSidebar";
 import UnanchoredCommentsBadge from "./UnanchoredCommentsBadge";
 import { getDraftLabel, postGetRejectionReviewUrl, shouldPublishGoToRejectionReview, type EditablePost, type PostSubmitMeta } from "@/lib/collections/posts/helpers";
 import type { TypedReactFormApi } from "../tanstack-form-components/BaseAppForm";
@@ -11,239 +11,16 @@ import { InlineCommentsPanelContext, EditorUserModeContext } from "../common/sha
 import { getAvailableEditorModes, editorModeLabels } from "../editor/lexicalPlugins/suggestions/EditorUserMode";
 import { useRapidPostingConfirmation } from "./useRapidPostingConfirmation";
 import { useNavigate } from "@/lib/routeUtil";
-import { breakpoints } from "@/lib/breakpoints";
+import { getClassName } from '@/lib/jssStyles';
 
 type SidebarMode = "publish" | "settings" | "sharing";
 
-const MOBILE_BUTTON_SIZE = 38;
-
-const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
-  bottomBar: {
-    position: "fixed",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 56,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "0 12px",
-    paddingBottom: "env(safe-area-inset-bottom, 0px)",
-    gap: 8,
-    background: theme.palette.panelBackground.default,
-    borderTop: theme.palette.greyBorder("1px", 0.12),
-    zIndex: theme.zIndexes.header - 1,
-    [breakpoints.up("md")]: {
-      display: "none",
-    },
-  },
-  draftButton: {
-    ...theme.typography.commentStyle,
-    fontSize: 14,
-    fontWeight: 500,
-    background: "none",
-    border: theme.palette.greyBorder("1px", 0.14),
-    borderRadius: 8,
-    padding: "8px 14px",
-    color: theme.palette.greyAlpha(0.68),
-    cursor: "pointer",
-    "&:hover": {
-      background: theme.palette.greyAlpha(0.04),
-    },
-    "&:disabled": {
-      opacity: 0.45,
-      cursor: "not-allowed",
-    },
-  },
-  rightGroup: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-  },
-  settingsButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 999,
-    border: theme.palette.greyBorder("1px", 0.16),
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.greyAlpha(0.75),
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    cursor: "pointer",
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.96),
-      borderColor: theme.palette.greyAlpha(0.25),
-    },
-  },
-  commentsButton: {
-    // Positioning context for UnanchoredCommentsBadge
-    position: "relative",
-  },
-  settingsButtonActive: {
-    color: theme.palette.greyAlpha(0.98),
-    borderColor: theme.palette.greyAlpha(0.34),
-    background: theme.palette.greyAlpha(0.06),
-  },
-  publishButton: {
-    ...theme.typography.commentStyle,
-    fontSize: 14,
-    fontWeight: 500,
-    background: theme.palette.buttons.alwaysPrimary,
-    color: theme.palette.text.alwaysWhite,
-    border: "none",
-    borderRadius: 8,
-    padding: "8px 18px",
-    cursor: "pointer",
-    "&:hover": {
-      background: theme.palette.primary.dark,
-    },
-    "&:disabled": {
-      opacity: 0.45,
-      cursor: "not-allowed",
-    },
-  },
-  settingsIcon: {
-    width: 18,
-    height: 18,
-  },
-  // Editor mode selector (text dropdown, opens upward)
-  modeSelector: {
-    position: 'relative',
-  },
-  modeSelectorButton: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 500,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 3,
-    height: MOBILE_BUTTON_SIZE,
-    borderRadius: 999,
-    border: theme.palette.greyBorder("1px", 0.16),
-    background: theme.palette.panelBackground.default,
-    color: theme.palette.greyAlpha(0.75),
-    padding: '0 10px 0 12px',
-    cursor: 'pointer',
-  },
-  modeSelectorButtonDisconnected: {
-    borderColor: theme.palette.warning.main,
-    color: theme.palette.warning.main,
-  },
-  modeSelectorChevron: {
-    width: 14,
-    height: 14,
-    transition: 'transform 0.2s ease',
-  },
-  modeSelectorChevronOpen: {
-    transform: 'rotate(180deg)',
-  },
-  modeSelectorMenu: {
-    position: 'absolute',
-    bottom: '100%',
-    left: 0,
-    marginBottom: 6,
-    background: theme.palette.panelBackground.default,
-    borderRadius: 8,
-    boxShadow: `0 2px 12px ${theme.palette.boxShadowColor(0.15)}`,
-    border: theme.palette.greyBorder("1px", 0.1),
-    overflow: 'hidden',
-    minWidth: 150,
-  },
-  modeSelectorMenuItem: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 500,
-    display: 'flex',
-    alignItems: 'center',
-    width: '100%',
-    padding: '10px 14px',
-    background: 'none',
-    border: 'none',
-    color: theme.palette.greyAlpha(0.65),
-    cursor: 'pointer',
-  },
-  modeSelectorMenuItemActive: {
-    color: theme.palette.primary.main,
-    fontWeight: 600,
-  },
-
-  // Bottom sheet
-  sheetOverlay: {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: theme.palette.greyAlpha(0.5),
-    zIndex: theme.zIndexes.drawer,
-    opacity: 0,
-    transition: "opacity 0.3s ease-in-out",
-    pointerEvents: "none",
-    [breakpoints.up("lg")]: {
-      display: "none",
-    },
-  },
-  sheetOverlayVisible: {
-    opacity: 1,
-    pointerEvents: "auto",
-  },
-  sheetOverlayWithoutTransition: {
-    transition: "none",
-  },
-  sheetPanel: {
-    position: "fixed",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    background: theme.palette.panelBackground.default,
-    borderRadius: "8px 8px 0 0",
-    maxHeight: "85vh",
-    overflowY: "auto",
-    WebkitOverflowScrolling: "touch",
-    transform: "translateY(100%)",
-    transition: "transform 0.3s ease-out",
-    zIndex: theme.zIndexes.drawer + 1,
-    paddingBottom: "env(safe-area-inset-bottom, 0px)",
-    [breakpoints.up("lg")]: {
-      display: "none",
-    },
-  },
-  sheetPanelOpen: {
-    transform: "translateY(0)",
-  },
-  sheetPanelWithoutTransition: {
-    transition: "none",
-  },
-  sheetTabs: {
-    display: "flex",
-    borderBottom: theme.palette.greyBorder("1px", 0.1),
-    padding: "0 16px",
-  },
-  sheetTab: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 500,
-    padding: "10px 16px",
-    color: theme.palette.greyAlpha(0.5),
-    background: "none",
-    border: "none",
-    borderBottom: "2px solid transparent",
-    cursor: "pointer",
-    transition: "color 0.15s ease, border-color 0.15s ease",
-    "&:hover": {
-      color: theme.palette.greyAlpha(0.75),
-    },
-  },
-  sheetTabActive: {
-    color: theme.palette.greyAlpha(0.9),
-    borderBottomColor: theme.palette.primary.main,
-  },
+const styles = defineStyles("MobileEditorBottomBar", () => ({
   sheetContent: {
     padding: "12px 0 24px",
 
     // ── Override sidebar root: flat, full-width, proper padding ──
-    "& .EditorSettingsSidebar-root": {
+    '& .EditorSettingsSidebar-root': {
       position: "static",
       width: "100%",
       maxHeight: "none",
@@ -259,19 +36,19 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     },
 
     // ── Flatten all inner card containers (no nested bubbles) ──
-    "& .EditorSettingsSidebar-panel": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "panel")}`]: {
       border: "none",
       borderRadius: 0,
       padding: 0,
       background: "none",
     },
-    "& .EditorSettingsSidebar-socialPreviewCard": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "socialPreviewCard")}`]: {
       border: "none",
       borderRadius: 0,
       padding: 0,
       marginBottom: 0,
     },
-    "& .EditorSettingsSidebar-sharingPanel": {
+    [`& .${getClassName<EditorSettingsSidebarStyles>("EditorSettingsSidebar", "sharingPanel")}`]: {
       border: "none",
       borderRadius: 0,
       padding: 0,
@@ -279,16 +56,21 @@ const styles = defineStyles("MobileEditorBottomBar", (theme: ThemeType) => ({
     },
 
     // ── Submit area: tighter spacing ──
-    "& .EditorSettingsSidebar-submitArea": {
+    '& .EditorSettingsSidebar-submitArea': {
       marginBottom: 10,
     },
 
     // ── Social preview: compact for mobile ──
-    "& .EditorSettingsSidebar-socialPreviewCardTitle": {
+    '& .EditorSettingsSidebar-socialPreviewCardTitle': {
       marginTop: 4,
     },
   },
 }));
+
+const SETTINGS_BUTTON_CLASSES = "flex size-[38px] cursor-pointer items-center justify-center rounded-full border hover:border-grey-alpha/25 hover:text-grey-alpha/96";
+const SETTINGS_BUTTON_ACTIVE_CLASSES = "border-grey-alpha/34 bg-grey-alpha/6 text-grey-alpha/98";
+const SETTINGS_BUTTON_INACTIVE_CLASSES = "border-grey-alpha/16 bg-panel-default text-grey-alpha/75";
+const PUBLISH_BUTTON_CLASSES = "MobileEditorBottomBar-publishButton cursor-pointer rounded-[8px] border-none bg-always-primary px-[18px] py-2 type-comment text-[14px] font-medium text-always-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-45";
 
 const TABS: { key: SidebarMode; label: string }[] = [
   { key: "publish", label: "Publish" },
@@ -376,7 +158,7 @@ const MobileEditorBottomBar = ({
 
   const handleSheetTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
     // Ignore transitions bubbling up from elements inside the sheet
-    if (e.target === e.currentTarget && e.propertyName === "transform") {
+    if (e.target === e.currentTarget && e.propertyName === "translate") {
       setSheetClosing(false);
     }
   };
@@ -398,23 +180,23 @@ const MobileEditorBottomBar = ({
         {({ canSubmit, isSubmitting, draft, isRejected }) => {
           const disabled = !canSubmit || isSubmitting || isSaving || isCheckingRapidPosting;
           return (
-            <div className={classes.bottomBar}>
+            <div className="fixed inset-x-0 bottom-0 z-[calc(--theme(--z-index-header)-1)] flex h-14 items-center justify-between gap-2 border-t border-grey-alpha/12 bg-panel-default px-3 pb-[env(safe-area-inset-bottom,0px)] md:hidden">
               <button
                 type="submit"
-                className={classes.draftButton}
+                className="cursor-pointer rounded-[8px] border border-grey-alpha/14 bg-transparent px-3.5 py-2 type-comment text-[14px] font-medium text-grey-alpha/68 hover:bg-grey-alpha/4 disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={disabled}
                 onClick={() => form.setFieldValue("draft", true)}
               >
                 {getDraftLabel({ draft })}
               </button>
-              <div className={classes.rightGroup}>
+              <div className="flex items-center gap-2">
                 {showModeSelector && (
-                  <div ref={modeSelectorRef} className={classes.modeSelector}>
+                  <div ref={modeSelectorRef} className="relative">
                     <button
                       type="button"
                       className={classNames(
-                        classes.modeSelectorButton,
-                        !editorModeContext.isConnected && classes.modeSelectorButtonDisconnected,
+                        "flex h-[38px] cursor-pointer items-center gap-[3px] rounded-full border bg-panel-default py-0 pr-2.5 pl-3 type-comment text-[13px] font-medium",
+                        editorModeContext.isConnected ? "border-grey-alpha/16 text-grey-alpha/75" : "border-warning-main text-warning-main",
                       )}
                       onClick={() => setModeExpanded(v => !v)}
                     >
@@ -422,20 +204,20 @@ const MobileEditorBottomBar = ({
                       <ForumIcon
                         icon="ThickChevronDown"
                         className={classNames(
-                          classes.modeSelectorChevron,
-                          modeExpanded && classes.modeSelectorChevronOpen,
+                          "transition-transform duration-200 [--icon-size:14px]",
+                          modeExpanded && "rotate-180",
                         )}
                       />
                     </button>
                     {modeExpanded && (
-                      <div className={classes.modeSelectorMenu}>
+                      <div className="absolute bottom-full left-0 mb-1.5 min-w-[150px] overflow-hidden rounded-[8px] border border-grey-alpha/10 bg-panel-default shadow-[0_2px_12px_--alpha(var(--lw-color-grey-alpha)/15%)]">
                         {availableModes.map(mode => (
                           <button
                             key={mode}
                             type="button"
                             className={classNames(
-                              classes.modeSelectorMenuItem,
-                              mode === editorModeContext.userMode && classes.modeSelectorMenuItemActive,
+                              "flex w-full cursor-pointer items-center border-none bg-transparent px-3.5 py-2.5 type-comment text-[13px]",
+                              mode === editorModeContext.userMode ? "font-semibold text-primary-main" : "font-medium text-grey-alpha/65",
                             )}
                             onClick={() => {
                               editorModeContext.setUserMode(mode);
@@ -453,9 +235,10 @@ const MobileEditorBottomBar = ({
                   <button
                     type="button"
                     className={classNames(
-                      classes.settingsButton,
-                      classes.commentsButton,
-                      showComments && classes.settingsButtonActive,
+                      SETTINGS_BUTTON_CLASSES,
+                      // Positioning context for UnanchoredCommentsBadge
+                      "relative",
+                      showComments ? SETTINGS_BUTTON_ACTIVE_CLASSES : SETTINGS_BUTTON_INACTIVE_CLASSES,
                     )}
                     onClick={() => {
                       setSidebarPanel(null);
@@ -463,29 +246,29 @@ const MobileEditorBottomBar = ({
                       setShowComments((v) => !v);
                     }}
                   >
-                    <ForumIcon icon="Comment" className={classes.settingsIcon} />
+                    <ForumIcon icon="Comment" className="[--icon-size:18px]" />
                     <UnanchoredCommentsBadge />
                   </button>
                 )}
                 <button
                   type="button"
                   className={classNames(
-                    classes.settingsButton,
-                    sheetOpen && classes.settingsButtonActive,
+                    SETTINGS_BUTTON_CLASSES,
+                    sheetOpen ? SETTINGS_BUTTON_ACTIVE_CLASSES : SETTINGS_BUTTON_INACTIVE_CLASSES,
                   )}
                   onClick={() => sheetOpen ? closeSheet() : openSheet()}
                 >
-                  <ForumIcon icon="Settings" className={classes.settingsIcon} />
+                  <ForumIcon icon="Settings" className="[--icon-size:18px]" />
                 </button>
                 {isRejected ? <button
                   type="button"
-                  className={classes.publishButton}
+                  className={PUBLISH_BUTTON_CLASSES}
                   onClick={() => navigate(postGetRejectionReviewUrl(form.state.values._id))}
                 >
                   Request Review
                 </button> : <button
                   type="submit"
-                  className={classes.publishButton}
+                  className={PUBLISH_BUTTON_CLASSES}
                   disabled={disabled}
                   onClick={async (e) => {
                     e.preventDefault();
@@ -507,9 +290,9 @@ const MobileEditorBottomBar = ({
       {/* Bottom sheet overlay */}
       <div
         className={classNames(
-          classes.sheetOverlay,
-          !transitionsEnabled && classes.sheetOverlayWithoutTransition,
-          sheetOpen && classes.sheetOverlayVisible,
+          "fixed inset-0 z-drawer bg-grey-alpha/50 transition-opacity lg:hidden",
+          sheetOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+          transitionsEnabled ? "duration-300 ease-in-out" : "transition-none",
         )}
         onClick={closeSheet}
       />
@@ -517,20 +300,20 @@ const MobileEditorBottomBar = ({
       {/* Bottom sheet panel */}
       <div
         className={classNames(
-          classes.sheetPanel,
-          !transitionsEnabled && classes.sheetPanelWithoutTransition,
-          sheetOpen && classes.sheetPanelOpen,
+          "fixed inset-x-0 bottom-0 z-[calc(--theme(--z-index-drawer)+1)] max-h-[85vh] overflow-y-auto rounded-t-[8px] rounded-b-none bg-panel-default pb-[env(safe-area-inset-bottom,0px)] transition-transform lg:hidden",
+          sheetOpen ? "translate-y-0" : "translate-y-full",
+          transitionsEnabled ? "duration-300 ease-out" : "transition-none",
         )}
         onTransitionEnd={handleSheetTransitionEnd}
       >
-        <div className={classes.sheetTabs}>
+        <div className="flex border-b border-grey-alpha/10 px-4">
           {TABS.map((tab) => (
             <button
               key={tab.key}
               type="button"
               className={classNames(
-                classes.sheetTab,
-                activeTab === tab.key && classes.sheetTabActive,
+                "cursor-pointer border-t-0 border-r-0 border-b-2 border-l-0 bg-transparent px-4 py-2.5 type-comment text-[13px] font-medium transition-[color,border-color] duration-150 hover:text-grey-alpha/75",
+                activeTab === tab.key ? "border-b-primary-main text-grey-alpha/90" : "border-transparent text-grey-alpha/50",
               )}
               onClick={() => handleTabChange(tab.key)}
             >

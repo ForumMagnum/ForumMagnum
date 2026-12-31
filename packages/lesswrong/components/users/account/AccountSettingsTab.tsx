@@ -5,57 +5,6 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import SettingsSection from './SettingsSection';
 import ExplicitSaveTextSetting from './ExplicitSaveTextSetting';
 import type { SettingsTabProps } from './settingsTabTypes';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('AccountSettingsTab', (theme: ThemeType) => ({
-  resetButtonWrapper: {
-    padding: '12px 0',
-  },
-  resetButton: {
-    border: `1px solid ${theme.palette.greyAlpha(0.2)}`,
-    borderRadius: 6,
-    padding: '7px 16px',
-    fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
-    fontWeight: 500,
-    color: theme.palette.grey[700],
-    textTransform: 'none',
-    background: 'none',
-    cursor: 'pointer',
-    transition: 'border-color 0.15s ease, color 0.15s ease',
-    '&:hover': {
-      borderColor: theme.palette.greyAlpha(0.4),
-      color: theme.palette.grey[900],
-      background: theme.palette.greyAlpha(0.03),
-    },
-  },
-  deactivateWrapper: {
-    padding: '12px 0',
-  },
-  deactivateDescription: {
-    fontSize: 12.5,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[500],
-    lineHeight: 1.45,
-    marginBottom: 8,
-  },
-  deactivateButton: {
-    border: `1px solid ${theme.palette.error.main}`,
-    borderRadius: 6,
-    padding: '7px 16px',
-    fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
-    fontWeight: 500,
-    color: theme.palette.error.main,
-    textTransform: 'none',
-    background: 'none',
-    cursor: 'pointer',
-    '&:hover': {
-      background: theme.palette.error.main,
-      color: theme.palette.text.alwaysWhite,
-    },
-  },
-}));
 
 interface AccountSettingsTabProps extends SettingsTabProps {
   requestPasswordReset: () => void;
@@ -69,8 +18,6 @@ const AccountSettingsTab = ({
   requestPasswordReset,
   accountManagement,
 }: AccountSettingsTabProps) => {
-  const classes = useStyles(styles);
-
   const deactivated = !!settings.deleted;
 
   const onToggleDeactivated = () => {
@@ -105,9 +52,9 @@ const AccountSettingsTab = ({
       </SettingsSection>
 
       {isCurrentUser && <SettingsSection title="Security">
-          <div className={classes.resetButtonWrapper}>
+          <div className="py-3">
             <Button
-              className={classes.resetButton}
+              className="cursor-pointer rounded-[6px] border border-grey-alpha/20 bg-transparent px-4 py-[7px] font-sans text-[13px] font-medium text-grey-700 normal-case transition-[border-color,color] duration-150 ease-[ease] hover:border-grey-alpha/40 hover:bg-grey-alpha/3 hover:text-grey-900"
               onClick={requestPasswordReset}
               disableRipple
             >
@@ -118,15 +65,15 @@ const AccountSettingsTab = ({
 
       {!hasAccountDeletionFlow() && (
         <SettingsSection title="Deactivate Account">
-          <div className={classes.deactivateWrapper}>
-            <div className={classes.deactivateDescription}>
+          <div className="py-3">
+            <div className="mb-2 text-[12.5px] leading-[1.45] text-grey-500">
               {deactivated
                 ? 'This account is deactivated. Its posts and comments are listed as "[Anonymous]", and the user profile isn\'t accessible.'
                 : 'Your posts and comments will be listed as "[Anonymous]", and your user profile won\'t be accessible.'}
             </div>
             <button
               type="button"
-              className={classes.deactivateButton}
+              className="cursor-pointer rounded-[6px] border border-error-main bg-transparent px-4 py-[7px] font-sans text-[13px] font-medium text-error-main normal-case hover:bg-error-main hover:text-always-white"
               onClick={onToggleDeactivated}
             >
               {deactivated ? 'Reactivate account' : 'Deactivate account'}

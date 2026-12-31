@@ -1,7 +1,7 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { MouseEvent, useContext } from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
-import { headerButtonStyles } from '../layout/headerButtonStyles';
+import { HEADER_BUTTON_CLASSES } from '../layout/headerButtonStyles';
 import { userCanDo, userCanQuickTake, userIsMemberOf } from '../../lib/vulcan-users/permissions';
 import { userGetDisplayName, userGetProfileUrl, userCanPost } from '../../lib/collections/users/helpers';
 
@@ -20,93 +20,22 @@ import { tagUserHasSufficientKarma } from '../../lib/collections/tags/helpers';
 import PopperCard from "../common/PopperCard";
 import LWTooltip from "../common/LWTooltip";
 import ThemePickerMenu from "../themes/ThemePickerMenu";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
-import DropdownDivider from "../dropdowns/DropdownDivider";
+import SimpleDivider from "../widgets/SimpleDivider";
 import NewWikiTagMenu from "../tagging/NewWikiTagMenu";
-import { isIfAnyoneBuildsItFrontPage } from '../seasonal/styles';
-import { isBlackBarTitle } from '../seasonal/petrovDay/petrov-day-story/petrovConsts';
 
 import dynamic from 'next/dynamic';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
+import classNames from 'classnames';
 
 const NewDialogueDialog = dynamic(() => import("../posts/NewDialogueDialog"), { ssr: false });
 const AFApplicationForm = dynamic(() => import("../alignment-forum/AFApplicationForm"), { ssr: false });
 
-const styles = defineStyles('UsersMenu', (theme: ThemeType) => ({
-  root: {
-    wordBreak: 'break-all',
-    position: "relative"
-  },
-  userButtonLink: {
-    "&:hover": {opacity: 1},
-  },
-  userButtonRoot: {
-    ...headerButtonStyles(theme),
-    // Mui default is 16px, so we're halving it to bring it into line with the
-    // rest of the header components
-    paddingLeft: 8,
-    paddingRight: 8,
-  },
-  userButtonContents: {
-    textTransform: 'none',
-    fontSize: '16px',
-    fontWeight: 400,
-    color: isBlackBarTitle ? theme.palette.text.alwaysWhite : theme.palette.header.text,
-    ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdOverlay,
-    }),
-    wordBreak: 'break-word'
-  },
-  userImageButton: {
-    display: 'flex',
-    alignItems: 'center',
-    columnGap: 4
-  },
-  arrowIcon: {
-    color: theme.palette.grey[600],
-    fontSize: 18
-  },
-  notAMember: {
-    marginLeft: 5,
-    opacity: 0.9
-  },
-  icon: {
-    color: theme.palette.grey[500]
-  },
-  deactivatedTooltip: {
-    maxWidth: 230
-  },
-  deactivated: {
-    color: theme.palette.grey[600],
-    marginLeft: 20
-  },
-  adminToggleItem: {},
-  writeNewTooltip: {
-    padding: "0 15px",
-    minWidth: 180
-  },
-  profileHeader: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    padding: "4px 0",
-    minWidth: 180,
-    maxWidth: 220
-  },
-  profileHeaderInfo: {
-    overflow: "hidden",
-    whiteSpace: "nowrap",
-    textOverflow: "ellipsis",
-  },
-}))
+const USER_BUTTON_CONTENTS_CLASSES = "UsersMenu-userButtonContents text-[16px] font-normal [word-break:break-word] text-header normal-case";
 
 const UsersMenu = () => {
   const { isAF, forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const {eventHandlers, hover, forceUnHover, anchorEl} = useHover();
   const {openDialog} = useDialog();
@@ -116,9 +45,14 @@ const UsersMenu = () => {
 
   if (!currentUser) return null;
   if (currentUser.usernameUnset) {
-    return <div className={classes.root}>
-      <Button href='/logout' classes={{root: classes.userButtonRoot}}>
-        <span className={classes.userButtonContents}>
+    return <div className="relative break-all">
+      <Button href='/logout' classes={{root: classNames(
+        HEADER_BUTTON_CLASSES,
+        // Mui default is 16px, so we're halving it to bring it into line with the
+        // rest of the header components
+        "px-2",
+      )}}>
+        <span className={USER_BUTTON_CONTENTS_CLASSES}>
           {"LOG OUT"}
         </span>
       </Button>
@@ -131,18 +65,18 @@ const UsersMenu = () => {
     ? cookies[HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE]
     : null;
   // By default, we show the user's display name as the menu button.
-  let userButtonNode = <span className={classes.userButtonContents}>
+  let userButtonNode = <span className={USER_BUTTON_CONTENTS_CLASSES}>
     {userGetDisplayName(currentUser, forumType)}
-    {currentUser.deleted && <LWTooltip title={<div className={classes.deactivatedTooltip}>
+    {currentUser.deleted && <LWTooltip title={<div className="max-w-[230px]">
       <div>Your account has been deactivated:</div>
       <ul>
         <li>Your username appears as '[Anonymous]' on comments/posts</li>
         <li>Your profile page is not accessible</li>
       </ul>
     </div>}>
-      <span className={classes.deactivated}>[Deactivated]</span>
+      <span className="ml-5 text-grey-600">[Deactivated]</span>
     </LWTooltip>}
-    {isAF && !isAfMember && <span className={classes.notAMember}> (Not a Member) </span>}
+    {isAF && !isAfMember && <span className="ml-[5px] opacity-90"> (Not a Member) </span>}
   </span>
   
   /** Prevent navigation to your dashboard on mobile, where the only way to open
@@ -157,10 +91,10 @@ const UsersMenu = () => {
   const hasBookmarks = currentUser?.hasAnyBookmarks;
 
   return (
-    <div className={classes.root} {...eventHandlers}>
-      <Link to="/account" className={classes.userButtonLink}>
+    <div className="relative break-all" {...eventHandlers}>
+      <Link to="/account" className="hover:opacity-100">
         <Button
-          classes={{root: classes.userButtonRoot}}
+          classes={{root: classNames(HEADER_BUTTON_CLASSES, "px-2")}}
           onClick={menuButtonOnClick}
           data-testid="users-menu"
         >
@@ -172,7 +106,7 @@ const UsersMenu = () => {
         anchorEl={anchorEl}
         placement="bottom-start"
       >
-        <DropdownMenu>
+        <div>
           <div
             onClick={() => {
               forceUnHover();
@@ -212,7 +146,7 @@ const UsersMenu = () => {
               /> : null}
             </div>
 
-            <DropdownDivider />
+            <SimpleDivider />
 
             {isAF && !isAfMember &&
               <DropdownItem
@@ -233,8 +167,8 @@ const UsersMenu = () => {
                 }
                 onClick={() => setDisableNoKibitz(!disableNoKibitz)}
                 icon={() => disableNoKibitz
-                  ? <EyeIcon className={classes.icon} />
-                  : <EyeIconCrossed className={classes.icon} />
+                  ? <EyeIcon className="text-grey-500" />
+                  : <EyeIconCrossed className="text-grey-500" />
                 }
               />
             }
@@ -243,19 +177,19 @@ const UsersMenu = () => {
               title={"User Profile"}
               to={userGetProfileUrl(currentUser)}
               icon="User"
-              iconClassName={classes.icon}
+              iconClassName="text-grey-500"
             />}
             <DropdownItem
               title={"My Drafts"}
               to="/drafts"
               icon="Edit"
-              iconClassName={classes.icon}
+              iconClassName="text-grey-500"
             />
             <DropdownItem
               title={"Private Messages"}
               to="/inbox"
               icon="Email"
-              iconClassName={classes.icon}
+              iconClassName="text-grey-500"
             />
             <ThemePickerMenu>
               <DropdownItem
@@ -266,20 +200,20 @@ const UsersMenu = () => {
                   }
                 }}
                 icon="Puzzle"
-                iconClassName={classes.icon}
+                iconClassName="text-grey-500"
               />
             </ThemePickerMenu>
             {hasBookmarks &&<DropdownItem
               title={"Saved & Read"}
               to="/bookmarks"
               icon={"Bookmarks"}
-              iconClassName={classes.icon}
+              iconClassName="text-grey-500"
             />}
             <DropdownItem
               title="Account Settings"
               to="/account?tab=settings-account"
               icon="Settings"
-              iconClassName={classes.icon}
+              iconClassName="text-grey-500"
             />
 
             {currentUser.isAdmin && <DropdownItem
@@ -291,20 +225,20 @@ const UsersMenu = () => {
               If you're an admin, you can disable your admin + moderator
               powers and take them back.
             */}
-            {currentUser.isAdmin && <div className={classes.adminToggleItem}>
+            {currentUser.isAdmin && <div>
               <DropdownItem
                 title={"Disable Admin Powers"}
                 onClick={toggleOff}
               />
             </div>}
-            {!currentUser.isAdmin && userIsMemberOf(currentUser, "realAdmins") && <div className={classes.adminToggleItem}>
+            {!currentUser.isAdmin && userIsMemberOf(currentUser, "realAdmins") && <div>
               <DropdownItem
                 title={"Re-enable Admin Powers"}
                 onClick={toggleOn}
               />
             </div>}
 
-            <DropdownDivider />
+            <SimpleDivider />
 
             <DropdownItem
               title={"Log Out"}
@@ -312,7 +246,7 @@ const UsersMenu = () => {
               rawLink
             />
           </div>
-        </DropdownMenu>
+        </div>
       </PopperCard>
     </div>
   );

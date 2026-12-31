@@ -7,23 +7,12 @@ import type { UltraFeedSettingsType } from './ultraFeedSettingsTypes';
 import type { FeedType } from './ultraFeedTypes';
 import type { WatchQueryFetchPolicy } from '@apollo/client';
 import { randomId } from '../../lib/random';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import {
   compareUltraFeedDebugResults,
   UltraFeedDebugHeader,
 } from './UltraFeedDebugItem';
 import type { UltraFeedDebugResult, UltraFeedDebugSortDirection, UltraFeedDebugSortField } from './UltraFeedDebugItem';
 import { useFilterSettings } from '../hooks/useFilterSettings';
-
-const styles = defineStyles("UltraFeedMainFeed", (theme: ThemeType) => ({
-  emptyStateMessage: {
-    ...theme.typography.commentStyle,
-    color: theme.palette.error.main,
-    fontSize: 18,
-    textAlign: 'center',
-    padding: 20,
-  },
-}));
 
 type UltraFeedMainFeedProps = {
   settings: UltraFeedSettingsType;
@@ -50,7 +39,6 @@ const UltraFeedMainFeed = ({
   debugMode = false,
   feedType = "ultraFeed",
 }: UltraFeedMainFeedProps) => {
-  const classes = useStyles(styles);
   const [internalSessionId] = useState<string>(() => randomId());
   const actualSessionId = sessionId ?? internalSessionId;
   const [showEmptyState, setShowEmptyState] = useState(false);
@@ -106,7 +94,7 @@ const UltraFeedMainFeed = ({
         header={debugHeader}
         sortResults={debugSortResults}
       />
-      {showEmptyState && <div className={classes.emptyStateMessage}>Oh no! Something has gone wrong. There are no results to display.</div>}
+      {showEmptyState && <div className="p-5 text-center text-[18px] text-error-main">Oh no! Something has gone wrong. There are no results to display.</div>}
     </UltraFeedContextProvider>
   );
 };

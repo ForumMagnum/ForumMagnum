@@ -1,6 +1,6 @@
 import React, { Component, MutableRefObject } from 'react';
 import { userUseMarkdownPostEditor } from '../../lib/collections/users/helpers';
-import { editorStyles, COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
+import { COLLAPSIBLE_MARKER_GUTTER } from '../../themes/stylePiping'
 import classNames from 'classnames';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
@@ -19,141 +19,12 @@ import LexicalCommentEditor from './LexicalCommentEditor';
 import LazyLexicalEditor from './LazyLexicalEditor';
 import type { SubmitDataGetters } from '../lexical/Editor';
 import dynamic from 'next/dynamic';
-import { breakpoints } from '@/lib/breakpoints';
 
 const CKCommentEditor = dynamic(() => import("./CKCommentEditor"), { loading: () => null });
 const CKPostEditor = dynamic(() => import("./CKPostEditor"), { loading: () => null });
 
-const postEditorHeight = 400;
-const commentEditorHeight = 100;
-const commentMinimalistEditorHeight = 28;
 const postEditorHeightRows = 15;
 const commentEditorHeightRows = 5;
-
-export const styles = (theme: ThemeType) => ({
-  root: {
-    position: 'relative'
-  },
-  editor: {
-    position: 'relative',
-  },
-  label: {
-    display: 'block',
-    fontSize: 10,
-    marginBottom: 6,
-  },
-  plainEditorContentStyles: {
-    marginTop: 0,
-  },
-  markdownEditor: {
-    fontSize: "inherit",
-    fontFamily: "inherit",
-  },
-  postBodyStyles: {
-    ...editorStyles(theme),
-    cursor: "text",
-    padding: 0,
-  },
-
-  answerStyles: {
-    ...editorStyles(theme),
-    cursor: "text",
-    maxWidth:620,
-  },
-
-  commentBodyStyles: {
-    ...editorStyles(theme),
-    cursor: "text",
-    marginTop: 0,
-    marginBottom: 0,
-    padding: 0,
-    pointerEvents: 'auto'
-  },
-  commentBodyStylesMinimalist: {
-    ...editorStyles(theme),
-    cursor: "text",
-    marginTop: 0,
-    marginBottom: 0,
-    padding: 0,
-    pointerEvents: 'auto',
-    '& textarea': {
-      marginTop: 0,
-      maxHeight: commentMinimalistEditorHeight,
-      '&:focus': {
-        maxHeight: '128px',
-      }
-    },
-    lineHeight: '1em',
-  },
-  
-  questionWidth: {
-    width: 640,
-    [breakpoints.down('sm')]: {
-      width: '100%'
-    }
-  },
-  postEditorHeight: {
-    minHeight: postEditorHeight,
-    '& .ck.ck-content': {
-      minHeight: postEditorHeight,
-    },
-    '& .ck-sidebar .ck-content': {
-      minHeight: "unset"
-    }
-  },
-  commentEditorHeight: {
-    minHeight: commentEditorHeight,
-    '& .ck.ck-content': {
-      minHeight: commentEditorHeight,
-    }
-  },
-  commentMinimalistEditorHeight: {
-    '& .ck-editor__editable': {
-      maxHeight: "300px"
-    },
-    '& .ck.ck-editor__editable_inline>:last-child': {
-      marginBottom: 0
-    },
-  },
-  maxHeight: {
-    maxHeight: "calc(100vh - 450px)",
-    overflowY: "scroll"
-  },
-  select: {
-    marginRight: 12
-  },
-  placeholder: {
-    position: "absolute",
-    top: 0,
-    color: theme.palette.grey[500],
-    whiteSpace: "pre-wrap",
-    // Without this pointerEvent code, there's a weird thing where if you try to click the placeholder text, instead of focusing on the editor element, it... doesn't. This is overriding something habryka did to make spoiler tags work. We discussed this for awhile and this seemed like the best option.
-    pointerEvents: "none",
-    "& *": {
-      pointerEvents: "none",
-    }
-  },
-  placeholderCollaborationSpacing: {
-    top: 60
-  },
-  changeDescriptionRow: {
-    display: "flex",
-    alignItems: "center",
-  },
-  changeDescriptionLabel: {
-    marginLeft: 8,
-    marginRight: 8,
-    ...theme.typography.commentStyle,
-    color: theme.palette.text.normal,
-  },
-  changeDescriptionInput: {
-    flexGrow: 1,
-  },
-  markdownImgErrText: {
-    margin: `${24}px 0`,
-    color: theme.palette.error.main,
-  },
-})
 
 export const autosaveInterval = 3000; //milliseconds
 const validationInterval = 500; //milliseconds
@@ -242,7 +113,6 @@ interface EditorProps {
   maxHeight?: boolean|null,
   hasCommitMessages?: boolean,
   document?: any,
-  _classes: ClassesType<typeof styles>,
 }
 
 interface EditorComponentState {
@@ -296,10 +166,10 @@ export const shouldSubmitContents = (editorRef: Editor) => {
   return !!ckEditorReference;
 }
 
+const MINIMALIST_COMMENT_BODY_CLASSES = "pointer-events-auto my-0 cursor-text p-0 leading-[1em] [&_textarea]:mt-0 [&_textarea]:max-h-7 [&_textarea]:focus:max-h-32";
+
 // HACK: This component needs to be able have a ref so that the parent component
-// can call its methods, which means it can't have any HoCs. In particular, it
-// can't have 'styles' (since that would add a HoC); instead, it exports its
-// styles, and has classes provided by whatever wraps it.
+// can call its methods, which means it can't have any HoCs.
 export class Editor extends Component<EditorProps,EditorComponentState> {
   throttledSetCkEditor;
   debouncedCheckMarkdownImgErrs;
@@ -451,7 +321,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
 
 
   renderUpdateTypeSelect = () => {
-    const { currentUser, formType, _classes: classes, hideControls } = this.props
+    const { currentUser, formType, hideControls } = this.props
     if (hideControls) return null
     if (!currentUser || !currentUser.isAdmin || formType !== "edit") { return null }
     return <Select
@@ -459,7 +329,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
       onChange={(e) => {
         this.setState({ updateType: e.target.value })
       }}
-      className={classes.select}
+      className="mr-3"
       disableUnderline
     >
       <MenuItem value={'major'}>Major Update</MenuItem>
@@ -469,17 +339,17 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   }
   
   renderCommitMessageInput = () => {
-    const { hideControls, hasCommitMessages, _classes: classes } = this.props
+    const { hideControls, hasCommitMessages } = this.props
     
     if (!hasCommitMessages) return null;
     if (hideControls) return null
     
-    return <div className={classes.changeDescriptionRow}>
-      <span className={classes.changeDescriptionLabel}>
+    return <div className="flex items-center">
+      <span className="mx-2 type-comment text-normal">
         Edit summary (Briefly describe your changes):{" "}
       </span>
       <Input
-        className={classes.changeDescriptionInput}
+        className="grow"
         value={this.state.commitMessage}
         onChange={(ev) => {
           this.setState({ commitMessage: ev.target.value });
@@ -503,11 +373,15 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   }
 
   renderPlaceholder = (showPlaceholder: boolean, isCollaborative: boolean) => {
-    const { _classes: classes, placeholder } = this.props
+    const { placeholder } = this.props
     const {className, contentType} = this.getBodyStyles();
 
     if (showPlaceholder) {
-      return <ContentStyles contentType={contentType} className={classNames(className, classes.placeholder, {[classes.placeholderCollaborationSpacing]: isCollaborative})}>
+      return <ContentStyles contentType={contentType} className={classNames(
+        "pointer-events-none absolute whitespace-pre-wrap text-grey-500 **:pointer-events-none",
+        className,
+        isCollaborative ? "top-[60px]" : "top-0",
+      )}>
         { placeholder }
       </ContentStyles>
     }
@@ -527,7 +401,6 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
       isCollaborative,
       onFocus,
       document,
-      _classes: classes,
     } = this.props;
     const PostOrCommentEditor = commentEditor ? CKCommentEditor : CKPostEditor;
     if (!PostOrCommentEditor) {
@@ -584,7 +457,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
   }
 
   renderLexicalEditor = (contents: EditorContents) => {
-    const { _classes: classes, placeholder, commentEditor, documentId, collectionName } = this.props;
+    const { placeholder, commentEditor, documentId, collectionName } = this.props;
     const value = (typeof contents?.value === 'string') ? contents.value : "";
     const PostOrCommentEditor = collectionName === "Comments" ? LexicalCommentEditor : LazyLexicalEditor;
 
@@ -675,16 +548,21 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
 
   renderPlaintextEditor = (contents: EditorContents) => {
     const {markdownImgErrs} = this.state;
-    const {_classes: classes, questionStyles, formProps} = this.props;
+    const {questionStyles, formProps} = this.props;
     const {contentType} = this.getBodyStyles();
     const value = contents.value || "";
     return <div>
       { this.renderPlaceholder(!value, false) }
-      <ContentStyles contentType={contentType} className={classNames(classes.plainEditorContentStyles, {
-        [classes.commentBodyStylesMinimalist]: formProps?.commentMinimalistStyle
-      })}>
+      <ContentStyles contentType={contentType} className={classNames(
+        "mt-0",
+        formProps?.commentMinimalistStyle && MINIMALIST_COMMENT_BODY_CLASSES,
+      )}>
         <Input
-          className={classNames(classes.markdownEditor, this.getBodyStyles(), {[classes.questionWidth]: questionStyles, [classes.commentBodyStylesMinimalist]: formProps?.commentMinimalistStyle}
+          className={classNames(
+            "[font-family:inherit] [font-size:inherit]",
+            this.getBodyStyles(),
+            questionStyles && "w-[640px] max-md:w-full",
+            formProps?.commentMinimalistStyle && MINIMALIST_COMMENT_BODY_CLASSES,
           )}
           value={value}
           onChange={(ev) => {
@@ -697,7 +575,7 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
           disableUnderline={true}
         />
       </ContentStyles>
-      {markdownImgErrs && contents.type === 'markdown' && <Typography component='aside' variant='body2' className={classes.markdownImgErrText}>
+      {markdownImgErrs && contents.type === 'markdown' && <Typography component='aside' variant='body2' className="mx-0 my-6 text-error-main">
         Your Markdown contains at least one link to an image served over an insecure HTTP{' '}
         connection. You should update all links to images so that they are served over a{' '}
         secure HTTPS connection (i.e. the links should start with <em>https://</em>).
@@ -707,57 +585,55 @@ export class Editor extends Component<EditorProps,EditorComponentState> {
 
   getBodyStyles = (): {className: string, contentType: "comment"|"answer"|"post"} => {
     const {
-      _classes: classes,
       commentStyles,
       answerStyles,
     } = this.props
     if (commentStyles && answerStyles) {
       return {
-        className: classes.answerStyles,
+        className: "max-w-[620px] cursor-text",
         contentType: "answer",
       }
     }
     if (commentStyles) {
       return {
-        className: classes.commentBodyStyles,
+        className: "pointer-events-auto my-0 cursor-text p-0",
         contentType: "comment",
       }
     }
     return {
-      className: classes.postBodyStyles,
+      className: "cursor-text p-0",
       contentType: "post",
     }
   }
 
   getHeightClass = () => {
     const {
-      _classes: classes,
       commentStyles,
       maxHeight,
       formProps,
     } = this.props;
 
     if (formProps?.commentMinimalistStyle) {
-      return classes.commentMinimalistEditorHeight;
+      return String.raw`[&_.ck-editor\_\_editable]:max-h-[300px] [&_.ck.ck-editor\_\_editable\_inline>:last-child]:mb-0`;
     }
 
     const fitToContent = !!formProps?.fitToContent;
-    return classNames({
-      [classes.commentEditorHeight]: commentStyles && !fitToContent,
-      [classes.postEditorHeight]: !commentStyles && !fitToContent,
-      [classes.maxHeight]: maxHeight,
-    });
+    return classNames(
+      commentStyles && !fitToContent && "EditorFormComponent-commentEditorHeight min-h-[100px] [&_.ck.ck-content]:min-h-[100px]",
+      !commentStyles && !fitToContent && "min-h-[400px] [&_.ck-sidebar_.ck-content]:min-h-auto [&_.ck.ck-content]:min-h-[400px]",
+      maxHeight && "max-h-[calc(100vh_-_450px)] overflow-y-scroll",
+    );
   }
 
   render() {
     const { loading } = this.state
-    const {label, _classes: classes} = this.props;
+    const {label} = this.props;
     const {className, contentType} = this.getBodyStyles();
 
     return <div>
-      <ContentStyles className={classNames(classes.editor, className)} contentType={contentType}>
+      <ContentStyles className={classNames("relative [&_.spoiler:not(:hover)_*]:bg-panel-spoiler-block!", className)} contentType={contentType}>
         {label &&
-          <FormLabel className={classes.label}>{label}</FormLabel>
+          <FormLabel className="mb-1.5 block text-[10px]">{label}</FormLabel>
         }
         {loading
           ? <Loading/>

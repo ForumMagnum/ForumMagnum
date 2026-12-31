@@ -9,88 +9,29 @@ import PostsItem2MetaInfo from "./PostsItem2MetaInfo";
 import LWTooltip from "../common/LWTooltip";
 import TimeTag from "../common/TimeTag";
 import type { TooltipPlacement } from "../common/TooltipGroup";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-export const POSTED_AT_WIDTH = 38
-export const START_TIME_WIDTH = 72
 const HOUR_IN_MS = 60*60*1000;
 
-const customStyles = (theme: ThemeType) => ({
-  fontWeight: 300,
-  color: theme.palette.text.slightlyIntense2,
-});
+const DATE_CLASSES = "cursor-pointer text-[1rem]! text-slightly-intense2! max-sm:w-auto";
+const START_TIME_CLASSES = classNames(DATE_CLASSES, "w-[72px] font-[300]");
 
-const styles = defineStyles("PostsItemDate", (theme: ThemeType) => ({
-  postedAt: {
-    '&&': {
-      cursor: "pointer",
-      width: POSTED_AT_WIDTH,
-      fontSize: "1rem",
-      ...customStyles(theme),
-      [breakpoints.down('xs')]: {
-        width: "auto",
-      }
-    }
-  },
-  isNew: {
-    '&&': {
-      fontWeight: 400
-    }
-  },
-  startTime: {
-    '&&': {
-      cursor: "pointer",
-      width: START_TIME_WIDTH,
-      fontSize: "1rem",
-      ...customStyles(theme),
-      [breakpoints.down('xs')]: {
-        width: "auto",
-      }
-    }
-  },
-  tooltipSmallText: {
-    ...theme.typography.tinyText,
-    ...theme.typography.italic,
-  },
-  xsHide: {
-    [breakpoints.down('xs')]: {
-      display: "none",
-    },
-  },
-}));
-
-const PostsItemDate = ({post, noStyles, includeAgo, useCuratedDate, emphasizeIfNew, tooltipPlacement="right"}: {
+const PostsItemDate = ({post, includeAgo, useCuratedDate, emphasizeIfNew, tooltipPlacement="right"}: {
   post: PostsBase,
-  noStyles?: boolean,
   includeAgo?: boolean,
   useCuratedDate?: boolean,
   emphasizeIfNew?: boolean,
   tooltipPlacement?: TooltipPlacement,
 }) => {
-  const baseClasses = useStyles(styles);
-  const classes = noStyles
-    ? {
-      ...baseClasses,
-      postedAt: '',
-      isNew: '',
-      startTime: '',
-      tooltipSmallText: baseClasses.tooltipSmallText,
-      xsHide: baseClasses.xsHide,
-    }
-    : baseClasses;
-
   const now = useCurrentTime();
   if (post.isEvent && post.startTime) {
     return <LWTooltip
       placement={tooltipPlacement}
       title={<span>
-        <div className={classes.tooltipSmallText}>Event starts at</div>
+        <div className="type-tiny-text italic">Event starts at</div>
         <EventTime post={post} />
       </span>}
     >
-      <PostsItem2MetaInfo className={classes.startTime}>
+      <PostsItem2MetaInfo className={START_TIME_CLASSES}>
         {moment(post.startTime).format("YYYY")===moment(now).format("YYYY")
           ? <FormatDate date={post.startTime} format={"MMM Do"} tooltip={false}/>
           : <FormatDate date={post.startTime} format={"YYYY MMM Do"} tooltip={false}/>
@@ -104,7 +45,7 @@ const PostsItemDate = ({post, noStyles, includeAgo, useCuratedDate, emphasizeIfN
       placement={tooltipPlacement}
       title={<span>To Be Determined</span>}
     >
-      <PostsItem2MetaInfo className={classes.startTime}>
+      <PostsItem2MetaInfo className={START_TIME_CLASSES}>
         TBD
       </PostsItem2MetaInfo>
     </LWTooltip>
@@ -115,15 +56,17 @@ const PostsItemDate = ({post, noStyles, includeAgo, useCuratedDate, emphasizeIfN
     : post.postedAt;
   const timeFromNow = formatRelative(new Date(dateToDisplay), now);
   const ago = includeAgo && timeFromNow !== "now"
-    ? <span className={classes.xsHide}>&nbsp;ago</span>
+    ? <span className="max-sm:hidden">&nbsp;ago</span>
     : null;
 
   const isEmphasized = emphasizeIfNew && Math.abs(new Date(post.postedAt).getTime() - now.getTime()) < 48*HOUR_IN_MS
 
   const dateElement = (
-    <PostsItem2MetaInfo className={classNames(classes.postedAt, {
-      [classes.isNew ?? ""]: classes.isNew && isEmphasized,
-    })}>
+    <PostsItem2MetaInfo className={classNames(
+      DATE_CLASSES,
+      "w-[38px]",
+      isEmphasized ? "font-normal" : "font-[300]",
+    )}>
       <TimeTag dateTime={dateToDisplay}>
         {timeFromNow}
         {ago}

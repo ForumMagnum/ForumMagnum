@@ -12,37 +12,9 @@ import { useLocation } from "@/lib/routeUtil";
 import LoginForm from "./LoginForm";
 import Loading from "../vulcan-core/Loading";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("CrosspostLoginPage", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-  },
-  heading: {
-    display: "flex",
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: "1.5em",
-  },
-  headingText: {
-    fontSize: 20,
-    margin: 0,
-  },
-  buttonContainer: {
-    marginTop: "1.5em",
-  },
-  error: {
-    color: theme.palette.error.main,
-    marginTop: 16,
-  },
-}));
 
 const CrosspostLoginPage = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [connectCrossposter, loading] = useMutation(gql(`
     mutation connectCrossposter($token: String) {
       connectCrossposter(token: $token)
@@ -69,20 +41,20 @@ const CrosspostLoginPage = () => {
     }
   }
   return (
-    <div className={classes.root}>
-      <div className={classes.heading}>
-        <Typography variant="title" className={classes.headingText}>
+    <div className="flex flex-col items-center">
+      <div className="mt-[1.5em] flex flex-row items-center">
+        <Typography variant="title" className="mb-0 text-[20px]">
           {forumHeaderTitleSetting.get(forumType)}
         </Typography>
       </div>
-      {error && <div className={classes.error}>Error: {error}</div>}
+      {error && <div className="mt-4 text-error-main">Error: {error}</div>}
       {currentUser
         ? (
           <>
             <Typography variant="body2">
               Logged in as {currentUser.displayName}
             </Typography>
-            <div className={classes.buttonContainer}>
+            <div className="mt-[1.5em]">
               {loading?.loading || (loading?.called && !loading?.error)
                 ? (
                   <Loading />

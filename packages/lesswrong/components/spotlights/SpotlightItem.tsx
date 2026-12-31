@@ -9,7 +9,6 @@ import { userGetProfileUrlFromSlug } from '../../lib/collections/users/helpers';
 import { Link } from '../../lib/reactRouterWrapper';
 import { userCanDo } from '../../lib/vulcan-users/permissions';
 import { useCurrentUser } from '../common/withUser';
-import { SECTION_WIDTH } from '../common/SingleColumnSection';
 import { getSpotlightUrl } from '../../lib/collections/spotlights/helpers';
 import { usePublishAndDeDuplicateSpotlight } from './withPublishAndDeDuplicateSpotlight';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
@@ -34,11 +33,14 @@ import range from 'lodash/range';
 import { CommentByIdSuspense } from '../comments/CommentById';
 import { singleLineInitialStates } from '../comments/CommentPool/standardInitialStates';
 import { SingleLineCommentPlaceholder } from '../comments/SingleLineComment';
-import { descriptionStyles } from './SpotlightDescriptionStyles';
+import { spotlightDescriptionRules } from './SpotlightDescriptionStyles';
 import { INKHAVEN_RESIDENCY_3_EARLY_BIRD_DESCRIPTION_HTML, INKHAVEN_RESIDENCY_3_EARLY_BIRD_LINE, INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID } from '../seasonal/Inkhaven2026Banner';
 
 import dynamic from 'next/dynamic';
-import { breakpoints } from '@/lib/breakpoints';
+import { getClassName } from '@/lib/jssStyles';
+import type { CommentFrameStyles } from '@/components/comments/CommentFrame';
+import type { ckEditorPluginStyles } from '@/components/editor/ckEditorStyles';
+import ContentStyles from '../common/ContentStyles';
 const SpotlightForm = dynamic(() => import('./SpotlightForm').then(mod => ({ default: mod.SpotlightForm })), { ssr: false });
 
 const SpotlightDisplayUpdateMutation = gql(`
@@ -63,214 +65,14 @@ const SpotlightEditQueryFragmentQuery = gql(`
 
 const TEXT_WIDTH = 350;
 
-const buildFadeMask = (colorStops: string[]) => {
-  const mask = `linear-gradient(to right, ${colorStops.join(",")})`;
-  return {mask, "-webkit-mask-image": mask};
-}
-
 const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 12,
-    boxShadow: theme.palette.boxShadow.default,
-    maxWidth: SECTION_WIDTH,
-    marginLeft: "auto",
-    marginRight: "auto",
-    [breakpoints.up('md')]: {
-      width: SECTION_WIDTH // TODO: replace this hacky solution with a more comprehensive refactoring of SingleColumnSection.
-      // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
-    }
-  },
-  spotlightItem: {
-    position: "relative",
-    borderRadius: theme.borderRadius.default,
-    '&:hover': {
-      boxShadow: theme.palette.boxShadow.sequencesGridItemHover,
-    },
-    '&:hover $adminButtonIcon': {
-      opacity: .2
-    },
-    '&:hover $closeButton': {
-      // This button is on top of an image that doesn't invert in dark mode, so
-      // we can't use palette-colors that invert
-      color: theme.palette.type==="dark" ? "rgba(0,0,0,.7)" : theme.palette.grey[400],
-      background: theme.palette.type==="dark" ? "white" : theme.palette.panelBackground.default,
-    }
-  },
-  contentContainer: {
-    position: "relative",
-    background: theme.palette.panelBackground.default,
-  },
-  spotlightFadeBackground: {
-    background: "var(--spotlight-fade)",
-  },
-  closeButtonWrapper: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-  },
-  closeButton: {
-    padding: '.5em',
-    minHeight: '.75em',
-    minWidth: '.75em',
-    color: theme.palette.grey[300],
-    zIndex: theme.zIndexes.spotlightItemCloseButton,
-  },
-  hideButton: {
-    cursor: "pointer",
-    position: "absolute",
-    top: 12,
-    right: 12,
-    width: 20,
-    height: 20,
-    color: theme.palette.text.alwaysWhite,
-    "&:hover": {
-      opacity: 0.8,
-    },
-  },
-  content: {
-    padding: 16,
-    paddingRight: 35,
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-    marginRight: 150,
-    position: "relative",
-    zIndex: theme.zIndexes.spotlightItem,
-    // Drop shadow that helps the text stand out from the background image
-    textShadow: `
-      0px 0px 10px ${theme.palette.background.default},
-      0px 0px 20px ${theme.palette.background.default}
-    `,
-    [breakpoints.up('sm')]: {
-      minHeight: 100
-    },
-    [breakpoints.down('xs')]: {
-      marginRight: 50
-    },
-    '& br': {
-      [breakpoints.down('sm')]: {
-        display: "none"
-      }
-    }
-  },
-  postPadding: {
-    paddingBottom: 12
-  },
-  description: {
-    marginTop: 7,
-    marginBottom: 10,
-    ...descriptionStyles(theme),
-    position: "relative",
-    [breakpoints.down('xs')]: {
-      display: "none"
-    },
-  },
-  title: {
-    ...theme.typography.postStyle,
-    fontSize: 20,
-    fontVariant: "small-caps",
-    lineHeight: "1.2em",
-    display: "flex",
-    alignItems: "center"
-  },
-  subtitle: {
-    ...theme.typography.postStyle,
-    ...theme.typography.italic,
-    minHeight: 25,
-    color: theme.palette.grey[700],
-    fontSize: 15,
-    marginTop: -1,
-  },
-  image: {
-    height: "100%",
-    position: "absolute",
-    top: 0,
-    right: 0,
-    borderTopRightRadius: theme.borderRadius.default,
-    borderBottomRightRadius: theme.borderRadius.default,
-  },
-  imageFade: buildFadeMask([
-    "transparent 0",
-    `${theme.palette.text.alwaysWhite} 80%`,
-    `${theme.palette.text.alwaysWhite} 100%`,
-  ]),
-  imageFadeCustom: buildFadeMask([
-    "transparent 0",
-    "transparent 30%",
-    `${theme.palette.text.alwaysWhite} 90%`,
-    `${theme.palette.text.alwaysWhite} 100%`,
-  ]),
-  author: {
-    marginTop: 4,
-    color: theme.palette.grey[600],
-  },
-  authorName: {
-    color: theme.palette.primary.main,
-  },
-  editAllButton: {
-    [breakpoints.up('md')]: {
-      position: "absolute",
-      top: 6,
-      right: -28,
-    },
-    [breakpoints.down('sm')]: {
-      position: "absolute",
-      top: 4,
-      right: 8
-    },
-  },
-  draftButton: {
-    [breakpoints.up('md')]: {
-      position: "absolute",
-      top: 35,
-      right: -28,
-    },
-    [breakpoints.down('sm')]: {
-      position: "absolute",
-      top: 33,
-      right: 8
-    },
-  },
-  deleteButton: {
-    [breakpoints.up('md')]: {
-      position: "absolute",
-      bottom: 0,
-      right: -28,
-    },
-    [breakpoints.down('sm')]: {
-      position: "absolute",
-      bottom: 0,
-      right: 8
-    },
-  },
-  editAllButtonIcon: {
-    width: 20
-  },
-  adminButtonIcon: {
-    width: 18,
-    opacity: 0,
-    cursor: "pointer",
-    zIndex: theme.zIndexes.spotlightItemCloseButton,
-    [breakpoints.down('sm')]: {
-      color: theme.palette.background.pageActiveAreaBackground,
-      width: 16,
-      opacity:.2
-    },
-    '&:hover': {
-      opacity: .5
-    }
-  },
-  editDescriptionButton: {
-    marginLeft: 8
-  },
+  description: spotlightDescriptionRules(theme),
   editDescription: {
     '& .form-input': {
       margin: 0
     },
-    '& .ck.ck-content.ck-editor__editable': {
-      ...descriptionStyles(theme) 
-    },
-    '& .CKEditor-ckWrapper .ck.ck-content': {
+    '& .ck.ck-content.ck-editor__editable': spotlightDescriptionRules(theme),
+    [`& .${getClassName<typeof ckEditorPluginStyles>("CKEditor", "ckWrapper")} .ck.ck-content`]: {
       marginLeft: 0,
     },
     '& .ck.ck-editor__editable_inline': {
@@ -284,70 +86,14 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
       marginLeft: 12
     }
   },
-  form: {
-    borderTop: theme.palette.border.faint,
-    background: theme.palette.background.translucentBackground,
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingTop: 8,
-    paddingBottom: 8
-  },
-  metaData: {
-    textAlign: "right",
-    paddingTop: 6,
-    paddingBottom: 12
-  },
-  metaButton: {
-    marginLeft: 8,
-    padding: 0,
-    minWidth: 0,
-    textTransform: "none",
-  },
-  splashImage: {
-    transform: "translateX(13%) scale(1.15)", // splash images aren't quite designed for this context and need this adjustment. Scale 1.15 to deal with a few random images that had weird whitespace.
-    filter: "brightness(1.2)",
-  },
-  splashImageFlush: {
-    transform: "none",
-    filter: "none",
-    [breakpoints.down('xs')]: {
-      // Mobile cards drop the body, so the splash is otherwise a thin strip.
-      // Zoom into the typewriter (lower-right of this splash).
-      height: "240%",
-      width: "auto",
-      top: "auto",
-      bottom: "calc(-42% + 8px)",
-      right: "-6%",
-    },
-  },
-  splashImageContainer: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    width: "100%",
-    height: "100%",
-    overflow: "hidden",
-  },
-  reverseIcon: {
-    transform: "rotate(180deg)",
-  },
-  reviews: {
-    width: "100%",
-    maxWidth: SECTION_WIDTH,
-    borderTop: theme.palette.border.extraFaint,
-    background: theme.palette.panelBackground.default,
-    [breakpoints.down('xs')]: {
-      display: "none",
-    }
-  },
   review: {
-    '&& .CommentFrame-node': {
+    [`&& .${getClassName<CommentFrameStyles>("CommentFrame", "node")}`]: {
       border: "none",
       margin: 0,
     },
     '& .SingleLineComment-commentInfo': {
       paddingLeft: 13,
-      backgroundColor: theme.palette.background.translucentBackgroundHeavy,
+      backgroundColor: theme.palette.panelBackground.translucent3,
       borderRadius: 0
     },
     '& .CommentsItem-root': {
@@ -364,6 +110,9 @@ const styles = defineStyles("SpotlightItem", (theme: ThemeType) => ({
 }), {
   stylePriority: -1
 });
+
+const IMAGE_FADE_CLASSES = "mask-[linear-gradient(to_right,transparent_0,var(--lw-color-always-white)_80%,var(--lw-color-always-white)_100%)]";
+const ADMIN_BUTTON_ICON_CLASSES = "z-spotlight-item-close-button w-[18px] cursor-pointer opacity-0 group-hover/spotlight-item:opacity-20 max-md:w-4 max-md:text-grey-0 max-md:opacity-20";
 
 export function getSpotlightDisplayTitle(spotlight: SpotlightDisplay): string {
   const { customTitle, post, sequence, tag } = spotlight;
@@ -504,27 +253,42 @@ export const SpotlightItem = ({
           ref={ref}
           inert={inert}
           style={style}
-          className={classNames(classes.root, className)}
+          className={classNames(
+            "SpotlightItem-root mx-auto mb-3 max-w-section shadow-default",
+            // TODO: replace this hacky solution with a more comprehensive refactoring of SingleColumnSection.
+            // (SingleColumnLayout should probably be replaced by grid-css in Layout.tsx)
+            "md:w-section",
+            className,
+          )}
       >
-        <div className={classNames(classes.spotlightItem, {
-          [classes.spotlightFadeBackground]: !!spotlight.imageFadeColor,
-        })}>
-          <div className={classes.contentContainer}>
-            <div className={classNames(classes.content, {[classes.postPadding]: spotlight.documentType === "Post"})}>
-              <div className={classes.title}>
+        <div className={classNames(
+          "group/spotlight-item relative hover:shadow-more-focused",
+          !!spotlight.imageFadeColor && "bg-(--spotlight-fade)",
+        )}>
+          <div className="relative bg-panel-default">
+            <div className={classNames(
+              "relative z-spotlight-item mr-[150px] flex flex-col justify-between py-4 pr-[35px] pl-4 max-sm:mr-[50px] sm:min-h-[100px] max-md:[&_br]:hidden",
+              // Drop shadow that helps the text stand out from the background image
+              "text-shadow-[0px_0px_10px_var(--lw-background-color-default),0px_0px_20px_var(--lw-background-color-default)]",
+              spotlight.documentType === "Post" && "pb-3",
+            )}>
+              <div className="flex items-center type-post text-[20px] leading-[1.2em] type-small-caps">
                 <Link to={url}>
                   {getSpotlightDisplayTitle(spotlight)}
                 </Link>
-                <span className={classes.editDescriptionButton}>
+                <span className="ml-2">
                   {showAdminInfo && userCanDo(currentUser, 'spotlights.edit.all') && <LWTooltip title="Edit Spotlight">
-                    <EditIcon className={classes.adminButtonIcon} onClick={() => setEditDescription(!editDescription)}/>
+                    <EditIcon className={ADMIN_BUTTON_ICON_CLASSES} onClick={() => setEditDescription(!editDescription)}/>
                   </LWTooltip>}
                 </span>
               </div>
-              {displaySubtitle && showSubtitle && <div className={classes.subtitle}>
+              {displaySubtitle && showSubtitle && <div className="-mt-px min-h-[25px] type-post text-[15px] text-grey-700 italic">
                 {subtitleComponent}
               </div>}
-              <div className={classes.description}>
+              <ContentStyles contentType="post" className={classNames(
+                classes.description,
+                "relative mt-[7px] mb-2.5 max-sm:hidden",
+              )}>
                 {(editDescription && editableSpotlight) ? 
                   <div className={classes.editDescription}>
                     <SpotlightForm
@@ -539,58 +303,70 @@ export const SpotlightItem = ({
                     description={`${spotlight.documentType} ${spotlightDocument?._id}`}
                   />
                 }
-              </div>
-              {spotlight.showAuthor && spotlightDocument?.user && <Typography variant='body2' className={classes.author}>
-                by <Link className={classes.authorName} to={userGetProfileUrlFromSlug(spotlightDocument?.user.slug)}>{spotlightDocument?.user.displayName}</Link>
+              </ContentStyles>
+              {spotlight.showAuthor && spotlightDocument?.user && <Typography variant='body2' className="mt-1 text-grey-600">
+                by <Link className="text-primary-main" to={userGetProfileUrlFromSlug(spotlightDocument?.user.slug)}>{spotlightDocument?.user.displayName}</Link>
               </Typography>}
               {spotlight.documentType === 'Sequence' && <SuspenseWrapper name="SpotlightStartOrContinueReading">
                 <SpotlightStartOrContinueReading spotlight={spotlight}/>
               </SuspenseWrapper>}
             </div>
-            {spotlight.spotlightSplashImageUrl && <div className={classes.splashImageContainer}>
-              <img src={getCloudinaryThumbnail(spotlight.spotlightSplashImageUrl, 800)} className={classNames(classes.image, classes.imageFade, classes.splashImage, {
-                [classes.splashImageFlush]: spotlight._id === INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID,
-              })}/>
+            {spotlight.spotlightSplashImageUrl && <div className="absolute top-0 right-0 h-full w-full overflow-hidden">
+              <img src={getCloudinaryThumbnail(spotlight.spotlightSplashImageUrl, 800)} className={classNames(
+                IMAGE_FADE_CLASSES,
+                "absolute top-0 right-0 h-full",
+                spotlight._id === INKHAVEN_RESIDENCY_3_SPOTLIGHT_ID
+                  // Mobile cards drop the body, so the splash is otherwise a thin strip.
+                  // Zoom into the typewriter (lower-right of this splash).
+                  ? "max-sm:top-auto max-sm:-right-[6%] max-sm:bottom-[calc(-42%_+_8px)] max-sm:h-[240%] max-sm:w-auto"
+                  // Splash images aren't quite designed for this context and need this adjustment.
+                  // Scale 1.15 to deal with a few random images that had weird whitespace.
+                  : "translate-x-[13%] scale-115 brightness-120",
+              )}/>
             </div>}
             {spotlight.spotlightImageId && <CloudinaryImage2
               publicId={spotlight.spotlightImageId}
               darkPublicId={spotlight.spotlightDarkImageId}
-              className={classNames(classes.image, {
-                [classes.imageFade]: spotlight.imageFade && !spotlight.imageFadeColor,
-                [classes.imageFadeCustom]: spotlight.imageFade && spotlight.imageFadeColor,
-              })}
+              className={classNames(
+                "absolute top-0 right-0 h-full",
+                spotlight.imageFade && (spotlight.imageFadeColor ? "mask-[linear-gradient(to_right,transparent_0,transparent_30%,var(--lw-color-always-white)_90%,var(--lw-color-always-white)_100%)]" : IMAGE_FADE_CLASSES),
+              )}
               imgProps={{w: "500"}}
               loading="lazy"
             />}
           </div>
           {spotlightReviews.length > 0 && <SpotlightReviews reviewIds={spotlightReviews.map(r=>r._id)}/>}
-          {hideBanner && <div className={classes.closeButtonWrapper}>
+          {hideBanner && <div className="absolute top-0 right-0">
             <LWTooltip title="Hide this spotlight" placement="right">
-              <Button className={classes.closeButton} onClick={hideBanner}>
+              <Button
+                // This button is on top of an image that doesn't invert in dark mode, so
+                // we can't use palette-colors that invert
+                className="z-spotlight-item-close-button min-h-[0.75em] min-w-[0.75em] p-[0.5em] text-grey-300 group-hover/spotlight-item:bg-[light-dark(var(--lw-background-color-panel-default),white)]! group-hover/spotlight-item:text-[light-dark(var(--lw-color-grey-400),rgba(0,0,0,.7))]"
+                onClick={hideBanner}
+              >
                 <ForumIcon icon="Close" />
               </Button>
             </LWTooltip>
           </div>}
-          <div className={classes.editAllButton}>
+          <div className="absolute max-md:top-1 max-md:right-2 md:top-1.5 md:-right-7">
             {userCanDo(currentUser, 'spotlights.edit.all') && <LWTooltip title="Edit Spotlight">
-              <MoreVertIcon className={classNames(classes.adminButtonIcon, classes.editAllButtonIcon)} onClick={() => setEdit(!edit)}/>
+              <MoreVertIcon className={ADMIN_BUTTON_ICON_CLASSES} onClick={() => setEdit(!edit)}/>
             </LWTooltip>}
           </div>
-          <div className={classes.draftButton}>
+          <div className="absolute max-md:top-[33px] max-md:right-2 md:top-[35px] md:-right-7">
             {showAdminInfo && userCanDo(currentUser, 'spotlights.edit.all') && 
               <LWTooltip title={spotlight.draft ? "Undraft, and archive duplicates" : "Draft"}>
-                <PublishIcon className={classNames(classes.adminButtonIcon, classes.editAllButtonIcon, 
-                  !spotlight.draft && classes.reverseIcon)} onClick={() => toggleDraft()}/>
+                <PublishIcon className={classNames(ADMIN_BUTTON_ICON_CLASSES, !spotlight.draft && "rotate-180")} onClick={() => toggleDraft()}/>
               </LWTooltip>
             }
           </div>
-          {spotlight.draft && <div className={classes.deleteButton}>
+          {spotlight.draft && <div className="absolute bottom-0 max-md:right-2 md:-right-7">
             {showAdminInfo && userCanDo(currentUser, 'spotlights.edit.all') && <LWTooltip title="Archive">
-              <CloseIcon className={classNames(classes.adminButtonIcon, classes.editAllButtonIcon)} onClick={() => deleteDraft()}/>
+              <CloseIcon className={ADMIN_BUTTON_ICON_CLASSES} onClick={() => deleteDraft()}/>
             </LWTooltip>}
           </div>}
         </div>
-        {(edit && editableSpotlight) && <div className={classes.form}>
+        {(edit && editableSpotlight) && <div className="border-t border-grey-alpha/10 bg-translucent-background px-4 py-2">
               <SpotlightEditorStyles>
               <SpotlightForm
                 initialData={withDateFields(editableSpotlight, ['lastPromotedAt'])}
@@ -599,7 +375,7 @@ export const SpotlightItem = ({
               </SpotlightEditorStyles>
             </div>
         }
-        {!edit && showAdminInfo &&  <div className={classes.metaData}>
+        {!edit && showAdminInfo &&  <div className="pt-1.5 pb-3 text-right">
               {spotlight.draft && <MetaInfo>[Draft]</MetaInfo>}
               <MetaInfo>{spotlight.position}</MetaInfo>
               <MetaInfo><FormatDate date={spotlight.lastPromotedAt} format="YYYY-MM-DD"/></MetaInfo>
@@ -608,7 +384,7 @@ export const SpotlightItem = ({
               </LWTooltip>
               {!spotlight.draft && userCanDo(currentUser, 'spotlights.edit.all') &&
                 <LWTooltip title="Show this spotlight immediately">
-                  <Button size="small" className={classes.metaButton} onClick={() => void promoteSpotlightNow()}>
+                  <Button size="small" className="ml-2 min-w-0 p-0 normal-case" onClick={() => void promoteSpotlightNow()}>
                     Make current
                   </Button>
                 </LWTooltip>
@@ -623,8 +399,7 @@ export const SpotlightItem = ({
 const SpotlightReviews = ({reviewIds}: {
   reviewIds: string[]
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.reviews}>
+  return <div className="w-full max-w-section border-t border-grey-alpha/8 bg-panel-default max-sm:hidden">
     <SuspenseWrapper name="SpotlightReviews" fallback={<SpotlightReviewsFallback numReviews={reviewIds.length}/>}>
       {reviewIds.map(reviewId => <SpotlightReviewComment key={reviewId} id={reviewId}/>)}
     </SuspenseWrapper>

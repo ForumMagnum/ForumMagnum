@@ -1,66 +1,6 @@
 import React from 'react';
 import classNames from 'classnames'
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PostsItemComments', (theme: ThemeType) => ({
-  commentsIconSmall: {
-    width: 20,
-    fontSize: 11,
-    top: 4,
-    height: 24,
-    position: "relative",
-    flexShrink: 0,
-    
-    "& .MuiSvgIcon-root": {
-      height: "100%",
-    },
-    '& div': {
-      marginTop: -2,
-    }
-  },
-  commentsIconLarge: {
-    width: 26,
-    height: 24,
-    cursor: "pointer",
-    position: "relative",
-    flexShrink: 0,
-    top: 2,
-    '& div': {
-      marginTop: -3,
-    }
-  },
-  commentCount: {
-    position:"absolute",
-    right:"50%",
-    top:"50%",
-    transform:"translate(50%, -50%)",
-    color: theme.palette.icon.commentsBubble.commentCount,
-    fontVariantNumeric:"lining-nums",
-    ...theme.typography.commentStyle,
-    "@media print": {
-      color: theme.palette.text.normal,
-    },
-  },
-  noUnreadComments: {
-    color: theme.palette.icon.commentsBubble.noUnread,
-  },
-  unreadComments: {
-    color: theme.palette.secondary.light,
-  },
-  newPromotedComments: {
-    color: theme.palette.icon.commentsBubble.newPromoted,
-  },
-  commentCountIcon: {
-    position:"absolute",
-    right:"50%",
-    top:"50%",
-    transform:"translate(50%, -50%)",
-    width:30,
-    height:30,
-  },
-}))
 
 const PostsItemComments = ({commentCount, small, onClick, unreadComments, newPromotedComments}: {
   commentCount: number,
@@ -69,15 +9,17 @@ const PostsItemComments = ({commentCount, small, onClick, unreadComments, newPro
   unreadComments: boolean,
   newPromotedComments: boolean,
 }) => {
-  const classes = useStyles(styles);
-  let unreadCommentsClass =  classes.noUnreadComments
-  if (unreadComments) { unreadCommentsClass = classes.unreadComments }
-  if (newPromotedComments) { unreadCommentsClass = classes.unreadComments }
+  let unreadCommentsClass =  "text-grey-alpha/22"
+  if (unreadComments) { unreadCommentsClass = "text-secondary-light" }
+  if (newPromotedComments) { unreadCommentsClass = "text-secondary-light" }
 
   return (
-    <div className={small ? classes.commentsIconSmall : classes.commentsIconLarge} onClick={onClick}>
-      <CommentIcon className={classNames(classes.commentCountIcon, unreadCommentsClass)}/>
-      <div className={classes.commentCount}>
+    <div className={small ? "relative top-1 h-6 w-5 shrink-0 text-[11px] [&_div]:-mt-0.5 [&_svg]:h-full" : "relative top-0.5 h-6 w-[26px] shrink-0 cursor-pointer [&_div]:-mt-[3px]"} onClick={onClick}>
+      <CommentIcon className={classNames(
+        "absolute top-1/2 right-1/2 size-[30px] translate-x-1/2 -translate-y-1/2",
+        unreadCommentsClass,
+      )}/>
+      <div className="absolute top-1/2 right-1/2 translate-x-1/2 -translate-y-1/2 type-comment text-always-white lining-nums print:text-normal">
         { commentCount }
       </div>
     </div>
@@ -85,6 +27,5 @@ const PostsItemComments = ({commentCount, small, onClick, unreadComments, newPro
 }
 
 export default PostsItemComments;
-
 
 

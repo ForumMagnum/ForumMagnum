@@ -3,94 +3,41 @@ import { postGetPageUrl } from "../../lib/collections/posts/helpers";
 import { Link } from "../../lib/reactRouterWrapper";
 import moment from "moment";
 import type { PostAnalytics2Result } from "../hooks/useAnalytics";
-import {
-  gridColumns,
-  mdTitleWidth,
-  smTitleWidth,
-  xsTitleWidth,
-} from "./AuthorAnalyticsPage";
 import classNames from "classnames";
-import { defineStyles } from "../hooks/defineStyles";
-import { useStyles } from "../hooks/useStyles";
-import { breakpoints } from "@/lib/breakpoints";
 
-const styles = defineStyles("AnalyticsPostItem", (theme: ThemeType) => ({
-  root: {
-    padding: "12px 4px 12px 12px",
-    border: `1px solid ${theme.palette.grey[200]}`,
-    borderRadius: theme.borderRadius.default,
-    display: "grid",
-    gridTemplateColumns: gridColumns(mdTitleWidth),
-    alignItems: "center",
-    [breakpoints.down("sm")]: {
-      gridTemplateColumns: gridColumns(smTitleWidth),
-    },
-    [breakpoints.down("xs")]: {
-      gridTemplateColumns: gridColumns(xsTitleWidth),
-    },
-  },
-  postTitleCell: {
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-  },
-  postTitle: {
-    fontSize: 14,
-    lineHeight: "22px",
-    fontWeight: "600",
-    paddingRight: 12,
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  },
-  postSubtitle: {
-    fontSize: 13,
-    color: theme.palette.grey[700],
-    fontWeight: 500,
-  },
-  valueCell: {
-    textAlign: "center",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  xsHide: {
-    [breakpoints.down("xs")]: {
-      display: "none",
-    },
-  },
-}), {
-  stylePriority: -1,
-});
+const VALUE_CELL_CLASSES = "text-center text-[14px] font-semibold";
 
 export const AnalyticsPostItem = ({post, className}: {
   post: PostAnalytics2Result,
   className?: string,
 }) => {
-  const classes = useStyles(styles);
   const timeFromNow = moment(new Date(post.postedAt)).fromNow();
   const ago = timeFromNow !== "now"
-    ? <span className={classes.xsHide}>&nbsp;ago</span>
+    ? <span className="max-sm:hidden">&nbsp;ago</span>
     : null;
 
   const postAnalyticsLink = `/postAnalytics?postId=${post._id}`;
 
   return (
-    <div className={classNames(classes.root, className)}>
-      <div className={classes.postTitleCell}>
-        <div className={classes.postTitle}>
+    <div className={classNames(
+      "grid grid-cols-[60%_10%_10%_10%_10%] items-center border border-grey-200 py-3 pr-1 pl-3 max-md:grid-cols-[50%_12.5%_12.5%_12.5%_12.5%] max-sm:grid-cols-[45%_13.75%_13.75%_13.75%_13.75%]",
+      className,
+    )}>
+      <div className="flex flex-col justify-between">
+        <div className="truncate pr-3 text-[14px] leading-[22px] font-semibold">
           <Link to={postGetPageUrl(post)}>{post.title}</Link>
         </div>
-        <div className={classes.postSubtitle}>
+        <div className="text-[13px] font-medium text-grey-700">
           {timeFromNow}
           {ago}
           {" · "}
           <Link to={postAnalyticsLink}>View detailed stats</Link>
         </div>
       </div>
-      <div className={classes.valueCell}>{post.views.toLocaleString()}</div>
-      <div className={classes.valueCell}>{post.reads.toLocaleString()}</div>
-      <div className={classes.valueCell}>{post.karma.toLocaleString()}</div>
-      <div className={classes.valueCell}>{post.comments.toLocaleString()}</div>
+      <div className={VALUE_CELL_CLASSES}>{post.views.toLocaleString()}</div>
+      <div className={VALUE_CELL_CLASSES}>{post.reads.toLocaleString()}</div>
+      <div className={VALUE_CELL_CLASSES}>{post.karma.toLocaleString()}</div>
+      <div className={VALUE_CELL_CLASSES}>{post.comments.toLocaleString()}</div>
     </div>
   );
 }

@@ -21,20 +21,8 @@ import GroupFormLink from "./GroupFormLink";
 import SectionFooter from "../common/SectionFooter";
 import { Typography } from "../common/Typography";
 import SectionButton from "../common/SectionButton";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("CommunityHome", (theme: ThemeType) => ({
-  welcomeText: {
-    margin: 12,
-  },
-  enableLocationPermissions: {
-    margin: 12,
-  },
-}));
 
 const CommunityHome = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { openDialog } = useDialog();
   const { query } = useLocation();
@@ -104,7 +92,7 @@ const CommunityHome = () => {
     };
 
     const title = 'Welcome to the Community Section';
-    const WelcomeText = () => <Typography variant="body2" className={classes.welcomeText}>
+    const WelcomeText = () => <Typography variant="body2" className="m-3">
       On the map above you can find nearby events (blue arrows), local groups (green house icons),
       and other users who have added themselves to the map (purple person icons)
     </Typography>;
@@ -147,7 +135,7 @@ const CommunityHome = () => {
               </SectionTitle>
               <AnalyticsContext listContext={"communityEvents"}>
                 {!currentUserLocation.known && !currentUserLocation.loading && 
-                  <Typography variant="body2" className={classes.enableLocationPermissions}>
+                  <Typography variant="body2" className="m-3">
                     Enable location permissions to see events near you.
                   </Typography>
                 }

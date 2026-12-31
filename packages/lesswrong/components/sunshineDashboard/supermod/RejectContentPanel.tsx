@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
 import LazyLexicalEditor from '@/components/editor/LazyLexicalEditor';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ContentStyles from '@/components/common/ContentStyles';
 import { focusLexicalEditorAtEnd } from '@/components/editor/focusLexicalEditor';
 import { useGlobalKeydown } from '@/components/common/withGlobalKeydown';
@@ -13,47 +12,6 @@ import GroupedModerationTemplateList from '../GroupedModerationTemplateList';
 import ComposerKeydownWrapper from './ComposerKeydownWrapper';
 import ComposerSubmitButton from './ComposerSubmitButton';
 import { getContentTitle, isPost, type ContentItem } from './helpers';
-
-const styles = defineStyles('RejectContentPanel', (theme: ThemeType) => ({
-  root: {
-    marginTop: 16,
-  },
-  // Read-only preview of the message being composed; clicking it swaps in
-  // the full editor for the rare case where the message needs hand-editing
-  messagePreview: {
-    marginBottom: 10,
-    padding: 12,
-    backgroundColor: theme.palette.grey[100],
-    borderRadius: 4,
-    fontSize: 14,
-    cursor: 'pointer',
-  },
-  // Boilerplate the moderator has read a thousand times; one line only
-  collapsedIntro: {
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  reasonLead: {
-    fontWeight: 600,
-    marginTop: 6,
-  },
-  previewRejectButton: {
-    marginTop: 10,
-  },
-  editorContainer: {
-    marginBottom: 10,
-    // One line tall until the moderator types or inserts a template
-    '--lexical-comment-min-height': '1em',
-  },
-  // The full panel stays mounted while collapsed (so drafts survive), just hidden
-  hiddenPanel: {
-    display: 'none',
-  },
-  collapsedSendButton: {
-    marginTop: 4,
-  },
-}));
 
 const TEMPLATE_SEPARATOR = '<p><br></p>';
 
@@ -185,7 +143,6 @@ const RejectContentEditor = ({ user, focusedContent, active, editorContainerRef,
   // Escape in the composer closes the panel's tab, as if it were clicked again
   onEscape: () => void,
 }) => {
-  const classes = useStyles(styles);
   const { rejectContent } = useRejectContent();
   // Full message (intro + reasons), canonical once the editor is open
   const fullMessageRef = useRef('');
@@ -295,17 +252,29 @@ const RejectContentEditor = ({ user, focusedContent, active, editorContainerRef,
     }
   }, [active, hasRejectedReason, handleReject]));
 
-  return <div className={classes.root}>
-    {!editorOpen && <div className={classes.messagePreview} onClick={openEditor}>
-      <div className={classes.collapsedIntro}>{standardRejectionIntroPlaintext}</div>
-      {addedTemplates.map(template => <div key={template.templateId} className={classes.reasonLead}>{template.lead}</div>)}
+  return <div className="mt-4">
+    {!editorOpen && <div
+      // Read-only preview of the message being composed; clicking it swaps in
+      // the full editor for the rare case where the message needs hand-editing
+      className="mb-2.5 cursor-pointer rounded-[4px] bg-grey-100 p-3 text-[14px]"
+      onClick={openEditor}
+    >
+      <div
+        // Boilerplate the moderator has read a thousand times; one line only
+        className="truncate"
+      >{standardRejectionIntroPlaintext}</div>
+      {addedTemplates.map(template => <div key={template.templateId} className="mt-1.5 font-semibold">{template.lead}</div>)}
       {/* Clicking the button shouldn't also open the hand-editing editor */}
-      <div className={classes.previewRejectButton} onClick={(e) => e.stopPropagation()}>
+      <div className="mt-2.5" onClick={(e) => e.stopPropagation()}>
         <ComposerSubmitButton label="Reject" danger disabled={!hasRejectedReason} onClick={handleReject} />
       </div>
     </div>}
     {editorOpen && <>
-      <ComposerKeydownWrapper className={classes.editorContainer} containerRef={editorContainerRef} onArrowDownPastEnd={onArrowDownPastEnd} onEscape={onEscape}>
+      <ComposerKeydownWrapper className={classNames(
+        "mb-2.5",
+        // One line tall until the moderator types or inserts a template
+        "[--lexical-comment-min-height:1em]",
+      )} containerRef={editorContainerRef} onArrowDownPastEnd={onArrowDownPastEnd} onEscape={onEscape}>
         <ContentStyles contentType='comment'>
           <LazyLexicalEditor
             key={lexicalEditorVersion}
@@ -340,7 +309,6 @@ const RejectContentPanel = ({ user, focusedContent, active, highlightedTemplateI
   // Escape anywhere in the panel closes its tab, as if it were clicked again
   onEscape: () => void,
 }) => {
-  const classes = useStyles(styles);
   const [templateSearchToken, setTemplateSearchToken] = useState(0);
   const [composerFocusToken, setComposerFocusToken] = useState(0);
   const [addedTemplates, setAddedTemplates] = useState<AddedRejectionTemplate[]>([]);
@@ -390,7 +358,10 @@ const RejectContentPanel = ({ user, focusedContent, active, highlightedTemplateI
         active={false}
       />
     )}
-    <div className={classNames({ [classes.hiddenPanel]: !active })}>
+    <div className={classNames(
+      // The full panel stays mounted while collapsed (so drafts survive), just hidden
+      !active && "hidden",
+    )}>
       <RejectContentEditor
         user={user}
         focusedContent={focusedContent}
@@ -421,7 +392,7 @@ const RejectContentPanel = ({ user, focusedContent, active, highlightedTemplateI
       />
     </div>
     {!active && showCollapsedActions && (
-      <div className={classes.collapsedSendButton}>
+      <div className="mt-1">
         <ComposerSubmitButton
           label={`Reject “${getContentTitle(focusedContent)}”`}
           keystroke="Ctrl+R"

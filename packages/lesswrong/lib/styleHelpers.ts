@@ -1,7 +1,7 @@
 import type { StyleDefinition } from "../server/styleGeneration";
 import sortBy from "lodash/sortBy";
 import { getJss } from "@/lib/jssStyles";
-import { getTailwindPaletteVariables } from "@/themes/tailwindTheme";
+import { getThemeVariables } from "@/themes/tailwindTheme";
 import { SheetsRegistry } from 'jss';
 import keyBy from "lodash/keyBy";
 
@@ -103,5 +103,5 @@ export function generateEmailStylesheet({ stylesUsed, theme }: {
   const usedStyleDefinitions = [...stylesUsed];
   const usedStylesByName = keyBy(usedStyleDefinitions.filter(s => !!s), s => s.name);
   const stylesheet = stylesToStylesheet(usedStylesByName, theme);
-  return replaceLightDarkWithLightModeColor(resolveCssVariablesForEmail(stylesheet, getTailwindPaletteVariables(theme)));
+  return replaceLightDarkWithLightModeColor(resolveCssVariablesForEmail(stylesheet, getThemeVariables(theme)));
 }

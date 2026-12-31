@@ -14,83 +14,18 @@ import DebateCommentsListSection from "./DebateCommentsListSection";
 import HoveredReactionContextProvider from "../votes/lwReactions/HoveredReactionContextProvider";
 import { commentBottomComponents } from '@/lib/voting/votingSystemComponents';
 import type { VotingSystemName } from '@/lib/voting/votingSystemNames';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('DebateResponse', (theme: ThemeType) => ({
-  innerDebateComment: {
-    marginTop: 6,
-    padding: '8px 8px 8px 16px',
-    borderLeft: 'solid',
-    borderLeftWidth: '2px',
-    '&:hover $menu': {
-      opacity: 0.5
-    },
-    ...theme.typography.commentStyle,
-    position: 'relative'
-  },
-  blockMargin: {
-    marginBottom: 16
-  },
-  commentWithReplyButton: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'end',
-  },
-  username: {
-    marginRight: 6,
-    fontSize: '1.35rem'
-  },
-  replyLink: {
-    color: theme.palette.link.dim,
-    "@media print": {
-      display: "none",
-    },
-    minWidth: 'fit-content',
-    marginLeft: 10
-  },
-  hideReplyLink: {
-    visibility: 'hidden'
-  },
-  menu: {
-    opacity: 0,
-    marginRight: '-30px',
-    float: 'right'
-  },
-  editForm: {
-    width: '100%'
-  },
-  border0: {
-    borderColor: theme.palette.text.debateComment[1],
-  },
-  border1: {
-    borderColor: theme.palette.text.debateComment[2],
-  },
-  border2: {
-    borderColor: theme.palette.text.debateComment[3],
-  },
-  border3: {
-    borderColor: theme.palette.text.debateComment[4],
-  },
-  border4: {
-    borderColor: theme.palette.text.debateComment[5],
-  },
-  border5: {
-    borderColor: theme.palette.text.debateComment[6],
-  },
-  bottomUI: {
-    position: 'absolute',
-    right: 10,
-    bottom: -12,
-    display: "flex",
-    alignItems: "center"
-  },
-}));
+const PARTICIPANT_BORDER_CLASSES = [
+  "border-debate-participant-1",
+  "border-debate-participant-2",
+  "border-debate-participant-3",
+  "border-debate-participant-4",
+  "border-debate-participant-5",
+  "border-debate-participant-6",
+];
 
-const getParticipantBorderStyle = (
-  classes: ClassesType<typeof styles>,
-  participantIndex: number
-) => (classes as AnyBecauseTodo)[`border${participantIndex}`] ?? classes.border0;
+const getParticipantBorderStyle = (participantIndex: number) =>
+  PARTICIPANT_BORDER_CLASSES[participantIndex] ?? PARTICIPANT_BORDER_CLASSES[0];
 
 export const DebateResponse = ({comment, replies, idx, responseCount, orderedParticipantList, post}: {
   comment: CommentsList,
@@ -101,7 +36,6 @@ export const DebateResponse = ({comment, replies, idx, responseCount, orderedPar
   responses: DebateResponseWithReplies[],
   post: PostsWithNavigation | PostsWithNavigationAndRevision,
 }) => {
-  const classes = useStyles(styles);
     const [showReplyState, setShowReplyState] = useState(false);
     const [showEdit, setShowEdit] = useState(false);
     
@@ -125,10 +59,10 @@ export const DebateResponse = ({comment, replies, idx, responseCount, orderedPar
     const showInlineReplyForm = isLastCommentInBlock && !readerIsParticipant;
     const showReplyLink = replies.length > 0 || showInlineReplyForm;
     const addBottomMargin = isLastCommentInBlock;
-    const borderStyle = getParticipantBorderStyle(classes, commentParticipantIndex);
+    const borderStyle = getParticipantBorderStyle(commentParticipantIndex);
 
     const header = showHeader && <>
-      <CommentUserName comment={comment} className={classes.username} />
+      <CommentUserName comment={comment} className="mr-1.5" />
       <span>{" " /* Explicit space (rather than just padding/margin) for copy-paste purposes */}</span>
       <CommentsItemDate comment={comment} post={post} />
     </>;
@@ -137,7 +71,7 @@ export const DebateResponse = ({comment, replies, idx, responseCount, orderedPar
       comment={comment}
       post={post}
       showEdit={() => setShowEdit(true)}
-      className={classes.menu}
+      className="float-right -mr-[30px] opacity-0 group-hover/inner-debate-comment:opacity-50"
     />;
 
     const commentBodyOrEditor = showEdit
@@ -145,14 +79,14 @@ export const DebateResponse = ({comment, replies, idx, responseCount, orderedPar
         comment={comment}
         successCallback={() => setShowEdit(false)}
         cancelCallback={() => setShowEdit(false)}
-        className={classes.editForm}
+        className="w-full"
         formProps={{ post }}
       />
     : <div>
         <CommentBody comment={comment} voteProps={voteProps} commentBodyRef={commentBodyRef}/>
       </div>;
 
-    const replyLink = showReplyLink && <a className={classNames("comments-item-reply-link", classes.replyLink)} onClick={_e => setShowReplyState(!showReplyState)}>
+    const replyLink = showReplyLink && <a className="comments-item-reply-link ml-2.5 min-w-fit text-dim print:hidden" onClick={_e => setShowReplyState(!showReplyState)}>
       Reply <span>({replies.filter(replyComment => replyComment.topLevelCommentId === comment._id).length})</span>
     </a>;
 
@@ -175,15 +109,19 @@ export const DebateResponse = ({comment, replies, idx, responseCount, orderedPar
         <div
           key={`debate-comment-${comment._id}`}
           id={`debate-comment-${comment._id}`}
-          className={classNames(classes.innerDebateComment, borderStyle, { [classes.blockMargin]: addBottomMargin })}
+          className={classNames(
+            "group/inner-debate-comment relative mt-1.5 border-l-2 py-2 pr-2 pl-4 type-content-numerals",
+            borderStyle,
+            addBottomMargin && "mb-4",
+          )}
         >
           {header}
           {menu}
-          <div className={classes.commentWithReplyButton}>
+          <div className="flex items-end justify-between">
             {commentBodyOrEditor}
           </div>
           {replyState}
-          <div className={classes.bottomUI}>
+          <div className="absolute right-2.5 -bottom-3 flex items-center">
             {VoteBottomComponent && <VoteBottomComponent
               document={comment}
               collectionName="Comments"

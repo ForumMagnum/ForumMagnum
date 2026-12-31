@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
+import classNames from 'classnames';
 import partition from 'lodash/partition';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ModerationInboxItem from './ModerationInboxItem';
 import ModerationPostItem from './ModerationPostItem';
 import CurationPostItem from './CurationPostItem';
@@ -12,90 +12,21 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import Loading from '@/components/vulcan-core/Loading';
 import type { TabId } from './groupings';
-import classNames from 'classnames';
+import { SECTION_TITLE_CLASSES } from './supermodClasses';
 
-const styles = defineStyles('ModerationInboxList', (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.background.paper,
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden',
-  },
-  scrollContainer: {
-    flex: 1,
-    minHeight: 0, // Required for flex child to shrink below content height
-    overflowY: 'scroll',
-  },
-  empty: {
-    padding: 40,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-    fontSize: 16,
-  },
-  reloadButton: {
-    marginTop: 12,
-  },
-  inboxHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    height: 36,
-    padding: '0 20px',
-    flexShrink: 0,
-    borderBottom: theme.palette.border.faint,
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    color: theme.palette.grey[700],
-  },
-  showDoneLabel: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-    cursor: 'pointer',
-  },
-  showDoneCheckbox: {
-    padding: 0,
-  },
-  inboxEmpty: {
-    padding: '24px 20px',
-    color: theme.palette.grey[600],
-    fontSize: 14,
-    ...theme.typography.commentStyle,
-  },
-  doneDivider: {
-    padding: '16px 20px 6px',
-    fontSize: 12,
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    color: theme.palette.grey[600],
-    borderBottom: theme.palette.border.faint,
-    ...theme.typography.commentStyle,
-  },
-  loadMoreRow: {
-    padding: 16,
-    textAlign: 'center',
-  },
-  group: {},
-  newContent: {
-    background: theme.palette.panelBackground.sunshineNewContentGroup,
-  },
-  highContext: {
-    background: theme.palette.panelBackground.sunshineHighContextGroup,
-  },
-  maybeSpam: {
-    background: theme.palette.panelBackground.sunshineMaybeSpamGroup,
-  },
-  automod: {
-    background: theme.palette.panelBackground.sunshineAutomodGroup,
-  },
-  snoozeExpired: {
-    background: theme.palette.panelBackground.sunshineSnoozeExpiredGroup,
-  },
-  unknown: {
-    background: theme.palette.panelBackground.sunshineUnknownGroup,
-  },
-}));
+// min-h-0 is required for a flex child to shrink below its content height
+const SCROLL_CONTAINER_CLASSES = "min-h-0 flex-1 overflow-y-scroll";
+const EMPTY_CLASSES = "p-10 text-center text-[16px] text-grey-600";
+const INBOX_EMPTY_CLASSES = "px-5 py-6 text-[14px] text-grey-600";
+
+const REVIEW_GROUP_CLASSES: Record<ReviewGroup, string> = {
+  newContent: "bg-[linear-gradient(135deg,light-dark(rgba(0,80,0,.20),rgba(0,80,0,.50))_0%,transparent_100%)]",
+  highContext: "bg-[linear-gradient(135deg,light-dark(rgba(120,120,0,.20),rgba(120,120,0,.50))_0%,transparent_100%)]",
+  maybeSpam: "bg-[linear-gradient(135deg,light-dark(rgba(120,0,120,.20),rgba(120,0,120,.50))_0%,transparent_100%)]",
+  automod: "bg-[linear-gradient(135deg,light-dark(rgba(120,120,0,.20),rgba(120,120,0,.50))_0%,transparent_100%)]",
+  snoozeExpired: "bg-[linear-gradient(135deg,light-dark(rgba(120,120,0,.20),rgba(120,120,0,.50))_0%,transparent_100%)]",
+  unknown: "bg-[linear-gradient(135deg,light-dark(rgba(120,120,120,.20),rgba(120,120,120,.50))_0%,transparent_100%)]",
+};
 
 export type GroupEntry = [ReviewGroup, SunshineUsersList[]];
 
@@ -106,11 +37,10 @@ const UnloadedItemsNotice = ({ unloadedCount, itemName, onLoad, loading }: {
   onLoad: () => void;
   loading: boolean;
 }) => {
-  const classes = useStyles(styles);
   return (
-    <div className={classes.empty}>
+    <div className={EMPTY_CLASSES}>
       <div>{unloadedCount} more queued {itemName}{unloadedCount === 1 ? '' : 's'} not loaded</div>
-      <Button className={classes.reloadButton} variant="outlined" onClick={onLoad} disabled={loading}>
+      <Button className="mt-3" variant="outlined" onClick={onLoad} disabled={loading}>
         {loading ? 'Loading…' : 'Load them'}
       </Button>
     </div>
@@ -139,7 +69,6 @@ const TeamInboxList = ({
   onToggleShowDoneThreads: () => void;
   onLoadMoreDoneThreads: () => void;
 }) => {
-  const classes = useStyles(styles);
   const [openUsers, doneUsers] = partition(
     groupTeamInboxThreadsByUser([...openThreads, ...(doneThreads ?? [])]),
     ({ threads }) => threads.some(isTeamInboxThreadOpen),
@@ -153,10 +82,10 @@ const TeamInboxList = ({
     />
   );
   return <>
-    <div className={classes.inboxHeader}>
-      <label className={classes.showDoneLabel}>
+    <div className="flex h-9 shrink-0 items-center border-b border-grey-alpha/10 px-5 text-[13px] text-grey-700">
+      <label className="flex cursor-pointer items-center gap-1.5">
         <Checkbox
-          className={classes.showDoneCheckbox}
+          className="p-0"
           checked={!!doneThreads}
           onChange={onToggleShowDoneThreads}
           disableRipple
@@ -164,18 +93,18 @@ const TeamInboxList = ({
         Show done
       </label>
     </div>
-    <div className={classes.scrollContainer}>
-      {openUsers.length === 0 && <div className={classes.inboxEmpty}>No conversations waiting on moderators</div>}
+    <div className={SCROLL_CONTAINER_CLASSES}>
+      {openUsers.length === 0 && <div className={INBOX_EMPTY_CLASSES}>No conversations waiting on moderators</div>}
       {openUsers.map(renderUser)}
       {doneThreads && <>
-        <div className={classes.doneDivider}>Done</div>
+        <div className={classNames("border-b border-grey-alpha/10 px-5 pt-4 pb-1.5", SECTION_TITLE_CLASSES)}>Done</div>
         {doneUsers.map(renderUser)}
         {doneThreadsLoading && <Loading />}
-        {doneThreadsError && <div className={classes.inboxEmpty} role="alert">
+        {doneThreadsError && <div className={INBOX_EMPTY_CLASSES} role="alert">
           <div>Unable to load done conversations: {doneThreadsError}</div>
-          <Button className={classes.reloadButton} variant="outlined" onClick={() => window.location.reload()}>Reload</Button>
+          <Button className="mt-3" variant="outlined" onClick={() => window.location.reload()}>Reload</Button>
         </div>}
-        {!doneThreadsLoading && !doneThreadsError && hasMoreDoneThreads && <div className={classes.loadMoreRow}>
+        {!doneThreadsLoading && !doneThreadsError && hasMoreDoneThreads && <div className="p-4 text-center">
           <Button variant="outlined" onClick={onLoadMoreDoneThreads}>Load more</Button>
         </div>}
       </>}
@@ -206,6 +135,7 @@ const ModerationInboxList = ({
   onFocusReport,
   onFocusTag,
   activeTab,
+  fullscreen,
   unloadedCount,
   onLoadUnloaded,
   loadingUnloaded,
@@ -232,16 +162,15 @@ const ModerationInboxList = ({
   onFocusReport: (reportId: string) => void;
   onFocusTag: (tagId: string) => void;
   activeTab: TabId;
+  fullscreen: boolean;
   unloadedCount: number;
   onLoadUnloaded: () => void;
   loadingUnloaded: boolean;
 }) => {
-  const classes = useStyles(styles);
-
   const userCount = useMemo(() => userGroups.map(([_, users]) => users).flat().length, [userGroups]);
 
   return (
-    <div className={classes.root}>
+    <div className="flex h-full flex-col overflow-hidden bg-paper">
       {activeTab === 'inbox' ? (
         <TeamInboxList
           openThreads={teamInboxThreads}
@@ -256,9 +185,9 @@ const ModerationInboxList = ({
         />
       ) : activeTab === 'reports' ? (
         reports.length === 0 ? (
-          <div className={classes.empty}>No flagged content to review</div>
+          <div className={EMPTY_CLASSES}>No flagged content to review</div>
         ) : (
-          <div className={classes.scrollContainer}>
+          <div className={SCROLL_CONTAINER_CLASSES}>
             {reports.map((report) => (
               <ModerationReportItem
                 key={report._id}
@@ -271,9 +200,9 @@ const ModerationInboxList = ({
         )
       ) : activeTab === 'tags' ? (
         tags.length === 0 ? (
-          <div className={classes.empty}>No wikitags to review</div>
+          <div className={EMPTY_CLASSES}>No wikitags to review</div>
         ) : (
-          <div className={classes.scrollContainer}>
+          <div className={SCROLL_CONTAINER_CLASSES}>
             {tags.map((tag) => (
               <ModerationTagItem
                 key={tag._id}
@@ -286,9 +215,9 @@ const ModerationInboxList = ({
         )
       ) : activeTab === 'curation' ? (
         curationPosts.length === 0 ? (
-          <div className={classes.empty}>No curation candidates</div>
+          <div className={EMPTY_CLASSES}>No curation candidates</div>
         ) : (
-          <div className={classes.scrollContainer}>
+          <div className={SCROLL_CONTAINER_CLASSES}>
             {curationPosts.map((post) => (
               <CurationPostItem
                 key={post._id}
@@ -304,16 +233,17 @@ const ModerationInboxList = ({
           unloadedCount > 0 ? (
             <UnloadedItemsNotice unloadedCount={unloadedCount} itemName="post" onLoad={onLoadUnloaded} loading={loadingUnloaded} />
           ) : (
-            <div className={classes.empty}>
+            <div className={EMPTY_CLASSES}>
               {activeTab === 'classifiedPosts' ? 'No auto-classified posts to review' : 'No posts to review'}
             </div>
           )
         ) : (
-          <div className={classes.scrollContainer}>
+          <div className={SCROLL_CONTAINER_CLASSES}>
             {posts.map((post) => (
               <ModerationPostItem
                 key={post._id}
                 post={post}
+                compact={fullscreen}
                 isFocused={post._id === focusedPostId}
                 onFocus={() => onFocusPost(post._id)}
               />
@@ -326,15 +256,15 @@ const ModerationInboxList = ({
           unloadedCount > 0 ? (
             <UnloadedItemsNotice unloadedCount={unloadedCount} itemName="user" onLoad={onLoadUnloaded} loading={loadingUnloaded} />
           ) : (
-            <div className={classes.empty}>
+            <div className={EMPTY_CLASSES}>
               No users to review
             </div>
           )
         ) : (
-          <div className={classes.scrollContainer}>
+          <div className={SCROLL_CONTAINER_CLASSES}>
             {userGroups.map(([group, users]) => {
-              const groupStyling = activeTab === 'all' ? classes[group] : undefined;
-              return <div key={group} className={classNames(classes.group, groupStyling)}>
+              const groupStyling = activeTab === 'all' ? REVIEW_GROUP_CLASSES[group] : undefined;
+              return <div key={group} className={groupStyling}>
                 {users.map((user) => (
                   <ModerationInboxItem
                     key={user._id}

@@ -3,20 +3,7 @@ import type { ContentItemBodyImperative } from '../../contents/contentBodyUtil';
 import type { VotingProps } from '../votingProps';
 import AddInlineReactionButton from "./AddInlineReactionButton";
 import LWPopper from "../../common/LWPopper";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import PostSelectionToolbar from './PostSelectionToolbar';
-
-const styles = defineStyles('InlineReactSelectionWrapper', (theme: ThemeType) => ({
-  popper: {
-    height: 0,
-  },
-  button: {
-    zIndex: 1000,
-    position: "relative",
-    left: 12,
-  },
-}));
 
 type Styling = "comment"|"post"|"tag"|"messageRight"|"messageLeft";
 
@@ -55,7 +42,6 @@ const InlineReactSelectionWrapper = ({contentRef, voteProps, styling, setSelecti
   setSelection?: (selection?: { text: string, disabled: boolean }) => void,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const commentTextRef = useRef<HTMLDivElement|null>(null);
   const popupRef = useRef<HTMLDivElement|null>(null);
   const [quote, setQuote] = useState<string>("");
@@ -144,12 +130,12 @@ const InlineReactSelectionWrapper = ({contentRef, voteProps, styling, setSelecti
         onClickAwayFromPalette={onClickAwayFromPostPalette}
       />}
       {!setSelection && styling !== 'post' && <LWPopper
-        className={classes.popper}
+        className="h-0"
         open={!!anchorEl} anchorEl={anchorEl}
         placement="right"
         allowOverflow={true}
       >
-        <span ref={popupRef} className={classes.button}
+        <span ref={popupRef} className="relative left-3 z-1000"
           style={{position:"relative", top: yOffset+getButtonOffsetTop(styling), marginLeft: getButtonOffsetLeft(styling, contentRef)}}
         >
           <AddInlineReactionButton quote={quote} voteProps={voteProps} disabled={disabledButton}/>

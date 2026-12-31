@@ -11,21 +11,12 @@ import React, { type JSX } from 'react';
 import {LexicalEditor} from 'lexical';
 
 import {useState} from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 import Button from '../../ui/Button';
 import DropDown, {DropDownItem, DropDownItemText} from '../../ui/DropDown';
 import {INSERT_LAYOUT_COMMAND} from './LayoutPlugin';
-import { toolbarItem } from '../../styles/toolbarStyles';
-
-const styles = defineStyles('LexicalInsertLayoutDialog', (theme: ThemeType) => ({
-  toolbarItem: {
-    ...toolbarItem(theme),
-    backgroundColor: theme.palette.grey[200],
-    marginBottom: 10,
-    width: '100%',
-  },
-}));
+import { LEXICAL_TOOLBAR_ITEM_CLASSES } from '../../styles/toolbarStyles';
+import classNames from 'classnames';
 
 const LAYOUTS = [
   {label: '2 columns (equal width)', value: '1fr 1fr'},
@@ -42,7 +33,6 @@ export default function InsertLayoutDialog({
   activeEditor: LexicalEditor;
   onClose: () => void;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const [layout, setLayout] = useState(LAYOUTS[0].value);
   const buttonLabel = LAYOUTS.find((item) => item.value === layout)?.label;
 
@@ -54,7 +44,7 @@ export default function InsertLayoutDialog({
   return (
     <>
       <DropDown
-        buttonClassName={classes.toolbarItem}
+        buttonClassName={classNames(LEXICAL_TOOLBAR_ITEM_CLASSES, "mb-2.5 w-full bg-grey-200")}
         buttonLabel={buttonLabel}>
         {LAYOUTS.map(({label, value}) => (
           <DropDownItem

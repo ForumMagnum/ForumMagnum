@@ -7,8 +7,6 @@ import { singleLineInitialStates } from "../comments/CommentPool/standardInitial
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 const BookmarksWithCommentFragmentMultiQuery = gql(`
   query multiBookmarkBookmarkedCommentsListQuery($selector: BookmarkSelector, $limit: Int, $enableTotal: Boolean) {
@@ -21,14 +19,7 @@ const BookmarksWithCommentFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("BookmarkedCommentsList", () => ({
-  root: {
-    marginBottom: 20,
-  },
-}));
-
 const BookmarkedCommentsList = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { data, loadMoreProps } = useQueryWithLoadMore(BookmarksWithCommentFragmentMultiQuery, {
     variables: {
@@ -48,7 +39,7 @@ const BookmarkedCommentsList = () => {
   if (!currentUser || !bookmarkedComments?.length) return null;
 
   return <AnalyticsContext pageSubSectionContext="bookmarkedCommentsList">
-    <div className={classes.root}>
+    <div className="mb-5">
       <SectionTitle title="Bookmarked Comments"/>
       {bookmarkedComments.map(comment =>
         <CommentPool

@@ -27,7 +27,7 @@ export const styles = defineStyles("MuiIconButton", theme => ({
   root: {
     textAlign: 'center',
     flex: '0 0 auto',
-    fontSize: theme.typography.pxToRem(24),
+    fontSize: "1.5rem",
     padding: 12,
     borderRadius: '50%',
     overflow: 'visible', // Explicitly set the default value to solve a bug on IE11.

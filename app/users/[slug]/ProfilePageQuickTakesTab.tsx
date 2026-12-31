@@ -1,5 +1,4 @@
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
-import { profileStyles, TabPanel } from "./profileStyles";
+import { TabPanel } from "./profileStyles";
 import { UltraFeedContextProvider } from "@/components/ultraFeed/UltraFeedContextProvider";
 import { UltraFeedObserverProvider } from "@/components/ultraFeed/UltraFeedObserver";
 import { OverflowNavObserverProvider } from "@/components/ultraFeed/OverflowNavObserverContext";
@@ -20,26 +19,6 @@ const ProfilePageQuickTakesTabQuery = gql(`
     }
   }
 `);
-
-const profilePageQuickTakesTabUnsharedStyles = defineStyles("ProfilePageQuickTakesTabUnshared", (theme) => ({
-  tabPanel: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 8,
-    animation: "$slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-    "@media (max-width: 630px)": {
-      order: 1,
-    },
-  },
-  quickTakesList: {
-    display: "flex",
-    flexDirection: "column",
-    gap: 12,
-  },
-  quickTakeItem: {
-    border: theme.palette.border.commentBorder,
-  },
-}));
 
 export const profilePageQuickTakesTabSettingsSchema = z.object({});
 export type ProfilePageQuickTakesTabSettings = z.infer<typeof profilePageQuickTakesTabSettingsSchema>;
@@ -63,8 +42,6 @@ export function ProfilePageQuickTakesTabContents({user, settings}: {
   settings: ProfilePageQuickTakesTabSettings,
 }) {
   void settings;
-  const sharedClasses = useStyles(profileStyles);
-  const classes = useStyles(profilePageQuickTakesTabUnsharedStyles);
   const {data, loading, loadMoreProps} = useQueryWithLoadMore(ProfilePageQuickTakesTabQuery, {
     variables: {
       selector: {shortform: {userId: user._id}},
@@ -80,10 +57,10 @@ export function ProfilePageQuickTakesTabContents({user, settings}: {
       <UltraFeedContextProvider openInNewTab={true}>
         <UltraFeedObserverProvider incognitoMode={false}>
           <OverflowNavObserverProvider>
-            <div className={sharedClasses.profileFeedTopMargin}>
-              <div className={classes.quickTakesList}>
+            <div className="mt-4">
+              <div className="flex flex-col gap-3">
                 {quickTakes?.map((quickTake: FrontpageShortformComments) => (
-                  <div key={quickTake._id} className={classes.quickTakeItem}>
+                  <div key={quickTake._id} className="border border-comment-border">
                     <QuickTakesListItem key={quickTake._id} quickTake={quickTake} linesToDisplay={3} />
                   </div>
                 ))}

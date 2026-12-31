@@ -14,36 +14,10 @@ import { Typography } from "../common/Typography";
 import BookmarksTab from "./BookmarksTab";
 import ReadHistoryTab from "./ReadHistoryTab";
 import VoteHistoryTab from "./VoteHistoryTab";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 type TabType = 'bookmarks' | 'readhistory' | 'votehistory';
 
-const styles = defineStyles("BookmarksPage", (theme: ThemeType) => ({
-  headline: {
-    color: theme.palette.grey[1000],
-    fontFamily: theme.palette.fonts.serifStack,
-    marginTop: 0,
-    marginBottom: 20,
-    [breakpoints.down('sm')]: {
-      marginTop: 20,
-      marginBottom: 10,
-    }
-  },
-  tabs: {
-    marginBottom: 20,
-  },
-  tab: {
-    fontSize: 14,
-    [breakpoints.down('xs')]: {
-      fontSize: 13,
-    }
-  }
-}));
-
 const BookmarksPage = () => {
-  const classes = useStyles(styles);
   const navigate = useNavigate();
   const hash = useSubscribedLocation(({ location }) => location.hash);
   const [activeTab, setActiveTab] = useState<TabType>('bookmarks')
@@ -68,17 +42,17 @@ const BookmarksPage = () => {
   }
   return <AnalyticsContext pageContext="bookmarksPage" capturePostItemOnMount>
     <SingleColumnSection>
-      <Typography variant="display2" className={classes.headline}>
+      <Typography variant="display2" className="mt-0 mb-5 font-serif text-grey-1000 max-md:mt-5 max-md:mb-2.5">
         Saved & Read
       </Typography>
       <Tabs
         value={activeTab}
         onChange={handleChangeTab}
-        className={classes.tabs}
+        className="mb-5"
       >
-        <Tab className={classes.tab} value='bookmarks' label={'Bookmarks'} />
-        <Tab className={classes.tab} value='readhistory' label='Read History' />
-        <Tab className={classes.tab} value='votehistory' label='Vote History' />
+        <Tab className="text-[14px] max-sm:text-[13px]" value='bookmarks' label={'Bookmarks'} />
+        <Tab className="text-[14px] max-sm:text-[13px]" value='readhistory' label='Read History' />
+        <Tab className="text-[14px] max-sm:text-[13px]" value='votehistory' label='Vote History' />
       </Tabs>
       {activeTab === 'bookmarks' && <BookmarksTab />}
       {activeTab === 'readhistory' && <ReadHistoryTab />}

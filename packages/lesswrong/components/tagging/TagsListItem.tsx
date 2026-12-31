@@ -4,55 +4,25 @@ import { Link } from '../../lib/reactRouterWrapper';
 import { tagGetUrl } from '../../lib/collections/tags/helpers';
 import PopperCard from "../common/PopperCard";
 import TagPreview from "./TagPreview";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("TagsListItem", (theme: ThemeType) => ({
-  tag: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    paddingTop: 3,
-    paddingLeft: 6,
-    paddingRight: 12,
-    fontSize: "1.1rem",
-    lineHeight: "1.1em",
-    marginBottom: 8,
-    breakInside: 'avoid-column',
-  },
-  count: {
-    color: theme.palette.grey[500],
-    fontSize: ".9em",
-    position: "relative",
-    marginLeft: 4,
-    marginRight: 8
-  },
-  hideOnMobile: {
-    [breakpoints.down('xs')]: {
-      display: "none"
-    }
-  }
-}));
 
 const TagsListItem = ({tag, postCount=3}: {
   tag: TagPreviewFragment,
   postCount?: number,
 }) => {
-  const classes = useStyles(styles);
   const { hover, anchorEl, eventHandlers } = useHover();
 
-  return <div {...eventHandlers} className={classes.tag}>
+  return <div {...eventHandlers} className="mb-2 [break-inside:avoid-column] pt-[3px] pr-3 pl-1.5 type-body2 text-[1.1rem] leading-[1.1em] type-content-numerals">
     <PopperCard 
       open={hover} 
       anchorEl={anchorEl} 
       placement="right-start"
     >
-      <div className={classes.hideOnMobile}><TagPreview tag={tag} postCount={postCount}/></div>
+      <div className="max-sm:hidden"><TagPreview tag={tag} postCount={postCount}/></div>
     </PopperCard>
     <Link to={tagGetUrl(tag)}>
       {tag.name} { tag.needsReview }
     </Link>
-    <span className={classes.count}>
+    <span className="relative mr-2 ml-1 text-[0.9em] text-grey-500">
       {tag.wikiOnly ? "(wiki)" : `(${tag.postCount||0})`}
     </span>
   </div>;

@@ -7,28 +7,10 @@ import { useCurrentUser } from '../common/withUser';
 import { defaultAlgorithmSettings, DefaultRecommendationsAlgorithm } from '../../lib/collections/users/recommendationSettings';
 import { isFriendlyUI } from '../../themes/forumTheme';
 import SectionFooterCheckbox from "../form-components/SectionFooterCheckbox";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 export const getArchiveRecommendationsName = () => 'Archive Recommendations'
 
-const styles = defineStyles("RecommendationsAlgorithmPicker", (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    justifyContent: "space-between",
-    flexWrap: "wrap"
-  },
-  settingGroup: {
-    border: theme.palette.border.slightlyFaint,
-    borderRadius: 3,
-    padding: 8,
-    marginBottom: 10
-  },
-  setting: {
-    marginLeft: 20,
-    marginRight: 20
-  }
-}))
+const SETTING_GROUP_CLASSES = "mb-2.5 rounded-sm border border-grey-alpha/15 p-2";
 
 // Elements here should match switch cases in recommendations.ts
 const recommendationAlgorithms = [
@@ -68,7 +50,6 @@ const RecommendationsAlgorithmPicker = ({settings, configName, onChange, showAdv
   onChange: (newSettings: DefaultRecommendationsAlgorithm) => void,
   showAdvanced?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const updateCurrentUser = useUpdateCurrentUser();
   function applyChange(newSettings: DefaultRecommendationsAlgorithm) {
@@ -84,9 +65,9 @@ const RecommendationsAlgorithmPicker = ({settings, configName, onChange, showAdv
     }
     onChange(newSettings);
   }
-  return <div className={classes.root}>
-    {(configName === "frontpage") && <span className={classes.settingGroup}>
-      <span className={classes.setting}>
+  return <div className="flex flex-wrap justify-between">
+    {(configName === "frontpage") && <span className={SETTING_GROUP_CLASSES}>
+      <span className="mx-5">
         <SectionFooterCheckbox
           value={!settings.hideContinueReading}
           onClick={(ev: React.MouseEvent) => applyChange({ ...settings, hideContinueReading: !settings.hideContinueReading })}
@@ -94,7 +75,7 @@ const RecommendationsAlgorithmPicker = ({settings, configName, onChange, showAdv
           tooltip="If you start reading a sequence, the next unread post will appear in Recommendations"
         />
       </span>
-      <span className={classes.setting}>
+      <span className="mx-5">
         <SectionFooterCheckbox
           value={!settings.hideBookmarks}
           onClick={(ev: React.MouseEvent) => applyChange({ ...settings, hideBookmarks: !settings.hideBookmarks })}
@@ -120,9 +101,9 @@ const RecommendationsAlgorithmPicker = ({settings, configName, onChange, showAdv
     </div> */}
 
     {/* disabled during 2018 Review [and coronavirus]*/}
-    <span className={classes.settingGroup}>
+    <span className={SETTING_GROUP_CLASSES}>
       {configName === "frontpage" &&
-        <span className={classes.setting}>
+        <span className="mx-5">
           <SectionFooterCheckbox
             value={!settings.hideFrontpage}
             onClick={(ev: React.MouseEvent) => applyChange({ ...settings, hideFrontpage: !settings.hideFrontpage })}
@@ -131,7 +112,7 @@ const RecommendationsAlgorithmPicker = ({settings, configName, onChange, showAdv
           />
         </span>
       }
-      <span className={classes.setting}>
+      <span className="mx-5">
         <SectionFooterCheckbox
           disabled={!currentUser}
           value={!!settings.onlyUnread && !!currentUser}
@@ -142,7 +123,7 @@ const RecommendationsAlgorithmPicker = ({settings, configName, onChange, showAdv
       </span>
 
       {/* Include personal blogposts */}
-      <span className={classes.setting}>
+      <span className="mx-5">
         <SectionFooterCheckbox
           disabled={!currentUser}
           value={settings.includePersonal ?? false}

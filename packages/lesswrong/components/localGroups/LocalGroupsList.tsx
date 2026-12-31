@@ -8,7 +8,6 @@ import SingleColumnSection from "../common/SingleColumnSection";
 import SectionTitle from "../common/SectionTitle";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen/gql";
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
 const localGroupsHomeFragmentMultiQuery = gql(`
   query multiLocalgroupLocalGroupsListQuery($selector: LocalgroupSelector, $limit: Int, $enableTotal: Boolean) {
@@ -21,12 +20,6 @@ const localGroupsHomeFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('LocalGroupsList', (theme: ThemeType) => ({
-  localGroups: {
-    boxShadow: theme.palette.boxShadow.default,
-  }
-}));
-
 const LocalGroupsList = <View extends keyof LocalgroupSelector>({view, terms, limit, children, showNoResults=true, heading}: {
   view: View,
   terms: { [k in keyof LocalgroupSelector]: LocalgroupSelector[k] }[View],
@@ -35,7 +28,6 @@ const LocalGroupsList = <View extends keyof LocalgroupSelector>({view, terms, li
   showNoResults?: boolean,
   heading?: string,
 }) => {
-  const classes = useStyles(styles);
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(localGroupsHomeFragmentMultiQuery, {
     variables: {
       selector: { [view]: terms },
@@ -58,7 +50,7 @@ const LocalGroupsList = <View extends keyof LocalgroupSelector>({view, terms, li
 
   return <MaybeTitleWrapper heading={heading}>
     <div>
-      <div className={classes.localGroups}>
+      <div className="shadow-default">
         {results.map((group) => <LocalGroupsItem key={group._id} group={group} />)}
       </div>
       <SectionFooter>

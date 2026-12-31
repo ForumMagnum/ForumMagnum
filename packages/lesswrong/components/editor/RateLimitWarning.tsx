@@ -3,26 +3,6 @@ import moment from 'moment';
 import AlarmIcon from '@/lib/vendor/@material-ui/icons/src/Alarm';
 import ContentStyles from "../common/ContentStyles";
 import { ContentItemBody } from "../contents/ContentItemBody";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('RateLimitWarning', (theme: ThemeType) => ({
-  lwBanner: {
-    padding: 12,
-    backgroundColor: theme.palette.background.warningTranslucent,
-    display: "flex",
-    alignItems: "center",
-    '& p': {
-      marginBottom: 6,
-    }
-  },
-  icon: {
-    marginLeft: 8,
-    marginRight: 16,
-    height: 24,
-    color: theme.palette.grey[500]
-  }
-}));
 
 // Tells the user when they can next comment or post if they're rate limited, and a brief explanation
 const RateLimitWarning = ({contentType, lastRateLimitExpiry, rateLimitMessage}: {
@@ -30,7 +10,6 @@ const RateLimitWarning = ({contentType, lastRateLimitExpiry, rateLimitMessage}: 
   lastRateLimitExpiry: Date | null,
   rateLimitMessage?: string | null,
 }) => {
-  const classes = useStyles(styles);
   const getTimeUntilNextPost = () => {
     const lastExpiry = moment(lastRateLimitExpiry)
     const now = moment()
@@ -57,8 +36,8 @@ const RateLimitWarning = ({contentType, lastRateLimitExpiry, rateLimitMessage}: 
   const message = lastRateLimitExpiry === null
     ? `<p>You cannot ${contentType} until your restriction is lifted.</p> ${rateLimitMessage ?? ''}`
     : `<p>You can submit again in ${getTimeUntilNextPost()}.</p> ${rateLimitMessage ?? ''}`
-  return <ContentStyles contentType="comment" className={classes.lwBanner}>
-    <AlarmIcon className={classes.icon} />
+  return <ContentStyles contentType="comment" className="flex items-center bg-warning-translucent p-3 [&_p]:mb-1.5!">
+    <AlarmIcon className="mr-4 ml-2 h-6 text-grey-500" />
     <ContentItemBody dangerouslySetInnerHTML={{__html: message }}/>
   </ContentStyles>
 }

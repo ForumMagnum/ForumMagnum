@@ -1,7 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useMemo, useState, useCallback, useEffect } from "react";
 import { AnalyticsContext, useTracking } from "../../lib/analyticsEvents";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { DisplayFeedCommentThread, FeedCommentMetaInfo, FeedItemDisplayStatus } from "./ultraFeedTypes";
 import { UltraFeedSettingsType, DEFAULT_SETTINGS } from "./ultraFeedSettingsTypes";
 import UltraFeedPostItem from "./UltraFeedPostItem";
@@ -21,45 +20,6 @@ const UltraFeedThreadPostQuery = gql(`
     }
   }
 `);
-
-const itemSeparator = (theme: ThemeType) => ({
-  content: '""',
-  position: 'absolute',
-  bottom: 0,
-  left: 16,
-  right: 16,
-  height: 2,
-  backgroundColor: theme.palette.greyAlpha(0.05)
-})
-
-const styles = defineStyles("UltraFeedThreadItem", (theme: ThemeType) => ({
-  postContainer: {
-    position: 'relative',
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-  },
-  commentsRoot: {
-    borderRadius: 4,
-    backdropFilter: theme.palette.filters.bannerAdBlurHeavy,
-  },
-  commentsContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: "16px",
-  },
-  commentsList: {
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  postsLoadingContainer: {
-    backgroundColor: theme.palette.panelBackground.default,
-    position: 'relative',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 200,
-    '&::after': itemSeparator(theme),
-  },
-}));
 
 type CommentDisplayStatusMap = Record<string, FeedItemDisplayStatus>;
 
@@ -141,7 +101,6 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
   focusedCommentId?: string,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   
   const { comments, commentMetaInfos, postSources, post: preloadedPost, postMetaInfo } = thread;
   const {captureEvent} = useTracking();
@@ -392,10 +351,10 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
 
   return (
     <AnalyticsContext pageParentElementContext="ultraFeedThread" ultraFeedCardId={thread._id} feedCardIndex={index}>
-    {postExpanded && !post && loading && <div className={classes.postsLoadingContainer}>
+    {postExpanded && !post && loading && <div className="relative flex h-[200px] items-center justify-center bg-panel-default after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-grey-alpha/5">
       <Loading />
     </div>}
-    {postExpanded && post && <div className={classes.postContainer}>
+    {postExpanded && post && <div className="relative border-b-item-separator">
       <UltraFeedPostItem 
         post={post} 
         index={-1} 
@@ -404,9 +363,9 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
         isHighlightAnimating={postIsAnimating}
       />
     </div>}
-    <div className={classes.commentsRoot}>
-      {comments.length > 0 && <div className={classes.commentsContainer}>
-        <div className={classes.commentsList}>
+    <div className="rounded-[4px] dark:backdrop-blur-[8px]">
+      {comments.length > 0 && <div className="flex flex-col gap-4">
+        <div className="flex flex-col">
           <UltraFeedThreadCommentsList
             compressedItems={compressedItems}
             commentMetaInfos={commentMetaInfos}
@@ -438,6 +397,5 @@ const UltraFeedThreadItem = ({thread, index, settings = DEFAULT_SETTINGS, startR
 }
 
 export default UltraFeedThreadItem;
-
 
 

@@ -39,7 +39,11 @@ export type TabClassKey =
 const styles = defineStyles("MuiTab", theme => ({
   /* Styles applied to the root element. */
   root: {
-    ...theme.typography.button,
+    fontSize: "0.875rem",
+    textTransform: 'uppercase',
+    fontWeight: 500,
+    fontFamily: "var(--lw-font-sans)",
+    color: theme.palette.text.primary,
     maxWidth: 264,
     position: 'relative',
     minWidth: 72,
@@ -49,7 +53,7 @@ const styles = defineStyles("MuiTab", theme => ({
     overflow: 'hidden',
     whiteSpace: 'normal',
     [breakpoints.up('md')]: {
-      fontSize: theme.typography.pxToRem(13),
+      fontSize: "0.8125rem",
       minWidth: 160,
     },
   },
@@ -122,10 +126,12 @@ const styles = defineStyles("MuiTab", theme => ({
   /* Styles applied to the label wrapper element if `label` is provided and the text is wrapped. */
   labelWrapped: {
     [breakpoints.down('sm')]: {
-      fontSize: theme.typography.pxToRem(12),
+      fontSize: "0.75rem",
     },
   },
 }), {stylePriority: -10});
+
+export type MuiTabStyles = typeof styles;
 
 class Tab extends React.Component<TabProps & WithStylesProps<typeof styles>> {
   labelRef: AnyBecauseTodo

@@ -7,8 +7,7 @@ import SunshineNewTagsItem from "./SunshineNewTagsItem";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 
 const SunshineTagFragmentMultiQuery = gql(`
   query multiTagSunshineNewTagsListQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -21,14 +20,7 @@ const SunshineTagFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewTagsList', (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.panelBackground.sunshineNewTags,
-  }
-}))
-
 const SunshineNewTagsList = () => {
-  const classes = useStyles(styles);
   const { data, loadMoreProps } = useQueryWithLoadMore(SunshineTagFragmentMultiQuery, {
     variables: {
       selector: { unreviewedTags: {} },
@@ -44,7 +36,7 @@ const SunshineNewTagsList = () => {
   const currentUser = useCurrentUser();
   if (results && results.length && userCanDo(currentUser, "posts.moderate.all")) {
     return (
-      <div className={classes.root}>
+      <div className={safeForDarkMode("bg-[rgba(80,80,0,0.08)]")}>
         <SunshineListTitle>
           Unreviewed Wikitags <SunshineListCount count={totalCount}/>
         </SunshineListTitle>

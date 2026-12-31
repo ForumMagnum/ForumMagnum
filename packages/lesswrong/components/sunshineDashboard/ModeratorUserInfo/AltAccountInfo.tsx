@@ -8,8 +8,6 @@ import Loading from "../../vulcan-core/Loading";
 import LWTooltip from "../../common/LWTooltip";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SunshineUsersListMultiQuery = gql(`
   query multiUserAltAccountInfoQuery($selector: UserSelector, $limit: Int, $enableTotal: Boolean) {
@@ -22,24 +20,11 @@ const SunshineUsersListMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('AltAccountInfo', (theme: ThemeType) => ({
-  root: {
-
-  },
-  icon: {
-    width: 12,
-    height: 12,
-    cursor: "pointer",
-    color: theme.palette.grey[500],
-    marginLeft: 2,
-    marginTop: 1
-  }
-}));
+const ICON_CLASSES = "mt-px ml-0.5 size-3 cursor-pointer text-grey-500";
 
 export const AltAccountInfo = ({user}: {
   user: UserClientIdsInfo
 }) => {
-  const classes = useStyles(styles);
   const [showAlternateAccounts, setShowAlternateAccounts] = useState<boolean>(false)
   const associatedUserIds: string[] = user.associatedClientIds
     ? flatMap(user.associatedClientIds, clientId=>(clientId.userIds||[]))
@@ -64,7 +49,7 @@ export const AltAccountInfo = ({user}: {
 
   const altAccounts = results?.filter(altUser => altUser._id !== user._id)
 
-  return <div className={classes.root}>
+  return <div>
     <em>
       <Link to={`/moderation/altAccounts?slug=${user.slug}`}>
         Alternate accounts detected
@@ -74,7 +59,7 @@ export const AltAccountInfo = ({user}: {
     </em>
     <LWTooltip title={<div><p>Click to show alts. Please don't look unless you have reason to suspect this account of suspicious activity</p><p><em>(it's fine for established users to have alts and the mods should not go out of our way to look at them).</em></p></div>}>
       <span onClick={() => setShowAlternateAccounts(!showAlternateAccounts)}>
-        {showAlternateAccounts ? <LockOpenIcon className={classes.icon}/> : <LockIcon className={classes.icon}/>}
+        {showAlternateAccounts ? <LockOpenIcon className={ICON_CLASSES}/> : <LockIcon className={ICON_CLASSES}/>}
       </span>
     </LWTooltip>
     {loading && associatedUserIds.length>0 && <Loading/>}
@@ -85,6 +70,5 @@ export const AltAccountInfo = ({user}: {
 }
 
 export default AltAccountInfo;
-
 
 

@@ -1,21 +1,10 @@
 import React, { useMemo } from 'react';
 import LWTooltip from "../../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ReadTime', (theme: ThemeType) => ({
-  root: {
-    fontSize: theme.typography.body2.fontSize,
-    cursor: 'default',
-    "@media print": { display: "none" },
-  },
-}));
 
 export const ReadTime = ({post, dialogueResponses}: {
   post: PostsList,
   dialogueResponses: readonly CommentsList[],
 }) => {
-  const classes = useStyles(styles);
   const wordCount = useMemo(() => {
     if (!post.debate || dialogueResponses.length === 0) {
       return post.contentsExcerpt?.wordCount || 0;
@@ -41,7 +30,7 @@ export const ReadTime = ({post, dialogueResponses}: {
   }, [post, dialogueResponses, wordCount]);
 
   return <LWTooltip title={`${wordCount} words`}>
-        <span className={classes.root}>{readTime} min read</span>
+        <span className="cursor-default text-[15.08px] print:hidden">{readTime} min read</span>
       </LWTooltip>
 }
 

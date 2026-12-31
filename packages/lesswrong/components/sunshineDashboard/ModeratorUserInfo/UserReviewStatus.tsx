@@ -3,35 +3,18 @@ import { Link } from '../../../lib/reactRouterWrapper';
 import FormatDate from "../../common/FormatDate";
 import UsersNameWrapper from "../../users/UsersNameWrapper";
 import AltAccountInfo from "./AltAccountInfo";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { useUserClientIdsInfo } from '@/components/hooks/useUserClientIdsInfo';
-
-const styles = defineStyles('UserReviewStatus', (_theme: ThemeType) => ({
-  root: {
-    marginTop: 16,
-    fontStyle: "italic",
-    wordBreak: "break-all"
-  },
-  accountFlag: {
-  },
-  qualitySignalRow: {
-    maxHeight: 20,
-    overflow: "hidden"
-  }
-}));
 
 export const UserReviewStatus = ({user}: {
   user: SunshineUsersList
 }) => {
-  const classes = useStyles(styles);
   const approvalStatus = user.banned
     ? "Banned"
     : (user.reviewedByUserId && user.snoozedUntilContentCount) ? `Snoozed, ${user.snoozedUntilContentCount}` : "Approved"
 
   const clientIdsInfo = useUserClientIdsInfo(user._id);
   const firstClientId = clientIdsInfo?.associatedClientIds?.[0];
-  return <div className={classes.root}>
+  return <div className="mt-4 break-all italic">
     {(user.reviewedByUserId && user.reviewedAt)
       ? <div>Reviewed <FormatDate date={user.reviewedAt}/> ago by <UsersNameWrapper documentId={user.reviewedByUserId}/> ({approvalStatus})</div>
       : null 
@@ -41,17 +24,17 @@ export const UserReviewStatus = ({user}: {
       : null 
     }
 
-    {user.allCommentingDisabled && <div className={classes.accountFlag}>All commenting disabled</div>}
-    {user.commentingOnOtherUsersDisabled && <div className={classes.accountFlag}>Commenting on other users disabled</div>}
-    {user.conversationsDisabled && <div className={classes.accountFlag}>Private messaging disabled</div>}
-    {user.postingDisabled && <div className={classes.accountFlag}>Posting disabled</div>}
-    {user.nullifyVotes && <div className={classes.accountFlag}>Previous votes deleted</div>}
-    {user.deleteContent && <div className={classes.accountFlag}>Content purged</div>}
+    {user.allCommentingDisabled && <div>All commenting disabled</div>}
+    {user.commentingOnOtherUsersDisabled && <div>Commenting on other users disabled</div>}
+    {user.conversationsDisabled && <div>Private messaging disabled</div>}
+    {user.postingDisabled && <div>Posting disabled</div>}
+    {user.nullifyVotes && <div>Previous votes deleted</div>}
+    {user.deleteContent && <div>Content purged</div>}
 
-    {firstClientId?.firstSeenReferrer && <div className={classes.qualitySignalRow}>Initial referrer: <a href={firstClientId?.firstSeenReferrer}>{firstClientId?.firstSeenReferrer}</a></div>}
-    {firstClientId?.firstSeenLandingPage && <div className={classes.qualitySignalRow}>Initial landing page: <Link to={firstClientId?.firstSeenLandingPage}>{firstClientId?.firstSeenLandingPage}</Link></div>}
+    {firstClientId?.firstSeenReferrer && <div className="max-h-5 overflow-hidden">Initial referrer: <a href={firstClientId?.firstSeenReferrer}>{firstClientId?.firstSeenReferrer}</a></div>}
+    {firstClientId?.firstSeenLandingPage && <div className="max-h-5 overflow-hidden">Initial landing page: <Link to={firstClientId?.firstSeenLandingPage}>{firstClientId?.firstSeenLandingPage}</Link></div>}
     {clientIdsInfo?.altAccountsDetected && <AltAccountInfo user={clientIdsInfo}/>}
-    <div className={classes.qualitySignalRow}>ReCaptcha Rating: {user.signUpReCaptchaRating ?? "no rating"}</div>
+    <div className="max-h-5 overflow-hidden">ReCaptcha Rating: {user.signUpReCaptchaRating ?? "no rating"}</div>
   </div>;
 }
 

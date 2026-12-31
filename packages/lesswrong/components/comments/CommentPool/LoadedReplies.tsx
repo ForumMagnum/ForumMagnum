@@ -1,20 +1,12 @@
 import React from 'react';
 import { useQuery } from '@/lib/crud/useQuery';
 import Loading from '@/components/vulcan-core/Loading';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import type { CommentTreeOptions } from '../commentTree';
 import { CommentPoolRepliesQuery } from '../queries';
 import CommentPool from './CommentPool';
 import { useCommentPoolDisplay } from './CommentPoolContext';
 import type { LoadRepliesMode } from './commentPoolDisplay';
 import { standardInitialStates } from './standardInitialStates';
-
-const styles = defineStyles('LoadedReplies', () => ({
-  loading: {
-    // The dots extend below the spinner's own height
-    paddingBottom: 16,
-  },
-}));
 
 const MAX_LOADED_REPLIES = 500;
 const MIN_NESTING_LEVEL = 2;
@@ -35,7 +27,6 @@ const LoadedReplies = ({ comment, mode, post, nestingLevel, parentAnswerId }: {
   nestingLevel: number,
   parentAnswerId?: string,
 }) => {
-  const classes = useStyles(styles);
   const { isExpandingAll } = useCommentPoolDisplay();
   const { data, loading } = useQuery(CommentPoolRepliesQuery, {
     variables: {
@@ -48,7 +39,10 @@ const LoadedReplies = ({ comment, mode, post, nestingLevel, parentAnswerId }: {
 
   if (!replies) {
     const showLoading = loading && comment.descendentCount > 0;
-    return showLoading ? <div className={classes.loading}><Loading/></div> : null;
+    return showLoading ? <div
+      // The dots extend below the spinner's own height
+      className="pb-4"
+    ><Loading/></div> : null;
   }
   return <CommentPool
     comments={replies}

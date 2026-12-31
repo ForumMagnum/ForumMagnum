@@ -97,7 +97,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
       },
     },
     wrapperBelow: {
-      "& .rdtOpen .DatePicker-input": {
+      "& .rdtOpen $input": {
         borderBottom: `solid 1px ${theme.palette.grey[550]}`,
       },
     },
@@ -157,8 +157,8 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
       
         '&[data-placement^="top"]': {
           "& .react-datepicker__triangle": {
-            fill: theme.palette.icon.maxIntensity,
-            color: theme.palette.icon.maxIntensity,
+            fill: theme.palette.text.maxIntensity,
+            color: theme.palette.text.maxIntensity,
           }
         }
       },
@@ -267,9 +267,7 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
         fontSize: 20,
         width: 0,
       
-        "&::before": {
-          ...navigationChevron,
-        },
+        "&::before": navigationChevron,
       
         "&--next": {
           left: -2,
@@ -621,12 +619,12 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
           }
         },
       
-        "&--down-arrow": {
-          ...navigationChevron,
+        "&--down-arrow": navigationChevron,
+        "& [class*='read-view--down-arrow']": {
           transform: "rotate(135deg)",
           right: "-16px",
           top: 0,
-        }
+        },
       },
       
       "& .react-datepicker__year-dropdown, & .react-datepicker__month-dropdown, & .react-datepicker__month-year-dropdown": {
@@ -796,6 +794,8 @@ const styles = defineStyles("DatePicker", (theme: ThemeType) => {
     },
   };
 });
+
+export type DatePickerStyles = typeof styles;
 
 /**
  * A wrapper around the react-datepicker library, making a UI element for picking

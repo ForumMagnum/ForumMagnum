@@ -1,15 +1,10 @@
-import { breakpoints } from '@/lib/breakpoints';
-
 export const MAX_COLUMN_WIDTH = 720;
 export const CENTRAL_COLUMN_WIDTH = 682;
+/** The width of the column for sidenotes, to the right of the post */
+export const RIGHT_COLUMN_WIDTH_CLASSES = "w-[300px] max-lg:w-[50px] max-sm:w-[5px]";
 
-export const RIGHT_COLUMN_WIDTH_WITH_SIDENOTES = 300;
-export const RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES = 50;
-export const RIGHT_COLUMN_WIDTH_XS = 5;
 export const SHARE_POPUP_QUERY_PARAM = 'sharePopup';
 export const RECOMBEE_RECOMM_ID_QUERY_PARAM = 'recombeeRecommId';
 
 export const BOOKUI_LINKPOST_WORDCOUNT_THRESHOLD = 800;
-
-export const sidenotesHiddenBreakpoint = breakpoints.down('md');
 

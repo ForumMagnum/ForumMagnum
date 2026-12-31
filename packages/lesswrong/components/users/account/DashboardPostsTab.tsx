@@ -10,47 +10,13 @@ import SectionButton from '../../common/SectionButton';
 import DescriptionIcon from '@/lib/vendor/@material-ui/icons/src/Description';
 import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { dashboardTabStyles } from './dashboardTabStyles';
+import DashboardTabSection, { DashboardTabDivider } from './DashboardTabSection';
 import PostsListSortDropdown from '../../posts/PostsListSortDropdown';
 
 /** The dashboard offers a deliberately small subset of the post sort orders */
 const DASHBOARD_SORT_ORDERS = ['new', 'top', 'old'];
 
-const styles = defineStyles('DashboardPostsTab', (theme: ThemeType) => ({
-  sortControls: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-    // Drop the dropdown button's trailing padding so the control lines up with
-    // the right edge of the post rows below it
-    '& button': {
-      paddingRight: 0,
-    },
-  },
-  includeEvents: {
-    display: 'flex',
-    alignItems: 'center',
-    cursor: 'pointer',
-    fontSize: 13,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.grey[500],
-    transition: 'color 0.12s ease',
-    '&:hover': {
-      color: theme.palette.grey[900],
-    },
-  },
-  includeEventsActive: {
-    color: theme.palette.grey[900],
-  },
-  checkbox: {
-    padding: '0 6px 0 0',
-  },
-}));
-
 const DashboardPostsTab = ({userId, isOwnAccount}: {userId: string, isOwnAccount: boolean}) => {
-  const classes = useStyles(dashboardTabStyles);
-  const localClasses = useStyles(styles);
   const currentUser = useCurrentUser();
   const { query } = useLocation();
 
@@ -71,49 +37,53 @@ const DashboardPostsTab = ({userId, isOwnAccount}: {userId: string, isOwnAccount
   return (
     <AnalyticsContext pageElementContext="dashboardPostsTab">
       {/* Drafts section */}
-      <div className={classes.section}>
-        <div className={classes.sectionHeader}>
-          <div className={classes.sectionLabel}>Drafts</div>
-          {isOwnAccount && currentUser && userCanPost(currentUser) && (
-            <Link to="/newPost">
-              <SectionButton>
-                <DescriptionIcon /> New Post
-              </SectionButton>
-            </Link>
-          )}
-        </div>
+      <DashboardTabSection label="Drafts" controls={
+        isOwnAccount && currentUser && userCanPost(currentUser) && (
+          <Link to="/newPost">
+            <SectionButton>
+              <DescriptionIcon /> New Post
+            </SectionButton>
+          </Link>
+        )
+      }>
         <DraftsList
           limit={5}
           userId={userId}
           hideHeaderRow
           showAllDraftsLink={false}
         />
-      </div>
+      </DashboardTabSection>
 
-      <div className={classes.divider} />
+      <DashboardTabDivider />
 
       {/* Published section */}
-      <div className={classes.section}>
-        <div className={classes.sectionHeader}>
-          <div className={classes.sectionLabel}>Published</div>
-          <div className={localClasses.sortControls}>
-            <QueryLink
-              query={{includeEvents: includeEvents ? undefined : 'true'}}
-              merge
-              scroll={false}
-              className={classNames(localClasses.includeEvents, includeEvents && localClasses.includeEventsActive)}
-            >
-              <Checkbox classes={{root: localClasses.checkbox}} checked={includeEvents} />
-              Include events
-            </QueryLink>
-            <PostsListSortDropdown value={currentPostSortingMode} options={DASHBOARD_SORT_ORDERS} />
-          </div>
+      <DashboardTabSection label="Published" controls={
+        <div className={classNames(
+          "flex items-center gap-3",
+          // Drop the dropdown button's trailing padding so the control lines up with
+          // the right edge of the post rows below it
+          "[&_button]:pr-0",
+        )}>
+          <QueryLink
+            query={{includeEvents: includeEvents ? undefined : 'true'}}
+            merge
+            scroll={false}
+            className={classNames(
+              "flex cursor-pointer items-center font-sans text-[13px] transition-[color] duration-120 hover:text-grey-900",
+              includeEvents ? "text-grey-900" : "text-grey-500",
+            )}
+          >
+            <Checkbox classes={{root: "py-0 pr-1.5 pl-0"}} checked={includeEvents} />
+            Include events
+          </QueryLink>
+          <PostsListSortDropdown value={currentPostSortingMode} options={DASHBOARD_SORT_ORDERS} />
         </div>
+      }>
         <PostsList2
           terms={postTerms}
           hideAuthor
         />
-      </div>
+      </DashboardTabSection>
     </AnalyticsContext>
   );
 };

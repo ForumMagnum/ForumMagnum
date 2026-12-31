@@ -7,8 +7,6 @@ import { standardInitialStates } from "../comments/CommentPool/standardInitialSt
 import Loading from "../vulcan-core/Loading";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListMultiQuery = gql(`
   query multiCommentTagDiscussionQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -21,29 +19,11 @@ const CommentsListMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("TagDiscussion", (theme: ThemeType) => ({
-  root: {
-    width: 400,
-    maxHeight: 600,
-    overflowY: "auto",
-    padding: 6
-  },
-  loading: {
-    padding: 20,
-    height: 100,
-  },
-  seeAll: {
-    ...theme.typography.body2,
-    ...theme.typography.commentStyle,
-    marginLeft: 6,
-    color: theme.palette.primary.main
-  }
-}))
+const ROOT_CLASSES = "max-h-[600px] w-[400px] overflow-y-auto";
 
 const TagDiscussion = ({tag}: {
   tag: TagFragment | TagBasicInfo | TagCreationHistoryFragment
 }) => {
-  const classes = useStyles(styles);
   const { data, loading } = useQuery(CommentsListMultiQuery, {
     variables: {
       selector: { tagDiscussionComments: { tagId: tag?._id } },
@@ -59,10 +39,10 @@ const TagDiscussion = ({tag}: {
   const totalCount = data?.comments?.totalCount ?? 0;
 
   if (!tag) return null
-  if (loading) return <div  className={classNames(classes.root, classes.loading)} ><Loading /></div>
+  if (loading) return <div  className={classNames(ROOT_CLASSES, "h-[100px] p-5")} ><Loading /></div>
   if (results?.length === 0) return null
   
-  return <div className={classes.root}>
+  return <div className={classNames(ROOT_CLASSES, "p-1.5")}>
     {results && <CommentPool
       treeOptions={{
         tag: tag,
@@ -76,7 +56,7 @@ const TagDiscussion = ({tag}: {
     />}
     <Link
       to={tagGetDiscussionUrl(tag)}
-      className={classes.seeAll}
+      className="ml-1.5 type-body2 text-primary-main type-content-numerals"
     >
       See all
     </Link>
@@ -84,6 +64,5 @@ const TagDiscussion = ({tag}: {
 }
 
 export default TagDiscussion;
-
 
 

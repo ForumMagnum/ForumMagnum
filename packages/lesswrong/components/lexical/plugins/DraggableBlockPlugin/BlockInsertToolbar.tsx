@@ -1,9 +1,7 @@
 import React, { type JSX, useEffect, useRef, useCallback } from 'react';
-import classNames from 'classnames';
 import { createPortal } from 'react-dom';
 import { LexicalEditor } from 'lexical';
 import { INSERT_HORIZONTAL_RULE_COMMAND } from '@lexical/extension';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { OPEN_TABLE_SELECTOR_COMMAND } from '@/components/editor/lexicalPlugins/tables/TablesPlugin';
 import { OPEN_MATH_EDITOR_COMMAND } from '@/components/editor/lexicalPlugins/math/MathPlugin';
 import { INSERT_FOOTNOTE_COMMAND } from '@/components/editor/lexicalPlugins/footnotes/FootnotesPlugin';
@@ -18,56 +16,7 @@ import { CaretRightFillIcon } from '../../icons/CaretRightFillIcon';
 import { CkFootnoteIcon } from '../../icons/CkFootnoteIcon';
 import { InsertClaimIcon } from '../../icons/InsertClaimIcon';
 
-const styles = defineStyles('LexicalBlockInsertToolbar', (theme: ThemeType) => ({
-  popup: {
-    display: 'flex',
-    background: theme.palette.grey[0],
-    padding: 4,
-    verticalAlign: 'middle',
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    zIndex: 10,
-    opacity: 0,
-    boxShadow: `0px 5px 10px ${theme.palette.greyAlpha(0.3)}`,
-    borderRadius: 4,
-    transition: 'opacity 0.15s',
-    minHeight: 35,
-    height: 'auto',
-    width: 'max-content',
-    boxSizing: 'border-box',
-    willChange: 'transform',
-  },
-  popupItem: {
-    border: 0,
-    display: 'flex',
-    background: 'none',
-    borderRadius: 4,
-    padding: 5,
-    cursor: 'pointer',
-    verticalAlign: 'middle',
-    width: 26,
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-  spaced: {
-    marginRight: 2,
-  },
-  format: {
-    backgroundSize: 'contain',
-    height: 16,
-    width: 16,
-    display: 'flex',
-    opacity: 0.6,
-  },
-  divider: {
-    width: 1,
-    backgroundColor: theme.palette.grey[200],
-    margin: '0 4px',
-  },
-}));
-
+const POPUP_ITEM_CLASSES = "flex w-[26px] cursor-pointer rounded-[4px] border-none bg-transparent p-[5px] align-middle hover:bg-grey-200";
 
 function positionToolbar(
   buttonElem: HTMLElement,
@@ -105,7 +54,6 @@ function BlockInsertToolbar({
   onClose,
   insertClaim,
 }: BlockInsertToolbarProps): JSX.Element {
-  const classes = useStyles(styles);
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   const { openDialog } = useDialog();
 
@@ -182,10 +130,10 @@ function BlockInsertToolbar({
           }),
         )
       }
-      className={classes.popupItem}
+      className={POPUP_ITEM_CLASSES}
       title="Insert image"
       aria-label="Insert image">
-      <FileImageIcon className={classes.format} />
+      <FileImageIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -198,10 +146,10 @@ function BlockInsertToolbar({
           editor.dispatchCommand(OPEN_TABLE_SELECTOR_COMMAND, null),
         )
       }
-      className={classes.popupItem}
+      className={POPUP_ITEM_CLASSES}
       title="Insert table"
       aria-label="Insert table">
-      <TableIcon className={classes.format} />
+      <TableIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -214,10 +162,10 @@ function BlockInsertToolbar({
           editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined),
         )
       }
-      className={classes.popupItem}
+      className={POPUP_ITEM_CLASSES}
       title="Insert horizontal rule"
       aria-label="Insert horizontal rule">
-      <HorizontalRuleIcon className={classes.format} />
+      <HorizontalRuleIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -230,10 +178,10 @@ function BlockInsertToolbar({
           editor.dispatchCommand(OPEN_MATH_EDITOR_COMMAND, { inline: false }),
         )
       }
-      className={classes.popupItem}
+      className={POPUP_ITEM_CLASSES}
       title="Insert display equation"
       aria-label="Insert display equation">
-      <PlusSlashMinusIcon className={classes.format} />
+      <PlusSlashMinusIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -246,10 +194,10 @@ function BlockInsertToolbar({
           editor.dispatchCommand(INSERT_COLLAPSIBLE_SECTION_COMMAND, undefined),
         )
       }
-      className={classes.popupItem}
+      className={POPUP_ITEM_CLASSES}
       title="Insert collapsible section"
       aria-label="Insert collapsible section">
-      <CaretRightFillIcon className={classes.format} />
+      <CaretRightFillIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -262,10 +210,10 @@ function BlockInsertToolbar({
           editor.dispatchCommand(INSERT_FOOTNOTE_COMMAND, {}),
         )
       }
-      className={classes.popupItem}
+      className={POPUP_ITEM_CLASSES}
       title="Insert footnote"
       aria-label="Insert footnote">
-      <CkFootnoteIcon className={classes.format} />
+      <CkFootnoteIcon className="flex size-4 opacity-60" />
     </button>
   );
 
@@ -274,10 +222,10 @@ function BlockInsertToolbar({
       key="claim"
       type="button"
       onClick={() => handleItemClick(insertClaim)}
-      className={classes.popupItem}
+      className={POPUP_ITEM_CLASSES}
       title="Insert claim"
       aria-label="Insert claim">
-      <InsertClaimIcon className={classes.format} />
+      <InsertClaimIcon className="flex size-4 opacity-60" />
     </button>
   ) : null;
 
@@ -291,10 +239,10 @@ function BlockInsertToolbar({
   const visibleGroups = groups.filter((group) => group.length > 0);
 
   return (
-    <div ref={toolbarRef} className={classNames(classes.popup, 'block-insert-toolbar')}>
+    <div ref={toolbarRef} className="block-insert-toolbar absolute top-0 left-0 z-10 box-border flex h-auto min-h-[35px] w-max rounded-[4px] bg-grey-0 p-1 align-middle opacity-0 shadow-[0_5px_10px_--alpha(var(--lw-color-grey-alpha)/30%)] transition-opacity duration-150 will-change-transform">
       {visibleGroups.map((group, index) => (
         <React.Fragment key={`group-${index}`}>
-          {index > 0 && <span className={classes.divider} />}
+          {index > 0 && <span className="mx-1 w-px bg-grey-200" />}
           {group}
         </React.Fragment>
       ))}

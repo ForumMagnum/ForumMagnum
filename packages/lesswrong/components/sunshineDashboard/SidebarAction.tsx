@@ -1,33 +1,7 @@
+import classNames from 'classnames';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import React from 'react';
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles, useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("SidebarAction", (theme: ThemeType) => ({
-  root: {
-    marginRight: 16,
-    cursor:"pointer",
-    opacity:.4,
-    "&:hover": {
-      opacity:.8,
-    },
-    "&:hover $warningHighlight": {
-      display: "block"
-    }
-  },
-  warningHighlight: {
-    display:"none",
-    background: theme.palette.panelBackground.sunshineWarningHighlight,
-    position:"absolute",
-    top:0,
-    right:0,
-    width:250,
-    height:"100%",
-    pointerEvents: "none"
-  },
-  tooltip: {
-    fontSize: '.9rem',
-  }
-}))
 
 const SidebarAction = ({children, title, warningHighlight, onClick}: {
   children?: React.ReactNode,
@@ -35,16 +9,17 @@ const SidebarAction = ({children, title, warningHighlight, onClick}: {
   warningHighlight?: boolean,
   onClick: () => void,
 }) => {
-  const classes = useStyles(styles);
   return <LWTooltip title={title} placement="bottom">
-    <div onClick={onClick} className={classes.root}>
+    <div onClick={onClick} className="group/sidebar-action mr-4 cursor-pointer opacity-40 hover:opacity-80">
       {children}
-      {warningHighlight && <div className={classes.warningHighlight}/>}
+      {warningHighlight && <div className={classNames(
+        "pointer-events-none absolute top-0 right-0 hidden h-full w-[250px] group-hover/sidebar-action:block",
+        safeForDarkMode("bg-[rgba(255,50,0,0.2)]"),
+      )}/>}
     </div>
   </LWTooltip>
 }
 
 export default SidebarAction;
-
 
 

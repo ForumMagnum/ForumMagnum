@@ -1,15 +1,6 @@
 import React, { createContext, useContext } from 'react';
 import { ConditionalVisibilitySettings } from './conditionalVisibility';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import ShowBlockVisibilityCondition from "./ShowBlockVisibilityCondition";
-
-const styles = defineStyles("ConditionalVisibilityBlockDisplay", (theme) => ({
-  revealHiddenBlocks: {
-    "& .conditionallyVisibleBlock.defaultHidden": {
-      display: "block",
-    },
-  },
-}));
 
 export const RevealHiddenBlocksContext = createContext(false);
 
@@ -63,15 +54,13 @@ const ConditionalVisibilityBlockDisplay = ({options, children}: {
 export const RevealHiddenBlocks = ({children}: {
   children: React.ReactNode
 }) => {
-  const classes = useStyles(styles);
   return <RevealHiddenBlocksContext.Provider value={true}>
-    <div className={classes.revealHiddenBlocks}>
+    <div className="[&_.conditionallyVisibleBlock.defaultHidden]:block">
       {children}
     </div>
   </RevealHiddenBlocksContext.Provider>
 }
 
 export default ConditionalVisibilityBlockDisplay;
-
 
 

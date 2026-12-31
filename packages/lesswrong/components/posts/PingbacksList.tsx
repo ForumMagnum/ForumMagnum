@@ -6,37 +6,11 @@ import LoadMore from "../common/LoadMore";
 import Loading from "../vulcan-core/Loading";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { PostPingbacksQuery } from "./queries";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("PingbacksList", (theme: ThemeType) => ({
-  root: {
-    marginBottom: 32,
-    marginTop: 16
-  },
-  title: {
-    ...theme.typography.commentStyle,
-    display: "inline-block",
-    lineHeight: "1rem",
-    marginBottom: -4
-  },
-  loadMore: {
-    ...theme.typography.commentStyle,
-    display: "inline-block",
-    lineHeight: "1rem",
-    marginBottom: -4,
-    color: theme.palette.lwTertiary.main,
-  },
-  list: {
-    marginTop: 8
-  },
-}));
 
 const PingbacksList = ({postId, limit=5}: {
   postId: string,
   limit?: number
 }) => {
-  const classes = useStyles(styles);
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(PostPingbacksQuery, {
     variables: {
       selector: { pingbackPosts: { postId: postId } },
@@ -56,20 +30,20 @@ const PingbacksList = ({postId, limit=5}: {
   })
   if (results) {
     if (results.length > 0) {
-      return <div className={classes.root}>
-        <div className={classes.title}>
+      return <div className="mt-4 mb-8">
+        <div className="-mb-1 inline-block leading-[1rem]">
           <LWTooltip title="Posts that linked to this post" placement="right">
             <span>Mentioned in</span>
           </LWTooltip>
         </div>
-        <div className={classes.list}>
+        <div className="mt-2">
           {results.map((post) =>
             <div key={post._id} >
               <Pingback post={post}/>
             </div>
           )}
         </div>
-        {loading ? <Loading /> : <LoadMore className={classes.loadMore} {...loadMoreProps}/>}
+        {loading ? <Loading /> : <LoadMore className="-mb-1 inline-block leading-[1rem] text-lw-tertiary-main!" {...loadMoreProps}/>}
       </div>
     }
   }

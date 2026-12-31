@@ -1,7 +1,7 @@
 import React, { CSSProperties } from 'react';
 import classNames from 'classnames';
 import { EmailContextType, emailUseStyles } from './emailContext';
-import { styles, contentStylesClassnames, ContentStyleType } from '@/components/common/ContentStylesValues';
+import { styles, commentContentStyles, contentStylesClassnames, ContentStyleType } from '@/components/common/ContentStylesValues';
 
 export const EmailContentStyles = ({contentType, className, style, emailContext, children}: {
   contentType: ContentStyleType,
@@ -11,10 +11,11 @@ export const EmailContentStyles = ({contentType, className, style, emailContext,
   children: React.ReactNode,
 }) => {
   const classes = emailUseStyles(styles, emailContext);
+  const commentClasses = emailUseStyles(commentContentStyles, emailContext);
 
   return <div style={style} className={classNames(
     className,
-    contentStylesClassnames(classes, contentType),
+    contentStylesClassnames(classes, commentClasses, contentType),
   )}>
     {children}
   </div>;

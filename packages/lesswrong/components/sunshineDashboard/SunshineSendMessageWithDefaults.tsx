@@ -4,14 +4,13 @@ import { Link } from "../../lib/reactRouterWrapper";
 import EditIcon from "@/lib/vendor/@material-ui/icons/src/Edit";
 import { useCurrentUser } from '../common/withUser';
 import NewConversationButton, { TemplateQueryStrings } from '../messaging/NewConversationButton'
-import { commentBodyStyles } from '../../themes/stylePiping';
 import { ContentItemBody } from "../contents/ContentItemBody";
 import LWTooltip from "../common/LWTooltip";
 import { MenuItem } from "../common/Menus";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import { useCommentBodyClassName } from '@/components/common/ContentStyles';
+import classNames from 'classnames';
 
 const ModerationTemplateFragmentMultiQuery = gql(`
   query multiModerationTemplateSunshineSendMessageWithDefaultsQuery($selector: ModerationTemplateSelector, $limit: Int, $enableTotal: Boolean) {
@@ -28,47 +27,11 @@ const MODERATION_TEMPLATES_URL = "/admin/moderationTemplates"
 
 export const getTitle = (s: string|null) => s ? s.split("\\")[0] : ""
 
-const styles = defineStyles('SunshineSendMessageWithDefaults', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    cursor: "pointer"
-  },
-  editIcon: {
-    width: 20,
-    color: theme.palette.grey[400],
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingRight: 8,
-  },
-  defaultMessage: {
-    maxWidth: 500,
-    ...commentBodyStyles(theme),
-    backgroundColor: theme.palette.panelBackground.default,
-    padding:12,
-    boxShadow: theme.palette.boxShadow.sunshineSendMessage,
-  },
-  sendMessageButton: {
-    marginTop: 8,
-    padding: 8,
-    paddingTop: 6,
-    height: 32,
-    wordBreak: "keep-all",
-    fontSize: "1rem",
-    border: theme.palette.border.faint,
-    borderRadius: 2,
-    color: theme.palette.grey[500],
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200]
-    }
-  }
-}))
-
 const SunshineSendMessageWithDefaults = ({user, embedConversation}: {
   user: SunshineUsersList|UsersMinimumInfo|null,
   embedConversation?: (conversationId: string, templateQueries: TemplateQueryStrings) => void,
 }) => {
-  const classes = useStyles(styles);
+  const commentBodyClassName = useCommentBodyClassName();
   const currentUser = useCurrentUser()
   const [anchorEl, setAnchorEl] = useState<any>(null);
 
@@ -91,9 +54,9 @@ const SunshineSendMessageWithDefaults = ({user, embedConversation}: {
   if (!(user && currentUser)) return null
   
   return (
-    <div className={classes.root}>
+    <div className="flex cursor-pointer items-center">
       <span
-        className={classes.sendMessageButton}
+        className="mt-2 h-8 rounded-[2px] border border-grey-alpha/10 px-2 pt-1.5 pb-2 text-[1rem] break-keep text-grey-500 hover:bg-grey-200"
         onClick={(ev) => setAnchorEl(ev.currentTarget)}
       >
         New Message
@@ -111,7 +74,10 @@ const SunshineSendMessageWithDefaults = ({user, embedConversation}: {
         {defaultResponses && defaultResponses.map((template, i) =>
           <div key={`template-${template._id}`}>
             <LWTooltip tooltip={false} placement="left" title={
-              <div className={classes.defaultMessage}>
+              <div className={classNames(
+                "max-w-[500px] bg-panel-default p-3 shadow-[0_0_10px_--alpha(var(--lw-color-grey-alpha)/50%)]",
+                commentBodyClassName,
+              )}>
                 <ContentItemBody dangerouslySetInnerHTML={{__html:template.contents?.html || ""}}/>
               </div>}
             >
@@ -124,7 +90,7 @@ const SunshineSendMessageWithDefaults = ({user, embedConversation}: {
           </div>)}
           <Link to={MODERATION_TEMPLATES_URL}>
             <MenuItem>
-              <EditIcon className={classes.editIcon}/>
+              <EditIcon className="w-5 py-2 pr-2 text-grey-400"/>
               <em>Edit Messages</em>
             </MenuItem>
           </Link>

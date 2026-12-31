@@ -6,8 +6,6 @@ import MetaInfo from "../common/MetaInfo";
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SunshineTagFragmentMultiQuery = gql(`
   query multiTagNewTagsListQuery($selector: TagSelector, $limit: Int, $enableTotal: Boolean) {
@@ -20,35 +18,9 @@ const SunshineTagFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles("NewTagsList", (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.commentStyle,
-    marginBottom: 24,
-    background: theme.palette.panelBackground.default,
-    padding: 12,
-    paddingTop: 2,
-    boxShadow: theme.palette.boxShadow.default,
-  },
-  date: {
-    width: 30,
-    marginRight: 8
-  },
-  user: {
-    marginRight: 12,
-  },
-  postCount: {
-    marginRight: 12,
-  },
-  loadMore: {
-    marginLeft: 2,
-    marginTop: 6
-  }
-}))
-
 const NewTagsList = ({showHeaders = true}: {
   showHeaders?: boolean
 }) => {
-  const classes = useStyles(styles);
   const { data, loadMoreProps } = useQueryWithLoadMore(SunshineTagFragmentMultiQuery, {
     variables: {
       selector: { newTags: {} },
@@ -60,12 +32,12 @@ const NewTagsList = ({showHeaders = true}: {
 
   const results = data?.tags?.results;
 
-  return <div className={classes.root}>
+  return <div className="mb-6 bg-panel-default px-3 pt-0.5 pb-3 type-content-numerals shadow-default">
     {showHeaders && <h2>New Wikitags</h2>}
     <table>
       <tbody>
         {results?.map(tag => <tr key={tag._id}>
-          {tag.user && <td className={classes.user}>
+          {tag.user && <td className="mr-3">
             <MetaInfo>
               <UsersNameDisplay user={tag.user}/>
             </MetaInfo>
@@ -81,13 +53,12 @@ const NewTagsList = ({showHeaders = true}: {
         </tr>)}
       </tbody>
     </table>
-    <div className={classes.loadMore}>
+    <div className="mt-1.5 ml-0.5">
       <LoadMore {...loadMoreProps}/>
     </div>
   </div>
 }
 
 export default NewTagsList
-
 
 

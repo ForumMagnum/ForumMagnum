@@ -11,8 +11,6 @@ import Loading from "../vulcan-core/Loading";
 import EAButton from "../ea-forum/EAButton";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PostsEditMutation = gql(`
   mutation createPostNewDialogueDialog($data: CreatePostDataInput!) {
@@ -24,47 +22,10 @@ const PostsEditMutation = gql(`
   }
 `);
 
-const styles = defineStyles('NewDialogueDialog', (theme: ThemeType) => ({
-  dialog: {
-    padding: 24,
-    paddingBottom: 12,
-    fontFamily: theme.typography.fontFamily,
-    color: theme.palette.text.normal,
-    "& .MuiDialogActions-root": {
-    },
-  },
-  inputRow: {
-    marginBottom: 12,
-  },
-  label: {
-    ...theme.typography.body2,
-    display: "inline-block",
-  },
-  titleInput: {
-    ...theme.typography.body1,
-    ...theme.typography.headerStyle,
-    marginTop: 12,
-    width: 400,
-  },
-  userMultiselect: {
-    marginTop: 12,
-    display: "inline-block",
-  },
-  header: {
-    ...theme.typography.headerStyle,
-    marginTop: 0
-  },
-  info: {
-    ...theme.typography.body2,
-    marginRight: 12
-  }
-}))
-
 const NewDialogueDialog = ({initialParticipantIds, onClose}: {
   initialParticipantIds?: string[],
   onClose: () => void,
 }) => {
-  const classes = useStyles(styles);
   const [title, setTitle] = useState("");
   const {flash} = useMessages();
   const [participants, setParticipants] = useState<string[]>(initialParticipantIds ?? []);
@@ -120,22 +81,22 @@ const NewDialogueDialog = ({initialParticipantIds, onClose}: {
     fullWidth
     maxWidth={"sm"}
   >
-    <div className={classes.dialog}>
-      <h2 className={classes.header}>Start Dialogue</h2>
-      <p className={classes.info}>
+    <div className="px-6 pt-6 pb-3 text-normal">
+      <h2 className="mt-0 font-header">Start Dialogue</h2>
+      <p className="mr-3 type-body2">
         Invite users to a conversation where you can explore ideas, interview each other, or debate a topic. You can edit the transcript, and when you're ready, publish it as a post.
       </p>
-      <p className={classes.info}>
+      <p className="mr-3 type-body2">
         You'll be able to see each other's comments as you're writing.
       </p>
       <Input
         type="text"
         placeholder={"Dialogue Title"}
         value={title}
-        className={classes.titleInput}
+        className="mt-3 w-[400px] type-body1! font-header!"
         onChange={ev => setTitle(ev.currentTarget.value)}
       />
-      <div className={classes.userMultiselect}>
+      <div className="mt-3 inline-block">
         <UserMultiselect
           value={participants}
           setValue={setParticipants}

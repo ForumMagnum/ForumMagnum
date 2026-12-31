@@ -1,21 +1,19 @@
 import classNames from 'classnames';
 import React from 'react';
-import { useStyles } from '../hooks/useStyles';
-import { styles } from './LWPostsItem';
+import { LW_POSTS_ITEM_CLASSES, LW_POSTS_ITEM_BACKGROUND_CLASSES, LW_POSTS_ITEM_ROW_CLASSES, LW_POSTS_ITEM_TITLE_CLASSES } from './LWPostsItem';
 
 const LWPlaceholderPostsItem = ({showBottomBorder}: {
   showBottomBorder?: boolean,
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.row}>
+  return <div className="flex items-center justify-between">
     <div className={classNames(
-      classes.root,
-      classes.background,
-      { [classes.bottomBorder]: showBottomBorder }
+      LW_POSTS_ITEM_CLASSES,
+      LW_POSTS_ITEM_BACKGROUND_CLASSES,
+      showBottomBorder && "border-b-item-separator",
     )}>
-      <div className={classes.postsItem}>
-        <span className={classes.title}/>
-        <div className={classes.mobileSecondRowSpacer}/>
+      <div className={classNames(LW_POSTS_ITEM_ROW_CLASSES, "pr-2.5 max-sm:py-2")}>
+        <span className={classNames(LW_POSTS_ITEM_TITLE_CLASSES, "sm:top-[3px]")}/>
+        <div className="h-6 grow sm:hidden"/>
       </div>
     </div>
   </div>

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useStyles, defineStyles } from '@/components/hooks/useStyles';
 import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import TextField from '@/lib/vendor/@material-ui/core/src/TextField';
@@ -30,83 +29,6 @@ const COMMENT_EMBEDDINGS_SIMILARITY_SEARCH_QUERY = gql(`
     }
   }
 `);
-
-const styles = defineStyles("CommentEmbeddingsPage", (theme: ThemeType) => ({ 
-  root: {
-    maxWidth: 1200,
-    margin: '0 auto',
-    padding: 24,
-  },
-  searchContainer: {
-    marginBottom: 24,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 16,
-  },
-  searchRow: {
-    display: 'flex',
-    gap: 16,
-    alignItems: 'flex-end',
-    flexWrap: 'wrap',
-  },
-  searchInput: {
-    flex: 1,
-    minWidth: 300,
-  },
-  scoreBiasInput: {
-    width: 150,
-  },
-  searchButton: {
-    height: 36,
-  },
-  resultsContainer: {
-    marginTop: 24,
-  },
-  loadingContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    padding: 32,
-  },
-  errorMessage: {
-    color: theme.palette.error.main,
-    marginBottom: 16,
-  },
-  noResultsMessage: {
-    padding: 32,
-    textAlign: 'center',
-    color: theme.palette.grey[600],
-  },
-  commentWrapper: {
-    marginBottom: 16,
-  },
-  title: {
-    marginBottom: 24,
-  },
-  helpText: {
-    color: theme.palette.grey[600],
-    fontSize: '0.875rem',
-  },
-  resultCount: {
-    marginBottom: 16,
-  },
-  outlinedLabel: {
-    backgroundColor: theme.palette.background.default,
-    paddingLeft: 4,
-    paddingRight: 4,
-  },
-  sectionDivider: {
-    marginTop: 40,
-    marginBottom: 24,
-    borderTop: `1px solid ${theme.palette.grey[300]}`,
-    paddingTop: 24,
-  },
-  sectionTitle: {
-    marginBottom: 16,
-  },
-  commentIdInput: {
-    width: 300,
-  },
-}));
 
 interface SearchInputSectionProps {
   primaryLabel: string;
@@ -137,13 +59,11 @@ const SearchInputSection = ({
   isLoading,
   primaryInputWidth,
 }: SearchInputSectionProps) => {
-  const classes = useStyles(styles);
-  
   return (
-    <div className={classes.searchContainer}>
-      <div className={classes.searchRow}>
+    <div className="mb-6 flex flex-col gap-4">
+      <div className="flex flex-wrap items-end gap-4">
         <TextField
-          className={primaryInputWidth === 'full' ? classes.searchInput : classes.commentIdInput}
+          className={primaryInputWidth === 'full' ? "min-w-[300px] flex-1" : "w-[300px]"}
           label={primaryLabel}
           placeholder={primaryPlaceholder}
           value={primaryValue}
@@ -152,11 +72,11 @@ const SearchInputSection = ({
           variant="outlined"
           fullWidth={primaryInputWidth === 'full'}
           InputLabelProps={{
-            className: classes.outlinedLabel,
+            className: "bg-default px-1",
           }}
         />
         <TextField
-          className={classes.scoreBiasInput}
+          className="w-[150px]"
           label="Score Bias"
           type="number"
           value={scoreBias}
@@ -164,11 +84,11 @@ const SearchInputSection = ({
           onKeyPress={onKeyPress}
           variant="outlined"
           InputLabelProps={{
-            className: classes.outlinedLabel,
+            className: "bg-default px-1",
           }}
         />
         <Button
-          className={classes.searchButton}
+          className="h-9"
           variant="contained"
           color="primary"
           onClick={onSearch}
@@ -177,7 +97,7 @@ const SearchInputSection = ({
           {buttonText}
         </Button>
       </div>
-      <Typography variant="body2" className={classes.helpText}>
+      <Typography variant="body2" className="text-[0.875rem] text-grey-600">
         {helpText}
       </Typography>
     </div>
@@ -199,24 +119,22 @@ const SearchResults = ({
   hasSearched,
   noResultsMessage,
 }: SearchResultsProps) => {
-  const classes = useStyles(styles);
-  
   return (
-    <div className={classes.resultsContainer}>
+    <div className="mt-6">
       {error && (
-        <Typography variant="body1" className={classes.errorMessage}>
+        <Typography variant="body1" className="mb-4 text-error-main">
           Error: {error.message}
         </Typography>
       )}
 
       {loading && (
-        <div className={classes.loadingContainer}>
+        <div className="flex justify-center p-8">
           <Loading />
         </div>
       )}
 
       {!loading && hasSearched && comments.length === 0 && (
-        <div className={classes.noResultsMessage}>
+        <div className="p-8 text-center text-grey-600">
           <Typography variant="body2">
             {noResultsMessage}
           </Typography>
@@ -225,11 +143,11 @@ const SearchResults = ({
 
       {!loading && comments.length > 0 && (
         <div>
-          <Typography variant="body2" className={classes.resultCount}>
+          <Typography variant="body2" className="mb-4">
             Found {comments.length} result{comments.length !== 1 ? 's' : ''}
           </Typography>
           {comments.map(comment => (
-            <div key={comment._id} className={classes.commentWrapper}>
+            <div key={comment._id} className="mb-4">
               <CommentPool
                 treeOptions={{
                   condensed: false,
@@ -249,8 +167,6 @@ const SearchResults = ({
 };
 
 const CommentEmbeddingsPage = () => {
-  const classes = useStyles(styles);
-
   const currentUser = useCurrentUser();
   
   // Text search state
@@ -315,8 +231,8 @@ const CommentEmbeddingsPage = () => {
   const similarComments = similarityData?.CommentEmbeddingSimilaritySearch ?? [];
 
   return (
-    <div className={classes.root}>
-      <Typography variant="display2" className={classes.title}>
+    <div className="mx-auto max-w-[1200px] p-6">
+      <Typography variant="display2" className="mb-6">
         Comment Embeddings Search
       </Typography>
 
@@ -343,8 +259,8 @@ const CommentEmbeddingsPage = () => {
         noResultsMessage="No comments found for your search query."
       />
 
-      <div className={classes.sectionDivider}>
-        <Typography variant="display1" className={classes.sectionTitle}>
+      <div className="mt-10 mb-6 border-t border-grey-300 pt-6">
+        <Typography variant="display1" className="mb-4">
           Find Similar Comments
         </Typography>
 

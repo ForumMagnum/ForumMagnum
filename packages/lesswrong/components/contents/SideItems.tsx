@@ -1,8 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import classNames from 'classnames';
 import orderBy from 'lodash/orderBy';
 import { createPortal } from 'react-dom';
 import { getOffsetChainTop } from '@/lib/utils/domUtil';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
 export type SideItemOptions = {
   format: "block"|"icon",
@@ -46,23 +46,6 @@ export type SideItemContentContextType = {
 };
 export const SideItemContentContext = createContext<SideItemContentContextType|null>(null);
 
-export const styles = defineStyles("SideItems", (theme: ThemeType) => ({
-  sideItem: {
-    position: "absolute",
-    width: "100%",
-    transition: "top 0.25s ease-in-out",
-    pointerEvents: "auto",
-  },
-  sidebar: {
-    position: "relative",
-    height: "100%",
-    // The sidebar is mostly empty space, and at some widths it overlaps
-    // things positioned outside the central column (eg the post-page audio
-    // player). Let clicks pass through, except on the side items themselves.
-    pointerEvents: "none",
-  },
-}));
-
 ///////////////////////////////////////////////////////////////////////////
 
 function useForceRerender() {
@@ -77,14 +60,13 @@ export const SideItemsContainer = ({
   children: React.ReactNode
   hideBlockSideItems?: boolean
 }) => {
-  const classes = useStyles(styles);
   const state = useRef<SideItemsState>({sideItems: [], maxId: -1, focusedAnchor: null});
   const contentsRef = useRef<HTMLDivElement|null>(null);
   const {renderCount, rerender} = useForceRerender();
   
   const addSideItem = useCallback((anchorEl: HTMLElement, options: SideItemOptions) => {
     const container = document.createElement("div");
-    container.setAttribute("class", classes.sideItem);
+    container.setAttribute("class", "pointer-events-auto absolute w-full transition-[top] duration-250 ease-in-out");
     state.current.sideItems = [...state.current.sideItems, {
       id: ++state.current.maxId,
       anchorEl, container,
@@ -93,7 +75,7 @@ export const SideItemsContainer = ({
     }];
     rerender();
     return container;
-  }, [rerender, classes]);
+  }, [rerender]);
   
   const removeSideItem = useCallback((anchorEl: HTMLElement) => {
     const removedItemIndex = state.current.sideItems.findIndex(s => s.anchorEl === anchorEl);
@@ -169,7 +151,6 @@ export const SideItemsContainer = ({
 }
 
 export const SideItemsSidebar = () => {
-  const classes = useStyles(styles);
   const placementContext = useContext(SideItemsPlacementContext);
   const displayContext = useContext(SideItemsDisplayContext);
   const sideItemColumnRef = useRef<HTMLDivElement>(null);
@@ -293,9 +274,15 @@ export const SideItemsSidebar = () => {
   }, [displayContext, placementContext]);
 
   return useMemo(() => <div
-    className={classes.sidebar}
+    className={classNames(
+      "relative h-full",
+      // The sidebar is mostly empty space, and at some widths it overlaps
+      // things positioned outside the central column (eg the post-page audio
+      // player). Let clicks pass through, except on the side items themselves.
+      "pointer-events-none",
+    )}
     ref={sideItemColumnRef}
-  />, [classes]);
+  />, []);
 }
 
 export const SideItem = ({options, children, anchorEl}: {

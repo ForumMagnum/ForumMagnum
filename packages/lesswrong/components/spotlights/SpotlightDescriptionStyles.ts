@@ -1,8 +1,9 @@
-import { postBodyStyles } from '../../themes/stylePiping';
-
-export const descriptionStyles = (theme: ThemeType) => ({
-  ...postBodyStyles(theme),
-  ...theme.typography.body2,
+// Differences from the content styles that the description is otherwise shown with
+export const spotlightDescriptionRules = (theme: ThemeType) => ({
+  fontWeight: 400,
+  fontSize: theme.typography.body2.fontSize,
+  fontFamily: "var(--lw-font-sans)",
+  color: theme.palette.text.primary,
   lineHeight: '1.65rem',
   '& p': {
     marginTop: '.5em',

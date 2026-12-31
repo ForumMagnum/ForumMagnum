@@ -4,6 +4,8 @@ import { expect, Locator, type Browser, type BrowserContext, type Cookie, type P
 import pgp, { IDatabase } from "pg-promise";
 import getSlug from "speakingurl";
 
+export const postActionsButtonSelector = ".PostActionsButton-root";
+
 type PlaywrightUser = {
   _id: string,
   username: string,
@@ -454,19 +456,22 @@ export const setPostContent = async (page: Page, {
 
 export async function publishPostFromPostEditPage({page, context}: {page: Page, context: BrowserContext}) {
   await page.waitForTimeout(100);
-  if (await page.locator(".MobileEditorBottomBar-publishButton").isVisible()) {
+  const mobilePublishButton = page.locator(".MobileEditorBottomBar-publishButton");
+  if (await mobilePublishButton.isVisible()) {
     // Mobile screen width
-    await expect(page.locator(".MobileEditorBottomBar-publishButton")).toBeVisible();
-    await page.locator(".MobileEditorBottomBar-publishButton").click()
+    await expect(mobilePublishButton).toBeVisible();
+    await mobilePublishButton.click();
   } else {
     // Desktop screen width
     // Open the publishing panel
-    await expect(page.locator(".PostForm-publishIconButton")).toBeVisible();
-    await page.locator(".PostForm-publishIconButton").click();
+    const publishIconButton = page.locator(".PostForm-publishIconButton");
+    await expect(publishIconButton).toBeVisible();
+    await publishIconButton.click();
 
     // Click the publish button on the panel that this opened. Disambiguate using visibility
     // against another, hidden button with the same class name (the mobile version).
-    const visiblePublishButton = page.locator(".PostSubmit-submitButton").filter({ has: page.locator(":visible") }).first();
+    const visiblePublishButton = page.locator(".PostSubmit-submitButton")
+      .filter({ has: page.locator(":visible") }).first();
     await expect(visiblePublishButton).toBeVisible();
     await visiblePublishButton.click();
   }

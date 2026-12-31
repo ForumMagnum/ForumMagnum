@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { createCrosspostContexts, setPostContent } from "./playwrightUtils";
+import { createCrosspostContexts, setPostContent, postActionsButtonSelector } from "./playwrightUtils";
 
 test("connect crossposting account and create post", async ({browser}) => {
   const {pages, users} = await createCrosspostContexts(browser);
@@ -51,7 +51,7 @@ test("connect crossposting account and create post", async ({browser}) => {
   await expect(pages[1].getByText("Crossposted from")).toBeVisible();
 
   // Go to the edit post page
-  await pages[0].locator(".PostActionsButton-root").first().click();
+  await pages[0].locator(postActionsButtonSelector).first().click();
   await pages[0].getByText("Edit", {exact: true}).click();
   await pages[0].waitForURL("/editPost**");
 
@@ -76,7 +76,7 @@ test("connect crossposting account and create post", async ({browser}) => {
   await expect(pages[1].locator("#postBody").getByText(newBody)).toBeVisible();
 
   // Move the post to drafts on the local forum
-  await pages[0].locator(".PostActionsButton-root").first().click();
+  await pages[0].locator(postActionsButtonSelector).first().click();
   await pages[0].getByText("Move to draft").click();
   await expect(pages[0].getByText("[Draft]")).toBeVisible();
 

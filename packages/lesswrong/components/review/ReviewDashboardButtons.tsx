@@ -6,37 +6,6 @@ import { useCurrentUser } from '../common/withUser';
 import Row from "../common/Row";
 import SectionFooter from "../common/SectionFooter";
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ReviewDashboardButtons', (theme: ThemeType) => ({
-  actionButton: {
-    border: `solid 1px ${theme.palette.grey[400]}`,
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingLeft: 10,
-    paddingRight: 10,
-    borderRadius: 3,
-    color: theme.palette.grey[600],
-    ...theme.typography.commentStyle,
-    display: "inline-block",
-    marginLeft: 10
-  },
-  actionButtonCTA: {
-    backgroundColor: theme.palette.primary.main,
-    border: `solid 1px ${theme.palette.primary.main}`,
-    paddingTop: 7,
-    paddingBottom: 7,
-    paddingLeft: 10,
-    paddingRight: 10,
-    borderRadius: 3,
-    color: theme.palette.text.invertedBackgroundText,
-    ...theme.typography.commentStyle,
-    marginLeft: 10,
-    display: "flex",
-    alignItems: "center"
-  }
-}));
 
 export const ReviewDashboardButtons = ({reviewYear, reviewPhase, showAdvancedDashboard, showQuickReview}: {
   reviewYear: ReviewYear,
@@ -44,7 +13,6 @@ export const ReviewDashboardButtons = ({reviewYear, reviewPhase, showAdvancedDas
   showAdvancedDashboard?: boolean,
   showQuickReview?: boolean
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
 
   return <div>
@@ -86,7 +54,7 @@ export const ReviewDashboardButtons = ({reviewYear, reviewPhase, showAdvancedDas
             <li>Any other meta-reflection on LessWrong, or how your thought processes have evolved since {reviewYear}.</li>
           </ul>
         </div>}>
-          <Link to={"/newLongformReview"} className={classes.actionButtonCTA}>
+          <Link to={"/newLongformReview"} className="ml-2.5 flex items-center rounded-sm border border-primary-main bg-primary-main px-2.5 py-[7px] type-comment text-inverted-background-text">
             Write a Longform Review
           </Link>
         </LWTooltip>
@@ -96,6 +64,5 @@ export const ReviewDashboardButtons = ({reviewYear, reviewPhase, showAdvancedDas
 }
 
 export default ReviewDashboardButtons;
-
 
 

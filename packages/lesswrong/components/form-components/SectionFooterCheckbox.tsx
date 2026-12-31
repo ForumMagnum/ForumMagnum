@@ -3,45 +3,6 @@ import Checkbox from '@/lib/vendor/@material-ui/core/src/Checkbox';
 import classNames from 'classnames';
 import type { Placement as PopperPlacementType } from "popper.js"
 import LWTooltip from "../common/LWTooltip";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("SectionFooterCheckbox", (theme: ThemeType) => ({
-  root: {
-    cursor: "pointer",
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
-    display: "flex",
-    alignItems: "center",
-    [breakpoints.down('xs')]: {
-      flex: `1 0 100%`,
-      order: 0
-    }
-  },
-  checkbox: {
-    color: theme.palette.lwTertiary.main,
-    padding: "1px 8px 0 0",
-    '& svg': {
-      height: "1.3rem",
-      width: "1.3rem",
-      position: "relative"
-    }
-  },
-  checked: {
-    '&&': {
-      color: theme.palette.lwTertiary.main,
-    }
-  },
-  label: {
-    ...theme.typography.commentStyle,
-    color: theme.palette.lwTertiary.main
-  },
-  disabled: {
-    cursor: "default",
-    opacity: .5
-  }
-}))
 
 const SectionFooterCheckbox = ({label, onClick, value, disabled, tooltip, tooltipPlacement="bottom-start", labelClassName}: {
   label: string|React.ReactNode,
@@ -52,10 +13,12 @@ const SectionFooterCheckbox = ({label, onClick, value, disabled, tooltip, toolti
   tooltipPlacement?: PopperPlacementType,
   labelClassName?: string
 }) => {
-  const classes = useStyles(styles);
-  const checkbox = <span className={classNames(classes.root, {[classes.disabled]: disabled })} onClick={!disabled ? onClick : undefined}>
-    <Checkbox disableRipple classes={{root: classes.checkbox, checked: classes.checked}} checked={value} />
-    <span className={classNames(classes.label, labelClassName)}>{ label }</span>
+  const checkbox = <span className={classNames(
+    "SectionFooterCheckbox-root flex items-center type-body2 max-sm:order-0 max-sm:flex-[1_0_100%]",
+    disabled ? "cursor-default opacity-50" : "cursor-pointer",
+  )} onClick={!disabled ? onClick : undefined}>
+    <Checkbox disableRipple classes={{root: "pt-px pr-2 pb-0 pl-0 text-lw-tertiary-main [&_svg]:relative [&_svg]:size-[1.3rem]", checked: "text-lw-tertiary-main!"}} checked={value} />
+    <span className={classNames("text-lw-tertiary-main", labelClassName)}>{ label }</span>
   </span>
 
   if (tooltip) {

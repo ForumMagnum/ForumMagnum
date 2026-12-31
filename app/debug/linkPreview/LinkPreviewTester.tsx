@@ -1,14 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import HoverPreviewLink from "@/components/linkPreview/HoverPreviewLink";
 import { routePreviewComponentMapping } from "@/lib/routeChecks/hoverPreviewRoutes";
 import { pathnameMatchesRoutePath } from "@/lib/routeChecks";
 import { classifyLink } from "@/lib/classifyLink";
 import SingleColumnSection from "@/components/common/SingleColumnSection";
 import ContentStyles from "@/components/common/ContentStyles";
-import { breakpoints } from "@/lib/breakpoints";
 
 const sampleOnsiteUrls: string[] = [
   "https://www.lesswrong.com/codex/eight-short-studies-on-excuses",
@@ -56,56 +54,6 @@ const sampleOffsiteUrls: string[] = [
   "https://manifold.markets/post/in-defense-of-sbf",
 ];
 
-const styles = defineStyles("LinkPreviewTester", (theme: ThemeType) => ({
-  input: {
-    marginLeft: 30,
-    width: 500,
-    padding: "8px 10px",
-    borderRadius: theme.borderRadius.default,
-    border: theme.palette.greyBorder("1px", 0.3),
-    ...theme.typography.body1,
-  },
-  addButton: {
-    marginLeft: 8,
-    height: 32,
-  },
-  linkRow: {
-    marginTop: 16,
-    ...theme.typography.body1,
-  },
-  hoverLink: {
-  },
-  section: {
-    marginTop: 40,
-  },
-  sidebar: {
-    borderLeft: theme.palette.greyBorder("1px", 0.2),
-    paddingLeft: 16,
-    [breakpoints.down("md")]: {
-      borderLeft: "none",
-      borderTop: theme.palette.greyBorder("1px", 0.2),
-      paddingLeft: 0,
-      paddingTop: 16,
-    },
-  },
-  sidebarSectionTitle: {
-    ...theme.typography.body2,
-    fontWeight: 700,
-    marginBottom: 8,
-  },
-  list: {
-    margin: 0,
-    paddingLeft: 16,
-    "& li": {
-      marginBottom: 4,
-      wordBreak: "break-word",
-    },
-  },
-  sampleLink: {
-    textDecoration: "none",
-  },
-}));
-
 function getOnsiteSchemas(): string[] {
   return Object.keys(routePreviewComponentMapping).sort();
 }
@@ -113,7 +61,6 @@ function getOnsiteSchemas(): string[] {
 const onsiteSchemas = getOnsiteSchemas();
 
 const LinkPreviewTester = () => {
-  const classes = useStyles(styles);
   const [inputUrl, setInputUrl] = useState("");
   const [urlList, setUrlList] = useState<string[]>([...sampleOnsiteUrls, ...sampleOffsiteUrls]);
   const onsiteUrls = useMemo(() => urlList.filter((url) => classifyLink(url) === "onsite"), [urlList]);
@@ -142,12 +89,12 @@ const LinkPreviewTester = () => {
     <ContentStyles contentType="comment">
       <h1>Link Preview Tester</h1>
 
-      <div className={classes.section}>
+      <div className="mt-10">
         <h2>Sample URLs (On-Site)</h2>
         <ul>
           {onsiteUrls.map((url) => (
             <li key={url}>
-              <HoverPreviewLink href={url} className={classes.hoverLink}>
+              <HoverPreviewLink href={url}>
                 {url}
               </HoverPreviewLink>
             </li>
@@ -158,7 +105,7 @@ const LinkPreviewTester = () => {
         <ul>
           {offsiteUrls.map((url) => (
             <li key={url}>
-              <HoverPreviewLink href={url} className={classes.hoverLink}>
+              <HoverPreviewLink href={url}>
                 {url}
               </HoverPreviewLink>
             </li>
@@ -166,18 +113,18 @@ const LinkPreviewTester = () => {
         </ul>
       </div>
 
-      <div className={classes.section}>
+      <div className="mt-10">
         <h2>Add URLs</h2>
         <input
-          className={classes.input}
+          className="ml-[30px] w-[500px] rounded-none border border-grey-alpha/30 px-2.5 py-2 type-body1"
           value={inputUrl}
           onChange={(event) => setInputUrl(event.target.value)}
           placeholder="https://example.com/article"
         />
-        <button className={classes.addButton} onClick={addLinkToList}>Add to list</button>
+        <button className="ml-2 h-8" onClick={addLinkToList}>Add to list</button>
       </div>
 
-      <div className={classes.section}>
+      <div className="mt-10">
         {missingOnsiteSchemas.length > 0 && <>
           <h2>Routes With Link Previews Not In the Above List</h2>
           <ul>

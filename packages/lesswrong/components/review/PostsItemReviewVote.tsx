@@ -11,83 +11,22 @@ import LWTooltip from "../common/LWTooltip";
 import ReviewPostButton from "./ReviewPostButton";
 import { useCurrentUserReviewVote } from '../hooks/useCurrentUserReviewVote';
 import Loading from '../vulcan-core/Loading';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-export const voteTextStyling = (theme: ThemeType) => ({
-  ...theme.typography.smallText,
-  ...theme.typography.commentStyle,
-  textAlign: "center",
-  width: 40,
-})
-
-const styles = defineStyles('PostsItemReviewVote', (theme: ThemeType) => ({
-  buttonWrapper: {
-    cursor: "pointer",
-    ...voteTextStyling(theme)
-  },
-  7: {
-    color: theme.palette.text.invertedBackgroundText,
-    background: theme.palette.grey[700]
-  },
-  6: {
-    color: theme.palette.text.invertedBackgroundText,
-    background: theme.palette.grey[500]
-  },
-  5: {
-    background: theme.palette.grey[300]
-  },
-  4: {
-    color: theme.palette.grey[600]
-  },
-  3: {
-    background: theme.palette.grey[300]
-  },
-  2: {
-    color: theme.palette.text.invertedBackgroundText,
-    background: theme.palette.error.light
-  },
-  1: {
-    color: theme.palette.text.invertedBackgroundText,
-    background: theme.palette.error.dark
-  },
-  button: {
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    paddingTop: 2,
-    paddingBottom: 2,
-    width: 24,
-    display: "inline-block"
-  },
-  voteButton: {
-    border: theme.palette.border.normal,
-    borderRadius: 3,
-    paddingTop: 2,
-    paddingBottom: 2,
-    width: 40,
-    display: "inline-block"
-  },
-  card: {
-    padding: 8,
-    textAlign: "center",
-  },
-  reviewButton: {
-    paddingTop: 4,
-    paddingBottom: 4,
-    ...theme.typography.body2,
-    color: theme.palette.primary.main
-  },
-  marginRight: {
-    marginLeft: 10
-  }
-}))
+const VOTE_CLASSES: Record<number, string> = {
+  1: "bg-error-dark text-inverted-background-text",
+  2: "bg-error-light text-inverted-background-text",
+  3: "bg-grey-300",
+  4: "text-grey-600",
+  5: "bg-grey-300",
+  6: "bg-grey-500 text-inverted-background-text",
+  7: "bg-grey-700 text-inverted-background-text",
+};
 
 const PostsItemReviewVote = ({post, marginRight=true}: {
   post: PostsListBase,
   marginRight?: boolean
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const [anchorEl, setAnchorEl] = useState<any>(null)
 
   const currentUser = useCurrentUser()
@@ -105,26 +44,29 @@ const PostsItemReviewVote = ({post, marginRight=true}: {
   return <div onMouseLeave={() => setAnchorEl(null)}>
 
     <LWTooltip title={`${nominationsPhase ? "Nominate this post by casting a nomination vote" : "Update your vote"}`} placement="right">
-      <div className={classNames(classes.buttonWrapper, {[classes.marginRight]:marginRight})} onClick={(e) => setAnchorEl(e.target)}>
+      <div className={classNames(
+        "w-10 cursor-pointer text-center type-small-text type-content-numerals",
+        marginRight && "ml-2.5",
+      )} onClick={(e) => setAnchorEl(e.target)}>
         {(voteIndex !== 0)
           ? (
             <span className={classNames(
-              classes.button,
-              [(classes as AnyBecauseTodo)[voteIndex]],
+              VOTE_CLASSES[voteIndex],
+              "inline-block w-6 rounded-sm border border-grey-alpha/20 py-0.5",
             )}>
               {displayVote}
             </span>
           )
-          : <span className={classes.voteButton}>Vote</span>
+          : <span className="inline-block w-10 rounded-sm border border-grey-alpha/20 py-0.5">Vote</span>
         }
       </div>
     </LWTooltip>
 
     <LWPopper placement="right" anchorEl={anchorEl} open={!!anchorEl}>
-      <Card className={classes.card}>
+      <Card className="p-2 text-center">
         <ReviewVotingWidget post={post} />
         <ReviewPostButton post={post} year={REVIEW_YEAR+""} reviewMessage={<LWTooltip title={`Write up your thoughts on what was good about a post, how it could be improved, and how you think stands the tests of time as part of the broader ${forumTitleSetting.get(forumType)} conversation`} placement="bottom">
-        <div className={classes.reviewButton}>Write a Review</div>
+        <div className="py-1 type-body2 text-primary-main">Write a Review</div>
       </LWTooltip>}/>
       </Card>
     </LWPopper>

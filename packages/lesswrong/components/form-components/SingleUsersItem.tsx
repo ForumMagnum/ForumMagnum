@@ -3,8 +3,6 @@ import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
 import { Chip } from '@/components/widgets/Chip';
 import Loading from "../vulcan-core/Loading";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 export const UsersProfileQuery = gql(`
   query SingleUsersItem($documentId: String) {
@@ -16,32 +14,10 @@ export const UsersProfileQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SingleUsersItem', (theme: ThemeType) => ({
-  chip: {
-    marginLeft: 4,
-    marginRight: 4,
-    marginBottom: 4,
-    maxWidth: '100%',
-    height: 'auto',
-    backgroundColor: theme.palette.greyAlpha(.05),
-    '& .Chip-label': {
-      whiteSpace: 'normal',
-      overflowWrap: 'anywhere',
-      paddingTop: 3,
-      paddingBottom: 3,
-    },
-  },
-  wrapper: {
-    display: 'flex',
-    flexWrap: 'wrap',
-  },
-}), { stylePriority: 1 });
-
 const SingleUsersItem = ({userId, removeItem}: {
   userId: string,
   removeItem: (id: string) => void,
 }) => {
-  const classes = useStyles(styles);
   const { loading, data } = useQuery(UsersProfileQuery, {
     variables: { documentId: userId },
   });
@@ -51,7 +27,7 @@ const SingleUsersItem = ({userId, removeItem}: {
     return <span className="search-results-users-item users-item">
       <Chip
         onDelete={() => removeItem(document._id)}
-        className={classes.chip}
+        className="SingleUsersItem-chip mx-1 mb-1 h-auto max-w-full bg-grey-alpha/5! [&_.Chip-label]:py-[3px] [&_.Chip-label]:wrap-anywhere [&_.Chip-label]:whitespace-normal"
         label={document.displayName}
       />
     </span>

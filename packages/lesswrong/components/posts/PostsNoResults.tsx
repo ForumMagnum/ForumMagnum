@@ -1,24 +1,12 @@
 import React from 'react';
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('PostsNoResults', (theme: ThemeType) => ({
-  root: {
-    marginLeft: 8,
-    color: theme.palette.text.dim4,
-    ...theme.typography.italic,
-  }
-}));
 
 const PostsNoResults = () => {
-  const classes = useStyles(styles);
-  return <Typography variant="body2" className={classes.root}>
+  return <Typography variant="body2" className="ml-2 text-grey-500 italic">
     No posts to display.
   </Typography>;
 };
 
 export default PostsNoResults;
-
 
 

@@ -3,17 +3,15 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { useForm } from '@tanstack/react-form';
-import classNames from 'classnames';
 import React from 'react';
 import { userGetDisplayName, userGetProfileUrl } from '../../lib/collections/users/helpers';
 import { useNavigate } from '../../lib/routeUtil';
 import { useMessages } from '../common/withMessages';
 import { useCurrentUser } from '../common/withUser';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { getUpdatedFieldValues } from '@/components/tanstack-form-components/helpers';
 import { LegacyFormGroupLayout } from '@/components/tanstack-form-components/LegacyFormGroupLayout';
 import { MuiTextField } from '@/components/form-components/MuiTextField';
-import { submitButtonStyles } from '@/components/tanstack-form-components/TanStackSubmit';
+import { FORM_BUTTONS_SUBMIT_BUTTON_CLASSES } from '@/components/tanstack-form-components/formButtonClasses';
 import LWTooltip from "../common/LWTooltip";
 import Error404 from "../common/Error404";
 import SectionTitle from "../common/SectionTitle";
@@ -31,22 +29,6 @@ const UsersEditUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('EditPaymentInfoPage', (theme: ThemeType) => ({
-  root: {
-    maxWidth: 600,
-    margin: "auto"
-  },
-  info: {
-    marginTop: 25,
-    marginBottom: 25
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  submitButton: submitButtonStyles(theme),
-}));
-
 const UserPaymentInfoForm = ({
   initialData,
   onSuccess,
@@ -54,7 +36,6 @@ const UserPaymentInfoForm = ({
   initialData: Pick<UpdateUserDataInput, 'paymentEmail' | 'paymentInfo'> & { _id: string };
   onSuccess: (doc: UsersEdit) => void;
 }) => {
-  const classes = useStyles(styles);
   const formType = initialData ? 'edit' : 'new';
 
   const [mutate] = useMutation(UsersEditUpdateMutation);
@@ -93,7 +74,7 @@ const UserPaymentInfoForm = ({
       void form.handleSubmit();
     }}>
       <LegacyFormGroupLayout label={"Prize/Payment Info"} startCollapsed={false}>
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="paymentEmail">
             {(field) => (
               <LWTooltip title="An email you'll definitely check where you can receive information about receiving payments" placement="left-start" inlineBlock={false}>
@@ -106,7 +87,7 @@ const UserPaymentInfoForm = ({
           </form.Field>
         </div>
 
-        <div className={classes.fieldWrapper}>
+        <div className="my-4">
           <form.Field name="paymentInfo">
             {(field) => (
               <LWTooltip title="Your PayPal account info, for sending small payments" placement="left-start" inlineBlock={false}>
@@ -127,7 +108,7 @@ const UserPaymentInfoForm = ({
               variant="outlined"
               type="submit"
               disabled={!canSubmit || isSubmitting}
-              className={classNames("primary-form-submit-button", classes.submitButton)}
+              className={FORM_BUTTONS_SUBMIT_BUTTON_CLASSES}
             >
               Save
             </Button>
@@ -140,15 +121,14 @@ const UserPaymentInfoForm = ({
 
 export const EditPaymentInfoPage = () => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const { flash } = useMessages();
   const navigate = useNavigate();
 
   if (!currentUser) return <Error404 />
-  return <ContentStyles contentType="comment" className={classes.root}>
+  return <ContentStyles contentType="comment" className="m-auto max-w-[600px]">
     <SectionTitle title={`Edit Payment for ${currentUser.displayName}`} />
-    <div className={classes.info}>
+    <div className="my-[25px]">
       <p>To be eligible for prizes and donations through LessWrong, you need a <a href="https://paypal.com/">PayPal account</a>, and to enter your associated PayPal email/info here.</p>
       <p>If you receive more than $600 in a year, you'll need to be entered into Center for Applied Rationality's payment system. CFAR will contact you via your LessWrong email address about next steps. (Make sure it's an email that you check regularly)</p>
     </div>
@@ -163,6 +143,5 @@ export const EditPaymentInfoPage = () => {
 }
 
 export default EditPaymentInfoPage;
-
 
 

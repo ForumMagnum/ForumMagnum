@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
@@ -6,46 +7,7 @@ import { useCurrentTime } from '@/lib/utils/timeUtil';
 import { breakpoints } from '@/lib/breakpoints';
 
 const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
-  root: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: theme.zIndexes.frontpageSplashImage,
-    pointerEvents: 'none',
-    [breakpoints.down(1200)]: {
-      display: 'none',
-    },
-  },
-  image: {
-    width: '100%',
-    height: '80vh',
-    objectFit: 'cover',
-    objectPosition: 'right',
-  },
-  gradientOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: `radial-gradient(ellipse at top right, 
-                transparent 35%,
-                ${theme.palette.background.default} 63%)`,
-    pointerEvents: 'none',
-  },
-  imageColumn: {
-    position: 'absolute',
-    top: 0,
-    right: '0px',
-    height: "100vh",
-    width: '34vw',
-    ['@media(max-width: 1000px)']: {
-      display: 'none'
-    },
-  },
   lessOnlineBannerText: {
-    ...theme.typography.postStyle,
     position: 'fixed',
     right: 16,
     bottom: 80,
@@ -76,7 +38,7 @@ const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
       marginBottom: 8
     },
     '& button': {
-      ...theme.typography.commentStyle,
+      fontFamily: "var(--lw-font-sans)",
       backgroundColor: theme.palette.primary.main,
       opacity: 0.8,
       border: 'none',
@@ -93,15 +55,6 @@ const styles = defineStyles("LessOnline2025Banner", (theme: ThemeType) => ({
       fontSize: '22px',
     }
   },
-  lessOnlineBannerDateAndLocation: {
-    ...theme.typography.commentStyle,
-    fontSize: '16px !important',
-    fontStyle: 'normal',
-    marginBottom: '16px !important',
-    maxWidth: '300px',
-    marginLeft: 'auto',
-    textAlign: 'right',
-  },
 }));
 
 export const LessOnline2025Banner = ({priceIncreaseDate}: {priceIncreaseDate: Date}) => {
@@ -116,19 +69,19 @@ export const LessOnline2025Banner = ({priceIncreaseDate}: {priceIncreaseDate: Da
 
   return (
     <AnalyticsContext pageSectionContext="lessOnline2025Banner">
-      <div className={classes.root}>
-        <div className={classes.imageColumn}>
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-frontpage-splash-image max-[1200px]:hidden">
+        <div className="absolute top-0 right-0 h-screen w-[34vw] max-[1001px]:hidden">
             <CloudinaryImage2
               loading="lazy"
-              className={classes.image}
+              className="h-[80vh] w-full object-cover object-right"
               publicId="ChatGPT_Image_Mar_27_2025_07_12_57_PM_yngfv5.png"
             />
-            <div className={classes.gradientOverlay} />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,transparent_35%,var(--lw-background-color-default)_63%)]" />
         </div>
-        <div className={classes.lessOnlineBannerText}>
+        <div className={classNames("type-post", classes.lessOnlineBannerText)}>
           <h2><a href="http://less.online">LessOnline 2025</a></h2>
           <h3>Ticket prices increase {countdownText}</h3>
-          <div className={classes.lessOnlineBannerDateAndLocation}>Join our Festival of Blogging and Truthseeking from May 30 - Jun 1, Berkeley, CA</div>
+          <div className="mb-4! ml-auto max-w-[300px] text-right type-comment text-[16px]! not-italic">Join our Festival of Blogging and Truthseeking from May 30 - Jun 1, Berkeley, CA</div>
           <a href="http://less.online/" target="_blank" rel="noopener noreferrer"><button>Buy Tickets</button></a>
         </div>
       </div>

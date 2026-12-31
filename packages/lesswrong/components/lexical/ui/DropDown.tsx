@@ -20,112 +20,10 @@ import {
   useState,
 } from 'react';
 import {createPortal} from 'react-dom';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 
 import {focusNearestDescendant, isKeyboardInput} from '../utils/focusUtils';
 import ForumIcon from '@/components/common/ForumIcon';
 import classNames from 'classnames';
-
-const styles = defineStyles('LexicalDropDown', (theme: ThemeType) => ({
-  chevronDown: {
-    display: 'flex',
-    userSelect: 'none' as const,
-    backgroundColor: 'transparent',
-    backgroundSize: 'contain',
-    height: 8,
-    width: 8,
-  },
-  dropdown: {
-    zIndex: 100,
-    display: 'block',
-    position: 'fixed',
-    boxShadow: `0 12px 28px 0 ${theme.palette.greyAlpha(0.2)}, 0 2px 4px 0 ${theme.palette.greyAlpha(0.1)}, inset 0 0 0 1px ${theme.palette.inverseGreyAlpha(0.5)}`,
-    borderRadius: 8,
-    minHeight: 40,
-    backgroundColor: theme.palette.grey[0],
-  },
-  item: {
-    margin: '0 8px',
-    padding: 8,
-    color: theme.palette.grey[1000],
-    cursor: 'pointer',
-    lineHeight: '16px',
-    fontSize: 15,
-    display: 'flex',
-    alignContent: 'center',
-    flexDirection: 'row',
-    flexShrink: 0,
-    justifyContent: 'space-between',
-    backgroundColor: theme.palette.grey[0],
-    borderRadius: 8,
-    border: 0,
-    maxWidth: 264,
-    minWidth: 100,
-    '&:first-child': {
-      marginTop: 8,
-    },
-    '&:last-child': {
-      marginBottom: 8,
-    },
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200],
-    },
-    '&:disabled': {
-      color: theme.palette.grey[500],
-      cursor: 'default',
-      backgroundColor: theme.palette.grey[0],
-    },
-  },
-  itemWide: {
-    alignItems: 'center',
-    width: 260,
-  },
-  iconTextContainer: {
-    display: 'flex',
-    '& .text': {
-      minWidth: 120,
-    },
-  },
-  shortcut: {
-    color: theme.palette.grey[500],
-    alignSelf: 'flex-end',
-  },
-  active: {
-    display: 'flex',
-    width: 20,
-    height: 20,
-    backgroundSize: 'contain',
-  },
-  text: {
-    display: 'flex',
-    lineHeight: '20px',
-    flexGrow: 1,
-    minWidth: 150,
-  },
-  icon: {
-    display: 'flex',
-    width: 20,
-    height: 20,
-    userSelect: 'none',
-    marginRight: 12,
-    lineHeight: '16px',
-    backgroundSize: 'contain',
-    backgroundPosition: 'center',
-    backgroundRepeat: 'no-repeat',
-  },
-  divider: {
-    width: 'auto',
-    backgroundColor: theme.palette.grey[200],
-    margin: '4px 8px',
-    height: 1,
-  },
-  dropdownItemActive: {
-    backgroundColor: theme.palette.greyAlpha(0.05),
-    '& i': {
-      opacity: 1,
-    },
-  },
-}));
 
 type DropDownContextType = {
   registerItem: (ref: React.RefObject<null | HTMLButtonElement>) => void;
@@ -142,8 +40,7 @@ export function DropDownItemIconTextContainer({
   children: React.ReactNode;
   className?: string;
 }) {
-  const classes = useStyles(styles);
-  return <div className={classNames(classes.iconTextContainer, className)}>{children}</div>;
+  return <div className={classNames("flex", className)}>{children}</div>;
 }
 
 export function DropDownItemText({
@@ -153,8 +50,7 @@ export function DropDownItemText({
   children: React.ReactNode;
   className?: string;
 }) {
-  const classes = useStyles(styles);
-  return <span className={classNames(classes.text, className)}>{children}</span>;
+  return <span className={classNames("flex min-w-[150px] grow leading-5", className)}>{children}</span>;
 }
 
 export function DropDownItemShortcut({
@@ -164,8 +60,7 @@ export function DropDownItemShortcut({
   children: React.ReactNode;
   className?: string;
 }) {
-  const classes = useStyles(styles);
-  return <span className={classNames(classes.shortcut, className)}>{children}</span>;
+  return <span className={classNames("self-end text-grey-500", className)}>{children}</span>;
 }
 
 export function DropDownItem({
@@ -185,7 +80,6 @@ export function DropDownItem({
   onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   title?: string;
 }) {
-  const classes = useStyles(styles);
   const ref = useRef<null | HTMLButtonElement>(null);
 
   const dropDownContext = React.useContext(DropDownContext);
@@ -205,9 +99,9 @@ export function DropDownItem({
   return (
     <button
       className={classNames(
-        classes.item,
-        wide && classes.itemWide,
-        active && classes.dropdownItemActive,
+        "mx-2 my-0 flex max-w-[264px] min-w-[100px] shrink-0 cursor-pointer flex-row content-center justify-between rounded-[8px] border-none p-2 text-[15px] leading-4 text-grey-1000 first:mt-2 last:mb-2 hover:bg-grey-200 disabled:cursor-default disabled:bg-grey-0 disabled:text-grey-500",
+        active ? "bg-grey-alpha/5" : "bg-grey-0",
+        wide && "w-[260px] items-center",
         className,
       )}
       onClick={onClick}
@@ -299,11 +193,9 @@ function DropDownItems({
     }
   }, [autofocus, dropDownRef]);
 
-  const classes = useStyles(styles);
-
   return (
     <DropDownContext.Provider value={contextValue}>
-      <div className={classes.dropdown} ref={dropDownRef} onKeyDown={handleKeyDown}>
+      <div className="fixed z-100 block min-h-10 rounded-[8px] bg-grey-0 shadow-[0_12px_28px_0_--alpha(var(--lw-color-grey-alpha)/20%),0_2px_4px_0_--alpha(var(--lw-color-grey-alpha)/10%),inset_0_0_0_1px_--alpha(var(--lw-color-inverse-grey-alpha)/50%)]" ref={dropDownRef} onKeyDown={handleKeyDown}>
         {children}
       </div>
     </DropDownContext.Provider>
@@ -331,7 +223,6 @@ export default function DropDown({
   stopCloseOnClickSelf?: boolean;
   hideChevron?: boolean;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const dropDownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [showDropDown, setShowDropDown] = useState(false);
@@ -430,7 +321,7 @@ export default function DropDown({
         {buttonLabel && (
           <span className="text dropdown-button-text">{buttonLabel}</span>
         )}
-        {!hideChevron && <ForumIcon icon="ThickChevronDown" className={classes.chevronDown} />}
+        {!hideChevron && <ForumIcon icon="ThickChevronDown" className="flex select-none [--icon-size:8px]" />}
       </button>
 
       {showDropDown &&

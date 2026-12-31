@@ -1,34 +1,8 @@
 import React from 'react';
 import classNames from 'classnames';
 import { Link } from '../../lib/reactRouterWrapper';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles("LinkCard", (theme: ThemeType) => ({
-  root: {
-    cursor: "pointer",
-    position: "relative",
-    borderRadius: theme.borderRadius.default,
-    "& a": {
-      position: "relative",
-    },
-  },
-  background: {
-    width: "100%",
-    height: "100%",
-    position: "absolute",
-    left: 0,
-    top: 0,
-    zIndex: theme.zIndexes.linkCard,
-    "& a": {
-      position: "absolute",
-      width: "100%",
-      height: "100%",
-      left: 0,
-      top: 0,
-    },
-  },
-}));
+const ROOT_CLASSES = "relative cursor-pointer [&_a]:relative";
 
 // A clickable card which can contain clickable links. This exists to work
 // around a limitation of HTML, which is that you can't nest <a> tags in <a>
@@ -43,17 +17,16 @@ const LinkCard = ({children, to, className, onClick}: {
   className?: string,
   onClick?: any,
 }) => {
-  const classes = useStyles(styles);
   const card = (
-    <div className={classNames(className, classes.root)}>
-      <div className={classes.background}>
+    <div className={classNames(ROOT_CLASSES, className)}>
+      <div className="absolute top-0 left-0 z-2 h-full w-full [&_a]:absolute! [&_a]:top-0 [&_a]:left-0 [&_a]:h-full [&_a]:w-full">
         {onClick ? <a onClick={onClick}/> : <Link to={to} />}
       </div>
       {children}
     </div>
   );
   
-  return <div className={classNames(className, classes.root)}>
+  return <div className={classNames(ROOT_CLASSES, className)}>
     {card}
   </div>
 }

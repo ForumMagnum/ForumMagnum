@@ -7,61 +7,30 @@ import LWPopper from "../common/LWPopper";
 import CommentPool from "../comments/CommentPool/CommentPool";
 import { standardInitialStates } from "../comments/CommentPool/standardInitialStates";
 import FormatDate from "../common/FormatDate";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('CommentKarmaWithPreview', (theme: ThemeType) => ({
-  root: {
-    marginRight: 8,
-    whiteSpace: "nowrap"
-  },
-  commentPreview: {
-    maxWidth: 600,
-    maxHeight: '50vh',
-    overflow: 'auto'
-  },
-  deleted: {
-    opacity: .6,
-    '&&': {
-      fontWeight: 400
-    }
-  },
-  default: {
-    color: theme.palette.grey[900],
-  },
-  scoreTitleFormat: {
-    width: 30,
-    marginRight: 8,
-    display: "inline-block",
-    textAlign: "center"
-  },
-  titleDisplay: {
-    display: "block"
-  },
-  highlight: {
-    color: theme.palette.primary.main,
-    fontWeight: 600
-  }
-}))
-
+const SCORE_TITLE_FORMAT_CLASSES = "mr-2 inline-block w-[30px] text-center";
 
 const CommentKarmaWithPreview = ({comment, displayTitle, reviewedAt}: {
   comment: CommentsListWithParentMetadata,
   displayTitle: boolean,
   reviewedAt?: Date
 }) => {
-  const classes = useStyles(styles);
   const { hover, anchorEl, eventHandlers } = useHover();
   if (!comment) return null 
 
-  return <span className={classNames(classes.root, {[classes.titleDisplay]: displayTitle})} {...eventHandlers}>
-    <Link className={classNames({[classes.highlight]: !reviewedAt || new Date(comment.postedAt) > reviewedAt, [classes.deleted]: comment.deleted, [classes.default]: !comment.deleted})}
+  const isNew = !reviewedAt || new Date(comment.postedAt) > reviewedAt;
+
+  return <span className={classNames("mr-2 whitespace-nowrap", displayTitle && "block")} {...eventHandlers}>
+    <Link className={classNames(
+      isNew ? "text-primary-main" : !comment.deleted && "text-grey-900",
+      comment.deleted ? "font-normal opacity-60" : isNew && "font-semibold",
+    )}
       to={commentGetPageUrlFromIds({postId: comment.postId, commentId: comment._id, postSlug: ""})}
     >
-      {displayTitle && <span className={classes.scoreTitleFormat}>
+      {displayTitle && <span className={SCORE_TITLE_FORMAT_CLASSES}>
         <FormatDate date={comment.postedAt} />
       </span>}
-      <span className={displayTitle ? classes.scoreTitleFormat : undefined}>
+      <span className={classNames(displayTitle && SCORE_TITLE_FORMAT_CLASSES)}>
         {comment.baseScore} 
       </span>
       {displayTitle && comment.post?.title }
@@ -71,7 +40,7 @@ const CommentKarmaWithPreview = ({comment, displayTitle, reviewedAt}: {
         anchorEl={anchorEl}
         placement={displayTitle ? "right-start" : "bottom-start"}
       >
-      <div className={classes.commentPreview}>
+      <div className="max-h-[50vh] max-w-[600px] overflow-auto">
         <CommentPool treeOptions={{showPostTitle: true}} comments={[comment]} getInitialStates={standardInitialStates({ forceUnCollapsed: true })}/>
       </div>
     </LWPopper>
@@ -79,6 +48,5 @@ const CommentKarmaWithPreview = ({comment, displayTitle, reviewedAt}: {
 }
 
 export default CommentKarmaWithPreview;
-
 
 

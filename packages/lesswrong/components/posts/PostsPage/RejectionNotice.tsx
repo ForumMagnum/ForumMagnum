@@ -1,78 +1,36 @@
 import React, { useState, useMemo } from 'react';
-import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { ContentItemBody } from "../../contents/ContentItemBody";
 import ContentStyles from "../../common/ContentStyles";
 import { extractRejectionReasonSummary } from '@/lib/rejectionReasonSummary';
 
-const styles = defineStyles('RejectionNotice', (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.contentNotice,
-    ...theme.typography.commentStyle,
-    padding: 12,
-    paddingBottom: 4,
-    paddingRight: 24,
-    maxWidth: 600,
-    marginBottom: 30,
-    backgroundColor: theme.palette.grey[100],
-    cursor: 'pointer',
-  },
-  headerText: {
-    fontSize: 14,
-    color: theme.palette.grey[900],
-  },
-  summaryContent: {
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
-    '& li': {
-      ...theme.typography.commentStyle,
-      ...theme.typography.body2,
-      marginBottom: 0,
-    },
-  },
-  singleSummary: {
-    marginBottom: 16,
-  },
-  expandedReason: {
-    '& ul, & ol': { paddingLeft: 20 },
-    '& li': { marginBottom: 16 },
-  },
-  collapseButton: {
-    marginTop: -8,
-    fontSize: 12,
-    color: theme.palette.primary.main,
-    cursor: 'pointer',
-    textAlign: 'center',
-  },
-}));
+const ROOT_CLASSES = "mb-[30px] max-w-[600px] cursor-pointer bg-grey-100 pt-3 pr-6 pb-1 pl-3 type-content-notice type-comment";
 
 const RejectionNotice = ({rejectedReason}: {rejectedReason?: string | null}) => {
-  const classes = useStyles(styles);
   const [expanded, setExpanded] = useState(false);
   const summarySentences = useMemo(() => rejectedReason ? extractRejectionReasonSummary(rejectedReason) : [], [rejectedReason]);
 
-  if (!rejectedReason) return <div className={classes.root}>This post was rejected.</div>;
+  if (!rejectedReason) return <div className={ROOT_CLASSES}>This post was rejected.</div>;
     
   if (!expanded && !summarySentences.length) return null;
 
   return (
-    <div className={classes.root} onClick={() => setExpanded(true)}>
-      <p className={classes.headerText}>Rejected for the following reason(s):</p>
+    <div className={ROOT_CLASSES} onClick={() => setExpanded(true)}>
+      <p className="text-[14px] text-grey-900">Rejected for the following reason(s):</p>
       {!expanded && (
         summarySentences.length > 1 ? (
-          <ul className={classes.summaryContent}>
-            {summarySentences.map((sentence, i) => <li key={i}><strong>{sentence}</strong></li>)}
+          <ul className="type-body2 type-content-numerals [&_li]:mb-0">
+            {summarySentences.map((sentence, i) => <li key={i} className="type-body2!"><strong>{sentence}</strong></li>)}
           </ul>
         ) : (
-          <div className={classNames(classes.summaryContent, classes.singleSummary)}><strong>{summarySentences[0]}</strong></div>
+          <div className="mb-4 type-body2 [&_li]:mb-0"><strong>{summarySentences[0]}</strong></div>
         )
       )}
       {expanded && (
-        <ContentStyles contentType="comment" className={classes.expandedReason}>
+        <ContentStyles contentType="comment" className="[&_li]:mb-4 [&_ol]:pl-5 [&_ul]:pl-5">
           <ContentItemBody dangerouslySetInnerHTML={{__html: rejectedReason}}/>
         </ContentStyles>
       )}
-      <div className={classes.collapseButton} onClick={(e) => {e.stopPropagation(); setExpanded(!expanded)}}>{expanded ? 'Collapse' : `Read full explanation`}</div>
+      <div className="-mt-2 cursor-pointer text-center text-[12px] text-primary-main" onClick={(e) => {e.stopPropagation(); setExpanded(!expanded)}}>{expanded ? 'Collapse' : `Read full explanation`}</div>
     </div>
   );
 }

@@ -8,8 +8,6 @@ import SunshineNewUsersItem from "./SunshineNewUsersItem";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SunshineUsersListMultiQuery = gql(`
   query multiUserSunshineNewUsersListQuery($limit: Int!) {
@@ -33,20 +31,10 @@ const SunshineQueueUsersQuery = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineNewUsersList', (theme: ThemeType) => ({
-  loadMore: {
-    fontSize: "1rem",
-    textAlign: "right",
-    paddingRight: 12,
-    paddingBottom: 8
-  }
-}))
-
 const SunshineNewUsersList = ({terms, currentUser}: {
   terms: { view: 'sunshineNewUsers' | 'allUsers', limit: number },
   currentUser: UsersCurrent,
 }) => {
-  const classes = useStyles(styles);
   const { view, limit } = terms;
   const { data, refetch, loadMoreProps } = useQueryWithLoadMore(view === 'sunshineNewUsers' ? SunshineQueueUsersQuery : SunshineUsersListMultiQuery, {
     variables: {
@@ -75,7 +63,7 @@ const SunshineNewUsersList = ({terms, currentUser}: {
             <SunshineNewUsersItem user={user} refetch={refetch} currentUser={currentUser}/>
           </div>
         )}
-        <div className={classes.loadMore}>
+        <div className="pr-3 pb-2 text-right text-[1rem]">
           <LoadMore {...loadMoreProps}/>
         </div>
       </div>

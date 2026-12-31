@@ -5,9 +5,6 @@ import LoadMore from "../common/LoadMore";
 import ContentType from "../posts/PostsPage/ContentType";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { postsItemBackgroundStyles } from '../posts/LWPostsItem';
 
 const ShortformCommentsMultiQuery = gql(`
   query multiCommentShortformTimeBlockQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -20,38 +17,13 @@ const ShortformCommentsMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ShortformTimeBlock', (theme: ThemeType) => ({
-  shortformGroup: {
-    marginTop: 12,
-  },
-  subtitle: {
-    marginTop: 6,
-    marginBottom: 6
-  },
-  loadMore: {
-    marginTop: 6
-  },
-  shortformItem: {
-    "&.CommentFrame-isSingleLine": {
-      ...postsItemBackgroundStyles(theme),
-      ...(theme.dark && {
-        border: "none",
-      }),
-      "& .SingleLineComment-odd:not(:hover)": {
-        backgroundColor: "transparent",
-      },
-    },
-  },
-}))
-
 const ShortformItem: FC<{comment: ShortformComments}> = ({comment}) => {
-  const classes = useStyles(styles);
   if (!comment.post) {
     return null;
   }
   return (
     <CommentPool
-      className={classes.shortformItem}
+      className="[&.CommentFrame-isSingleLine]:bg-panel-banner-ad-translucent dark:[&.CommentFrame-isSingleLine]:border-none dark:[&.CommentFrame-isSingleLine]:backdrop-blur-[10px] [&.CommentFrame-isSingleLine]:[&_.SingleLineComment-odd]:not-hover:bg-transparent"
       treeOptions={{
         post: comment.post || undefined,
       }}
@@ -68,7 +40,6 @@ const ShortformTimeBlock  = ({reportEmpty, before, after, terms}: {
   after: string
   terms: CommentsViewTerms,
 }) => {
-  const classes = useStyles(styles);
   const { view, ...rest } = terms;
   const { data, loading, loadMoreProps } = useQueryWithLoadMore(ShortformCommentsMultiQuery, {
     variables: {
@@ -94,8 +65,8 @@ const ShortformTimeBlock  = ({reportEmpty, before, after, terms}: {
   if (!comments?.length) return null
 
   return <div>
-    <div className={classes.shortformGroup}>
-      <div className={classes.subtitle}>
+    <div className="mt-3">
+      <div className="my-1.5">
         <ContentType
           type="shortform"
           label={"Quick Takes"}
@@ -105,7 +76,7 @@ const ShortformTimeBlock  = ({reportEmpty, before, after, terms}: {
         <ShortformItem key={comment._id} comment={comment} />
       )}
       {comments.length < totalCount! &&
-        <div className={classes.loadMore}>
+        <div className="mt-1.5">
           <LoadMore
             loadMore={loadMore}
             preload={preload}
@@ -119,6 +90,5 @@ const ShortformTimeBlock  = ({reportEmpty, before, after, terms}: {
 }
 
 export default ShortformTimeBlock;
-
 
 

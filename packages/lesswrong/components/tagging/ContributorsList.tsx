@@ -1,32 +1,10 @@
 import React from 'react';
 import { FieldsNotNull, filterWhereFieldsNotNull } from '@/lib/utils/typeGuardUtils';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { DocumentContributorWithStats, DocumentContributorsInfo } from '@/lib/arbital/useTagLenses';
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import LWTooltip from "../common/LWTooltip";
-import { breakpoints } from "@/lib/breakpoints";
 
-const styles = defineStyles("ContributorsList", (theme: ThemeType) => ({
-  contributorNameWrapper: {
-    display: 'inline',
-    [breakpoints.down('sm')]: {
-      fontSize: '15px',
-    },
-  },
-  contributorName: {
-    fontWeight: 550,
-  },
-  tocContributors: {
-    marginBottom: 12,
-    marginLeft: 16,
-  },
-  tocContributor: {
-    cursor: "pointer",
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.greyAlpha(0.5),
-    fontWeight: 550,
-  },
-}))
+const TOC_CONTRIBUTOR_CLASSES = "cursor-pointer font-[550] text-grey-alpha/50";
 
 type NonnullDocumentContributorWithStats = FieldsNotNull<DocumentContributorWithStats, 'user'>
 
@@ -57,10 +35,8 @@ const ContributorsList = ({ contributors, onHoverContributor, endWithComma }: {
   onHoverContributor: (userId: string|null) => void,
   endWithComma: boolean
 }) => {
-  const classes = useStyles(styles);
-
   return <>{contributors.map(({ user }, idx) => (<span key={user._id} onMouseOver={() => onHoverContributor(user._id)} onMouseOut={() => onHoverContributor(null)}>
-    <UsersNameDisplay user={user} noTooltip={true} className={classes.contributorName} />
+    <UsersNameDisplay user={user} noTooltip={true} className="font-[550]" />
     {endWithComma || idx < contributors.length - 1 ? ', ' : ''}
   </span>))}</>;
 }
@@ -72,16 +48,14 @@ export function ToCContributorsList({
   contributors: NonnullDocumentContributorWithStats[]
   onHoverContributor: (userId: string | null) => void
 }) {
-  const classes = useStyles(styles);
-
   const displayedContributors = contributors.slice(0, 2);
   const hiddenContributors = contributors.slice(2);
 
   return (
-    <div className={classes.tocContributors}>
+    <div className="mb-3 ml-4">
       {displayedContributors.map(({ user }, idx) => (
-        <span key={user._id} className={classes.tocContributor} onMouseOver={() => onHoverContributor(user._id)} onMouseOut={() => onHoverContributor(null)}>
-          <UsersNameDisplay user={user} noTooltip={true} className={classes.contributorName} />
+        <span key={user._id} className={TOC_CONTRIBUTOR_CLASSES} onMouseOver={() => onHoverContributor(user._id)} onMouseOut={() => onHoverContributor(null)}>
+          <UsersNameDisplay user={user} noTooltip={true} className="font-[550]" />
           {(idx < displayedContributors.length - 1) || (idx === displayedContributors.length - 1 && hiddenContributors.length > 0) ? ', ' : ''}
         </span>
       ))}
@@ -89,7 +63,7 @@ export function ToCContributorsList({
         <LWTooltip
           title={hiddenContributors.map(( {user}, idx) => (
             <span key={user._id} onMouseOver={() => onHoverContributor(user._id)} onMouseOut={() => onHoverContributor(null)}>
-              <UsersNameDisplay user={user} noTooltip={true} className={classes.contributorName} />
+              <UsersNameDisplay user={user} noTooltip={true} className="font-[550]" />
               {idx < hiddenContributors.length - 1 ? ', ' : ''}
             </span>
           ))}
@@ -97,7 +71,7 @@ export function ToCContributorsList({
           onHide={() => onHoverContributor(null)}
           placement="top"
         >
-          <span className={classes.tocContributor}>et al.</span>
+          <span className={TOC_CONTRIBUTOR_CLASSES}>et al.</span>
         </LWTooltip>
       )}
     </div>
@@ -109,8 +83,7 @@ export const HeadingContributorsList = ({topContributors, smallContributors, onH
   smallContributors: NonnullDocumentContributorWithStats[]
   onHoverContributor: (userId: string|null) => void
 }) => {
-  const classes = useStyles(styles);
-  return <span className={classes.contributorNameWrapper}>
+  return <span className="max-md:text-[15px]">
     <span>Edited by </span>
     <ContributorsList
       contributors={topContributors}

@@ -13,8 +13,6 @@ import { useBackgroundQuery, useQuery } from "@/lib/crud/useQuery";
 import { useQueryWithLoadMore } from '../hooks/useQueryWithLoadMore';
 import SectionTitle from '../common/SectionTitle';
 import { DraftCommentsQuery } from './queries';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const LinkedDraftCommentQuery = gql(`
   query LinkedDraftCommentQuery($documentId: String!) {
@@ -25,24 +23,6 @@ const LinkedDraftCommentQuery = gql(`
     }
   }
 `);
-
-const styles = defineStyles('CommentsDraftList', (theme: ThemeType) => ({
-  heading: {
-    display: 'flex',
-    marginBottom: 8,
-    fontSize: 16,
-    fontWeight: 600,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 500,
-  },
-  noResults: {
-    marginLeft: 8,
-    color: theme.palette.text.dim4,
-  }
-}), { stylePriority: 1 });
 
 function getDraftCommentsVariables({ userId, postId, quickTakesOnly, limit }: {
   userId: string | null,
@@ -93,7 +73,6 @@ const CommentsDraftList = ({userId, postId, initialLimit, itemsPerPage, showTota
   title?: string,
   quickTakesOnly?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const { linkedCommentId } = useCommentLinkState();
   const sectionTitle = title ?? (quickTakesOnly ? "Quick Take drafts" : "Draft comments");
 
@@ -139,11 +118,11 @@ const CommentsDraftList = ({userId, postId, initialLimit, itemsPerPage, showTota
 
   return <AnalyticsContext pageElementContext="commentsDraftList">
     {(!silentIfEmpty || !!results?.length) && (sectionTitleStyle
-      ? <SectionTitle titleClassName={classes.sectionTitle} title={sectionTitle}/>
-      : <Typography variant="headline" className={classes.heading}>{sectionTitle}</Typography>
+      ? <SectionTitle titleClassName="text-[20px] font-medium" title={sectionTitle}/>
+      : <Typography variant="headline" className="mb-2 flex font-sans text-[16px] font-semibold">{sectionTitle}</Typography>
     )}
     {(!silentIfEmpty && !loading && results?.length === 0) && (
-      <Typography variant="body2" className={classes.noResults}>
+      <Typography variant="body2" className="ml-2 text-grey-500">
         No comments to display.
       </Typography>
     )}

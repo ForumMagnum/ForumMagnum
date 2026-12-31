@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { createNewPost, getUserKarma, loginNewUser, logout, publishPostFromPostEditPage, setPostContent, uniqueId } from "./playwrightUtils";
+import { createNewPost, getUserKarma, loginNewUser, logout, publishPostFromPostEditPage, setPostContent, uniqueId, postActionsButtonSelector } from "./playwrightUtils";
 
 test("create and edit post", async ({page, context}) => {
   await page.goto("/");
@@ -20,7 +20,7 @@ test("create and edit post", async ({page, context}) => {
   await expect(page.getByText(body)).toBeVisible();
 
   // Click the edit button
-  await page.locator(".PostActionsButton-root").first().click();
+  await page.locator(postActionsButtonSelector).first().click();
   await page.getByText("Edit", {exact: true}).click();
   await page.waitForURL("/editPost**");
 
@@ -118,7 +118,7 @@ test("admins can move posts to draft", async ({page, context}) => {
   await page.goto("/");
   await loginNewUser(context, {isAdmin: true});
   await page.goto(post.postPageUrl);
-  await page.locator(".PostActionsButton-root").first().click();
+  await page.locator(postActionsButtonSelector).first().click();
   await page.getByText("Move to draft").click();
   await expect(page.getByText("[Draft]")).toBeVisible();
 

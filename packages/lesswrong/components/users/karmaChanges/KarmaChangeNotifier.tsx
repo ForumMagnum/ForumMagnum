@@ -11,7 +11,6 @@ import ForumIcon from "../../common/ForumIcon";
 import { SuspenseWrapper } from '../../common/SuspenseWrapper';
 import ErrorBoundary from '../../common/ErrorBoundary';
 import { ColoredNumber } from './ColoredNumber';
-import { defineStyles, useStyles } from '../../hooks/useStyles';
 import { useCurrentUser } from '@/components/common/withUser';
 import KarmaChangesDisplay from './KarmaChangesDisplay';
 import LWPopper from '../../common/LWPopper';
@@ -19,31 +18,10 @@ import DeferRender from '@/components/common/DeferRender';
 import { useLocation } from '@/lib/routeUtil';
 import { canonicalizePath } from '@/lib/generated/routeManifest';
 import { useMutationNoCache } from '@/lib/crud/useMutationNoCache';
-import { isIfAnyoneBuildsItFrontPage } from '@/components/seasonal/styles';
 import { usePageVisibility } from '@/components/hooks/usePageVisibility';
-import { headerIconButtonStyles } from '../../layout/headerButtonStyles';
+import { HEADER_ICON_BUTTON_CLASSES } from '../../layout/headerButtonStyles';
 
-const styles = defineStyles("KarmaChangeNotifier", (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-  placeholder: {},
-  karmaNotifierButton: headerIconButtonStyles(theme),
-  karmaNotifierPaper: {},
-  karmaNotifierPopper: {
-    zIndex: theme.zIndexes.karmaChangeNotifier,
-  },
-  starIcon: {
-    color: theme.palette.header.text,
-    ...isIfAnyoneBuildsItFrontPage({
-      color: theme.palette.text.bannerAdOverlay,
-    }),
-  },
-  pointBadge: {
-    fontSize: '0.9rem'
-  },
-}), { stylePriority: -1 });
+const STAR_ICON_CLASSES = "text-header";
 
 export const UserKarmaChangesQuery = gql(`
   query KarmaChangeNotifier($documentId: String) {
@@ -75,7 +53,6 @@ const KarmaChangeNotifierLoaded = ({className, onOpen, notificationOpen}: {
   onOpen?: () => void,
   notificationOpen?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()!;
   const [karmaChangesChecked] = useMutationNoCache(KarmaChangesCheckedMutation);
   const [cleared,setCleared] = useState(false);
@@ -167,17 +144,17 @@ const KarmaChangeNotifierLoaded = ({className, onOpen, notificationOpen}: {
   const newKarmaChangesSinceLastVisit = new Date(karmaChangeLastOpened || 0) < new Date(endDate || 0)
   const starIsHollow = ((!comments?.length && !posts?.length && !tagRevisions?.length) || cleared || !newKarmaChangesSinceLastVisit)
   return <AnalyticsContext pageSection="karmaChangeNotifer">
-    <div className={classNames(classes.root, className)}>
+    <div className={classNames("flex items-center", className)}>
       <div ref={anchorEl}>
-        <IconButton onClick={handleToggle} className={classes.karmaNotifierButton}>
+        <IconButton onClick={handleToggle} className={HEADER_ICON_BUTTON_CLASSES}>
           {starIsHollow
-            ? <ForumIcon icon="KarmaOutline" className={classes.starIcon}/>
+            ? <ForumIcon icon="KarmaOutline" className={STAR_ICON_CLASSES}/>
             : <Badge badgeContent={
-                <span className={classes.pointBadge}>
+                <span className="text-[0.9rem]">
                   {(!!totalChange) && <ColoredNumber n={totalChange}/>}
                 </span>}
               >
-                <ForumIcon icon="Karma" className={classes.starIcon}/>
+                <ForumIcon icon="Karma" className={STAR_ICON_CLASSES}/>
               </Badge>
           }
         </IconButton>
@@ -186,10 +163,10 @@ const KarmaChangeNotifierLoaded = ({className, onOpen, notificationOpen}: {
         open={open}
         anchorEl={anchorEl.current}
         placement="bottom-end"
-        className={classes.karmaNotifierPopper}
+        className="z-karma-change-notifier"
       >
         <LWClickAwayListener onClickAway={handleClose}>
-          <Paper className={classes.karmaNotifierPaper}>
+          <Paper>
             <KarmaChangesDisplay karmaChanges={karmaChanges} handleClose={handleClose} />
           </Paper>
         </LWClickAwayListener>
@@ -201,10 +178,9 @@ const KarmaChangeNotifierLoaded = ({className, onOpen, notificationOpen}: {
 const KarmaChangeNotifierPlaceholder = ({className}: {
   className?: string
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classNames(classes.root, classes.placeholder, className)}>
-    <IconButton className={classes.karmaNotifierButton}>
-      <ForumIcon icon="KarmaOutline" className={classes.starIcon}/>
+  return <div className={classNames("flex items-center", className)}>
+    <IconButton className={HEADER_ICON_BUTTON_CLASSES}>
+      <ForumIcon icon="KarmaOutline" className={STAR_ICON_CLASSES}/>
     </IconButton>
   </div>
 }

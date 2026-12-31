@@ -8,8 +8,6 @@ import PetrovWarningConsole from "./PetrovWarningConsole";
 import PetrovLaunchConsole from "./PetrovLaunchConsole";
 import PetrovWorldmapWrapper from "./PetrovWorldmapWrapper";
 import PetrovDayLossScreen from "../PetrovDayLossScreen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PetrovDayActionInfoMultiQuery = gql(`
   query multiPetrovDayActionPetrovGameWrapperQuery($selector: PetrovDayActionSelector, $limit: Int, $enableTotal: Boolean) {
@@ -22,36 +20,7 @@ const PetrovDayActionInfoMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('PetrovGameWrapper', (theme: ThemeType) => ({
-  citizenEast: {
-    width: 400,
-    height: 300,
-    background: "url('https://i.imgur.com/OD8ld1E.jpeg')",
-    backgroundSize: 'cover !important',
-    backgroundPosition: 'center !important',
-    margin: "-16px -24px",
-    borderRadius: 6,
-    padding: 24
-  },
-  citizenWest: {
-    width: 400,
-    height: 300,
-    background: "url('https://i.imgur.com/4ITjoT2.jpeg')",
-    backgroundSize: 'cover !important',
-    backgroundPosition: 'center !important',
-    margin: "-16px -24px",
-    borderRadius: 6,
-    padding: 24
-  },
-  citizenTitle: {
-    ...theme.typography.headerStyle,
-    fontSize: '2.5rem',
-    textShadow: `0px 0px 3px ${theme.palette.background.pageActiveAreaBackground}, 0px 0px 3px ${theme.palette.background.pageActiveAreaBackground}`,
-  }
-}));
-
 export const PetrovGameWrapper = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
 
   const { data: dataPetrovDayActions } = useQuery(PetrovDayActionInfoMultiQuery, {
@@ -112,8 +81,8 @@ export const PetrovGameWrapper = () => {
   } 
   if (currentUserOptedIn) {
     return <PetrovWorldmapWrapper>
-      <div className={currentUserSide === 'east' ? classes.citizenEast : classes.citizenWest}>
-        <div className={classes.citizenTitle}>{currentUserSide === 'east' ? 'Citizen of East Wrong' : 'Citizen of West Wrong'}</div>
+      <div className={currentUserSide === 'east' ? "-mx-6 -my-4 h-[300px] w-[400px] rounded-[6px] bg-[url('https://i.imgur.com/OD8ld1E.jpeg')] bg-cover! bg-center! p-6" : "-mx-6 -my-4 h-[300px] w-[400px] rounded-[6px] bg-[url('https://i.imgur.com/4ITjoT2.jpeg')] bg-cover! bg-center! p-6"}>
+        <div className="font-header text-[2.5rem] text-shadow-[0px_0px_3px_var(--lw-background-color-page-active-area-background),0px_0px_3px_var(--lw-background-color-page-active-area-background)]">{currentUserSide === 'east' ? 'Citizen of East Wrong' : 'Citizen of West Wrong'}</div>
       </div>
     </PetrovWorldmapWrapper>
   }

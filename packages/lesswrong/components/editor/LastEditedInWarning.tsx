@@ -3,17 +3,6 @@ import { editorTypeToDisplayMap, EditorContents, EditorChangeEvent, type LegacyE
 import { useConvertDocument } from './useConvertDocument';
 import Loading from "../vulcan-core/Loading";
 import { Typography } from "../common/Typography";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('LastEditedInWarning', (theme: ThemeType) => ({
-  lastEditedWarning: {
-    color: theme.palette.error.main,
-  },
-  clickHereColor: {
-    color: theme.palette.primary.main
-  },
-}));
 
 const LastEditedInWarning = ({autoConvert, initialType, currentType, defaultType, value, setValue}: {
   autoConvert: boolean,
@@ -23,7 +12,6 @@ const LastEditedInWarning = ({autoConvert, initialType, currentType, defaultType
   value: EditorContents,
   setValue: (change: EditorChangeEvent) => void,
 }) => {
-  const classes = useStyles(styles);
   const {convertDocument, loading, error} = useConvertDocument({
     onCompleted: (result: EditorContents) => {
       setValue({
@@ -44,7 +32,7 @@ const LastEditedInWarning = ({autoConvert, initialType, currentType, defaultType
   
   return <div>
     {loading && <Loading/>}
-    <Typography variant="body2" className={classes.lastEditedWarning}>
+    <Typography variant="body2" className="text-error-main">
       This document was last saved in {editorTypeToDisplayMap[initialType].name} format.{' '}
       {autoConvert
         ? <>Converting...</>
@@ -52,7 +40,7 @@ const LastEditedInWarning = ({autoConvert, initialType, currentType, defaultType
       }
       {!autoConvert && <>
         <a
-          className={classes.clickHereColor}
+          className="text-primary-main"
           onClick={() => {
             convertDocument(value, 'lexical');
           }}

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import classNames from 'classnames';
 import { useForumType } from '@/components/hooks/useForumType';
 import type { ForumTypeString } from '@/lib/instanceSettings';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
@@ -17,38 +18,16 @@ import UltraFeed from "../ultraFeed/UltraFeed";
 import { StructuredData } from './StructuredData';
 import { SuspenseWrapper } from './SuspenseWrapper';
 import RenderNearViewport from './RenderNearViewport';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import ErrorBoundary from './ErrorBoundary';
 import UltraFeedErrorFallback from '../ultraFeed/UltraFeedErrorFallback';
 import { SideItemsContainer, SideItemsSidebar } from '../contents/SideItems';
-import { RIGHT_COLUMN_WIDTH_WITH_SIDENOTES, RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES, RIGHT_COLUMN_WIDTH_XS, sidenotesHiddenBreakpoint } from '../posts/PostsPage/constants';
+import { RIGHT_COLUMN_WIDTH_CLASSES } from '../posts/PostsPage/constants';
 
 import dynamic from 'next/dynamic';
 import { IsReturningVisitorContextProvider } from '@/components/layout/IsReturningVisitorContextProvider';
 import PetrovStoryMobileBanner from '../seasonal/petrovDay/petrov-day-story/PetrovStoryMobileBanner';
 import { useIsPetrovDayRitualActive } from '../seasonal/petrovDay/petrov-day-story/useIsPetrovDayRitualActive';
-import { breakpoints } from '@/lib/breakpoints';
 const RecentDiscussionFeed = dynamic(() => import("../recentDiscussion/RecentDiscussionFeed"), { ssr: false });
-
-const styles = defineStyles("LWHome", (theme: ThemeType) => ({
-  feedSections: {
-    position: "relative",
-  },
-  sideItems: {
-    position: "absolute",
-    top: 0,
-    bottom: 0,
-    left: "100%",
-    pointerEvents: "none",
-    width: RIGHT_COLUMN_WIDTH_WITH_SIDENOTES,
-    [sidenotesHiddenBreakpoint]: {
-      width: RIGHT_COLUMN_WIDTH_WITHOUT_SIDENOTES,
-    },
-    [breakpoints.down('xs')]: {
-      width: RIGHT_COLUMN_WIDTH_XS,
-    },
-  },
-}));
 
 const getStructuredData = (forumType: ForumTypeString) => ({
   "@context": "http://schema.org",
@@ -82,7 +61,6 @@ const LWHome = ({ spotlight }: {
   spotlight: React.ReactNode,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const petrovDayRitualActive = useIsPetrovDayRitualActive();
 
   return (
@@ -106,8 +84,8 @@ const LWHome = ({ spotlight }: {
           <IsReturningVisitorContextProvider>
             <LWHomePosts>
               <SideItemsContainer>
-                <div className={classes.feedSections}>
-                  <div className={classes.sideItems}>
+                <div className="relative">
+                  <div className={classNames("pointer-events-none absolute inset-y-0 left-full", RIGHT_COLUMN_WIDTH_CLASSES)}>
                     <SideItemsSidebar />
                   </div>
                   <QuickTakesSection />

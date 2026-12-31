@@ -12,74 +12,10 @@ import {DraggableBlockPlugin_EXPERIMENTAL} from '@lexical/react/LexicalDraggable
 import {useCallback, useEffect, useRef, useState} from 'react';
 
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { DraggableBlockMenuIcon } from '../../icons/DraggableBlockMenuIcon';
 import { PlusIcon } from '../../icons/PlusIcon';
 import { useInsertClaim } from '../../embeds/ElicitEmbed/ClaimsPlugin';
 import BlockInsertToolbarPlugin from './BlockInsertToolbar';
-
-const styles = defineStyles('LexicalDraggableBlockPlugin', (theme: ThemeType) => ({
-  menu: {
-    borderRadius: 4,
-    padding: '2px 1px',
-    cursor: 'grab',
-    opacity: 0,
-    position: 'absolute',
-    // The editor div (anchorElem) is shifted 50px left via negative margin to
-    // extend its hit zone into the gutter. Adjust from -42 to 8 (-42 + 50) so
-    // the menu appears at the same visual position.
-    left: 8,
-    top: -2,
-    willChange: 'transform, opacity',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 2,
-    transition: 'transform 140ms ease-in-out, opacity 160ms ease-in-out',
-    '&::after': {
-      content: '""',
-      position: 'absolute',
-      top: -8,
-      bottom: -8,
-      right: -4,
-      width: 8,
-    },
-    '&:active': {
-      cursor: 'grabbing',
-    },
-  },
-  icon: {
-    width: 16,
-    height: 16,
-    opacity: 0.3,
-  },
-  dragHandle: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    '&:hover': {
-      backgroundColor: theme.palette.grey[200],
-    },
-  },
-  addButton: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    border: 'none',
-    cursor: 'pointer',
-    backgroundColor: 'transparent',
-    padding: 0,
-  },
-  targetLine: {
-    pointerEvents: 'none',
-    background: 'deepskyblue',
-    height: 4,
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    opacity: 0,
-    willChange: 'transform',
-  },
-}));
 
 const BLOCK_MENU_CLASS = 'draggable-block-menu';
 const BLOCK_INSERT_TOOLBAR_CLASS = 'block-insert-toolbar';
@@ -96,7 +32,6 @@ export default function DraggableBlockPlugin({
 }: {
   anchorElem?: HTMLElement;
 }): JSX.Element {
-  const classes = useStyles(styles);
   const [editor] = useLexicalComposerContext();
   const menuRef = useRef<HTMLDivElement>(null);
   const targetLineRef = useRef<HTMLDivElement>(null);
@@ -137,22 +72,28 @@ export default function DraggableBlockPlugin({
         menuRef={menuRef}
         targetLineRef={targetLineRef}
         menuComponent={
-          <div ref={menuRef} className={classNames(classes.menu, 'draggable-block-menu')}>
+          <div ref={menuRef} className={classNames(
+            "draggable-block-menu absolute -top-0.5 flex cursor-grab items-center gap-0.5 rounded-[4px] px-px py-0.5 opacity-0 [will-change:transform,opacity] [transition:transform_140ms_ease-in-out,opacity_160ms_ease-in-out] after:absolute after:-inset-y-2 after:-right-1 after:w-2 active:cursor-grabbing",
+            // The editor div (anchorElem) is shifted 50px left via negative margin to
+            // extend its hit zone into the gutter. Adjust from -42 to 8 (-42 + 50) so
+            // the menu appears at the same visual position.
+            "left-2",
+          )}>
             <button
               ref={addButtonRef}
               type="button"
               title="Click to insert custom element"
-              className={classes.addButton}
+              className="inline-flex cursor-pointer items-center justify-center border-none bg-transparent p-0"
               onClick={toggleToolbar}>
-              <PlusIcon className={classes.icon} />
+              <PlusIcon className="size-4 opacity-30" />
             </button>
-            <div className={classes.dragHandle}>
-              <DraggableBlockMenuIcon className={classes.icon} />
+            <div className="flex items-center justify-center hover:bg-grey-200">
+              <DraggableBlockMenuIcon className="size-4 opacity-30" />
             </div>
           </div>
         }
         targetLineComponent={
-          <div ref={targetLineRef} className={classes.targetLine} />
+          <div ref={targetLineRef} className="pointer-events-none absolute top-0 left-0 h-1 bg-[color:deepskyblue] opacity-0 will-change-transform" />
         }
         isOnMenu={isOnMenu}
         onElementChanged={setDraggableElement}

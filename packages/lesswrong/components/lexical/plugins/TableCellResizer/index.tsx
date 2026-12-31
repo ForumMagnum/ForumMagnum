@@ -5,12 +5,13 @@
  * LICENSE file in the root directory of this source tree.
  *
  */
+import classNames from 'classnames';
+import { safeForDarkMode } from '@/components/hooks/defineStyles';
 import type {TableCellNode, TableDOMCell, TableMapType} from '@lexical/table';
 import type {LexicalEditor, NodeKey} from 'lexical';
 import React, { type JSX } from 'react';
 
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import {useLexicalEditable} from '@lexical/react/useLexicalEditable';
 import {
   $computeTableMapSkipCellCheck,
@@ -41,17 +42,10 @@ import {
 } from 'react';
 import {createPortal} from 'react-dom';
 
-const styles = defineStyles('LexicalTableCellResizer', (theme: ThemeType) => ({
-  resizer: {
-    position: 'absolute',
-    zIndex: 10,
-    touchAction: 'none',
-    '@media (pointer: coarse)': {
-      backgroundColor: theme.palette.lexicalEditor.tableCellResizerHover,
-      mixBlendMode: 'color',
-    },
-  },
-}));
+const RESIZER_CLASSES = classNames(
+  "absolute z-10 touch-none pointer-coarse:mix-blend-color",
+  safeForDarkMode("pointer-coarse:bg-[#adf]"),
+);
 
 type PointerPosition = {
   x: number;
@@ -81,7 +75,6 @@ function getRenderedColumnWidths(
 }
 
 function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorElem: HTMLElement}): JSX.Element {
-  const classes = useStyles(styles);
   const targetRef = useRef<HTMLElement | null>(null);
   const resizerRef = useRef<HTMLDivElement | null>(null);
   const tableRectRef = useRef<ClientRect | null>(null);
@@ -480,14 +473,14 @@ function TableCellResizer({editor, anchorElem}: {editor: LexicalEditor, anchorEl
       {activeCell != null && (
         <>
           <div
-            className={classes.resizer}
+            className={RESIZER_CLASSES}
             style={resizerStyles.right || undefined}
             onPointerEnter={handlePointerEnter('right')}
             onPointerLeave={handlePointerLeave}
             onPointerDown={toggleResize('right')}
           />
           <div
-            className={classes.resizer}
+            className={RESIZER_CLASSES}
             style={resizerStyles.bottom || undefined}
             onPointerDown={toggleResize('bottom')}
           />

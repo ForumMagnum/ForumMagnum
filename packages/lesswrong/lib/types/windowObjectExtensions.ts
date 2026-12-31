@@ -22,6 +22,8 @@ declare global {
     grecaptcha?: any,
     google?: any,
     serverInsertedStyleNodes?: HTMLStyleElement[]|null,
+    /** Defined by a script in the head of every page. See `getEmbeddedStyleLoaderScript`. */
+    _insertStyleNode: (name: string, priority: number, css: string) => HTMLStyleElement,
 
     /**
      * Next has a bug (https://github.com/vercel/next.js/issues/73426)

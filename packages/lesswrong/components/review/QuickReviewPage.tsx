@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import classNames from 'classnames';
 import { ReviewYear } from '../../lib/reviewUtils';
 import { getVotePower } from '@/lib/voting/vote';
 import { useCurrentUser } from '../common/withUser';
@@ -8,9 +9,6 @@ import Loading from "../vulcan-core/Loading";
 import PostInteractionStripe from "./PostInteractionStripe";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 const PostsReviewVotingListMultiQuery = gql(`
   query multiPostQuickReviewPageQuery($selector: PostSelector, $limit: Int, $enableTotal: Boolean) {
@@ -23,42 +21,9 @@ const PostsReviewVotingListMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('QuickReviewPage', (theme: ThemeType) => ({
-  root: { 
-    marginBottom: -20
-  },
-  sortingOptions: {
-    whiteSpace: "pre",
-    display: "flex",
-    [breakpoints.down('xs')]: {
-      paddingTop: 12,
-      paddingLeft: 4
-    }
-  },
-  reviewProgressBar: {
-    marginRight: "auto"
-  },
-  postRoot: {
-    position: "relative",
-    paddingLeft: 6,
-    backgroundColor: theme.palette.background.pageActiveAreaBackground,
-    borderBottomWidth: 2,
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-  },
-  loading: {
-    opacity: .5
-  },  
-  loadMore: {
-    ...theme.typography.body2,
-    color: theme.palette.primary.main,
-    marginRight: "auto"
-  }
-}));
-
 export const QuickReviewPage = ({reviewYear}: {
   reviewYear: ReviewYear
 }) => {
-  const classes = useStyles(styles);
   const [expandedPost, setExpandedPost] = useState<PostsReviewVotingList|null>(null)
   const [truncatePosts, setTruncatePosts] = useState<boolean>(true)
   const currentUser = useCurrentUser()
@@ -113,10 +78,10 @@ export const QuickReviewPage = ({reviewYear}: {
     }
   }
 
-  return <div className={classes.root}>
-      <div className={loading ? classes.loading : undefined}>
+  return <div className="-mb-5">
+      <div className={classNames(loading && "opacity-50")}>
         {truncatedPostsResults.map(post => {
-          return <div key={post._id} onClick={() => setExpandedPost(post)} className={classes.postRoot}>
+          return <div key={post._id} onClick={() => setExpandedPost(post)} className="relative border-b-2 border-grey-alpha/5 bg-page-active-area-background pl-1.5 dark:border-b-grey-alpha/20">
             <PostsItem 
               post={post} 
               showKarma={false}
@@ -127,7 +92,7 @@ export const QuickReviewPage = ({reviewYear}: {
         })}
       </div>
       <SectionFooter>
-        <div className={classes.loadMore}>
+        <div className="mr-auto type-body2 text-primary-main">
           {loading && <Loading/>}
           <a onClick={() => handleLoadMore()}>Load More ({truncatedPostsResults.length}/{totalCount})</a>
         </div>

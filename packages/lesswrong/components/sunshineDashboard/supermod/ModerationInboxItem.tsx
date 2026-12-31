@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import FormatDate from '@/components/common/FormatDate';
 import { getDisplayedReasonForGroupAssignment } from './groupings';
 import { isAwaitingReview } from '@/lib/collections/users/reviewGroups';
@@ -9,12 +8,6 @@ import ReviewTriggerBadge from './ReviewTriggerBadge';
 import ConcurrentModeratorChangeIndicator from './ConcurrentModeratorChangeIndicator';
 import ModerationUserRow from './ModerationUserRow';
 import ModerationUserRowPreview from './ModerationUserRowPreview';
-
-const styles = defineStyles('ModerationInboxItem', (theme: ThemeType) => ({
-  oldestPending: {
-    color: theme.palette.text.amber,
-  },
-}));
 
 const PreloadUserContents = ({ user }: { user: SunshineUsersList }) => {
   useModeratedUserContents(user._id);
@@ -60,14 +53,12 @@ const ModerationInboxItem = ({
   isFocused: boolean;
   onOpen: () => void;
 }) => {
-  const classes = useStyles(styles);
-
   const likelyReviewTrigger = getDisplayedReasonForGroupAssignment(user);
 
   return (
     <ModerationUserRow
       user={user}
-      age={user.oldestPendingContentAt && <span className={classes.oldestPending}>
+      age={user.oldestPendingContentAt && <span className="text-amber">
         <FormatDate date={user.oldestPendingContentAt} tooltip="Age of their oldest content awaiting review" />
       </span>}
       badges={<>

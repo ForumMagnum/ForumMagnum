@@ -5,8 +5,6 @@ import AFSuggestCommentsItem from "./AFSuggestCommentsItem";
 import LoadMore from "../common/LoadMore";
 import { useQueryWithLoadMore } from "@/components/hooks/useQueryWithLoadMore";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const SuggestAlignmentCommentMultiQuery = gql(`
   query multiCommentAFSuggestCommentsListQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -19,15 +17,7 @@ const SuggestAlignmentCommentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('AFSuggestCommentsList', (theme: ThemeType) => ({
-  icon: {
-    marginRight: 4
-  }
-}))
-
-
 const AFSuggestCommentsList = () => {
-  const classes = useStyles(styles);
   const { data, loadMoreProps } = useQueryWithLoadMore(SuggestAlignmentCommentMultiQuery, {
     variables: {
       selector: { alignmentSuggestedComments: {} },
@@ -43,7 +33,7 @@ const AFSuggestCommentsList = () => {
   if (results && results.length) {
     return <div>
       <SunshineListTitle>
-        <div><OmegaIcon className={classes.icon}/> Suggested Comments</div>
+        <div><OmegaIcon className="mr-1"/> Suggested Comments</div>
       </SunshineListTitle>
       {results.map(comment =>
         <div key={comment._id} >
@@ -58,6 +48,5 @@ const AFSuggestCommentsList = () => {
 }
 
 export default AFSuggestCommentsList;
-
 
 

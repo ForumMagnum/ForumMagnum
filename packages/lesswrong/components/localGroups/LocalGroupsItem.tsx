@@ -2,94 +2,22 @@ import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import PostsItemMetaInfo from "../posts/PostsItemMetaInfo";
 import GroupLinks from "./GroupLinks";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-export const postsItemLikeStyles = (theme: ThemeType) => ({
-  root: {
-    ...theme.typography.postStyle,
-    position: "relative",
-    display: "flex",
-    padding: 12,
-    alignItems: "center",
-    flexWrap: "nowrap",
-    background: theme.palette.panelBackground.default,
-    borderBottom: theme.palette.border.itemSeparatorBottom,
-    [breakpoints.down('sm')]: {
-      flexWrap: "wrap",
-    },
-    [breakpoints.down('tiny')]: {
-      marginLeft: 0,
-      paddingLeft: 0,
-    },
-    "& a:hover": {
-      textDecoration: "none",
-      color: theme.palette.link.dim3,
-    },
-    '&:hover $actions': {
-      opacity: .2,
-    }
-  },
-  title: {
-    fontSize: "1.4rem",
-    lineHeight: "1.4rem",
-    fontWeight: 400,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    textDecoration: "none",
-    whiteSpace: "nowrap",
-    flexGrow: 1,
-    marginRight: 16,
-    [breakpoints.down('sm')]: {
-      width: "100%",
-      marginBottom: 12
-    }
-  },
-  actions: {
-    opacity: 0,
-    display: "flex",
-    position: "absolute",
-    top: 0,
-    right: -18,
-    width: 18,
-    height: "100%",
-    cursor: "pointer",
-    alignItems: "center",
-    justifyContent: "center",
-    '&:hover': {
-      opacity: 1
-    },
-    [breakpoints.down('sm')]: {
-      display: "none"
-    }
-  },
-})
-
-const styles = defineStyles("LocalGroupsItem", (theme: ThemeType) => ({
-  ...postsItemLikeStyles(theme),
-  location: {
-    color: theme.palette.text.dim40,
-    marginRight: 8,
-  },
-  links: {
-    minWidth: 132,
-  }
-}));
+export const POSTS_ITEM_LIKE_CLASSES = "group/posts-item-like relative flex items-center border-b-item-separator bg-panel-default p-3 font-serif type-content-numerals max-md:flex-wrap max-[400px]:ml-0 max-[400px]:pl-0 [&_a]:hover:text-dim40 [&_a]:hover:no-underline";
+export const POSTS_ITEM_LIKE_TITLE_CLASSES = "mr-4 grow truncate text-[1.4rem] leading-[1.4rem] font-normal no-underline max-md:mb-3 max-md:w-full";
 
 const LocalGroupsItem = ({group}: {
   group: localGroupsHomeFragment,
 }) => {
-  const classes = useStyles(styles);
   if (!group) { return null }
 
   return (
-    <div className={classes.root}>
-      <Link to={`/groups/${group._id}`}  className={classes.title}>{group.name}</Link>
-      <div  className={classes.location}>
+    <div className={POSTS_ITEM_LIKE_CLASSES}>
+      <Link to={`/groups/${group._id}`}  className={POSTS_ITEM_LIKE_TITLE_CLASSES}>{group.name}</Link>
+      <div  className="mr-2 text-dim40">
         <PostsItemMetaInfo>{ group.location }</PostsItemMetaInfo>
       </div>
-      <div className={classes.links}>
+      <div className="min-w-[132px]">
         <GroupLinks document={group} />
       </div>
     </div>
@@ -97,6 +25,5 @@ const LocalGroupsItem = ({group}: {
 }
 
 export default LocalGroupsItem;
-
 
 

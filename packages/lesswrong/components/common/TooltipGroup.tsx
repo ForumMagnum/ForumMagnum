@@ -3,10 +3,8 @@ import { createPortal } from 'react-dom';
 import type { Placement as PopperPlacementType } from "popper.js"
 import classNames from 'classnames';
 import omit from 'lodash/omit';
-import LWPopper, { styles as popperStyles } from './LWPopper';
+import LWPopper, { LW_POPPER_TOOLTIP_CLASSES } from './LWPopper';
 import type { HoverAnchor } from './withHover';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 interface GroupRelativePlacement {
   relativeTo: "group",
@@ -57,12 +55,6 @@ export const getPopperTarget = (
   return { placement: placement.placement, anchorEl: group.anchorRef.current };
 };
 
-const styles = defineStyles("TooltipGroup", (_theme: ThemeType) => ({
-  tray: {
-    containerType: "inline-size",
-  },
-}));
-
 /**
  * Lets the tooltips of several hover targets be positioned relative to one
  * shared anchor element (the one `anchorRef` is attached to), rather than each
@@ -79,7 +71,6 @@ export const TooltipGroup = ({anchorRef, tray, children}: {
   tray: ReactNode,
   children: ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const [slotElements, setSlotElements] = useState<Record<string, HTMLElement>>({});
   const [openSlotTooltipCount, setOpenSlotTooltipCount] = useState(0);
   const [openTouchVisibleSlotTooltipCount, setOpenTouchVisibleSlotTooltipCount] = useState(0);
@@ -117,7 +108,7 @@ export const TooltipGroup = ({anchorRef, tray, children}: {
       clickable={false}
       hideOnTouchScreens={openTouchVisibleSlotTooltipCount === 0}
     >
-      <div className={classes.tray}>{tray}</div>
+      <div className="@container">{tray}</div>
     </LWPopper>
   </TooltipGroupContext.Provider>;
 };
@@ -144,7 +135,6 @@ export const TooltipSlotContent = ({slot, open, tooltip, hideOnTouchScreens, cla
   className?: string,
   children: ReactNode,
 }) => {
-  const popperClasses = useStyles(popperStyles);
   const group = useContext(TooltipGroupContext);
   if (!group) {
     throw new Error(missingGroupMessage);
@@ -170,8 +160,8 @@ export const TooltipSlotContent = ({slot, open, tooltip, hideOnTouchScreens, cla
 
   return createPortal(
     <div className={classNames(
-      tooltip ? popperClasses.tooltip : popperClasses.default,
-      hideOnTouchScreens && popperClasses.hideOnTouchScreens,
+      tooltip ? LW_POPPER_TOOLTIP_CLASSES : "relative z-lw-popper-tooltip",
+      hideOnTouchScreens && "pointer-coarse:hidden",
       className,
     )}>
       {children}

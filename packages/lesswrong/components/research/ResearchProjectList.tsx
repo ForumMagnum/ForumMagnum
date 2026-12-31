@@ -6,27 +6,13 @@ import { gql } from '@/lib/generated/gql-codegen';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useMutation } from '@apollo/client/react';
 import moment from '@/lib/moment-timezone';
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 import { useCurrentUser } from '../common/withUser';
 import { userIsAdmin } from '@/lib/vulcan-users/permissions';
 import { useNavigate } from '@/lib/routeUtil';
 import ErrorAccessDenied from '../common/ErrorAccessDenied';
 import Loading from '../vulcan-core/Loading';
 import { useMessages } from '../common/withMessages';
-import {
-  researchEyebrow,
-  researchGhostButton,
-  researchMono,
-  researchPrimaryButton,
-  researchScrollbars,
-  researchTextInput,
-  researchCard,
-  researchWarmAlpha,
-  researchCanvas,
-  researchUiSans,
-  researchRadius,
-} from './researchStyleUtils';
+import { RESEARCH_SCROLLBARS_CLASSES, RESEARCH_EYEBROW_CLASSES, RESEARCH_TEXT_INPUT_CLASSES, RESEARCH_PRIMARY_BUTTON_CLASSES } from '@/components/research/researchSharedStyles';
 
 interface ResearchProjectSummary {
   _id: string;
@@ -80,197 +66,6 @@ const SetClaudeCodeOAuthTokenMutation = gql(`
   }
 `);
 
-const styles = defineStyles('ResearchProjectList', (theme: ThemeType) => ({
-  outer: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    minHeight: 0,
-    background: researchCanvas(theme),
-    fontFamily: researchUiSans,
-  },
-  scroll: {
-    flex: 1,
-    minHeight: 0,
-    overflowY: 'auto',
-    ...researchScrollbars(theme),
-  },
-  column: {
-    maxWidth: 640,
-    margin: '0 auto',
-    padding: '11vh 24px 96px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 28,
-  },
-  escapeHatch: {
-    position: 'fixed',
-    top: 14,
-    left: 18,
-    fontFamily: researchMono,
-    fontSize: 11,
-    color: theme.palette.text.dim,
-    textDecoration: 'none',
-    padding: '4px 8px',
-    borderRadius: researchRadius.xs,
-    '&:hover': {
-      color: theme.palette.text.primary,
-      background: researchWarmAlpha(0.05),
-    },
-  },
-  heading: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 6,
-  },
-  eyebrow: researchEyebrow(theme),
-  title: {
-    fontSize: 32,
-    fontWeight: 400,
-    fontFamily: theme.palette.fonts.headerStack,
-    color: theme.palette.text.primary,
-    margin: 0,
-  },
-  newProjectRow: {
-    display: 'flex',
-    gap: 8,
-    alignItems: 'flex-start',
-  },
-  textInput: researchTextInput(theme),
-  newProjectTitle: {
-    flex: 2,
-  },
-  newProjectDescription: {
-    flex: 3,
-  },
-  primaryButton: researchPrimaryButton(theme),
-  ghostButton: researchGhostButton(theme),
-  list: {
-    listStyle: 'none',
-    padding: 0,
-    margin: 0,
-    borderTop: `1px solid ${researchWarmAlpha(0.07)}`,
-  },
-  item: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: 12,
-    padding: '11px 8px',
-    borderBottom: `1px solid ${researchWarmAlpha(0.07)}`,
-    cursor: 'pointer',
-    borderRadius: researchRadius.xs,
-    '&:hover': {
-      background: researchWarmAlpha(0.03),
-    },
-  },
-  itemTitle: {
-    flex: 'none',
-    fontSize: 17,
-    fontWeight: 600,
-    fontFamily: theme.palette.fonts.serifStack,
-    color: theme.palette.text.primary,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    maxWidth: '55%',
-  },
-  itemDescription: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 12.5,
-    color: theme.palette.text.dim,
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  itemDate: {
-    flex: 'none',
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    color: researchWarmAlpha(0.35),
-  },
-  empty: {
-    padding: '20px 8px',
-    color: theme.palette.text.dim,
-    fontSize: 13,
-    fontStyle: 'italic',
-  },
-}));
-
-const claudeCodeTokenStyles = defineStyles('ClaudeCodeToken', (theme: ThemeType) => ({
-  tokenCorner: {
-    position: 'fixed',
-    bottom: 14,
-    right: 18,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-end',
-    gap: 6,
-  },
-  tokenChip: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8,
-    padding: '4px 10px',
-    borderRadius: 999,
-    border: `1px solid ${researchWarmAlpha(0.1)}`,
-    background: researchCanvas(theme),
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    color: theme.palette.text.dim,
-  },
-  tokenChipReplace: {
-    background: 'transparent',
-    border: 'none',
-    color: researchWarmAlpha(0.4),
-    fontSize: 10.5,
-    padding: 0,
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-    textDecoration: 'underline',
-    '&:hover': {
-      color: theme.palette.text.primary,
-    },
-  },
-  tokenChipSuccess: {
-    fontFamily: researchMono,
-    fontSize: 10.5,
-    color: theme.palette.primary.main,
-  },
-  setupCard: {
-    ...researchCard(theme),
-    padding: 18,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 4,
-  },
-  setupCardLabel: {
-    fontSize: 14,
-    fontWeight: 600,
-    color: theme.palette.text.primary,
-    marginBottom: 2,
-  },
-  setupCardDescription: {
-    fontSize: 12.5,
-    color: theme.palette.text.dim,
-    lineHeight: 1.45,
-    marginBottom: 12,
-  },
-  setupCardRow: {
-    display: 'flex',
-    gap: 8,
-    alignItems: 'flex-start',
-  },
-  textInput: researchTextInput(theme),
-  primaryButton: researchPrimaryButton(theme),
-  ghostButton: researchGhostButton(theme),
-  inlineError: {
-    fontSize: 12,
-    color: theme.palette.error.main,
-    marginTop: 4,
-  },
-}));
-
 const TOKEN_HINT = 'Run `claude setup-token` locally and paste the result.';
 
 function getTokenSaveErrorMessage(error: unknown) {
@@ -282,7 +77,6 @@ function getTokenSaveErrorMessage(error: unknown) {
 }
 
 const ResearchProjectList = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
   const [newTitle, setNewTitle] = useState('');
@@ -350,13 +144,13 @@ const ResearchProjectList = () => {
   };
 
   return (
-    <div className={classes.outer}>
-      <a className={classes.escapeHatch} href="/">← LessWrong</a>
-      <div className={classes.scroll}>
-        <div className={classes.column}>
-          <div className={classes.heading}>
-            <span className={classes.eyebrow}>Research workspace</span>
-            <h1 className={classes.title}>Projects</h1>
+    <div className="flex h-full min-h-0 flex-col bg-research-canvas font-research-sans">
+      <a className="fixed top-3.5 left-[18px] rounded-[6px] px-2 py-1 font-research-mono text-[11px] text-dim no-underline hover:bg-research-warm/5 hover:text-primary" href="/">← LessWrong</a>
+      <div className={classNames(RESEARCH_SCROLLBARS_CLASSES, "min-h-0 flex-1 overflow-y-auto")}>
+        <div className="mx-auto flex max-w-[640px] flex-col gap-7 px-6 pt-[11vh] pb-24">
+          <div className="flex flex-col gap-1.5">
+            <span className={RESEARCH_EYEBROW_CLASSES}>Research workspace</span>
+            <h1 className="m-0 font-header text-[32px] font-normal text-primary">Projects</h1>
           </div>
 
           {(!tokenIsSet || replacingToken) && (
@@ -367,9 +161,9 @@ const ResearchProjectList = () => {
             />
           )}
 
-          <div className={classes.newProjectRow}>
+          <div className="flex items-start gap-2">
             <input
-              className={classNames(classes.textInput, classes.newProjectTitle)}
+              className={classNames(RESEARCH_TEXT_INPUT_CLASSES, "flex-2")}
               name="research-project-title"
               placeholder="Project title"
               value={newTitle}
@@ -378,7 +172,7 @@ const ResearchProjectList = () => {
               autoComplete="off"
             />
             <input
-              className={classNames(classes.textInput, classes.newProjectDescription)}
+              className={classNames(RESEARCH_TEXT_INPUT_CLASSES, "flex-3")}
               name="research-project-description"
               placeholder="Description (optional)"
               value={newDescription}
@@ -388,7 +182,7 @@ const ResearchProjectList = () => {
             />
             <button
               type="button"
-              className={classes.primaryButton}
+              className={RESEARCH_PRIMARY_BUTTON_CLASSES}
               onClick={handleCreate}
               disabled={creating || !newTitle.trim()}
             >
@@ -398,11 +192,11 @@ const ResearchProjectList = () => {
 
           {loading && projects.length === 0 ? <Loading /> : null}
           {!loading && projects.length === 0 ? (
-            <div className={classes.empty}>
+            <div className="px-2 py-5 text-[13px] text-dim italic">
               No research projects yet — create one above to get started.
             </div>
           ) : (
-            <ul className={classes.list}>
+            <ul className="m-0 list-none border-t border-research-warm/7 p-0">
               {projects.map((project) => (
                 <ProjectListItem
                   key={project._id}
@@ -434,15 +228,14 @@ function ClaudeCodeTokenChip({
   saveMessage: string | null;
   onReplaceClick: () => void;
 }) {
-  const classes = useStyles(claudeCodeTokenStyles);
   return (
-    <div className={classes.tokenCorner}>
-      {saveMessage && <span className={classes.tokenChipSuccess}>{saveMessage}</span>}
-      <span className={classes.tokenChip}>
+    <div className="fixed right-[18px] bottom-3.5 flex flex-col items-end gap-1.5">
+      {saveMessage && <span className="font-research-mono text-[10.5px] text-primary-main">{saveMessage}</span>}
+      <span className="inline-flex items-center gap-2 rounded-full border border-research-warm/10 bg-research-canvas px-2.5 py-1 font-research-mono text-[10.5px] text-dim">
         <span>claude token ✓</span>
         <button
           type="button"
-          className={classes.tokenChipReplace}
+          className="cursor-pointer border-none bg-transparent p-0 [font-family:inherit] text-[10.5px] text-research-warm/40 underline hover:text-primary"
           onClick={onReplaceClick}
         >replace</button>
       </span>
@@ -459,7 +252,6 @@ function ClaudeCodeTokenSetup({
   onCancel: () => void;
   onSaved: () => Promise<void>;
 }) {
-  const classes = useStyles(claudeCodeTokenStyles);
   const { flash } = useMessages();
   const [tokenDraft, setTokenDraft] = useState('');
   const [tokenError, setTokenError] = useState<string | null>(null);
@@ -493,14 +285,14 @@ function ClaudeCodeTokenSetup({
   };
 
   return (
-    <div className={classes.setupCard}>
-      <div className={classes.setupCardLabel}>
+    <div className="flex flex-col gap-1 rounded-[12px] border border-research-warm/8 bg-research-canvas p-[18px] shadow-[0_1px_2px_--alpha(var(--lw-color-research-warm)/4%)] [corner-shape:squircle]">
+      <div className="mb-0.5 text-[14px] font-semibold text-primary">
         {tokenIsSet ? 'Replace Claude Code token' : 'Set up your Claude Code token'}
       </div>
-      <div className={classes.setupCardDescription}>{TOKEN_HINT}</div>
-      <div className={classes.setupCardRow}>
+      <div className="mb-3 text-[12.5px] leading-[1.45] text-dim">{TOKEN_HINT}</div>
+      <div className="flex items-start gap-2">
         <input
-          className={classes.textInput}
+          className={RESEARCH_TEXT_INPUT_CLASSES}
           type="password"
           name="research-claude-token"
           placeholder="Paste OAuth token"
@@ -516,7 +308,7 @@ function ClaudeCodeTokenSetup({
         {tokenIsSet && (
           <button
             type="button"
-            className={classes.ghostButton}
+            className="inline-flex cursor-pointer appearance-none items-center justify-center gap-1.5 rounded-[10px] border border-research-warm/14 bg-research-canvas px-3.5 py-[7px] font-research-sans text-[13px] leading-[1.2] font-medium whitespace-nowrap text-primary transition-[border-color,background-color] duration-120 ease-standard [corner-shape:squircle] hover:border-research-warm/24 hover:bg-research-warm/3 disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => { onCancel(); setTokenDraft(''); setTokenError(null); }}
             disabled={saving}
           >
@@ -525,14 +317,14 @@ function ClaudeCodeTokenSetup({
         )}
         <button
           type="button"
-          className={classes.primaryButton}
+          className={RESEARCH_PRIMARY_BUTTON_CLASSES}
           onClick={handleSave}
           disabled={saving || !tokenDraft.trim()}
         >
           {saving ? 'Saving…' : 'Save token'}
         </button>
       </div>
-      {tokenError && <div className={classes.inlineError}>{tokenError}</div>}
+      {tokenError && <div className="mt-1 text-[12px] text-error-main">{tokenError}</div>}
     </div>
   );
 }
@@ -544,12 +336,11 @@ function ProjectListItem({
   project: ResearchProjectSummary;
   onOpen: () => void;
 }) {
-  const classes = useStyles(styles);
   return (
-    <li className={classes.item} onClick={onOpen}>
-      <span className={classes.itemTitle}>{project.title}</span>
-      <span className={classes.itemDescription}>{project.description ?? ''}</span>
-      <span className={classes.itemDate}>{moment(project.createdAt).format('MMM D')}</span>
+    <li className="flex cursor-pointer items-baseline gap-3 rounded-[6px] border-b border-research-warm/7 px-2 py-[11px] hover:bg-research-warm/3" onClick={onOpen}>
+      <span className="max-w-[55%] flex-none truncate font-serif text-[17px] font-semibold text-primary">{project.title}</span>
+      <span className="min-w-0 flex-1 truncate text-[12.5px] text-dim">{project.description ?? ''}</span>
+      <span className="flex-none font-research-mono text-[10.5px] text-research-warm/35">{moment(project.createdAt).format('MMM D')}</span>
     </li>
   );
 }

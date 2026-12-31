@@ -1,76 +1,11 @@
 import React from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
+import classNames from 'classnames';
 import LWDialog from '../common/LWDialog';
 import { DialogContent } from '../widgets/DialogContent';
 import ForumIcon from '../common/ForumIcon';
 import QuickTakesEntry from '../quickTakes/QuickTakesEntry';
 import { useDisableBodyScroll } from '../hooks/useDisableBodyScroll';
 import { useVisualViewportRect } from '../hooks/useVisualViewportRect';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("UltraFeedQuickTakeDialog", (theme: ThemeType) => ({
-  dialogPaper: {
-    overflow: 'hidden',
-  },
-  visibleArea: {
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  dialogContent: {
-    padding: '0 !important',
-    overflowY: 'auto',
-  },
-  stickyHeader: {
-    height: 64,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    position: 'relative',
-    flexShrink: 0,
-    backgroundColor: theme.palette.ultrafeedModalHeader.background,
-    borderBottom: theme.palette.border.faint,
-    zIndex: 1,
-    padding: '12px 20px',
-    [breakpoints.down('sm')]: {
-      padding: '4px 12px',
-      height: 56,
-    }
-  },
-  headerTitle: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: '1.4rem',
-    fontWeight: 600,
-    margin: '0 auto',
-    paddingRight: 36, // to center title, account for close button width
-  },
-  closeButton: {
-    width: 36,
-    height: 36,
-    color: theme.palette.grey[600],
-    backgroundColor: theme.palette.grey[200],
-    borderRadius: 4,
-    padding: 6,
-    cursor: 'pointer',
-    fontSize: 36,
-    '&:hover': {
-      color: theme.palette.grey[700],
-    },
-    '& svg': {
-      display: 'block',
-    }
-  },
-  formWrapper: {
-    padding: 16,
-    borderRadius: 0,
-    '& .form-component-EditorFormComponent': {
-      marginTop: 0,
-      marginBottom: 12,
-      borderRadius: 4,
-      '--lexical-comment-min-height': '150px',
-    },
-  },
-}));
 
 type UltraFeedQuickTakeDialogProps = {
   onClose: () => void;
@@ -78,7 +13,6 @@ type UltraFeedQuickTakeDialogProps = {
 }
 
 const UltraFeedQuickTakeDialog = ({ onClose, currentUser }: UltraFeedQuickTakeDialogProps) => {
-  const classes = useStyles(styles);
   const visualViewportRect = useVisualViewportRect();
 
   useDisableBodyScroll();
@@ -95,22 +29,26 @@ const UltraFeedQuickTakeDialog = ({ onClose, currentUser }: UltraFeedQuickTakeDi
       maxWidth={false}
       disableBackdropClick
       backdrop="none"
-      paperClassName={classes.dialogPaper}
+      paperClassName="overflow-hidden!"
     >
-      <div className={classes.visibleArea} style={visibleAreaStyle}>
-        <div className={classes.stickyHeader}>
+      <div className="flex h-full flex-col" style={visibleAreaStyle}>
+        <div className="relative z-1 flex h-16 shrink-0 items-center justify-start border-b border-grey-alpha/10 bg-[light-dark(rgba(255,255,255,.95),rgba(50,50,50,.98))] px-5 py-3 max-md:h-14 max-md:px-3 max-md:py-1">
           <ForumIcon
             icon="Close"
             onClick={onClose}
-            className={classes.closeButton}
+            className="cursor-pointer rounded-[4px] bg-grey-200 p-1.5 text-grey-600 [--icon-size:36px] hover:text-grey-700 [&_svg]:block"
           />
-          <div className={classes.headerTitle}>New quick take</div>
+          <div className={classNames(
+            "mx-auto my-0 text-[1.4rem] font-semibold",
+            // to center title, account for close button width
+            "pr-9",
+          )}>New quick take</div>
         </div>
-        <DialogContent className={classes.dialogContent}>
+        <DialogContent className="overflow-y-auto p-0!">
           <QuickTakesEntry
             currentUser={currentUser}
             successCallback={onClose}
-            className={classes.formWrapper}
+            className="rounded-none! p-4 [&_.form-component-EditorFormComponent]:mt-0 [&_.form-component-EditorFormComponent]:mb-3! [&_.form-component-EditorFormComponent]:rounded-[4px]! [&_.form-component-EditorFormComponent]:[--lexical-comment-min-height:150px]"
             cancelCallback={onClose}
             defaultExpanded={true}
             defaultFocus={true}

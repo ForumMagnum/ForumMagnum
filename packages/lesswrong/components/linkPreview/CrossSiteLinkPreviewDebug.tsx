@@ -3,56 +3,12 @@
 import React from "react";
 import { useQuery } from "@/lib/crud/useQuery";
 import LWDialog from "@/components/common/LWDialog";
-import { defineStyles, useStyles } from "@/components/hooks/useStyles";
 import ContentStyles from "@/components/common/ContentStyles";
 import { gql } from "@/lib/generated/gql-codegen";
 import XPostPreview from "./XPostPreview";
 import { getXStatusId } from "@/lib/classifyLink";
 
-const styles = defineStyles("CrossSiteLinkPreviewDebug", (theme: ThemeType) => ({
-  dialogPaper: {
-    width: 860,
-    maxWidth: "min(860px, 96vw)",
-  },
-  root: {
-    padding: 16,
-  },
-  heading: {
-    ...theme.typography.display1,
-    marginTop: 0,
-    marginBottom: 8,
-  },
-  metaLine: {
-    ...theme.typography.body2,
-    color: theme.palette.text.dim45,
-    marginBottom: 12,
-  },
-  debugBlock: {
-    marginBottom: 12,
-    "& > strong": {
-      display: "block",
-      marginBottom: 6,
-    },
-    "& pre": {
-      margin: 0,
-      whiteSpace: "pre-wrap",
-      wordBreak: "break-word",
-      maxHeight: 220,
-      overflowY: "auto",
-      background: theme.palette.greyAlpha(0.05),
-      borderRadius: theme.borderRadius.default,
-      padding: 8,
-      fontSize: "0.82rem",
-    },
-  },
-  renderedHtml: {
-    marginTop: 8,
-    "& p": {
-      marginTop: 4,
-      marginBottom: 4,
-    },
-  },
-}));
+const DEBUG_BLOCK_CLASSES = "mb-3 [&_pre]:m-0 [&_pre]:max-h-[220px] [&_pre]:overflow-y-auto [&_pre]:bg-grey-alpha/5 [&_pre]:p-2 [&_pre]:text-[0.82rem] [&_pre]:wrap-anywhere [&_pre]:whitespace-pre-wrap [&>strong]:mb-1.5 [&>strong]:block";
 
 function getDebugBlockValue(value: string | null | undefined): string {
   return value || "(not found)";
@@ -78,7 +34,6 @@ const CrossSiteLinkPreviewDebugQuery = gql(`
 `);
 
 const CrossSiteLinkPreviewDebugContent = ({ url }: { url: string }) => {
-  const classes = useStyles(styles);
   const { data, loading } = useQuery(CrossSiteLinkPreviewDebugQuery, {
     variables: {
       url,
@@ -101,40 +56,40 @@ const CrossSiteLinkPreviewDebugContent = ({ url }: { url: string }) => {
   const title = previewData?.title || url;
 
   return (
-    <div className={classes.root}>
-      <h2 className={classes.heading}>Link Preview Debug</h2>
-      <div className={classes.metaLine}>
+    <div className="p-4">
+      <h2 className="type-display1 mt-0 mb-2">Link Preview Debug</h2>
+      <div className="mb-3 type-body2 text-dim45">
         {loading ? "Loading debug data..." : `Title: ${title}`}
       </div>
       {!loading && (
-        <div className={classes.metaLine}>
+        <div className="mb-3 type-body2 text-dim45">
           Status: {previewData?.status || "unknown"}
           {previewData?.error ? ` | Error: ${previewData.error}` : ""}
         </div>
       )}
-      <div className={classes.debugBlock}>
+      <div className={DEBUG_BLOCK_CLASSES}>
         <strong>Title Source</strong>
         <pre>{loading ? "Loading..." : getDebugBlockValue(previewData?.debugTitleSource)}</pre>
       </div>
-      <div className={classes.debugBlock}>
+      <div className={DEBUG_BLOCK_CLASSES}>
         <strong>Image Source</strong>
         <pre>{loading ? "Loading..." : getDebugBlockValue(previewData?.debugImageSource)}</pre>
       </div>
-      <div className={classes.debugBlock}>
+      <div className={DEBUG_BLOCK_CLASSES}>
         <strong>Description Source</strong>
         <pre>{loading ? "Loading..." : getDebugBlockValue(previewData?.debugHtmlSource)}</pre>
       </div>
-      <div className={classes.debugBlock}>
+      <div className={DEBUG_BLOCK_CLASSES}>
         <strong>Rendered Description HTML</strong>
         <pre>{loading ? "Loading..." : getDebugBlockValue(previewHtml)}</pre>
       </div>
       {previewHtml && (
-        <div className={classes.debugBlock}>
+        <div className={DEBUG_BLOCK_CLASSES}>
           <strong>Rendered Preview</strong>
           {getXStatusId(new URL(url)) ? (
             <XPostPreview html={previewHtml} imageUrl={fullPreview.imageUrl} />
           ) : (
-            <ContentStyles contentType="comment" className={classes.renderedHtml}>
+            <ContentStyles contentType="comment" className="mt-2 [&_p]:my-1">
               <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
             </ContentStyles>
           )}
@@ -155,14 +110,12 @@ const CrossSiteLinkPreviewDebug = ({
   onClose?: () => void;
   inline?: boolean;
 }) => {
-  const classes = useStyles(styles);
-
   if (inline) {
     return <CrossSiteLinkPreviewDebugContent url={url} />;
   }
 
   return (
-    <LWDialog open={!!open} onClose={onClose} paperClassName={classes.dialogPaper}>
+    <LWDialog open={!!open} onClose={onClose} paperClassName="w-[860px] max-w-[min(860px,96vw)]">
       <CrossSiteLinkPreviewDebugContent url={url} />
     </LWDialog>
   );

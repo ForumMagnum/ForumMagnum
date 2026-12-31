@@ -4,51 +4,11 @@ import { useCurrentUser } from '../common/withUser';
 import { usePersonalBlogpostInfo } from './usePersonalBlogpostInfo';
 import { userHasNewTagSubscriptions } from '../../lib/betas';
 import AddTagButton from "./AddTagButton";
-import FilterMode, { filteringStyles } from './FilterMode';
+import FilterMode from './FilterMode';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { type QueryRef } from '@apollo/client/react';
 import { type ResultOf } from '@graphql-typed-document-node/core';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { useReadSuggestedTags, type TagBasicInfoMultiQuery } from '../hooks/useFilterSettings';
-
-const styles = defineStyles("TagFilterSettings", (theme: ThemeType) => ({
-  root: {
-    marginLeft: "auto",
-    ...theme.typography.commentStyle,
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: "4px",
-    marginBottom: 4,
-  },
-  addButton: {
-    backgroundColor: theme.palette.panelBackground.default,
-    ...(theme.dark && {
-      backgroundColor: theme.palette.tab.inactive.bannerAdBackground,
-      backdropFilter: theme.palette.filters.bannerAdBlurMedium,
-    }),
-    paddingLeft: 10,
-    paddingTop: 8,
-    paddingBottom: 8,
-    paddingRight: 10,
-    borderRadius: 3,
-    fontWeight: 700,
-    marginBottom: 4,
-    cursor: "pointer",
-    border: `1px solid light-dark(${theme.palette.grey[200]},${theme.palette.greyAlpha(0.07)})`,
-  },
-  flexWrapEndGrow: {
-    flexGrow: 9999999,
-  },
-  personalTooltip: {
-    ...filteringStyles(theme),
-  },
-  personalAndPlus: {
-    gap: "4px",
-    display: "flex",
-    alignItems: "center"
-  }
-}));
 
 const TagFilterSettingsInner = ({
   filterSettings,
@@ -65,7 +25,6 @@ const TagFilterSettingsInner = ({
   removeTagFilter: (tagId: string) => void,
   flexWrapEndGrow?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
 
   const {
@@ -89,7 +48,7 @@ const TagFilterSettingsInner = ({
       </SuspenseWrapper>
   
       {/* Combine these two in one div to make sure that there's never a single element on the second row, if there's overflow */}
-      <div className={classes.personalAndPlus}>
+      <div className="flex items-center gap-1">
         {setPersonalBlogFilter && <FilterMode
           label={personalBlogpostName}
           description={personalBlogpostTooltip}
@@ -106,10 +65,10 @@ const TagFilterSettingsInner = ({
             setTagFilter({tagId, tagName, filterMode: defaultFilterMode})
           }
         }}>
-          <span className={classes.addButton}>+</span>
+          <span className="mb-1 cursor-pointer rounded-sm border border-grey-200 bg-panel-default px-2.5 py-2 font-bold dark:border-grey-alpha/7 dark:bg-always-black/30 dark:backdrop-blur-[4px]">+</span>
         </AddTagButton>
       </div>
-      {flexWrapEndGrow && <div className={classes.flexWrapEndGrow} />}
+      {flexWrapEndGrow && <div className="grow-9999999" />}
   </>
 }
 
@@ -173,8 +132,7 @@ const TagFilterSettings = ({
   removeTagFilter: (tagId: string) => void,
   flexWrapEndGrow?: boolean,
 }) => {
-  const classes = useStyles(styles);
-  return <span className={classes.root}>
+  return <span className="mb-1 ml-auto flex flex-wrap items-center gap-1 type-content-numerals">
     <SuspenseWrapper name="TagFilterSettings">
       <TagFilterSettingsInner
         filterSettings={filterSettings}

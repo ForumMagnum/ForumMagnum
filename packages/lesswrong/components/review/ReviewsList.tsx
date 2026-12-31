@@ -12,8 +12,6 @@ import Loading from "../vulcan-core/Loading";
 import { MenuItem } from "../common/Menus";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListWithParentMetadataMultiQuery = gql(`
   query multiCommentReviewsListQuery($selector: CommentSelector, $limit: Int, $enableTotal: Boolean) {
@@ -26,15 +24,6 @@ const CommentsListWithParentMetadataMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ReviewsList', (theme: ThemeType) => ({
-  root: {
-    padding: 16,
-    paddingTop: 0,
-    marginTop: -24,
-    backgroundColor: theme.palette.background.translucentBackground
-  }
-}))
-
 const sortOptions = new TupleSet(["top", "new"] as const);
 export type ReviewSortOption = UnionOf<typeof sortOptions>;
 
@@ -43,7 +32,6 @@ export const ReviewsList = ({title, defaultSort, reviewYear}: {
   defaultSort: ReviewSortOption,
   reviewYear?: ReviewYear
 }) => {
-  const classes = useStyles(styles);
   const [sortReviews, setSortReviews ] = useState<string>(defaultSort)
   
   const { data, loading } = useQuery(CommentsListWithParentMetadataMultiQuery, {
@@ -61,7 +49,7 @@ export const ReviewsList = ({title, defaultSort, reviewYear}: {
     if (sortReviews === "new") return -(new Date(obj.postedAt))
   })
   
-  return <div className={classes.root}>
+  return <div className="-mt-6 bg-translucent-background px-4 pb-4">
         <SectionTitle title={title}>
           <Select
             value={sortReviews}

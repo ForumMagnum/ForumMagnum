@@ -4,19 +4,7 @@ import React from 'react';
 import { Link } from '../../lib/reactRouterWrapper';
 import SingleColumnSection from "../common/SingleColumnSection";
 import { Typography } from "../common/Typography";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { loginErrorCodes, loginWarningCodes, sanitizeLoginReturnTo } from '@/lib/auth/loginNotices';
-
-const styles = defineStyles('LoginNotice', (theme: ThemeType) => ({
-  root: {
-    backgroundColor: theme.palette.panelBackground.default,
-    width: '100%',
-    padding: 32,
-    '& a': {
-      color: theme.palette.primary.main,
-    },
-  },
-}));
 
 const LoginNoticeMessage = ({ error, warning, returnTo }: {
   error?: string,
@@ -51,10 +39,8 @@ const LoginNotice = ({ error, warning, returnTo }: {
   warning?: string,
   returnTo?: string,
 }) => {
-  const classes = useStyles(styles);
-
   return <SingleColumnSection>
-    <div className={classes.root}>
+    <div className="w-full bg-panel-default p-8 [&_a]:text-primary-main">
       <LoginNoticeMessage error={error} warning={warning} returnTo={returnTo} />
     </div>
   </SingleColumnSection>

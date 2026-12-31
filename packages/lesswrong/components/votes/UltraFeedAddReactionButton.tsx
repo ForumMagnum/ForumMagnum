@@ -1,5 +1,4 @@
 import React, { useState, useRef } from 'react';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import classNames from 'classnames';
 import { useTracking } from "../../lib/analyticsEvents";
 import { useNamesAttachedReactionsVoting } from './lwReactions/NamesAttachedReactionsVoteOnComment';
@@ -9,57 +8,11 @@ import PopperCard from "../common/PopperCard";
 import LWClickAwayListener from "../common/LWClickAwayListener";
 import UltraFeedReactionsPalette from './UltraFeedReactionsPalette';
 import { AddReactionIcon } from '../icons/AddReactionIcon';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles('UltraFeedAddReactionButton', (theme: ThemeType) => ({
-  addReactionButton: {
-    marginLeft: 12,
-    opacity: 0.7,
-    position: "relative",
-    top: 0,
-    color: theme.palette.ultraFeed.dim,
-    display: 'flex',
-    marginRight: 6,
-    alignItems: 'center',
-    cursor: 'pointer',
-    '& .react-hover-style': {
-      filter: 'opacity(1)',
-    },
-    '& svg': {
-      filter: 'opacity(1)',
-      height: 18,
-      width: 18,
-      [breakpoints.down('sm')]: {
-        height: 21,
-        width: 21,
-      },
-    },
-    '&:hover': {
-      opacity: 1,
-    },
-    [breakpoints.down('sm')]: {
-      opacity: 1,
-      marginLeft: 6,
-      top: 0,
-    }
-  },
-  hideOnMobile: {
-    [breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  },
-  hoverBallot: {
-    fontFamily: theme.typography.commentStyle.fontFamily,
-    paddingTop: 12,
-    width: 300,
-  },
-}));
 
 const UltraFeedAddReactionButton = ({voteProps, hideOnMobileIfReactions}: {
   voteProps: VotingProps<VoteableTypeClient>,
   hideOnMobileIfReactions?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLElement|null>(null);
   const { captureEvent } = useTracking();
@@ -83,9 +36,8 @@ const UltraFeedAddReactionButton = ({voteProps, hideOnMobileIfReactions}: {
         !open && captureEvent("ultraFeedReactPaletteOpened", {open: true})
       }}
       className={classNames(
-        classes.addReactionButton, 
-        "react-hover-style",
-        { [classes.hideOnMobile]: hideOnMobileIfReactions }
+        "react-hover-style relative top-0 mr-1.5 ml-3 flex cursor-pointer items-center text-ultra-feed-dim opacity-70 hover:opacity-100 max-md:ml-1.5 max-md:opacity-100 [&_.react-hover-style]:filter-[opacity(1)] [&_svg]:size-[18px] [&_svg]:filter-[opacity(1)] max-md:[&_svg]:size-[21px]",
+        hideOnMobileIfReactions && "max-md:hidden",
       )}
     >
       <AddReactionIcon />
@@ -99,7 +51,7 @@ const UltraFeedAddReactionButton = ({voteProps, hideOnMobileIfReactions}: {
           setOpen(false)
           captureEvent("ultraFeedReactPaletteClosed", {open: false})
         }}>
-          <div className={classes.hoverBallot}>
+          <div className="w-[300px] pt-3">
             <UltraFeedReactionsPalette
               getCurrentUserReactionVote={getCurrentUserReactionVote}
               toggleReaction={handleToggleReaction}

@@ -22,8 +22,6 @@ import SunshineNewUsersInfo from "./SunshineNewUsersInfo";
 import UsersName from "../users/UsersName";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const PostsListUpdateMutation = gql(`
   mutation updatePostSunshineReportedItem1($selector: SelectorInput!, $data: UpdatePostDataInput!) {
@@ -55,27 +53,11 @@ const UnclaimedReportsListUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles('SunshineReportedItem', (_theme: ThemeType) => ({
-  reportedUser: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    columnGap: 4
-  },
-  reportedUserIcon: {
-    height: 12,
-    width: 12,
-  },
-  postTitle: {
-    fontSize: 28,
-  }
-}));
-
 const SunshineReportedItem = ({report, currentUser, refetch}: {
   report: UnclaimedReportsList,
   currentUser: UsersCurrent,
   refetch: () => void
 }) => {
-  const classes = useStyles(styles);
   const { hover, anchorEl, eventHandlers } = useHover();
   const [updateReport] = useMutation(UnclaimedReportsListUpdateMutation);
   const [updateComment] = useMutation(CommentsListWithParentMetadataUpdateMutation);
@@ -149,7 +131,7 @@ const SunshineReportedItem = ({report, currentUser, refetch}: {
               comments={[comment]}
             />}
             {post && !comment && <div>
-              <div className={classes.postTitle}>
+              <div className="text-[28px]">
                 <PostsTitle post={post}/>
               </div>
               <PostsHighlight post={post} maxLengthWords={600}/>
@@ -164,9 +146,9 @@ const SunshineReportedItem = ({report, currentUser, refetch}: {
             <br/>
           </>}
           {reportedUser && <div>
-            <Link to={report.link} className={classes.reportedUser}>
+            <Link to={report.link} className="inline-flex items-center gap-x-1">
               <strong><UsersName user={reportedUser} simple={true} /></strong>
-              <PersonOutlineIcon className={classes.reportedUserIcon}/>
+              <PersonOutlineIcon className="size-3"/>
             </Link>
           </div>}
           <em>"{ report.description }"</em> – <UsersName user={report.user} />, <FormatDate date={report.createdAt}/>

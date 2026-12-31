@@ -18,7 +18,6 @@ import { useCurrentUser } from "../common/withUser";
 import { gql } from "@/lib/generated/gql-codegen";
 import { generateTokenRoute } from "@/lib/fmCrosspost/routes";
 import { TypedFieldApi } from "@/components/tanstack-form-components/BaseAppForm";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import Loading from "../vulcan-core/Loading";
 
 const UsersCrosspostInfoQuery = gql(`
@@ -31,36 +30,7 @@ const UsersCrosspostInfoQuery = gql(`
   }
 `);
 
-const styles = defineStyles('FMCrosspostControl', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    flexDirection: "column",
-    "& .MuiTypography-root": {
-      color: theme.palette.text.normal,
-    },
-  },
-  link: {
-    color: theme.palette.primary.main,
-  },
-  crosspostMessage: {
-    marginBottom: 12,
-  },
-  button: {
-    background: theme.palette.buttons.imageUpload.background,
-    "&:hover": {
-      background: theme.palette.buttons.imageUpload.hoverBackground,
-    },
-    color: theme.palette.text.invertedBackgroundText,
-  },
-  buttonIcon: {
-    fontSize: 18,
-    marginRight: 8,
-  },
-  error: {
-    color: theme.palette.error.main,
-    margin: "8px 0",
-  },
-}));
+const BUTTON_CLASSES = "bg-image-upload text-inverted-background-text hover:bg-image-upload-hover";
 
 /**
  * FMCrosspostAccount displays the user's account on the other platform after
@@ -70,7 +40,6 @@ const FMCrosspostAccount = ({fmCrosspostUserId}: {
   fmCrosspostUserId: string,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const apolloClient = useForeignApolloClient();
   const { loading, data } = useQuery(UsersCrosspostInfoQuery, {
     variables: { documentId: fmCrosspostUserId },
@@ -82,9 +51,9 @@ const FMCrosspostAccount = ({fmCrosspostUserId}: {
   if (!document || loading) {
     return <Loading/>
   }
-  return <div className={classes.crosspostMessage}>
+  return <div className="mb-3">
     This post will be crossposted to {fmCrosspostSiteNameSetting.get(forumType)} by
-    your account <a className={classes.link} href={link} target="_blank" rel="noreferrer">
+    your account <a className="text-primary-main" href={link} target="_blank" rel="noreferrer">
       {document.username}
     </a>
   </div>
@@ -102,7 +71,6 @@ const FMCrosspostAuth = ({fmCrosspostUserId, loading, onClickLogin, onClickUnlin
   onClickUnlink: () => void,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
 
   if (loading) {
     return (
@@ -114,16 +82,16 @@ const FMCrosspostAuth = ({fmCrosspostUserId, loading, onClickLogin, onClickUnlin
     ? (
       <div>
         <FMCrosspostAccount fmCrosspostUserId={fmCrosspostUserId} />
-        <Button onClick={onClickUnlink} className={classes.button}>
-          <UnlinkIcon className={classes.buttonIcon} />
+        <Button onClick={onClickUnlink} className={BUTTON_CLASSES}>
+          <UnlinkIcon className="mr-2 text-[18px]" />
           Unlink this account
         </Button>
       </div>
     )
     :(
       <div>
-        <Button onClick={onClickLogin} className={classes.button}>
-          <LoginIcon className={classes.buttonIcon} />
+        <Button onClick={onClickLogin} className={BUTTON_CLASSES}>
+          <LoginIcon className="mr-2 text-[18px]" />
           Login to {fmCrosspostSiteNameSetting.get(forumType)} to enable crossposting
         </Button>
       </div>
@@ -140,7 +108,6 @@ export const FMCrosspostControl = ({ field }: {
   field: TypedFieldApi<{ isCrosspost: boolean, hostedHere?: boolean | null, foreignPostId?: string | null } | null | undefined>
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const {isCrosspost} = field.state.value ?? {};
   if (!currentUser) throw new Error("FMCrosspostControl should only appear when logged in");
@@ -185,7 +152,7 @@ export const FMCrosspostControl = ({ field }: {
   }
 
   return (
-    <div className={classes.root}>
+    <div className="flex flex-col [&_.MuiTypography-root]:text-normal">
       <FormControlLabel
         label={`Crosspost to ${fmCrosspostSiteNameSetting.get(forumType)}`}
         control={
@@ -201,7 +168,7 @@ export const FMCrosspostControl = ({ field }: {
           />
         }
       />
-      {error && <div className={classes.error}>Error: {error}</div>}
+      {error && <div className="my-2 text-error-main">Error: {error}</div>}
       {!error && isCrosspost &&
         <FMCrosspostAuth
           fmCrosspostUserId={document?.fmCrosspostUserId ?? undefined}

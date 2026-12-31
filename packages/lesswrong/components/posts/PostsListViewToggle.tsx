@@ -6,41 +6,6 @@ import { NEW_POSTS_LIST_VIEW_TOGGLE_COOKIE } from "../../lib/cookies/cookies";
 import moment from "moment";
 import ForumDropdown from "../common/ForumDropdown";
 import { useCurrentTime } from "@/lib/utils/timeUtil";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("PostsListViewToggle", (theme: ThemeType) => ({
-  root: {
-    position: "relative",
-  },
-  flag: {
-    position: "absolute",
-    right: -34,
-    top: 8,
-    width: 34,
-    height: 18,
-    padding: "2px 4px",
-    background: theme.palette.primary.main,
-    color: theme.palette.text.alwaysWhite,
-    borderRadius: theme.borderRadius.small,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 11,
-    fontWeight: 600,
-    [breakpoints.down("sm")]: {
-      display: "none",
-    },
-  },
-  flagPoint: {
-    position: "absolute",
-    top: 6,
-    left: -3,
-    width: 6,
-    height: 6,
-    transform: "scaleY(70%) rotate(45deg)",
-    background: theme.palette.primary.main,
-  },
-}));
 
 const options = {
   card: {label: "Card view", icon: "CardView"},
@@ -74,7 +39,6 @@ const getCookieData = (data: unknown): ViewToggleCookieData => {
 }
 
 const PostsListViewToggle = () => {
-  const classes = useStyles(styles);
   const {captureEvent} = useTracking();
 
   /*
@@ -121,18 +85,18 @@ const PostsListViewToggle = () => {
     }
   }, [setView, captureEvent]);
   return (
-    <div className={classes.root} onClick={onClick}>
+    <div className="relative" onClick={onClick}>
       <ForumDropdown
         value={view}
         options={options}
         onSelect={onSelect}
         paddingSize={24}
         useIconLabel
-        className={classes.root}
+        className="relative"
       />
       {showFlag &&
-        <div className={classes.flag}>
-          <div className={classes.flagPoint} />
+        <div className="absolute top-2 -right-[34px] h-[18px] w-[34px] rounded-sm bg-primary-main px-1 py-0.5 font-sans text-[11px] font-semibold text-always-white max-md:hidden">
+          <div className="absolute top-1.5 -left-[3px] size-1.5 transform-[scaleY(70%)_rotate(45deg)] bg-primary-main" />
           NEW
         </div>
       }

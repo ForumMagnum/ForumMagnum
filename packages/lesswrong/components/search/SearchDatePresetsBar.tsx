@@ -1,57 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import CalendarDaysIcon from '@heroicons/react/24/outline/CalendarDaysIcon';
 import { SearchDatePeriod, SearchDateRange, allTime, searchDatePeriods } from '@/lib/search/searchFilters';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import SearchSegmentedControl, { SearchSegment, foldSegmentsBelow } from './SearchSegmentedControl';
+import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
 
-const styles = defineStyles("SearchDatePresetsBar", (theme: ThemeType) => ({
-  root: {position: "relative"},
-  // The six choices measure about 450px side by side.
-  segments: foldSegmentsBelow(464),
-  popup: {
-    position: "absolute",
-    top: "calc(100% + 4px)",
-    left: 0,
-    zIndex: theme.zIndexes.lwPopper,
-    width: "100%",
-    maxWidth: 320,
-    boxSizing: "border-box",
-    padding: "12px 12px 8px",
-    display: "flex",
-    flexDirection: "column",
-    gap: 8,
-    backgroundColor: theme.palette.background.paper,
-    border: `1px solid ${theme.palette.greyAlpha(0.15)}`,
-    borderRadius: 3,
-    boxShadow: `0 4px 16px ${theme.palette.boxShadowColor(0.2)}`,
-  },
-  field: {
-    ...theme.typography.body2,
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    fontSize: 13,
-    color: theme.palette.text.normal,
-  },
-  fieldLabel: {minWidth: 40},
-  dateInput: {
-    ...theme.typography.body2,
-    flex: 1,
-    minWidth: 0,
-    height: 32,
-    padding: "0 8px",
-    boxSizing: "border-box",
-    fontSize: 13,
-    color: theme.palette.text.normal,
-    backgroundColor: theme.palette.greyAlpha(0.05),
-    border: "none",
-    borderRadius: 3,
-    "&:focus-visible": {outline: `1px solid ${theme.palette.grey[500]}`},
-  },
-  actions: {display: "flex", justifyContent: "flex-end"},
-}));
+const FIELD_CLASSES = "flex items-center gap-2 type-body2 text-[13px] text-normal";
+const DATE_INPUT_CLASSES = "box-border h-8 min-w-0 flex-1 rounded-sm border-none bg-grey-alpha/5 px-2 py-0 type-body2 text-[13px] text-normal focus-visible:outline focus-visible:outline-grey-500";
 
 const searchDatePresetLabels: Record<SearchDatePeriod, string> = {
   day: "Past day",
@@ -88,7 +42,6 @@ function SearchDateRangePopup({value, onApply, onClose}: {
   onApply: (value: SearchDateRange) => void,
   onClose: () => void,
 }) {
-  const classes = useStyles(styles);
   const rootRef = useRef<HTMLDivElement>(null);
   const fromRef = useRef<HTMLInputElement>(null);
   const [from, setFrom] = useState(value.t === "Range" ? toDay(value.start) : "");
@@ -108,7 +61,7 @@ function SearchDateRangePopup({value, onApply, onClose}: {
     onClose();
   };
 
-  return <div ref={rootRef} className={classes.popup} role="dialog" aria-label="Custom date range"
+  return <div ref={rootRef} className="absolute top-[calc(100%_+_4px)] left-0 z-lw-popper box-border flex w-full max-w-80 flex-col gap-2 rounded-sm border border-grey-alpha/15 bg-paper px-3 pt-3 pb-2 shadow-[0_4px_16px_--alpha(var(--lw-color-grey-alpha)/20%)]" role="dialog" aria-label="Custom date range"
     onKeyDown={(event) => {
       if (event.key === "Escape") {
         event.stopPropagation();
@@ -118,17 +71,17 @@ function SearchDateRangePopup({value, onApply, onClose}: {
         apply();
       }
     }}>
-    <label className={classes.field}>
-      <span className={classes.fieldLabel}>From</span>
-      <input ref={fromRef} type="date" className={classes.dateInput} value={from} max={to || undefined}
+    <label className={FIELD_CLASSES}>
+      <span className="min-w-10">From</span>
+      <input ref={fromRef} type="date" className={DATE_INPUT_CLASSES} value={from} max={to || undefined}
         onChange={(event) => setFrom(event.currentTarget.value)} />
     </label>
-    <label className={classes.field}>
-      <span className={classes.fieldLabel}>To</span>
-      <input type="date" className={classes.dateInput} value={to} min={from || undefined}
+    <label className={FIELD_CLASSES}>
+      <span className="min-w-10">To</span>
+      <input type="date" className={DATE_INPUT_CLASSES} value={to} min={from || undefined}
         onChange={(event) => setTo(event.currentTarget.value)} />
     </label>
-    <div className={classes.actions}>
+    <div className="flex justify-end">
       <Button onClick={onClose}>Cancel</Button>
       <Button color="primary" onClick={apply}>Apply</Button>
     </div>
@@ -139,21 +92,21 @@ const SearchDatePresetsBar = ({value, onChange}: {
   value: SearchDateRange,
   onChange: (value: SearchDateRange) => void,
 }) => {
-  const classes = useStyles(styles);
   const [editingRange, setEditingRange] = useState(false);
   const closeRange = useCallback(() => setEditingRange(false), []);
   const choose = (next: SearchDateChoice) => {
     if (next === "custom") setEditingRange(true);
     else onChange(next === "all" ? allTime : {t: "Past", period: next});
   };
-  return <div className={classes.root}>
+  return <div className="relative">
     <SearchSegmentedControl
       label="Timeframe"
       segments={dateSegments}
       value={dateChoice(value)}
       onChange={choose}
       fullWidth
-      folded={{Icon: CalendarDaysIcon, className: classes.segments}}
+      // The six choices measure about 450px side by side.
+      folded={{Icon: CalendarDaysIcon, below: 464}}
     />
     {editingRange && <SearchDateRangePopup value={value} onApply={onChange} onClose={closeRange} />}
   </div>;

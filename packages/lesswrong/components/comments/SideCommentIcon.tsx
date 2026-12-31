@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useHover } from "../common/withHover";
-import { useTheme, useThemeColor } from '../themes/useTheme';
+import { useThemeColor } from '../themes/useTheme';
 import type { ClickAwayEvent } from '../../lib/vendor/react-click-away-listener';
 import CommentIcon from '@/lib/vendor/@material-ui/icons/src/ModeComment';
 import classNames from 'classnames';
@@ -19,82 +19,17 @@ import LWClickAwayListener from "../common/LWClickAwayListener";
 import CommentWithReplies from "./CommentWithReplies";
 import SeeInContextLink from "./SeeInContextLink";
 import { PrimaryCommentPoolContext, usePrimaryCommentPool } from "./CommentPool/CommentPoolContext";
-import { defineStyles, useStyles } from '../hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
-const styles = defineStyles("SideCommentIcon", (theme: ThemeType) => ({
-  sideCommentIconWrapper: {
-    color: theme.palette.icon.dim6,
-    paddingLeft: 8,
-    
-    "@media print": {
-      display: "none",
-    },
-  },
-  sideCommentIcon: {
-    cursor: "pointer",
-    paddingTop: 4,
-    whiteSpace: "nowrap",
-    "& svg": {
-      height: 17,
-    },
-    '&:hover': {
-      color: theme.palette.icon.dim5,
-    }
-  },
-  clickToPinMessage: {
-    position: "absolute",
-    display: "inline-block",
-    top: -2, left: 36,
-    fontSize: 13,
-    color: theme.palette.text.dim45,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-  },
-  extendHoverTarget: {
-    position: "absolute",
-    top: 0, left: 0,
-    width: 350,
-    height: 30,
-    display: "inline-block",
-  },
-  pinned: {
-    color: theme.palette.icon.dim,
-  },
-  popper: {
-    width: 350,
-    zIndex: theme.zIndexes.sideCommentBox,
-  },
-  sideCommentHover: {
-  },
-  seeInContext: {
-    color: theme.palette.link.dim,
-    paddingBottom:8,
-    paddingTop: 4,
-  },
-  badge: {
-    fontSize: 12,
-    color: theme.palette.text.dim45,
-  },
-  desktopIcon: {
-    display: "none",
-    [breakpoints.up('sm')]: {
-      display: "block",
-    },
-  },
-  lineColor: {
-    background: theme.palette.sideItemIndicator.sideComment,
-  },
-}));
-
+const SIDE_COMMENT_ICON_WRAPPER_CLASSES = "pl-2 text-grey-alpha/20 print:hidden";
+const SIDE_COMMENT_ICON_CLASSES = "SideCommentIcon-sideCommentIcon cursor-pointer pt-1 whitespace-nowrap hover:text-grey-alpha/30 [&_svg]:h-[17px]";
 
 const BadgeWrapper = ({commentCount, children}: {
   commentCount: number,
   children: React.ReactNode
 }) => {
-  const classes = useStyles(styles);
   if (commentCount>1) {
     return <Badge
-      badgeClassName={classes.badge}
+      badgeClassName="text-[12px] text-dim45!"
       badgeContent={commentCount}
     >{children}</Badge>
   } else {
@@ -114,22 +49,12 @@ export const SideCommentIcon = ({commentIds, post}: {
   }
 }
 
-const sideCommentDialogStyles = defineStyles('SideCommentDialog', (theme) => ({
-  dialogPaper: {
-    marginTop: 48,
-    marginBottom: 48,
-    marginLeft: 18,
-    marginRight: 18,
-  },
-}));
-
 export const SideCommentDialog = ({ commentIds, post, onClose }: {
   commentIds: string[]
   post: PostsList,
   onClose: () => void,
 }) => {
-  const classes = useStyles(sideCommentDialogStyles);
-  return <LWDialog open onClose={onClose} paperClassName={classes.dialogPaper}>
+  return <LWDialog open onClose={onClose} paperClassName="mx-[18px]! my-12">
     <SideCommentHover commentIds={commentIds} post={post} closeDialog={onClose} />
   </LWDialog>;
 }
@@ -138,7 +63,6 @@ const SideCommentIconMobile = ({commentIds, post}: {
   commentIds: string[]
   post: PostsList
 }) => {
-  const classes = useStyles(styles);
   const { openDialog } = useDialog();
   const primaryCommentPool = usePrimaryCommentPool();
 
@@ -159,9 +83,9 @@ const SideCommentIconMobile = ({commentIds, post}: {
   return <SideItem options={{
     format: "icon"
   }}>
-    <div className={classes.sideCommentIconWrapper} onClick={openModal}>
-      <span className={classes.sideCommentIcon}>
-        <SideItemLine colorClass={classes.lineColor}/>
+    <div className={SIDE_COMMENT_ICON_WRAPPER_CLASSES} onClick={openModal}>
+      <span className={SIDE_COMMENT_ICON_CLASSES}>
+        <SideItemLine colorClass="bg-always-primary"/>
       </span>
     </div>
   </SideItem>
@@ -171,7 +95,6 @@ const SideCommentIconDesktop = ({commentIds, post}: {
   commentIds: string[]
   post: PostsList
 }) => {
-  const classes = useStyles(styles);
   const {eventHandlers, hover, anchorEl} = useHover();
   
   // Three-state pinning: open, closed, or auto ("auto" means visible
@@ -195,7 +118,7 @@ const SideCommentIconDesktop = ({commentIds, post}: {
   const onClickAway = (ev: ClickAwayEvent) => {
     const isClickOnIcon = some(
       ev.composedPath(),
-      (element: Element) => element.classList?.contains(classes.sideCommentIcon)
+      (element: Element) => element.classList?.contains("SideCommentIcon-sideCommentIcon")
     );
     if (!isClickOnIcon) {
       setPinned("auto");
@@ -207,24 +130,24 @@ const SideCommentIconDesktop = ({commentIds, post}: {
   return <SideItem options={{
     format: "icon"
   }}>
-    <div className={classes.sideCommentIconWrapper} onMouseLeave={onMouseLeave}>
+    <div className={SIDE_COMMENT_ICON_WRAPPER_CLASSES} onMouseLeave={onMouseLeave}>
       <span {...eventHandlers}
         onClick={onClick}
-        className={classes.sideCommentIcon}
+        className={SIDE_COMMENT_ICON_CLASSES}
       >
-        <span className={classes.desktopIcon}>
+        <span className="hidden sm:block">
           <BadgeWrapper commentCount={commentIds.length}>
-            <CommentIcon className={classNames({[classes.pinned]: (pinned==="open")})} />
+            <CommentIcon className={classNames(pinned==="open" && "text-grey-alpha/50")} />
           </BadgeWrapper>
-          {isOpen && <span className={classes.clickToPinMessage}>
+          {isOpen && <span className="absolute -top-0.5 left-9 inline-block font-sans text-[13px] text-dim45">
             Click to {pinned==="open" ? "close" : "pin"}
           </span>}
-          {isOpen && <span className={classes.extendHoverTarget}/>}
+          {isOpen && <span className="absolute top-0 left-0 inline-block h-[30px] w-[350px]"/>}
         </span>
       </span>
       <LWPopper
         open={isOpen} anchorEl={anchorEl}
-        className={classes.popper}
+        className="z-side-comment-box w-[350px]"
         clickable={true}
         allowOverflow={true}
         placement={"bottom-start"}
@@ -242,12 +165,11 @@ const SideCommentHover = ({commentIds, post, closeDialog}: {
   post: PostsList,
   closeDialog?: () => void,
 }) => {
-  const classes = useStyles(styles);
   // If there's only one comment (not counting replies to that comment), don't
   // truncate it with a read more.
   const dontTruncateRoot = (commentIds.length === 1); 
   
-  return <div className={classes.sideCommentHover}>
+  return <div>
     {commentIds.map(commentId =>
       <SideCommentSingle
         key={commentId}
@@ -276,8 +198,6 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
   dontTruncateRoot?: boolean,
   closeDialog?: () => void,
 }) => {
-  const classes = useStyles(styles);
-  const theme = useTheme();
   const hoverColor = useThemeColor((theme) => theme.palette.blockquoteHighlight.commentHovered);
 
   const apolloClient = useApolloClient();
@@ -345,7 +265,6 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
     {hoverColor && <style>
       {`.blockquote_${commentId}_1 {
           background: ${hoverColor};
-          ${theme.palette.blockquoteHighlight.addedBlockquoteHighlightStyles}
       }`}
     </style>}
     <CommentWithReplies
@@ -354,7 +273,7 @@ const SideCommentSingle = ({commentId, post, dontTruncateRoot=false, closeDialog
         showPostTitle: false,
         showCollapseButtons: false,
         replaceReplyButtonsWith: (comment) =>
-          <SeeInContextLink comment={comment} className={classes.seeInContext} onClick={closeDialog} />,
+          <SeeInContextLink comment={comment} className="pt-1 pb-2 text-dim" onClick={closeDialog} />,
         hideActionsMenu: true,
         isSideComment: true,
       }}

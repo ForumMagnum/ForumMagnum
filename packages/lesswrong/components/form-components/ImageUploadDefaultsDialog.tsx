@@ -3,32 +3,12 @@ import { DialogContent } from '../widgets/DialogContent';
 import { DialogTitle } from '../widgets/DialogTitle';
 import LWDialog from "../common/LWDialog";
 import CloudinaryImage2 from "../common/CloudinaryImage2";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ImageUploadDefaultsDialog', (theme: ThemeType) => ({
-  images: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    justifyContent: 'space-evenly'
-  },
-  image: {
-    padding: '5px 5px 2px',
-    margin: 3,
-    border: '2px solid transparent',
-    cursor: 'pointer',
-    '&:hover': {
-      borderColor: theme.palette.primary.main,
-    },
-  },
-}))
 
 const ImageUploadDefaultsDialog = ({onSelect, onClose, type}: {
   onSelect: (newImageId: string) => void,
   onClose?: () => void,
   type?: 'Event' | 'Profile'
 }) => {
-  const classes = useStyles(styles);
   const selectImg = (img: string) => {
     onSelect(img)
     if (onClose)
@@ -113,10 +93,10 @@ const ImageUploadDefaultsDialog = ({onSelect, onClose, type}: {
         Select {imageTypeStartsWithVowel? "an" : "a"} { imageType } Image
       </DialogTitle>
       <DialogContent>
-        <div className={classes.images}>
+        <div className="flex flex-wrap justify-evenly">
           {[...defaultImages[imageType]].map((img) => {
             return <div key={img}
-              className={classes.image}
+              className="m-[3px] cursor-pointer border-2 border-transparent px-[5px] pt-[5px] pb-0.5 hover:border-primary-main"
               onClick={() => selectImg(img)}
               onKeyDown={(e) => {
                 // pressing the "Enter" key selects the image

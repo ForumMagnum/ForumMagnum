@@ -22,8 +22,6 @@ import UsersName from "../users/UsersName";
 import ContentStyles from "../common/ContentStyles";
 import { gql } from '@/lib/generated/gql-codegen';
 import { filterWhereFieldsNotNull } from '@/lib/utils/typeGuardUtils';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const elicitBlockDataQuery = gql(`
   query ElicitBlockData($questionId: String) {
@@ -85,146 +83,10 @@ const elicitPredictionMutation = gql(`
   }
 `);
 
-const rootHeight = 50
-const rootPaddingTop = 12
-
-const styles = defineStyles('ElicitBlock', (theme: ThemeType) => ({
-  root: {
-    position: 'relative',
-    paddingTop: rootPaddingTop,
-    marginBottom: 0
-  },
-  histogramRoot: {
-    height: rootHeight,
-    display: 'flex'
-  },
-  histogramBucket: {
-    display: 'flex',
-    flexGrow: 1,
-    justifyContent: 'flex-end',
-    '&:hover $sliceColoredArea': {
-      backgroundColor: theme.palette.panelBackground.darken15,
-    },
-    '&:hover $usersInBucket': {
-      display: 'block'
-    }
-  },
-  histogramSlice: {
-    flexGrow: 1,
-    marginTop: 'auto',
-    width: '10%',
-    height: '100%',
-    cursor: 'pointer',
-    position: 'relative',
-    display: 'flex',
-    flexDirection: 'column',
-    '&:hover': {
-      '& $additionalVoteArea': {
-        backgroundColor: theme.palette.panelBackground.darken05,
-      },
-      '& $sliceColoredArea': {
-        backgroundColor: theme.palette.panelBackground.darken20,
-      },
-      '& $sliceNumber': {
-        opacity: 1,
-      }
-    }
-  },
-  histogramBucketCurrentUser: {
-    '& $sliceColoredArea': {
-      backgroundColor: theme.palette.primary.main
-    },
-    '&:hover $sliceColoredArea': {
-      backgroundColor: theme.palette.primary.main
-    },
-    '&:hover $histogramSliceCurrentUser $sliceColoredArea': {
-      backgroundColor: theme.palette.primary.dark
-    },
-    '& $sliceColoredArea:hover': {
-      backgroundColor: theme.palette.primary.dark
-    },
-    '&:hover $additionalVoteArea': {
-      backgroundColor: 'transparent',
-      height: '0% !important'
-    }
-  },
-  histogramSliceCurrentUser: {
-    '& $sliceColoredArea': {
-      backgroundColor: theme.palette.primary.dark
-    },
-    '&:hover': {
-      '& $additionalVoteArea': {
-        backgroundColor: 'transparent'
-      },
-      '& $sliceColoredArea': {
-        backgroundColor: theme.palette.primary.dark
-      }
-    }
-  },
-  sliceNumber: {
-    opacity: 0,
-    whiteSpace: 'nowrap',
-    position: 'absolute',
-    top: -20
-  },
-  invertedSliceNumber: {
-    // This number is right-aligned in the slice (and so overflows left) because
-    // if it were left-aligned or centered, it would escape the widget's bounding
-    // box on the right side, causing horizontal scrolling
-    right: 0
-  },
-  sliceColoredArea: {
-    backgroundColor: theme.palette.panelBackground.darken10,
-  },
-  additionalVoteArea: {
-    marginTop: 'auto',
-    position: 'relative'
-  },
-  titleSection: {
-    textAlign: 'center',
-    width: '100%',
-    color: theme.palette.text.dim60,
-    marginTop: 4,
-    paddingBottom: 4,
-    display: 'flex',
-    justifyContent: 'space-between'
-  },
-  hiddenTitleSection: {
-    opacity: 0
-  },
-  startPercentage: {
-    whiteSpace: 'nowrap',
-  },
-  endPercentage: {
-    whiteSpace: 'nowrap'
-  },
-  title: {
-    padding: '0px 10px'
-  },
-  usersInBucket: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    display: 'none',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    width: '100%',
-    color: theme.palette.text.dim60,
-    height: `calc(100% - ${rootHeight + rootPaddingTop}px)`,
-    paddingTop: 4,
-    zIndex: 1 // Ensure that the users are displayed on top of the title element
-  },
-  name: {
-    marginRight: 4
-  }
-}))
-
 const ElicitBlock = ({questionId = "IyWNjzc5P"}: {
   questionId: string
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [hideTitle, setHideTitle] = useState(false);
   const {openDialog} = useDialog();
@@ -247,23 +109,20 @@ const ElicitBlock = ({questionId = "IyWNjzc5P"}: {
   
   const maxSize = (maxBy(Object.values(roughlyGroupedData), arr => arr.length) || []).length
 
-  return <ContentStyles contentType="comment" className={classes.root}>
-    <div className={classes.histogramRoot}>
+  return <ContentStyles contentType="comment" className="relative mb-0 pt-3">
+    <div className="flex h-[50px]">
       {times(10, (bucket) => <div key={bucket} 
-        className={classNames(classes.histogramBucket, {
-          [classes.histogramBucketCurrentUser]: roughlyGroupedData[`${bucket*10}`]?.some(({creator}) => currentUser && creator?.sourceUserId === currentUser._id)
-        })}
+        className="group/histogram-bucket flex grow justify-end"
         onMouseEnter={() => roughlyGroupedData[`${bucket*10}`]?.length && setHideTitle(true)}
         onMouseLeave={() => setHideTitle(false)}
       >
         {times(10, offset => {
           const prob = (bucket*10) + offset;
+          const isCurrentUserBucket = roughlyGroupedData[`${bucket*10}`]?.some(({creator}) => currentUser && creator?.sourceUserId === currentUser._id)
           const isCurrentUserSlice = finelyGroupedData[`${prob}`]?.some(({creator}) => currentUser && creator?.sourceUserId === currentUser._id)
           if (prob === 0) return null
           return <div 
-            className={classNames(classes.histogramSlice, {
-              [classes.histogramSliceCurrentUser]: isCurrentUserSlice
-            })}
+            className="group/histogram-slice relative mt-auto flex h-full w-[10%] grow cursor-pointer flex-col"
             key={prob}
             data-num-largebucket={roughlyGroupedData[`${bucket*10}`]?.length || 0}
             data-num-smallbucket={finelyGroupedData[`${prob}`]?.length || 0}
@@ -296,34 +155,56 @@ const ElicitBlock = ({questionId = "IyWNjzc5P"}: {
             }}
           >
             <div 
-              className={classes.additionalVoteArea} 
+              className={classNames(
+                "relative mt-auto",
+                isCurrentUserBucket
+                  ? "group-hover/histogram-bucket:h-[0%]!"
+                  : "group-hover/histogram-slice:bg-panel-darken05",
+              )}
               style={{height: `${(1 / (maxSize+1))*100 || 0}%`}}
             >
-              <div className={classNames(classes.sliceNumber, {[classes.invertedSliceNumber]: prob > 94})}>{prob}%</div>
+              <div className={classNames(
+                "absolute -top-5 whitespace-nowrap opacity-0 group-hover/histogram-slice:opacity-100",
+                // This number is right-aligned in the slice (and so overflows left) because
+                // if it were left-aligned or centered, it would escape the widget's bounding
+                // box on the right side, causing horizontal scrolling
+                prob > 94 && "right-0",
+              )}>{prob}%</div>
             </div>
             {!predictionsHidden && <div
-              className={classes.sliceColoredArea}
+              className={classNames(
+                !isCurrentUserBucket && "bg-panel-darken10 group-hover/histogram-bucket:bg-panel-darken15 group-hover/histogram-slice:bg-panel-darken20",
+                isCurrentUserBucket && !isCurrentUserSlice && "bg-primary-main hover:bg-primary-dark",
+                isCurrentUserSlice && "bg-primary-dark",
+              )}
               style={{height: `${(roughlyGroupedData[`${bucket*10}`]?.length / (maxSize+1))*100 || 0}%`}}
             />}
           </div>
         })}
-        {!predictionsHidden && roughlyGroupedData[`${bucket*10}`] && <div className={classes.usersInBucket}>
-          {roughlyGroupedData[`${bucket*10}`]?.map(({creator, prediction}, i) => <span key={creator?._id} className={classes.name}>
+        {!predictionsHidden && roughlyGroupedData[`${bucket*10}`] && <div className={classNames(
+          "absolute bottom-0 left-0 hidden h-[calc(100%_-_62px)] w-full truncate pt-1 text-dim60 group-hover/histogram-bucket:block",
+          // Ensure that the users are displayed on top of the title element
+          "z-1",
+        )}>
+          {roughlyGroupedData[`${bucket*10}`]?.map(({creator, prediction}, i) => <span key={creator?._id} className="mr-1">
             {creator?.lwUser ? <UsersName user={creator?.lwUser} tooltipPlacement={"bottom"} /> : creator?.displayName} ({prediction}%){i !== (roughlyGroupedData[`${bucket*10}`].length - 1) && ","}
           </span>)}
         </div>}
       </div>)}
     </div>
     
-    <div className={classNames(classes.titleSection, {[classes.hiddenTitleSection]: hideTitle})}>
-      <div className={classes.startPercentage}>1%</div>
-      <div className={classes.title}>
+    <div className={classNames(
+      "mt-1 flex w-full justify-between pb-1 text-center text-dim60",
+      hideTitle && "opacity-0",
+    )}>
+      <div className="whitespace-nowrap">1%</div>
+      <div className="px-2.5">
         {data?.ElicitBlockData?.title || (loading ? null : "Can't find Question Title on Elicit")}
         {!loading && predictionsHidden && <a onClick={()=>setRevealed(true)}>
           {" "}(Reveal)
         </a>}
       </div>
-      <div className={classes.endPercentage}>99%</div>
+      <div className="whitespace-nowrap">99%</div>
     </div>
   </ContentStyles>
 }
@@ -331,7 +212,6 @@ const ElicitBlock = ({questionId = "IyWNjzc5P"}: {
 export default registerComponent('ElicitBlock', ElicitBlock, {
   hocs: [withErrorBoundary],
 });
-
 
 
 function createNewElicitPrediction(questionId: string, prediction: number, currentUser: UsersMinimumInfo, forumType: ForumTypeString) {

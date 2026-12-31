@@ -92,7 +92,7 @@ const readerView: WidgetFloatView = {
   fractionalWidgetInColumn: `.iframe-widget[${IFRAME_WIDGET_WIDTH_ATTRIBUTE}]`,
   separatorAfterWidget: null,
   clearingBlocks: ['h1', 'h2', 'hr', '.footnotes', 'figure.media', ...EMBED_CLASSES.map((embedClass) => `.${embedClass}`)],
-  boxBlocks: ['.SpoilerBlock-root'],
+  boxBlocks: [".SpoilerBlock-root"],
   leftDecoratedBlocks: ['blockquote', '.detailsBlock'],
   listItems: ':is(ul, ol) li',
   unsqueezableBlocks: [

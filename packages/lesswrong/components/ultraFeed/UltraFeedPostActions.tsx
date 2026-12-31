@@ -1,10 +1,8 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import React, { useCallback } from "react";
-import DropdownMenu from "../dropdowns/DropdownMenu";
 import DropdownItem from "../dropdowns/DropdownItem";
 import { postGetPageUrl, postGetAbsolutePageUrl } from "@/lib/collections/posts/helpers";
 import SuggestCuratedDropdownItem from "../dropdowns/posts/SuggestCuratedDropdownItem";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import NotifyMeToggleDropdownItem from "../dropdowns/NotifyMeToggleDropdownItem";
 import { userGetDisplayName } from "@/lib/collections/users/helpers";
 import { useCurrentUser } from "../common/withUser";
@@ -12,12 +10,6 @@ import SeeLessDropdownItem from "../dropdowns/posts/SeeLessDropdownItem";
 import BookmarkDropdownItem from "../dropdowns/posts/BookmarkDropdownItem";
 import ScoreBreakdownDropdownItem from "../dropdowns/ScoreBreakdownDropdownItem";
 import { FeedPostMetaInfo } from "./ultraFeedTypes";
-
-const styles = defineStyles("UltraFeedPostActions", (theme: ThemeType) => ({
-  root: {
-    minWidth: 300
-  },
-}));
 
 const UltraFeedPostActions = ({ post, closeMenu, includeBookmark, onSeeLess, isSeeLessMode, postMetaInfo }: {
   post: PostsListWithVotes,
@@ -28,7 +20,6 @@ const UltraFeedPostActions = ({ post, closeMenu, includeBookmark, onSeeLess, isS
   postMetaInfo?: FeedPostMetaInfo,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
 
   const handleOpenNewTab = useCallback((ev: React.MouseEvent) => {
@@ -52,7 +43,7 @@ const UltraFeedPostActions = ({ post, closeMenu, includeBookmark, onSeeLess, isS
   const userIsAuthor = currentUser?._id === author?._id;
 
   return (
-    <DropdownMenu className={classes.root}>
+    <div className="min-w-[300px]">
       {author && !userIsAuthor && <NotifyMeToggleDropdownItem
         document={author}
         title={`Follow ${userGetDisplayName(author, forumType)}`}
@@ -76,7 +67,7 @@ const UltraFeedPostActions = ({ post, closeMenu, includeBookmark, onSeeLess, isS
         onClick={handleOpenNewTab}
       />
       <SuggestCuratedDropdownItem post={post} />
-    </DropdownMenu>
+    </div>
   );
 };
 

@@ -1,135 +1,10 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
-import { MAX_COLUMN_WIDTH } from '../PostsPage/constants';
 import { SidebarsContext } from '@/components/layout/SidebarsWrapper';
 import { useTracking } from '../../../lib/analyticsEvents';
 import { isClient } from '../../../lib/executionEnvironment';
 import classNames from 'classnames';
 import { isFriendlyUI } from '../../../themes/forumTheme';
 import ForumIcon from "../../common/ForumIcon";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const DEFAULT_TOC_MARGIN = 100
-const MAX_TOC_WIDTH = 270
-const MIN_TOC_WIDTH = 200
-export const MAX_CONTENT_WIDTH = 720;
-const TOC_OFFSET_TOP = 92
-const TOC_OFFSET_BOTTOM = 64
-
-export const styles = defineStyles("ToCColumn", (theme: ThemeType) => ({
-  root: {
-    position: "relative",
-    [breakpoints.down('sm')]: {
-      paddingTop: 12
-    }
-  },
-  header: {
-    gridArea: 'title',
-  },
-  tocActivated: {
-    // Check for support for template areas before applying
-    '@supports (grid-template-areas: "title")': {
-      display: 'grid',
-      gridTemplateColumns: `
-        1fr
-        minmax(${MIN_TOC_WIDTH}px, ${MAX_TOC_WIDTH}px)
-        minmax(0px, ${DEFAULT_TOC_MARGIN}px)
-        minmax(min-content, ${MAX_COLUMN_WIDTH}px)
-        minmax(0px, ${DEFAULT_TOC_MARGIN}px)
-        min-content
-        10px
-        1.5fr
-      `,
-      gridTemplateAreas: `
-        "... ... .... title   .... ... .... ..."
-        "... toc gap1 content gap2 rhs gap3 ..."
-      `,
-    },
-    [breakpoints.down('sm')]: {
-      display: 'block'
-    }
-  },
-  sideCommentsActive: {
-    gridTemplateColumns: `
-      1fr minmax(200px,270px) minmax(10px,25px) minmax(min-content,${MAX_CONTENT_WIDTH}px) minmax(10px, 25px) min-content 350px 1fr !important
-    `
-  },
-  toc: {
-    '@supports (grid-template-areas: "title")': {
-      gridArea: 'toc',
-      position: 'unset',
-      width: 'unset'
-    },
-    //Fallback styles in case we don't have CSS-Grid support. These don't get applied if we have a grid
-    position: 'absolute',
-    width: MAX_TOC_WIDTH,
-    left: -DEFAULT_TOC_MARGIN,
-    marginTop: -TOC_OFFSET_TOP,
-    marginBottom: -TOC_OFFSET_BOTTOM,
-
-    [breakpoints.down('sm')]:{
-      display: "none",
-      marginTop: 0,
-      marginBottom: 0,
-    },
-  },
-  stickyBlockScroller: {
-    position: "sticky",
-    fontSize: 12,
-    top: 0,
-    lineHeight: 1.0,
-    marginLeft: 1,
-    paddingLeft: 16,
-    textAlign: "left",
-    maxHeight: "100vh",
-    overflowY: "auto",
-    
-    scrollbarWidth: "none", //Firefox-specific
-    "&::-webkit-scrollbar": { //Everything-else
-      width: 0,
-    },
-
-    [breakpoints.down('sm')]:{
-      display:'none'
-    }
-  },
-  stickyBlock: {
-    // Cancels the direction:rtl in stickyBlockScroller
-    direction: "ltr",
-    
-    paddingTop: TOC_OFFSET_TOP,
-    paddingBottom: TOC_OFFSET_BOTTOM,
-  },
-  content: { gridArea: 'content' },
-  gap1: { gridArea: 'gap1'},
-  gap2: { gridArea: 'gap2'},
-  gap3: { gridArea: 'gap3' },
-  rhs: {
-    gridArea: 'rhs',
-  },
-  hideTocButton: {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    fontSize: 14,
-    fontWeight: 500,
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.grey[600],
-    margin: 18,
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    userSelect: "none",
-    cursor: "pointer",
-    zIndex: theme.zIndexes.hideTableOfContentsButton,
-    [breakpoints.down("sm")]: {
-      display: "none",
-    },
-  },
-  hideTocButtonHidden: {
-    display: "none",
-  },
-}));
 
 const shouldHideToggleContentsButton = () => {
   if (!isClient) {
@@ -159,7 +34,6 @@ export const ToCColumn = ({
   notHideable?: boolean,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
   const {captureEvent} = useTracking();
   const {sideCommentsActive} = useContext(SidebarsContext)!;
   const [hideTocButtonHidden, setHideTocButtonHidden] = useState(
@@ -183,52 +57,54 @@ export const ToCColumn = ({
 
   return (
     <div className={classNames(
-      classes.root,
-      {
-        [classes.tocActivated]: !!tableOfContents || !!rightColumnChildren,
-        [classes.sideCommentsActive]: sideCommentsActive,
-      }
+      "relative max-md:pt-3",
+      (!!tableOfContents || !!rightColumnChildren) && "ToCColumn-tocActivated",
+      (!!tableOfContents || !!rightColumnChildren) && "grid grid-cols-[1fr_minmax(200px,270px)_minmax(0px,100px)_minmax(min-content,--theme(--container-column))_minmax(0px,100px)_min-content_10px_1.5fr] [grid-template-areas:'..._..._...._title_...._..._...._...'_'..._toc_gap1_content_gap2_rhs_gap3_...'] max-md:block",
+      sideCommentsActive && "grid-cols-[1fr_minmax(200px,270px)_minmax(10px,25px)_minmax(min-content,--theme(--container-column))_minmax(10px,25px)_min-content_350px_1fr]!",
     )}>
       {hideable &&
         <div
           onClick={toggleHideContents}
-          className={classNames(classes.hideTocButton, {
-            [classes.hideTocButtonHidden]: !hideTocButtonHidden,
-          })}
+          className={classNames(
+            "fixed top-0 left-0 z-hide-table-of-contents-button m-[18px] cursor-pointer items-center gap-2.5 text-[14px] font-medium text-grey-600 select-none max-md:hidden",
+            hideTocButtonHidden ? "flex" : "hidden",
+          )}
         >
           <ForumIcon icon="ListBullet" />
           {hidden ? "Show" : "Hide"} table of contents
         </div>
       }
-      <div className={classes.header}>
+      <div className="[grid-area:title]">
         {header}
       </div>
       {!hidden &&
         <>
-          {tableOfContents && <div className={classes.toc}>
-            <div className={classes.stickyBlockScroller}>
-              <div className={classes.stickyBlock}>
+          {tableOfContents && <div className="ToCColumn-toc -mt-[92px] -mb-16 [grid-area:toc] max-md:hidden">
+            <div className="ToCColumn-stickyBlockScroller sticky top-0 ml-px max-h-screen scrollbar-none overflow-y-auto pl-4 text-left text-[12px] leading-none max-md:hidden [&::-webkit-scrollbar]:w-0">
+              <div className={classNames(
+                "ToCColumn-stickyBlock pt-[92px] pb-16",
+                // Cancels the direction:rtl in stickyBlockScroller
+                "[direction:ltr]",
+              )}>
                 {tableOfContents}
               </div>
             </div>
           </div>}
-          <div className={classes.gap1}/>
+          <div className="ToCColumn-gap1 [grid-area:gap1]"/>
         </>
       }
-      <div className={classes.content}>
+      <div className="[grid-area:content]">
         {children}
       </div>
-      <div className={classes.gap2}/>
+      <div className="[grid-area:gap2]"/>
       {rightColumnChildren &&
-        <div className={classes.rhs}>
+        <div className="ToCColumn-rhs [grid-area:rhs]">
           {rightColumnChildren}
         </div>
       }
-      <div className={classes.gap3}/>
+      <div className="[grid-area:gap3]"/>
     </div>
   );
 }
 
 export default ToCColumn;
-
-

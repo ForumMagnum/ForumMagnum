@@ -8,8 +8,6 @@ import EmailPreview, { EmailPreviewHeaders } from "../notifications/EmailPreview
 import { maybeDate } from '@/lib/utils/dateUtils';
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { Link } from '@/lib/reactRouterWrapper';
 
 const emailHistoryFragmentMultiQuery = gql(`
@@ -23,23 +21,8 @@ const emailHistoryFragmentMultiQuery = gql(`
   }
 `);
 
-const styles = defineStyles('EmailHistory', (theme: ThemeType) => ({
-  curationEmail: {
-    marginBottom: 40,
-  },
-  postLink: {
-    color: theme.palette.primary.main,
-  },
-  recommendedPosts: {
-    display: "flex",
-    flexWrap: "wrap",
-    columnGap: 12,
-  },
-}));
-
 const PostIdLink = ({postId}: {postId: string}) => {
-  const classes = useStyles(styles);
-  return <Link className={classes.postLink} to={`/posts/${postId}`}>{postId}</Link>;
+  return <Link className="text-primary-main" to={`/posts/${postId}`}>{postId}</Link>;
 };
 
 const CurationEmailEntry = ({email, sentDate, postId, recommendedPostIds}: {
@@ -48,8 +31,7 @@ const CurationEmailEntry = ({email, sentDate, postId, recommendedPostIds}: {
   postId: string,
   recommendedPostIds: string[],
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.curationEmail}>
+  return <div className="mb-10">
     <EmailPreviewHeaders
       email={email}
       sentDate={sentDate}
@@ -58,7 +40,7 @@ const CurationEmailEntry = ({email, sentDate, postId, recommendedPostIds}: {
         { name: "Post", content: <PostIdLink postId={postId}/> },
         {
           name: "Recommended",
-          content: <span className={classes.recommendedPosts}>
+          content: <span className="flex flex-wrap gap-x-3">
             {recommendedPostIds.map(id => <PostIdLink key={id} postId={id}/>)}
           </span>,
         },

@@ -1,4 +1,5 @@
 import React, { Ref, useState } from 'react';
+import classNames from 'classnames';
 import { useLocation } from '@/lib/routeUtil';
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import moment from '@/lib/moment-timezone';
@@ -15,25 +16,6 @@ import PostsListSettings from '../posts/PostsListSettings';
 import PostsTimeBlock from '../posts/PostsTimeBlock';
 import { getTimeBlockTitle } from '../posts/PostsTimeframeList';
 import { getDateRange, timeframeToRange, timeframeToTimeBlock } from '../posts/timeframeUtils';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("NominationsAllPosts", () => ({
-  root: {
-    // Keeps the lists' margins inside the background that the tab is shown on
-    display: 'flow-root',
-    '& .PostsTimeBlock-timeBlockTitle': {
-      paddingLeft: 12,
-    },
-  },
-  title: {
-    cursor: "pointer",
-  },
-  sectionTitle: {
-    paddingLeft: 12,
-    paddingRight: 24,
-  },
-}));
 
 const TIMEFRAMES = ['yearly', 'monthly'] as const;
 
@@ -43,7 +25,6 @@ const POSTS_PER_TIME_BLOCK = {
 };
 
 const NominationsAllPosts = ({reviewYear}: {reviewYear: ReviewYear}) => {
-  const classes = useStyles(styles);
   const { query } = useLocation();
   const { timezone } = useTimezone();
   const [showSettings, setShowSettings] = useState(false);
@@ -69,14 +50,18 @@ const NominationsAllPosts = ({reviewYear}: {reviewYear: ReviewYear}) => {
   const timeBlockStartDates = getDateRange(`${reviewYear}-01-01`, `${reviewYear + 1}-01-01`, timeBlock);
 
   return <AnalyticsContext pageSectionContext="nominationsAllPosts">
-    <div className={classes.root}>
+    <div className={classNames(
+      "[&_.PostsTimeBlock-timeBlockTitle]:pl-3",
+      // Keeps the lists' margins inside the background that the tab is shown on
+      "flow-root",
+    )}>
       <DeferRender ssr={false}>
         <TooltipRef
           title={`${showSettings ? "Hide" : "Show"} options for sorting and filtering`}
           placement="top-end"
         >
-          {(ref: Ref<HTMLDivElement>) => <div ref={ref} className={classes.title} onClick={() => setShowSettings(!showSettings)}>
-            <SectionTitle title="All Posts" rootClassName={classes.sectionTitle}>
+          {(ref: Ref<HTMLDivElement>) => <div ref={ref} className="cursor-pointer" onClick={() => setShowSettings(!showSettings)}>
+            <SectionTitle title="All Posts" rootClassName="pr-6 pl-3">
               <SettingsButton label={`Sorted by ${getSortOrderOptions()[currentSorting].label}`}/>
             </SectionTitle>
           </div>}

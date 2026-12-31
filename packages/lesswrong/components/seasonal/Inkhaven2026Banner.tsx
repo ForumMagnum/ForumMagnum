@@ -1,4 +1,5 @@
 import React from 'react';
+import classNames from 'classnames';
 import { AnalyticsContext } from "../../lib/analyticsEvents";
 import { defineStyles, useStyles } from '../hooks/useStyles';
 import CloudinaryImage2 from "../common/CloudinaryImage2";
@@ -13,42 +14,7 @@ export const INKHAVEN_RESIDENCY_3_EARLY_BIRD_DESCRIPTION_HTML = '<p>Want to beco
 const INKHAVEN_RESIDENCY_3_BANNER_PUBLIC_ID = 'ChatGPT_Image_Aug_29_2026_09_46_57_AM_uynuti';
 
 const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
-  root: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: theme.zIndexes.frontpageSplashImage,
-    pointerEvents: 'none',
-    height: '100vh',
-    [breakpoints.down(1200)]: {
-      display: 'none',
-    },
-  },
-  image: {
-    width: '100%',
-    height: 'auto',
-    maxHeight: '96vh',
-    objectFit: 'contain',
-    objectPosition: 'right top',
-    display: 'block',
-    // Wider/shorter asset than the previous plume; keep origin top-right and
-    // scale up so the typewriter scene stays a similar size in the gutter.
-    transform: 'translate(calc(-110px + (0.6 * clamp(2.5rem, 3vw, 4rem) * 1.2)), calc(-2vh - 10px - (1.4 * clamp(2.5rem, 3vw, 4rem) * 1.2)))',
-    transformOrigin: 'top right',
-  },
-  imageColumn: {
-    position: 'absolute',
-    top: -10,
-    right: 0,
-    height: '100vh',
-    width: '560px',
-    [breakpoints.down(1200)]: {
-      display: 'none'
-    },
-  },
   inkhavenBannerText: {
-    ...theme.typography.postStyle,
     position: 'absolute',
     right: 16,
     bottom: 88,
@@ -82,7 +48,7 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
       marginBottom: 8,
     },
     '& button': {
-      ...theme.typography.commentStyle,
+      fontFamily: "var(--lw-font-sans)",
       backgroundColor: theme.palette.primary.main,
       opacity: 0.9,
       border: 'none',
@@ -102,24 +68,6 @@ const styles = defineStyles("Inkhaven2026Banner", (theme: ThemeType) => ({
       fontSize: '22px',
     }
   },
-  inkhavenBannerDateAndLocation: {
-    ...theme.typography.commentStyle,
-    fontSize: '16px !important',
-    fontStyle: 'normal',
-    marginBottom: '16px !important',
-    maxWidth: 365,
-    [breakpoints.down(1380)]: {
-      maxWidth: 320,
-    },
-    [breakpoints.down(1280)]: {
-      maxWidth: 280,
-    },
-    marginLeft: 'auto',
-    textAlign: 'right',
-  },
-  noWidow: {
-    whiteSpace: 'nowrap',
-  },
 }));
 
 export const Inkhaven2026Banner = () => {
@@ -127,20 +75,25 @@ export const Inkhaven2026Banner = () => {
 
   return (
     <AnalyticsContext pageSectionContext="inkhaven2026Banner">
-      <div className={classes.root}>
-        <div className={classes.imageColumn}>
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-frontpage-splash-image h-screen max-[1200px]:hidden">
+        <div className="absolute -top-2.5 right-0 h-screen w-[560px] max-[1200px]:hidden">
           <CloudinaryImage2
             publicId={INKHAVEN_RESIDENCY_3_BANNER_PUBLIC_ID}
             objectFit="contain"
             imgProps={{c: "limit", g: "auto", f: "png"}}
-            className={classes.image}
+            className={classNames(
+              "block h-auto max-h-[96vh] w-full object-contain object-top-right",
+              // Wider/shorter asset than the previous plume; keep origin top-right and
+              // scale up so the typewriter scene stays a similar size in the gutter.
+              "origin-top-right transform-[translate(calc(-110px_+_(0.6_*_clamp(2.5rem,3vw,4rem)_*_1.2)),calc(-2vh_-_10px_-_(1.4_*_clamp(2.5rem,3vw,4rem)_*_1.2)))]",
+            )}
           />
         </div>
-        <div className={classes.inkhavenBannerText}>
-          <h2><a href="https://www.inkhaven.blog">Inkhaven<br /><span className={classes.noWidow}>Residency #3</span></a></h2>
+        <div className={classNames("type-post", classes.inkhavenBannerText)}>
+          <h2><a href="https://www.inkhaven.blog">Inkhaven<br /><span className="whitespace-nowrap">Residency #3</span></a></h2>
           <h3>Final Application Deadline is Oct 10</h3>
-          <div className={classes.inkhavenBannerDateAndLocation}>
-            A month-long writing residency. Publish a blogpost every day for 30 days. Nov 10–Dec 11, 2026 in Berkeley, CA. <span className={classes.noWidow}>Scholarships available.</span>
+          <div className="mb-4! ml-auto max-w-[365px] text-right type-comment text-[16px]! not-italic max-[1380px]:max-w-80 max-lg:max-w-[280px]">
+            A month-long writing residency. Publish a blogpost every day for 30 days. Nov 10–Dec 11, 2026 in Berkeley, CA. <span className="whitespace-nowrap">Scholarships available.</span>
           </div>
           <div style={{display: 'inline-block', alignItems: 'center'}}>
             <a href="https://www.inkhaven.blog" target="_blank" rel="noopener noreferrer"><button>Apply Now</button></a>

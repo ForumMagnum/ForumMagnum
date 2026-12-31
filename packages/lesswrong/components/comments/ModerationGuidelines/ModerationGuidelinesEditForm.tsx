@@ -2,7 +2,6 @@ import React from 'react';
 import { DialogContent } from '../../widgets/DialogContent';
 import { DialogTitle } from "@/components/widgets/DialogTitle";
 import Button from '@/lib/vendor/@material-ui/core/src/Button';
-import classNames from 'classnames';
 import { EditablePost } from '@/lib/collections/posts/helpers';
 import { useForm } from '@tanstack/react-form';
 import { EditorFormComponent, useEditorFormCallbacks } from '@/components/editor/EditorFormComponent';
@@ -10,7 +9,6 @@ import { getUpdatedFieldValues } from '@/components/tanstack-form-components/hel
 import { getDefaultEditorPlaceholder } from '@/lib/editor/defaultEditorPlaceholder';
 import { FormComponentSelect } from '@/components/form-components/FormComponentSelect';
 import { MODERATION_GUIDELINES_OPTIONS } from '@/lib/collections/posts/constants';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { useFormErrors } from '@/components/tanstack-form-components/BaseAppForm';
 import LWDialog from "../../common/LWDialog";
 import { Typography } from "../../common/Typography";
@@ -60,26 +58,6 @@ const tagsEditQuery = gql(`
   }
 `);
 
-
-const styles = defineStyles('ModerationGuidelinesEditForm', (theme: ThemeType) => ({
-  formButton: {
-    paddingBottom: "2px",
-    fontSize: "16px",
-    marginLeft: "5px",
-    "&:hover": {
-      background: theme.palette.buttons.hoverGrayHighlight,
-    }
-  },
-  submitButton: {
-    color: theme.palette.secondary.main,
-    float: 'right'
-  },
-  fieldWrapper: {
-    marginTop: 16,
-    marginBottom: 16,
-  },
-}));
-
 interface ModerationGuidelinesFormProps {
   documentType: 'post' | 'subforum';
   initialData: EditablePost | UpdateTagDataInput & { _id: string };
@@ -91,8 +69,6 @@ const PostModerationGuidelinesForm = ({
   initialData,
   onSuccess,
 }: ModerationGuidelinesFormProps) => {
-  const classes = useStyles(styles);
-  
   const isPost = documentType === 'post';
   const formType = 'edit';
 
@@ -143,7 +119,7 @@ const PostModerationGuidelinesForm = ({
     void form.handleSubmit();
   }}>
     {displayedErrorComponent}
-    <div className={classNames("form-component-EditorFormComponent", classes.fieldWrapper)}>
+    <div className="form-component-EditorFormComponent my-4">
       <form.Field name="moderationGuidelines">
         {(field) => (
           <EditorFormComponent
@@ -164,7 +140,7 @@ const PostModerationGuidelinesForm = ({
       </form.Field>
     </div>
     {isPost && (
-      <div className={classes.fieldWrapper}>
+      <div className="my-4">
         <form.Field name="moderationStyle">
         {(field) => (
           <FormComponentSelect
@@ -182,7 +158,7 @@ const PostModerationGuidelinesForm = ({
         <div className="form-submit">
           <Button
             type="submit"
-            className={classNames("primary-form-submit-button", classes.formButton, classes.submitButton)}
+            className="primary-form-submit-button float-right! ml-[5px] pb-0.5 text-[16px] text-secondary-main hover:bg-panel-darken05"
             disabled={!canSubmit || isSubmitting}
           >
             Submit

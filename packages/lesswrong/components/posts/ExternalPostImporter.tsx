@@ -4,7 +4,7 @@ import Button from '@/lib/vendor/@material-ui/core/src/Button';
 import { useCurrentUser } from '../common/withUser';
 import CKEditor from '@/lib/vendor/ckeditor5-react/ckeditor';
 import { getCkPostEditor, getCkCommentEditor } from '@/lib/wrapCkEditor';
-import { ckEditorStyles } from '@/themes/stylePiping';
+import { ckEditorPluginStyles } from '../editor/ckEditorStyles';
 import classNames from 'classnames';
 import { useMessages } from '../common/withMessages';
 import ContentStyles from "../common/ContentStyles";
@@ -55,53 +55,12 @@ export type ExternalPostImportData = {
 };
 
 const styles = defineStyles('ExternalPostImporter', (theme: ThemeType) => ({
-  root: {
-    display: 'flex',
-    flexDirection: 'column',
-    width: "100%",
-    padding: '12px 16px',
-    borderRadius: theme.borderRadius.quickTakesEntry
-  },
-  loadingDots: {
-    marginTop: -8,
-  },
-  input: {
-    fontWeight: 500,
-    backgroundColor: theme.palette.grey[100],
-    borderRadius: theme.borderRadius.small,
-    boxShadow: `0px 0px 10px ${theme.palette.inverseGreyAlpha(1)}, 0 0 0 10px ${theme.palette.inverseGreyAlpha(1)}`,
-    padding: '12px 8px',
-    '&:hover, &:focus': {
-      backgroundColor: theme.palette.grey[200],
-    },
-    flexGrow: 1,
-  },
-  formButton: {
-    fontSize: "16px",
-    color: theme.palette.lwTertiary.main,
-    marginLeft: "5px",
-    "&:hover": {
-      opacity: .5,
-      backgroundColor: "none",
-    },
-  },
-  inputGroup: {
-    display: 'flex',
-    gap: '8px',
-    marginTop: '1em',
-  },
-  error: {
-    lineHeight: '18px',
-    textAlign: 'center',
-    color: theme.palette.error.main,
-  },
   editorContainer: {
     marginTop: 12,
     marginBottom: 24,
     '& .ck.ck-editor__editable': {
       minHeight: 100,
     },
-    ...ckEditorStyles(theme),
     padding: 10,
     backgroundColor: theme.palette.grey[120],
   },
@@ -110,39 +69,8 @@ const styles = defineStyles('ExternalPostImporter', (theme: ThemeType) => ({
     '& .ck.ck-editor__editable': {
       minHeight: 100,
     },
-    ...ckEditorStyles(theme),
     padding: 10,
     backgroundColor: theme.palette.grey[120],
-  },
-  editorButtons: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    marginTop: 10,
-  },
-  submitButton: {},
-  cancelButton: {
-    color: theme.palette.grey[400],
-  },
-  importEditors: {
-    padding: 16,
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  importLabel: {
-    fontStyle: 'italic',
-  },
-  importTitle: {
-    marginTop: 20,
-    fontSize: '2.5em',
-    fontWeight: 500,
-    fontFamily: theme.palette.fonts.serifStack,
-  },
-  importButton: {
-    width: 120
-  },
-  successMessage: {
-    marginBottom: 32,
-    fontSize: '1.6rem',
   },
 }));
 
@@ -152,6 +80,7 @@ const ImportedPostEditor = ({post, onContentChange, useLexical}: {
   useLexical: boolean;
 }) => {
   const classes = useStyles(styles);
+  const ckEditorClasses = useStyles(ckEditorPluginStyles);
   const [editorValue, setEditorValue] = useState<string>(post.content || '');
   const ckEditorRef = useRef<CKEditor<any> | null>(null);
   const editorRef = useRef<any>(null);
@@ -161,7 +90,7 @@ const ImportedPostEditor = ({post, onContentChange, useLexical}: {
   }, [editorValue, onContentChange]);
 
   return (
-    <div className={classes.editorContainer}>
+    <div className={classNames(ckEditorClasses.ckWrapper, classes.editorContainer)}>
       <ContentStyles contentType="post">
         {useLexical ? (
           <LexicalEditor
@@ -199,6 +128,7 @@ const CommentEditor = ({onPublish, onCancel, useLexical}: {
   useLexical: boolean;
 }) => {
   const classes = useStyles(styles);
+  const ckEditorClasses = useStyles(ckEditorPluginStyles);
   const [commentValue, setCommentValue] = useState<string>('');
   const ckEditorRef = useRef<CKEditor<any> | null>(null);
   const editorRef = useRef<any>(null);
@@ -206,7 +136,7 @@ const CommentEditor = ({onPublish, onCancel, useLexical}: {
   const isButtonDisabled = commentValue.trim() === '';
 
   return (
-    <div className={classes.commentEditorContainer}>
+    <div className={classNames(ckEditorClasses.ckWrapper, classes.commentEditorContainer)}>
       <ContentStyles contentType="comment">
         {useLexical ? (
           <LexicalEditor
@@ -235,16 +165,16 @@ const CommentEditor = ({onPublish, onCancel, useLexical}: {
             }}
           />
         )}
-        <div className={classes.editorButtons}>
+        <div className="mt-2.5 flex justify-end">
           <Button
-            className={classNames(classes.formButton, classes.cancelButton)}
+            className="ml-[5px] text-[16px] text-grey-400 hover:opacity-50"
             onClick={onCancel}
           >
             Cancel
           </Button>
           <Button
             type="submit"
-            className={classNames(classes.formButton, classes.submitButton)}
+            className="ml-[5px] text-[16px] text-lw-tertiary-main hover:opacity-50"
             onClick={() => onPublish(commentValue)}
             disabled={isButtonDisabled}
             title={isButtonDisabled ? 'You must write a review before submitting.' : ''}
@@ -258,7 +188,6 @@ const CommentEditor = ({onPublish, onCancel, useLexical}: {
 };
 
 const ExternalPostImporter = () => {
-  const classes = useStyles(styles);
   const [value, setValue] = useState('');
   const [post, setPost] = useState<ExternalPostImportData['post'] | null>(null);
   const [postContent, setPostContent] = useState<string>('');
@@ -382,17 +311,17 @@ const ExternalPostImporter = () => {
   */
 
   return (
-    <div className={classes.root}>
+    <div className="flex w-full flex-col rounded-sm px-4 py-3">
       {/* State 3: Display success message beneath input form */}
       {published && post && (
-        <ContentStyles contentType="comment" className={classes.successMessage}>
+        <ContentStyles contentType="comment" className="mb-8 text-[1.6rem]">
           Your linkpost and review have been published.{' '}
             <a href={`/posts/${post._id}/${post.slug}`}>Click here to see them live.</a>
         </ContentStyles>
       )}
 
       {alreadyExists && post && (
-        <ContentStyles contentType="comment" className={classes.successMessage}>
+        <ContentStyles contentType="comment" className="mb-8 text-[1.6rem]">
           This post has already been nominated. <a href={`/posts/${post._id}/${post.slug}`}>Click here to see it live.</a>
         </ContentStyles>
       )}
@@ -403,9 +332,9 @@ const ExternalPostImporter = () => {
           <Typography variant="body2">
             {`${published ? 'Or nominate another' : 'Nominate a'} post from offsite that you think is relevant to the community's intellectual progress.`}
           </Typography>
-          <div className={classes.inputGroup}>
+          <div className="mt-[1em] flex gap-2">
             <input
-              className={classes.input}
+              className="grow rounded-sm bg-grey-100 px-2 py-3 font-medium shadow-[0_0_10px_var(--lw-color-inverse-grey-alpha),0_0_0_10px_var(--lw-color-inverse-grey-alpha)] hover:bg-grey-200 focus:bg-grey-200"
               type="url"
               placeholder="Post URL"
               value={value}
@@ -416,25 +345,25 @@ const ExternalPostImporter = () => {
             />
             <Button
               onClick={() => importUrlAsDraftPost({ variables: { url: value } })}
-              className={classes.importButton}
+              className="w-[120px]"
             >
-              {loading ? <Loading className={classes.loadingDots} /> : <>Import Post</>}
+              {loading ? <Loading className="-mt-2" /> : <>Import Post</>}
             </Button>
           </div>
-          {error && <div className={classes.error}>{error.message}</div>}
+          {error && <div className="text-center leading-[18px] text-error-main">{error.message}</div>}
         </>
       )}
 
 
       {/* State 2: Display imported content and editor, hide message and form */}
       {!alreadyExists && post && !published && (
-        <div className={classes.importEditors}>
-          <Typography variant="body2" className={classes.importLabel}>
+        <div className="flex flex-col p-4">
+          <Typography variant="body2" className="italic">
             Importing post from <a href={post.url ?? ''} target="_blank" rel="noopener noreferrer">{post.url ?? 'error: unknown'}</a>
             <br />
             You can edit the linkpost here:
           </Typography>
-          <div className={classes.importTitle}>{post.title}</div>
+          <div className="mt-5 font-serif text-[2.5em] font-medium">{post.title}</div>
           <ImportedPostEditor
             post={post}
             onContentChange={setPostContent}

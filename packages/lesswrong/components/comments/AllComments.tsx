@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { useLocation } from '../../lib/routeUtil';
 import isEmpty from 'lodash/isEmpty';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import Select from '@/lib/vendor/@material-ui/core/src/Select';
 import Input from '@/lib/vendor/@material-ui/core/src/Input';
 import { MenuItem } from "../common/Menus";
@@ -11,16 +10,6 @@ import SingleColumnSection from "../common/SingleColumnSection";
 import RecentComments from "./RecentComments";
 import SectionTitle from "../common/SectionTitle";
 import SettingsButton from "../icons/SettingsButton";
-
-const styles = defineStyles('AllComments', theme => ({
-  settings: {
-    background: theme.palette.panelBackground.default,
-    padding: 16,
-    marginBottom: 32,
-    ...theme.typography.body2,
-  },
-}));
-
 
 interface AllCommentsViewSettings {
   sortBy: 'new' | 'magic'
@@ -37,9 +26,8 @@ const AllCommentsSettings = ({ expanded, settings, setSettings }: {
   settings: AllCommentsViewSettings
   setSettings: (newSettings: AllCommentsViewSettings) => void
 }) => {
-  const classes = useStyles(styles);
   if (!expanded) return null;
-  return <div className={classes.settings}>
+  return <div className="mb-8 bg-panel-default p-4 type-body2">
     {<div>
       Sort By: {' '}
       <Select

@@ -9,32 +9,12 @@ import Loading from "../vulcan-core/Loading";
 import ForumIcon from "../common/ForumIcon";
 import { MenuItem } from "../common/Menus";
 import EAButton from "../ea-forum/EAButton";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
 
 // Note: We're changing 'subscribe' to refer to the frontpage bump of tags, this
 // component still talks about 'subscriptions', but we're moving to calling them
 // 'notifications enabled'
 
-const styles = defineStyles('NotifyMeButton', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    alignItems: "center",
-    '&:hover': {
-      opacity: 0.5
-    }
-  },
-  icon: {},
-  hideLabelOnMobile: {
-    [breakpoints.down('sm')]: { //optimized for tag page
-      display: "none"
-    }
-  },
-  hideLabel: {
-    display: "none"
-  },
-}))
+const ROOT_CLASSES = "flex items-center hover:opacity-50";
 
 const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, subscribeMessage, unsubscribeMessage, tooltip, asMenuItem = false, className="", showIcon, hideLabel = false, hideLabelOnMobile = false, hideIfNotificationsDisabled = false, hideForLoggedOutUsers = false, hideFlashes = false, asButton = false, componentIfSubscribed, optimisticIsSubscribed}: {
   document: AnyBecauseTodo,
@@ -58,7 +38,6 @@ const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, s
   /** Used as the value of isSubscribed while the subscription state query is loading */
   optimisticIsSubscribed?: boolean,
 }) => {
-  const classes = useStyles(styles);
   const {loading, disabled, isSubscribed, onSubscribe} = useNotifyMe({
     document,
     overrideSubscriptionType,
@@ -75,17 +54,18 @@ const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, s
     {loading
       ? <Loading/>
       : (isSubscribed
-        ? <ForumIcon icon="Bell" className={classes.icon} />
-        : <ForumIcon icon="BellBorder" className={classes.icon} />
+        ? <ForumIcon icon="Bell" />
+        : <ForumIcon icon="BellBorder" />
       )
     }
   </ListItemIcon>
 
   const message = <span
-    className={classNames({
-      [classes.hideLabelOnMobile]: hideLabelOnMobile,
-      [classes.hideLabel]: hideLabel,
-    })}
+    className={classNames(
+      //optimized for tag page
+      hideLabelOnMobile && "max-md:hidden",
+      hideLabel && "hidden",
+    )}
   >
     { isSubscribed ? unsubscribeMessage : subscribeMessage}
   </span>
@@ -99,7 +79,7 @@ const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, s
   let maybeMenuItemButton = null;
   if (asMenuItem) {
     maybeMenuItemButton = <MenuItem onClick={onSubscribe}>
-      <a className={classNames(classes.root, className)}>
+      <a className={classNames(ROOT_CLASSES, className)}>
         {button}
       </a>
     </MenuItem>
@@ -107,12 +87,12 @@ const NotifyMeButton = ({document, subscriptionType: overrideSubscriptionType, s
     maybeMenuItemButton = isFriendlyUI() ? (
       <EAButton style="grey" onClick={onSubscribe}>{button}</EAButton>
     ) : (
-      <button onClick={onSubscribe} className={classNames(className, classes.root)}>
+      <button onClick={onSubscribe} className={classNames(ROOT_CLASSES, className)}>
         {button}
       </button>
     )
   } else {
-    maybeMenuItemButton = <a onClick={onSubscribe} className={classNames(className, classes.root)}>
+    maybeMenuItemButton = <a onClick={onSubscribe} className={classNames(ROOT_CLASSES, className)}>
       {button}
     </a>
   }

@@ -30,63 +30,8 @@ import SimpleDivider from "../widgets/SimpleDivider";
 import CommentsListMeta from "./CommentsListMeta";
 import { Typography } from "../common/Typography";
 import { MenuItem } from "../common/Menus";
-import { NEW_COMMENT_MARGIN_BOTTOM } from './constants';
 import CommentsDraftList, { POST_PAGE_DRAFTS_LIMIT } from './CommentsDraftList';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import { CommentTreeOptions } from './commentTree';
-
-const styles = defineStyles("CommentsListSection", (theme: ThemeType) => ({
-  root: {
-    fontWeight: theme.typography.body1.fontWeight ?? 400,
-    margin: "0px auto 15px auto",
-    ...theme.typography.commentStyle,
-    position: "relative"
-  },
-  maxWidthRoot: {
-    maxWidth: 720,
-  },
-  commentSorting: {
-    display: 'inline',
-    color: theme.palette.text.secondary,
-    marginRight: 12,
-  },
-  clickToHighlightNewSince: {
-    display: 'inline',
-    color: theme.palette.text.secondary,
-    "@media print": { display: "none" },
-  },
-  button: {
-    color: theme.palette.lwTertiary.main,
-  },
-  newComment: {
-    border: theme.palette.border.commentBorder,
-    position: 'relative',
-    borderRadius: theme.borderRadius.small,
-    marginBottom: NEW_COMMENT_MARGIN_BOTTOM,
-    "@media print": {
-      display: "none"
-    }
-  },
-  newCommentLabel: {
-    paddingLeft: 12,
-    ...theme.typography.commentStyle,
-    ...theme.typography.body2,
-    fontWeight: 600,
-    marginTop: 12
-  },
-  newCommentSublabel: {
-    paddingLeft: 12,
-    ...theme.typography.commentStyle,
-    color: theme.palette.grey[600],
-    marginTop: 4,
-    fontStyle: "italic",
-  },
-  moderationLogLink: {
-    "@media print": {
-      display: "none",
-    },
-  },
-}))
 
 const commentsSectionInitialStates = standardInitialStates({ topLevelStartsOpen: true });
 
@@ -137,7 +82,6 @@ const CommentsListSection = ({
   newFormProps?: Partial<CommentsNewFormProps>,
   setHighlightDate: (newValue: Date|undefined) => void,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [restoreScrollPos, setRestoreScrollPos] = useState(-1);
 
@@ -159,7 +103,10 @@ const CommentsListSection = ({
     && (currentUser._id === postAuthor?._id || userIsPostCoauthor(currentUser, post));
     
   return (
-    <div className={classNames(classes.root, {[classes.maxWidthRoot]: !tag})}>
+    <div className={classNames(
+      "relative mx-auto mt-0 mb-[15px] font-normal type-content-numerals",
+      !tag && "max-w-column",
+    )}>
       <div id="comments"/>
 
       {newForm
@@ -167,11 +114,11 @@ const CommentsListSection = ({
         && (!post?.draft || userIsDebateParticipant || userIsAdmin(currentUser))
         && <div
           id="posts-thread-new-comment"
-          className={classes.newComment}
+          className="relative mb-[1.3em] rounded-sm border border-comment-border print:hidden"
         >
-          <div className={classes.newCommentLabel}>New Comment</div>
+          <div className="mt-3 pl-3 type-body2 font-semibold">New Comment</div>
           {post?.isEvent && !!post.rsvps?.length && (
-            <div className={classes.newCommentSublabel}>
+            <div className="mt-1 pl-3 text-grey-600 italic">
               Everyone who RSVP'd to this event will be notified.
             </div>
           )}
@@ -199,7 +146,7 @@ const CommentsListSection = ({
       <PostsPageCrosspostComments />
       <Row justifyContent="flex-end">
         <LWTooltip title="View deleted comments and banned users">
-          <Link to="/moderation" className={classes.moderationLogLink}>
+          <Link to="/moderation" className="print:hidden">
             <MetaInfo>Moderation Log</MetaInfo>
           </Link>
         </LWTooltip>
@@ -222,7 +169,6 @@ function CommentsListSectionTitle({
   setRestoreScrollPos: (newValue: number) => void,
 }) {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const { comments } = useCommentPoolComments();
   const { totalComments, treeOptions: { highlightDate } } = useCommentPoolDisplay();
@@ -268,19 +214,19 @@ function CommentsListSectionTitle({
     <Typography
       variant="body2"
       component='span'
-      className={classes.commentSorting}
+      className="mr-3 inline text-secondary"
     >
       {commentSortNode}
     </Typography>
     {post && <Typography
       variant="body2"
       component='span'
-      className={classes.clickToHighlightNewSince}
+      className="inline text-secondary print:hidden"
     >
       {highlightDate && newCommentsSinceDate>0 && `Highlighting ${newCommentsSinceDate} new ${contentType} since `}
       {highlightDate && !newCommentsSinceDate && `No new ${contentType} since `}
       {!highlightDate && `Click to highlight new ${contentType} since: `}
-      <a className={classes.button} onClick={handleClick}>
+      <a className="text-lw-tertiary-main" onClick={handleClick}>
         <CalendarDate date={highlightDate || now}/>
       </a>
       <Menu

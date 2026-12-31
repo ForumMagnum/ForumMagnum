@@ -19,7 +19,6 @@ import FormatDate from "../common/FormatDate";
 import UsersNameDisplay from "../users/UsersNameDisplay";
 import SectionTitle from "../common/SectionTitle";
 import { LLMChatMessage } from './LanguageModelChat';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
 const LlmConversationsViewingPageFragmentMultiQuery = gql(`
   query multiLlmConversationLlmConversationsViewingPageQuery($selector: LlmConversationSelector, $limit: Int, $enableTotal: Boolean) {
@@ -43,127 +42,34 @@ const LlmConversationsWithMessagesFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles('LlmConversationsViewingPage', (theme: ThemeType) => ({
-  root: {
-    display: "flex",
-    justifyContent: "flex-start",
-  },
-  mainColumn: {
-    display: "flex",
-    flexDirection: "row",
-    marginLeft: 20,
-  },
-  conversationSelectorRoot: {
-    marginRight: 24,
-  },
-  conversationSelector: {
-    height: "calc(100vh - 162px)",
-    overflowY: "scroll",
-  },
-  conversationViewer: {
-    marginTop: 48,
-    borderRadius: 5,
-    width: 500,
-    height: "calc(100vh - 162px)",
-    backgroundColor: theme.palette.grey[0],
-    overflowY: "scroll",
-  },
-  checkboxContainer: {
-    display: "flex",
-    alignItems: "center",
-    gap: 10,
-    fontFamily: theme.palette.fonts.sansSerifStack
-  },
-  checkbox: {
-    margin: 0,
-  },
-  conversationViewerTitle: {
-    ...theme.typography.commentStyle,
-    marginLeft: 20,
-  },
-  conversationRow: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    width: 600,
-    padding: 10,
-    marginBottom: 5,
-    backgroundColor: theme.palette.grey[0],
-    borderRadius: 5,
-    cursor: "pointer",
-    "&:hover": {
-      backgroundColor: theme.palette.grey[100],
-    }
-  },
-  conversationRowSelected: {
-    backgroundColor: theme.palette.grey[300],
-  },
-  conversationRowGroup: {
-    display: "flex",
-    alignItems: "center",
-  },
-  conversationRowUsername: {
-    ...theme.typography.commentStyle,
-    width: 90,
-    fontWeight: 400,
-    fontSize: "0.95rem",
-    marginRight: 10,
-    opacity: 0.7,
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  conversationRowTitle: {
-    ...theme.typography.commentStyle,
-    maxWidth: 375,
-    fontWeight: 500,
-    fontSize: "1.15rem",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  conversationRowNumLastUpdated: {
-    ...theme.typography.commentStyle,
-    padding: 2,
-    fontWeight: 400,
-    fontSize: "0.9rem",
-    opacity: 0.8
-  },
-  conversationRowWordCount: {
-    ...theme.typography.commentStyle,
-    padding: 2,
-    fontWeight: 400,
-    fontSize: "0.9rem",
-    fontStyle: "italic",
-    opacity: 0.7,
-    marginRight: 10,
-  },
-}));
+const CONVERSATION_VIEWER_CLASSES = "mt-12 h-[calc(100vh_-_162px)] w-[500px] overflow-y-scroll rounded-[5px] bg-grey-0";
 
 const LlmConversationRow = ({conversation, currentConversationId, setCurrentConversationId}: {
   conversation: LlmConversationsViewingPageFragment
   currentConversationId?: string
   setCurrentConversationId: (conversationId: string) => void,
 }) => {
-  const classes = useStyles(styles);
   const isCurrentlySelected = currentConversationId === conversation._id;
   const { title, user, lastUpdatedAt, createdAt } = conversation;
 
   const conversationCharacterCount = conversation.totalCharacterCount ?? 0;
   const estimatedTokenCount = Math.round(conversationCharacterCount / 4.4);
 
-  return <div className={classNames(classes.conversationRow, {[classes.conversationRowSelected]: isCurrentlySelected})}>
-    <span className={classes.conversationRowGroup}>
-      <UsersNameDisplay user={user} className={classes.conversationRowUsername} hideFollowButton />
-      <span className={classes.conversationRowTitle} onClick={()=>setCurrentConversationId(conversation._id)}>
+  return <div className={classNames(
+    "mb-[5px] flex w-[600px] cursor-pointer items-center justify-between rounded-[5px] p-2.5 hover:bg-grey-100",
+    isCurrentlySelected ? "bg-grey-300" : "bg-grey-0",
+  )}>
+    <span className="flex items-center">
+      <UsersNameDisplay user={user} className="mr-2.5 w-[90px] truncate type-comment text-[0.95rem] font-normal opacity-70" hideFollowButton />
+      <span className="max-w-[375px] truncate text-[1.15rem] font-medium" onClick={()=>setCurrentConversationId(conversation._id)}>
         <Link to={`/admin/llmConversations?conversationId=${conversation._id}`}>{title}</Link>
       </span>
     </span>
-    <span className={classes.conversationRowGroup}>
+    <span className="flex items-center">
       <LWTooltip title={`${conversationCharacterCount} characters`} placement='top'>
-        <span className={classes.conversationRowWordCount}>{estimatedTokenCount}</span>
+        <span className="mr-2.5 p-0.5 text-[0.9rem] font-normal italic opacity-70">{estimatedTokenCount}</span>
       </LWTooltip>
-      <span className={classes.conversationRowNumLastUpdated}><FormatDate date={lastUpdatedAt ?? createdAt}/></span>
+      <span className="p-0.5 text-[0.9rem] font-normal opacity-80"><FormatDate date={lastUpdatedAt ?? createdAt}/></span>
     </span>
   </div>
 }
@@ -175,7 +81,6 @@ const LlmConversationSelector = ({currentConversationId, setCurrentConversationI
   setCurrentConversationId: (conversationId: string) => void,
 }) => {
 
-  const classes = useStyles(styles);
   const [showDeleted, setShowDeleted] = useState(false);
   const [showAdmin, setShowAdmin] = useState(true);
 
@@ -224,12 +129,12 @@ const LlmConversationSelector = ({currentConversationId, setCurrentConversationI
     return <div>No conversations found</div>;
   }
 
-  return <div className={classes.conversationSelectorRoot}>
-    <div className={classes.checkboxContainer}>
-      <span>Deleted <Checkbox checked={showDeleted} onChange={() => setShowDeleted(!showDeleted)} className={classes.checkbox}/></span>
-      <span>Show admin <Checkbox checked={showAdmin} onChange={() => setShowAdmin(!showAdmin)} className={classes.checkbox}/></span>
+  return <div className="mr-6">
+    <div className="flex items-center gap-2.5">
+      <span>Deleted <Checkbox checked={showDeleted} onChange={() => setShowDeleted(!showDeleted)} className="m-0"/></span>
+      <span>Show admin <Checkbox checked={showAdmin} onChange={() => setShowAdmin(!showAdmin)} className="m-0"/></span>
     </div>
-    <div className={classes.conversationSelector}>
+    <div className="h-[calc(100vh_-_162px)] overflow-y-scroll">
       {filteredResults && filteredResults.length > 0
         ? filteredResults.map((conversation, idx) => {
           return <LlmConversationRow
@@ -249,7 +154,6 @@ const LlmConversationSelector = ({currentConversationId, setCurrentConversationI
 const LlmConversationViewer = ({conversationId }: {
   conversationId?: string
 }) => {
-  const classes = useStyles(styles);
   const { loading, data } = useQuery(LlmConversationsWithMessagesFragmentQuery, {
     variables: { documentId: conversationId },
     skip: !conversationId,
@@ -258,13 +162,13 @@ const LlmConversationViewer = ({conversationId }: {
 
 
   if (!conversationId) {
-    return <div className={classes.conversationViewer}>
+    return <div className={CONVERSATION_VIEWER_CLASSES}>
       No conversation selected
     </div>
   }
 
   if (!conversation && loading) {
-    return <div className={classes.conversationViewer}>
+    return <div className={CONVERSATION_VIEWER_CLASSES}>
       <Loading />
     </div>
   }
@@ -275,8 +179,8 @@ const LlmConversationViewer = ({conversationId }: {
   
   const { title, messages } = conversation;
 
-  return <div className={classes.conversationViewer}>
-    <SectionTitle title={title} titleClassName={classes.conversationViewerTitle} />
+  return <div className={CONVERSATION_VIEWER_CLASSES}>
+    <SectionTitle title={title} titleClassName="ml-5" />
     {!messages?.length && <div>No messages in this conversation</div>}
     {messages?.length && messages.map((message, idx) => {
       return <LLMChatMessage key={idx} message={message} />
@@ -286,7 +190,6 @@ const LlmConversationViewer = ({conversationId }: {
 
 
 export const LlmConversationsViewingPage = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   const [currentConversationId, setCurrentConversationId] = useState<string>();
 
@@ -295,8 +198,8 @@ export const LlmConversationsViewingPage = () => {
   }
 
   return <AnalyticsContext pageContext="llmConversationViewingPage">
-    <div className={classes.root}>
-      <div className={classes.mainColumn}>
+    <div className="flex justify-start">
+      <div className="ml-5 flex flex-row">
         <LlmConversationSelector
           currentConversationId={currentConversationId}
           setCurrentConversationId={setCurrentConversationId}
@@ -308,6 +211,5 @@ export const LlmConversationsViewingPage = () => {
   </div>
   </AnalyticsContext>
 }
-
 
 

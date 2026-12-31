@@ -6,13 +6,14 @@ import { Badge } from "@/components/widgets/Badge";
 import classNames from 'classnames';
 import { gql } from "@/lib/generated/gql-codegen";
 import ForumIcon from "../common/ForumIcon";
-import { useStyles } from '../hooks/useStyles';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
-import { styles } from './notificationsMenuButtonStyles';
+import { HEADER_ICON_BUTTON_CLASSES } from '../layout/headerButtonStyles';
 import ErrorBoundary from '../common/ErrorBoundary';
 
 import dynamic from 'next/dynamic';
 const LWPopper = dynamic(() => import("../common/LWPopper"), { ssr: false });
+
+const CLOSED_BUTTON_CLASSES = classNames(HEADER_ICON_BUTTON_CLASSES, "bg-transparent text-header");
 
 const UserKarmaChangesQuery = gql(`
   query NotificationsMenuButton($documentId: String) {
@@ -35,14 +36,15 @@ const BookNotificationsMenuButtonInner = ({
   toggle,
   className,
 }: NotificationsMenuButtonProps) => {
-  const classes = useStyles(styles);
   const {latestUnreadCount} = useUnreadNotifications();
   const unreadNotifications = latestUnreadCount ?? 0;
-  const buttonClass = open ? classes.buttonOpen : classes.buttonClosed;
+  const buttonClass = open
+    ? "h-9 rounded-[4px] bg-grey-alpha/40 px-3 py-1.5 text-grey-0 hover:bg-grey-alpha/40"
+    : CLOSED_BUTTON_CLASSES;
   return (
     <Badge
-      className={classNames(classes.badgeContainer, className)}
-      badgeClassName={classNames(classes.badge, classes.badgeBackground)}
+      className={classNames("[vertical-align:inherit]! font-[family-name:freight-sans-pro,sans-serif]", className)}
+      badgeClassName="pointer-events-none top-px right-px bg-inherit font-[family-name:freight-sans-pro,sans-serif]! text-[12px] font-medium [&&]:text-header"
       badgeContent={(unreadNotifications>0) ? `${unreadNotifications}` : ""}
     >
       <IconButton
@@ -58,8 +60,7 @@ const BookNotificationsMenuButtonInner = ({
 const BookNotificationsMenuButtonPlaceholder = ({toggle}: {
   toggle: () => void,
 }) => {
-  const classes = useStyles(styles);
-  return <IconButton classes={{ root: classes.buttonClosed }} onClick={toggle}>
+  return <IconButton classes={{ root: CLOSED_BUTTON_CLASSES }} onClick={toggle}>
     <ForumIcon icon="BellBorder"/>
   </IconButton>
 }

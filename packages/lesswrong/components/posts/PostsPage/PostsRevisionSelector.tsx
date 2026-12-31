@@ -4,27 +4,11 @@ import { Menu } from '@/components/widgets/Menu';
 import moment from '../../../lib/moment-timezone';
 import { TooltipSpan } from '@/components/common/FMTooltip';
 import PostsRevisionsList from "./PostsRevisionsList";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("PostsRevisionSelector", (theme: ThemeType) => ({
-  icon: {
-    verticalAlign: 'text-top',
-    fontSize: 'inherit',
-    marginRight: 4,
-    position: 'relative',
-    top: 3
-  },
-  button: {
-    cursor: 'pointer'
-  }
-}))
 
 const PostsRevisionSelector = ({ post, format }: {
   post: PostsBase,
   format: string,
 }) => {
-  const classes = useStyles(styles);
   const [anchorEl, setAnchorEl] = useState<HTMLElement|null>(null);
   
   const openMenu = useCallback((event: React.MouseEvent<HTMLElement>) => {
@@ -39,8 +23,8 @@ const PostsRevisionSelector = ({ post, format }: {
   </span>
   return <React.Fragment>
     <TooltipSpan title={tooltip}>
-      <span onClick={openMenu} className={classes.button}>
-        <HistoryIcon className={classes.icon}/>
+      <span onClick={openMenu} className="cursor-pointer">
+        <HistoryIcon className="relative top-[3px] mr-1 align-text-top [font-size:inherit]"/>
         <span>{ format ? 
           moment(new Date(post.postedAt)).format(format) :
           moment(new Date(post.postedAt)).fromNow()

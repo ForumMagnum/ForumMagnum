@@ -9,36 +9,12 @@ import { getTagCreateUrl, tagUserHasSufficientKarma } from '../../lib/collection
 import { getAllTagsPath } from '@/lib/pathConstants';
 import type { SearchState } from 'react-instantsearch-core';
 import TagSearchHit from "./TagSearchHit";
-import DropdownDivider from "../dropdowns/DropdownDivider";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
+import SimpleDivider from "../widgets/SimpleDivider";
 import { AnalyticsContext } from '@/lib/analyticsEvents';
 import { useCaptureSearchStateChange, useCaptureSearchResultSelected } from '../search/useSearchAnalytics';
 
-const styles = defineStyles("AddTagOrWikiPage", (theme: ThemeType) => ({
-  root: {
-    "& .ais-SearchBox": {
-      padding: 8,
-    },
-    '& .ais-SearchBox-input': {
-      background: "transparent",
-    },
-    '& .ais-SearchBox-submit': {
-      position: "absolute",
-      right: 11
-    },
-    '& .ais-SearchBox-submitIcon path': {
-      fill: theme.palette.grey[900],
-    },
-  },
-  newTag: {
-    display: "block",
-    padding: 8,
-    cursor: "pointer",
-    color: theme.palette.grey[600],
-    ...theme.typography.commentStyle
-  },
-}));
+const ROOT_CLASSES = "[&_.ais-SearchBox]:p-2 [&_.ais-SearchBox-input]:bg-transparent [&_.ais-SearchBox-submit]:absolute [&_.ais-SearchBox-submit]:right-[11px] [&_.ais-SearchBox-submitIcon_path]:fill-grey-900";
+const NEW_TAG_CLASSES = "block cursor-pointer p-2 text-grey-600";
 
 const AddTagOrWikiPage = ({onTagSelected, isVotingContext, onlyTags, numSuggestions=6, showAllTagsAndCreateTags=true}: {
   onTagSelected: (props: {tagId: string, tagName: string, tagSlug: string}) => void,
@@ -48,7 +24,6 @@ const AddTagOrWikiPage = ({onTagSelected, isVotingContext, onlyTags, numSuggesti
   showAllTagsAndCreateTags?: boolean,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const [searchOpen, setSearchOpen] = React.useState(false);
   const indexName = getSearchIndexName("Tags");
@@ -86,7 +61,7 @@ const AddTagOrWikiPage = ({onTagSelected, isVotingContext, onlyTags, numSuggesti
   }, []);
 
   if (!isSearchEnabled()) {
-    return <div className={classes.root} ref={containerRef}>
+    return <div className={ROOT_CLASSES} ref={containerRef}>
       <input placeholder="Tag ID" type="text" onKeyPress={ev => {
         if (ev.charCode===13) {
           const id = (ev.target as any).value;
@@ -102,7 +77,7 @@ const AddTagOrWikiPage = ({onTagSelected, isVotingContext, onlyTags, numSuggesti
   }
 
   return <AnalyticsContext pageElementContext="addTagOrWikiPage">
-    <div className={classes.root} ref={containerRef}>
+    <div className={ROOT_CLASSES} ref={containerRef}>
     <InstantSearch
       indexName={indexName}
       searchClient={getSearchClient()}
@@ -138,14 +113,14 @@ const AddTagOrWikiPage = ({onTagSelected, isVotingContext, onlyTags, numSuggesti
       }/>
     </InstantSearch>
     {showAllTagsAndCreateTags && <>
-      <DropdownDivider />
-      <Link target="_blank" to={getAllTagsPath()} className={classes.newTag}>
+      <SimpleDivider />
+      <Link target="_blank" to={getAllTagsPath()} className={NEW_TAG_CLASSES}>
         All Wikitags
       </Link>
       {tagUserHasSufficientKarma(currentUser, "new", forumType) && <Link
         target="_blank"
         to={getTagCreateUrl()}
-        className={classes.newTag}
+        className={NEW_TAG_CLASSES}
       >
         Create Wikitag
       </Link>}

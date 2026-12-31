@@ -7,26 +7,15 @@ import { useMessages } from '../../common/withMessages';
 import { Paper }from '@/components/widgets/Paper';
 import { useTracking } from '../../../lib/analyticsEvents';
 import { isFriendlyUI } from '../../../themes/forumTheme';
-import DropdownMenu from "../DropdownMenu";
 import DropdownItem from "../DropdownItem";
-import DropdownDivider from "../DropdownDivider";
+import SimpleDivider from "../../widgets/SimpleDivider";
 import SocialMediaIcon from "../../icons/SocialMediaIcon";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("SharePostActions", (_theme: ThemeType) => ({
-  icon: {
-    height: 20,
-    fill: "currentColor",
-  },
-}))
 
 const SharePostActions = ({post, onClick}: {
   post: PostsBase,
   onClick?: () => void,
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
   const { captureEvent } = useTracking()
   const { flash } = useMessages();
   
@@ -63,29 +52,29 @@ const SharePostActions = ({post, onClick}: {
   }
 
   return <div onClick={onClick}><Paper>
-    <DropdownMenu>
+    <div>
       <DropdownItem
         title={"Copy Link"}
         icon="Link"
         onClick={copyLink}
       />
-      <DropdownDivider/>
+      <SimpleDivider />
       <DropdownItem
         title={isFriendlyUI() ? "Share on Twitter" : "Twitter"}
-        icon={() => <SocialMediaIcon className={classes.icon} name="twitter"/>}
+        icon={() => <SocialMediaIcon className="h-5 fill-current" name="twitter"/>}
         onClick={shareToTwitter}
       />
       <DropdownItem
         title={isFriendlyUI() ? "Share on Facebook" : "Facebook"}
-        icon={() => <SocialMediaIcon className={classes.icon} name="facebook"/>}
+        icon={() => <SocialMediaIcon className="h-5 fill-current" name="facebook"/>}
         onClick={shareToFacebook}
       />
       <DropdownItem
         title={isFriendlyUI() ? "Share on LinkedIn" : "LinkedIn"}
-        icon={() => <SocialMediaIcon className={classes.icon} name="linkedin"/>}
+        icon={() => <SocialMediaIcon className="h-5 fill-current" name="linkedin"/>}
         onClick={shareToLinkedIn}
       />
-    </DropdownMenu>
+    </div>
   </Paper></div>
 }
 

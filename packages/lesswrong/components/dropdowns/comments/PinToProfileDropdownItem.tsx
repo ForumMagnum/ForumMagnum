@@ -3,8 +3,6 @@ import { useCurrentUser } from '../../common/withUser';
 import DropdownItem from "../DropdownItem";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
 const CommentsListUpdateMutation = gql(`
   mutation updateCommentPinToProfileDropdownItem($selector: SelectorInput!, $data: UpdateCommentDataInput!) {
@@ -16,15 +14,10 @@ const CommentsListUpdateMutation = gql(`
   }
 `);
 
-const styles = defineStyles("PinToProfileDropdownItem", (theme: ThemeType) => ({
-  icon: {},
-}));
-
 const PinToProfileDropdownItem = ({comment, post}: {
   comment: CommentsListBase,
   post?: PostsMinimumInfo,
 }) => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser()
   const [updateComment] = useMutation(CommentsListUpdateMutation);
   const togglePinned = useCallback(() => {

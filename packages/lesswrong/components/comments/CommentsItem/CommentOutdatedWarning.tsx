@@ -4,24 +4,6 @@ import HistoryIcon from '@/lib/vendor/@material-ui/icons/src/History';
 import { Link } from '../../../lib/reactRouterWrapper';
 import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import LWTooltip from "../../common/LWTooltip";
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
-import { breakpoints } from '@/lib/breakpoints';
-
-const styles = defineStyles("CommentOutdatedWarning", (theme: ThemeType) => ({
-  outdatedWarning: {
-    float: "right",
-    position: 'relative',
-    [breakpoints.down('xs')]: {
-      float: "none",
-      display: 'block'
-    }
-  },
-  icon: {
-    fontSize: 'inherit',
-    position: 'relative',
-    top: 2
-  }
-}))
 
 interface PostWithVersion {
   contentsExcerpt: {
@@ -56,11 +38,10 @@ const CommentOutdatedWarningIcon = ({comment, post}: {
   comment: CommentsList,
   post: PostsMinimumInfo,
 }) => {
-  const classes = useStyles(styles);
   const postUrlAtCommentTime = `${postGetPageUrl(post)}?revision=${comment.postVersion}`;
-  return <span className={classes.outdatedWarning}>
+  return <span className="relative float-right max-sm:float-none max-sm:block">
     <LWTooltip title="The top-level post had major updates since this comment was created. Click to see post at time of creation.">
-      <Link to={postUrlAtCommentTime}><HistoryIcon className={classes.icon}/> Response to previous version </Link>
+      <Link to={postUrlAtCommentTime}><HistoryIcon className="relative top-0.5 [font-size:inherit]"/> Response to previous version </Link>
     </LWTooltip>
   </span>;
 }

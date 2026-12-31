@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import UsersName from '@/components/users/UsersName';
 import ForumIcon from '@/components/common/ForumIcon';
 import LWTooltip from '@/components/common/LWTooltip';
@@ -11,76 +10,7 @@ import { Link } from '@/lib/reactRouterWrapper';
 import ReviewTriggerBadge from './ReviewTriggerBadge';
 import { useUserClientIdsInfo } from '@/components/hooks/useUserClientIdsInfo';
 
-const styles = defineStyles('ModerationUserIdentityColumn', (theme: ThemeType) => ({
-  column: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-    flexShrink: 0,
-    alignItems: 'flex-start',
-    width: 180,
-  },
-  displayNameRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-  },
-  displayName: {
-    fontSize: 18,
-    fontWeight: 600,
-    width: 148,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  icon: {
-    height: 13,
-    color: theme.palette.grey[500],
-    position: "relative",
-    top: 2
-  },
-  email: {
-    color: theme.palette.grey[600],
-    fontSize: 14,
-    width: 180,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  topMetadata: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    fontSize: 14,
-  },
-  createdAt: {
-    color: theme.palette.grey[600],
-    marginBottom: 2,
-  },
-  karma: {
-    color: theme.palette.grey[600],
-    marginBottom: 2,
-  },
-  qualitySignalRow: {
-    fontSize: 12,
-    color: theme.palette.grey[600],
-    maxWidth: 200,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    '& a': {
-      color: theme.palette.primary.main,
-      textDecoration: 'none',
-      '&:hover': {
-        textDecoration: 'underline',
-      },
-    },
-  },
-  altAccountRow: {
-    fontSize: 12,
-    color: theme.palette.grey[600],
-  },
-}));
+const QUALITY_SIGNAL_ROW_CLASSES = "max-w-[200px] truncate text-[12px] text-grey-600 [&_a]:text-primary-main [&_a]:no-underline [&_a]:hover:underline";
 
 const ModerationUserIdentityColumn = ({
   user,
@@ -89,36 +19,35 @@ const ModerationUserIdentityColumn = ({
   user: SunshineUsersList;
   likelyReviewTrigger: React.ReactNode;
 }) => {
-  const classes = useStyles(styles);
   const clientIdsInfo = useUserClientIdsInfo(user._id);
   const firstClientId = clientIdsInfo?.associatedClientIds?.[0];
 
   return (
-    <div className={classes.column}>
-      <div className={classes.displayNameRow}>
-        <div className={classes.displayName}>
+    <div className="flex w-[180px] shrink-0 flex-col items-start gap-2">
+      <div className="flex items-center gap-2">
+        <div className="w-[148px] truncate text-[18px] font-semibold">
           <UsersName user={user} />
         </div>
         <LWTooltip title={user.reviewedByUserId ? "Already reviewed; future content will go live by default" : "Unreviewed; future content will require review before going live"}>
-          <ForumIcon icon={user.reviewedByUserId ? "Check" : "Eye"} className={classes.icon} />
+          <ForumIcon icon={user.reviewedByUserId ? "Check" : "Eye"} className="relative top-0.5 h-[13px] text-grey-500" />
         </LWTooltip>
       </div>
-      <div className={classes.email}>
+      <div className="w-[180px] truncate text-[14px] text-grey-600">
         {user.email}
       </div>
-      <div className={classes.topMetadata}>
+      <div className="flex items-center gap-2 text-[14px]">
         {likelyReviewTrigger && (
           <ReviewTriggerBadge badge={likelyReviewTrigger} />
         )}
-        <div className={classes.createdAt}>
+        <div className="mb-0.5 text-grey-600">
           <FormatDate date={user.createdAt} />
         </div>
-        <div className={classes.karma}>
+        <div className="mb-0.5 text-grey-600">
           {user.karma} karma
         </div>
       </div>
       {firstClientId?.firstSeenReferrer && (
-        <div className={classes.qualitySignalRow}>
+        <div className={QUALITY_SIGNAL_ROW_CLASSES}>
           <LWTooltip title={firstClientId.firstSeenReferrer} inlineBlock={false}>
             <span>
               Referrer: <a href={firstClientId.firstSeenReferrer} target="_blank" rel="noopener noreferrer">{firstClientId.firstSeenReferrer}</a>
@@ -127,7 +56,7 @@ const ModerationUserIdentityColumn = ({
         </div>
       )}
       {firstClientId?.firstSeenLandingPage && (
-        <div className={classes.qualitySignalRow}>
+        <div className={QUALITY_SIGNAL_ROW_CLASSES}>
           <LWTooltip title={firstClientId.firstSeenLandingPage} inlineBlock={false}>
             <span>
               Landing: <Link to={firstClientId.firstSeenLandingPage}>{firstClientId.firstSeenLandingPage}</Link>
@@ -136,7 +65,7 @@ const ModerationUserIdentityColumn = ({
         </div>
       )}
       {clientIdsInfo?.altAccountsDetected && (
-        <div className={classes.altAccountRow}>
+        <div className="text-[12px] text-grey-600">
           <AltAccountInfo user={clientIdsInfo} />
         </div>
       )}

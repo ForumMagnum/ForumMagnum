@@ -2,35 +2,15 @@ import React from 'react';
 import { useQuery } from "@/lib/crud/useQuery";
 import { Chip } from '@/components/widgets/Chip';
 import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { UsersProfileQuery } from '../form-components/SingleUsersItem';
 import { TagBasicInfoQuery } from '../form-components/SingleTagItem';
-
-const styles = defineStyles("SearchFilterPills", (theme: ThemeType) => ({
-  pills: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: 6,
-    minWidth: 0,
-    maxWidth: "100%",
-  },
-  pill: {
-    maxWidth: "100%",
-    height: "auto",
-    minHeight: 32,
-    margin: 0,
-    borderRadius: 4,
-    backgroundColor: theme.palette.greyAlpha(0.06),
-    "@media (pointer: coarse)": {minHeight: 40},
-    "&:focus-visible": {outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2},
-    "& .Chip-label": {whiteSpace: "normal", overflowWrap: "anywhere", paddingTop: 3, paddingBottom: 3},
-  },
-}), { stylePriority: 1 });
+import { getClassName } from '@/lib/jssStyles';
+import type { styles as muiInputStyles } from '@/lib/vendor/@material-ui/core/src/Input/Input';
+import type { styles as muiInputAdornmentStyles } from '@/lib/vendor/@material-ui/core/src/InputAdornment/InputAdornment';
 
 /** A chosen author or wikitag, removable with its ✕. */
 function SearchFilterPill({label, onRemove}: {label: string, onRemove: () => void}) {
-  const classes = useStyles(styles);
-  return <Chip className={classes.pill} label={label} onDelete={onRemove} />;
+  return <Chip className="m-0 h-auto min-h-8 max-w-full rounded-[4px]! bg-grey-alpha/6! focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary-main pointer-coarse:min-h-10 [&_.Chip-label]:py-[3px] [&_.Chip-label]:wrap-anywhere [&_.Chip-label]:whitespace-normal" label={label} onDelete={onRemove} />;
 }
 
 export function SearchAuthorPill({userId, onRemove}: {userId: string, onRemove: (userId: string) => void}) {
@@ -46,54 +26,57 @@ export function SearchWikitagPill({tagId, onRemove}: {tagId: string, onRemove: (
 }
 
 /** The field an author or wikitag is picked in, under the pills already chosen. */
-export const searchPickerFieldStyles = (theme: ThemeType) => ({
-  minWidth: 0,
-  width: "100%",
-  boxSizing: "border-box" as const,
-  minHeight: 40,
-  padding: "0 12px",
-  borderRadius: 3,
-  backgroundColor: theme.palette.greyAlpha(0.05),
-  "& .MuiInput-root": {width: "100%", minHeight: 40, padding: 0, border: "none", background: "transparent", fontSize: 14},
-  // Beats SearchAutoComplete's own input style, which comes later.
-  "& input, & .react-autosuggest__input": {
-    ...theme.typography.body2,
-    width: "100%",
+export const searchPickerFieldStyles = defineStyles("SearchPickerField", (theme: ThemeType) => ({
+  field: {
     minWidth: 0,
-    height: 40,
-    boxSizing: "border-box" as const,
-    padding: 0,
-    border: "none",
-    outline: "none",
-    background: "transparent",
-    color: theme.palette.text.normal,
-    fontSize: 14,
-    "&::placeholder": {color: theme.palette.text.dim, opacity: 1},
-    "@media (pointer: coarse)": {fontSize: 16},
-  },
-  "& .MuiInputAdornment-root": {
-    marginRight: 8,
-    color: theme.palette.text.dim,
-    "& svg": {width: 18, height: 18},
-  },
-  "& .react-autosuggest__suggestions-list": {
-    margin: "6px -12px 0",
-    padding: 4,
-    borderRadius: 8,
-    backgroundColor: theme.palette.background.paper,
-    boxShadow: `0 2px 8px ${theme.palette.boxShadowColor(0.08)}`,
-  },
-  "& .react-autosuggest__suggestion": {
-    padding: 8,
+    width: "100%",
+    boxSizing: "border-box",
     minHeight: 40,
-    boxSizing: "border-box" as const,
-    borderRadius: 4,
-    cursor: "pointer",
-    "&:hover": {backgroundColor: theme.palette.greyAlpha(0.05)},
+    padding: "0 12px",
+    borderRadius: 3,
+    backgroundColor: theme.palette.greyAlpha(0.05),
+    [`& .${getClassName<typeof muiInputStyles>("MuiInput", "root")}`]: {width: "100%", minHeight: 40, padding: 0, border: "none", background: "transparent", fontSize: 14},
+    // Beats SearchAutoComplete's own input style, which comes later.
+    "& input, & .react-autosuggest__input": {
+      fontWeight: 400,
+      lineHeight: theme.typography.body2.lineHeight,
+      fontFamily: "var(--lw-font-sans)",
+      width: "100%",
+      minWidth: 0,
+      height: 40,
+      boxSizing: "border-box",
+      padding: 0,
+      border: "none",
+      outline: "none",
+      background: "transparent",
+      color: theme.palette.text.normal,
+      fontSize: 14,
+      "&::placeholder": {color: theme.palette.text.dim, opacity: 1},
+      "@media (pointer: coarse)": {fontSize: 16},
+    },
+    [`& .${getClassName<typeof muiInputAdornmentStyles>("MuiInputAdornment", "root")}`]: {
+      marginRight: 8,
+      color: theme.palette.text.dim,
+      "& svg": {width: 18, height: 18},
+    },
+    "& .react-autosuggest__suggestions-list": {
+      margin: "6px -12px 0",
+      padding: 4,
+      borderRadius: 8,
+      backgroundColor: theme.palette.background.paper,
+      boxShadow: `0 2px 8px ${theme.palette.boxShadowColor(0.08)}`,
+    },
+    "& .react-autosuggest__suggestion": {
+      padding: 8,
+      minHeight: 40,
+      boxSizing: "border-box",
+      borderRadius: 4,
+      cursor: "pointer",
+      "&:hover": {backgroundColor: theme.palette.greyAlpha(0.05)},
+    },
   },
-});
+}), { stylePriority: -1 });
 
 export function SearchFilterPills({label, children}: {label: string, children: React.ReactNode}) {
-  const classes = useStyles(styles);
-  return <div className={classes.pills} role="group" aria-label={label}>{children}</div>;
+  return <div className="flex max-w-full min-w-0 flex-wrap gap-1.5" role="group" aria-label={label}>{children}</div>;
 }

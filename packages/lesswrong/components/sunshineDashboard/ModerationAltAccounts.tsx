@@ -14,8 +14,6 @@ import ContentStyles from "../common/ContentStyles";
 import Loading from "../vulcan-core/Loading";
 import FormatDate from "../common/FormatDate";
 import UsersNameDisplay from "../users/UsersNameDisplay";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
 
 const ModeratorClientIDInfoMultiQuery = gql(`
   query multiClientIdModerationAltAccountsQuery($selector: ClientIdSelector, $limit: Int, $enableTotal: Boolean) {
@@ -50,37 +48,7 @@ const UserAltAccountsFragmentQuery = gql(`
   }
 `);
 
-const styles = defineStyles('ModerationAltAccounts', (theme: ThemeType) => ({
-  selectUser: {
-    margin: 16,
-  },
-  userKeyDropdown: {
-    marginRight: 8,
-  },
-  userInfoArea: {
-    margin: 16,
-    
-    "& ul": {
-      paddingInlineStart: "20px",
-    },
-  },
-  ipAddressReputationLink: {
-    color: theme.palette.primary.main,
-    textDecoration: "underline",
-  },
-  closedListItem: {
-    cursor: "pointer",
-    listStyleType: "disclosure-closed",
-  },
-  openListItem: {
-    listStyleType: "disclosure-open",
-  },
-  clickToReveal: {
-    cursor: "pointer",
-    color: theme.palette.primary.main,
-    textDecoration: "underline",
-  },
-}));
+const CLOSED_LIST_ITEM_CLASSES = "cursor-pointer list-[disclosure-closed]";
 
 const accountIdentifierTypes = [
   { key: "slug", label: "User-slug" },
@@ -90,7 +58,6 @@ const accountIdentifierTypes = [
 ];
 
 const ModerationAltAccounts = () => {
-  const classes = useStyles(styles);
   const currentUser = useCurrentUser();
   
   const { query } = useLocation();
@@ -135,9 +102,9 @@ const ModerationAltAccounts = () => {
       provider.</p>
     </ContentStyles>
 
-    <div className={classes.selectUser}>
+    <div className="m-4">
       <Select
-        className={classes.userKeyDropdown}
+        className="mr-2"
         value={startingIdentifierType}
         onChange={ev => {
           setStartingIdentifierType(ev.target.value);
@@ -153,7 +120,7 @@ const ModerationAltAccounts = () => {
       }}/>
     </div>
     
-    <div className={classes.userInfoArea}>
+    <div className="m-4 [&_ul]:pl-5">
       {startingIdentifierType==="slug" && <AltAccountsNodeUserBySlug slug={startingIdentifier} />}
       {startingIdentifierType==="userId" && <AltAccountsNodeUserByID userId={startingIdentifier} />}
       {startingIdentifierType==="clientId" && <AltAccountsNodeClientID clientId={startingIdentifier} />}
@@ -165,7 +132,6 @@ const ModerationAltAccounts = () => {
 const AltAccountsNodeUserBySlug = ({slug}: {
   slug: string,
 }) => {
-  const classes = useStyles(styles);
   const { data, loading } = useQuery(UserAltAccountsFragmentMultiQuery, {
     variables: {
       selector: { usersProfile: { slug } },
@@ -196,7 +162,6 @@ const AltAccountsNodeUserBySlug = ({slug}: {
 const AltAccountsNodeUserByID = ({userId}: {
   userId: string,
 }) => {
-  const classes = useStyles(styles);
   const { loading, data } = useQuery(UserAltAccountsFragmentQuery, {
     variables: { documentId: userId },
   });
@@ -210,7 +175,6 @@ const AltAccountsNodeUserByID = ({userId}: {
 const AltAccountsNodeUser = ({user}: {
   user: UserAltAccountsFragment,
 }) => {
-  const classes = useStyles(styles);
   const [expandedClientIDs, setExpandedClientIDs] = useState(false);
   const [expandedIPs, setExpandedIPs] = useState(false);
 
@@ -220,7 +184,7 @@ const AltAccountsNodeUser = ({user}: {
     <ul>
       <li>Vote count: {user.voteCount} (small downvotes: {user.smallDownvoteCount}; big downvotes: {user.bigDownvoteCount})</li>
       {expandedClientIDs
-        ? <li className={classes.openListItem}>
+        ? <li className="list-[disclosure-open]">
             <div>Client IDs</div>
             <ul>
               {user.associatedClientIds?.map(clientId => <li key={clientId.clientId}>
@@ -228,12 +192,12 @@ const AltAccountsNodeUser = ({user}: {
               </li>)}
             </ul>
           </li>
-        : <li onClick={() => setExpandedClientIDs(true)} className={classes.closedListItem}>
+        : <li onClick={() => setExpandedClientIDs(true)} className={CLOSED_LIST_ITEM_CLASSES}>
             Client IDs: {user.associatedClientIds?.map(clientId => clientId.clientId).join(", ")}
           </li>
       }
       {expandedIPs
-        ? <li className={classes.openListItem}>
+        ? <li className="list-[disclosure-open]">
             <div>IP Addresses</div>
             <ul>
               {user.IPs?.map(ip => <li key={ip}>
@@ -241,7 +205,7 @@ const AltAccountsNodeUser = ({user}: {
               </li>)}
             </ul>
           </li>
-        : <li onClick={() => setExpandedIPs(true)} className={classes.closedListItem}>
+        : <li onClick={() => setExpandedIPs(true)} className={CLOSED_LIST_ITEM_CLASSES}>
             IP addresses: {user.IPs?.length}x (click to expand)
           </li>
       }
@@ -252,7 +216,6 @@ const AltAccountsNodeUser = ({user}: {
 const AltAccountsNodeClientID = ({clientId}: {
   clientId: string,
 }) => {
-  const classes = useStyles(styles);
   const [expanded,setExpanded] = useState(false);
   
   const { data: dataModeratorClientIDInfo, loading } = useQuery(ModeratorClientIDInfoMultiQuery, {
@@ -277,7 +240,7 @@ const AltAccountsNodeClientID = ({clientId}: {
       <div>First seen: <FormatDate date={clientIdInfo.createdAt!}/></div>
       <ul>
         {expanded
-          ? <li className={classes.openListItem}>
+          ? <li className="list-[disclosure-open]">
               <div>Associated users</div>
               <ul>
                 {clientIdInfo.users?.map(u => <li key={u._id}>
@@ -285,7 +248,7 @@ const AltAccountsNodeClientID = ({clientId}: {
                 </li>)}
               </ul>
             </li>
-          : <li className={classes.closedListItem} onClick={() => setExpanded(true)}>
+          : <li className={CLOSED_LIST_ITEM_CLASSES} onClick={() => setExpanded(true)}>
               {`Associated users: ${clientIdInfo.users?.length}x (click to reveal)`}
             </li>
         }
@@ -297,7 +260,6 @@ const AltAccountsNodeClientID = ({clientId}: {
 const AltAccountsNodeIPAddress = ({ipAddress}: {
   ipAddress: string,
 }) => {
-  const classes = useStyles(styles);
   const [expanded,setExpanded] = useState(false);
   const {data, loading} = useQuery(gql(`
     query ModeratorIPAddressInfo($ipAddress: String!) {
@@ -319,14 +281,14 @@ const AltAccountsNodeIPAddress = ({ipAddress}: {
   return <div>
     <div>IP Address {ipAddress}</div>
     <div>
-      <a target="_blank" rel="noreferrer" href={ipReputationCheckUrl} className={classes.ipAddressReputationLink}>
+      <a target="_blank" rel="noreferrer" href={ipReputationCheckUrl} className="text-primary-main underline">
         Check IP address reputation
       </a>
     </div>
     
     <ul>
       {expanded
-        ? <li className={classes.openListItem}>
+        ? <li className="list-[disclosure-open]">
             <div>Associated users</div>
             <ul>
               {userIds.map((userId: string) => <li key={userId}>
@@ -334,7 +296,7 @@ const AltAccountsNodeIPAddress = ({ipAddress}: {
               </li>)}
             </ul>
           </li>
-        : <li className={classes.closedListItem} onClick={() => setExpanded(true)}>
+        : <li className={CLOSED_LIST_ITEM_CLASSES} onClick={() => setExpanded(true)}>
             {`${userIds.length} users (click to reveal)`}
           </li>
       }
@@ -345,18 +307,15 @@ const AltAccountsNodeIPAddress = ({ipAddress}: {
 const CensoredUserName = ({user}: {
   user: UserAltAccountsFragment,
 }) => {
-  const classes = useStyles(styles);
   const [revealName,setRevealName] = useState(false);
   
   if (revealName) {
     return <UsersNameDisplay user={user} color={true}/>
   } else {
-    return <span className={classes.clickToReveal} onClick={() => setRevealName(true)}>{user._id}</span>
+    return <span className="cursor-pointer text-primary-main underline" onClick={() => setRevealName(true)}>{user._id}</span>
   }
 }
 
 export default ModerationAltAccounts
-
-
 
 

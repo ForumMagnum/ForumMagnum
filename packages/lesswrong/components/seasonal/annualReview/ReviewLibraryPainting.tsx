@@ -127,7 +127,7 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
           position: 'relative', left: `${100 - foundationPictureWidth}%`, width: `${foundationPictureWidth}%`,
           mixBlendMode: theme.dark ? 'normal' : 'multiply',
         },
-        ...(!theme.dark && { backgroundColor: 'var(--page-background)' }),
+        backgroundColor: theme.dark ? 'transparent' : 'var(--page-background)',
       },
     },
     floorLayer: { zIndex: -1 },
@@ -146,16 +146,14 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
         filter: 'saturate(.5)', opacity: .75,
       },
       '@media (hover: hover)': {
-        ...Object.fromEntries(paintedFloors.map(({year}) => [
-          `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${highlightedWash(year)}"]`,
-          activeFloorWash,
-        ])),
+        [paintedFloors.map(({year}) =>
+          `$panel:has([data-court-floor="${year}"]:hover) &[data-floor-wash="${highlightedWash(year)}"]`
+        ).join(', ')]: activeFloorWash,
         [`[data-court-entry-hover] $panel:not(:has([data-court-floor]:hover)) &[data-floor-wash="${REVIEW_YEAR}"]`]: activeFloorWash,
       },
-      ...Object.fromEntries(paintedFloors.map(({year}) => [
-        `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`,
-        activeFloorWash,
-      ])),
+      [paintedFloors.map(({year}) =>
+        `$panel:not(:hover):not([data-court-entry-hover] *):has([data-court-floor="${year}"] :focus-visible) &[data-floor-wash="${highlightedWash(year)}"]`
+      ).join(', ')]: activeFloorWash,
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     },
     foundationWash: {
@@ -169,7 +167,6 @@ const styles = defineStyles('ReviewLibraryPainting', theme => {
       },
     },
     footer: {
-      ...theme.typography.postStyle,
       position: 'relative', zIndex: 5, padding: '8px 5% 32px', textAlign: 'center',
       fontSize: 12, lineHeight: 1.5, fontStyle: 'italic',
       color: theme.palette.text.secondary,
@@ -345,14 +342,14 @@ export default function ReviewLibraryPainting({revealed, retained, participation
     <div className={classNames(classes.library, revealed && classes.revealed)} style={style}>
       <LibraryPanel panel={revealed ? fullCourts : restingCourts} participation={participation} />
     </div>
-    <footer className={classNames(classes.footer, classes.lowerFloors)} hidden={!retained} inert={!revealed}>
+    <footer className={classNames("type-post", classes.footer, classes.lowerFloors)} hidden={!retained} inert={!revealed}>
       {footerContents}
     </footer>
     {retained && showFoundations && <>
       <div className={classNames(classes.library, classes.revealed, classes.foundations, classes.lowerFloors)} inert={!revealed}>
         <LibraryPanel panel={foundations} participation={participation} />
       </div>
-      <footer className={classNames(classes.footer, classes.lowerFloors)} inert={!revealed}>
+      <footer className={classNames("type-post", classes.footer, classes.lowerFloors)} inert={!revealed}>
         {footerContents}
       </footer>
     </>}

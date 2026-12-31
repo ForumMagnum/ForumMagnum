@@ -1,26 +1,9 @@
 import React, { Ref, useCallback, useEffect, useRef, useState } from 'react';
-import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { AnalyticsProps } from '@/lib/analyticsEvents';
 import { useHover } from './withHover';
 import type { Placement as PopperPlacementType } from "popper.js"
 import classNames from 'classnames';
 import LWPopper from "./LWPopper";
-
-const styles = defineStyles("TooltipRef", (theme: ThemeType) => ({
-  tooltip: {
-    maxWidth: 300,
-    
-    backgroundColor: theme.palette.panelBackground.tooltipBackground,
-    color: theme.palette.text.tooltipText,
-    fontSize: 13,
-    padding: "9.1px",
-    zIndex: 10000000,
-    
-    "& img": {
-      maxWidth: "100%",
-    },
-  }
-}), {stylePriority: -1})
 
 interface FMTooltipProps {
   title: React.ReactNode,
@@ -56,7 +39,6 @@ export const TooltipRef = <T extends HTMLElement>({
 }: FMTooltipProps & {
   children: (hoveredElementRef: Ref<T>) => React.ReactNode
 }) => {
-  const classes = useStyles(styles);
   const hoveredElementRef = useRef<T|null>(null);
   const [delayedClickable, setDelayedClickable] = useState(false);
 
@@ -127,8 +109,8 @@ export const TooltipRef = <T extends HTMLElement>({
       className={popperClassName}
     >
       <div className={classNames(
-        styling==="tooltip" && classes.tooltip,
-        className
+        styling==="tooltip" && "z-10000000 max-w-[300px] bg-panel-tooltip-background p-[9.1px] text-[13px] text-always-white [&_img]:max-w-full",
+        className,
       )}>
         {title}
       </div>

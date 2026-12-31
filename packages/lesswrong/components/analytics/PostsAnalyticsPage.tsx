@@ -10,7 +10,7 @@ import { TableRow } from "@/components/widgets/TableRow"
 import { TableCell } from "@/components/widgets/TableCell"
 import { useMultiPostAnalytics } from "../hooks/useAnalytics";
 import { Link } from "../../lib/reactRouterWrapper";
-import AnalyticsGraph, { GRAPH_LEFT_MARGIN } from "./AnalyticsGraph";
+import AnalyticsGraph from "./AnalyticsGraph";
 import classNames from "classnames";
 import { useQuery } from "@/lib/crud/useQuery";
 import { gql } from "@/lib/generated/gql-codegen";
@@ -19,8 +19,6 @@ import CenteredLoginForm from "../users/CenteredLoginForm";
 import { Typography } from "../common/Typography";
 import LWTooltip from "../common/LWTooltip";
 import { maybeDate } from "@/lib/utils/dateUtils";
-import { defineStyles, useStyles } from "../hooks/useStyles";
-import { breakpoints } from "@/lib/breakpoints";
 
 const PostsPageQuery = gql(`
   query PostsAnalyticsPage($documentId: String) {
@@ -46,69 +44,9 @@ function readableReadingTime (seconds?: number) {
   return secondsPart
 }
 
-const styles = defineStyles("PostsAnalyticsPage", (theme: ThemeType) => ({
-  root: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    [breakpoints.down("sm")]: {
-      paddingTop: 24,
-    },
-    [breakpoints.down("xs")]: {
-      paddingLeft: 8,
-      paddingRight: 8,
-    },
-  },
-  title: {
-    display: "flex",
-    alignItems: "center",
-    minHeight: 40,
-    marginBottom: 24,
-    marginLeft: GRAPH_LEFT_MARGIN,
-    fontSize: 32,
-    fontWeight: "700",
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    color: theme.palette.grey[1000],
-    [breakpoints.down("sm")]: {
-      marginTop: 8,
-    },
-  },
-  subheading: {
-    fontSize: 20,
-    margin: '8px 0px',
-    color: theme.palette.grey[1000],
-    marginLeft: GRAPH_LEFT_MARGIN,
-  },
-  tableContainer: {
-    overflow: "hidden",
-    width: "100%",
-    paddingRight: 36,
-    [breakpoints.down("xs")]: {
-      paddingRight: 30,
-    },
-  },
-  table: {
-    marginBottom: 40,
-    marginLeft: GRAPH_LEFT_MARGIN,
-  },
-  placeholder: {
-    height: 10,
-    background: theme.palette.panelBackground.placeholderGradient,
-    backgroundSize: "300% 100%",
-    animation: "profile-image-loader 1.8s infinite",
-    borderRadius: 3,
-    maxWidth: "100%",
-  },
-  titlePlaceholder: {
-    display: "flex",
-    alignItems: "center",
-    width: 500,
-  },
-  statPlaceholder: {
-    width: 60,
-  },
-}));
+const PLACEHOLDER_CLASSES = "h-2.5 max-w-full animate-[profile-image-loader_1.8s_infinite] rounded-sm bg-placeholder-gradient bg-size-[300%_100%]";
 
 const PostsAnalyticsPage = () => {
-  const classes = useStyles(styles);
   const { query } = useLocation();
 
   const { error, data } = useQuery(PostsPageQuery, {
@@ -128,7 +66,7 @@ const PostsAnalyticsPage = () => {
 
   if (error) {
     return (
-      <SingleColumnSection className={classes.root}>
+      <SingleColumnSection className="font-sans max-md:pt-6 max-sm:px-2">
         {error.message}
       </SingleColumnSection>
     );
@@ -136,36 +74,36 @@ const PostsAnalyticsPage = () => {
 
   if (!currentUser) {
     return <CenteredLoginForm
-      message={<p className={classes.root}>You don't have permission to view this page. Would you like to log in?</p>}
+      message={<p className="font-sans max-md:pt-6 max-sm:px-2">You don't have permission to view this page. Would you like to log in?</p>}
     />;
   }
 
   if (post && !canUserEditPostMetadata(currentUser, post) && !userIsAdminOrMod(currentUser)) {
     return (
-      <SingleColumnSection className={classes.root}>
+      <SingleColumnSection className="font-sans max-md:pt-6 max-sm:px-2">
         You don't have permission to view this page.
       </SingleColumnSection>
     );
   }
 
   const statPlaceholder = (
-    <div className={classNames(classes.statPlaceholder, classes.placeholder)} />
+    <div className={classNames(PLACEHOLDER_CLASSES, "w-[60px]")} />
   );
 
   return (
     <>
-      <SingleColumnSection className={classes.root}>
-        <Typography variant="display2" className={classes.title}>
+      <SingleColumnSection className="font-sans max-md:pt-6 max-sm:px-2">
+        <Typography variant="display2" className="mb-6 ml-3.5 flex min-h-10 items-center text-[32px] font-bold text-grey-1000 max-md:mt-2">
           {post
             ? <Link to={postGetPageUrl(post)}>{post.title}</Link>
-            : <div className={classNames(classes.placeholder, classes.titlePlaceholder)} />
+            : <div className={classNames(PLACEHOLDER_CLASSES, "flex w-[500px] items-center")} />
           }
         </Typography>
-        <Typography variant="display2" className={classes.subheading}>
+        <Typography variant="display2" className="mt-2 mr-0 mb-2 ml-3.5 text-[20px] text-grey-1000">
           Overall stats
         </Typography>
-        <div className={classes.tableContainer}>
-          <Table className={classes.table}>
+        <div className="w-full overflow-hidden pr-9 max-sm:pr-[30px]">
+          <Table className="mb-10 ml-3.5">
             <TableBody>
               <TableRow>
                 <TableCell>Views</TableCell>

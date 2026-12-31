@@ -1,23 +1,6 @@
 import React from 'react';
 import classNames from 'classnames'
 import { Typography } from "./Typography";
-import { defineStyles } from '../hooks/defineStyles';
-import { useStyles } from '../hooks/useStyles';
-
-const styles = defineStyles("MetaInfo", (theme: ThemeType) => ({
-  root: {
-    display: "inline",
-    color: theme.palette.grey[600],
-    marginRight: 8,
-    fontSize: "1rem"
-  },
-  button: {
-    cursor: "pointer",
-    '&:hover, &:active, &:focus': {
-      color: theme.palette.grey[400],
-    },
-  }
-}))
 
 const MetaInfo = ({children, button, className}: {
   children: React.ReactNode,
@@ -25,10 +8,13 @@ const MetaInfo = ({children, button, className}: {
   className?: string
   title?: string,
 }) => {
-  const classes = useStyles(styles);
   return <Typography
     component='span'
-    className={classNames(classes.root, button && classes.button, className)}
+    className={classNames(
+      "mr-2 inline text-[1rem] text-grey-600",
+      button && "cursor-pointer hover:text-grey-400 focus:text-grey-400 active:text-grey-400",
+      className,
+    )}
     variant='body2'>
       {children}
   </Typography>

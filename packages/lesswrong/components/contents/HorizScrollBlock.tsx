@@ -1,83 +1,18 @@
 import React, { ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 
-export const SCROLL_INDICATOR_SIZE = 13;
-
-const styles = defineStyles("HorizScrollBlock", (theme: ThemeType) => ({
-  scrollIndicatorWrapper: {
-    display: "block",
-    position: "relative",
-    maxWidth: "100% !important",
-    
-    paddingLeft: SCROLL_INDICATOR_SIZE,
-    paddingRight: SCROLL_INDICATOR_SIZE,
-  },
-  
-  scrollIndicator: {
-    position: "absolute",
-    top: "50%",
-    marginTop: -28,
-    cursor: "pointer",
-    
-    // Scroll arrows use the CSS Triangle hack - see
-    // https://css-tricks.com/snippets/css/css-triangle/ for a full explanation
-    borderTop: "20px solid transparent",
-    borderBottom: "20px solid transparent",
-  },
-  
-  scrollIndicatorLeft: {
-    left: 0,
-    borderRight: `10px solid ${theme.palette.grey[310]}`,
-    
-    "&:hover": {
-      borderRight: `10px solid ${theme.palette.grey[620]}`,
-    },
-  },
-  
-  scrollIndicatorRight: {
-    right: 0,
-    borderLeft: `10px solid ${theme.palette.grey[310]}`,
-    
-    "&:hover": {
-      borderLeft: `10px solid ${theme.palette.grey[620]}`,
-    },
-  },
-
-  scrollableContents: {
-    overflowX: "auto",
-    overflowY: "hidden",
-
-    // Cancel out the margin created by the block elements above and below,
-    // so that we can convert them into padding and get a larger touch
-    // target.
-    // !important to take precedence over .mjx-chtml
-    marginTop: "-1em !important",
-    marginBottom: "-1em !important",
-    
-    paddingTop: "2em !important",
-    paddingBottom: "2em !important",
-    
-    // Hide the scrollbar (on browsers that support it) because our scroll
-    // indicator is better
-    "-ms-overflow-style": "-ms-autohiding-scrollbar",
-    "&::-webkit-scrollbar": {
-      display: "none",
-    },
-    scrollbarWidth: "none",
-  },
-  
-  hidden: {
-    display: "none !important",
-  },
-}), {stylePriority: -1});
+const SCROLL_INDICATOR_CLASSES = classNames(
+  "absolute top-1/2 -mt-7 cursor-pointer",
+  // Scroll arrows use the CSS Triangle hack - see
+  // https://css-tricks.com/snippets/css/css-triangle/ for a full explanation
+  "border-t-[20px] border-b-[20px] border-t-transparent border-b-transparent",
+);
 
 export const HorizScrollBlock = ({children, className, contentsClassName}: {
   children: ReactNode
   className?: string,
   contentsClassName?: string,
 }) => {
-  const classes = useStyles(styles);
   const scrollableContentsRef = useRef<HTMLDivElement>(null);
   const [isScrolledAllTheWayLeft, setIsScrolledAllTheWayLeft] = useState(true);
   const [isScrolledAllTheWayRight, setIsScrolledAllTheWayRight] = useState(false);
@@ -108,11 +43,12 @@ export const HorizScrollBlock = ({children, className, contentsClassName}: {
     };
   }, [updateScrollBounds]);
 
-  return <div className={classNames(classes.scrollIndicatorWrapper, className)}>
+  return <div className={classNames("relative block max-w-full! px-[13px]", className)}>
     <div
       className={classNames(
-        classes.scrollIndicator, classes.scrollIndicatorLeft,
-        {[classes.hidden]: isScrolledAllTheWayLeft},
+        SCROLL_INDICATOR_CLASSES,
+        "left-0 border-r-[10px] border-r-grey-310 hover:border-r-grey-620",
+        isScrolledAllTheWayLeft && "hidden!",
       )}
       onClick={_ev => {
         const block = scrollableContentsRef.current!;
@@ -120,7 +56,18 @@ export const HorizScrollBlock = ({children, className, contentsClassName}: {
       }}
     />
     <div
-      className={classNames(classes.scrollableContents, contentsClassName)}
+      className={classNames(
+        "overflow-x-auto overflow-y-hidden py-[2em]!",
+        // Cancel out the margin created by the block elements above and below,
+        // so that we can convert them into padding and get a larger touch
+        // target.
+        // !important to take precedence over .mjx-chtml
+        "-my-[1em]!",
+        // Hide the scrollbar (on browsers that support it) because our scroll
+        // indicator is better
+        "scrollbar-none [&::-webkit-scrollbar]:hidden",
+        contentsClassName,
+      )}
       ref={scrollableContentsRef}
       onScroll={updateScrollBounds}
     >
@@ -135,8 +82,9 @@ export const HorizScrollBlock = ({children, className, contentsClassName}: {
         );
       }}
       className={classNames(
-        classes.scrollIndicator, classes.scrollIndicatorRight,
-        {[classes.hidden]: isScrolledAllTheWayRight},
+        SCROLL_INDICATOR_CLASSES,
+        "right-0 border-l-[10px] border-l-grey-310 hover:border-l-grey-620",
+        isScrolledAllTheWayRight && "hidden!",
       )}
     />
   </div>

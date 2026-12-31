@@ -1,6 +1,5 @@
 import React, { useRef, useState } from "react";
 import classNames from "classnames";
-import { defineStyles, useStyles } from "../hooks/useStyles";
 import { useImageUpload } from "../hooks/useImageUpload";
 import { useMessages } from "../common/withMessages";
 import LWDialog from "../common/LWDialog";
@@ -11,50 +10,7 @@ import Button from "@/lib/vendor/@material-ui/core/src/Button";
 import { useSequenceEditor } from "./SequenceEditorContext";
 import Input from "@/lib/vendor/@material-ui/core/src/Input";
 
-const styles = defineStyles("SequenceEditHeader", (theme: ThemeType) => ({
-  titleInput: {
-    width: "100%",
-    padding: "2px 4px",
-    margin: "0 -4px",
-    borderRadius: 4,
-    color: "inherit",
-    font: "inherit",
-    fontVariant: "inherit",
-    letterSpacing: "inherit",
-    "&:hover": {
-      background: theme.palette.greyAlpha(0.04),
-    },
-    "&:focus-within": {
-      background: theme.palette.greyAlpha(0.06),
-    },
-    "& textarea::placeholder": {
-      color: theme.palette.text.sequenceTitlePlaceholder,
-      opacity: 1,
-    },
-  },
-  bannerControls: {
-    position: "absolute",
-    top: 16,
-    left: 16,
-    display: "flex",
-    gap: 8,
-    zIndex: theme.zIndexes.sequencesPageContent,
-  },
-  bannerButton: {
-    ...theme.typography.commentStyle,
-    fontSize: 13,
-    fontWeight: 500,
-    padding: "6px 12px",
-    borderRadius: 6,
-    border: "none",
-    cursor: "pointer",
-    background: theme.palette.buttons.imageUpload.background,
-    color: theme.palette.text.invertedBackgroundText,
-    "&:hover": {
-      background: theme.palette.buttons.imageUpload.hoverBackground,
-    },
-  },
-}));
+const BANNER_BUTTON_CLASSES = "cursor-pointer rounded-[6px] border-none bg-image-upload px-3 py-1.5 type-comment text-[13px] font-medium text-inverted-background-text hover:bg-image-upload-hover";
 
 /** The title a new sequence is created with, before its author names it. */
 export const NEW_SEQUENCE_TITLE = "Untitled Sequence";
@@ -69,7 +25,6 @@ export const NEW_SEQUENCE_TITLE = "Untitled Sequence";
  * field has been edited again since.
  */
 export const SequenceTitleInput = ({ className }: { className?: string }) => {
-  const classes = useStyles(styles);
   const { flash } = useMessages();
   const { sequence, saveSequenceNow } = useSequenceEditor();
   const [title, setTitle] = useState(sequence.title);
@@ -100,7 +55,10 @@ export const SequenceTitleInput = ({ className }: { className?: string }) => {
   };
 
   return <Input
-    className={classNames(classes.titleInput, className)}
+    className={classNames(
+      "-mx-1 my-0 w-full rounded-[4px] px-1 py-0.5 tracking-[inherit] text-inherit [font:inherit] focus-within:bg-grey-alpha/6! hover:bg-grey-alpha/4 [&_textarea]:placeholder:text-inverse-grey-alpha/50 [&_textarea]:placeholder:opacity-100",
+      className,
+    )}
     value={title}
     placeholder="Sequence title"
     multiline
@@ -176,7 +134,6 @@ export const DoneEditingButton = ({ className, onDone }: { className?: string, o
 };
 
 export const SequenceBannerControls = () => {
-  const classes = useStyles(styles);
   const { sequence, updateSequence } = useSequenceEditor();
   const { uploadImage } = useImageUpload({
     imageType: "bannerImageId",
@@ -187,11 +144,11 @@ export const SequenceBannerControls = () => {
     },
   });
 
-  return <div className={classes.bannerControls}>
-    <button className={classes.bannerButton} onClick={uploadImage}>
+  return <div className="absolute top-4 left-4 z-sequences-page-content flex gap-2">
+    <button className={BANNER_BUTTON_CLASSES} onClick={uploadImage}>
       {sequence.bannerImageId ? "Change banner" : "Add banner"}
     </button>
-    {sequence.bannerImageId && <button className={classes.bannerButton} onClick={() => updateSequence({ bannerImageId: null })}>
+    {sequence.bannerImageId && <button className={BANNER_BUTTON_CLASSES} onClick={() => updateSequence({ bannerImageId: null })}>
       Remove banner
     </button>}
   </div>;

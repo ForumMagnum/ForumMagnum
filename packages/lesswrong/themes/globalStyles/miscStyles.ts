@@ -96,10 +96,6 @@ export const miscStyles = (theme: ThemeType) => ({
     
     /* //////////////////////////////////////////////////////////////////////// */
     
-    ".form-cancel": {
-      marginLeft:25,
-    },
-    
     ".form-component-MuiInput": {
       marginBottom: 0,
     },

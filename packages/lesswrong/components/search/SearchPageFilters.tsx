@@ -1,22 +1,15 @@
 import React, { RefObject, useLayoutEffect, useRef } from 'react';
 import UserGroupIcon from '@heroicons/react/24/outline/UserGroupIcon';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 import { SearchDateRange, SearchEventFilter, allTime, defaultSearchFilters } from '@/lib/search/searchFilters';
 import { SearchPageState } from './searchPageUrl';
 import type { Search } from './useSearch';
 import SearchFilterRow from './SearchFilterRow';
 import SearchAuthorsBar from './SearchAuthorsBar';
 import SearchWikitagsBar from './SearchWikitagsBar';
-import SearchSegmentedControl, { SearchSegment, foldSegmentsBelow } from './SearchSegmentedControl';
+import SearchSegmentedControl, { SearchSegment } from './SearchSegmentedControl';
 import SearchDatePresetsBar from './SearchDatePresetsBar';
 import SearchTextButton from './SearchTextButton';
 import { useIsAboveBreakpoint } from '@/components/hooks/useScreenWidth';
-
-const styles = defineStyles("SearchPageFilters", () => ({
-  // The three event choices measure about 250px side by side.
-  events: foldSegmentsBelow(264),
-}));
 
 const eventSegments: SearchSegment<SearchEventFilter>[] = [
   {value: "exclude", label: "No events"},
@@ -44,7 +37,9 @@ export function summarizeSearchFilters(state: SearchPageState) {
 }
 
 export const searchFilterPanelDurationMs = 320;
-export const searchFilterPanelEasing = 'cubic-bezier(0.2, 0, 0, 1)';
+const searchFilterPanelEasing = 'cubic-bezier(0.2, 0, 0, 1)';
+/** The same duration and easing, for transitions that go with this one. */
+export const SEARCH_FILTER_PANEL_TRANSITION_CLASSES = "duration-320 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
 
 /** Folds the panel open and shut where it opens above the hits instead of beside them. */
 function useFoldAnimation(ref: RefObject<HTMLElement | null>, open: boolean, enabled: boolean) {
@@ -64,7 +59,6 @@ function useFoldAnimation(ref: RefObject<HTMLElement | null>, open: boolean, ena
 }
 
 export default function SearchPageFilters({search, className, onWheel}: {search: Search, className: string, onWheel?: React.WheelEventHandler<HTMLElement>}) {
-  const classes = useStyles(styles);
   const {state, setFilters, clearFilters, filterPanel} = search;
   const {hasDateFilter, hasFilters, dateSummary} = summarizeSearchFilters(state);
   const isDesktop = useIsAboveBreakpoint('md');
@@ -84,7 +78,8 @@ export default function SearchPageFilters({search, className, onWheel}: {search:
         </SearchFilterRow>
         <SearchFilterRow label="Events" active={state.filters.events !== defaultSearchFilters.events} onReset={() => setFilters({events: defaultSearchFilters.events})}>
           <SearchSegmentedControl label="Events" segments={eventSegments} value={state.filters.events} onChange={(events) => setFilters({events})} fullWidth
-            folded={{Icon: UserGroupIcon, className: classes.events}} />
+            // The three event choices measure about 250px side by side.
+            folded={{Icon: UserGroupIcon, below: 264}} />
         </SearchFilterRow>
         {hasFilters && <SearchTextButton emphasized onClick={clearFilters}>Clear filters</SearchTextButton>}
       </div>

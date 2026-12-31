@@ -3,23 +3,12 @@ import without from 'lodash/without';
 import LocalEventMarker from "./LocalEventMarker";
 import LocalGroupMarker from "./LocalGroupMarker";
 import { WrappedReactMapGL } from '../community/WrappedReactMapGL';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles("SmallMapPreview", (_theme: ThemeType) => ({
-  previewWrapper: {
-    paddingTop: 5,
-    height: 200,
-    maxWidth: 300
-  }
-}));
 
 const SmallMapPreview = ({post, group, zoom}: {
   post: PostsList,
   group?: AnyBecauseTodo,
   zoom?: number,
 }) => {
-  const classes = useStyles(styles);
   const document = post || group;
   const googleLocation = document.googleLocation;
   const center = googleLocation?.geometry?.location;
@@ -45,7 +34,7 @@ const SmallMapPreview = ({post, group, zoom}: {
   }
 
   return (
-    <div className={classes.previewWrapper}>
+    <div className="h-[200px] max-w-[300px] pt-[5px]">
       <WrappedReactMapGL
         {...viewport}
         width="100%"

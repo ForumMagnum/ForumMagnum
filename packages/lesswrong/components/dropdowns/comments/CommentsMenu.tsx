@@ -5,17 +5,6 @@ import { useCurrentUserId } from '../../common/withUser';
 import { useTracking } from "../../../lib/analyticsEvents";
 import CommentActions from "./CommentActions";
 import { FeedCommentMetaInfo } from '../../ultraFeed/ultraFeedTypes';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('CommentsMenu', (theme: ThemeType) => ({
-  root: {
-  },
-  icon: {
-    cursor: "pointer",
-    fontSize:"1.4rem"
-  },
-}))
 
 interface CommentsMenuComponentProps {
   comment: CommentsListBase;
@@ -39,7 +28,6 @@ const CommentsMenu = ({className, comment, post, tag, showEdit, onSeeLess, isSee
   ActionsComponent?: React.ComponentType<CommentsMenuComponentProps>,
   commentMetaInfo?: FeedCommentMetaInfo,
 }) => {
-  const classes = useStyles(styles);
   const [anchorEl, setAnchorEl] = useState<any>(null);
 
   // Render menu-contents if the menu has ever been opened (keep rendering
@@ -63,7 +51,7 @@ const CommentsMenu = ({className, comment, post, tag, showEdit, onSeeLess, isSee
           setEverOpened(true);
         }}
       >
-        {icon ? icon : <MoreVertIcon className={classes.icon}/>}
+        {icon ? icon : <MoreVertIcon className="cursor-pointer text-[1.4rem]"/>}
       </span>
       <Menu
         onClick={() => {
@@ -72,7 +60,6 @@ const CommentsMenu = ({className, comment, post, tag, showEdit, onSeeLess, isSee
         }}
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
-        className={classes.root}
       >
         {everOpened && <MenuComponent
           comment={comment}
@@ -89,6 +76,5 @@ const CommentsMenu = ({className, comment, post, tag, showEdit, onSeeLess, isSee
 }
 
 export default CommentsMenu;
-
 
 

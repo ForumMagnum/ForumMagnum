@@ -9,46 +9,8 @@ import CommentKarmaWithPreview from "../CommentKarmaWithPreview";
 import Loading from "../../vulcan-core/Loading";
 import Row from "../../common/Row";
 import { maybeDate } from '@/lib/utils/dateUtils';
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
 
-const styles = defineStyles('ContentSummaryRows', (theme: ThemeType) => ({
-  contentSummaryRow: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-  },
-  displayTitles: {
-    display: "block",
-    marginTop: 8,
-    overflow: "hidden"
-  },
-  sortButton: {
-    marginLeft: 6,
-    cursor: "pointer",
-    color: theme.palette.grey[600]
-  },
-  sortSelected: {
-    color: theme.palette.grey[900]
-  },
-  icon: {
-    height: 13,
-    color: theme.palette.grey[500],
-    position: "relative",
-    top: 3
-  },
-  hoverPostIcon: {
-    height: 16,
-    color: theme.palette.grey[700],
-    position: "relative",
-    top: 3
-  },
-  average: {
-    color: theme.palette.grey[500],
-    fontSize: ".9rem",
-    marginLeft: 7
-  }
-}));
+const AVERAGE_CLASSES = "ml-[7px] text-[0.9rem] text-grey-500";
 
 export const ContentSummaryRows = ({comments, posts, user, loading}: {
   comments: CommentsListWithParentMetadata[],
@@ -56,7 +18,6 @@ export const ContentSummaryRows = ({comments, posts, user, loading}: {
   user: SunshineUsersList,
   loading: boolean
 }) => {
-  const classes = useStyles(styles);
   const [contentSort, setContentSort] = useState<'baseScore' | 'postedAt'>("postedAt")
   const [contentDisplay, setContentDisplay] = useState<'titles' | 'karma'>("karma")
 
@@ -73,14 +34,14 @@ export const ContentSummaryRows = ({comments, posts, user, loading}: {
 
   const averagePostKarma = posts?.length ? 
     <LWTooltip title="average karma">
-      <span className={classes.average}>
+      <span className={AVERAGE_CLASSES}>
         {getAverageBaseScore(posts)}
       </span>
     </LWTooltip>
   : null
   const averageCommentKarma = comments?.length ? 
     <LWTooltip title="average karma">
-      <span className={classes.average}>
+      <span className={AVERAGE_CLASSES}>
         {getAverageBaseScore(comments)}
       </span>
     </LWTooltip>
@@ -90,19 +51,31 @@ export const ContentSummaryRows = ({comments, posts, user, loading}: {
     <Row>
       <div>
         Sort by:{" "}
-        <span className={classNames(classes.sortButton, {[classes.sortSelected]: contentSort === "baseScore"})} onClick={() => setContentSort("baseScore")}>
+        <span className={classNames(
+          "ml-1.5 cursor-pointer",
+          contentSort === "baseScore" ? "text-grey-900" : "text-grey-600",
+        )} onClick={() => setContentSort("baseScore")}>
           karma
         </span>
-        <span className={classNames(classes.sortButton, {[classes.sortSelected]: contentSort === "postedAt"})} onClick={() => setContentSort("postedAt")}>
+        <span className={classNames(
+          "ml-1.5 cursor-pointer",
+          contentSort === "postedAt" ? "text-grey-900" : "text-grey-600",
+        )} onClick={() => setContentSort("postedAt")}>
           postedAt
         </span>
       </div>
       <div>
         Display as{" "}
-        <span className={classNames(classes.sortButton, {[classes.sortSelected]: contentDisplay === "karma"})} onClick={() => setContentDisplay("karma")}>
+        <span className={classNames(
+          "ml-1.5 cursor-pointer",
+          contentDisplay === "karma" ? "text-grey-900" : "text-grey-600",
+        )} onClick={() => setContentDisplay("karma")}>
           karma
         </span>
-        <span className={classNames(classes.sortButton, {[classes.sortSelected]: contentDisplay === "titles"})} onClick={() => setContentDisplay("titles")}>
+        <span className={classNames(
+          "ml-1.5 cursor-pointer",
+          contentDisplay === "titles" ? "text-grey-900" : "text-grey-600",
+        )} onClick={() => setContentDisplay("titles")}>
           titles
         </span>
       </div>
@@ -110,11 +83,14 @@ export const ContentSummaryRows = ({comments, posts, user, loading}: {
 
     {loading && <Loading/>}
 
-    <div className={classNames(classes.contentSummaryRow, {[classes.displayTitles]:contentDisplay === "titles"})}>
+    <div className={classNames(
+      "flex-wrap items-center",
+      contentDisplay === "titles" ? "mt-2 block overflow-hidden" : "flex",
+    )}>
       <LWTooltip title="Post count">
         <span>
           { user.postCount || 0 }
-          <DescriptionIcon className={classes.hoverPostIcon}/>
+          <DescriptionIcon className="relative top-[3px] h-4 text-grey-700"/>
         </span>
       </LWTooltip>
       {postKarmaPreviews.map(post => <PostKarmaWithPreview key={post._id} post={post} reviewedAt={maybeDate(user.reviewedAt) ?? undefined} displayTitle={contentDisplay === "titles"}/>)}
@@ -122,11 +98,14 @@ export const ContentSummaryRows = ({comments, posts, user, loading}: {
       {averagePostKarma}
     </div>
 
-    <div className={classNames(classes.contentSummaryRow, {[classes.displayTitles]:contentDisplay === "titles"})}>
+    <div className={classNames(
+      "flex-wrap items-center",
+      contentDisplay === "titles" ? "mt-2 block overflow-hidden" : "flex",
+    )}>
       <LWTooltip title="Comment count">
         <span>
           { user.commentCount || 0 }
-          <MessageIcon className={classes.icon}/>
+          <MessageIcon className="relative top-[3px] h-[13px] text-grey-500"/>
         </span>
       </LWTooltip>
       {commentKarmaPreviews.map(comment => <CommentKarmaWithPreview key={comment._id} reviewedAt={maybeDate(user.reviewedAt) ?? undefined} comment={comment} displayTitle={contentDisplay === "titles"}/>)}

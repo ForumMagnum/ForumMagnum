@@ -16,32 +16,6 @@ import { isFriendlyUI } from '../../../themes/forumTheme';
 import { Typography } from "../../common/Typography";
 import LWTooltip from "../../common/LWTooltip";
 import SectionTitle from "../../common/SectionTitle";
-import { defineStyles } from '@/components/hooks/defineStyles';
-import { useStyles } from '@/components/hooks/useStyles';
-
-const styles = defineStyles('ContentType', (theme: ThemeType) => ({
-  root: {
-    textAlign: 'left',
-    display: 'inline-block',
-    color: theme.palette.text.dim2,
-    whiteSpace: "no-wrap",
-    fontSize: theme.typography.body2.fontSize
-  },
-  icon: {
-    fontSize: "1.3rem",
-    color: theme.palette.icon.dim600,
-    position: "relative",
-    top: 3,
-    marginRight: 4
-  },
-  tooltipTitle: {
-    marginBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 14,
-  },
-}))
-
 
 export type ContentTypeString = "frontpage"|"personal"|"curated"|"shortform"|"tags"|"subforumDiscussion";
 interface ContentTypeSettings {
@@ -255,13 +229,12 @@ const ContentTypeWrapper: FC<PropsWithChildren<{className?: string}>> = ({
   className,
   children,
 }) => {
-  const classes = useStyles(styles);
   return isFriendlyUI()
     ? <>{children}</>
     : <Typography
       variant="body1"
       component="span"
-      className={classNames(classes.root, className)}
+      className={classNames("inline-block text-left text-[15.08px] text-grey-800", className)}
     >
         {children}
     </Typography>;
@@ -273,7 +246,6 @@ const ContentType = ({className, type, label}: {
   label?: string
 }) => {
   const { forumType } = useForumType();
-  const classes = useStyles(styles);
 
   if (!type) {
     throw new Error('ContentType requires type property')
@@ -284,9 +256,9 @@ const ContentType = ({className, type, label}: {
   }
 
   const innerComponent = isFriendlyUI()
-    ? <SectionTitle title={label} titleClassName={classNames(classes.sectionTitle, className)} noTopMargin noBottomPadding />
+    ? <SectionTitle title={label} titleClassName={classNames("text-[14px]", className)} noTopMargin noBottomPadding />
     : <span>
-      <contentData.Icon className={classes.icon} />{label ? " "+label : ""}
+      <contentData.Icon className="relative top-[3px] mr-1 text-[1.3rem] text-grey-600" />{label ? " "+label : ""}
     </span>;
 
   return (
@@ -295,7 +267,7 @@ const ContentType = ({className, type, label}: {
         <LWTooltip
           title={
             <React.Fragment>
-              <div className={classes.tooltipTitle}>{contentData.tooltipTitle}</div>
+              <div className="mb-2">{contentData.tooltipTitle}</div>
               {contentData.tooltipBody}
             </React.Fragment>
           }

@@ -2,7 +2,6 @@ import React from 'react';
 import classNames from 'classnames';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
-import { defineStyles, useStyles } from '../hooks/useStyles';
 import LWTooltip from '../common/LWTooltip';
 import { SuspenseWrapper } from '../common/SuspenseWrapper';
 import { visitorScenarioOptions, type PostsListDebugSettings } from './postsListDebugContext';
@@ -29,67 +28,9 @@ const FrontpagePostScoreBreakdownQuery = gql(`
   }
 `);
 
-const styles = defineStyles('PostsListDebugRow', (theme: ThemeType) => ({
-  root: {
-    display: 'grid',
-    gridTemplateColumns: '52px minmax(0, 1fr)',
-    alignItems: 'center',
-  },
-  score: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    fontSize: 13,
-    fontWeight: 600,
-    color: theme.palette.primary.main,
-    textAlign: 'right',
-    paddingRight: 8,
-    cursor: 'default',
-  },
-  notRankedByScore: {
-    color: theme.palette.text.dim,
-    fontWeight: 400,
-  },
-  tooltip: {
-    backgroundColor: theme.palette.background.paper,
-    borderRadius: 3,
-    boxShadow: theme.palette.boxShadow.lwCard,
-  },
-  tooltipContent: {
-    fontFamily: theme.palette.fonts.sansSerifStack,
-    padding: '12px 16px',
-    minWidth: 260,
-    maxWidth: 400,
-    fontSize: 13,
-    color: theme.palette.text.secondary,
-  },
-  total: {
-    fontSize: 16,
-    fontWeight: 600,
-    marginBottom: 8,
-    color: theme.palette.text.primary,
-  },
-  note: {
-    fontStyle: 'italic',
-    marginBottom: 8,
-  },
-  sectionTitle: {
-    fontWeight: 600,
-    marginTop: 8,
-    marginBottom: 2,
-    color: theme.palette.text.primary,
-  },
-  termRow: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    gap: 16,
-  },
-  identityTerm: {
-    opacity: 0.5,
-  },
-  activityFactorSource: {
-    fontStyle: 'italic',
-    textAlign: 'right',
-  },
-}));
+const SCORE_BASE_CLASSES = "cursor-default pr-2 text-right text-[13px]";
+const SCORE_CLASSES = classNames(SCORE_BASE_CLASSES, "font-semibold text-primary-main");
+const SECTION_TITLE_CLASSES = "mt-2 mb-0.5 font-semibold text-primary";
 
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
@@ -104,8 +45,7 @@ function getActivityFactorSource(settings: PostsListDebugSettings): string {
 }
 
 const TermRow = ({ label, value, isIdentity }: { label: string, value: string, isIdentity?: boolean }) => {
-  const classes = useStyles(styles);
-  return <div className={classNames(classes.termRow, { [classes.identityTerm]: isIdentity })}>
+  return <div className={classNames("flex justify-between gap-4", isIdentity && "opacity-50")}>
     <span>{label}</span>
     <span>{value}</span>
   </div>;
@@ -116,33 +56,32 @@ const ScoreBreakdownTooltip = ({ breakdown, notes, settings }: {
   notes: string[],
   settings: PostsListDebugSettings,
 }) => {
-  const classes = useStyles(styles);
   const { additiveTerms, multiplicativeTerms, ageHours, ageOffsetHours, decayExponent, decayDivisor, activityFactor } = breakdown;
 
-  return <div className={classes.tooltipContent}>
-    <div className={classes.total}>Score: {breakdown.filteredScore.toPrecision(3)}</div>
-    {notes.map(note => <div key={note} className={classes.note}>{note}</div>)}
+  return <div className="max-w-[400px] min-w-[260px] px-4 py-3 text-[13px] text-secondary">
+    <div className="mb-2 text-[16px] font-semibold text-primary">Score: {breakdown.filteredScore.toPrecision(3)}</div>
+    {notes.map(note => <div key={note} className="mb-2 italic">{note}</div>)}
 
-    <div className={classes.sectionTitle}>Sum of</div>
+    <div className={SECTION_TITLE_CLASSES}>Sum of</div>
     {additiveTerms.map(({ label, value }) =>
       <TermRow key={label} label={label} value={formatNumber(value)} isIdentity={value === 0} />
     )}
 
     {multiplicativeTerms.length > 0 && <>
-      <div className={classes.sectionTitle}>Multiplied by</div>
+      <div className={SECTION_TITLE_CLASSES}>Multiplied by</div>
       {multiplicativeTerms.map(({ label, value }) =>
         <TermRow key={label} label={label} value={`×${formatNumber(value)}`} isIdentity={value === 1} />
       )}
     </>}
 
-    <div className={classes.sectionTitle}>Divided by time decay</div>
+    <div className={SECTION_TITLE_CLASSES}>Divided by time decay</div>
     <TermRow label="Age" value={`${ageHours.toFixed(1)} hours`} />
     <TermRow label={`(age + ${formatNumber(ageOffsetHours)})^${decayExponent.toFixed(3)}`} value={`÷${formatNumber(decayDivisor)}`} />
     {activityFactor === null
-      ? <div className={classes.activityFactorSource}>Not adjusted for visit frequency</div>
+      ? <div className="text-right italic">Not adjusted for visit frequency</div>
       : <>
         <TermRow label="Activity factor" value={activityFactor.toFixed(3)} />
-        <div className={classes.activityFactorSource}>{getActivityFactorSource(settings)}</div>
+        <div className="text-right italic">{getActivityFactorSource(settings)}</div>
       </>}
   </div>;
 };
@@ -159,7 +98,6 @@ const PostsListDebugScore = ({ item, settings }: {
   item: PostsItemConfig,
   settings: PostsListDebugSettings,
 }) => {
-  const classes = useStyles(styles);
   const { data } = useQuery(FrontpagePostScoreBreakdownQuery, {
     variables: {
       postId: item.post._id,
@@ -169,17 +107,17 @@ const PostsListDebugScore = ({ item, settings }: {
   });
   const breakdown = data?.FrontpagePostScoreBreakdown;
   if (!breakdown) {
-    return <div className={classes.score}>n/a</div>;
+    return <div className={SCORE_CLASSES}>n/a</div>;
   }
 
   const notes = getPlacementNotes(item);
   return <LWTooltip
     title={<ScoreBreakdownTooltip breakdown={breakdown} notes={notes} settings={settings} />}
     placement="right-start"
-    popperClassName={classes.tooltip}
+    popperClassName="rounded-sm bg-paper shadow-lw-card"
     clickable
   >
-    <div className={classNames(classes.score, { [classes.notRankedByScore]: notes.length > 0 })}>
+    <div className={notes.length > 0 ? classNames(SCORE_BASE_CLASSES, "font-normal text-dim") : SCORE_CLASSES}>
       {breakdown.filteredScore.toPrecision(3)}
     </div>
   </LWTooltip>;
@@ -190,9 +128,8 @@ const PostsListDebugRow = ({ item, settings, children }: {
   settings: PostsListDebugSettings,
   children: React.ReactNode,
 }) => {
-  const classes = useStyles(styles);
-  return <div className={classes.root}>
-    <SuspenseWrapper name="PostsListDebugScore" fallback={<div className={classes.score}>…</div>}>
+  return <div className="grid grid-cols-[52px_minmax(0,1fr)] items-center">
+    <SuspenseWrapper name="PostsListDebugScore" fallback={<div className={SCORE_CLASSES}>…</div>}>
       <PostsListDebugScore item={item} settings={settings} />
     </SuspenseWrapper>
     {children}
