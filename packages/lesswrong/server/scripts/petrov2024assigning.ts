@@ -5,6 +5,7 @@ import { createAdminContext } from "../vulcan-lib/createContexts";
 import { runQuery } from "../vulcan-lib/query";
 import { createPetrovDayAction } from "../collections/petrovDayActions/mutations";
 import { computeContextFromUser } from "../vulcan-lib/apollo-server/context";
+import { matchPetrovUsersToCharacters } from "./petrov2024assigningUtils";
 
 export const assignPetrov2024Roles = async () => {
   // eslint-disable-next-line no-console
@@ -165,46 +166,56 @@ export const assignPetrov2024Roles = async () => {
     },
   ]
 
-  for (const [i, user] of characterInfo.entries()) {
-    const newUser = await signupMutation({
+  const successfullyCreatedCharacters: typeof characterInfo = [];
+  for (const user of characterInfo) {
+    const signupToken = await signupMutation({
       email: user.email,
       username: user.username,
       password: user.password,
       subscribeToCurated: false,
       reCaptchaToken: "token",
       abTestKey: "test"
-    })
-  } 
+    });
+    if (signupToken) {
+      successfullyCreatedCharacters.push(user);
+    } else {
+      // eslint-disable-next-line no-console
+      console.error(`Signup did not return a token for ${user.username}; skipping role assignment.`);
+    }
+  }
 
-  const usersWithPasswords = await Users.find({createdAt: {$gte: new Date("2024-09-25")}, username: {$in: characterInfo.map(user => user.username)}}).fetch()
-  
-  const usersWithInfo = usersWithPasswords.map((user, i) => ({_id: user._id, username: user.username, displayName: user.displayName, password: characterInfo[i].password}))
-    
-  const results = await Promise.all([...usersWithPasswords.flatMap(async (user, i) => {
-    // Create a context with the specific user
+  const usersWithPasswords = await Users.find({
+    username: {$in: successfullyCreatedCharacters.map(user => user.username)},
+  }).fetch();
+
+  const userCharacterAssignments = matchPetrovUsersToCharacters(usersWithPasswords, successfullyCreatedCharacters);
+  const usersWithInfo = userCharacterAssignments.map(({user, character}) => ({
+    _id: user._id,
+    username: user.username,
+    displayName: user.displayName,
+    password: character.password,
+  }));
+
+  await Promise.all(userCharacterAssignments.map(async ({user, character}) => {
     const userContext = await computeContextFromUser({ user, isSSR: false });
-    
-    return [
+
+    return Promise.all([
       createPetrovDayAction({
         data: {
           userId: user._id,
           actionType: "hasRole",
-          data: {
-            role: characterInfo[i].role,
-          }
+          data: { role: character.role },
         }
-      }, userContext), 
+      }, userContext),
       createPetrovDayAction({
         data: {
           userId: user._id,
           actionType: "hasSide",
-          data: {
-            side: characterInfo[i].side,
-          }
+          data: { side: character.side },
         }
-      }, userContext)
-    ];
-  })])
+      }, userContext),
+    ]);
+  }));
 
   const adminContext = createAdminContext();
   const currentAdmin = adminContext.currentUser;
