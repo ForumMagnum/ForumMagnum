@@ -1,6 +1,6 @@
 import schema from "@/lib/collections/tagRels/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
-import { getAllGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { getAllGraphQLFields, getFilterableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { TagRelsViews } from "@/lib/collections/tagRels/views";
@@ -31,6 +31,8 @@ export const graphqlTagRelQueryTypeDefs = gql`
     tagsOnPost: TagRelsTagsOnPostInput
   }
   
+  input TagRelWhereInput ${ getFilterableGraphQLFields("TagRels") }
+  
   input MultiTagRelInput {
     terms: JSON
     resolverArgs: JSON
@@ -51,6 +53,7 @@ export const graphqlTagRelQueryTypeDefs = gql`
     tagRels(
       input: MultiTagRelInput @deprecated(reason: "Use the selector field instead"),
       selector: TagRelSelector,
+      where: TagRelWhereInput,
       limit: Int,
       offset: Int,
       enableTotal: Boolean

@@ -3,7 +3,7 @@ import { collectionNameToTypeName } from "@/lib/generated/collectionTypeNames";
 import { maxAllowedApiSkip } from "@/lib/instanceSettings";
 import { asyncFilter } from "@/lib/utils/asyncUtils";
 import { logGroupConstructor, loggerConstructor } from "@/lib/utils/logging";
-import { describeTerms, viewTermsToQuery } from "@/lib/utils/viewUtils";
+import { describeTerms, mergeSelectors, viewTermsToQuery } from "@/lib/utils/viewUtils";
 import { Pluralize } from "@/lib/vulcan-lib/pluralize";
 import { CamelCaseify, convertDocumentIdToIdInSelector } from "@/lib/vulcan-lib/utils";
 import { restrictViewableFieldsMultiple, restrictViewableFieldsSingle } from '@/lib/vulcan-users/restrictViewableFields';
@@ -16,6 +16,7 @@ import { getCollectionAccessFilter } from "../permissions/accessFilters";
 import { getSqlClientOrThrow } from "../sql/sqlClient";
 import { CollectionViewSet } from "@/lib/views/collectionViewSet";
 import { enableCustomSqlResolvers } from "../sql/ProjectionContext";
+import { getWhereSelector, runWhereQuery, type WhereInput } from "./whereSelector";
 
 
 const getFragmentInfo = ({ fieldName, fieldNodes, fragments }: GraphQLResolveInfo, resultFieldName: string, typeName: string) => {
@@ -92,6 +93,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
         resolverArgs?: Record<string, unknown>,
       },
       selector?: Record<string, Omit<ViewTermsBase, 'view'> & Record<string, unknown>>,
+      where?: WhereInput,
       limit?: number,
       offset?: number,
       enableTotal?: boolean,
@@ -101,7 +103,14 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     info: GraphQLResolveInfo,
   ): Promise<{ results: Partial<T>[]; totalCount?: number }> => {
     const collection = context[collectionName] as unknown as PgCollection<N>;
-    const { input, selector, limit, offset, enableTotal } = args ?? { input: {} };
+    const { input, selector, where, limit, offset, enableTotal } = args ?? { input: {} };
+
+    if (where && (selector || input)) {
+      throwError({
+        id: "where can't be combined with selector or input",
+        noSentryCapture: true,
+      });
+    }
 
     // We used to handle selector terms just using a generic "terms" object, but now we use a more structured approach
     // with multiple named views. This translates this new input format into the old one.
@@ -118,7 +127,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     logger('multi resolver()')
     logger('multi terms', terms)
 
-    const { input: _input, selector: _selector, limit: _limit, offset: _offset, enableTotal: _enableTotal, ...otherQueryVariables } = info.variableValues;
+    const { input: _input, selector: _selector, where: _where, limit: _limit, offset: _offset, enableTotal: _enableTotal, ...otherQueryVariables } = info.variableValues;
 
     // Terms and resolverArgs are both passed into the `SelectFragmentQuery` in the same place,
     // so if we have any overlapping keys, they need to have the same value or we're probably doing something wrong by having one clobber the other.
@@ -169,7 +178,12 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
     // Get selector and options from terms and perform Mongo query
     // Downcasts terms because there are collection-specific terms but this function isn't collection-specific
     // Also downcast the generic to avoid a very expensive but useless type inference that indexes over all view terms by collection
-    const parameters = await viewTermsToQuery<CollectionNameString>(viewSet, terms, {}, context);
+    const viewParameters = await viewTermsToQuery<CollectionNameString>(viewSet, terms, {}, context);
+    const whereSelector = where ? await getWhereSelector(collectionName, where, context) : undefined;
+    const parameters = {
+      ...viewParameters,
+      selector: mergeSelectors(viewParameters.selector, whereSelector),
+    };
 
     // get fragment from GraphQL AST
     const fragmentInfo = getFragmentInfo(info, "results", typeName);
@@ -201,7 +215,7 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
         parameters,
       );
     }
-    let docs = await fetchDocs();
+    let docs = await (where ? runWhereQuery(fetchDocs) : fetchDocs());
     
     // strip out any non-db fields from the docs so we can prime the loader cache with them
     const sanitizedDocs = docs.map(doc => stripNonDbFields(doc, collectionName, context));
@@ -225,7 +239,8 @@ export const getDefaultResolvers = <N extends CollectionNameString>(
       // get total count of documents matching the selector
       // TODO: Make this handle synthetic fields
       if (saturated) {
-        data.totalCount = await collection.find(parameters.selector).count();
+        const countDocs = () => collection.find(parameters.selector).count();
+        data.totalCount = await (where ? runWhereQuery(countDocs) : countDocs());
       } else {
         data.totalCount = viewableDocs.length;
       }

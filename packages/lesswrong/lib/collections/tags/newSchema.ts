@@ -39,7 +39,13 @@ async function getTagMultiDocuments(context: ResolverContext, tagId: string) {
 const schema = {
   _id: DEFAULT_ID_FIELD,
   schemaVersion: DEFAULT_SCHEMA_VERSION_FIELD,
-  createdAt: DEFAULT_CREATED_AT_FIELD,
+  createdAt: {
+    ...DEFAULT_CREATED_AT_FIELD,
+    graphql: {
+      ...DEFAULT_CREATED_AT_FIELD.graphql,
+      filterable: true,
+    },
+  },
   legacyData: {
     ...DEFAULT_LEGACY_DATA_FIELD,
     graphql: {
@@ -140,6 +146,7 @@ const schema = {
       outputType: "String!",
       inputType: "String",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["admins", "sunshineRegiment"],
       canCreate: ["admins", "sunshineRegiment"],
       slugCallbackOptions: {
@@ -177,6 +184,7 @@ const schema = {
     graphql: {
       outputType: "String!",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["sunshineRegiment", "admins", userCanRenameTag],
       canCreate: ["members"],
     },
@@ -222,6 +230,7 @@ const schema = {
       outputType: "Boolean!",
       inputType: "Boolean",
       canRead: ["guests"],
+      filterable: true,
       canUpdate: ["admins", "sunshineRegiment"],
       canCreate: ["admins", "sunshineRegiment"],
       validation: {
@@ -323,6 +332,7 @@ const schema = {
       outputType: "Float!",
       inputType: "Float",
       canRead: ["guests"],
+      filterable: true,
       onCreate: () => 0,
       countOfReferences: {
         foreignCollectionName: "TagRels",

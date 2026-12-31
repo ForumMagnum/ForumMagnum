@@ -211,6 +211,9 @@ async function defaultView(terms: PostsViewTerms, _: ApolloClient | undefined, c
       )
     }
   }
+  if (!params.options.sort) {
+    params.options.sort = {postedAt: -1}
+  }
   
   if (terms.requiredUnnominated) {
     params.selector.positiveReviewVoteCount = { $lt: REVIEW_AND_VOTING_PHASE_VOTECOUNT_THRESHOLD }
@@ -744,7 +747,11 @@ function slugPost(terms: PostsViewTerms) {
     selector: {
       slug: terms.slug,
     },
+    // Some slugs are shared by a LessWrong 1 import and an Agent Foundations
+    // copy of the same post. Sorting by createdAt picks the import, which is
+    // the one with the karma; postedAt would pick the copy.
     options: {
+      sort: {createdAt: -1},
       limit: 1,
     }
   }

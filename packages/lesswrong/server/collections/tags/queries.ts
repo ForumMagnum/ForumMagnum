@@ -1,6 +1,6 @@
 import schema from "@/lib/collections/tags/newSchema";
 import { getDefaultResolvers } from "@/server/resolvers/defaultResolvers";
-import { getAllGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
+import { getAllGraphQLFields, getFilterableGraphQLFields } from "@/server/vulcan-lib/apollo-server/graphqlTemplates";
 import { getFieldGqlResolvers } from "@/server/vulcan-lib/apollo-server/helpers";
 import gql from "graphql-tag";
 import { TagsViews } from "@/lib/collections/tags/views";
@@ -132,6 +132,8 @@ export const graphqlTagQueryTypeDefs = gql`
     pingbackWikiPages: TagsPingbackWikiPagesInput
   }
   
+  input TagWhereInput ${ getFilterableGraphQLFields("Tags") }
+  
   input MultiTagInput {
     terms: JSON
     resolverArgs: JSON
@@ -152,6 +154,7 @@ export const graphqlTagQueryTypeDefs = gql`
     tags(
       input: MultiTagInput @deprecated(reason: "Use the selector field instead"),
       selector: TagSelector,
+      where: TagWhereInput,
       limit: Int,
       offset: Int,
       enableTotal: Boolean

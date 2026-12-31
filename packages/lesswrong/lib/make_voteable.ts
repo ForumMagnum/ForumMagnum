@@ -119,6 +119,7 @@ export const DEFAULT_BASE_SCORE_FIELD = {
   graphql: {
     outputType: "Float!",
     canRead: ["guests"],
+    filterable: true,
     validation: {
       optional: true,
     },

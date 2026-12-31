@@ -33,8 +33,18 @@ export const generateIdResolverSingle = <ForeignCollectionName extends Collectio
   }
 
   idResolverSingle.foreignCollectionName = foreignCollectionName;
+  idResolverSingle.fieldName = fieldName;
   
   return idResolverSingle;
+}
+
+interface IdResolverSingle {
+  foreignCollectionName: CollectionNameString,
+  fieldName: string,
+}
+
+export function isIdResolverSingle(resolver: object): resolver is IdResolverSingle {
+  return 'foreignCollectionName' in resolver && 'fieldName' in resolver;
 }
 
 export const generateIdResolverMulti = <ForeignCollectionName extends CollectionNameString>({
