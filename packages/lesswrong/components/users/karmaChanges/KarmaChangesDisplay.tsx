@@ -131,6 +131,7 @@ export const styles = defineStyles("KarmaChangesDisplay", (theme: ThemeType) => 
     display: 'flex',
     alignItems: 'flex-start',
     gap: 4,
+    lineHeight: '20px',
     marginTop: 6,
     paddingTop: 6,
     borderTop: `1px solid ${theme.palette.border.faint}`,
@@ -142,7 +143,10 @@ export const styles = defineStyles("KarmaChangesDisplay", (theme: ThemeType) => 
   },
   tooltipReactIcon: {
     flex: '0 0 auto',
-    marginTop: 2,
+    display: 'flex',
+    alignItems: 'center',
+    height: 20,
+    lineHeight: 0,
   },
   tooltipReactDetails: {
     flex: '1 1 auto',
@@ -152,6 +156,7 @@ export const styles = defineStyles("KarmaChangesDisplay", (theme: ThemeType) => 
     paddingLeft: 6,
     marginTop: 2,
     fontSize: '0.9em',
+    lineHeight: 'normal',
     color: theme.palette.text.primary,
     display: '-webkit-box',
     '-webkit-line-clamp': 3,
