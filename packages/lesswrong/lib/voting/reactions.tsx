@@ -836,7 +836,15 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     filter: {opacity: 0.6, scale: 1.2, translateY: 2},
     description: "This has been covered earlier in the post or comment thread.",
     deprecated:false,
-  }
+  },
+  {
+    name: "write-a-post",
+    label: "Write a post!",
+    searchTerms: ["write", "post", "read", "interested", "expand", "pencil"],
+    svg: "/reactionImages/write-a-post.svg",
+    filter: {opacity: 0.6},
+    description: "I'd be interested in reading a full post from you about this topic.",
+  },
 ];
 
 

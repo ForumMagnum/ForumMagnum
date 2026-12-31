@@ -85,3 +85,4 @@ type-text.svg: https://thenounproject.com/icon/type-text-5709740/
 
 
 misrepresentation.png: By LW user simon (https://www.lesswrong.com/posts/SzdevMqBusoqbvWgt/open-thread-with-experimental-feature-reactions?commentId=XKRHE6pJYGgpbdQgp)
+write-a-post.svg: Original drawing, made for LessWrong
