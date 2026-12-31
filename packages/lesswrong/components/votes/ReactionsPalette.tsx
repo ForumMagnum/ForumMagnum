@@ -40,6 +40,8 @@ const UsersCurrentUpdateMutation = gql(`
   }
 `);
 
+const smallLabelReactions = ['addc', 'destroyed-by-truth'];
+
 const styles = defineStyles('ReactionsPalette', (theme: ThemeType) => ({
   moreReactions: {
     paddingLeft: 12,
@@ -269,7 +271,7 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
           <ReactionIcon react={reaction.name} size={size}/>
         </span>
         <span className={classNames(classes.hoverBallotLabel, {
-          [classes.hoverBallotLabelSmall]: reaction.name === 'addc'
+          [classes.hoverBallotLabelSmall]: smallLabelReactions.includes(reaction.name)
         })}>
           {reaction.label}
         </span>

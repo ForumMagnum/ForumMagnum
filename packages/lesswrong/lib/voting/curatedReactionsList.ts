@@ -17,7 +17,7 @@ export const listViewSectionB = [
   'why',        'resolved',  
   'beautiful',  'hat', 
   'offtopic',   'coveredAlready2',
-  'write-a-post',
+  'write-a-post', 'i-forgive-you',
 ];
 
 export const listViewSectionC = [
@@ -28,6 +28,8 @@ export const listViewSectionC = [
   'addc',            'bet',
   'llm-smell',       'bowels', 
   'moloch',          'paperclip',
+  'misleading',      'positive-sum-trade',
+  'the-void',        'destroyed-by-truth',
 ];
 
 export const listViewSectionD = [
@@ -57,7 +59,7 @@ export const gridSectionB = [
 export const gridSectionC = [
   'heart', 'coveredAlready2', 'beautiful','goodpoint', 'strawman',    'addc',   'llm-smell', 'scholarship', 'unnecessarily-combative', 
   'thanks','hat',             'nitpick',  'offtopic',  'facilitation','bowels', 'typo',      'bet',          'sneer', 
-  'write-a-post',
+  'write-a-post', 'i-forgive-you', 'misleading', 'positive-sum-trade', 'the-void', 'destroyed-by-truth',
 ];
 
 export const likelihoods = [

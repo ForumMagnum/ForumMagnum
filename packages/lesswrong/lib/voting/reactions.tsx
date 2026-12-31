@@ -845,6 +845,46 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     filter: {opacity: 0.6},
     description: "I'd be interested in reading a full post from you about this topic.",
   },
+  {
+    name: "positive-sum-trade",
+    label: "Positive Sum Trade",
+    searchTerms: ["trade", "sum", "win-win", "exchange", "arrows"],
+    svg: "/reactionImages/positive-sum-trade-arrows.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "This is a trade that leaves everyone better off.",
+  },
+  {
+    name: "misleading",
+    label: "Misleading",
+    searchTerms: ["deceptive", "graph", "chart"],
+    svg: "/reactionImages/misleading-graph.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "This gives a misleading impression.",
+  },
+  {
+    name: "the-void",
+    label: "The Void",
+    searchTerms: ["void", "virtue", "twelve virtues", "nameless virtue", "sword", "cut", "strike"],
+    svg: "/reactionImages/virtue-void-g.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I commend you for this virtue. “Every step of your reasoning must cut through to the correct answer in the same movement.”",
+  },
+  {
+    name: "destroyed-by-truth",
+    label: "That Which Can Be Destroyed By The Truth Should Be",
+    searchTerms: ["truth", "burn", "torch", "fire", "litany"],
+    svg: "/reactionImages/destroyed-by-truth-torch.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "",
+  },
+  {
+    name: "i-forgive-you",
+    label: "I Forgive You",
+    searchTerms: ["forgive", "forgiven", "forgiveness", "apology accepted", "peace", "dove"],
+    svg: "/reactionImages/forgiven-dove-curve.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "",
+  },
 ];
 
 
