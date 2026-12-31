@@ -9,6 +9,7 @@ import { useTabNavigationMenuContext } from './TabNavigationMenuContext';
 import LWTooltip from "../LWTooltip";
 import { MenuItemLink } from "../Menus";
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
+import { usePreloadPost } from '@/components/hooks/usePreloadPost';
 
 export const iconWidth = 30
 
@@ -142,12 +143,16 @@ interface TabNavigationItemProps {
   compactIcon?: React.ReactNode,
   tooltip?: React.ReactNode,
   subItem?: boolean,
+  /** If the link goes to a page that shows a post, the ID of that post, which is preloaded on hover */
+  postId?: string,
 }
 
-const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tooltip, subItem}: TabNavigationItemProps) => {
+const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tooltip, subItem, postId}: TabNavigationItemProps) => {
   const classes = useStyles(styles);
   const {pathname} = useLocation();
   const {variant, onClickItem} = useTabNavigationMenuContext();
+  const preloadPost = usePreloadPost();
+  const handleMouseEnter = postId ? () => preloadPost(postId) : undefined;
 
   // Due to an issue with using anchor tags, we use react-router links, even for
   // external links, we just use window.open to actuate the link.
@@ -172,6 +177,7 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
       icon={displayedIcon}
       tooltip={tooltip}
       onClick={handleClick}
+      onMouseEnter={handleMouseEnter}
     />;
   }
 
@@ -187,6 +193,7 @@ const TabNavigationItem = ({id, title, shortTitle, link, icon, compactIcon, tool
   >
     <MenuItemLink
       onClick={handleClick}
+      onMouseEnter={handleMouseEnter}
       // We tried making this [the 'component' of the underlying material-UI
       // MenuItem component] a function that return an a tag once. It made the
       // entire sidebar fail on iOS. True story.

@@ -88,12 +88,13 @@ export const MenuItem = ({value, disabled, disableRipple, dense, onClick, classN
   </ButtonBase>;
 }
 
-export const MenuItemLink = ({to, className, disabled, disableTouchRipple, onClick, children}: {
+export const MenuItemLink = ({to, className, disabled, disableTouchRipple, onClick, onMouseEnter, children}: {
   to: string,
   className?: string,
   disabled?: boolean,
   disableTouchRipple?: boolean,
   onClick?: (event: React.MouseEvent) => void,
+  onMouseEnter?: () => void,
   children: React.ReactNode,
 }) => {
   const classes = useStyles(styles);
@@ -109,6 +110,7 @@ export const MenuItemLink = ({to, className, disabled, disableTouchRipple, onCli
     disabled={disabled}
     disableTouchRipple={disableTouchRipple}
     onClick={onClick}
+    onMouseEnter={onMouseEnter}
     component={Link}
     to={to}
   >

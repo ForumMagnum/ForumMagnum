@@ -1,6 +1,5 @@
 'use client';
 import React, { Suspense } from 'react';
-import { useSubscribedLocation } from '@/lib/routeUtil';
 import { isServer } from '@/lib/executionEnvironment';
 import Loading from '../../vulcan-core/Loading';
 import PostsPage from './PostsPage';
@@ -17,8 +16,7 @@ const noRefetch = () => {};
  * the same thing until the full post loads, replaces this once the route has
  * loaded.
  */
-const PostsPageLoadingPreview = () => {
-  const postId = useSubscribedLocation(({ params }) => params._id);
+const PostsPageLoadingPreview = ({ postId }: { postId: string }) => {
   const postPreload = usePostPreload(postId, null);
 
   // During SSR the post isn't in the cache, and this loading state is never

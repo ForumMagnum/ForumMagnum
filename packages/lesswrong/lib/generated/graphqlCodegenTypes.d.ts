@@ -16457,6 +16457,23 @@ type PostsPreviewTooltipSingleQueryVariables = Exact<{
 
 type PostsPreviewTooltipSingleQuery = PostsPreviewTooltipSingleQuery_Query;
 
+type PostPreloadQuery_post_SinglePostOutput_result_Post = (
+  { __typename?: 'Post' }
+  & PostsListWithVotes
+);
+
+type PostPreloadQuery_post_SinglePostOutput = { __typename?: 'SinglePostOutput', result: PostPreloadQuery_post_SinglePostOutput_result_Post | null };
+
+type PostPreloadQuery_Query = { __typename?: 'Query', post: PostPreloadQuery_post_SinglePostOutput | null };
+
+
+type PostPreloadQueryVariables = Exact<{
+  documentId: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+type PostPreloadQuery = PostPreloadQuery_Query;
+
 type multiPostusePublishedPostsQueryQuery_posts_MultiPostOutput_results_Post = (
   { __typename?: 'Post' }
   & SunshinePostsList
