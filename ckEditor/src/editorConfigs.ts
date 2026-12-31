@@ -17,6 +17,53 @@ const mathConfig: MathConfig = {
 	enablePreview: true
 }
 
+function escapeHtmlAttribute(value: string): string {
+	return value.replace(/[&<>"']/g, (character) => {
+		switch (character) {
+			case '&':
+				return '&amp;';
+			case '<':
+				return '&lt;';
+			case '>':
+				return '&gt;';
+			case '"':
+				return '&quot;';
+			case "'":
+				return '&#39;';
+			default:
+				return character;
+		}
+	});
+}
+
+export function createNeuronpediaEmbedHtml(match: string): string {
+	const escapedMatch = escapeHtmlAttribute(match);
+	return `
+				<div class="neuronpedia-preview">
+					<iframe style="height: 360px; max-width: 639px; border: 1px solid gray; border-radius: 6; overflow: hidden;" scrolling="no" src="https://${escapedMatch}"/>
+				</div>
+			`;
+}
+
+export function createOwidEmbedHtml(match: string, slug: string): string {
+	const escapedMatch = escapeHtmlAttribute(match);
+	const escapedSlug = escapeHtmlAttribute(slug);
+	return `
+				<div data-owid-slug="${escapedSlug}" class="owid-preview">
+					<iframe style="height: 400px; width: 100%; border: none;" src="https://${escapedMatch}"/>
+				</div>
+			`;
+}
+
+export function createEstimakerEmbedHtml(match: string): string {
+	const escapedMatch = escapeHtmlAttribute(match);
+	return `
+				<div class="estimaker-preview">
+					<iframe style="height: 400px; width: 100%; border: none;" src="https://${escapedMatch}"/>
+				</div>
+			`;
+}
+
 const embedConfig = {
 	toolbar: [ 'comment' ],
 	previewsInData: true,
@@ -61,11 +108,7 @@ const embedConfig = {
 		{
 			name: "Neuronpedia",
 			url: /^neuronpedia\.org\/([^?]+)\?(?=.*embed=true(&|$))(\w+=[a-zA-Z0-9\-_.!~*'()%]+)(?:&\w+=[a-zA-Z0-9\-_.!~*'()%+]+)*$/,
-			html: ([match]: RegExpMatchArray) => `
-				<div class="neuronpedia-preview">
-					<iframe style="height: 360px; max-width: 639px; border: 1px solid gray; border-radius: 6; overflow: hidden;" scrolling="no" src="https://${match}"/>
-				</div>
-			`,
+			html: ([match]: RegExpMatchArray) => createNeuronpediaEmbedHtml(match),
 		},
 		{
 			name: "StrawPoll",
@@ -89,24 +132,12 @@ const embedConfig = {
 		{
 			name: 'OWID',
 			url: /^ourworldindata\.org\/grapher\/([\w-]+).*/,
-			html: ([match, slug]: RegExpMatchArray) => {
-				return `
-					<div data-owid-slug="${slug}" class="owid-preview">
-						<iframe style="height: 400px; width: 100%; border: none;" src="https://${match}"/>
-					</div>
-				`
-			}
+			html: ([match, slug]: RegExpMatchArray) => createOwidEmbedHtml(match, slug)
 		},
 		{
 			name: 'Estimaker',
 			url: /^estimaker\.app\/_\/([\w-]+).*/,
-			html: ([match]: RegExpMatchArray) => {
-				return `
-					<div class="estimaker-preview">
-						<iframe style="height: 400px; width: 100%; border: none;" src="https://${match}"/>
-					</div>
-				`
-			}
+			html: ([match]: RegExpMatchArray) => createEstimakerEmbedHtml(match)
 		},
 		{
 			name: 'Viewpoints',
