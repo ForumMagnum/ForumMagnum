@@ -17,6 +17,34 @@ const mathConfig: MathConfig = {
 	enablePreview: true
 }
 
+function escapeHtmlAttribute(value: string): string {
+	return value.replace(/[&<>"']/g, (character) => {
+		switch (character) {
+			case '&':
+				return '&amp;';
+			case '<':
+				return '&lt;';
+			case '>':
+				return '&gt;';
+			case '"':
+				return '&quot;';
+			case "'":
+				return '&#39;';
+			default:
+				return character;
+		}
+	});
+}
+
+export function createNeuronpediaEmbedHtml(match: string): string {
+	const escapedMatch = escapeHtmlAttribute(match);
+	return `
+				<div class="neuronpedia-preview">
+					<iframe style="height: 360px; max-width: 639px; border: 1px solid gray; border-radius: 6; overflow: hidden;" scrolling="no" src="https://${escapedMatch}"/>
+				</div>
+			`;
+}
+
 const embedConfig = {
 	toolbar: [ 'comment' ],
 	previewsInData: true,
@@ -61,11 +89,7 @@ const embedConfig = {
 		{
 			name: "Neuronpedia",
 			url: /^neuronpedia\.org\/([^?]+)\?(?=.*embed=true(&|$))(\w+=[a-zA-Z0-9\-_.!~*'()%]+)(?:&\w+=[a-zA-Z0-9\-_.!~*'()%+]+)*$/,
-			html: ([match]: RegExpMatchArray) => `
-				<div class="neuronpedia-preview">
-					<iframe style="height: 360px; max-width: 639px; border: 1px solid gray; border-radius: 6; overflow: hidden;" scrolling="no" src="https://${match}"/>
-				</div>
-			`,
+			html: ([match]: RegExpMatchArray) => createNeuronpediaEmbedHtml(match),
 		},
 		{
 			name: "StrawPoll",
