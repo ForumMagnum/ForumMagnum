@@ -1,8 +1,9 @@
 import React from 'react';
+import { getForumKarma } from '@/lib/voting/forumKarma';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { usePostForTooltip } from '@/components/hooks/usePostForTooltip';
 import { useForumType } from '@/components/hooks/useForumType';
-import { postGetKarma, postGetPageUrl } from '@/lib/collections/posts/helpers';
+import { postGetPageUrl } from '@/lib/collections/posts/helpers';
 import { Link } from '@/lib/reactRouterWrapper';
 import ContentStyles from '@/components/common/ContentStyles';
 import { ContentItemBody } from '@/components/contents/ContentItemBody';
@@ -88,7 +89,7 @@ const ModerationCommentPostContext = ({ postId, showOpeningText }: {
         {post.title}
       </Link>
       <div className={classes.metadata}>
-        <span>{postGetKarma(post, forumType)} karma</span>
+        <span>{getForumKarma(post, forumType)} karma</span>
         {post.user && <PostsUserAndCoauthors post={post} />}
         <FormatDate date={post.postedAt} />
       </div>

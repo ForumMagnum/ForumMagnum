@@ -109,11 +109,6 @@ export const commentGetDefaultView = (post: PostsDetails|PostsList|DbPost|null, 
     || fallback;
 }
 
-export const commentGetKarma = (comment: CommentsList|DbComment, forumType: ForumTypeString): number => {
-  const baseScore = forumType === 'AlignmentForum' ? comment.afBaseScore : comment.baseScore
-  return baseScore || 0
-}
-
 export const commentIsVisiblyFromModerator = ({ moderatorHat, hideModeratorHat }: Pick<CommentsList, "moderatorHat"|"hideModeratorHat">): boolean =>
   moderatorHat && !hideModeratorHat;
 

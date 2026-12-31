@@ -1,4 +1,5 @@
 import { useForumType } from '@/components/hooks/useForumType';
+import { getForumKarma } from '@/lib/voting/forumKarma';
 import React, { FC } from 'react';
 import classNames from 'classnames';
 import { AnalyticsContext } from '../../lib/analyticsEvents'
@@ -49,9 +50,9 @@ const PostsItemMeta = ({post, read, hideTags}: {
   read?: boolean,
   hideTags?: boolean,
 }) => {
-  const { isAF } = useForumType();
+  const { isAF, forumType } = useForumType();
   const classes = useStyles(styles);
-  const baseScore = isAF ? post.afBaseScore : post.baseScore
+  const baseScore = getForumKarma(post, forumType);
   const showAfScore = (!isAF && post.af);
   const afBaseScore = showAfScore ? post.afBaseScore : null
   const isOnGrayBackground = useIsOnGrayBackground();
@@ -59,11 +60,11 @@ const PostsItemMeta = ({post, read, hideTags}: {
   return <span className={classNames(read && classes.read, isOnGrayBackground && classes.onGrayBackground)}>
       {!post.shortform && !post.isEvent && <span className={classes.info}>
         <LWTooltip title={<div>
-          This post has { baseScore || 0 } karma<br/>
+          This post has { baseScore } karma<br/>
           ({ post.voteCount} votes)
         </div>}>
           <span className={classes.karma}>
-            { baseScore || 0 }
+            { baseScore }
           </span>
         </LWTooltip>
       </span>}

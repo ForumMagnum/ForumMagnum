@@ -1,8 +1,9 @@
 import { useForumType } from '@/components/hooks/useForumType';
+import { getForumKarma } from '@/lib/voting/forumKarma';
 import React, { useContext, useState } from 'react';
 import classNames from 'classnames';
 import { truncate } from '../../../lib/editor/ellipsize';
-import { postGetPageUrl, postGetKarma, postGetCommentCountStr } from '../../../lib/collections/posts/helpers';
+import { postGetPageUrl, postGetCommentCountStr } from '../../../lib/collections/posts/helpers';
 import { Card } from "@/components/widgets/Paper";
 import { AnalyticsContext } from "../../../lib/analyticsEvents";
 import { Link } from '../../../lib/reactRouterWrapper';
@@ -274,7 +275,7 @@ const LWPostsPreviewTooltip = ({postsList, post, hash, comment, dialogueMessageI
               { !postsList && <>
                 {post.user && <div className={classes.userAndCoauthors}><PostsUserAndCoauthors post={post}/></div>}
                 <div className={classes.metadata}>
-                  <span className={classes.smallText}>{postGetKarma(post, forumType)} karma</span>
+                  <span className={classes.smallText}>{getForumKarma(post, forumType)} karma</span>
                   <span className={classes.smallText}>{postGetCommentCountStr(post, forumType)}</span>
                   <span className={classes.smallText}>
                     <FormatDate date={post.postedAt}/>

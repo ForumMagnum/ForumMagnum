@@ -256,7 +256,11 @@ function postCommentsMagic(terms: CommentsViewTerms) {
   };
 }
 
-function afPostCommentsTop(terms: CommentsViewTerms) {
+function afPostCommentsTop(terms: CommentsViewTerms, _: ApolloClient | undefined, context: ResolverContext) {
+  // Outside of AF this view includes non-AF comments, whose AF scores are private.
+  if (context.forumType !== 'AlignmentForum') {
+    return postCommentsTop(terms);
+  }
   return {
     selector: {
       postId: terms.postId,

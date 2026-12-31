@@ -513,6 +513,34 @@ describe('Voting', function() {
         description: "This is a test comment",
       });
     });
+    it('only includes AF content in AF karma changes', async () => {
+      const poster = await createDummyUser();
+      const voter = await createDummyUser({ groups: ['alignmentVoters'], afKarma: 1 });
+      const afPost = await createDummyPost(poster, { af: true });
+      const nonAfPost = await createDummyPost(poster);
+
+      for (const post of [afPost, nonAfPost]) {
+        await performVoteServer({
+          context: createAnonymousContext({ forumType: "LessWrong" }),
+          document: post,
+          voteType: "smallUpvote",
+          collection: Posts,
+          user: voter,
+          skipRateLimits: false,
+        });
+      }
+
+      const karmaChanges = await getKarmaChanges({
+        user: poster,
+        startDate: new Date(Date.now() - 10000),
+        endDate: new Date(Date.now() + 10000),
+        af: true,
+        context: createAnonymousContext(),
+      });
+
+      expect(karmaChanges.posts.map(({ _id }) => _id)).toEqual([afPost._id]);
+      expect(karmaChanges.totalChange).toBe(1);
+    });
   });
   describe('getKarmaChangeDateRange', () => {
     it('computes daily update times correctly', async () => {

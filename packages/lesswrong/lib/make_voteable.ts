@@ -216,6 +216,17 @@ export const DEFAULT_AF_VOTE_COUNT_FIELD = {
   },
 } satisfies CollectionFieldSpecification<VoteableCollectionName>;
 
+const postOrCommentIsAf = (_user: DbUser|null, document: DbPost|DbComment) => document.af;
+
+// AF votes are also recorded on non-AF posts and comments. Exposing their totals
+// would reveal information about who voted.
+export function onlyReadableOnAf<T extends CollectionFieldSpecification<"Posts"|"Comments"> & {graphql: object}>(field: T) {
+  return {
+    ...field,
+    graphql: { ...field.graphql, canRead: [postOrCommentIsAf] },
+  };
+}
+
 export async function getCurrentUserVotes<T extends DbVoteableType>(document: T, context: ResolverContext): Promise<Partial<DbVote>[]> {
   const { Votes, currentUser } = context;
   if (!currentUser) return [];
