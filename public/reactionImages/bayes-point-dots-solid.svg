@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g transform="translate(12 12) scale(0.82) translate(-12.6 -12)"><path fill-rule="evenodd" d="M8 6H12.7C15.2 6 16.6 7.2 16.6 9.1 16.6 10.4 15.9 11.3 14.8 11.7 16.3 12 17.2 13.1 17.2 14.6 17.2 16.8 15.6 18 12.9 18H8zM10.5 8V10.9H12.4C13.5 10.9 14.1 10.4 14.1 9.4S13.5 8 12.4 8zM10.5 12.8V16H12.7C14 16 14.6 15.4 14.6 14.4S14 12.8 12.7 12.8z"/></g></mask>
+  <circle mask="url(#m)" cx="12" cy="12" r="7.9"/>
+  <circle cx="12.00" cy="1.30" r="1.2"/><circle cx="18.29" cy="3.34" r="1.2"/><circle cx="22.18" cy="8.69" r="1.2"/><circle cx="22.18" cy="15.31" r="1.2"/><circle cx="18.29" cy="20.66" r="1.2"/><circle cx="12.00" cy="22.70" r="1.2"/><circle cx="5.71" cy="20.66" r="1.2"/><circle cx="1.82" cy="15.31" r="1.2"/><circle cx="1.82" cy="8.69" r="1.2"/><circle cx="5.71" cy="3.34" r="1.2"/>
+</svg>

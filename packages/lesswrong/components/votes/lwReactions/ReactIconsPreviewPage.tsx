@@ -197,6 +197,9 @@ const previewGroups: PreviewGroup[] = [
         reacts: [
           { react: "bayes-point-curve", option: "Bell curve", quote: "I wrote down the winning score before the match began" },
           { react: "bayes-point-coin", option: "B coin", quote: "My forecast was forty one visitors and we had forty two" },
+          { react: "bayes-point-dots-ring", option: "B in a ring, with dots", quote: "Last spring I bet that the swans would return and here they are" },
+          { react: "bayes-point-dots-solid", option: "B in a solid circle, with dots", quote: "I told you the third envelope would be the empty one" },
+          { react: "bayes-point-dots", option: "B with dots", quote: "I gave it nine chances in ten and the bridge held" },
           { react: "bayes-point-venn", option: "Overlapping circles", quote: "As I guessed it was the left valve and not the right one" },
           { react: "bayes-point-crystal-ball", option: "Crystal ball", quote: "I said in March that the ferry would be cancelled by June" },
           { react: "bayes-point-calibration", option: "Calibration chart", quote: "Of the things I called seventy percent likely about seventy percent happened" },

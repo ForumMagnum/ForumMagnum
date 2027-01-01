@@ -893,7 +893,6 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     filter: {opacity: 0.6, scale: 1.2},
     description: "I don't see my position reflected well in this.",
   },
-  // TODO: Three candidate icons each for the reacts below. Pick one of each and delete the others before merging.
   {
     name: "strawman-scarecrow",
     label: "Strawman",
@@ -1036,6 +1035,30 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     label: "Bayes point (B coin)",
     searchTerms: ["prediction", "bayes points", "accurate", "forecast", "calibration"],
     svg: "/reactionImages/bayes-point-coin.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "You get points for predicting this accurately.",
+  },
+  {
+    name: "bayes-point-dots-ring",
+    label: "Bayes point (B in a ring, dots)",
+    searchTerms: ["prediction", "bayes points", "accurate", "forecast", "calibration"],
+    svg: "/reactionImages/bayes-point-dots-ring.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "You get points for predicting this accurately.",
+  },
+  {
+    name: "bayes-point-dots-solid",
+    label: "Bayes point (B in a solid circle, dots)",
+    searchTerms: ["prediction", "bayes points", "accurate", "forecast", "calibration"],
+    svg: "/reactionImages/bayes-point-dots-solid.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "You get points for predicting this accurately.",
+  },
+  {
+    name: "bayes-point-dots",
+    label: "Bayes point (B and dots)",
+    searchTerms: ["prediction", "bayes points", "accurate", "forecast", "calibration"],
+    svg: "/reactionImages/bayes-point-dots.svg",
     filter: {opacity: 0.6, scale: 1.2},
     description: "You get points for predicting this accurately.",
   },
