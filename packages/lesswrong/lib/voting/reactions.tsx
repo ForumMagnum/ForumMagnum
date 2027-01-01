@@ -1105,7 +1105,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I am failing to parse this.",
   },
   // TODO: Candidate icons for the twelve virtues of rationality
-  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, argument, void) and delete the others before merging.
+  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, argument, humility, void) and delete the others before merging.
   {
     name: "virtue-curiosity-a",
     label: "Virtue of Curiosity (question mark)",
@@ -1284,9 +1284,33 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
   },
   {
     name: "virtue-humility-a",
-    label: "Virtue of Humility",
+    label: "Virtue of Humility (small figure)",
     searchTerms: ["virtue", "twelve virtues", "horizon", "mountain", "parachute"],
     svg: "/reactionImages/virtue-humility-a.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I commend you for this virtue. “To be humble is to take specific actions in anticipation of your own errors.”",
+  },
+  {
+    name: "virtue-humility-d",
+    label: "Virtue of Humility (snowy peak)",
+    searchTerms: ["virtue", "twelve virtues", "mountain", "hill", "small"],
+    svg: "/reactionImages/virtue-humility-d.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I commend you for this virtue. “To be humble is to take specific actions in anticipation of your own errors.”",
+  },
+  {
+    name: "virtue-humility-e",
+    label: "Virtue of Humility (steep slope)",
+    searchTerms: ["virtue", "twelve virtues", "mountain", "hill", "small"],
+    svg: "/reactionImages/virtue-humility-e.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I commend you for this virtue. “To be humble is to take specific actions in anticipation of your own errors.”",
+  },
+  {
+    name: "virtue-humility-f",
+    label: "Virtue of Humility (round hills)",
+    searchTerms: ["virtue", "twelve virtues", "mountain", "hill", "small"],
+    svg: "/reactionImages/virtue-humility-f.svg",
     filter: {opacity: 0.6, scale: 1.2},
     description: "I commend you for this virtue. “To be humble is to take specific actions in anticipation of your own errors.”",
   },

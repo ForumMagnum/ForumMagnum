@@ -272,7 +272,10 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Humility",
         reacts: [
-          { react: "virtue-humility-a", quote: "I am probably wrong about this so I left us a way back" },
+          { react: "virtue-humility-a", option: "Small figure (from the posters)", quote: "I am probably wrong about this so I left us a way back" },
+          { react: "virtue-humility-d", option: "Snowy peak", quote: "There are people who have studied this all their lives and I asked them first" },
+          { react: "virtue-humility-e", option: "Steep slope", quote: "I gave myself a week for this and a month in case I am a fool" },
+          { react: "virtue-humility-f", option: "Round hills", quote: "I have been wrong about this before so please check my sums" },
         ],
       },
       {
