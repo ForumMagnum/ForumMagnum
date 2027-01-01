@@ -216,7 +216,6 @@ const previewGroups: PreviewGroup[] = [
         reacts: [
           { react: "virtue-curiosity-a", option: "Question mark (from the posters)", quote: "I stayed up until three to find out why the well hums" },
           { react: "curiosity", option: "Cluster of question marks", before: "I would love to know ", quote: "who keeps repainting the old postbox every winter" },
-          { react: "virtue-curiosity-j", option: "Cat sniffing", quote: "I followed the smell of oranges and found a door behind the shelves" },
           { react: "virtue-curiosity-k", option: "Cat setting out", quote: "I had no reason to walk down that lane except that I never had" },
           { react: "virtue-curiosity-l", option: "Cat, nose to a dot", quote: "There was one odd number in the table and I had to know why" },
           { react: "virtue-curiosity-m", option: "Cat peering down", quote: "I leaned over the wall to see what was making that sound" },
@@ -239,8 +238,7 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Evenness",
         reacts: [
-          { react: "virtue-evenness-a", option: "Level line (from the posters)", quote: "I checked the studies I liked just as hard as the ones I hated" },
-          { react: "virtue-evenness-b", option: "Scales", quote: "Both sides sent me letters and I read them in random order" },
+          { react: "virtue-evenness-b", quote: "Both sides sent me letters and I read them in random order" },
         ],
       },
       {

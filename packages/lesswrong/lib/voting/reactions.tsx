@@ -1105,21 +1105,13 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I am failing to parse this.",
   },
   // TODO: Candidate icons for the twelve virtues of rationality
-  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, evenness, argument, void) and delete the others before merging.
+  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, argument, void) and delete the others before merging.
   {
     name: "virtue-curiosity-a",
     label: "Virtue of Curiosity (question mark)",
     searchTerms: ["virtue", "twelve virtues", "question mark", "keyhole", "cat"],
     svg: "/reactionImages/virtue-curiosity-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “A burning itch to know is higher than a solemn vow to pursue truth.”",
-  },
-  {
-    name: "virtue-curiosity-j",
-    label: "Virtue of Curiosity (cat sniffing)",
-    searchTerms: ["virtue", "twelve virtues", "cat", "sniffing"],
-    svg: "/reactionImages/virtue-curiosity-j.svg",
-    filter: {opacity: 0.6, scale: 1.35},
     description: "I commend you for this virtue. “A burning itch to know is higher than a solemn vow to pursue truth.”",
   },
   {
@@ -1179,16 +1171,8 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I commend you for this virtue. “Let the winds of evidence blow you about as though you are a leaf, with no direction of your own.”",
   },
   {
-    name: "virtue-evenness-a",
-    label: "Virtue of Evenness (level line)",
-    searchTerms: ["virtue", "twelve virtues", "line", "scales", "level"],
-    svg: "/reactionImages/virtue-evenness-a.svg",
-    filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “…you are not a hypothesis; you are the judge.”",
-  },
-  {
     name: "virtue-evenness-b",
-    label: "Virtue of Evenness (scales)",
+    label: "Virtue of Evenness",
     searchTerms: ["virtue", "twelve virtues", "line", "scales", "level"],
     svg: "/reactionImages/virtue-evenness-b.svg",
     filter: {opacity: 0.6, scale: 1.2},
