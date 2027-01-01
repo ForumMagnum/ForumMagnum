@@ -76,6 +76,33 @@ describe("StreamingGraphqlHttpLink", () => {
     }
   });
 
+  it("rejects response lines larger than 16 MiB", async () => {
+    const oversizedLine = resultLine(0, { first: "x".repeat(16 * 1024 * 1024) });
+    const [first] = await runBatch(streamingResponse(["[\n", oversizedLine, "]\n"]));
+    expect(errorMessage(first)).toBe("Response line exceeds the 16777216 byte limit");
+  });
+
+  it("caps the body text retained from a non-OK response", async () => {
+    const [first] = await runBatch(streamingResponse(["x".repeat(128 * 1024)], { status: 504 }));
+    expect(ServerError.is(first.error)).toBe(true);
+    const bodyText = (first.error as any).bodyText as string;
+    expect(bodyText).toContain("[truncated]");
+    expect(bodyText.length).toBeLessThanOrEqual((64 * 1024) + 20);
+  });
+
+  it("does not buffer a response body that has no stream reader", async () => {
+    const text = jest.fn(async () => resultLine(0, { first: "from text" }) + "]\n");
+    const response = {
+      ok: true,
+      status: 200,
+      body: {},
+      text,
+    } as unknown as Response;
+    const [first] = await runBatch(response);
+    expect(errorMessage(first)).toBe("Response body does not support streaming");
+    expect(text).not.toHaveBeenCalled();
+  });
+
   it("reports an error reading the stream to operations that didn't get a result", async () => {
     const networkError = new TypeError("network error");
     const [first, second] = await runBatch(streamingResponse(
