@@ -11,6 +11,7 @@ import { Posts } from '@/server/collections/posts/collection';
 import { postGetPageUrl } from "@/lib/collections/posts/helpers";
 import { REVIEW_YEAR } from "@/lib/reviewUtils";
 import moment from "moment";
+import { escapeHtml } from "@/lib/utils/sanitize";
 
 const votingResultsStyles = `
 <style>
@@ -92,6 +93,27 @@ function getDot(vote: number) {
   return `<span title='${vote}' class="dot" style="width:${size}px; height:${size}px; background:${color}"></span>`;
 }
 
+export function createVotingPostRowHtml(
+  index: number,
+  title: string,
+  pageUrl: string,
+  authorDisplayName: string | undefined,
+  votes: number[],
+): string {
+  return `<tr>
+      <td class="item-count">${index}</td>
+      <td>
+        <a class="post-title" href="${escapeHtml(pageUrl)}">${escapeHtml(title)}</a>
+        <span class="post-author">${escapeHtml(authorDisplayName ?? "")}</span>
+      </td>
+      <td>
+        <div class="dots-row">
+          ${votes.sort((v1, v2) => v2 - v1).map(vote => getDot(vote)).join("")}
+        </div>
+      </td>
+    </tr>`;
+}
+
 async function createVotingPostHtml() {
   // eslint-disable-next-line no-console
   console.log("Loading posts");
@@ -111,18 +133,8 @@ async function createVotingPostHtml() {
   const users = await Users.find({_id: {$in: userIds}}).fetch();
 
   const postsHtml = posts.map((post, i) => {
-    return `<tr>
-      <td class="item-count">${i}</td>
-      <td>
-        <a class="post-title" href="${postGetPageUrl(post)}">${post.title}</a>
-        <span class="post-author">${users.filter(u => u._id === post.userId)[0]?.displayName}</span>
-      </td>
-      <td>
-        <div class="dots-row">
-          ${post.finalReviewVotesAllKarma.sort((v1, v2) => v2 - v1).map(vote => getDot(vote)).join("")}
-        </div>
-      </td>
-    </tr>`;
+    const authorDisplayName = users.find(user => user._id === post.userId)?.displayName;
+    return createVotingPostRowHtml(i, post.title, postGetPageUrl(post), authorDisplayName, post.finalReviewVotesAllKarma);
   }).join("");
 
   return `<div><div class="votingResultsPost">
