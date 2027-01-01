@@ -320,7 +320,10 @@ const llmContentBlockStyles = (theme: ThemeType) => ({
         marginBottom: 0,
       },
     },
-    '&:has(> .llm-content-block-content > p:last-child) > .llm-content-block-content > p:last-child::after': {
+    // Don't make this depend on a `:has` on the block. That would make browsers
+    // recalculate the style of every paragraph on the page whenever an element
+    // is added or removed, anywhere.
+    '& > .llm-content-block-content > p:last-child::after': {
       content: '"⊙"',
       color: theme.palette.greyAlpha(0.55),
       fontSize: '0.85em',
@@ -346,7 +349,6 @@ const llmContentBlockStyles = (theme: ThemeType) => ({
       fontSize: '0.85em',
       lineHeight: 'inherit',
       paddingLeft: 3,
-      marginLeft: 0,
       borderLeft: `1px solid ${theme.palette.grey[400]}`,
       fontWeight: 300,
       letterSpacing: 2.1,

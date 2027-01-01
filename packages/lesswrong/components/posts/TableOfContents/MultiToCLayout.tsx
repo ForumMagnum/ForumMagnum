@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MAX_COLUMN_WIDTH } from '../PostsPage/constants';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
 import { breakpoints } from '@/lib/breakpoints';
@@ -14,8 +14,12 @@ export const DEFAULT_FIXED_TOC_COMMENT_COUNT_HEIGHT = 50;
 const STICKY_BLOCK_SCROLLER_CLASS_NAME = 'MultiToCLayoutStickyBlockScroller';
 
 const styles = defineStyles("MultiToCLayout", (theme: ThemeType) => ({
-  root: {
-    [`&:has($gap1:hover) .${HOVER_CLASSNAME}, &:has($toc:hover) .${HOVER_CLASSNAME}, &:has($tocFooter:hover) .${HOVER_CLASSNAME}`]: {
+  root: {},
+  // This is a class that's added on hover, rather than `:has(:hover)`, because
+  // the whole page is inside the root, and browsers have to redo a lot of style
+  // calculation when something changes inside an element that has a `:has`.
+  tocHovered: {
+    [`& .${HOVER_CLASSNAME}`]: {
       opacity: 1
     },
   },
@@ -208,6 +212,11 @@ const MultiToCLayout = ({segments, tocRowMap = [], showSplashPageHeader = false,
 }) => {
   const classes = useStyles(styles);
   const tocVisible = true;
+  const [isTocHovered, setIsTocHovered] = useState(false);
+  const tocHoverHandlers = {
+    onMouseEnter: () => setIsTocHovered(true),
+    onMouseLeave: () => setIsTocHovered(false),
+  };
   const gridTemplateAreas = segments
     .map((_segment,i) => `"... toc${tocRowMap[i] ?? i} gap1 content${i} gap2 rhs${i} ..."`)
     .join('\n');
@@ -228,7 +237,7 @@ const MultiToCLayout = ({segments, tocRowMap = [], showSplashPageHeader = false,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div className={classes.root} ref={rootRef}>
+  return <div className={classNames(classes.root, isTocHovered && classes.tocHovered)} ref={rootRef}>
     <div className={classNames(classes.tableOfContents, embedded && classes.onEmbeddedPostPage)} style={{ gridTemplateAreas, gridTemplateRows }}>
       {segments.map((segment,i) => <React.Fragment key={i}>
         {segment.toc && tocVisible && <>
@@ -240,6 +249,7 @@ const MultiToCLayout = ({segments, tocRowMap = [], showSplashPageHeader = false,
               showSplashPageHeader && classes.splashPageHeaderToc,
               !showSplashPageHeader && classes.normalHeaderToc,
             )}
+            {...tocHoverHandlers}
           >
             {!embedded && <div className={classNames(
               classes.stickyBlockScroller,
@@ -252,7 +262,7 @@ const MultiToCLayout = ({segments, tocRowMap = [], showSplashPageHeader = false,
             </div>}
           </div>
         </>}
-        <div className={classes.gap1}/>
+        <div className={classes.gap1} {...tocHoverHandlers}/>
         <div className={classes.content} style={{ "gridArea": `content${i}` }} >
           {segment.centralColumn}
         </div>
@@ -261,7 +271,7 @@ const MultiToCLayout = ({segments, tocRowMap = [], showSplashPageHeader = false,
         </div>}
       </React.Fragment>)}
     </div>
-    {sharedToCFooter && !embedded && <div className={classes.tocFooter}>
+    {sharedToCFooter && !embedded && <div className={classes.tocFooter} {...tocHoverHandlers}>
       {sharedToCFooter}
     </div>}
   </div>

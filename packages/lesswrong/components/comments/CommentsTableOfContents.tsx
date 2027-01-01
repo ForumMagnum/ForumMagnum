@@ -1,6 +1,6 @@
 import { useForumType } from '@/components/hooks/useForumType';
 import { getForumKarma } from '@/lib/voting/forumKarma';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { registerComponent } from "../../lib/vulcan-lib/components";
 import { flattenCommentBranch, type CommentTreeNode } from '../../lib/utils/unflatten';
 import { useScrollHighlight } from '../hooks/useScrollHighlight';
@@ -73,12 +73,17 @@ const CommentsTableOfContents = (props: CommentsTableOfContentsProps) => {
 const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: CommentsTableOfContentsProps) => {
   const classes = useStyles(styles);
   const { comments, commentTree } = useCommentPoolComments();
-  const flattenedComments = [...(answersTree ?? []).flatMap(flattenCommentBranch), ...comments];
-  const { landmarkName: highlightedLandmarkName } = useScrollHighlight(
-    flattenedComments.map(comment => commentIdToLandmark(comment._id))
+  const landmarks = useMemo(
+    () => [...(answersTree ?? []).flatMap(flattenCommentBranch), ...comments].map(comment => commentIdToLandmark(comment._id)),
+    [answersTree, comments]
+  );
+  const { landmarkName: highlightedLandmarkName } = useScrollHighlight(landmarks, { isSorted: true });
+  const highlightedPath = useMemo(
+    () => highlightedLandmarkName ? findPathToComment([...(answersTree ?? []), ...commentTree], highlightedLandmarkName) : null,
+    [answersTree, commentTree, highlightedLandmarkName]
   );
 
-  if (flattenedComments.length === 0) {
+  if (landmarks.length === 0) {
     return null;
   }
   
@@ -88,7 +93,7 @@ const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: Commen
     {answersTree && answersTree.map(answer => <React.Fragment key={answer.item._id}>
       <ToCCommentBlock
         commentTree={answer} indentLevel={1}
-        highlightedCommentId={highlightedLandmarkName}
+        highlightedPath={getHighlightedPathInside(answer, highlightedPath)}
         highlightDate={highlightDate}
       />
       <TableOfContentsDivider/>
@@ -98,7 +103,7 @@ const CommentsTableOfContentsInner = ({answersTree, post, highlightDate}: Commen
       commentTree={comment}
       indentLevel={1}
       highlightDate={highlightDate}
-      highlightedCommentId={highlightedLandmarkName}
+      highlightedPath={getHighlightedPathInside(comment, highlightedPath)}
     />)}
   </div>
 }
@@ -139,12 +144,36 @@ const CommentsTableOfContentsTitle = ({post}: {
   </a>
 }
 
-const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highlightDate}: {
+/** The IDs of the comments from the top level of the tree to the given one, including it. Null if it isn't in the tree. */
+function findPathToComment(tree: CommentTreeNode<CommentsList>[], commentId: string): string[]|null {
+  for (const { item, children } of tree) {
+    if (item._id === commentId) {
+      return [item._id];
+    }
+    const pathInChildren = findPathToComment(children, commentId);
+    if (pathInChildren) {
+      return [item._id, ...pathInChildren];
+    }
+  }
+  return null;
+}
+
+/**
+ * The highlight moves as the page scrolls, and there can be a thousand
+ * comments in the table of contents. The blocks that the highlight isn't
+ * inside of get null, so that they don't rerender when it moves.
+ */
+function getHighlightedPathInside({ item }: CommentTreeNode<CommentsList>, highlightedPath: string[]|null): string[]|null {
+  return highlightedPath?.includes(item._id) ? highlightedPath : null;
+}
+
+const ToCCommentBlock = React.memo(function ToCCommentBlock({commentTree, indentLevel, highlightedPath, highlightDate}: {
   commentTree: CommentTreeNode<CommentsList>,
   indentLevel: number,
-  highlightedCommentId: string|null,
+  /** The path to the comment that's highlighted, if that's this one or one under it */
+  highlightedPath: string[]|null,
   highlightDate: Date|undefined,
-}) => {
+}) {
   const { forumType } = useForumType();
   const classes = useStyles(styles);
   const navigate = useNavigate();
@@ -157,7 +186,7 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
   return <>
     <TableOfContentsRow
       indentLevel={indentLevel}
-      highlighted={highlightedCommentId===comment._id}
+      highlighted={!!highlightedPath && highlightedPath[highlightedPath.length-1]===comment._id}
       dense
       href={"#"+comment._id}
       onClick={ev => {
@@ -194,14 +223,14 @@ const ToCCommentBlock = ({commentTree, indentLevel, highlightedCommentId, highli
     {commentTree.children.map(child =>
       <ToCCommentBlock
         key={child.item._id}
-        highlightedCommentId={highlightedCommentId}
+        highlightedPath={getHighlightedPathInside(child, highlightedPath)}
         highlightDate={highlightDate}
         commentTree={child}
         indentLevel={indentLevel+1}
       />
     )}
   </>
-}
+});
 
 /**
  * Username for a comment, shown in the comments table of contents. For hidden/

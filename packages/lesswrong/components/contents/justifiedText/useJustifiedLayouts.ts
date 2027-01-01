@@ -336,6 +336,9 @@ export function useJustifiedLayouts(rootRef: RefObject<HTMLElement|null>, conten
     if (clearStale(root)) {
       last.staleClearedTime = performance.now();
     }
+    // Measuring the root makes the browser do layout synchronously, which is
+    // slow on a page with a lot of comments, so don't if it won't be used
+    if (!enabled) return;
     if (root.clientWidth > 0 || last.signature === "") {
       last.width = root.clientWidth;
       last.height = root.offsetHeight;
@@ -346,7 +349,7 @@ export function useJustifiedLayouts(rootRef: RefObject<HTMLElement|null>, conten
     if (isRendered && last.floats.length > 0 && last.pass < maxLayoutPasses) {
       layOut(last.pass + 1);
     }
-  }, [rootRef, laidOut, layOut]);
+  }, [rootRef, enabled, laidOut, layOut]);
 
   useEffect(() => {
     const root = rootRef.current;
