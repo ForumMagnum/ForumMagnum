@@ -251,6 +251,7 @@ const previewGroups: PreviewGroup[] = [
           { react: "virtue-argument-l", option: "Triangles, sharp lines", quote: "Push on the weakest part of this and tell me if it gives" },
           { react: "virtue-argument-d", option: "Smaller circles, bold curves", quote: "You have convinced me on the second point but not the first" },
           { react: "virtue-argument-e", option: "Smaller circles, tapered curves", quote: "I think the opposite and here is the test that would settle it" },
+          { react: "virtue-argument-m", option: "Triangles, tapered curves", quote: "Let us each write down what would change our mind" },
           { react: "virtue-argument-g", option: "Squares, crossing curves", quote: "I would rather lose this debate than win it unfairly" },
           { react: "virtue-argument-h", option: "Meeting points", quote: "We found the exact step where we part ways" },
           { react: "virtue-argument-i", option: "Square speech bubbles", quote: "Here is the strongest objection I have and I hope you can answer it" },

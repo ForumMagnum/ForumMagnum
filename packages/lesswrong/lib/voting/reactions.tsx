@@ -1235,6 +1235,14 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I commend you for this virtue. “In argument strive for exact honesty, for the sake of others and also yourself.”",
   },
   {
+    name: "virtue-argument-m",
+    label: "Virtue of Argument (triangles, tapered curves)",
+    searchTerms: ["virtue", "twelve virtues", "debate", "disagreement"],
+    svg: "/reactionImages/virtue-argument-m.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I commend you for this virtue. “In argument strive for exact honesty, for the sake of others and also yourself.”",
+  },
+  {
     name: "virtue-argument-g",
     label: "Virtue of Argument (squares, crossing curves)",
     searchTerms: ["virtue", "twelve virtues", "debate", "disagreement"],
