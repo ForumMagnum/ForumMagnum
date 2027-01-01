@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import classNames from 'classnames';
 import { TRUNCATION_KARMA_THRESHOLD } from '@/lib/editor/ellipsize';
 import { Link } from '@/lib/reactRouterWrapper';
@@ -12,10 +12,21 @@ import CommentsNode, { type RootCommentDisplayProps } from '../CommentsNode';
 import { useCommentPoolDispatch, useCommentPoolDisplay } from './CommentPoolContext';
 import { isTruncatedForCommentCount, POST_COMMENT_COUNT_TRUNCATE_THRESHOLD } from './standardInitialStates';
 import { useCommentPoolEffects } from './useCommentPoolEffects';
+import { useProgressiveThreadCount } from './useProgressiveThreadCount';
+import { offscreenThreadAttribute, useSkipOffscreenThreads } from './useSkipOffscreenThreads';
 
 const styles = defineStyles("CommentPoolThreads", (theme: ThemeType) => ({
   button: {
     color: theme.palette.lwTertiary.main
+  },
+  threads: {
+    '& > *': {
+      // Has the browser remember the thread's height, for when it's skipped
+      containIntrinsicHeight: 'auto 500px',
+    },
+    [`& > [${offscreenThreadAttribute}]`]: {
+      contentVisibility: 'auto',
+    },
   },
   loadingSpacer: {
     minHeight: '100vh',
@@ -44,8 +55,12 @@ export interface CommentPoolThreadsProps extends RootCommentDisplayProps {
 
 export const CommentPoolThreads = ({ ignoreUrl = false, ...rootCommentProps }: CommentPoolThreadsProps) => {
   const classes = useStyles(styles);
-  const { nodes, treeOptions, totalComments, hasTruncatedComments, isLoadingList } = useCommentPoolDisplay();
+  const { nodes, treeOptions, totalComments, hasTruncatedComments, isLoadingList, isExpandingAll, revealTarget, focusedComment } = useCommentPoolDisplay();
   useCommentPoolEffects({ ignoreUrl });
+  // Scrolling to a comment and searching in the page both need the comments to be on the page
+  const renderedThreadCount = useProgressiveThreadCount(nodes.length, isExpandingAll || !!revealTarget || !!focusedComment);
+  const threadsRef = useRef<HTMLDivElement>(null);
+  useSkipOffscreenThreads(threadsRef, { threadCount: renderedThreadCount, enabled: !isExpandingAll });
 
   const showTruncationNotice = hasTruncatedComments && isTruncatedForCommentCount(totalComments) && !treeOptions.post?.shortform;
 
@@ -53,8 +68,8 @@ export const CommentPoolThreads = ({ ignoreUrl = false, ...rootCommentProps }: C
     {showTruncationNotice && <TruncationNotice />}
     {/* loadingSpacer makes the comments keep a minimum height while loading a different sorting of them,
         so that the scroll position doesn't move. */}
-    <div className={classNames({ [classes.loadingSpacer]: isLoadingList })}>
-      {nodes.map(node => <CommentsNode
+    <div ref={threadsRef} className={classNames(classes.threads, { [classes.loadingSpacer]: isLoadingList })}>
+      {nodes.slice(0, renderedThreadCount).map(node => <CommentsNode
         key={node.comment._id}
         node={node}
         {...rootCommentProps}

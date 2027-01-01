@@ -80,7 +80,6 @@ const InlineReactSelectionWrapper = ({contentRef, voteProps, styling, setSelecti
     if (popupRef.current?.contains(document.activeElement)) return;
 
     const selection = window.getSelection()
-    const selectedText = selection?.toString() ?? ""
     const selectionAnchorNode = selection?.anchorNode
     if (!selectionAnchorNode) {
       clearAll()
@@ -92,6 +91,9 @@ const InlineReactSelectionWrapper = ({contentRef, voteProps, styling, setSelecti
     const selectionInPopupRef = popupRef.current?.contains(selectionAnchorNode);
 
     if (selectionInCommentRef && !selectionInPopupRef) {
+      // Every comment on the page has one of these listeners, and getting the
+      // text of a long selection is slow, so only the one it's inside does
+      const selectedText = selection.toString();
       const anchorEl = contentRef?.current?.getAnchorEl();
       
       if (anchorEl instanceof HTMLElement && selectedText.length >= minSelectionLength && selection?.rangeCount === 1) {
