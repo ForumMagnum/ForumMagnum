@@ -144,3 +144,6 @@ bayes-point-crystal-ball.svg: Original drawing, made for LessWrong
 bayes-point-venn.svg: Original drawing, made for LessWrong
 bayes-point-coin.svg: Original drawing, made for LessWrong
 bayes-point-curve.svg: Original drawing, made for LessWrong
+virtue-argument-i.svg: Original drawing, made for LessWrong
+virtue-argument-h.svg: Original drawing, made for LessWrong
+virtue-argument-g.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
