@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><ellipse cx="11.9" cy="22" rx="6.5" ry="9.2"/></mask>
-  <path mask="url(#m)" d="M8.6 22V16A7.5 14.2 0 0 1 23.6 16V22z"/>
-  <path d="M6.6 22A5.3 7.9 0 0 1 17.2 22z"/>
-  <circle cx="3" cy="15.28" r="1.68"/>
-  <path d="M1.32 22V19.23A1.68 1.68 0 0 1 4.68 19.23V22z"/>
-</svg>
