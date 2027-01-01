@@ -27,37 +27,121 @@ type RequestEntry = {
   complete: Array<() => void>;
 };
 
+const MAX_RESPONSE_LINE_BYTES = 16 * 1024 * 1024;
+const MAX_ERROR_RESPONSE_BYTES = 64 * 1024;
+
+/**
+ * Decode chunks only after joining them so UTF-8 characters split across
+ * stream reads are preserved.
+ */
+function decodeResponseChunks(chunks: readonly Uint8Array[], byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
 /**
  * Yield the lines of a response body as they arrive.
  */
 async function* readResponseLines(response: Response): AsyncGenerator<string> {
   const body = response.body;
-  if (!body || typeof body.getReader !== "function") {
-    yield* (await response.text()).split("\n");
-    return;
+  if (!body) return;
+  if (typeof body.getReader !== "function") {
+    throw new Error("Response body does not support streaming");
   }
 
   const reader = body.getReader();
-  const decoder = new TextDecoder("utf-8");
-  let buffer = "";
+  let lineChunks: Uint8Array[] = [];
+  let lineBytes = 0;
+  let streamComplete = false;
+
+  try {
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) {
+        streamComplete = true;
+        break;
+      }
+      if (!value) continue;
+
+      let chunkStart = 0;
+      let newlineIndex = value.indexOf(0x0a, chunkStart);
+      while (newlineIndex >= 0) {
+        const segment = value.subarray(chunkStart, newlineIndex);
+        if (lineBytes + segment.byteLength > MAX_RESPONSE_LINE_BYTES) {
+          throw new Error(`Response line exceeds the ${MAX_RESPONSE_LINE_BYTES} byte limit`);
+        }
+        if (segment.byteLength > 0) lineChunks.push(segment);
+        lineBytes += segment.byteLength;
+        yield decodeResponseChunks(lineChunks, lineBytes);
+        lineChunks = [];
+        lineBytes = 0;
+        chunkStart = newlineIndex + 1;
+        newlineIndex = value.indexOf(0x0a, chunkStart);
+      }
+
+      const remaining = value.subarray(chunkStart);
+      if (lineBytes + remaining.byteLength > MAX_RESPONSE_LINE_BYTES) {
+        throw new Error(`Response line exceeds the ${MAX_RESPONSE_LINE_BYTES} byte limit`);
+      }
+      if (remaining.byteLength > 0) lineChunks.push(remaining);
+      lineBytes += remaining.byteLength;
+    }
+    yield decodeResponseChunks(lineChunks, lineBytes);
+  } finally {
+    if (!streamComplete) {
+      try {
+        await reader.cancel().catch(() => undefined);
+      } catch {
+        // Preserve the original stream or parse error.
+      }
+    }
+    reader.releaseLock();
+  }
+}
+
+async function readCappedResponseText(response: Response): Promise<string> {
+  const body = response.body;
+  if (!body) return "";
+  if (typeof body.getReader !== "function") {
+    throw new Error("Response body does not support streaming");
+  }
+
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let byteLength = 0;
+  let truncated = false;
 
   try {
     // eslint-disable-next-line no-constant-condition
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let newlineIndex = buffer.indexOf("\n");
-      while (newlineIndex >= 0) {
-        yield buffer.slice(0, newlineIndex);
-        buffer = buffer.slice(newlineIndex + 1);
-        newlineIndex = buffer.indexOf("\n");
+      if (!value) continue;
+
+      const remainingBytes = MAX_ERROR_RESPONSE_BYTES - byteLength;
+      if (value.byteLength > remainingBytes) {
+        if (remainingBytes > 0) chunks.push(value.subarray(0, remainingBytes));
+        byteLength = MAX_ERROR_RESPONSE_BYTES;
+        truncated = true;
+        await reader.cancel();
+        break;
       }
+
+      chunks.push(value);
+      byteLength += value.byteLength;
     }
-    yield buffer + decoder.decode();
   } finally {
     reader.releaseLock();
   }
+
+  const bodyText = decodeResponseChunks(chunks, byteLength);
+  return truncated ? `${bodyText}\n[truncated]` : bodyText;
 }
 
 /**
@@ -364,7 +448,7 @@ export class StreamingGraphqlHttpLink extends ApolloLink {
         // something went wrong before that or outside of the request handler
         // (eg a failure setting up the request, a timeout, or a proxy error)
         if (!response.ok) {
-          const bodyText = await response.text();
+          const bodyText = await readCappedResponseText(response);
           throw new ServerError(`Response not successful: Received status code ${response.status}`, { response, bodyText });
         }
 
