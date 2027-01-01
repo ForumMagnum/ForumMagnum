@@ -90,8 +90,7 @@ yes.svg: Original drawing, made for LessWrong
 no.svg: Original drawing, made for LessWrong
 failing-to-parse.svg: Grok-generated drawing, traced to SVG for LessWrong
 good-paraphrase.svg: Original drawing, made for LessWrong
-positive-sum-trade-hands.svg: Grok-generated drawing, traced to SVG for LessWrong
-positive-sum-trade-arrows.svg: Grok-generated drawing, traced to SVG for LessWrong
+positive-sum-trade.svg: Grok-generated drawing, traced to SVG for LessWrong
 shoggoth.svg: Grok-generated drawing, traced to SVG for LessWrong
 not-responding-open-to-bids.svg: Grok-generated drawing, traced to SVG for LessWrong
 big-if-true.svg: Grok-generated drawing, traced to SVG for LessWrong

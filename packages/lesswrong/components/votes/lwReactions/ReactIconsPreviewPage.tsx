@@ -146,6 +146,12 @@ const previewGroups: PreviewGroup[] = [
           { react: "misleading", quote: "Nine out of ten people we chose agreed with us" },
         ],
       },
+      {
+        heading: "Positive-sum trade",
+        reacts: [
+          { react: "positive-sum-trade", quote: "Swap your spare apples for our spare jars" },
+        ],
+      },
     ],
   },
   {
@@ -198,13 +204,6 @@ const previewGroups: PreviewGroup[] = [
           { react: "respect", option: "Half face", quote: "I walked back to pay for the pear I had eaten" },
           { react: "respect-full-face", option: "Full face", quote: "I carried the piano back up because she asked" },
           { react: "respect-round-face", option: "Rounder face", quote: "I learned the whole song so that he would not sing alone" },
-        ],
-      },
-      {
-        heading: "Positive-sum trade",
-        reacts: [
-          { react: "positive-sum-trade-hands", option: "Hands", quote: "I fix your fence and you teach my son the cello" },
-          { react: "positive-sum-trade-arrows", option: "Arrows", quote: "Swap your spare apples for our spare jars" },
         ],
       },
     ],
