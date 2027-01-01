@@ -9,8 +9,20 @@ export const STATUS_CODE_LOOPBACK_HEADER = 'X-Forwarded-For-Status-Codes';
 // X-Forwarded-Proto of https, so the request URL is https://localhost, which
 // the local server doesn't serve.
 export function fixLoopbackUrl(url: string): string {
-  if (url.startsWith('https://localhost')) {
-    return url.replace('https://localhost', 'http://localhost');
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    return url;
+  }
+
+  const isExactLoopbackHttpsUrl =
+    parsedUrl.protocol === 'https:' &&
+    parsedUrl.hostname === 'localhost' &&
+    !parsedUrl.username &&
+    !parsedUrl.password;
+  if (isExactLoopbackHttpsUrl) {
+    return url.replace(/^https:/i, 'http:');
   }
   return url;
 }
