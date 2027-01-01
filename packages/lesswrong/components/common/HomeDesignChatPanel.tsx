@@ -18,6 +18,7 @@ import { useMessages } from './withMessages';
 import { useCurrentUser } from './withUser';
 import PublishDesignDialog from './PublishDesignDialog';
 import { gql } from '@/lib/generated/gql-codegen';
+import gqlTag from 'graphql-tag';
 import { useQuery } from '@/lib/crud/useQuery';
 import { useApolloClient } from '@apollo/client/react';
 import moment from 'moment';
@@ -41,11 +42,12 @@ const myHomePageDesignSummariesQuery = gql(`
   }
 `);
 
-const homePageDesignByPublicIdFullQuery = gql(`
+const homePageDesignByPublicIdFullQuery = gqlTag(`
   query HomePageDesignByPublicIdFull($publicId: String!) {
     homePageDesignByPublicId(publicId: $publicId) {
       _id
       publicId
+      ownerId
       html
       title
       source
@@ -53,6 +55,17 @@ const homePageDesignByPublicIdFullQuery = gql(`
     }
   }
 `);
+
+type HomePageDesignByPublicIdFullData = {
+  homePageDesignByPublicId: {
+    ownerId: string;
+    publicId: string;
+    html: string;
+    title: string;
+    source: string;
+    conversationHistory: unknown;
+  } | null;
+};
 
 const marketplaceHomePageDesignsQuery = gql(`
   query MarketplaceHomePageDesigns {
@@ -721,7 +734,7 @@ const HomeDesignChatPanel = () => {
           appliedToolCallIds.current.add(part.toolCallId);
           const bodyContent = (part.input as { html: string }).html;
           const origin = window.location.origin;
-          applyDesign(wrapBodyInSrcdoc(bodyContent, { origin }));
+          applyDesign(wrapBodyInSrcdoc(bodyContent, { origin, omitRpcBridge: false }), true);
 
           // Read publicId from the tool result (set server-side)
           const toolOutput = part.output as { publicId?: string } | undefined;
@@ -783,7 +796,7 @@ const HomeDesignChatPanel = () => {
 
   // Load a previous conversation
   const handleLoadConversation = useCallback(async (itemPublicId: string) => {
-    const { data } = await client.query({
+    const { data } = await client.query<HomePageDesignByPublicIdFullData>({
       query: homePageDesignByPublicIdFullQuery,
       variables: { publicId: itemPublicId },
       fetchPolicy: 'cache-first',
@@ -806,13 +819,14 @@ const HomeDesignChatPanel = () => {
       history = synthetic.messages;
     }
 
+    const rpcEnabled = currentUser?._id === design.ownerId;
     setMessages(history ?? []);
     appliedToolCallIds.current.clear();
     setPublicId(design.publicId);
-    applyDesign(wrapBodyInSrcdoc(design.html, { origin: window.location.origin }));
+    applyDesign(wrapBodyInSrcdoc(design.html, { origin: window.location.origin, omitRpcBridge: !rpcEnabled }), rpcEnabled);
     setShowHistory(false);
     setActiveTab('chat');
-  }, [client, setMessages, setPublicId, applyDesign]);
+  }, [client, setMessages, setPublicId, applyDesign, currentUser]);
 
   // Start a fresh conversation
   const handleNewConversation = useCallback(() => {
@@ -835,7 +849,7 @@ const HomeDesignChatPanel = () => {
     setMessages(synthetic.messages);
     // Don't set publicId — modifications will create a new design under the user's ownership
     setPublicId(null);
-    applyDesign(wrapBodyInSrcdoc(design.html, { origin: window.location.origin }));
+    applyDesign(wrapBodyInSrcdoc(design.html, { origin: window.location.origin, omitRpcBridge: true }), false);
   }, [setMessages, setPublicId, applyDesign]);
 
   const handleRevertToBuiltInDefault = useCallback(() => {
