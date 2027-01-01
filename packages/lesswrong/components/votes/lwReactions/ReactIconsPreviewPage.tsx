@@ -152,6 +152,24 @@ const previewGroups: PreviewGroup[] = [
           { react: "positive-sum-trade", quote: "Swap your spare apples for our spare jars" },
         ],
       },
+      {
+        heading: "Good work!",
+        reacts: [
+          { react: "good-work", quote: "The heating works in every room for the first time" },
+        ],
+      },
+      {
+        heading: "This is a misquote",
+        reacts: [
+          { react: "misquote", quote: "The menu says the soup was invented on a dare" },
+        ],
+      },
+      {
+        heading: "Respect",
+        reacts: [
+          { react: "respect", quote: "I walked back to pay for the pear I had eaten" },
+        ],
+      },
     ],
   },
   {
@@ -184,28 +202,6 @@ const previewGroups: PreviewGroup[] = [
           { react: "bayes-point-calibration", option: "Calibration chart", quote: "Of the things I called seventy percent likely about seventy percent happened" },
         ],
       },
-      {
-        heading: "Good work!",
-        reacts: [
-          { react: "good-work-crossed-tools", option: "Crossed tools", quote: "The heating works in every room for the first time" },
-          { react: "good-work-toolbox", option: "Toolbox", quote: "I sorted ten years of receipts into a single table" },
-        ],
-      },
-      {
-        heading: "This is a misquote",
-        reacts: [
-          { react: "misquote-solid-strike", option: "Solid strike", quote: "The leaflet says the garden was moved here by barge" },
-          { react: "misquote-corner-cross", option: "Corner cross", quote: "The menu says the soup was invented on a dare" },
-        ],
-      },
-      {
-        heading: "Respect",
-        reacts: [
-          { react: "respect", option: "Half face", quote: "I walked back to pay for the pear I had eaten" },
-          { react: "respect-full-face", option: "Full face", quote: "I carried the piano back up because she asked" },
-          { react: "respect-round-face", option: "Rounder face", quote: "I learned the whole song so that he would not sing alone" },
-        ],
-      },
     ],
   },
   {
@@ -214,13 +210,9 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Curiosity",
         reacts: [
-          { react: "virtue-curiosity-a", option: "Question mark (from the posters)", quote: "I stayed up until three to find out why the well hums" },
           { react: "curiosity", option: "Cluster of question marks", before: "I would love to know ", quote: "who keeps repainting the old postbox every winter" },
           { react: "virtue-curiosity-k", option: "Cat setting out", quote: "I had no reason to walk down that lane except that I never had" },
-          { react: "virtue-curiosity-l", option: "Cat, nose to a dot", quote: "There was one odd number in the table and I had to know why" },
           { react: "virtue-curiosity-m", option: "Cat peering down", quote: "I leaned over the wall to see what was making that sound" },
-          { react: "virtue-curiosity-c", option: "Cat over a ledge", quote: "I took the radio apart just to see where the voices were" },
-          { react: "virtue-curiosity-d", option: "Cat in a box", quote: "Nobody told me what was in the crate so I opened it" },
         ],
       },
       {

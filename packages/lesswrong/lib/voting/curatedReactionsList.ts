@@ -28,8 +28,8 @@ export const listViewSectionB = [
  
  
   'strawman-scarecrow', 'steelman',
-  'misquote-solid-strike', 'misquote-corner-cross',
-  'respect', 'respect-full-face', 'respect-round-face',
+  'misquote',
+  'respect',
   'positive-sum-trade',
   'shoggoth',
  
@@ -40,7 +40,7 @@ export const listViewSectionB = [
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading', 'good-work-crossed-tools', 'good-work-toolbox', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
+  'misleading', 'good-work', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
 ];
 
 export const listViewSectionC = [
@@ -89,8 +89,8 @@ export const gridSectionC = [
  
  
   'strawman-scarecrow', 'steelman',
-  'misquote-solid-strike', 'misquote-corner-cross',
-  'respect', 'respect-full-face', 'respect-round-face',
+  'misquote',
+  'respect',
   'positive-sum-trade',
   'shoggoth',
  
@@ -101,7 +101,7 @@ export const gridSectionC = [
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading', 'good-work-crossed-tools', 'good-work-toolbox', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
+  'misleading', 'good-work', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
 ];
 
 export const likelihoods = [
