@@ -147,3 +147,6 @@ bayes-point-curve.svg: Original drawing, made for LessWrong
 virtue-argument-i.svg: Original drawing, made for LessWrong
 virtue-argument-h.svg: Original drawing, made for LessWrong
 virtue-argument-g.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
+virtue-argument-l.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
+virtue-argument-k.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
+virtue-argument-j.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)

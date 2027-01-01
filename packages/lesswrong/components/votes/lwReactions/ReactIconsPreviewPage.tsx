@@ -246,6 +246,9 @@ const previewGroups: PreviewGroup[] = [
         reacts: [
           { react: "virtue-argument-a", option: "Two circles (from the posters)", quote: "Tell me where I am wrong and please do not be gentle" },
           { react: "virtue-argument-f", option: "Smaller circles, crossing curves", quote: "We have been over this twice and I still want to hear your side" },
+          { react: "virtue-argument-j", option: "Solid squares, crossing curves", quote: "I changed my answer because your reason was better than mine" },
+          { react: "virtue-argument-k", option: "Triangles, crossing curves", quote: "Let me say your view back to you before I disagree with it" },
+          { react: "virtue-argument-l", option: "Triangles, sharp lines", quote: "Push on the weakest part of this and tell me if it gives" },
           { react: "virtue-argument-d", option: "Smaller circles, bold curves", quote: "You have convinced me on the second point but not the first" },
           { react: "virtue-argument-e", option: "Smaller circles, tapered curves", quote: "I think the opposite and here is the test that would settle it" },
           { react: "virtue-argument-g", option: "Squares, crossing curves", quote: "I would rather lose this debate than win it unfairly" },
