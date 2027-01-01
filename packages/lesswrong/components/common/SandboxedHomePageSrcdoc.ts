@@ -17,7 +17,7 @@ interface SrcdocWrapperOptions {
 }
 
 export function wrapBodyInSrcdoc(bodyContent: string, options: SrcdocWrapperOptions): string {
-  const { origin, omitRpcBridge } = options;
+  const { origin, omitRpcBridge = true } = options;
   const externalStylesheetLinks = globalExternalStylesheets
     .map((href) => `<link rel="stylesheet" type="text/css" href="${href}">`)
     .join('\n  ');
@@ -5555,5 +5555,5 @@ export function getDefaultHomePageBody(): string {
 }
 
 export function getSandboxedHomePageSrcdoc(options: SrcdocWrapperOptions): string {
-  return wrapBodyInSrcdoc(getDefaultHomePageBody(), options);
+  return wrapBodyInSrcdoc(getDefaultHomePageBody(), { ...options, omitRpcBridge: options.omitRpcBridge ?? false });
 }

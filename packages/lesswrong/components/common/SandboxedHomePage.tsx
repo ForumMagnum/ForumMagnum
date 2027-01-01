@@ -9,6 +9,7 @@ import { useHomeDesignChat } from './HomeDesignChatContext';
 import { useLocation, useNavigate } from '@/lib/routeUtil';
 import { useQuery } from '@/lib/crud/useQuery';
 import { gql } from '@/lib/generated/gql-codegen';
+import gqlTag from 'graphql-tag';
 import { useApolloClient } from '@apollo/client/react';
 import moment from 'moment';
 import HomeDesignChatPanel from './HomeDesignChatPanel';
@@ -18,17 +19,26 @@ import { SuspenseWrapper } from './SuspenseWrapper';
 import { useCookiesWithConsent } from '../hooks/useCookiesWithConsent';
 import { HOME_DESIGN_DEFAULT_BUILT_IN_VALUE, HOME_DESIGN_DEFAULT_CLASSIC_VALUE, HOME_DESIGN_DEFAULT_PUBLIC_ID_COOKIE } from '@/lib/cookies/cookies';
 import { breakpoints } from '@/lib/breakpoints';
+import { canUseHomeDesignRpc } from './homeDesignRpcAccess';
 
-const homePageDesignByPublicIdQuery = gql(`
+const homePageDesignByPublicIdQuery = gqlTag(`
   query HomePageDesignByPublicId($publicId: String!) {
     homePageDesignByPublicId(publicId: $publicId) {
       _id
       publicId
+      ownerId
       html
       title
     }
   }
 `);
+
+type HomePageDesignByPublicIdData = {
+  homePageDesignByPublicId: {
+    ownerId: string;
+    html: string;
+  } | null;
+};
 
 const myHomePageDesignsQuery = gql(`
   query MyHomePageDesigns($limit: Int) {
@@ -299,7 +309,7 @@ function SandboxedHomePageContent() {
   const useBuiltInDefaultFromCookie = preferredDesignPublicId === HOME_DESIGN_DEFAULT_BUILT_IN_VALUE;
   const { latestUnreadCount } = useUnreadNotifications();
 
-  const { data: themeData } = useQuery(homePageDesignByPublicIdQuery, {
+  const { data: themeData } = useQuery<HomePageDesignByPublicIdData>(homePageDesignByPublicIdQuery, {
     variables: { publicId: themePublicId! },
     skip: !themePublicId,
   });
@@ -309,10 +319,27 @@ function SandboxedHomePageContent() {
     skip: !!themePublicId,
   });
 
-  const { data: preferredDesignData } = useQuery(homePageDesignByPublicIdQuery, {
+  const { data: preferredDesignData } = useQuery<HomePageDesignByPublicIdData>(homePageDesignByPublicIdQuery, {
     variables: { publicId: preferredDesignPublicId! },
     skip: !preferredDesignPublicId || useBuiltInDefaultFromCookie || !!themePublicId,
   });
+
+  const themeDesign = themeData?.homePageDesignByPublicId;
+  const preferredDesign = preferredDesignData?.homePageDesignByPublicId;
+  const latestDesign = myDesignsData?.myHomePageDesigns?.[0];
+  const selectedDesignOwnerId = themeDesign?.html
+    ? themeDesign.ownerId
+    : !useBuiltInDefaultFromCookie && preferredDesign?.html
+      ? preferredDesign.ownerId
+      : latestDesign?.html
+        ? currentUser?._id
+        : null;
+  const isBuiltInDesignSelected = designChat.useDefaultDesign || (!themeDesign?.html && (
+    useBuiltInDefaultFromCookie || (!preferredDesign?.html && !latestDesign?.html)
+  ));
+  const rpcEnabled = designChat.customSrcdoc !== null
+    ? designChat.customSrcdocRpcEnabled
+    : isBuiltInDesignSelected || canUseHomeDesignRpc(currentUser?._id, selectedDesignOwnerId);
 
   const client = useApolloClient();
 
@@ -537,6 +564,7 @@ function SandboxedHomePageContent() {
         return;
       }
 
+      if (!rpcEnabled) return;
       if (!isRpcRequest(event.data)) return;
 
       const { id, method, params } = event.data;
@@ -558,15 +586,18 @@ function SandboxedHomePageContent() {
 
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [handleRpc]);
+  }, [handleRpc, rpcEnabled]);
 
   const origin = useOrigin();
-  const themeHtml = themeData?.homePageDesignByPublicId?.html;
-  const themeSrcdoc = themeHtml ? wrapBodyInSrcdoc(themeHtml, { origin }) : null;
-  const preferredDesignHtml = preferredDesignData?.homePageDesignByPublicId?.html;
-  const preferredDesignSrcdoc = preferredDesignHtml ? wrapBodyInSrcdoc(preferredDesignHtml, { origin }) : null;
-  const latestDesignHtml = myDesignsData?.myHomePageDesigns?.[0]?.html;
-  const userLatestSrcdoc = latestDesignHtml ? wrapBodyInSrcdoc(latestDesignHtml, { origin }) : null;
+  const themeSrcdoc = themeDesign?.html
+    ? wrapBodyInSrcdoc(themeDesign.html, { origin, omitRpcBridge: !canUseHomeDesignRpc(currentUser?._id, themeDesign.ownerId) })
+    : null;
+  const preferredDesignSrcdoc = preferredDesign?.html
+    ? wrapBodyInSrcdoc(preferredDesign.html, { origin, omitRpcBridge: !canUseHomeDesignRpc(currentUser?._id, preferredDesign.ownerId) })
+    : null;
+  const userLatestSrcdoc = latestDesign?.html
+    ? wrapBodyInSrcdoc(latestDesign.html, { origin, omitRpcBridge: !canUseHomeDesignRpc(currentUser?._id, currentUser?._id) })
+    : null;
   const defaultSrcdoc = getSandboxedHomePageSrcdoc({ origin });
   const srcdoc = designChat.customSrcdoc ?? (
     designChat.useDefaultDesign

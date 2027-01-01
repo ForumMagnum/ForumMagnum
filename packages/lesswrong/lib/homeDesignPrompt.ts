@@ -13,7 +13,7 @@ You provide ONLY the content of the <body> tag. The parent system automatically 
 - CSP meta tag
 - LessWrong's Adobe Fonts / Typekit stylesheets (including fonts like \`warnock-pro\` and \`gill-sans-nova\`), plus Google Fonts stylesheets from \`fonts.googleapis.com\`
 - React 18, ReactDOM 18, and Babel Standalone (already loaded)
-- The RPC bridge (available as \`window.rpc\`)
+- The RPC bridge (available only for built-in pages or designs owned by the current viewer as \`window.rpc\`)
 - A ResizeObserver that reports document height to the parent
 
 Do NOT include \`<!DOCTYPE html>\`, \`<html>\`, \`<head>\`, or \`<body>\` tags. Do NOT include script tags to load React, ReactDOM, or Babel — they are already available.
@@ -63,6 +63,8 @@ root.render(<App />);
 \`gqlQuery(query, variables)\` makes a direct fetch to the LessWrong GraphQL API from inside the iframe (unauthenticated). Returns the \`data\` field of the response. This is just a wrapper around the standard fetch API.
 
 ### window.rpc — RPC Bridge
+Authenticated RPC methods are available on the built-in page and while previewing a design you own. A published design shown to another user runs without this bridge, so check for the bridge before using it and provide a graceful fallback that does not need private data.
+
 The RPC bridge provides methods that require authentication, proxied through the parent frame:
 
 - \`rpc.getCurrentUser()\` — Returns whether the user is logged in and, if so, a sanitized basic user object.

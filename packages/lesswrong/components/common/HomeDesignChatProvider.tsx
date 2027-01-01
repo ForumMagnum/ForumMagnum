@@ -13,6 +13,7 @@ const HomeDesignChatProvider = ({
 }) => {
   const [isOpen, setIsOpen] = useState(initialIsOpen);
   const [customSrcdoc, setCustomSrcdoc] = useState<string | null>(null);
+  const [customSrcdocRpcEnabled, setCustomSrcdocRpcEnabled] = useState(false);
   const [useDefaultDesign, setUseDefaultDesign] = useState(false);
   const [publicId, setPublicId] = useState<string | null>(null);
 
@@ -27,18 +28,20 @@ const HomeDesignChatProvider = ({
   const value = useMemo(() => ({
     isOpen,
     setIsOpen,
-    applyDesign: (html: string | null) => {
+    applyDesign: (html: string | null, rpcEnabled = false) => {
       setCustomSrcdoc(html);
+      setCustomSrcdocRpcEnabled(html !== null && rpcEnabled);
       if (html !== null) {
         setUseDefaultDesign(false);
       }
     },
     customSrcdoc,
+    customSrcdocRpcEnabled,
     useDefaultDesign,
     setUseDefaultDesign,
     publicId,
     setPublicId,
-  }), [isOpen, customSrcdoc, useDefaultDesign, publicId]);
+  }), [isOpen, customSrcdoc, customSrcdocRpcEnabled, useDefaultDesign, publicId]);
 
   return (
     <HomeDesignChatContext.Provider value={value}>
