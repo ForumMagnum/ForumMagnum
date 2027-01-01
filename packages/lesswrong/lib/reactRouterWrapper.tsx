@@ -33,6 +33,19 @@ const isLinkValid = (props: LinkProps): props is HashLinkProps => {
   return typeof props.to === "string" || typeof props.to === "object";
 };
 
+const isValidHttpLink = (url: string): boolean => {
+  if (!/^https?:/i.test(url)) {
+    return true;
+  }
+  try {
+    const URLClass = getUrlClass();
+    new URLClass(url);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 const postPagesWithFixedPaths = ['/about', '/faq'];
 
 const isPrefetchablePostLink = (to: string) => {
@@ -72,6 +85,10 @@ export const Link = ({eventProps, ...props}: LinkProps) => {
     // eslint-disable-next-line no-console
     console.error("Props 'to' for Link components only accepts strings or objects, passed type: ", typeof props.to)
     return <span>Broken Link</span>
+  }
+
+  if (typeof props.to === "string" && !isValidHttpLink(props.to)) {
+    return <span>Broken Link</span>;
   }
 
   // These navigation options are only used by HashLink, not native anchors.
@@ -124,10 +141,13 @@ export const QueryLink: FC<Omit<LinkProps, "to"> & {
 function isOffsiteLink(url: string): boolean {
   if (url.startsWith("http:") || url.startsWith("https:")) {
     const URLClass = getUrlClass();
-    const parsedUrl = new URLClass(url);
-    return classifyHost(parsedUrl.host) !== "onsite";
-  } else {
-    return false;
+    try {
+      const parsedUrl = new URLClass(url);
+      return classifyHost(parsedUrl.host) !== "onsite";
+    } catch {
+      return false;
+    }
   }
+  return false;
 }
 
