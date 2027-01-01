@@ -6,6 +6,9 @@ import { getLinkedom } from "@/server/utils/wrapLinkedom";
  */
 export type WindowType = DOMWindow | Window & typeof globalThis
 
+/** Bound parsing work for HTML that may contain user-generated content. */
+export const MAX_HTML_INPUT_LENGTH = 1_000_000;
+
 /**
  * Version of DOMParser().parseFromString that can be used server-side (including during SSR)
  */
@@ -13,13 +16,14 @@ export function parseDocumentFromString(html: string): {
   document: Document;
   window: WindowType;
 } {
+  const boundedHtml = html.slice(0, MAX_HTML_INPUT_LENGTH);
   if (bundleIsServer) {
     const parseHTML = getLinkedom();
-    const { document, window } = parseHTML(`<html><body>${html}</body></html>`);
+    const { document, window } = parseHTML(`<html><body>${boundedHtml}</body></html>`);
     return { document, window };
   } else {
     const parser = new DOMParser();
-    const document = parser.parseFromString(html, "text/html");
+    const document = parser.parseFromString(boundedHtml, "text/html");
     return { document, window };
   }
 }

@@ -1,5 +1,5 @@
 import { compile } from "html-to-text";
-import { parseDocumentFromString } from "@/lib/domParser";
+import { MAX_HTML_INPUT_LENGTH, parseDocumentFromString } from "@/lib/domParser";
 
 const defaultConverter = compile({
   selectors: [
@@ -44,7 +44,8 @@ const getImageTextFallback = (html: string): string => {
 }
 
 export const htmlToTextDefault = (html = "", { fallbackToImageText = false }: HtmlToTextDefaultOptions = {}) => {
-  const text = defaultConverter(html);
+  const boundedHtml = html.slice(0, MAX_HTML_INPUT_LENGTH);
+  const text = defaultConverter(boundedHtml);
   // If the text of the body is empty but there's an image, return a "[Image]" string.
   // (We're doing this instead of replacing all instances of "img" with [Image] because
   // in most cases the plaintext preview is probably better if it ignores images. 
@@ -52,5 +53,5 @@ export const htmlToTextDefault = (html = "", { fallbackToImageText = false }: Ht
   if (text.trim() || !fallbackToImageText) {
     return text;
   }
-  return getImageTextFallback(html)
+  return getImageTextFallback(boundedHtml)
 };
