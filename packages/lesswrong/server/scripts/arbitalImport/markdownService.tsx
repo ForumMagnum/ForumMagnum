@@ -413,7 +413,7 @@ export async function arbitalMarkdownToCkEditorMarkup({markdown: pageMarkdown, p
         return '<div arb-hidden-text button-text=\'' + buttonText + '\'>' + html + '\n\n</div>';*/
         
         return `<details class="detailsBlock">
-          <summary class="detailsBlockTitle">\n${buttonText}\n</summary>
+          <summary class="detailsBlockTitle">\n${escapeHtml(buttonText)}\n</summary>
           <div class="detailsBlockContent">\n${blockText}\n</div>
         </details>`;
       });
