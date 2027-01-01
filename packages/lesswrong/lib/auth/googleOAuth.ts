@@ -23,10 +23,50 @@ export interface GoogleUserProfile {
   email: string;
   verified_email: boolean;
   name: string;
+  hd?: string;
   given_name?: string;
   family_name?: string;
   picture?: string;
   locale?: string;
+}
+
+export function parseGoogleUserProfile(value: unknown): GoogleUserProfile {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Invalid Google user profile response');
+  }
+
+  const profile = value as Record<string, unknown>;
+  if (
+    typeof profile.id !== 'string' || !profile.id.trim() ||
+    typeof profile.email !== 'string' || !profile.email.trim() ||
+    typeof profile.verified_email !== 'boolean' ||
+    (profile.hd !== undefined && typeof profile.hd !== 'string')
+  ) {
+    throw new Error('Invalid Google user profile response');
+  }
+
+  return {
+    id: profile.id,
+    email: profile.email,
+    verified_email: profile.verified_email,
+    name: typeof profile.name === 'string' && profile.name.trim() ? profile.name : profile.email,
+    hd: typeof profile.hd === 'string' ? profile.hd : undefined,
+    given_name: typeof profile.given_name === 'string' ? profile.given_name : undefined,
+    family_name: typeof profile.family_name === 'string' ? profile.family_name : undefined,
+    picture: typeof profile.picture === 'string' ? profile.picture : undefined,
+    locale: typeof profile.locale === 'string' ? profile.locale : undefined,
+  };
+}
+
+/**
+ * Google is authoritative for Gmail and verified Workspace addresses. A
+ * verified external address may have changed owners since the Google account
+ * was created, so it is not sufficient for linking an existing site account.
+ */
+export function isGoogleEmailAuthoritative(profile: Pick<GoogleUserProfile, 'email' | 'verified_email' | 'hd'>): boolean {
+  const email = profile.email.trim().toLowerCase();
+  const isGmailAddress = /^[^@\s]+@gmail\.com$/.test(email);
+  return profile.verified_email && (isGmailAddress || Boolean(profile.hd?.trim()));
 }
 
 export function generateOAuthState(): string {
@@ -98,5 +138,6 @@ export async function fetchGoogleUserProfile(accessToken: string): Promise<Googl
     throw new Error(`Failed to fetch user profile: ${response.statusText}`);
   }
 
-  return response.json();
+  const profile: unknown = await response.json();
+  return parseGoogleUserProfile(profile);
 }

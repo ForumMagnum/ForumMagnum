@@ -1,5 +1,5 @@
 import type { ForumTypeString } from "@/lib/instanceSettings";
-import { GoogleUserProfile } from '@/lib/auth/googleOAuth';
+import { isGoogleEmailAuthoritative, type GoogleUserProfile } from '@/lib/auth/googleOAuth';
 import { Users } from '../collections/users/collection';
 import { createUser, updateUser } from '../collections/users/mutations';
 import { usersFindAllByEmail } from '../commonQueries';
@@ -9,12 +9,14 @@ import { createAnonymousContext } from '../vulcan-lib/createContexts';
 import { ConflictingAccountsError, OAuthLoginResult, otherUserHasEmail } from './conflictingAccountsError';
 
 export async function getOrCreateGoogleUser(profile: GoogleUserProfile, forumType: ForumTypeString): Promise<OAuthLoginResult> {
+  const emailIsAuthoritative = isGoogleEmailAuthoritative(profile);
+
   // First, try to find user by Google ID
   const user = await Users.findOne({ 'services.google.id': profile.id });
 
   if (user) {
     // Sync email if changed
-    if (profile.email && user.email !== profile.email) {
+    if (profile.email && user.email !== profile.email && emailIsAuthoritative) {
       if (await otherUserHasEmail(profile.email, user._id)) {
         // Another account already has this email, so we can't sync it. Let
         // the login go through without changing the email, and warn the user.
@@ -28,7 +30,7 @@ export async function getOrCreateGoogleUser(profile: GoogleUserProfile, forumTyp
           email: profile.email,
           emails: [{
             address: profile.email,
-            verified: profile.verified_email
+            verified: emailIsAuthoritative
           }]
         }
       }, createAnonymousContext({ forumType }));
@@ -48,6 +50,12 @@ export async function getOrCreateGoogleUser(profile: GoogleUserProfile, forumTyp
     }
     
     if (matchingUsers.length === 1) {
+      if (!emailIsAuthoritative) {
+        throw new ConflictingAccountsError(
+          'Google is not authoritative for this external email address; sign in to the existing account before linking Google'
+        );
+      }
+
       const matchingUser = matchingUsers[0];
       // We do a bit of type erasure because `updateUser` only wants to accept top-level fields,
       // even though we can update nested fields.
@@ -66,7 +74,7 @@ export async function getOrCreateGoogleUser(profile: GoogleUserProfile, forumTyp
   const username = await getUnusedSlugByCollectionName('Users', slugify(profile.name));
   const services = { google: profile };
   const emails = profile.email
-    ? [{ address: profile.email, verified: profile.verified_email }]
+    ? [{ address: profile.email, verified: emailIsAuthoritative }]
     : [];
   
   const newUser = await createUser({
