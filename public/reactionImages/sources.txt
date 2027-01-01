@@ -150,3 +150,8 @@ virtue-argument-d.svg: Original drawing, made for LessWrong, based on the 12 Vir
 forgiven-branch.svg: Grok-generated drawing, traced to SVG for LessWrong
 forgiven-dove-curve.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-argument-f.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
+bayes-point-calibration.svg: Original drawing, made for LessWrong
+bayes-point-crystal-ball.svg: Original drawing, made for LessWrong
+bayes-point-venn.svg: Original drawing, made for LessWrong
+bayes-point-coin.svg: Original drawing, made for LessWrong
+bayes-point-curve.svg: Original drawing, made for LessWrong

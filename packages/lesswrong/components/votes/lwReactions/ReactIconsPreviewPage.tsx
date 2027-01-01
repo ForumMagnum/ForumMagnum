@@ -151,6 +151,16 @@ const previewGroups: PreviewGroup[] = [
     title: "Work in progress",
     sections: [
       {
+        heading: "Bayes point",
+        reacts: [
+          { react: "bayes-point-curve", option: "Bell curve", quote: "I wrote down the winning score before the match began" },
+          { react: "bayes-point-coin", option: "B coin", quote: "My forecast was forty one visitors and we had forty two" },
+          { react: "bayes-point-venn", option: "Overlapping circles", quote: "As I guessed it was the left valve and not the right one" },
+          { react: "bayes-point-crystal-ball", option: "Crystal ball", quote: "I said in March that the ferry would be cancelled by June" },
+          { react: "bayes-point-calibration", option: "Calibration chart", quote: "Of the things I called seventy percent likely about seventy percent happened" },
+        ],
+      },
+      {
         heading: "Forgiven",
         reacts: [
           { react: "forgiven-dove", option: "Dove", quote: "I am sorry that I missed your concert" },
