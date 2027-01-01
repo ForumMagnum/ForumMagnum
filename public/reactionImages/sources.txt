@@ -93,12 +93,10 @@ good-paraphrase.svg: Original drawing, made for LessWrong
 positive-sum-trade-hands.svg: Grok-generated drawing, traced to SVG for LessWrong
 positive-sum-trade-arrows.svg: Grok-generated drawing, traced to SVG for LessWrong
 shoggoth.svg: Grok-generated drawing, traced to SVG for LessWrong
-destroyed-by-truth.svg: Grok-generated drawing, traced to SVG for LessWrong
 not-responding-open-to-bids.svg: Grok-generated drawing, traced to SVG for LessWrong
 big-if-true.svg: Grok-generated drawing, traced to SVG for LessWrong
 helpful.svg: Grok-generated drawing, traced to SVG for LessWrong
-misleading-compass.svg: Grok-generated drawing, traced to SVG for LessWrong
-misleading-graph.svg: Grok-generated drawing, traced to SVG for LessWrong
+misleading.svg: Grok-generated drawing, traced to SVG for LessWrong
 what.svg: Original drawing, made for LessWrong
 curiosity.svg: Original drawing, made for LessWrong
 respect.svg: Original drawing, made for LessWrong
@@ -108,16 +106,13 @@ misquote-corner-cross.svg: Original drawing, made for LessWrong
 strawman-scarecrow.svg: Original drawing, made for LessWrong
 honorable.svg: Original drawing, made for LessWrong
 respect-full-face.svg: Original drawing, made for LessWrong
-destroyed-by-truth-torch.svg: Original drawing, made for LessWrong
 misquote-solid-strike.svg: Original drawing, made for LessWrong
 respect-round-face.svg: Original drawing, made for LessWrong
 galaxy-brained.svg: Grok-generated drawing, traced to SVG for LessWrong
 steelman.svg: Grok-generated drawing, traced to SVG for LessWrong
-destroyed-by-truth-engulfed.svg: Grok-generated drawing, traced to SVG for LessWrong
+destroyed-by-truth.svg: Grok-generated drawing, traced to SVG for LessWrong
 good-work-toolbox.svg: Grok-generated drawing, traced to SVG for LessWrong
-destroyed-by-truth-crown.svg: Original drawing, made for LessWrong, with flames traced from a Grok-generated drawing
 good-work-crossed-tools.svg: Grok-generated drawing, traced to SVG for LessWrong
-destroyed-by-truth-tower.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-curiosity-c.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-relinquishment-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
@@ -143,12 +138,9 @@ virtue-void-m.svg: Grok-generated sword, traced to SVG with motion lines drawn f
 virtue-void-l.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
 virtue-void-k.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
 virtue-void-j.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
-forgiven-olive-branch.svg: Grok-generated drawing, traced to SVG for LessWrong
-forgiven-dove.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-argument-e.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-argument-d.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-forgiven-branch.svg: Grok-generated drawing, traced to SVG for LessWrong
-forgiven-dove-curve.svg: Grok-generated drawing, traced to SVG for LessWrong
+forgiven.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-argument-f.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 bayes-point-calibration.svg: Original drawing, made for LessWrong
 bayes-point-crystal-ball.svg: Original drawing, made for LessWrong

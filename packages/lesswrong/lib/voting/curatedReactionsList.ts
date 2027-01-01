@@ -33,14 +33,14 @@ export const listViewSectionB = [
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
  
-  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-engulfed', 'destroyed-by-truth-tower', 'destroyed-by-truth-crown',
+  'destroyed-by-truth',
   'honorable',
   'dishonorable',
   'not-responding-open-to-bids',
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading-compass', 'misleading-graph', 'good-work-crossed-tools', 'good-work-toolbox', 'forgiven-dove', 'forgiven-dove-curve', 'forgiven-olive-branch', 'forgiven-branch', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
+  'misleading', 'good-work-crossed-tools', 'good-work-toolbox', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
 ];
 
 export const listViewSectionC = [
@@ -94,14 +94,14 @@ export const gridSectionC = [
   'positive-sum-trade-hands', 'positive-sum-trade-arrows',
   'shoggoth',
  
-  'destroyed-by-truth', 'destroyed-by-truth-torch', 'destroyed-by-truth-engulfed', 'destroyed-by-truth-tower', 'destroyed-by-truth-crown',
+  'destroyed-by-truth',
   'honorable',
   'dishonorable',
   'not-responding-open-to-bids',
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading-compass', 'misleading-graph', 'good-work-crossed-tools', 'good-work-toolbox', 'forgiven-dove', 'forgiven-dove-curve', 'forgiven-olive-branch', 'forgiven-branch', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
+  'misleading', 'good-work-crossed-tools', 'good-work-toolbox', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
 ];
 
 export const likelihoods = [

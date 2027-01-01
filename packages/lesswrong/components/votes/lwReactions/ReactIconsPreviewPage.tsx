@@ -89,6 +89,12 @@ const previewGroups: PreviewGroup[] = [
           { react: "failing-to-parse", quote: "The committee that the report that the board commissioned criticised resigned" },
         ],
       },
+      {
+        heading: "Forgiven",
+        reacts: [
+          { react: "forgiven", quote: "I told everyone your surprise and I feel awful" },
+        ],
+      },
     ],
   },
   {
@@ -128,6 +134,18 @@ const previewGroups: PreviewGroup[] = [
           { react: "dishonorable", option: "Dishonorable", quote: "He blamed the flood on the new apprentice" },
         ],
       },
+      {
+        heading: "That which can be destroyed by the truth should be",
+        reacts: [
+          { react: "destroyed-by-truth", quote: "Our founding legend was written by the gift shop" },
+        ],
+      },
+      {
+        heading: "Misleading",
+        reacts: [
+          { react: "misleading", quote: "Nine out of ten people we chose agreed with us" },
+        ],
+      },
     ],
   },
   {
@@ -161,15 +179,6 @@ const previewGroups: PreviewGroup[] = [
         ],
       },
       {
-        heading: "Forgiven",
-        reacts: [
-          { react: "forgiven-dove", option: "Dove", quote: "I am sorry that I missed your concert" },
-          { react: "forgiven-dove-curve", option: "Dove, single curve", quote: "I was short with you on the phone and you deserved better" },
-          { react: "forgiven-olive-branch", option: "Hand with olive branch", quote: "I blamed you for the flood and it was my tap" },
-          { react: "forgiven-branch", option: "Olive branch", quote: "I told everyone your surprise and I feel awful" },
-        ],
-      },
-      {
         heading: "Good work!",
         reacts: [
           { react: "good-work-crossed-tools", option: "Crossed tools", quote: "The heating works in every room for the first time" },
@@ -196,23 +205,6 @@ const previewGroups: PreviewGroup[] = [
         reacts: [
           { react: "positive-sum-trade-hands", option: "Hands", quote: "I fix your fence and you teach my son the cello" },
           { react: "positive-sum-trade-arrows", option: "Arrows", quote: "Swap your spare apples for our spare jars" },
-        ],
-      },
-      {
-        heading: "That which can be destroyed by the truth should be",
-        reacts: [
-          { react: "destroyed-by-truth", option: "Torch and page", quote: "The old record turned out to be a typing error" },
-          { react: "destroyed-by-truth-torch", option: "Torch only", quote: "We measured the famous oak and it is a sycamore" },
-          { react: "destroyed-by-truth-engulfed", option: "Page in flames", quote: "Our founding legend was written by the gift shop" },
-          { react: "destroyed-by-truth-tower", option: "Burning tower", quote: "The secret passage leads to a cupboard" },
-          { react: "destroyed-by-truth-crown", option: "Crown in flames", quote: "The royal line turns out to begin with a clerical error" },
-        ],
-      },
-      {
-        heading: "Misleading",
-        reacts: [
-          { react: "misleading-compass", option: "Compass and magnet", quote: "Nine out of ten people we chose agreed with us" },
-          { react: "misleading-graph", option: "Graph", quote: "The hotel is minutes from the beach by helicopter" },
         ],
       },
     ],
