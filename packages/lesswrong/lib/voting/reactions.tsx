@@ -1046,7 +1046,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I am failing to parse this.",
   },
   // TODO: Candidate icons for the twelve virtues of rationality
-  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, void) and delete the others before merging.
+  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one for curiosity and delete the others before merging.
   {
     name: "virtue-curiosity-k",
     label: "Virtue of Curiosity (cat setting out)",
@@ -1145,49 +1145,9 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
   },
   {
     name: "virtue-void-g",
-    label: "Virtue of the Void (sword, impact)",
+    label: "Virtue of the Void",
     searchTerms: ["virtue", "twelve virtues", "nameless virtue", "sword", "cut", "strike"],
     svg: "/reactionImages/virtue-void-g.svg",
-    filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “Every step of your reasoning must cut through to the correct answer in the same movement.”",
-  },
-  {
-    name: "virtue-void-j",
-    label: "Virtue of the Void (sword, sweeping slash)",
-    searchTerms: ["virtue", "twelve virtues", "nameless virtue", "sword", "cut", "slash"],
-    svg: "/reactionImages/virtue-void-j.svg",
-    filter: {opacity: 0.6, scale: 1.35},
-    description: "I commend you for this virtue. “Every step of your reasoning must cut through to the correct answer in the same movement.”",
-  },
-  {
-    name: "virtue-void-k",
-    label: "Virtue of the Void (sword, slash with impact)",
-    searchTerms: ["virtue", "twelve virtues", "nameless virtue", "sword", "cut", "slash"],
-    svg: "/reactionImages/virtue-void-k.svg",
-    filter: {opacity: 0.6, scale: 1.35},
-    description: "I commend you for this virtue. “Every step of your reasoning must cut through to the correct answer in the same movement.”",
-  },
-  {
-    name: "virtue-void-l",
-    label: "Virtue of the Void (sword, rising slash)",
-    searchTerms: ["virtue", "twelve virtues", "nameless virtue", "sword", "cut", "slash"],
-    svg: "/reactionImages/virtue-void-l.svg",
-    filter: {opacity: 0.6, scale: 1.35},
-    description: "I commend you for this virtue. “Every step of your reasoning must cut through to the correct answer in the same movement.”",
-  },
-  {
-    name: "virtue-void-m",
-    label: "Virtue of the Void (sword, back slash)",
-    searchTerms: ["virtue", "twelve virtues", "nameless virtue", "sword", "cut", "slash"],
-    svg: "/reactionImages/virtue-void-m.svg",
-    filter: {opacity: 0.6, scale: 1.35},
-    description: "I commend you for this virtue. “Every step of your reasoning must cut through to the correct answer in the same movement.”",
-  },
-  {
-    name: "virtue-void-h",
-    label: "Virtue of the Void (sword, focus lines)",
-    searchTerms: ["virtue", "twelve virtues", "nameless virtue", "sword", "cut", "strike"],
-    svg: "/reactionImages/virtue-void-h.svg",
     filter: {opacity: 0.6, scale: 1.2},
     description: "I commend you for this virtue. “Every step of your reasoning must cut through to the correct answer in the same movement.”",
   },
