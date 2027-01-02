@@ -1,8 +1,19 @@
+import { VOTE_HISTORY_MINUTES, VOTE_HISTORY_SCOPE, voteHistoryResource } from "@/server/oauth/voteHistory";
 import { validateAuthorizationRequest, createAuthorizationCode, OAuthError } from "@/server/oauth/oauthProvider";
 import { getUserFromReq } from "@/server/vulcan-lib/apollo-server/getUserFromReq";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSiteUrlFromReq } from "@/server/utils/getSiteUrl";
 import { captureException } from "@/lib/sentryWrapper";
+
+function validateVoteHistoryRequest(req: NextRequest, scope: string, resource: string | undefined) {
+  if (!scope.split(" ").includes(VOTE_HISTORY_SCOPE)) return;
+  if (scope !== VOTE_HISTORY_SCOPE || resource !== voteHistoryResource(req)) {
+    return new Response("Request vote history separately with its resource URL.", { status: 400 });
+  }
+  if (req.method === "POST" && req.headers.get("origin") !== getSiteUrlFromReq(req)) {
+    return new Response("Invalid authorization origin", { status: 403 });
+  }
+}
 
 /**
  * GET /oauth/authorize — renders a minimal consent page.
@@ -19,6 +30,9 @@ export async function GET(req: NextRequest) {
   const codeChallengeMethod = params.get("code_challenge_method") ?? undefined;
   const resource = params.get("resource") ?? undefined;
   const siteUrl = getSiteUrlFromReq(req);
+
+  const invalidRequest = validateVoteHistoryRequest(req, scope, resource);
+  if (invalidRequest) return invalidRequest;
 
   // Check if user is logged in
   const user = await getUserFromReq(req);
@@ -67,7 +81,11 @@ export async function GET(req: NextRequest) {
 
   return new Response(html, {
     status: 200,
-    headers: { "Content-Type": "text/html" },
+    headers: {
+      "Content-Type": "text/html",
+      "Content-Security-Policy": "frame-ancestors 'none'",
+      "Cache-Control": "no-store",
+    },
   });
 }
 
@@ -89,6 +107,9 @@ export async function POST(req: NextRequest) {
   const codeChallenge = String(formData.get("code_challenge") ?? "");
   const codeChallengeMethod = String(formData.get("code_challenge_method") ?? "");
   const resource = String(formData.get("resource") ?? "");
+
+  const invalidRequest = validateVoteHistoryRequest(req, scope, resource);
+  if (invalidRequest) return invalidRequest;
 
   // Validate the request before processing allow/deny to protect both paths
   try {
@@ -116,7 +137,7 @@ export async function POST(req: NextRequest) {
     const denyUrl = new URL(redirectUri);
     denyUrl.searchParams.set("error", "access_denied");
     if (state) denyUrl.searchParams.set("state", state);
-    return Response.redirect(denyUrl.toString());
+    return NextResponse.redirect(denyUrl.toString(), 303);
   }
 
   try {
@@ -133,7 +154,7 @@ export async function POST(req: NextRequest) {
     const callbackUrl = new URL(redirectUri);
     callbackUrl.searchParams.set("code", code);
     if (state) callbackUrl.searchParams.set("state", state);
-    return NextResponse.redirect(callbackUrl.toString());
+    return NextResponse.redirect(callbackUrl.toString(), 303);
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error("oauth/authorize: OAuth error", e);
@@ -143,7 +164,7 @@ export async function POST(req: NextRequest) {
       errorUrl.searchParams.set("error", e.code);
       errorUrl.searchParams.set("error_description", e.message);
       if (state) errorUrl.searchParams.set("state", state);
-      return NextResponse.redirect(errorUrl.toString());
+      return NextResponse.redirect(errorUrl.toString(), 303);
     }
     return new Response("Internal error", { status: 500 });
   }
@@ -162,6 +183,7 @@ interface ConsentPageArgs {
 }
 
 const SCOPE_DESCRIPTIONS: Record<string, string> = {
+  [VOTE_HISTORY_SCOPE]: `Read your active upvotes and downvotes on posts and comments for the next ${VOTE_HISTORY_MINUTES} minutes. This includes vote strength, timestamps and IDs. The app may keep a copy after access expires.`,
   "lesswrong:access": "Read and edit posts you give it links to",
   "lesswrong:home-design": "Create and update home page designs on your behalf",
 };

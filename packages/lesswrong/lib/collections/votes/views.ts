@@ -54,16 +54,20 @@ function userPostVotes(terms: VotesViewTerms, _: ApolloClient, context?: Resolve
   }
 }
 
+export function userVotesSelector(userId: string | undefined, collectionNames: CollectionNameString[] | undefined) {
+  return {
+    collectionName: {$in: collectionNames},
+    userId,
+    ...(userId ? {authorIds: {$not: userId}} : {}),
+    cancelled: {$ne: true},
+    isUnvote: {$ne: true},
+  }
+}
+
 function userVotes(terms: VotesViewTerms, _: ApolloClient, context?: ResolverContext) {
-  const { collectionNames } = terms;
-  const currentUserId = context?.currentUser?._id;
   return {
     selector: {
-      collectionName: {$in: collectionNames},
-      userId: currentUserId,
-      ...(currentUserId ? {authorIds: {$not: currentUserId}} : {}),
-      cancelled: {$ne: true},
-      isUnvote: {$ne: true},
+      ...userVotesSelector(context?.currentUser?._id, terms.collectionNames),
       // only include neutral votes that have extended vote data
       $or: [
         { voteType: {$ne: "neutral"} },
