@@ -349,6 +349,23 @@ const mixedIn: SectionsByView = () => withoutRemoved([
   { names: [...likelihoods, ...listEmotions], iconsOnly: true },
 ]);
 
+const mainWithoutNew: SectionsByView = () => [
+  { names: [...listPrimary, ...withoutNew(selfExplanatoryReacts)], iconsOnly: true },
+  { names: ["changemind", "changed-mind-on-point", "beautiful", "typo", "why", "resolved", "hat", "addc"] },
+  { names: ["strong-argument", "weak-argument", "crux", "notacrux", "hitsTheMark", "miss", "strawman", "llm-smell", "moloch", "bowels"] },
+  { names: ["clear", "muddled", "scholarship", "facilitation", "concrete", "examples", "scout", "soldier", "unnecessarily-combative", "sneer"] },
+  ...withoutRemoved([{ names: [...likelihoods, ...listEmotions], iconsOnly: true }]),
+];
+
+const allNew: SectionsByView = () => [
+  { heading: "Pairs", names: ["yes", "no", "good-paraphrase", "bad-paraphrase", "steelman", "strawman-scarecrow", "honorable", "dishonorable"] },
+  { heading: "On their own", names: [
+    "helpful", "good-work", "respect", "forgiven", "write-a-post", "big-if-true", "galaxy-brained", "failing-to-parse", "misleading", "misquote",
+    "bayes-point", "positive-sum-trade", "not-responding-open-to-bids", "destroyed-by-truth", "what", "shoggoth", "sad-rat-dab",
+  ] },
+  { heading: "The twelve virtues", names: virtueReacts },
+];
+
 const byMeaning: SectionsByView = view => [
   ...currentPalette(view).top,
   { heading: "Warm words", names: ["thanks", "helpful", "heart", "goodpoint", "good-work", "respect", "beautiful", "forgiven", "honorable", "facilitation", "scholarship", "scout"] },
@@ -379,6 +396,15 @@ type PaletteOption = {
 const shinyHeading = "✨ Shiny new experimental reacts!";
 
 const paletteOptions: PaletteOption[] = [
+  {
+    number: 12,
+    title: "A new palette for the new reacts",
+    description: "Every new react is in the New tab: the pairs, then the rest, then the virtues. Main has only the old ones, without the five you cut.",
+    tabs: [
+      { label: "Main", sections: mainWithoutNew },
+      { label: "✨ New", sections: allNew },
+    ],
+  },
   {
     number: 1,
     title: "Shiny section, icons only",
