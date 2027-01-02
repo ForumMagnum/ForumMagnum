@@ -935,11 +935,11 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
   },
   {
     name: "destroyed-by-truth",
-    label: "That which can be destroyed by the truth should be",
+    label: "That which can be destroyed...",
     searchTerms: ["truth", "destroyed", "burn", "litany"],
     svg: "/reactionImages/destroyed-by-truth.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "That which can be destroyed by the truth should be.",
+    description: "“That which can be destroyed by the truth should be.”",
   },
   {
     name: "honorable",

@@ -135,7 +135,7 @@ const previewGroups: PreviewGroup[] = [
         ],
       },
       {
-        heading: "That which can be destroyed by the truth should be",
+        heading: "That which can be destroyed...",
         reacts: [
           { react: "destroyed-by-truth", quote: "Our founding legend was written by the gift shop" },
         ],

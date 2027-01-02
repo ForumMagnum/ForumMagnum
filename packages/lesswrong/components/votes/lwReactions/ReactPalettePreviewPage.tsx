@@ -347,9 +347,7 @@ const withoutRemoved = (sections: PaletteSection[]) => sections.map(section => (
 }));
 
 /** Reacts whose icons make sense without a name, shown as a second row of icons */
-const selfExplanatoryReacts = ["yes", "no", "heart", "thanks", "goodpoint", "respect", "laugh", "sad", "excitement"];
-
-const remainingEmotions = listEmotions.filter(name => !selfExplanatoryReacts.includes(name));
+const selfExplanatoryReacts = ["yes", "no", "heart", "thanks", "goodpoint", "respect"];
 
 const mixedIn: SectionsByView = () => withoutRemoved([
   { names: [...listPrimary, ...selfExplanatoryReacts], iconsOnly: true },
@@ -365,7 +363,7 @@ const mixedIn: SectionsByView = () => withoutRemoved([
     "clear", "muddled", "failing-to-parse", "what", "scholarship", "facilitation", "concrete", "examples", "scout", "soldier",
     "honorable", "dishonorable", "unnecessarily-combative", "sneer", "sad-rat-dab",
   ] },
-  { names: [...likelihoods, ...remainingEmotions], iconsOnly: true },
+  { names: [...likelihoods, ...listEmotions], iconsOnly: true },
 ]);
 
 const byMeaning: SectionsByView = view => [
