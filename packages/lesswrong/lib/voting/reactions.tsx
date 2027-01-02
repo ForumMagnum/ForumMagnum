@@ -854,14 +854,6 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "",
   },
   {
-    name: "curiosity",
-    label: "Virtue of Curiosity (cluster of question marks)",
-    searchTerms: ["curious", "wonder", "question marks"],
-    svg: "/reactionImages/curiosity.svg",
-    filter: {opacity: 0.6, scale: 1.3},
-    description: "I commend you for this virtue. “A burning itch to know is higher than a solemn vow to pursue truth.”",
-  },
-  {
     name: "yes",
     label: "Yes",
     searchTerms: ["yep", "yeah"],
@@ -1045,21 +1037,13 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     filter: {opacity: 0.6, scale: 1.3},
     description: "I am failing to parse this.",
   },
-  // TODO: Candidate icons for the twelve virtues of rationality
-  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one for curiosity and delete the others before merging.
+  // The twelve virtues of rationality
+  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2).
   {
     name: "virtue-curiosity-k",
-    label: "Virtue of Curiosity (cat setting out)",
+    label: "Virtue of Curiosity",
     searchTerms: ["virtue", "twelve virtues", "cat", "sniffing"],
     svg: "/reactionImages/virtue-curiosity-k.svg",
-    filter: {opacity: 0.6, scale: 1.35},
-    description: "I commend you for this virtue. “A burning itch to know is higher than a solemn vow to pursue truth.”",
-  },
-  {
-    name: "virtue-curiosity-m",
-    label: "Virtue of Curiosity (cat peering down)",
-    searchTerms: ["virtue", "twelve virtues", "cat", "sniffing"],
-    svg: "/reactionImages/virtue-curiosity-m.svg",
     filter: {opacity: 0.6, scale: 1.35},
     description: "I commend you for this virtue. “A burning itch to know is higher than a solemn vow to pursue truth.”",
   },

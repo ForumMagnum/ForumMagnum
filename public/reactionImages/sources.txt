@@ -97,7 +97,6 @@ big-if-true.svg: Grok-generated drawing, traced to SVG for LessWrong
 helpful.svg: Grok-generated drawing, traced to SVG for LessWrong
 misleading.svg: Grok-generated drawing, traced to SVG for LessWrong
 what.svg: Original drawing, made for LessWrong
-curiosity.svg: Original drawing, made for LessWrong
 respect.svg: Original drawing, made for LessWrong
 dishonorable.svg: Original drawing, made for LessWrong
 bad-paraphrase.svg: Original drawing, made for LessWrong
@@ -116,7 +115,6 @@ virtue-simplicity-a.svg: From the 12 Virtues of Rationality posters by Oliver Ha
 virtue-perfectionism-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-scholarship-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-void-g.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-curiosity-m.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-k.svg: Grok-generated drawing, traced to SVG for LessWrong
 forgiven.svg: Grok-generated drawing, traced to SVG for LessWrong
 bayes-point.svg: Original drawing, made for LessWrong

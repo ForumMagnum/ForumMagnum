@@ -18,7 +18,7 @@ export const listViewSectionB = [
   'beautiful',  'hat', 
   'offtopic',   'coveredAlready2',
   'write-a-post',
-  'what', 'curiosity',
+  'what',
   'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
   'failing-to-parse',
  
@@ -80,7 +80,7 @@ export const gridSectionB = [
 export const gridSectionC = [
   'heart', 'coveredAlready2', 'beautiful','goodpoint', 'strawman',    'addc',   'llm-smell', 'scholarship', 'unnecessarily-combative', 
   'thanks','hat',             'nitpick',  'offtopic',  'facilitation','bowels', 'typo',      'bet',          'sneer', 
-  'write-a-post', 'what', 'curiosity', 'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
+  'write-a-post', 'what', 'yes', 'no', 'good-paraphrase', 'bad-paraphrase',
   'failing-to-parse',
  
  

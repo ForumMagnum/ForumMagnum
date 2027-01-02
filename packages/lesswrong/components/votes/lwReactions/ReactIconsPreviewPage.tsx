@@ -207,9 +207,7 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Curiosity",
         reacts: [
-          { react: "curiosity", option: "Cluster of question marks", before: "I would love to know ", quote: "who keeps repainting the old postbox every winter" },
-          { react: "virtue-curiosity-k", option: "Cat setting out", quote: "I had no reason to walk down that lane except that I never had" },
-          { react: "virtue-curiosity-m", option: "Cat peering down", quote: "I leaned over the wall to see what was making that sound" },
+          { react: "virtue-curiosity-k", quote: "I had no reason to walk down that lane except that I never had" },
         ],
       },
       {
@@ -282,7 +280,7 @@ const previewGroups: PreviewGroup[] = [
   },
 ];
 
-const introHtml = "<p>New react icons, shown as inline reacts. Hover over an icon in the right-hand margin to see its name and description. Only Curiosity, under The twelve virtues of rationality, still has several options. The text and readers are made up, and voting is disabled on this page.</p>";
+const introHtml = "<p>New react icons, shown as inline reacts. Hover over an icon in the right-hand margin to see its name and description. The text and readers are made up, and voting is disabled on this page.</p>";
 
 function getSectionsHtml(sections: PreviewSection[]): string {
   return sections.map(({heading, reacts}) => {
