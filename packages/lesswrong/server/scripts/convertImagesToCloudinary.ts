@@ -3,9 +3,12 @@ import IframeWidgetSrcdocs from '../../server/collections/iframeWidgetSrcdocs/co
 
 import { ckEditorUploadUrlSetting, cloudinaryCloudName, ckEditorUploadUrlOverrideSetting } from '../../lib/instanceSettings';
 import { randomId } from '../../lib/random';
-import type { UploadApiResponse } from 'cloudinary';
+import type { UploadApiOptions, UploadApiResponse } from 'cloudinary';
+import { Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import cheerio, { type CheerioAPI } from 'cheerio';
 import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
+import { fetchPublicUrl, parsePublicHttpUrl } from '../utils/fetchPublicUrl';
 import { URL } from 'url';
 import uniq from 'lodash/uniq';
 import sumBy from 'lodash/sumBy';
@@ -66,6 +69,51 @@ export function getCloudinaryImageUrl(cloudinary: typeof import('cloudinary'), p
   });
 }
 
+const DEFAULT_MEDIA_FETCH_TIMEOUT_MS = 60 * 1000;
+// Matches Cloudinary's standard upload endpoint limit.
+const MAX_PUBLIC_MEDIA_UPLOAD_BYTES = 100_000_000;
+
+/** Download public media through the SSRF-safe fetcher before sending its bytes to Cloudinary. */
+async function uploadPublicUrlToCloudinary(
+  cloudinary: typeof import('cloudinary'),
+  url: string,
+  options: UploadApiOptions,
+): Promise<UploadApiResponse> {
+  const response = await fetchPublicUrl(url, { signal: AbortSignal.timeout(options.timeout ?? DEFAULT_MEDIA_FETCH_TIMEOUT_MS) });
+  const body = response.body;
+  if (!response.ok || !body) {
+    await response.body?.cancel();
+    throw new Error(`Failed to fetch public media URL (HTTP ${response.status})`);
+  }
+  const contentLength = response.headers.get('content-length');
+  if (contentLength && Number(contentLength) > MAX_PUBLIC_MEDIA_UPLOAD_BYTES) {
+    await body.cancel();
+    throw new Error('Public media exceeds the 100 MB Cloudinary upload limit');
+  }
+
+  return new Promise<UploadApiResponse>((resolve, reject) => {
+    let bytesRead = 0;
+    const sizeLimit = new Transform({
+      transform(chunk: Uint8Array, _encoding, callback) {
+        bytesRead += chunk.byteLength;
+        if (bytesRead > MAX_PUBLIC_MEDIA_UPLOAD_BYTES) {
+          callback(new Error('Public media exceeds the 100 MB Cloudinary upload limit'));
+          return;
+        }
+        callback(null, chunk);
+      },
+    });
+    const uploadStream = cloudinary.v2.uploader.upload_stream(options, (error, result) => {
+      if (error || !result) {
+        reject(error ?? new Error("Cloudinary returned no upload result"));
+        return;
+      }
+      resolve(result);
+    });
+    void pipeline(Readable.fromWeb(body), sizeLimit, uploadStream).catch(reject);
+  });
+}
+
 /** If an image has already been re-hosted, return its CDN URL. Otherwise null. */
 export async function findAlreadyMovedImage(identifier: string): Promise<string|null> {
   const image = await Images.findOne({identifier});
@@ -113,6 +161,10 @@ export async function moveImageToCloudinary({oldUrl, originDocumentId, imageData
     return uploadBufferToCloudinary(buffer, {originDocumentId});
   }
 
+  // Validate before the archive.org fallback too, so unsafe source URLs never
+  // leave the application through either the normal or fallback upload path.
+  parsePublicHttpUrl(oldUrl);
+
   const upload = async (credentials: CloudinaryCredentials) => {
     // First try mirroring the existing URL. If that fails, try retrieving the
     // image from archive.org. If that still fails, let the exception escape,
@@ -126,7 +178,8 @@ export async function moveImageToCloudinary({oldUrl, originDocumentId, imageData
     // along with its original URL), so you can keep retrying the overall
     // mirroring process until you've got all the images.
     try {
-      return await cloudinary.v2.uploader.upload(
+      return await uploadPublicUrlToCloudinary(
+        cloudinary,
         oldUrl,
         {
           folder: `mirroredImages/${originDocumentId}`,
@@ -140,7 +193,8 @@ export async function moveImageToCloudinary({oldUrl, originDocumentId, imageData
         await sleep(500);
         // eslint-disable-next-line no-console
         console.log(`Failed to upload ${oldUrl}; trying ${archiveDotOrgUrl}`);
-        return await cloudinary.v2.uploader.upload(
+        return await uploadPublicUrlToCloudinary(
+          cloudinary,
           archiveDotOrgUrl,
           {
             folder: `mirroredImages/${originDocumentId}`,
@@ -165,9 +219,18 @@ function parseDataUri(dataUri: string): {mimeType: string, buffer: Buffer<ArrayB
   }
   const [protocolAndMimeType, base64Data] = dataUri.split(',');
   const mimeType = protocolAndMimeType.split(':')[1];
+  const compactBase64 = base64Data.replace(/\s/g, '');
+  const maxEncodedDataLength = Math.ceil(MAX_PUBLIC_MEDIA_UPLOAD_BYTES / 3) * 4;
+  if (compactBase64.length > maxEncodedDataLength) {
+    throw new Error('Public media exceeds the 100 MB Cloudinary upload limit');
+  }
+  const buffer = Buffer.from(compactBase64, 'base64');
+  if (buffer.byteLength > MAX_PUBLIC_MEDIA_UPLOAD_BYTES) {
+    throw new Error('Public media exceeds the 100 MB Cloudinary upload limit');
+  }
   return {
       mimeType: mimeType,
-      buffer: Buffer.from(base64Data, 'base64'),
+      buffer,
   };
 }
 
@@ -178,6 +241,9 @@ function parseDataUri(dataUri: string): {mimeType: string, buffer: Buffer<ArrayB
 export async function uploadBufferToCloudinary(buffer: Buffer, options?: {
   originDocumentId?: string
 }) {
+  if (buffer.byteLength > MAX_PUBLIC_MEDIA_UPLOAD_BYTES) {
+    throw new Error('Public media exceeds the 100 MB Cloudinary upload limit');
+  }
   const cloudinary = await import('cloudinary');
   const hash = crypto.createHash('sha256').update(buffer).digest('hex');
   const upload = async (credentials: CloudinaryCredentials) => new Promise<UploadApiResponse>((resolve) => {
@@ -261,7 +327,7 @@ function moveVideoFileToCloudinary({oldUrl, originDocumentId, resourceType}: {
   return getOrCreateCloudinaryImage({
     identifier: oldUrl,
     identifierType: 'originalUrl',
-    upload: (credentials, cloudinary) => cloudinary.v2.uploader.upload(oldUrl, {
+    upload: (credentials, cloudinary) => uploadPublicUrlToCloudinary(cloudinary, oldUrl, {
       ...credentials,
       resource_type: resourceType,
       folder: `mirroredImages/${originDocumentId}/${urlHash}`,
