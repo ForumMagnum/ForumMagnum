@@ -155,21 +155,6 @@ const styles = defineStyles("ReactPalettePreviewPage", (theme: ThemeType) => {
       fontSize: 12,
       color: theme.palette.text.dim,
     },
-    drawerButton: {
-      cursor: "pointer",
-      display: "flex",
-      alignItems: "center",
-      width: "100%",
-      padding: "0 6px 2px",
-      fontSize: 14,
-      fontWeight: 600,
-    },
-    drawerArrow: {
-      marginLeft: "auto",
-    },
-    drawerOpen: {
-      paddingBottom: 8,
-    },
     tabs: {
       display: "flex",
       marginTop: 10,
@@ -309,8 +294,6 @@ type PaletteSection = {
   heading?: string,
   note?: string,
   shiny?: boolean,
-  /** Hidden behind its heading until clicked */
-  drawer?: boolean,
 };
 
 type SectionsByView = (view: View) => PaletteSection[];
@@ -383,6 +366,8 @@ const byMeaning: SectionsByView = view => [
 type PaletteTab = { label: string, sections: SectionsByView, markNew?: boolean };
 
 type PaletteOption = {
+  /** Stays the same when other options are removed, so that it can be used to refer to this one */
+  number: number,
   title: string,
   description: string,
   sections?: SectionsByView,
@@ -395,21 +380,19 @@ const shinyHeading = "✨ Shiny new experimental reacts!";
 
 const paletteOptions: PaletteOption[] = [
   {
+    number: 1,
     title: "Shiny section, icons only",
     description: "A bright box near the top with every new react in three rows. Hover for names. Easy to find, and the usual reacts stay just below it.",
     sections: withSectionsAfterTop({ heading: shinyHeading, names: newReacts, iconsOnly: true, shiny: true }),
   },
   {
+    number: 2,
     title: "Shiny section, with names",
     description: "The same box, but you can read what each react means without hovering. It fills the palette, so the usual reacts need a scroll.",
     sections: withSectionsAfterTop({ heading: shinyHeading, names: newReacts, alwaysNamed: true, shiny: true }),
   },
   {
-    title: "Shiny drawer",
-    description: "One bright line that opens when you click it. The usual palette barely moves, but people have to be curious enough to click.",
-    sections: withSectionsAfterTop({ heading: "✨ Shiny new experimental reacts!", names: newReacts, alwaysNamed: true, shiny: true, drawer: true }),
-  },
-  {
+    number: 4,
     title: "Tabs",
     description: "The usual palette is untouched on the first tab. New reacts and the virtues each get a tab of their own, with plenty of room.",
     tabs: [
@@ -419,11 +402,7 @@ const paletteOptions: PaletteOption[] = [
     ],
   },
   {
-    title: "A few on trial",
-    description: "Only six at a time, with names. Each batch runs for a while, the popular ones join the palette, and the next batch takes their place.",
-    sections: withSectionsAfterTop({ heading: "✨ On trial", note: "Use the ones you want us to keep.", names: confidentReacts, alwaysNamed: true, shiny: true }),
-  },
-  {
+    number: 6,
     title: "New shelf and weird shelf",
     description: "The ones you believe in are presented as simply new. The four odd ones sit at the bottom, where being odd is the point.",
     sections: view => [
@@ -432,18 +411,21 @@ const paletteOptions: PaletteOption[] = [
     ],
   },
   {
+    number: 7,
     title: "Mixed in, tagged as new",
     description: "A second row of icons holds the reacts that need no explaining. Other new reacts sit beside their relatives, with a small tag. Five old ones are gone.",
     sections: mixedIn,
     markNew: true,
   },
   {
+    number: 8,
     title: "Whole palette under headings",
     description: "Sort every react, old and new, by what you would use it for. The biggest change, and the only one that makes the palette easier to scan.",
     sections: byMeaning,
     markNew: true,
   },
   {
+    number: 9,
     title: "Virtues as their own section",
     description: "The shiny box for the new reacts, plus the twelve virtues by name further down. This can be added to any other option.",
     sections: view => [
@@ -452,12 +434,14 @@ const paletteOptions: PaletteOption[] = [
     ],
   },
   {
+    number: 10,
     title: "Side panel",
     description: "The usual palette stays exactly as it is, and the new reacts sit in a bright panel beside it. Nothing is hidden or pushed down, but on a phone the panel has to go underneath.",
     sections: unchanged,
     sidePanel: [{ heading: shinyHeading, names: newReacts, iconsOnly: true }, { heading: "The twelve virtues", names: virtueReacts, iconsOnly: true }],
   },
   {
+    number: 11,
     title: "Tabs, with the new ones mixed in (4 + 7)",
     description: "The first tab is option 7, with new reacts beside their relatives and five old ones gone. The other tabs gather the new reacts and the virtues, so they're easy to browse.",
     tabs: [
@@ -534,23 +518,17 @@ const PaletteSectionView = ({section, view, searchText, markNew, selected, onTog
   onToggle: (name: string) => void,
 }) => {
   const classes = useStyles(styles);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const { heading, note, shiny, drawer } = section;
+  const { heading, note, shiny } = section;
   const names = section.names.filter(name => matchesSearch(name, searchText));
   const named = !!section.alwaysNamed || (view === "list" && !section.iconsOnly);
-  const showReacts = !drawer || drawerOpen || !!searchText;
   if (!names.length) return null;
 
   return <div className={classNames(classes.section, shiny && classes.shiny)}>
-    {heading && drawer && <div className={classNames(classes.drawerButton, showReacts && classes.drawerOpen)} onClick={() => setDrawerOpen(!drawerOpen)}>
-      {heading}
-      <span className={classes.drawerArrow}>{showReacts ? "▾" : "▸"}</span>
-    </div>}
-    {heading && !drawer && <div className={classNames(classes.heading, shiny && classes.shinyHeading)}>
+    {heading && <div className={classNames(classes.heading, shiny && classes.shinyHeading)}>
       {heading}
       {note && <div className={classes.note}>{note}</div>}
     </div>}
-    {showReacts && names.map((name, i) => <PaletteReact
+    {names.map((name, i) => <PaletteReact
       key={name}
       name={name}
       named={named}
@@ -562,14 +540,14 @@ const PaletteSectionView = ({section, view, searchText, markNew, selected, onTog
   </div>
 }
 
-const PaletteOptionView = ({option, number}: { option: PaletteOption, number: number }) => {
+const PaletteOptionView = ({option}: { option: PaletteOption }) => {
   const classes = useStyles(styles);
   const [view, setView] = useState<View>("list");
   const [searchText, setSearchText] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
-  const { title, description, tabs, sidePanel } = option;
+  const { number, title, description, tabs, sidePanel } = option;
 
   const currentTab = tabs?.[tabIndex];
   const markNew = !!(currentTab ?? option).markNew;
@@ -647,10 +625,10 @@ const ReactPalettePreviewPage = () => {
   return <div className={classes.root}>
     <h1 className={classes.title}>New reacts in the palette</h1>
     <p className={classes.intro}>
-      Eleven ways to add the new reacts. Each palette works: scroll, search, hover, click a react, or switch between list and grid. Nothing is saved.
+      Ways to add the new reacts. Each palette works: scroll, search, hover, click a react, or switch between list and grid. Nothing is saved.
     </p>
     <div className={classes.options}>
-      {paletteOptions.map((option, i) => <PaletteOptionView key={option.title} option={option} number={i+1}/>)}
+      {paletteOptions.map(option => <PaletteOptionView key={option.number} option={option}/>)}
     </div>
   </div>
 }
