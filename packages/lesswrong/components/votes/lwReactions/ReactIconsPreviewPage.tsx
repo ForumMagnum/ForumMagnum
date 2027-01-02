@@ -187,6 +187,12 @@ const previewGroups: PreviewGroup[] = [
           { react: "what", before: "We looked into it, and ", quote: "the lost parcel had been delivered to the same address in a different century" },
         ],
       },
+      {
+        heading: "Sad rat dab",
+        reacts: [
+          { react: "sad-rat-dab", quote: "The bakery closed early and I had already put my good shoes on" },
+        ],
+      },
     ],
   },
   {
@@ -196,12 +202,6 @@ const previewGroups: PreviewGroup[] = [
         heading: "Bayes point",
         reacts: [
           { react: "bayes-point", quote: "Of the things I called seventy percent likely about seventy percent happened" },
-        ],
-      },
-      {
-        heading: "Sad rat dab",
-        reacts: [
-          { react: "sad-rat-dab", quote: "The bakery closed early and I had already put my good shoes on" },
         ],
       },
     ],
