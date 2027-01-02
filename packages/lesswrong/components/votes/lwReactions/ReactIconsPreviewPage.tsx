@@ -282,7 +282,7 @@ const previewGroups: PreviewGroup[] = [
   },
 ];
 
-const introHtml = "<p>New react icons, shown as inline reacts. Hover over an icon in the right-hand margin to see its name and description. Reacts that still have several options are further down, under Work in progress and The twelve virtues of rationality. The text and readers are made up, and voting is disabled on this page.</p>";
+const introHtml = "<p>New react icons, shown as inline reacts. Hover over an icon in the right-hand margin to see its name and description. Only Curiosity, under The twelve virtues of rationality, still has several options. The text and readers are made up, and voting is disabled on this page.</p>";
 
 function getSectionsHtml(sections: PreviewSection[]): string {
   return sections.map(({heading, reacts}) => {
