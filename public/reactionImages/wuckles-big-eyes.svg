@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" cx="6.4" cy="10.6" r="4.3"/>
+  <circle cx="6.4" cy="10.6" r="1.9"/>
+  <circle fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" cx="17.6" cy="10.6" r="4.3"/>
+  <circle cx="17.6" cy="10.6" r="1.9"/>
+  <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 3.9Q6.2 1.2 3 3.7"/>
+  <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M15 3.9Q17.8 1.2 21 3.7"/>
+  <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M6.40 18.60L6.58 18.62L6.75 18.70L6.93 18.82L7.10 18.98L7.28 19.18L7.45 19.40L7.62 19.65L7.80 19.90L7.98 20.15L8.15 20.40L8.32 20.62L8.50 20.82L8.68 20.98L8.85 21.10L9.03 21.18L9.20 21.20L9.38 21.18L9.55 21.10L9.72 20.98L9.90 20.82L10.07 20.62L10.25 20.40L10.43 20.15L10.60 19.90L10.78 19.65L10.95 19.40L11.12 19.18L11.30 18.98L11.47 18.82L11.65 18.70L11.82 18.62L12.00 18.60L12.18 18.62L12.35 18.70L12.53 18.82L12.70 18.98L12.88 19.18L13.05 19.40L13.22 19.65L13.40 19.90L13.57 20.15L13.75 20.40L13.93 20.62L14.10 20.82L14.28 20.98L14.45 21.10L14.62 21.18L14.80 21.20L14.97 21.18L15.15 21.10L15.32 20.98L15.50 20.82L15.68 20.62L15.85 20.40L16.02 20.15L16.20 19.90L16.38 19.65L16.55 19.40L16.73 19.18L16.90 18.98L17.07 18.82L17.25 18.70L17.43 18.62L17.60 18.60"/>
+</svg>

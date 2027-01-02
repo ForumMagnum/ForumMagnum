@@ -122,7 +122,9 @@ virtue-humility-g.svg: Original drawing, made for LessWrong, based on the 12 Vir
 virtue-argument-foils.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-precision-crosshair.svg: Original drawing, made for LessWrong
 sad-rat-dab.svg: Grok-generated drawing based on the :pensiveratdab: emoji from the AstralCodexTen Discord, traced to SVG for LessWrong
-wuckles-face.svg: Original drawing, made for LessWrong
+wuckles-wide-eyed-face.svg: Original drawing, made for LessWrong
+wuckles-puzzled-face.svg: Original drawing, made for LessWrong
+wuckles-big-eyes.svg: Original drawing, made for LessWrong
 wuckles-dog.svg: Grok-generated drawing, traced to SVG for LessWrong
 wuckles-owl.svg: Grok-generated drawing, traced to SVG for LessWrong
 wuckles-jack-in-the-box.svg: Original drawing, made for LessWrong

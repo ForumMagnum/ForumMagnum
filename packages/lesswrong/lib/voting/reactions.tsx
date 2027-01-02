@@ -1032,10 +1032,26 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
   // TODO: Candidate icons for "wuckles" (https://www.lesswrong.com/posts/XJNYqBfD3d7QhKoqk/wuckles-1).
   // Pick one and delete the others before merging.
   {
-    name: "wuckles-face",
+    name: "wuckles-wide-eyed-face",
+    label: "Wuckles (wide-eyed face)",
+    searchTerms: ["wuckles", "surprised", "confused", "face"],
+    svg: "/reactionImages/wuckles-wide-eyed-face.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I'm surprised and confused, and it's interesting that I am.",
+  },
+  {
+    name: "wuckles-puzzled-face",
     label: "Wuckles (puzzled face)",
     searchTerms: ["wuckles", "surprised", "confused", "face"],
-    svg: "/reactionImages/wuckles-face.svg",
+    svg: "/reactionImages/wuckles-puzzled-face.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I'm surprised and confused, and it's interesting that I am.",
+  },
+  {
+    name: "wuckles-big-eyes",
+    label: "Wuckles (big eyes, no outline)",
+    searchTerms: ["wuckles", "surprised", "confused", "face"],
+    svg: "/reactionImages/wuckles-big-eyes.svg",
     filter: {opacity: 0.6, scale: 1.2},
     description: "I'm surprised and confused, and it's interesting that I am.",
   },

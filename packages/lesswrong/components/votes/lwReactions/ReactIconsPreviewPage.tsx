@@ -207,7 +207,9 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Wuckles",
         reacts: [
-          { react: "wuckles-face", option: "Puzzled face", quote: "The thermometer reads the same in the oven and the fridge" },
+          { react: "wuckles-wide-eyed-face", option: "Wide-eyed face", quote: "The thermometer reads the same in the oven and the fridge" },
+          { react: "wuckles-puzzled-face", option: "Puzzled face", quote: "We removed the engine and the car now goes slightly faster" },
+          { react: "wuckles-big-eyes", option: "Big eyes, no outline", quote: "The oldest map of the island shows a road that was built last year" },
           { react: "wuckles-dog", option: "Dog tilting its head", quote: "Every clock in the house stopped except the broken one" },
           { react: "wuckles-owl", option: "Startled owl", quote: "I have walked this street for ten years and never seen that door" },
           { react: "wuckles-jack-in-the-box", option: "Jack-in-the-box", quote: "The control group improved twice as much as the treatment group" },
