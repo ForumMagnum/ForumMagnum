@@ -35,6 +35,28 @@ function isMathJaxVersion3(version: string | undefined): boolean {
   return !!version && typeof version === 'string' && version.split('.').length === 3 && version.split('.')[0] === '3';
 }
 
+export function createMathJaxConfig() {
+  return {
+    // Safe filters unsafe URLs and styles produced from user-provided TeX.
+    loader: { load: ['[tex]/colorv2', 'ui/safe'] },
+    options: {
+      renderActions: {
+        addMenu: [],
+        checkLoading: []
+      }
+    },
+    tex: {
+      autoload: {
+        color: [],
+        colorv2: ['color']
+      },
+      packages: { '[+]': ['noerrors', 'color'] }
+    },
+    startup: {
+      typeset: false,
+    }
+  };
+}
 
 const MATHJAX_SCRIPT_SELECTOR = 'script[data-mathjax-cdn="true"]';
 let mathJaxLoadPromise: Promise<MathJaxInstance | null> | null = null;
@@ -77,25 +99,7 @@ export function loadMathJax(): Promise<MathJaxInstance | null> {
   mathJaxLoadPromise = (async () => {
     // Ensure MathJax config exists (only if it's not already initialized)
     if (!window.MathJax || !window.MathJax.tex2chtmlPromise) {
-      window.MathJax = {
-        loader: { load: ['[tex]/colorv2'] },
-        options: {
-          renderActions: {
-            addMenu: [],
-            checkLoading: []
-          }
-        },
-        tex: {
-          autoload: {
-            color: [],
-            colorv2: ['color']
-          },
-          packages: { '[+]': ['noerrors', 'color'] }
-        },
-        startup: {
-          typeset: false,
-        }
-      };
+      window.MathJax = createMathJaxConfig();
     }
 
     // Always ensure the script tag exists if MathJax isn't ready yet.
