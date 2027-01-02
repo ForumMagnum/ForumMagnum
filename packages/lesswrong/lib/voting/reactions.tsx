@@ -1030,10 +1030,10 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
   {
     name: "shoggoth",
     label: "Shoggoth",
-    searchTerms: ["monster", "shoggoth"],
+    searchTerms: ["monster", "shoggoth", "lovecraft"],
     svg: "/reactionImages/shoggoth.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "There is something stranger behind the friendly mask.",
+    description: <div>“…the shoggoths of the sea, reproducing by fission and acquiring a dangerous degree of accidental intelligence, presented for a time a formidable problem.”<br/> <em>&mdash;H.P. Lovecraft, At the Mountains of Madness</em></div>,
   },
   {
     name: "sad-rat-dab",
@@ -1087,7 +1087,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "argument", "swords"],
     svg: "/reactionImages/virtue-argument.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "“In argument strive for exact honesty, for the sake of others and also yourself.”",
+    description: "“In argument strive for exact honesty, for the sake of others and also yourself…”",
   },
   {
     name: "virtue-empiricism",
