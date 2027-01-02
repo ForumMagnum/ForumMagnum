@@ -490,7 +490,8 @@ export async function arbitalMarkdownToCkEditorMarkup({markdown: pageMarkdown, p
       return text.replace(mcBlockRegexp, function() {
         const { result, requisites } = parseMultipleChoiceBlock(...arguments);
         
-        return `<div class="arb-custom-script-${pageId}" data-requisites='${JSON.stringify(requisites)}'>${runBlockGamut(result.join(''))}</div>`;
+        const requisitesJson = JSON.stringify(requisites).replace(/'/g, "\\u0027");
+        return `<div class="arb-custom-script-${escapeHtml(pageId)}" data-requisites='${requisitesJson}'>${runBlockGamut(result.join(''))}</div>`;
 
         // return '<div arb-multiple-choice page-id=\'' + pageId + '\' object-alias=\'' + arguments[1] + '\'>' +
         //   runBlockGamut(result.join('')) + '\n\n</div>';
