@@ -40,6 +40,7 @@ const routesWithWhiteBackground = [
   "/posts/slug/[slug]",
   "/rationality/[slug]",
   "/reactIconsPreview",
+  "/reactPalettePreview",
   "/resendVerificationEmail",
   "/s/[_id]/p/[postId]",
   "/users/[slug]/edit",
