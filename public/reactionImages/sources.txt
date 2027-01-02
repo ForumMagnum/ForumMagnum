@@ -124,28 +124,8 @@ virtue-void-l.svg: Grok-generated sword, traced to SVG with motion lines drawn f
 virtue-void-k.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
 virtue-void-j.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
 forgiven.svg: Grok-generated drawing, traced to SVG for LessWrong
-bayes-point-calibration.svg: Original drawing, made for LessWrong
-bayes-point-crystal-ball.svg: Original drawing, made for LessWrong
-bayes-point-venn.svg: Original drawing, made for LessWrong
-bayes-point-coin.svg: Original drawing, made for LessWrong
-bayes-point-curve.svg: Original drawing, made for LessWrong
-virtue-argument-h.svg: Original drawing, made for LessWrong
-virtue-argument-g.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-argument-l.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-argument-m.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
+bayes-point.svg: Original drawing, made for LessWrong
 virtue-humility-g.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-bayes-point-mist.svg: Original drawing, made for LessWrong
-bayes-point-mist-solid.svg: Original drawing, made for LessWrong
-virtue-argument-rams.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-arm-wrestle.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-argument-foils.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-knights.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-whetstone.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-faces.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-flint.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-tug.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-split-bubble.svg: Original drawing, made for LessWrong
-virtue-argument-therefore.svg: Original drawing, made for LessWrong
 virtue-precision-crosshair.svg: Original drawing, made for LessWrong
-bayes-point-bees.svg: Original drawing, made for LessWrong
 sad-rat-dab.svg: Grok-generated drawing based on the :pensiveratdab: emoji from the AstralCodexTen Discord, traced to SVG for LessWrong

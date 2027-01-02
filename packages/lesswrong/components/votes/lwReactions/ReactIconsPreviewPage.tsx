@@ -195,14 +195,7 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Bayes point",
         reacts: [
-          { react: "bayes-point-curve", option: "Bell curve", quote: "I wrote down the winning score before the match began" },
-          { react: "bayes-point-coin", option: "B coin", quote: "My forecast was forty one visitors and we had forty two" },
-          { react: "bayes-point-mist-solid", option: "B in a solid circle, in a mist", quote: "I told you that the third envelope was the empty one" },
-          { react: "bayes-point-bees", option: "B in a swarm of little B's", quote: "I bet on the grey horse at noon and it came in first" },
-          { react: "bayes-point-mist", option: "B in a mist", quote: "I gave it nine chances in ten and the bridge has held" },
-          { react: "bayes-point-venn", option: "Overlapping circles", quote: "As I guessed it was the left valve and not the right one" },
-          { react: "bayes-point-crystal-ball", option: "Crystal ball", quote: "I said in March that the ferry would be cancelled by June" },
-          { react: "bayes-point-calibration", option: "Calibration chart", quote: "Of the things I called seventy percent likely about seventy percent happened" },
+          { react: "bayes-point", quote: "Of the things I called seventy percent likely about seventy percent happened" },
         ],
       },
       {
@@ -245,20 +238,7 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Argument",
         reacts: [
-          { react: "virtue-argument-l", option: "Triangles, sharp lines", quote: "Push on the weakest part of this and tell me if it gives" },
-          { react: "virtue-argument-m", option: "Triangles, tapered curves", quote: "Let us each write down what would change our mind" },
-          { react: "virtue-argument-g", option: "Squares, crossing curves", quote: "I would rather lose this debate than win it unfairly" },
-          { react: "virtue-argument-h", option: "Meeting points", quote: "We found the exact step where we part ways" },
-          { react: "virtue-argument-rams", option: "Rams", quote: "We went at it for an hour and neither of us gave way" },
-          { react: "virtue-argument-arm-wrestle", option: "Arm wrestling", quote: "Your second point nearly had me and then I found the gap in it" },
-          { react: "virtue-argument-foils", option: "Crossed foils", quote: "That was a clean hit and I take back what I said about the tides" },
-          { react: "virtue-argument-knights", option: "Chess knights", quote: "If you grant me the first step then you must grant me the fourth" },
-          { react: "virtue-argument-whetstone", option: "Whetstone", quote: "My case is sharper for having been rubbed against yours" },
-          { react: "virtue-argument-faces", option: "Face to face", quote: "Say it to me plainly and I will answer it plainly" },
-          { react: "virtue-argument-flint", option: "Striking sparks", quote: "Neither of us had that idea until we started to disagree" },
-          { react: "virtue-argument-tug", option: "Tug of war", quote: "You pulled me halfway over and I think that is where I belong" },
-          { react: "virtue-argument-split-bubble", option: "Split speech bubble", quote: "We mean two different things by the same word" },
-          { react: "virtue-argument-therefore", option: "Therefore sign", quote: "All rivers flood and this is a river so move the tent" },
+          { react: "virtue-argument-foils", quote: "That was a clean hit and I take back what I said about the tides" },
         ],
       },
       {

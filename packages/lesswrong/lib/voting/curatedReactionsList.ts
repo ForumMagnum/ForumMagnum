@@ -40,7 +40,7 @@ export const listViewSectionB = [
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading', 'good-work', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-mist-solid', 'bayes-point-bees', 'bayes-point-mist', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration', 'sad-rat-dab',
+  'misleading', 'good-work', 'forgiven', 'bayes-point', 'sad-rat-dab',
 ];
 
 export const listViewSectionC = [
@@ -101,7 +101,7 @@ export const gridSectionC = [
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading', 'good-work', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-mist-solid', 'bayes-point-bees', 'bayes-point-mist', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration', 'sad-rat-dab',
+  'misleading', 'good-work', 'forgiven', 'bayes-point', 'sad-rat-dab',
 ];
 
 export const likelihoods = [
