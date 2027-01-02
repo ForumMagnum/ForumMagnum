@@ -1,10 +1,3 @@
-declare global {
-	interface Window {
-		MathJax?: AnyBecauseTodo
-		MathJaxReady?: boolean
-	}
-}
-
 /* eslint-disable no-tabs */
 export function createMathJaxConfig(): AnyBecauseTodo {
 	return {
@@ -26,13 +19,14 @@ export function createMathJaxConfig(): AnyBecauseTodo {
 		startup: {
 			typeset: false,
 			// Ready callback is used by draft-js-mathjax to know when it's safe to run MathJax code
-			pageReady: () => { window.MathJaxReady = true; }
+			pageReady: () => { (window as AnyBecauseTodo).MathJaxReady = true; }
 		}
 	};
 }
 export function loadMathJax() {
-	if ( !window.MathJax ) {
-		window.MathJax = createMathJaxConfig();
+	const mathJaxWindow: AnyBecauseTodo = window as AnyBecauseTodo;
+	if ( !mathJaxWindow.MathJax ) {
+		mathJaxWindow.MathJax = createMathJaxConfig();
 		const script = document.createElement( 'script' );
 		script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3.1.2/es5/tex-mml-chtml.js';
 		document.head.appendChild( script );
