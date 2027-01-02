@@ -4,7 +4,7 @@ import IframeWidgetSrcdocs from '../../server/collections/iframeWidgetSrcdocs/co
 import { ckEditorUploadUrlSetting, cloudinaryCloudName, ckEditorUploadUrlOverrideSetting } from '../../lib/instanceSettings';
 import { randomId } from '../../lib/random';
 import type { UploadApiOptions, UploadApiResponse } from 'cloudinary';
-import { Readable } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import cheerio, { type CheerioAPI } from 'cheerio';
 import { cheerioParse, cheerioParseDocument } from '../utils/htmlUtil';
@@ -70,6 +70,8 @@ export function getCloudinaryImageUrl(cloudinary: typeof import('cloudinary'), p
 }
 
 const DEFAULT_MEDIA_FETCH_TIMEOUT_MS = 60 * 1000;
+// Matches Cloudinary's standard upload endpoint limit.
+const MAX_PUBLIC_MEDIA_UPLOAD_BYTES = 100_000_000;
 
 /** Download public media through the SSRF-safe fetcher before sending its bytes to Cloudinary. */
 async function uploadPublicUrlToCloudinary(
@@ -83,8 +85,24 @@ async function uploadPublicUrlToCloudinary(
     await response.body?.cancel();
     throw new Error(`Failed to fetch public media URL (HTTP ${response.status})`);
   }
+  const contentLength = response.headers.get('content-length');
+  if (contentLength && Number(contentLength) > MAX_PUBLIC_MEDIA_UPLOAD_BYTES) {
+    await body.cancel();
+    throw new Error('Public media exceeds the 100 MB Cloudinary upload limit');
+  }
 
   return new Promise<UploadApiResponse>((resolve, reject) => {
+    let bytesRead = 0;
+    const sizeLimit = new Transform({
+      transform(chunk: Uint8Array, _encoding, callback) {
+        bytesRead += chunk.byteLength;
+        if (bytesRead > MAX_PUBLIC_MEDIA_UPLOAD_BYTES) {
+          callback(new Error('Public media exceeds the 100 MB Cloudinary upload limit'));
+          return;
+        }
+        callback(null, chunk);
+      },
+    });
     const uploadStream = cloudinary.v2.uploader.upload_stream(options, (error, result) => {
       if (error || !result) {
         reject(error ?? new Error("Cloudinary returned no upload result"));
@@ -92,7 +110,7 @@ async function uploadPublicUrlToCloudinary(
       }
       resolve(result);
     });
-    void pipeline(Readable.fromWeb(body), uploadStream).catch(reject);
+    void pipeline(Readable.fromWeb(body), sizeLimit, uploadStream).catch(reject);
   });
 }
 

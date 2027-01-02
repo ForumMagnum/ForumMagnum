@@ -83,6 +83,26 @@ describe("Cloudinary remote URL uploads", () => {
     expect(cloudinaryV2.uploader.upload_stream).not.toHaveBeenCalled();
   });
 
+  it("stops a public media stream that exceeds the Cloudinary upload size limit", async () => {
+    const url = "https://videos.example.com/large.mp4";
+    const maxAllowedUploadBytes = 100_000_000;
+    const response = new Response(Buffer.alloc(maxAllowedUploadBytes + 1));
+    expect(response.headers.has("content-length")).toBe(false);
+    const fetchPublicUrl = fetchPublicUrlModule.fetchPublicUrl as jest.MockedFunction<typeof fetchPublicUrlModule.fetchPublicUrl>;
+    fetchPublicUrl.mockResolvedValue(
+      response as unknown as Awaited<ReturnType<typeof fetchPublicUrlModule.fetchPublicUrl>>,
+    );
+    const uploadStream = cloudinaryV2.uploader.upload_stream as jest.Mock;
+    uploadStream.mockImplementation(() => new PassThrough());
+    jest.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await convertImagesInHTML(`<video><source src="${url}"></video>`, "post-id");
+
+    expect(result.failedUrls).toContain(url);
+    expect(uploadStream).toHaveBeenCalledTimes(1);
+    expect(cloudinaryV2.uploader.upload).not.toHaveBeenCalled();
+  });
+
   it("downloads public URLs through the public-only fetcher and uploads the stream", async () => {
     const url = "https://images.example.com/photo.png";
     const fetchPublicUrl = fetchPublicUrlModule.fetchPublicUrl as jest.MockedFunction<typeof fetchPublicUrlModule.fetchPublicUrl>;
