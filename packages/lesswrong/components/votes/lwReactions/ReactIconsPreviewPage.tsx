@@ -238,17 +238,20 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Argument",
         reacts: [
-          { react: "virtue-argument-a", option: "Two circles (from the posters)", quote: "Tell me where I am wrong and please do not be gentle" },
-          { react: "virtue-argument-f", option: "Smaller circles, crossing curves", quote: "We have been over this twice and I still want to hear your side" },
-          { react: "virtue-argument-j", option: "Solid squares, crossing curves", quote: "I changed my answer because your reason was better than mine" },
-          { react: "virtue-argument-k", option: "Triangles, crossing curves", quote: "Let me say your view back to you before I disagree with it" },
           { react: "virtue-argument-l", option: "Triangles, sharp lines", quote: "Push on the weakest part of this and tell me if it gives" },
-          { react: "virtue-argument-d", option: "Smaller circles, bold curves", quote: "You have convinced me on the second point but not the first" },
-          { react: "virtue-argument-e", option: "Smaller circles, tapered curves", quote: "I think the opposite and here is the test that would settle it" },
           { react: "virtue-argument-m", option: "Triangles, tapered curves", quote: "Let us each write down what would change our mind" },
           { react: "virtue-argument-g", option: "Squares, crossing curves", quote: "I would rather lose this debate than win it unfairly" },
           { react: "virtue-argument-h", option: "Meeting points", quote: "We found the exact step where we part ways" },
-          { react: "virtue-argument-i", option: "Square speech bubbles", quote: "Here is the strongest objection I have and I hope you can answer it" },
+          { react: "virtue-argument-rams", option: "Rams", quote: "We went at it for an hour and neither of us gave way" },
+          { react: "virtue-argument-arm-wrestle", option: "Arm wrestling", quote: "Your second point nearly had me and then I found the gap in it" },
+          { react: "virtue-argument-foils", option: "Crossed foils", quote: "That was a clean hit and I take back what I said about the tides" },
+          { react: "virtue-argument-knights", option: "Chess knights", quote: "If you grant me the first step then you must grant me the fourth" },
+          { react: "virtue-argument-whetstone", option: "Whetstone", quote: "My case is sharper for having been rubbed against yours" },
+          { react: "virtue-argument-faces", option: "Face to face", quote: "Say it to me plainly and I will answer it plainly" },
+          { react: "virtue-argument-flint", option: "Striking sparks", quote: "Neither of us had that idea until we started to disagree" },
+          { react: "virtue-argument-tug", option: "Tug of war", quote: "You pulled me halfway over and I think that is where I belong" },
+          { react: "virtue-argument-split-bubble", option: "Split speech bubble", quote: "We mean two different things by the same word" },
+          { react: "virtue-argument-therefore", option: "Therefore sign", quote: "All rivers flood and this is a river so move the tent" },
         ],
       },
       {
@@ -266,10 +269,7 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Humility",
         reacts: [
-          { react: "virtue-humility-a", option: "Small figure (from the posters)", quote: "I am probably wrong about this so I left us a way back" },
-          { react: "virtue-humility-g", option: "Snowy peak", quote: "There are people who have studied this all their lives and I asked them first" },
-          { react: "virtue-humility-h", option: "Two peaks", quote: "I gave myself a week for this and a month in case I am a fool" },
-          { react: "virtue-humility-i", option: "Round hills", quote: "I have been wrong about this before so please check my sums" },
+          { react: "virtue-humility-g", quote: "There are people who have studied this all their lives and I asked them first" },
         ],
       },
       {
@@ -281,7 +281,12 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Precision",
         reacts: [
-          { react: "virtue-precision-a", quote: "I expect between forty and forty four visitors on Sunday" },
+          { react: "virtue-precision-a", option: "Triangles (from the posters)", quote: "I expect between forty and forty four visitors on Sunday" },
+          { react: "virtue-precision-scalpel", option: "Scalpel", quote: "I am only claiming this for left handed potters in winter" },
+          { react: "virtue-precision-compass", option: "Drafting compass", quote: "The two paths differ by eleven paces and no more" },
+          { react: "virtue-precision-dart", option: "Dart", quote: "It will be the fourth tile from the window" },
+          { react: "virtue-precision-crosshair", option: "Crosshair", quote: "The error is in line nine and it is the minus sign" },
+          { react: "virtue-precision-range", option: "Narrow range", quote: "You said some time this year and I said Tuesday" },
         ],
       },
       {
@@ -293,7 +298,6 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "The void",
         reacts: [
-          { react: "virtue-void-a", option: "Empty frame (from the posters)", quote: "I followed every rule and still got it wrong so the rules must go" },
           { react: "virtue-void-g", option: "Sword, impact", quote: "The method failed so I dropped it and measured the thing directly" },
           { react: "virtue-void-j", option: "Sword, sweeping slash", quote: "Every paragraph that does not move us toward the answer can go" },
           { react: "virtue-void-k", option: "Sword, slash with impact", quote: "We can admire the theory after it has told us where the leak is" },

@@ -111,14 +111,11 @@ good-work.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-relinquishment-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-lightness-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-evenness-b.svg: Original drawing, made for LessWrong
-virtue-argument-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-empiricism-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-simplicity-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-humility-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-perfectionism-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-precision-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-scholarship-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-void-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-void-h.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-g.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-curiosity-m.svg: Grok-generated drawing, traced to SVG for LessWrong
@@ -127,24 +124,31 @@ virtue-void-m.svg: Grok-generated sword, traced to SVG with motion lines drawn f
 virtue-void-l.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
 virtue-void-k.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
 virtue-void-j.svg: Grok-generated sword, traced to SVG with motion lines drawn for LessWrong
-virtue-argument-e.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-argument-d.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 forgiven.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-argument-f.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 bayes-point-calibration.svg: Original drawing, made for LessWrong
 bayes-point-crystal-ball.svg: Original drawing, made for LessWrong
 bayes-point-venn.svg: Original drawing, made for LessWrong
 bayes-point-coin.svg: Original drawing, made for LessWrong
 bayes-point-curve.svg: Original drawing, made for LessWrong
-virtue-argument-i.svg: Original drawing, made for LessWrong
 virtue-argument-h.svg: Original drawing, made for LessWrong
 virtue-argument-g.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-argument-l.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-argument-k.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-argument-j.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-argument-m.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-humility-i.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-humility-h.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-humility-g.svg: Original drawing, made for LessWrong, based on the 12 Virtues of Rationality posters (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 bayes-point-mist.svg: Original drawing, made for LessWrong
 bayes-point-mist-solid.svg: Original drawing, made for LessWrong
+virtue-argument-rams.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-arm-wrestle.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-foils.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-knights.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-whetstone.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-faces.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-flint.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-tug.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-argument-split-bubble.svg: Original drawing, made for LessWrong
+virtue-argument-therefore.svg: Original drawing, made for LessWrong
+virtue-precision-scalpel.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-precision-compass.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-precision-dart.svg: Grok-generated drawing, traced to SVG for LessWrong
+virtue-precision-crosshair.svg: Original drawing, made for LessWrong
+virtue-precision-range.svg: Original drawing, made for LessWrong

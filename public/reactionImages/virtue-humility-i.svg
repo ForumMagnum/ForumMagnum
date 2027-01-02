@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><g fill="#000"><circle cx="6.2" cy="16.00" r="1.60"/><path d="M4.60 23.4V19.68A1.60 1.60 0 0 1 7.80 19.68V23.4z"/></g><path fill="none" stroke="#000" stroke-width="0" stroke-linejoin="round" d="M1 9.200"/><path fill="none" stroke="#000" stroke-width="1.1" stroke-linejoin="round" d="M12.6 23A8 9.6 0 0 1 24 12.6"/></mask>
-  <g mask="url(#m)">
-    <path d="M.4 22.4V14A11.6 12.4 0 0 1 23.6 14V22.4z"/>
-  </g>
-</svg>
