@@ -1,3 +1,5 @@
+import { fetchPublicUrl } from "@/server/utils/fetchPublicUrl";
+
 // Bulk apply a js function to a mongo collection; this is possibly less
 // performant, but much easier to write than the mongo update syntax.
 //
@@ -66,7 +68,7 @@ export function getFieldsWithAttribute(schema: AnyBecauseTodo, attributeName: st
 
 export async function urlIsBroken(url: string): Promise<boolean> {
   try {
-    let result = await fetch(url, {});
+    let result = await fetchPublicUrl(url);
     // TODO: Jim: Set a timeout here. This had a 5s timeout using meteor/HTTP,
     // but I rewrote it to node-fetch in the transition away from meteor, which
     // doesn't have a straightforward timeout option.
