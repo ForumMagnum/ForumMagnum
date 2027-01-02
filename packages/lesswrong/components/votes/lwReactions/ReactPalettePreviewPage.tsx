@@ -346,11 +346,15 @@ const withoutRemoved = (sections: PaletteSection[]) => sections.map(section => (
   names: section.names.filter(name => !removedReacts.includes(name)),
 }));
 
-const mixedIn: SectionsByView = view => withoutRemoved([
-  ...currentPalette(view).top,
+/** Reacts whose icons make sense without a name, shown as a second row of icons */
+const selfExplanatoryReacts = ["yes", "no", "heart", "thanks", "goodpoint", "respect", "laugh", "sad", "excitement"];
+
+const remainingEmotions = listEmotions.filter(name => !selfExplanatoryReacts.includes(name));
+
+const mixedIn: SectionsByView = () => withoutRemoved([
+  { names: [...listPrimary, ...selfExplanatoryReacts], iconsOnly: true },
   { names: [
-    "changemind", "changed-mind-on-point", "yes", "no", "heart", "goodpoint", "thanks", "helpful", "good-work", "respect",
-    "beautiful", "forgiven", "why", "resolved", "hat", "not-responding-open-to-bids", "write-a-post", "typo",
+    "changemind", "changed-mind-on-point", "helpful", "good-work", "beautiful", "forgiven", "why", "resolved", "hat", "not-responding-open-to-bids", "write-a-post", "typo",
   ] },
   { names: [
     "strong-argument", "weak-argument", "crux", "notacrux", "hitsTheMark", "miss", "good-paraphrase", "bad-paraphrase", "steelman", "strawman-scarecrow",
@@ -361,7 +365,7 @@ const mixedIn: SectionsByView = view => withoutRemoved([
     "clear", "muddled", "failing-to-parse", "what", "scholarship", "facilitation", "concrete", "examples", "scout", "soldier",
     "honorable", "dishonorable", "unnecessarily-combative", "sneer", "sad-rat-dab",
   ] },
-  { names: view === "list" ? [...likelihoods, ...listEmotions] : likelihoods, iconsOnly: true },
+  { names: [...likelihoods, ...remainingEmotions], iconsOnly: true },
 ]);
 
 const byMeaning: SectionsByView = view => [
@@ -431,7 +435,7 @@ const paletteOptions: PaletteOption[] = [
   },
   {
     title: "Mixed in, tagged as new",
-    description: "Each new react sits beside its relatives, such as Yes and No near Changed My Mind. A small tag marks it for the first few weeks. Five old reacts are gone.",
+    description: "A second row of icons holds the reacts that need no explaining. Other new reacts sit beside their relatives, with a small tag. Five old ones are gone.",
     sections: mixedIn,
     markNew: true,
   },
