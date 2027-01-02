@@ -205,6 +205,12 @@ const previewGroups: PreviewGroup[] = [
           { react: "bayes-point-calibration", option: "Calibration chart", quote: "Of the things I called seventy percent likely about seventy percent happened" },
         ],
       },
+      {
+        heading: "Sad rat dab",
+        reacts: [
+          { react: "sad-rat-dab", quote: "The bakery closed early and I had already put my good shoes on" },
+        ],
+      },
     ],
   },
   {
@@ -282,12 +288,7 @@ const previewGroups: PreviewGroup[] = [
       {
         heading: "Precision",
         reacts: [
-          { react: "virtue-precision-a", option: "Triangles (from the posters)", quote: "I expect between forty and forty four visitors on Sunday" },
-          { react: "virtue-precision-scalpel", option: "Scalpel", quote: "I am only claiming this for left handed potters in winter" },
-          { react: "virtue-precision-compass", option: "Drafting compass", quote: "The two paths differ by eleven paces and no more" },
-          { react: "virtue-precision-dart", option: "Dart", quote: "It will be the fourth tile from the window" },
-          { react: "virtue-precision-crosshair", option: "Crosshair", quote: "The error is in line nine and it is the minus sign" },
-          { react: "virtue-precision-range", option: "Narrow range", quote: "You said some time this year and I said Tuesday" },
+          { react: "virtue-precision-crosshair", quote: "The error is in line nine and it is the minus sign" },
         ],
       },
       {

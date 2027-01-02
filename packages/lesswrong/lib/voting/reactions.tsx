@@ -1087,6 +1087,14 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "You get points for predicting this accurately.",
   },
   {
+    name: "sad-rat-dab",
+    label: "Sad rat dab",
+    searchTerms: ["sad", "rat", "dab", "pensive"],
+    svg: "/reactionImages/sad-rat-dab.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "Sad, but dabbing anyway.",
+  },
+  {
     name: "failing-to-parse",
     label: "Failing to parse",
     searchTerms: ["parse", "confusing", "unclear", "tangled line"],
@@ -1095,7 +1103,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I am failing to parse this.",
   },
   // TODO: Candidate icons for the twelve virtues of rationality
-  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, argument, precision, void) and delete the others before merging.
+  // (https://www.lesswrong.com/posts/7ZqGiPHTpiDMwqMN2). Pick one of each (curiosity, argument, void) and delete the others before merging.
   {
     name: "virtue-curiosity-k",
     label: "Virtue of Curiosity (cat setting out)",
@@ -1281,50 +1289,10 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "I commend you for this virtue. “The more errors you correct in yourself, the more you notice.”",
   },
   {
-    name: "virtue-precision-a",
-    label: "Virtue of Precision (triangles)",
-    searchTerms: ["virtue", "twelve virtues", "triangles", "calipers", "needle"],
-    svg: "/reactionImages/virtue-precision-a.svg",
-    filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “The narrowest statements slice deepest, the cutting edge of the blade.”",
-  },
-  {
-    name: "virtue-precision-scalpel",
-    label: "Virtue of Precision (scalpel)",
-    searchTerms: ["virtue", "twelve virtues", "exact", "accurate"],
-    svg: "/reactionImages/virtue-precision-scalpel.svg",
-    filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “The narrowest statements slice deepest, the cutting edge of the blade.”",
-  },
-  {
-    name: "virtue-precision-compass",
-    label: "Virtue of Precision (drafting compass)",
-    searchTerms: ["virtue", "twelve virtues", "exact", "accurate"],
-    svg: "/reactionImages/virtue-precision-compass.svg",
-    filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “The narrowest statements slice deepest, the cutting edge of the blade.”",
-  },
-  {
-    name: "virtue-precision-dart",
-    label: "Virtue of Precision (dart)",
-    searchTerms: ["virtue", "twelve virtues", "exact", "accurate"],
-    svg: "/reactionImages/virtue-precision-dart.svg",
-    filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “The narrowest statements slice deepest, the cutting edge of the blade.”",
-  },
-  {
     name: "virtue-precision-crosshair",
-    label: "Virtue of Precision (crosshair)",
+    label: "Virtue of Precision",
     searchTerms: ["virtue", "twelve virtues", "exact", "accurate"],
     svg: "/reactionImages/virtue-precision-crosshair.svg",
-    filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “The narrowest statements slice deepest, the cutting edge of the blade.”",
-  },
-  {
-    name: "virtue-precision-range",
-    label: "Virtue of Precision (narrow range)",
-    searchTerms: ["virtue", "twelve virtues", "exact", "accurate"],
-    svg: "/reactionImages/virtue-precision-range.svg",
     filter: {opacity: 0.6, scale: 1.2},
     description: "I commend you for this virtue. “The narrowest statements slice deepest, the cutting edge of the blade.”",
   },

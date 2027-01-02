@@ -114,7 +114,6 @@ virtue-evenness-b.svg: Original drawing, made for LessWrong
 virtue-empiricism-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-simplicity-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-perfectionism-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
-virtue-precision-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-scholarship-a.svg: From the 12 Virtues of Rationality posters by Oliver Habryka and mingyuan (https://www.lesswrong.com/posts/DAFuuqpDcMztQGt7P)
 virtue-void-h.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-void-g.svg: Grok-generated drawing, traced to SVG for LessWrong
@@ -147,9 +146,6 @@ virtue-argument-flint.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-argument-tug.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-argument-split-bubble.svg: Original drawing, made for LessWrong
 virtue-argument-therefore.svg: Original drawing, made for LessWrong
-virtue-precision-scalpel.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-precision-compass.svg: Grok-generated drawing, traced to SVG for LessWrong
-virtue-precision-dart.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-precision-crosshair.svg: Original drawing, made for LessWrong
-virtue-precision-range.svg: Original drawing, made for LessWrong
 bayes-point-bees.svg: Original drawing, made for LessWrong
+sad-rat-dab.svg: Grok-generated drawing based on the :pensiveratdab: emoji from the AstralCodexTen Discord, traced to SVG for LessWrong
