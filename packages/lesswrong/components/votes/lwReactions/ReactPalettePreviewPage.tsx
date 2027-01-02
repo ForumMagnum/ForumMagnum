@@ -95,6 +95,8 @@ const styles = defineStyles("ReactPalettePreviewPage", (theme: ThemeType) => {
     },
     viewButton: {
       cursor: "pointer",
+      // Inline icons sit on the text baseline, which puts them above the middle
+      display: "block",
       width: 18,
       height: 18,
       marginLeft: 6,
@@ -107,7 +109,7 @@ const styles = defineStyles("ReactPalettePreviewPage", (theme: ThemeType) => {
       cursor: "pointer",
       display: "flex",
       alignItems: "center",
-      gap: 3,
+      gap: 4,
       marginLeft: 8,
       marginRight: 2,
       fontSize: 13,
@@ -117,27 +119,12 @@ const styles = defineStyles("ReactPalettePreviewPage", (theme: ThemeType) => {
         opacity: 0.5,
       },
     },
-    newButtonOutlined: {
-      padding: "1px 7px 1px 5px",
-      border: theme.palette.border.normal,
-      borderRadius: 12,
-      fontSize: 12,
-    },
-    newButtonStacked: {
-      flexDirection: "column",
-      gap: 1,
-      fontSize: 9,
-      lineHeight: "9px",
-      letterSpacing: "0.04em",
-      textTransform: "uppercase",
-    },
     newButtonSelected: {
-      fontWeight: 600,
       color: theme.palette.grey[800],
     },
     newButtonIcon: {
-      width: 16,
-      height: 16,
+      width: 14,
+      height: 14,
     },
     scrollRegion: {
       maxHeight: 305,
@@ -419,9 +406,6 @@ const byMeaning: SectionsByView = view => [
 
 type PaletteTab = { label: string, sections: SectionsByView, markNew?: boolean };
 
-/** Ways of combining the beaker and the word "New" */
-type NewButtonStyle = "beside"|"outlined"|"stacked";
-
 type PaletteOption = {
   /** Stays the same when other options are removed, so that it can be used to refer to this one */
   number: number|string,
@@ -432,7 +416,6 @@ type PaletteOption = {
   sidePanel?: PaletteSection[],
   /** Opened with a third icon, beside the ones for the list and grid views. Always shows names. */
   newPalette?: SectionsByView,
-  newButtonStyle?: NewButtonStyle,
   markNew?: boolean,
 };
 
@@ -441,26 +424,10 @@ const shinyHeading = "✨ Shiny new experimental reacts!";
 const paletteOptions: PaletteOption[] = [
   {
     number: 12,
-    title: "New palette, beaker beside the word",
+    title: "A new palette for the new reacts",
     description: "Click the beaker to see every new react, with the ones you're most confident in first. The list and grid have only the old ones, without the five you cut.",
     sections: mainWithoutNew,
     newPalette: allNew,
-  },
-  {
-    number: "12F",
-    title: "New palette, outlined button",
-    description: "The same palette, with a thin outline around the beaker and the word so that it looks like a button.",
-    sections: mainWithoutNew,
-    newPalette: allNew,
-    newButtonStyle: "outlined",
-  },
-  {
-    number: "12G",
-    title: "New palette, word under the beaker",
-    description: "The same palette, with a tiny word under the beaker. It takes up no more room than the other icons.",
-    sections: mainWithoutNew,
-    newPalette: allNew,
-    newButtonStyle: "stacked",
   },
   {
     number: 1,
@@ -535,20 +502,9 @@ const paletteOptions: PaletteOption[] = [
   },
 ];
 
-const NewPaletteButton = ({buttonStyle, selected, onClick}: {
-  buttonStyle: NewButtonStyle,
-  selected: boolean,
-  onClick: () => void,
-}) => {
+const NewPaletteButton = ({selected, onClick}: { selected: boolean, onClick: () => void }) => {
   const classes = useStyles(styles);
-  return <div
-    className={classNames(classes.newButton, {
-      [classes.newButtonOutlined]: buttonStyle === "outlined",
-      [classes.newButtonStacked]: buttonStyle === "stacked",
-      [classes.newButtonSelected]: selected,
-    })}
-    onClick={onClick}
-  >
+  return <div className={classNames(classes.newButton, selected && classes.newButtonSelected)} onClick={onClick}>
     <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" className={classes.newButtonIcon}>
       <path d="M8 2H16V4H15V9L21 19.2A1.9 1.9 0 0 1 19.4 22H4.6A1.9 1.9 0 0 1 3 19.2L9 9V4H8zM11 4V9.6L8.4 14H15.6L13 9.6V4z"/>
     </svg>
@@ -658,7 +614,7 @@ const PaletteOptionView = ({option}: { option: PaletteOption }) => {
   const [showAll, setShowAll] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
-  const { number, title, description, tabs, sidePanel, newPalette, newButtonStyle = "beside" } = option;
+  const { number, title, description, tabs, sidePanel, newPalette } = option;
   const view = showNewPalette ? "list" : mainView;
 
   const changeView = (newView: View) => {
@@ -701,7 +657,7 @@ const PaletteOptionView = ({option}: { option: PaletteOption }) => {
             onChange={ev => setSearchText(ev.currentTarget.value)}
           />
           {newPalette && <LWTooltip title="New, experimental reacts">
-            <NewPaletteButton buttonStyle={newButtonStyle} selected={showNewPalette} onClick={() => setShowNewPalette(true)}/>
+            <NewPaletteButton selected={showNewPalette} onClick={() => setShowNewPalette(true)}/>
           </LWTooltip>}
           <LWTooltip title="Switch to list view">
             <ViewListIcon className={classNames(classes.viewButton, !showNewPalette && view === "list" && classes.viewButtonSelected)} onClick={() => changeView("list")}/>
