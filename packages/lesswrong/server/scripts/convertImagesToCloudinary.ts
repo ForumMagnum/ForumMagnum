@@ -219,9 +219,18 @@ function parseDataUri(dataUri: string): {mimeType: string, buffer: Buffer<ArrayB
   }
   const [protocolAndMimeType, base64Data] = dataUri.split(',');
   const mimeType = protocolAndMimeType.split(':')[1];
+  const compactBase64 = base64Data.replace(/\s/g, '');
+  const maxEncodedDataLength = Math.ceil(MAX_PUBLIC_MEDIA_UPLOAD_BYTES / 3) * 4;
+  if (compactBase64.length > maxEncodedDataLength) {
+    throw new Error('Public media exceeds the 100 MB Cloudinary upload limit');
+  }
+  const buffer = Buffer.from(compactBase64, 'base64');
+  if (buffer.byteLength > MAX_PUBLIC_MEDIA_UPLOAD_BYTES) {
+    throw new Error('Public media exceeds the 100 MB Cloudinary upload limit');
+  }
   return {
       mimeType: mimeType,
-      buffer: Buffer.from(base64Data, 'base64'),
+      buffer,
   };
 }
 
@@ -232,6 +241,9 @@ function parseDataUri(dataUri: string): {mimeType: string, buffer: Buffer<ArrayB
 export async function uploadBufferToCloudinary(buffer: Buffer, options?: {
   originDocumentId?: string
 }) {
+  if (buffer.byteLength > MAX_PUBLIC_MEDIA_UPLOAD_BYTES) {
+    throw new Error('Public media exceeds the 100 MB Cloudinary upload limit');
+  }
   const cloudinary = await import('cloudinary');
   const hash = crypto.createHash('sha256').update(buffer).digest('hex');
   const upload = async (credentials: CloudinaryCredentials) => new Promise<UploadApiResponse>((resolve) => {

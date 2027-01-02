@@ -66,6 +66,17 @@ describe("Cloudinary remote URL uploads", () => {
     expect(cloudinaryV2.uploader.upload_stream).not.toHaveBeenCalled();
   });
 
+  it("rejects oversized data URIs before decoding or forwarding them to Cloudinary", async () => {
+    const maxEncodedDataLength = Math.ceil(100_000_000 / 3) * 4;
+    const oldUrl = `data:image/png;base64,${"A".repeat(maxEncodedDataLength + 4)}`;
+
+    await expect(moveImageToCloudinary({ oldUrl, originDocumentId: "post-id" }))
+      .rejects.toThrow("Public media exceeds the 100 MB Cloudinary upload limit");
+
+    expect(cloudinaryV2.uploader.upload).not.toHaveBeenCalled();
+    expect(cloudinaryV2.uploader.upload_stream).not.toHaveBeenCalled();
+  });
+
   it("rejects private network video URLs before forwarding them to Cloudinary", async () => {
     const url = "http://169.254.169.254/latest/meta-data/";
     const fetchPublicUrl = fetchPublicUrlModule.fetchPublicUrl as jest.MockedFunction<typeof fetchPublicUrlModule.fetchPublicUrl>;
