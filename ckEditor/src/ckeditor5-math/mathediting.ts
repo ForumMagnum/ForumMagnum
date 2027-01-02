@@ -63,7 +63,11 @@ export default class MathEditing extends Plugin {
 					}
 				},
 				model: (viewElement, { writer }: UpcastConversionApi) => {
-					const equation = (viewElement.getChild(0) as AnyBecauseTodo).data.trim();
+					const firstChild: AnyBecauseTodo = viewElement.getChild(0);
+					if (typeof firstChild?.data !== 'string') {
+						return null;
+					}
+					const equation = firstChild.data.trim();
 					return writer.createElement( 'mathtex', {
 						equation,
 						type: mathConfig.forceOutputType ? mathConfig.outputType : 'script',
@@ -80,7 +84,11 @@ export default class MathEditing extends Plugin {
 					}
 				},
 				model: (viewElement, { writer }: UpcastConversionApi) => {
-					const equation = (viewElement.getChild(0) as AnyBecauseTodo).data.trim();
+					const firstChild: AnyBecauseTodo = viewElement.getChild(0);
+					if (typeof firstChild?.data !== 'string') {
+						return null;
+					}
+					const equation = firstChild.data.trim();
 					return writer.createElement( 'mathtex-display', {
 						equation,
 						type: mathConfig.forceOutputType ? mathConfig.outputType : 'script',
@@ -128,11 +136,15 @@ export default class MathEditing extends Plugin {
 				model: (viewElement, { writer }: UpcastConversionApi) => {
 					const type = mathConfig.forceOutputType ? mathConfig.outputType : 'span';
 					const firstChild: AnyBecauseTodo = viewElement.getChild(0);
+					const equation = firstChild?.getAttribute?.( 'aria-label' );
+					if ( typeof equation !== 'string' ) {
+						return null;
+					}
 					const classes = Array.from( viewElement.getClassNames() );
 					if ( classes.includes( 'MJXc-display' ) ) {
-						return writer.createElement( 'mathtex-display', { equation: firstChild.getAttribute( 'aria-label' ), type, display: true } );
+						return writer.createElement( 'mathtex-display', { equation, type, display: true } );
 					} else {
-						return writer.createElement( 'mathtex', { equation: firstChild.getAttribute( 'aria-label' ), type, display: false } );
+						return writer.createElement( 'mathtex', { equation, type, display: false } );
 					}
 				}
 			} )
@@ -186,9 +198,14 @@ export default class MathEditing extends Plugin {
 				view: (modelItem, { writer }: DowncastConversionApi) => createMathtexView( modelItem, writer, true)
 			} );
 
+		function getEquation(modelItem: Element): string {
+			const equation = modelItem.getAttribute( 'equation' );
+			return typeof equation === 'string' ? equation : '';
+		}
+
 		// Create view for editor
 		function createMathtexEditingView(modelItem: Element, writer: DowncastWriter, display: boolean) {
-			const equation = modelItem.getAttribute('equation') as string;
+			const equation = getEquation(modelItem);
 
 			const styles = 'user-select: none; ' + ( display ? '' : 'display: inline-block;' );
 			const classes = 'ck-math-tex ' + ( display ? 'ck-math-tex-display' : 'ck-math-tex-inline' );
@@ -218,7 +235,7 @@ export default class MathEditing extends Plugin {
 
 		// Create view for data
 		function createMathtexView(modelItem: Element, writer: DowncastWriter, display: boolean) {
-			const equation = modelItem.getAttribute('equation') as string;
+			const equation = getEquation(modelItem);
 			const type = modelItem.getAttribute( 'type' );
 
 			if ( type === 'span' ) {
