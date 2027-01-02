@@ -1,16 +1,11 @@
 import { Plugin, ButtonView, toWidget, Widget, ModelElement, ViewElement, ViewDowncastWriter } from 'ckeditor5';
-import PollForm, { POLL_COLOR_SCHEMES } from "./poll-form";
+import PollForm from "./poll-form";
 import pollIcon from "./poll-icon.svg";
 import { randomId } from "../random";
-import { POLL_CLASS, PollProps } from "./constants";
+import { POLL_CLASS } from "./constants";
+import { normalizePollProps, parsePollProps } from "./poll-props";
 
-const DEFAULT_PROPS: PollProps = {
-  question: "Ask a question",
-  agreeWording: "agree",
-  disagreeWording: "disagree",
-  colorScheme: POLL_COLOR_SCHEMES[0],
-  duration: { days: 1, hours: 0, minutes: 0 }
-}
+const DEFAULT_PROPS = normalizePollProps(undefined);
 
 /** Helper function to update a text value in the editor view */
 function updateViewElementText(
@@ -113,7 +108,7 @@ export default class PollPlugin extends Plugin {
       model: "poll",
       view: (modelElement, { writer: viewWriter }) => {
         const id: string = modelElement.getAttribute("id") as string;
-        const props: PollProps = modelElement.getAttribute("props") as PollProps;
+        const props = normalizePollProps(modelElement.getAttribute("props"));
         const { colorScheme } = props;
 
         const container = viewWriter.createContainerElement("div", {
@@ -180,8 +175,8 @@ export default class PollPlugin extends Plugin {
         key: 'props',
         name: 'poll'
       },
-      view: (props: PollProps, { writer: viewWriter }, data) => {
-        if (!props) return;
+      view: (rawProps, { writer: viewWriter }, data) => {
+        const props = normalizePollProps(rawProps);
 
         const pollModelElement = data.item as ModelElement;
         if (!pollModelElement) return;
@@ -213,7 +208,7 @@ export default class PollPlugin extends Plugin {
       model: "poll",
       view: (modelElement, { writer: viewWriter }) => {
         const id = modelElement.getAttribute("id") || "";
-        const props = modelElement.getAttribute("props") || {};
+        const props = normalizePollProps(modelElement.getAttribute("props"));
 
         const container = viewWriter.createContainerElement("div", {
           class: POLL_CLASS,
@@ -234,18 +229,11 @@ export default class PollPlugin extends Plugin {
         const internalId = viewElement.getAttribute("data-internal-id");
         const propsString = viewElement.getAttribute("data-props");
 
-        let props = { ...DEFAULT_PROPS };
-        if (propsString) {
-          const parsedProps = JSON.parse(propsString);
-          props = {
-              ...props,
-              ...parsedProps,
-          };
-        }
+        const props = parsePollProps(propsString);
 
         const pollElement = modelWriter.createElement("poll", {
             id: internalId || randomId(),
-            props: props
+            props
         });
 
         return pollElement;

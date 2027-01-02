@@ -20,14 +20,7 @@ import {
 } from 'ckeditor5';
 
 import './poll.css';
-import { PollProps } from "./constants";
-
-export const POLL_COLOR_SCHEMES: PollProps['colorScheme'][] = [
-  { darkColor: '#06005C', lightColor: '#FFFFFF', bannerTextColor: '#FFFFFF'},
-  { darkColor: '#1D2A17', lightColor: '#FFFFFF', bannerTextColor: '#FFFFFF'},
-  { darkColor: '#7B3402', lightColor: '#FFFFFF', bannerTextColor: '#FFFFFF'},
-  { darkColor: '#F3F3E1', lightColor: '#222222', bannerTextColor: '#222222'},
-]
+import { normalizePollProps, POLL_COLOR_SCHEMES } from "./poll-props";
 
 class MainFormView extends View {
   editor: Editor
@@ -292,7 +285,7 @@ class MainFormView extends View {
       model.change((writer: Writer) => {
         if (!selectedElement) return;
 
-        const props = this.selectedElement.getAttribute("props") as PollProps;
+        const props = normalizePollProps(this.selectedElement.getAttribute("props"));
         const inputValue = questionView.element.value.trim();
         
         writer.setAttribute("props", {...props, question: inputValue}, this.selectedElement);
@@ -324,7 +317,7 @@ class MainFormView extends View {
       model.change((writer: Writer) => {
         if (!selectedElement) return;
 
-        const props = this.selectedElement.getAttribute("props") as PollProps;
+        const props = normalizePollProps(this.selectedElement.getAttribute("props"));
         const inputValue = agreeWordingView.element.value.trim();
 
         writer.setAttribute("props", {...props, agreeWording: inputValue}, this.selectedElement);
@@ -356,7 +349,7 @@ class MainFormView extends View {
       model.change((writer: Writer) => {
         if (!selectedElement) return;
 
-        const props = this.selectedElement.getAttribute("props") as PollProps;
+        const props = normalizePollProps(this.selectedElement.getAttribute("props"));
         const inputValue = disagreeWordingView.element.value.trim();
 
         writer.setAttribute("props", {...props, disagreeWording: inputValue}, this.selectedElement);
@@ -381,7 +374,7 @@ class MainFormView extends View {
         if (!selectedElement) return;
 
         model.change((writer: Writer) => {
-          const props = this.selectedElement.getAttribute("props") as PollProps;
+          const props = normalizePollProps(this.selectedElement.getAttribute("props"));
           const newColorScheme = POLL_COLOR_SCHEMES[index];
 
           writer.setAttribute("props", {...props, colorScheme: newColorScheme}, this.selectedElement);
@@ -431,7 +424,7 @@ class MainFormView extends View {
             if (!selectedElement) return;
 
             model.change((writer: Writer) => {
-                const props = selectedElement.getAttribute("props") as PollProps;
+                const props = normalizePollProps(selectedElement.getAttribute("props"));
 
                 // Read all duration values safely
                 const days = parseInt(this.daysInputView.element.value, 10) || 0;
@@ -440,7 +433,7 @@ class MainFormView extends View {
 
                 const newDuration = { days, hours, minutes };
 
-                writer.setAttribute("props", { ...props, duration: newDuration }, selectedElement);
+                writer.setAttribute("props", normalizePollProps({ ...props, duration: newDuration }), selectedElement);
             });
         });
 
@@ -532,13 +525,13 @@ export default class PollForm extends Plugin {
       // If the form is already open, update the values in case the selection changed
       // or if props were updated externally (less common but possible)
       this.formView.selectedElement = selectedElement;
-      const pollProps = selectedElement.getAttribute("props") as PollProps;
+      const pollProps = normalizePollProps(selectedElement.getAttribute("props"));
       this.formView.questionView.element.value = pollProps.question || '';
       this.formView.agreeWordingView.element.value = pollProps.agreeWording || '';
       this.formView.disagreeWordingView.element.value = pollProps.disagreeWording || '';
 
       // Update duration inputs
-      const duration = pollProps.duration || { days: 1, hours: 0, minutes: 0 }; // Use default if missing
+      const duration = pollProps.duration;
       this.formView.daysInputView.value = duration.days.toString();
       this.formView.hoursInputView.value = duration.hours.toString();
       this.formView.minutesInputView.value = duration.minutes.toString();
@@ -566,13 +559,13 @@ export default class PollForm extends Plugin {
     this.formView.selectedElement = selectedElement;
 
     // Initialize values from the selected element's props
-    const pollProps = selectedElement.getAttribute("props") as PollProps;
+    const pollProps = normalizePollProps(selectedElement.getAttribute("props"));
     this.formView.questionView.element.value = pollProps.question || '';
     this.formView.agreeWordingView.element.value = pollProps.agreeWording || '';
     this.formView.disagreeWordingView.element.value = pollProps.disagreeWording || '';
 
     // Initialize duration inputs
-    const duration = pollProps.duration || { days: 1, hours: 0, minutes: 0 }; // Use default if missing
+    const duration = pollProps.duration;
     this.formView.daysInputView.value = duration.days.toString();
     this.formView.hoursInputView.value = duration.hours.toString();
     this.formView.minutesInputView.value = duration.minutes.toString();
