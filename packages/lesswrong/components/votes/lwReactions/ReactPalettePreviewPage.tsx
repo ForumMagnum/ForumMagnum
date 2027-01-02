@@ -347,7 +347,7 @@ const withoutRemoved = (sections: PaletteSection[]) => sections.map(section => (
 }));
 
 /** Reacts whose icons make sense without a name, shown as a second row of icons */
-const selfExplanatoryReacts = ["yes", "no", "heart", "thanks", "goodpoint", "respect"];
+const selfExplanatoryReacts = ["yes", "no", "heart", "thanks", "goodpoint", "respect", "paperclip"];
 
 const mixedIn: SectionsByView = () => withoutRemoved([
   { names: [...listPrimary, ...selfExplanatoryReacts], iconsOnly: true },
@@ -357,11 +357,11 @@ const mixedIn: SectionsByView = () => withoutRemoved([
   { names: [
     "strong-argument", "weak-argument", "crux", "notacrux", "hitsTheMark", "miss", "good-paraphrase", "bad-paraphrase", "steelman", "strawman-scarecrow",
     "strawman", "misleading", "misquote", "addc", "bayes-point", "positive-sum-trade", "big-if-true", "galaxy-brained",
-    "llm-smell", "bowels", "moloch", "paperclip", "shoggoth", "destroyed-by-truth",
+    "llm-smell", "bowels", "moloch", "shoggoth", "destroyed-by-truth", "sad-rat-dab",
   ] },
   { names: [
     "clear", "muddled", "failing-to-parse", "what", "scholarship", "facilitation", "concrete", "examples", "scout", "soldier",
-    "honorable", "dishonorable", "unnecessarily-combative", "sneer", "sad-rat-dab",
+    "honorable", "dishonorable", "unnecessarily-combative", "sneer",
   ] },
   { names: [...likelihoods, ...listEmotions], iconsOnly: true },
 ]);
