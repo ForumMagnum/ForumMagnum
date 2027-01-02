@@ -1047,6 +1047,14 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     description: "You get points for predicting this accurately.",
   },
   {
+    name: "bayes-point-bees",
+    label: "Bayes point (B among little Bs)",
+    searchTerms: ["prediction", "bayes points", "accurate", "forecast", "calibration"],
+    svg: "/reactionImages/bayes-point-bees.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "You get points for predicting this accurately.",
+  },
+  {
     name: "bayes-point-mist",
     label: "Bayes point (B in a mist)",
     searchTerms: ["prediction", "bayes points", "accurate", "forecast", "calibration"],

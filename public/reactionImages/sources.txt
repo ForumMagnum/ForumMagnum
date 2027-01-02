@@ -152,3 +152,4 @@ virtue-precision-compass.svg: Grok-generated drawing, traced to SVG for LessWron
 virtue-precision-dart.svg: Grok-generated drawing, traced to SVG for LessWrong
 virtue-precision-crosshair.svg: Original drawing, made for LessWrong
 virtue-precision-range.svg: Original drawing, made for LessWrong
+bayes-point-bees.svg: Original drawing, made for LessWrong
