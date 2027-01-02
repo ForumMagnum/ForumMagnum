@@ -14,6 +14,8 @@ import LWTooltip from "../common/LWTooltip";
 import Row from "../common/Row";
 import ReactionDescription from "./lwReactions/ReactionDescription";
 import MetaInfo from "../common/MetaInfo";
+import { FlaskIcon } from "../icons/FlaskIcon";
+import { filterNonnull } from "@/lib/utils/typeGuardUtils";
 import { useMutation } from "@apollo/client/react";
 import { gql } from "@/lib/generated/gql-codegen";
 import { 
@@ -25,6 +27,7 @@ import {
   gridSectionB as gridSectionBNames,
   gridSectionC as gridSectionCNames,
   likelihoods as likelihoodNames,
+  newReactionSections,
   listViewSectionB as listViewSectionBNames,
   listViewSectionC as listViewSectionCNames,
   listViewSectionD as listViewSectionDNames
@@ -121,6 +124,7 @@ const styles = defineStyles('ReactionsPalette', (theme: ThemeType) => ({
   },
   viewButton: {
     cursor: "pointer",
+    display: "block",
     width: 18,
     height: 18,
     marginLeft: 6,
@@ -131,6 +135,34 @@ const styles = defineStyles('ReactionsPalette', (theme: ThemeType) => ({
   },
   viewButtonSelected: {
     color: theme.palette.grey[600],
+  },
+  newReactsButton: {
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    gap: 4,
+    marginLeft: 8,
+    marginRight: 2,
+    fontSize: 13,
+    lineHeight: "18px",
+    color: theme.palette.grey[500],
+    '&:hover': {
+      opacity: .5
+    }
+  },
+  newReactsButtonSelected: {
+    color: theme.palette.grey[800],
+  },
+  newReactsIcon: {
+    width: 14,
+    height: 14,
+  },
+  sectionTitle: {
+    width: "100%",
+    padding: "2px 4px 6px",
+    fontSize: 13,
+    fontWeight: 600,
+    color: theme.palette.text.dim,
   },
   reactPaletteFooter: {
     textAlign: "center",
@@ -191,6 +223,7 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
   const [searchText,setSearchText] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [displayStyle, setDisplayStyle] = useState<ReactPaletteStyle>(reactPaletteStyle);
+  const [showNewReacts, setShowNewReacts] = useState(false);
   const debouncedCaptureEvent = useRef(debounce(captureEvent, 500))
   
   const reactionsToShow = getCuratedActiveReactions(searchText);
@@ -199,6 +232,7 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
 
   const handleChangeView = (view: ReactPaletteStyle) => {
     setDisplayStyle(view);
+    setShowNewReacts(false);
     captureEvent("reactionPaletteChangeViewClicked", {view})
     if (!currentUser) return;
     void updateUser({
@@ -209,6 +243,11 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
         }
       }
     })
+  }
+
+  const handleShowNewReacts = () => {
+    setShowNewReacts(true);
+    captureEvent("reactionPaletteNewReactsClicked");
   }
 
   function tooltip (reaction: NamesAttachedReactionType) {
@@ -237,6 +276,19 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
   const listViewSectionB = listViewSectionBNames.map(r => getReactionFromName(r)).filter(r => r);
   const listViewSectionC = listViewSectionCNames.map(r => getReactionFromName(r)).filter(r => r);
   const listViewSectionD = listViewSectionDNames.map(r => getReactionFromName(r)).filter(r => r);
+
+  // Searching looks through all the reacts, whichever view is open
+  const showMainSections = !showNewReacts || !!searchText;
+  const showNewSections = showNewReacts || !!searchText;
+  const mainNames = displayStyle === "listView"
+    ? [...listViewSectionBNames, ...listViewSectionCNames, ...listViewSectionDNames]
+    : [...gridSectionBNames, ...gridSectionCNames];
+  const newSections = newReactionSections.map(({title, names}) => ({
+    title,
+    reacts: filterNonnull(names
+      .filter(name => !showMainSections || !mainNames.includes(name))
+      .map(name => getReactionFromName(name))),
+  })).filter(({reacts}) => reacts.length > 0);
 
   const gridReactButton = (reaction: NamesAttachedReactionType, size=24) => {
     const currentUserVote = getCurrentUserReactionVote(reaction.name, quote);
@@ -269,9 +321,9 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
           <ReactionIcon react={reaction.name} size={size}/>
         </span>
         <span className={classNames(classes.hoverBallotLabel, {
-          [classes.hoverBallotLabelSmall]: reaction.name === 'addc'
+          [classes.hoverBallotLabelSmall]: (reaction.paletteLabel ?? reaction.label).length > 32
         })}>
-          {reaction.label}
+          {reaction.paletteLabel ?? reaction.label}
         </span>
       </div>
     </LWTooltip>
@@ -290,22 +342,31 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
         }}
       />
       <Row>
-       <LWTooltip title="Switch to list view">
+        <LWTooltip title="New, experimental reacts">
+          <div
+            className={classNames(classes.newReactsButton, {[classes.newReactsButtonSelected]: showNewReacts})}
+            onClick={handleShowNewReacts}
+          >
+            <FlaskIcon className={classes.newReactsIcon}/>
+            New
+          </div>
+        </LWTooltip>
+        <LWTooltip title="Switch to list view">
           <ViewListIcon 
-            className={classNames(classes.viewButton, {[classes.viewButtonSelected]: displayStyle === "listView"})}
+            className={classNames(classes.viewButton, {[classes.viewButtonSelected]: !showNewReacts && displayStyle === "listView"})}
             onClick={() => handleChangeView("listView")}
           />  
         </LWTooltip>
         <LWTooltip title="Switch to grid view">
           <AppsIcon 
-            className={classNames(classes.viewButton, {[classes.viewButtonSelected]: displayStyle === "gridView"})}
+            className={classNames(classes.viewButton, {[classes.viewButtonSelected]: !showNewReacts && displayStyle === "gridView"})}
             onClick={() => handleChangeView("gridView")} 
           />
         </LWTooltip>
       </Row>
     </Row>
     <div className={classNames(classes.reactionPaletteScrollRegion, {[classes.showAll]: showAll})}>
-      {displayStyle === "listView" && <div>
+      {showMainSections && displayStyle === "listView" && <div>
         <div className={classes.primarySection}>
           {listPrimary.map(react => react && gridReactButton(react, 24))}
         </div>
@@ -323,7 +384,7 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
           {listEmotions.map(react => react && gridReactButton(react, 24))}
         </div>
       </div>}
-      {displayStyle === "gridView" && <div>
+      {showMainSections && displayStyle === "gridView" && <div>
         <div className={classes.iconSection}>
           {gridPrimary.map(react => react && gridReactButton(react, 24))}
           {gridEmotions.map(react => react && gridReactButton(react, 24))}
@@ -339,9 +400,13 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
         </div>
 
       </div>}
+      {showNewSections && newSections.map(({title, reacts}) => <div key={title} className={classes.iconSection}>
+        <div className={classes.sectionTitle}>{title}</div>
+        {reacts.map((react, i) => listReactButton(react, i%2 === 0 ? "left" : "right"))}
+      </div>)}
     </div>
     <div className={classes.reactPaletteFooter}>
-      {displayStyle === "listView" && <a className={classes.showAllButton} onClick={() => {
+      {(showNewReacts || displayStyle === "listView") && <a className={classes.showAllButton} onClick={() => {
         setShowAll(!showAll)
         captureEvent("reactPaletteShowMoreClicked", {showAll: !showAll})
       }} >
