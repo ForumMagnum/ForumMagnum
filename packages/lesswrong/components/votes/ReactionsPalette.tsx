@@ -73,7 +73,8 @@ const styles = defineStyles('ReactionsPalette', (theme: ThemeType) => ({
   },
   paletteEntry: {
     cursor: "pointer",
-    width: 162,
+    // Narrower on small phones, so that there's still room for two columns
+    width: "min(162px, calc((100vw - 48px) / 2))",
     marginBottom: 1,
     display: "flex",
     alignItems: "center",
