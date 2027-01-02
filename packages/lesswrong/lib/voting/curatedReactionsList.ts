@@ -40,7 +40,7 @@ export const listViewSectionB = [
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading', 'good-work', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-dots-ring', 'bayes-point-dots-solid', 'bayes-point-dots', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
+  'misleading', 'good-work', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-mist-solid', 'bayes-point-mist', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
 ];
 
 export const listViewSectionC = [
@@ -101,7 +101,7 @@ export const gridSectionC = [
   'big-if-true',
   'helpful',
   'galaxy-brained',
-  'misleading', 'good-work', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-dots-ring', 'bayes-point-dots-solid', 'bayes-point-dots', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
+  'misleading', 'good-work', 'forgiven', 'bayes-point-curve', 'bayes-point-coin', 'bayes-point-mist-solid', 'bayes-point-mist', 'bayes-point-venn', 'bayes-point-crystal-ball', 'bayes-point-calibration',
 ];
 
 export const likelihoods = [
