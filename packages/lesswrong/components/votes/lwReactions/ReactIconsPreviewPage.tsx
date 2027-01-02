@@ -202,6 +202,21 @@ const previewGroups: PreviewGroup[] = [
     ],
   },
   {
+    title: "Work in progress",
+    sections: [
+      {
+        heading: "Wuckles",
+        reacts: [
+          { react: "wuckles-face", option: "Puzzled face", quote: "The thermometer reads the same in the oven and the fridge" },
+          { react: "wuckles-dog", option: "Dog tilting its head", quote: "Every clock in the house stopped except the broken one" },
+          { react: "wuckles-owl", option: "Startled owl", quote: "I have walked this street for ten years and never seen that door" },
+          { react: "wuckles-jack-in-the-box", option: "Jack-in-the-box", quote: "The control group improved twice as much as the treatment group" },
+          { react: "wuckles-double-take", option: "Double take", quote: "It turns out both of my neighbours are called Percival Quill" },
+        ],
+      },
+    ],
+  },
+  {
     title: "The twelve virtues of rationality",
     sections: [
       {

@@ -1029,6 +1029,48 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     filter: {opacity: 0.6, scale: 1.2},
     description: "Sad, but dabbing anyway.",
   },
+  // TODO: Candidate icons for "wuckles" (https://www.lesswrong.com/posts/XJNYqBfD3d7QhKoqk/wuckles-1).
+  // Pick one and delete the others before merging.
+  {
+    name: "wuckles-face",
+    label: "Wuckles (puzzled face)",
+    searchTerms: ["wuckles", "surprised", "confused", "face"],
+    svg: "/reactionImages/wuckles-face.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I'm surprised and confused, and it's interesting that I am.",
+  },
+  {
+    name: "wuckles-dog",
+    label: "Wuckles (dog tilting its head)",
+    searchTerms: ["wuckles", "surprised", "confused", "dog"],
+    svg: "/reactionImages/wuckles-dog.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I'm surprised and confused, and it's interesting that I am.",
+  },
+  {
+    name: "wuckles-owl",
+    label: "Wuckles (startled owl)",
+    searchTerms: ["wuckles", "surprised", "confused", "owl"],
+    svg: "/reactionImages/wuckles-owl.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I'm surprised and confused, and it's interesting that I am.",
+  },
+  {
+    name: "wuckles-jack-in-the-box",
+    label: "Wuckles (jack-in-the-box)",
+    searchTerms: ["wuckles", "surprised", "confused", "box", "spring"],
+    svg: "/reactionImages/wuckles-jack-in-the-box.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I'm surprised and confused, and it's interesting that I am.",
+  },
+  {
+    name: "wuckles-double-take",
+    label: "Wuckles (double take)",
+    searchTerms: ["wuckles", "surprised", "confused", "head"],
+    svg: "/reactionImages/wuckles-double-take.svg",
+    filter: {opacity: 0.6, scale: 1.2},
+    description: "I'm surprised and confused, and it's interesting that I am.",
+  },
   {
     name: "failing-to-parse",
     label: "Failing to parse",
@@ -1045,7 +1087,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "cat", "sniffing"],
     svg: "/reactionImages/virtue-curiosity-k.svg",
     filter: {opacity: 0.6, scale: 1.35},
-    description: "I commend you for this virtue. “A burning itch to know is higher than a solemn vow to pursue truth.”",
+    description: "“A burning itch to know is higher than a solemn vow to pursue truth.”",
   },
   {
     name: "virtue-relinquishment-a",
@@ -1053,7 +1095,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "flame", "bird", "balloon"],
     svg: "/reactionImages/virtue-relinquishment-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “Do not flinch from experiences that might destroy your beliefs.”",
+    description: "“Do not flinch from experiences that might destroy your beliefs.”",
   },
   {
     name: "virtue-lightness-a",
@@ -1061,7 +1103,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "feather", "leaf", "dandelion"],
     svg: "/reactionImages/virtue-lightness-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “Let the winds of evidence blow you about as though you are a leaf, with no direction of your own.”",
+    description: "“Let the winds of evidence blow you about as though you are a leaf, with no direction of your own.”",
   },
   {
     name: "virtue-evenness-b",
@@ -1069,7 +1111,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "line", "scales", "level"],
     svg: "/reactionImages/virtue-evenness-b.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “…you are not a hypothesis; you are the judge.”",
+    description: "“…you are not a hypothesis; you are the judge.”",
   },
   {
     name: "virtue-argument-foils",
@@ -1077,7 +1119,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "debate", "disagreement"],
     svg: "/reactionImages/virtue-argument-foils.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “In argument strive for exact honesty, for the sake of others and also yourself.”",
+    description: "“In argument strive for exact honesty, for the sake of others and also yourself.”",
   },
   {
     name: "virtue-empiricism-a",
@@ -1085,7 +1127,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "eye", "flask", "tree"],
     svg: "/reactionImages/virtue-empiricism-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “The roots of knowledge are in observation and its fruit is prediction.”",
+    description: "“The roots of knowledge are in observation and its fruit is prediction.”",
   },
   {
     name: "virtue-simplicity-a",
@@ -1093,7 +1135,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "circle", "razor", "paper plane"],
     svg: "/reactionImages/virtue-simplicity-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “Each specification adds to your burden; if you can lighten your burden you must do so.”",
+    description: "“Each specification adds to your burden; if you can lighten your burden you must do so.”",
   },
   {
     name: "virtue-humility-g",
@@ -1101,7 +1143,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "mountain", "hill", "small"],
     svg: "/reactionImages/virtue-humility-g.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “To be humble is to take specific actions in anticipation of your own errors.”",
+    description: "“To be humble is to take specific actions in anticipation of your own errors.”",
   },
   {
     name: "virtue-perfectionism-a",
@@ -1109,7 +1151,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "ring", "diamond", "ladder"],
     svg: "/reactionImages/virtue-perfectionism-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “The more errors you correct in yourself, the more you notice.”",
+    description: "“The more errors you correct in yourself, the more you notice.”",
   },
   {
     name: "virtue-precision-crosshair",
@@ -1117,7 +1159,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "exact", "accurate"],
     svg: "/reactionImages/virtue-precision-crosshair.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “The narrowest statements slice deepest, the cutting edge of the blade.”",
+    description: "“The narrowest statements slice deepest, the cutting edge of the blade.”",
   },
   {
     name: "virtue-scholarship-a",
@@ -1125,7 +1167,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "aleph", "books", "owl"],
     svg: "/reactionImages/virtue-scholarship-a.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “Study many sciences and absorb their power as your own.”",
+    description: "“Study many sciences and absorb their power as your own.”",
   },
   {
     name: "virtue-void-g",
@@ -1133,7 +1175,7 @@ description: <div>Moloch whose mind is pure machinery!<br/>Moloch whose blood is
     searchTerms: ["virtue", "twelve virtues", "nameless virtue", "sword", "cut", "strike"],
     svg: "/reactionImages/virtue-void-g.svg",
     filter: {opacity: 0.6, scale: 1.2},
-    description: "I commend you for this virtue. “Every step of your reasoning must cut through to the correct answer in the same movement.”",
+    description: "“Every step of your reasoning must cut through to the correct answer in the same movement.”",
   },
 ];
 

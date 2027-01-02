@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
 import classNames from 'classnames';
+import uniq from 'lodash/uniq';
 import AppsIcon from '@/lib/vendor/@material-ui/icons/src/Apps';
 import ViewListIcon from '@/lib/vendor/@material-ui/icons/src/ViewList';
 import { defineStyles, useStyles } from '@/components/hooks/useStyles';
@@ -296,6 +297,9 @@ const virtueReacts = [
 const isNew = (name: string) => newReacts.includes(name) || virtueReacts.includes(name);
 const withoutNew = (names: string[]) => names.filter(name => !isNew(name));
 
+/** Dropped from the layouts that mix the new reacts in with the old ones, to make room */
+const removedReacts = ["bet", "nitpick", "oops", "coveredAlready2", "offtopic"];
+
 type PaletteSection = {
   names: string[],
   /** Always show icons without names, even in the list view */
@@ -337,15 +341,20 @@ const unchanged: SectionsByView = view => {
   return [...top, ...rest];
 };
 
-const mixedIn: SectionsByView = view => [
+const withoutRemoved = (sections: PaletteSection[]) => sections.map(section => ({
+  ...section,
+  names: section.names.filter(name => !removedReacts.includes(name)),
+}));
+
+const mixedIn: SectionsByView = view => withoutRemoved([
   ...currentPalette(view).top,
   { names: [
     "changemind", "changed-mind-on-point", "yes", "no", "heart", "goodpoint", "thanks", "helpful", "good-work", "respect",
-    "beautiful", "forgiven", "why", "resolved", "offtopic", "coveredAlready2", "hat", "not-responding-open-to-bids", "write-a-post", "typo",
+    "beautiful", "forgiven", "why", "resolved", "hat", "not-responding-open-to-bids", "write-a-post", "typo",
   ] },
   { names: [
     "strong-argument", "weak-argument", "crux", "notacrux", "hitsTheMark", "miss", "good-paraphrase", "bad-paraphrase", "steelman", "strawman-scarecrow",
-    "strawman", "nitpick", "misleading", "misquote", "addc", "bet", "bayes-point", "positive-sum-trade", "big-if-true", "galaxy-brained",
+    "strawman", "misleading", "misquote", "addc", "bayes-point", "positive-sum-trade", "big-if-true", "galaxy-brained",
     "llm-smell", "bowels", "moloch", "paperclip", "shoggoth", "destroyed-by-truth",
   ] },
   { names: [
@@ -353,7 +362,7 @@ const mixedIn: SectionsByView = view => [
     "honorable", "dishonorable", "unnecessarily-combative", "sneer", "sad-rat-dab",
   ] },
   { names: view === "list" ? [...likelihoods, ...listEmotions] : likelihoods, iconsOnly: true },
-];
+]);
 
 const byMeaning: SectionsByView = view => [
   ...currentPalette(view).top,
@@ -369,7 +378,7 @@ const byMeaning: SectionsByView = view => [
   ...(view === "list" ? [{ heading: "Feelings", names: listEmotions, iconsOnly: true }] : []),
 ];
 
-type PaletteTab = { label: string, sections: SectionsByView };
+type PaletteTab = { label: string, sections: SectionsByView, markNew?: boolean };
 
 type PaletteOption = {
   title: string,
@@ -422,7 +431,7 @@ const paletteOptions: PaletteOption[] = [
   },
   {
     title: "Mixed in, tagged as new",
-    description: "Each new react sits beside its relatives, such as Yes and No near Changed My Mind. A small tag marks it for the first few weeks.",
+    description: "Each new react sits beside its relatives, such as Yes and No near Changed My Mind. A small tag marks it for the first few weeks. Five old reacts are gone.",
     sections: mixedIn,
     markNew: true,
   },
@@ -445,6 +454,15 @@ const paletteOptions: PaletteOption[] = [
     description: "The usual palette stays exactly as it is, and the new reacts sit in a bright panel beside it. Nothing is hidden or pushed down, but on a phone the panel has to go underneath.",
     sections: unchanged,
     sidePanel: [{ heading: shinyHeading, names: newReacts, iconsOnly: true }, { heading: "The twelve virtues", names: virtueReacts, iconsOnly: true }],
+  },
+  {
+    title: "Tabs, with the new ones mixed in (4 + 7)",
+    description: "The first tab is option 7, with new reacts beside their relatives and five old ones gone. The other tabs gather the new reacts and the virtues, so they're easy to browse.",
+    tabs: [
+      { label: "Main", sections: mixedIn, markNew: true },
+      { label: "✨ New", sections: () => [{ names: newReacts }] },
+      { label: "Virtues", sections: () => [{ names: virtueReacts }] },
+    ],
   },
 ];
 
@@ -549,11 +567,14 @@ const PaletteOptionView = ({option, number}: { option: PaletteOption, number: nu
   const [showAll, setShowAll] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
-  const { title, description, tabs, sidePanel, markNew = false } = option;
+  const { title, description, tabs, sidePanel } = option;
 
-  // Searching looks through every tab
-  const visibleTabs = tabs && (searchText ? tabs : [tabs[tabIndex]]);
-  const sections = visibleTabs ? visibleTabs.flatMap(tab => tab.sections(view)) : option.sections?.(view) ?? [];
+  const currentTab = tabs?.[tabIndex];
+  const markNew = !!(currentTab ?? option).markNew;
+  // Searching looks through every tab, listing a react only once if it's in several
+  const sections = (tabs && searchText)
+    ? [{ names: uniq(tabs.flatMap(tab => tab.sections(view)).flatMap(section => section.names)) }]
+    : (currentTab ?? option).sections?.(view) ?? [];
   const hasResults = sections.some(({names}) => names.some(name => matchesSearch(name, searchText)));
 
   const toggle = (name: string) => setSelected(selected.includes(name) ? selected.filter(n => n !== name) : [...selected, name]);
@@ -624,7 +645,7 @@ const ReactPalettePreviewPage = () => {
   return <div className={classes.root}>
     <h1 className={classes.title}>New reacts in the palette</h1>
     <p className={classes.intro}>
-      Ten ways to add the new reacts. Each palette works: scroll, search, hover, click a react, or switch between list and grid. Nothing is saved.
+      Eleven ways to add the new reacts. Each palette works: scroll, search, hover, click a react, or switch between list and grid. Nothing is saved.
     </p>
     <div className={classes.options}>
       {paletteOptions.map((option, i) => <PaletteOptionView key={option.title} option={option} number={i+1}/>)}
