@@ -103,6 +103,24 @@ const styles = defineStyles("ReactPalettePreviewPage", (theme: ThemeType) => {
     viewButtonSelected: {
       color: theme.palette.grey[600],
     },
+    newButton: {
+      cursor: "pointer",
+      display: "block",
+      width: 20,
+      height: 20,
+      marginLeft: 6,
+      color: theme.palette.icon.yellow,
+      opacity: 0.65,
+      "&:hover": {
+        opacity: 1,
+      },
+    },
+    newButtonSelected: {
+      opacity: 1,
+      borderRadius: 4,
+      background: tint(theme.palette.icon.yellow, 22),
+      boxShadow: `0 0 0 3px ${tint(theme.palette.icon.yellow, 22)}`,
+    },
     scrollRegion: {
       maxHeight: 305,
       overflowY: "scroll",
@@ -358,10 +376,11 @@ const mainWithoutNew: SectionsByView = () => [
 ];
 
 const allNew: SectionsByView = () => [
+  { heading: "New reacts", names: confidentReacts },
   { heading: "Pairs", names: ["yes", "no", "good-paraphrase", "bad-paraphrase", "steelman", "strawman-scarecrow", "honorable", "dishonorable"] },
-  { heading: "On their own", names: [
-    "helpful", "good-work", "respect", "forgiven", "write-a-post", "big-if-true", "galaxy-brained", "failing-to-parse", "misleading", "misquote",
-    "bayes-point", "positive-sum-trade", "not-responding-open-to-bids", "destroyed-by-truth", "what", "shoggoth", "sad-rat-dab",
+  { heading: "More", names: [
+    "respect", "good-work", "misleading", "misquote", "bayes-point", "positive-sum-trade",
+    "not-responding-open-to-bids", "destroyed-by-truth", "what", "shoggoth", "sad-rat-dab",
   ] },
   { heading: "The twelve virtues", names: virtueReacts },
 ];
@@ -390,6 +409,8 @@ type PaletteOption = {
   sections?: SectionsByView,
   tabs?: PaletteTab[],
   sidePanel?: PaletteSection[],
+  /** Opened with a third icon, beside the ones for the list and grid views. Always shows names. */
+  newPalette?: SectionsByView,
   markNew?: boolean,
 };
 
@@ -399,11 +420,9 @@ const paletteOptions: PaletteOption[] = [
   {
     number: 12,
     title: "A new palette for the new reacts",
-    description: "Every new react is in the New tab: the pairs, then the rest, then the virtues. Main has only the old ones, without the five you cut.",
-    tabs: [
-      { label: "Main", sections: mainWithoutNew },
-      { label: "✨ New", sections: allNew },
-    ],
+    description: "Click the sparkles beside the list and grid icons to see every new react, with the ones you're most confident in first. The list and grid have only the old ones, without the five you cut.",
+    sections: mainWithoutNew,
+    newPalette: allNew,
   },
   {
     number: 1,
@@ -477,6 +496,12 @@ const paletteOptions: PaletteOption[] = [
     ],
   },
 ];
+
+const SparklesIcon = ({className, onClick}: { className?: string, onClick?: () => void }) => <svg viewBox="0 0 24 24" fill="currentColor" className={className} onClick={onClick}>
+  <path d="M9.5 4C10.3 9.6 11.9 11.2 17.5 12 11.9 12.8 10.3 14.4 9.5 20 8.7 14.4 7.1 12.8 1.5 12 7.1 11.2 8.7 9.6 9.5 4z"/>
+  <path d="M18.5 1.5C18.9 4.3 19.7 5.1 22.5 5.5 19.7 5.9 18.9 6.7 18.5 9.5 18.1 6.7 17.3 5.9 14.5 5.5 17.3 5.1 18.1 4.3 18.5 1.5z"/>
+  <path d="M19 15.5C19.3 17.6 19.9 18.2 22 18.5 19.9 18.8 19.3 19.4 19 21.5 18.7 19.4 18.1 18.8 16 18.5 18.1 18.2 18.7 17.6 19 15.5z"/>
+</svg>
 
 const getVirtueShortLabel = (label: string) => label.replace(/^Virtue of (the )?/, (_match, the) => the ? "The " : "");
 
@@ -568,25 +593,33 @@ const PaletteSectionView = ({section, view, searchText, markNew, selected, onTog
 
 const PaletteOptionView = ({option}: { option: PaletteOption }) => {
   const classes = useStyles(styles);
-  const [view, setView] = useState<View>("list");
+  const [mainView, setMainView] = useState<View>("list");
+  const [showNewPalette, setShowNewPalette] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
-  const { number, title, description, tabs, sidePanel } = option;
+  const { number, title, description, tabs, sidePanel, newPalette } = option;
+  const view = showNewPalette ? "list" : mainView;
 
-  const currentTab = tabs?.[tabIndex];
-  const markNew = !!(currentTab ?? option).markNew;
+  const changeView = (newView: View) => {
+    setMainView(newView);
+    setShowNewPalette(false);
+  };
+
+  const currentTab = showNewPalette ? { sections: newPalette, markNew: false } : tabs?.[tabIndex] ?? option;
+  const markNew = !!currentTab.markNew;
   // Searching looks through every tab, listing a react only once if it's in several
-  const sections = (tabs && searchText)
-    ? [{ names: uniq(tabs.flatMap(tab => tab.sections(view)).flatMap(section => section.names)) }]
-    : (currentTab ?? option).sections?.(view) ?? [];
+  const searchedTabs = tabs ?? (newPalette && [option, { sections: newPalette }]);
+  const sections = (searchedTabs && searchText)
+    ? [{ names: uniq(searchedTabs.flatMap(tab => tab.sections?.(view) ?? []).flatMap(section => section.names)) }]
+    : currentTab.sections?.(view) ?? [];
   const hasResults = sections.some(({names}) => names.some(name => matchesSearch(name, searchText)));
 
   const toggle = (name: string) => setSelected(selected.includes(name) ? selected.filter(n => n !== name) : [...selected, name]);
 
   const renderSections = (sectionsToRender: PaletteSection[]) => sectionsToRender.map((section, i) => <PaletteSectionView
-    key={`${tabIndex}-${i}`}
+    key={`${showNewPalette}-${tabIndex}-${i}`}
     section={section}
     view={view}
     searchText={searchText}
@@ -609,11 +642,14 @@ const PaletteOptionView = ({option}: { option: PaletteOption }) => {
             onChange={ev => setSearchText(ev.currentTarget.value)}
           />
           <LWTooltip title="Switch to list view">
-            <ViewListIcon className={classNames(classes.viewButton, view === "list" && classes.viewButtonSelected)} onClick={() => setView("list")}/>
+            <ViewListIcon className={classNames(classes.viewButton, !showNewPalette && view === "list" && classes.viewButtonSelected)} onClick={() => changeView("list")}/>
           </LWTooltip>
           <LWTooltip title="Switch to grid view">
-            <AppsIcon className={classNames(classes.viewButton, view === "grid" && classes.viewButtonSelected)} onClick={() => setView("grid")}/>
+            <AppsIcon className={classNames(classes.viewButton, !showNewPalette && view === "grid" && classes.viewButtonSelected)} onClick={() => changeView("grid")}/>
           </LWTooltip>
+          {newPalette && <LWTooltip title="New reacts">
+            <SparklesIcon className={classNames(classes.newButton, showNewPalette && classes.newButtonSelected)} onClick={() => setShowNewPalette(true)}/>
+          </LWTooltip>}
         </div>
         {tabs && <div className={classes.tabs}>
           {tabs.map(({label}, i) => <div
