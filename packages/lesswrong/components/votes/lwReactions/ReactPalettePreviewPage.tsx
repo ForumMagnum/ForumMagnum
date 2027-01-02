@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
 import classNames from 'classnames';
+import chunk from 'lodash/chunk';
 import uniq from 'lodash/uniq';
 import AppsIcon from '@/lib/vendor/@material-ui/icons/src/Apps';
 import ViewListIcon from '@/lib/vendor/@material-ui/icons/src/ViewList';
@@ -255,6 +256,141 @@ const styles = defineStyles("ReactPalettePreviewPage", (theme: ThemeType) => {
       borderRadius: "50%",
       background: theme.palette.icon.yellow,
     },
+    designHeading: {
+      padding: "10px 4px 6px",
+      fontSize: 13,
+      fontWeight: 600,
+      color: theme.palette.text.dim,
+      "&:first-child": {
+        paddingTop: 0,
+      },
+    },
+    clickable: {
+      cursor: "pointer",
+      "&:hover": {
+        background: theme.palette.panelBackground.darken04,
+      },
+    },
+    tiles: {
+      display: "grid",
+      gap: 6,
+      marginRight: 7,
+    },
+    tiles3: {
+      gridTemplateColumns: "repeat(3, 1fr)",
+    },
+    tiles4: {
+      gridTemplateColumns: "repeat(4, 1fr)",
+    },
+    tile: {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: 6,
+      height: "100%",
+      boxSizing: "border-box",
+      padding: "10px 4px 8px",
+      border: theme.palette.border.faint,
+      borderRadius: 6,
+      textAlign: "center",
+      fontSize: 12,
+      lineHeight: 1.2,
+    },
+    tileGold: {
+      borderColor: tint(theme.palette.icon.yellow, 50),
+      background: tint(theme.palette.icon.yellow, 12),
+    },
+    chips: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 6,
+      marginRight: 7,
+    },
+    chip: {
+      display: "flex",
+      alignItems: "center",
+      gap: 6,
+      padding: "3px 10px 3px 8px",
+      border: theme.palette.border.faint,
+      borderRadius: 16,
+      fontSize: 13,
+      lineHeight: 1.2,
+    },
+    joinedPair: {
+      display: "flex",
+      width: "100%",
+      border: theme.palette.border.faint,
+      borderRadius: 16,
+      overflow: "hidden",
+    },
+    joinedHalf: {
+      flex: "1 1 50%",
+      minWidth: 0,
+      "& + &": {
+        borderLeft: theme.palette.border.faint,
+      },
+    },
+    joinedChip: {
+      border: "none",
+      borderRadius: 0,
+    },
+    explained: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      marginRight: 7,
+      padding: "5px 4px",
+      borderRadius: 4,
+    },
+    explainedName: {
+      fontSize: 15,
+      lineHeight: 1.25,
+    },
+    explainedDescription: {
+      fontSize: 12,
+      lineHeight: 1.3,
+      color: theme.palette.text.dim,
+    },
+    night: {
+      padding: "12px 4px 12px 10px",
+      borderRadius: 6,
+      color: theme.palette.text.alwaysWhite,
+      backgroundColor: `color-mix(in srgb, ${theme.palette.text.alwaysBlack} 82%, ${theme.palette.primary.main})`,
+      // A scattering of stars
+      backgroundImage: [[12, 18, 1], [47, 61, 1], [83, 30, 1.5], [121, 84, 1], [33, 104, 1.5], [98, 126, 1], [138, 10, 1]]
+        .map(([x, y, size]) => `radial-gradient(circle at ${x}px ${y}px, ${tint(theme.palette.text.alwaysWhite, 45)} ${size}px, transparent ${size + 0.5}px)`)
+        .join(", "),
+      backgroundSize: "150px 140px",
+      "& img": {
+        filter: "invert(1) !important",
+      },
+      "& $designHeading": {
+        color: theme.palette.icon.yellow,
+      },
+      "& $entry:hover": {
+        background: tint(theme.palette.text.alwaysWhite, 14),
+      },
+      "& $selected": {
+        background: tint(theme.palette.icon.yellow, 40),
+      },
+    },
+    entries: {
+      display: "flex",
+      flexWrap: "wrap",
+    },
+    newButtonPill: {
+      cursor: "pointer",
+      marginLeft: 8,
+      padding: "3px 9px",
+      borderRadius: 12,
+      fontSize: 12,
+      fontWeight: 600,
+      background: tint(theme.palette.icon.yellow, 30),
+    },
+    newButtonPillSelected: {
+      background: theme.palette.icon.yellow,
+      color: theme.palette.text.alwaysBlack,
+    },
     tooltip: {
       display: "flex",
       alignItems: "center",
@@ -377,13 +513,19 @@ const mainWithoutNew: SectionsByView = () => [
 
 const allNew: SectionsByView = () => [
   { heading: "New reacts", names: confidentReacts },
-  { heading: "Pairs", names: ["yes", "no", "good-paraphrase", "bad-paraphrase", "steelman", "strawman-scarecrow", "honorable", "dishonorable"] },
+  { heading: "Pairs", names: ["good-paraphrase", "bad-paraphrase", "steelman", "strawman-scarecrow", "honorable", "dishonorable", "yes", "no"] },
   { heading: "More", names: [
     "respect", "good-work", "misleading", "misquote", "bayes-point", "positive-sum-trade",
     "not-responding-open-to-bids", "destroyed-by-truth", "what", "shoggoth", "sad-rat-dab",
   ] },
   { heading: "The twelve virtues", names: virtueReacts },
 ];
+
+const [newFavorites, newPairs, newOthers, newVirtues] = allNew("list");
+
+type NewPaletteDesign = "tiles"|"chips"|"explained"|"night"|"frontPage";
+
+type NewButtonIcon = "sparkles"|"word"|"flask"|"moon"|"burst";
 
 const byMeaning: SectionsByView = view => [
   ...currentPalette(view).top,
@@ -403,7 +545,7 @@ type PaletteTab = { label: string, sections: SectionsByView, markNew?: boolean }
 
 type PaletteOption = {
   /** Stays the same when other options are removed, so that it can be used to refer to this one */
-  number: number,
+  number: number|string,
   title: string,
   description: string,
   sections?: SectionsByView,
@@ -411,12 +553,60 @@ type PaletteOption = {
   sidePanel?: PaletteSection[],
   /** Opened with a third icon, beside the ones for the list and grid views. Always shows names. */
   newPalette?: SectionsByView,
+  /** How `newPalette` looks. If given, the palette starts out open on the new reacts. */
+  newDesign?: NewPaletteDesign,
+  newButtonIcon?: NewButtonIcon,
   markNew?: boolean,
 };
 
 const shinyHeading = "✨ Shiny new experimental reacts!";
 
 const paletteOptions: PaletteOption[] = [
+  {
+    number: "12A",
+    title: "Tiles",
+    description: "Every react is a big tile with its name underneath, like an app launcher. The icons get the most attention, and your favourites are gold. Takes the most scrolling after C.",
+    sections: mainWithoutNew,
+    newPalette: allNew,
+    newDesign: "tiles",
+    newButtonIcon: "sparkles",
+  },
+  {
+    number: "12B",
+    title: "Chips",
+    description: "Small rounded buttons that pack tightly together, with each pair joined into one. You see the most at once, but it is harder to scan. The button is the word \"New\".",
+    sections: mainWithoutNew,
+    newPalette: allNew,
+    newDesign: "chips",
+    newButtonIcon: "word",
+  },
+  {
+    number: "12C",
+    title: "With explanations",
+    description: "One react per line, with its meaning underneath, so nobody has to hover. Best for learning them, and on phones. The button is a flask, for \"experimental\".",
+    sections: mainWithoutNew,
+    newPalette: allNew,
+    newDesign: "explained",
+    newButtonIcon: "flask",
+  },
+  {
+    number: "12D",
+    title: "Night sky",
+    description: "White icons and gold headings on a dark, starry background. Clearly a different place from the usual palette. The button is a moon.",
+    sections: mainWithoutNew,
+    newPalette: allNew,
+    newDesign: "night",
+    newButtonIcon: "moon",
+  },
+  {
+    number: "12E",
+    title: "Front page",
+    description: "Your favourites are big gold tiles, pairs are joined up, the rest is a plain list, and the virtues are small tiles. The button is a starburst.",
+    sections: mainWithoutNew,
+    newPalette: allNew,
+    newDesign: "frontPage",
+    newButtonIcon: "burst",
+  },
   {
     number: 12,
     title: "A new palette for the new reacts",
@@ -497,13 +687,40 @@ const paletteOptions: PaletteOption[] = [
   },
 ];
 
-const SparklesIcon = ({className, onClick}: { className?: string, onClick?: () => void }) => <svg viewBox="0 0 24 24" fill="currentColor" className={className} onClick={onClick}>
-  <path d="M9.5 4C10.3 9.6 11.9 11.2 17.5 12 11.9 12.8 10.3 14.4 9.5 20 8.7 14.4 7.1 12.8 1.5 12 7.1 11.2 8.7 9.6 9.5 4z"/>
-  <path d="M18.5 1.5C18.9 4.3 19.7 5.1 22.5 5.5 19.7 5.9 18.9 6.7 18.5 9.5 18.1 6.7 17.3 5.9 14.5 5.5 17.3 5.1 18.1 4.3 18.5 1.5z"/>
-  <path d="M19 15.5C19.3 17.6 19.9 18.2 22 18.5 19.9 18.8 19.3 19.4 19 21.5 18.7 19.4 18.1 18.8 16 18.5 18.1 18.2 18.7 17.6 19 15.5z"/>
-</svg>
+const newButtonPaths: Record<Exclude<NewButtonIcon, "word">, string> = {
+  sparkles: "M9.5 4C10.3 9.6 11.9 11.2 17.5 12 11.9 12.8 10.3 14.4 9.5 20 8.7 14.4 7.1 12.8 1.5 12 7.1 11.2 8.7 9.6 9.5 4zM18.5 1.5C18.9 4.3 19.7 5.1 22.5 5.5 19.7 5.9 18.9 6.7 18.5 9.5 18.1 6.7 17.3 5.9 14.5 5.5 17.3 5.1 18.1 4.3 18.5 1.5zM19 15.5C19.3 17.6 19.9 18.2 22 18.5 19.9 18.8 19.3 19.4 19 21.5 18.7 19.4 18.1 18.8 16 18.5 18.1 18.2 18.7 17.6 19 15.5z",
+  flask: "M8 2H16V4H15V9L21 19.2A1.9 1.9 0 0 1 19.4 22H4.6A1.9 1.9 0 0 1 3 19.2L9 9V4H8zM11 4V9.6L8.4 14H15.6L13 9.6V4z",
+  moon: "M10 2.5A9.8 9.8 0 1 0 21.5 14 8 8 0 0 1 10 2.5zM18 2C18.4 4.9 19.1 5.6 22 6 19.1 6.4 18.4 7.1 18 10 17.6 7.1 16.9 6.4 14 6 16.9 5.6 17.6 4.9 18 2z",
+  burst: "M12 1L14.3 5.2 18.5 2.9 18.4 7.7 23 8.6 19.6 12 23 15.4 18.4 16.3 18.5 21.1 14.3 18.8 12 23 9.7 18.8 5.5 21.1 5.6 16.3 1 15.4 4.4 12 1 8.6 5.6 7.7 5.5 2.9 9.7 5.2z",
+};
+
+const NewPaletteButton = ({icon, selected, onClick}: {
+  icon: NewButtonIcon,
+  selected: boolean,
+  onClick: () => void,
+}) => {
+  const classes = useStyles(styles);
+  if (icon === "word") {
+    return <span className={classNames(classes.newButtonPill, selected && classes.newButtonPillSelected)} onClick={onClick}>New</span>
+  }
+  return <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    fillRule="evenodd"
+    className={classNames(classes.newButton, selected && classes.newButtonSelected)}
+    onClick={onClick}
+  >
+    <path d={newButtonPaths[icon]}/>
+  </svg>
+}
 
 const getVirtueShortLabel = (label: string) => label.replace(/^Virtue of (the )?/, (_match, the) => the ? "The " : "");
+
+/** The virtues are always under a heading saying so, so their labels don't need to repeat it */
+const getPaletteLabel = (name: string) => {
+  const { label } = getNamesAttachedReactionsByName(name);
+  return virtueReacts.includes(name) ? getVirtueShortLabel(label) : label;
+}
 
 const ReactTooltip = ({reaction}: { reaction: NamesAttachedReactionType }) => {
   const classes = useStyles(styles);
@@ -540,7 +757,7 @@ const PaletteReact = ({name, named, markNew, selected, onToggle, tooltipSide}: {
     </LWTooltip>
   }
 
-  const label = virtueReacts.includes(name) ? getVirtueShortLabel(reaction.label) : reaction.label;
+  const label = getPaletteLabel(name);
   return <LWTooltip title={tooltip} placement={tooltipSide}>
     <div className={classes.entry} onClick={() => onToggle(name)}>
       <span className={classNames(classes.entryIcon, selected && classes.selected)}>
@@ -591,15 +808,140 @@ const PaletteSectionView = ({section, view, searchText, markNew, selected, onTog
   </div>
 }
 
+type DesignProps = { selected: string[], onToggle: (name: string) => void };
+
+const TileGrid = ({names, columns, gold=false, iconSize=32, selected, onToggle}: DesignProps & {
+  names: string[],
+  columns: 3|4,
+  gold?: boolean,
+  iconSize?: number,
+}) => {
+  const classes = useStyles(styles);
+  return <div className={classNames(classes.tiles, columns === 3 ? classes.tiles3 : classes.tiles4)}>
+    {names.map(name => <LWTooltip key={name} title={<ReactTooltip reaction={getNamesAttachedReactionsByName(name)}/>}>
+      <div
+        className={classNames(classes.clickable, classes.tile, gold && classes.tileGold, selected.includes(name) && classes.selected)}
+        onClick={() => onToggle(name)}
+      >
+        <ReactionIcon react={name} size={iconSize}/>
+        {getPaletteLabel(name)}
+      </div>
+    </LWTooltip>)}
+  </div>
+}
+
+const Chip = ({name, joined=false, selected, onToggle}: DesignProps & { name: string, joined?: boolean }) => {
+  const classes = useStyles(styles);
+  return <LWTooltip title={<ReactTooltip reaction={getNamesAttachedReactionsByName(name)}/>}>
+    <div
+      className={classNames(classes.clickable, classes.chip, joined && classes.joinedChip, selected.includes(name) && classes.selected)}
+      onClick={() => onToggle(name)}
+    >
+      <ReactionIcon react={name} size={18}/>
+      {getPaletteLabel(name)}
+    </div>
+  </LWTooltip>
+}
+
+const ChipList = ({names, ...props}: DesignProps & { names: string[] }) => {
+  const classes = useStyles(styles);
+  return <div className={classes.chips}>
+    {names.map(name => <Chip key={name} name={name} {...props}/>)}
+  </div>
+}
+
+const JoinedPairs = ({names, ...props}: DesignProps & { names: string[] }) => {
+  const classes = useStyles(styles);
+  return <div className={classes.chips}>
+    {chunk(names, 2).map(pair => <div key={pair[0]} className={classes.joinedPair}>
+      {pair.map(name => <div key={name} className={classes.joinedHalf}><Chip name={name} joined {...props}/></div>)}
+    </div>)}
+  </div>
+}
+
+const EntryList = ({names, selected, onToggle}: DesignProps & { names: string[] }) => {
+  const classes = useStyles(styles);
+  return <div className={classes.entries}>
+    {names.map((name, i) => <PaletteReact
+      key={name}
+      name={name}
+      named
+      markNew={false}
+      selected={selected.includes(name)}
+      onToggle={onToggle}
+      tooltipSide={i%2 === 0 ? "left" : "right"}
+    />)}
+  </div>
+}
+
+const ExplainedList = ({names, selected, onToggle}: DesignProps & { names: string[] }) => {
+  const classes = useStyles(styles);
+  return <>
+    {names.map(name => <div
+      key={name}
+      className={classNames(classes.clickable, classes.explained, selected.includes(name) && classes.selected)}
+      onClick={() => onToggle(name)}
+    >
+      <ReactionIcon react={name} size={28}/>
+      <div>
+        <div className={classes.explainedName}>{getPaletteLabel(name)}</div>
+        <ReactionDescription reaction={getNamesAttachedReactionsByName(name)} className={classes.explainedDescription}/>
+      </div>
+    </div>)}
+  </>
+}
+
+const NewPaletteDesignView = ({design, ...props}: DesignProps & { design: NewPaletteDesign }) => {
+  const classes = useStyles(styles);
+  const heading = (section: PaletteSection) => <div className={classes.designHeading}>{section.heading}</div>;
+  const allSections = [newFavorites, newPairs, newOthers, newVirtues];
+
+  switch (design) {
+    case "tiles":
+      return <div>
+        {heading(newFavorites)}<TileGrid names={newFavorites.names} columns={3} gold {...props}/>
+        {heading(newPairs)}<TileGrid names={newPairs.names} columns={4} {...props}/>
+        {heading(newOthers)}<TileGrid names={newOthers.names} columns={3} {...props}/>
+        {heading(newVirtues)}<TileGrid names={newVirtues.names} columns={4} {...props}/>
+      </div>
+    case "chips":
+      return <div>
+        {allSections.map(section => <React.Fragment key={section.heading}>
+          {heading(section)}
+          {section === newPairs ? <JoinedPairs names={section.names} {...props}/> : <ChipList names={section.names} {...props}/>}
+        </React.Fragment>)}
+      </div>
+    case "explained":
+      return <div>
+        {allSections.map(section => <React.Fragment key={section.heading}>
+          {heading(section)}<ExplainedList names={section.names} {...props}/>
+        </React.Fragment>)}
+      </div>
+    case "night":
+      return <div className={classes.night}>
+        {allSections.map(section => <React.Fragment key={section.heading}>
+          {heading(section)}<EntryList names={section.names} {...props}/>
+        </React.Fragment>)}
+      </div>
+    case "frontPage":
+      return <div>
+        {heading(newFavorites)}<TileGrid names={newFavorites.names} columns={3} gold iconSize={36} {...props}/>
+        {heading(newPairs)}<JoinedPairs names={newPairs.names} {...props}/>
+        {heading(newOthers)}<EntryList names={newOthers.names} {...props}/>
+        {heading(newVirtues)}<TileGrid names={newVirtues.names} columns={4} iconSize={22} {...props}/>
+      </div>
+  }
+}
+
 const PaletteOptionView = ({option}: { option: PaletteOption }) => {
   const classes = useStyles(styles);
   const [mainView, setMainView] = useState<View>("list");
-  const [showNewPalette, setShowNewPalette] = useState(false);
+  const [showNewPalette, setShowNewPalette] = useState(!!option.newDesign);
   const [searchText, setSearchText] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
-  const { number, title, description, tabs, sidePanel, newPalette } = option;
+  const { number, title, description, tabs, sidePanel, newPalette, newDesign, newButtonIcon = "sparkles" } = option;
   const view = showNewPalette ? "list" : mainView;
 
   const changeView = (newView: View) => {
@@ -648,7 +990,7 @@ const PaletteOptionView = ({option}: { option: PaletteOption }) => {
             <AppsIcon className={classNames(classes.viewButton, !showNewPalette && view === "grid" && classes.viewButtonSelected)} onClick={() => changeView("grid")}/>
           </LWTooltip>
           {newPalette && <LWTooltip title="New reacts">
-            <SparklesIcon className={classNames(classes.newButton, showNewPalette && classes.newButtonSelected)} onClick={() => setShowNewPalette(true)}/>
+            <NewPaletteButton icon={newButtonIcon} selected={showNewPalette} onClick={() => setShowNewPalette(true)}/>
           </LWTooltip>}
         </div>
         {tabs && <div className={classes.tabs}>
@@ -661,7 +1003,9 @@ const PaletteOptionView = ({option}: { option: PaletteOption }) => {
           </div>)}
         </div>}
         <div className={classNames(classes.scrollRegion, showAll && classes.scrollRegionExpanded)}>
-          {renderSections(sections)}
+          {newDesign && showNewPalette && !searchText
+            ? <NewPaletteDesignView design={newDesign} selected={selected} onToggle={toggle}/>
+            : renderSections(sections)}
           {!hasResults && <div className={classes.empty}>No reacts found</div>}
         </div>
         <div className={classes.showAll} onClick={() => setShowAll(!showAll)}>
