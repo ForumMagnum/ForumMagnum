@@ -63,7 +63,8 @@ const styles = defineStyles('PostSelectionToolbar', (theme: ThemeType) => ({
     color: theme.palette.icon.slightlyDim4,
   },
   palette: {
-    width: 'min(350px, calc(100vw - 16px))',
+    // Room for the 350px scroll region in ReactionsPalette, plus its padding
+    width: 'min(374px, calc(100vw - 16px))',
     maxHeight: 'calc(100dvh - 16px)',
     overflowY: 'auto',
     borderRadius: 8,

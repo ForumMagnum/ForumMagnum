@@ -16,16 +16,13 @@ export const listViewSectionB = [
   'thanks',     'typo',      
   'why',        'resolved',  
   'beautiful',  'hat', 
-  'offtopic',   'coveredAlready2',
-  'write-a-post',
 ];
 
 export const listViewSectionC = [
   'strong-argument', 'weak-argument',
   'crux',            'notacrux',
   'hitsTheMark',     'miss',
-  'strawman',        'nitpick', 
-  'addc',            'bet',
+  'strawman',        'addc',
   'llm-smell',       'bowels', 
   'moloch',          'paperclip',
 ];
@@ -55,13 +52,55 @@ export const gridSectionB = [
 ];
 
 export const gridSectionC = [
-  'heart', 'coveredAlready2', 'beautiful','goodpoint', 'strawman',    'addc',   'llm-smell', 'scholarship', 'unnecessarily-combative', 
-  'thanks','hat',             'nitpick',  'offtopic',  'facilitation','bowels', 'typo',      'bet',          'sneer', 
-  'write-a-post',
+  'heart', 'beautiful', 'goodpoint',    'strawman', 'addc', 'llm-smell', 'scholarship', 'unnecessarily-combative', 
+  'thanks','hat',       'facilitation', 'bowels',   'typo', 'sneer', 
 ];
 
 export const likelihoods = [
   '1percent', '10percent', '25percent', '40percent', '50percent', '60percent', '75percent', '90percent', '99percent',
+];
+
+// New, experimental reactions, which have a view of their own in the palette
+export const newReactionSections: {title: string, names: string[]}[] = [
+  {
+    title: "New reacts",
+    names: [
+      'write-a-post',     'big-if-true',
+      'helpful',          'galaxy-brained',
+      'failing-to-parse', 'forgiven',
+    ],
+  },
+  {
+    title: "Pairs",
+    names: [
+      'good-paraphrase', 'bad-paraphrase',
+      'steelman',        'strawman-scarecrow',
+      'honorable',       'dishonorable',
+      'yes',             'no',
+    ],
+  },
+  {
+    title: "More",
+    names: [
+      'respect',                     'good-work',
+      'misleading',                  'misquote',
+      'bayes-point',                 'positive-sum-trade',
+      'not-responding-open-to-bids', 'destroyed-by-truth',
+      'what',                        'shoggoth',
+      'sad-rat-dab',
+    ],
+  },
+  {
+    title: "The twelve virtues",
+    names: [
+      'virtue-curiosity',     'virtue-relinquishment',
+      'virtue-lightness',     'virtue-evenness',
+      'virtue-argument',      'virtue-empiricism',
+      'virtue-simplicity',    'virtue-humility',
+      'virtue-perfectionism', 'virtue-precision',
+      'virtue-scholarship',   'virtue-void',
+    ],
+  },
 ];
 
 export const getAllCuratedReactionNames = (): string[] => {
@@ -75,7 +114,8 @@ export const getAllCuratedReactionNames = (): string[] => {
     ...gridEmotions,
     ...gridSectionB,
     ...gridSectionC,
-    ...likelihoods
+    ...likelihoods,
+    ...newReactionSections.flatMap(section => section.names),
   ]);
 };
 
