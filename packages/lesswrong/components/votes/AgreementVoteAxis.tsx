@@ -29,6 +29,16 @@ const styles = defineStyles('AgreementVoteAxis', (theme: ThemeType) => ({
     fontSize: "1.1rem",
     margin: '0 3px',
   },
+  tapTarget: {
+    position: "relative",
+    "@media (pointer: coarse)": {
+      "&::after": {
+        content: '""',
+        position: "absolute",
+        inset: "-8px -3px",
+      },
+    },
+  },
   tooltip: {
     transform: "translateY(-10px)",
   },
@@ -99,8 +109,8 @@ const AgreementVoteAxis = ({ document, voteProps, agreementScoreClassName, }: {
       </TooltipIfEnabled>}
 
       <span className={classNames(classes.agreementScore, agreementScoreClassName)}>
-        <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
-          <span>
+        <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement} openOnTap>
+          <span className={classes.tapTarget}>
             {karma}
           </span>
         </TooltipIfEnabled>

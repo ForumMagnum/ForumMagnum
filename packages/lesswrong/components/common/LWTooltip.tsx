@@ -6,6 +6,7 @@ import LWPopper from "./LWPopper";
 import { getPopperTarget, isTraySlotPlacement, TooltipGroupContext, TooltipPlacement, TooltipSlotContent } from "./TooltipGroup";
 import { defineStyles } from '../hooks/defineStyles';
 import { useStyles } from '../hooks/useStyles';
+import { useOpenHoverOnTap } from '../hooks/useOpenHoverOnTap';
 
 const styles = defineStyles("LWTooltip", (_theme: ThemeType) => ({
   root: {
@@ -34,6 +35,8 @@ export type LWTooltipProps = {
   disabled?: boolean,
   disabledOnMobile?: boolean,
   hideOnTouchScreens?: boolean,
+  /** Make tapping the anchor on a touch screen open the tooltip, and tapping elsewhere close it. */
+  openOnTap?: boolean,
   className?: string,
   /** Distance in px between the anchor and the tooltip, along the placement axis */
   distance?: number,
@@ -65,6 +68,7 @@ const LWTooltip = ({
   disabled=false,
   disabledOnMobile=false,
   hideOnTouchScreens=false,
+  openOnTap=false,
   distance,
   analyticsProps,
   otherEventProps,
@@ -95,7 +99,7 @@ const LWTooltip = ({
     }
   }, []);
 
-  const { hover, everHovered, anchorEl, eventHandlers } = useHover({
+  const { hover, everHovered, anchorEl, eventHandlers, forceUnHover } = useHover({
     eventProps: {
       pageElementContext: "tooltipHovered", // Can be overwritten by analyticsProps
       title: typeof title === "string" ? title : undefined,
@@ -110,6 +114,8 @@ const LWTooltip = ({
       setDelayedClickable(false);
     },
   });
+
+  const hoverHandlers = useOpenHoverOnTap({ enabled: openOnTap, hover, eventHandlers, forceUnHover });
 
   // For the clickable case, we want to delay the opening of the tooltip by 200ms
   // so that users aren't interrupted when moving their mouse rapidly over
@@ -164,7 +170,7 @@ const LWTooltip = ({
   return <As className={classNames(
     inlineBlock && classes.root,
     className
-  )} {...eventHandlers} ref={defaultAnchorElRef}>
+  )} {...hoverHandlers} ref={defaultAnchorElRef}>
     { /* Only render the floating tooltip if this element has ever been hovered.
          (But keep it in the React tree thereafter, so it can remember its state
          and can have a closing animation if applicable. */ }

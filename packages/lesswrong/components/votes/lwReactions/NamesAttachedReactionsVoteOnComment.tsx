@@ -9,6 +9,7 @@ import classNames from 'classnames';
 import { useCurrentUserId } from '../../common/withUser';
 import { useVote } from '../withVote';
 import { useHover } from '../../common/withHover';
+import { useOpenHoverOnTap } from '../../hooks/useOpenHoverOnTap';
 import { useDialog } from '../../common/withDialog';
 import withErrorBoundary from '../../common/withErrorBoundary';
 import filter from 'lodash/filter';
@@ -393,10 +394,12 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
   const currentUserReactionVote = getCurrentUserReactionVote(react, quote);
   const currentUserReaction = getCurrentUserReaction(react, quote)
   const setHoveredReaction = useContext(SetHoveredReactionContext);
-  const { hover, eventHandlers: {onMouseOver, onMouseLeave} } = useHover({
+  const { hover, eventHandlers, forceUnHover } = useHover({
     onEnter: () => setHoveredReaction?.({reactionName: react, isHovered: true, quote: null}),
     onLeave: () => setHoveredReaction?.({reactionName: react, isHovered: false, quote: null}),
   });
+  const { onMouseOver, ...hoverHandlers } = useOpenHoverOnTap({ hover, eventHandlers, forceUnHover });
+  const lastPointerType = useRef<string|null>(null);
 
   const alreadyUsedReactions: NamesAttachedReactionsList|undefined = getNormalizedReactionsListFromVoteProps(voteProps)?.reacts;
   const reactions: UserReactInfo[] = alreadyUsedReactions?.[react] ?? []
@@ -407,7 +410,7 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
     // The only way to "hover" over reactions to see who left them on mobile is to click on them
     // So let's not actually have clicking on a reaction cause the user to apply it, when on mobile
     // They can still apply it from the displayed summary card, if they want
-    if (isMobile() || currentUserReaction?.quotes?.length) return
+    if (isMobile() || lastPointerType.current === "touch" || currentUserReaction?.quotes?.length) return
     toggleReaction(reaction, quote);
   }
 
@@ -416,7 +419,10 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
 
   const reactionOnMessage = style === 'message';
 
-  return <span onMouseEnter={onMouseOver} onMouseLeave={onMouseLeave}>
+  return <span
+    onMouseEnter={onMouseOver}
+    {...hoverHandlers}
+  >
     <span
       className={classNames(
         classes.footerReaction,
@@ -429,7 +435,10 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
         footerReactionClassName,
       )}
     >
-      <span onMouseDown={()=>{reactionClicked(react)}}>
+      <span
+        onPointerDown={ev => {lastPointerType.current = ev.pointerType}}
+        onMouseDown={()=>{reactionClicked(react)}}
+      >
         <ReactionIcon react={react} inverted={invertColors} />
       </span>
       {(!reactionOnMessage || numberShown > 1) && <span className={classNames(classes.reactionCount, {
@@ -441,7 +450,7 @@ export const HoverableReactionIcon = ({reactionRowRef, react, numberShown, voteP
       {hover && reactionRowRef?.current && <LWPopper
         open={!!hover} anchorEl={reactionRowRef.current}
         placement="bottom-end"
-        allowOverflow={true}
+        flip={false}
       >
         {/*
           Add a 50px hoverable spacer left of the popup, below the reactions list,

@@ -38,6 +38,16 @@ const styles = defineStyles('OverallVoteAxis', theme => ({
     margin: '0 4px',
     verticalAlign: 'baseline',
   },
+  tapTarget: {
+    position: "relative",
+    "@media (pointer: coarse)": {
+      "&::after": {
+        content: '""',
+        position: "absolute",
+        inset: "-8px -4px",
+      },
+    },
+  },
   secondarySymbol: {
     fontFamily: theme.typography.body1.fontFamily,
   },
@@ -202,8 +212,8 @@ const OverallVoteAxis = ({
               vote={voteProps.vote}
             />
           </TooltipIfEnabled>}
-          <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement}>
-            <span className={classNames(classes.voteScore, voteScoreClassName)}>
+          <TooltipIfEnabled title={karmaTooltipTitle} placement={tooltipPlacement} openOnTap>
+            <span className={classNames(classes.voteScore, classes.tapTarget, voteScoreClassName)}>
               {karma}
             </span>
           </TooltipIfEnabled>
