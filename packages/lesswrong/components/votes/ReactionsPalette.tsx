@@ -281,14 +281,9 @@ const ReactionsPalette = ({getCurrentUserReactionVote, toggleReaction, quote}: {
   // Searching looks through all the reacts, whichever view is open
   const showMainSections = !showNewReacts || !!searchText;
   const showNewSections = showNewReacts || !!searchText;
-  const mainNames = displayStyle === "listView"
-    ? [...listViewSectionBNames, ...listViewSectionCNames, ...listViewSectionDNames]
-    : [...gridSectionBNames, ...gridSectionCNames];
   const newSections = newReactionSections.map(({title, names}) => ({
     title,
-    reacts: filterNonnull(names
-      .filter(name => !showMainSections || !mainNames.includes(name))
-      .map(name => getReactionFromName(name))),
+    reacts: filterNonnull(names.map(name => getReactionFromName(name))),
   })).filter(({reacts}) => reacts.length > 0);
 
   const gridReactButton = (reaction: NamesAttachedReactionType, size=24) => {
